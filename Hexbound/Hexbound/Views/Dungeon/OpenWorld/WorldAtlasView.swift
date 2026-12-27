@@ -211,6 +211,7 @@ private struct AtlasHero: View {
                     .blendMode(.screen)
             }
             .offset(y: -Self.height / 2 + 6)
+            .scaleEffect(layout.plateScale)
             .modifier(AtlasWalk(step: step, layout: layout))
             .allowsHitTesting(false)
             .accessibilityHidden(true)

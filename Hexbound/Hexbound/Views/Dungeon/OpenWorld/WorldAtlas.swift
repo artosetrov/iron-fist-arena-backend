@@ -20,7 +20,7 @@ enum WorldAtlas {
 
     /// The road between the two open lands, city first.
     static let road: [CGPoint] = [
-        point(505, 812), point(510, 900), point(555, 965), point(530, 1040), point(560, 1120), point(585, 1205),
+        point(505, 812), point(510, 900), point(555, 965), point(530, 1040), point(560, 1120), point(575, 1262),
     ]
 
     fileprivate static func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * unit, y: y * unit) }
