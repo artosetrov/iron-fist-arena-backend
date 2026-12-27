@@ -60,6 +60,16 @@ struct LibraryPreviewView: View {
         await stop("the right hand")
         model.showContents()
         await stop("contents again")
+        // The menu of the whole Book: another volume, the marks, and back to the page.
+        model.pick(LoreVolume.volumes[2])
+        await stop("the city from the small shelf")
+        if !model.isMarked(.entry("the-right-hand")) { model.toggleMark(.entry("the-right-hand")) }
+        model.show(.marks)
+        await stop("bookmarks")
+        model.goBack()
+        try? await Task.sleep(for: .seconds(2))
+        model.showContents()
+        try? await Task.sleep(for: .seconds(2))
         // A place with a game: the rules under the story.
         for (page, steps) in [("cracked-shore", [0, 2]), ("standing-stones", [2, 4]), ("arena", [1, 3])] {
             model.turn(to: page)
