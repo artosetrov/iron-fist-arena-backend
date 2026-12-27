@@ -54,7 +54,7 @@ struct DungeonInfoSheet: View {
                 lairPage(openLair).transition(.opacity)
             }
         }
-        // A pull down closes the lair's page first, not the whole sheet under it.
+        // Over an open lair a pull down must not throw away the whole sheet: the cross closes it.
         .interactiveDismissDisabled(openLair != nil)
         .overlay {
             if let openLoot {
