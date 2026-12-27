@@ -386,7 +386,7 @@ private struct StatPointConfirmCard: View {
 
     /// Gems, the forged arrow, the gold seal with +1 on it.
     private var trade: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             side("\(price) Gems") {
                 Image(decorative: "icon-gems")
                     .resizable()
@@ -399,6 +399,7 @@ private struct StatPointConfirmCard: View {
                 .scaledToFit()
                 .frame(width: 34, height: 30)
                 .scaleEffect(x: -1)
+                .frame(height: 60)   // level with the pictures, not with their names
 
             side("Stat Point") {
                 Image(decorative: "hero-level-seal")
