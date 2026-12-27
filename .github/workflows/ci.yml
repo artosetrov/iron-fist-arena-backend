@@ -103,6 +103,15 @@ jobs:
       - name: Every place the fanfare plays is on the list
         run: python3 scripts/check_fanfare.py
 
+  book-rules:
+    name: Every Game Is Explained In The Book
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Words, pictures and places match
+        run: python3 scripts/check_howto.py
+
   living-worlds:
     name: Living Dungeons Play Through
     runs-on: ubuntu-latest

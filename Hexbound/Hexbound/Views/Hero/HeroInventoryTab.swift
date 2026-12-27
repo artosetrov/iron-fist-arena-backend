@@ -169,9 +169,31 @@ extension HeroDetailView {
                 ) { pick(slot) }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .transition(.opacity)
+            } else {
+                // One slot's things take the place of the shelves until its bar is closed.
+                TabSwitcher(
+                    tabs: HeroShelf.allCases.map(\.label),
+                    selectedIndex: Binding(get: { shelf.rawValue }, set: { shelf = HeroShelf(rawValue: $0) ?? .bag })
+                )
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
 
-            // Item grid — always show all 28 slots
+            switch shelf {
+            case .bag:
+                if pickedSlot == nil { SetBagStrip(vm: vm) { openSet = $0 } }
+                bagGrid(vm)
+            case .chest:
+                if let chestVM { ChestSection(vm: chestVM) }
+            case .sets:
+                SetBookSection(onOpen: { openSet = $0 }, onHunts: { showsHunts = true })
+            }
+        }
+    }
+
+    /// The bag itself — always all its slots.
+    @ViewBuilder
+    func bagGrid(_ vm: InventoryViewModel) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
             if vm.showsErrorState {
                 ErrorStateView.loadFailed(message: vm.errorMessage) { let _ = Task { await vm.loadInventory() } }
             } else if vm.isLoading && vm.items.isEmpty {

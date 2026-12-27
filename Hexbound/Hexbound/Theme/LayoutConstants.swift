@@ -288,17 +288,22 @@ extension LayoutConstants {
     static let itemCardContentInset: CGFloat = 36
     /// The art starts below the tallest crest.
     static let itemCardCrestClear: CGFloat = 64
-    static let itemCardArtMin: CGFloat = 112
-    static let itemCardArtMax: CGFloat = 150
-    /// Share of the card height the art may take, between the two bounds.
-    static let itemCardArtShare: CGFloat = 0.24
-    /// Tags and badges sit inside the corner ornaments.
-    static let itemCardTagInset: CGFloat = 38
-    static let itemCardTagTop: CGFloat = 72
+    /// The item card's own art starts here; the text under it takes what it needs
+    /// and the art gets the rest, between the two bounds.
+    static let itemCardArtTop: CGFloat = 54
+    static let itemCardStageArtMin: CGFloat = 92
+    static let itemCardStageArtMax: CGFloat = 230
+    /// The marks beside the art (what it is to you, its tale): one size, one height.
+    static let itemCardMark: CGFloat = 54
+    static let itemCardMarkInset: CGFloat = 30
+    static let itemCardMarkTop: CGFloat = 58
+    /// The level's seal and the cross hang on the card's two top corners.
+    static let itemCardSeal: CGFloat = 46
+    /// Small plates under the gold button; the short ones are for a small phone.
+    static let itemCardPlateWidth: CGFloat = 118
+    static let itemCardPlateHeight: CGFloat = 80
+    static let itemCardPlateHeightSmall: CGFloat = 58
     static let itemCardTagHeight: CGFloat = 28
-    static let itemCardStatHeight: CGFloat = 40
-    static let itemCardPipHeight: CGFloat = 10
-    static let itemCardRing: CGFloat = 54
     /// The arcane circle on the card face sits this share of the texture's
     /// width below its top edge.
     static let itemCardFaceCircle: CGFloat = 0.3868

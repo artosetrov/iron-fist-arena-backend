@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "victory-kneeling.png",
+      "filename": "slot-mark-even.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "victory-kneeling@2x.png",
+      "filename": "slot-mark-even@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "victory-kneeling@3x.png",
+      "filename": "slot-mark-even@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

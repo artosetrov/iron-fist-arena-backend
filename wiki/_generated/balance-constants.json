@@ -3,7 +3,7 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 41,
+    "constants": 42,
     "functions": 12,
     "unevaluated": 2
   },
@@ -485,6 +485,35 @@
         "MAX_SLOTS": 58
       },
       "doc": "--- Inventory ---\nNOTE: per-character slot count lives on Character.inventorySlots (default BASE_SLOTS,\ngrows by EXPAND_AMOUNT on each expand, capped at BASE_SLOTS + MAX_EXPANSIONS*EXPAND_AMOUNT).\nThere is NO separate global cap — MAX_SLOTS is derived, not configurable. See CRIT-04."
+    },
+    "STASH_CHESTS": {
+      "value": [
+        {
+          "key": "pauper",
+          "name": "Pauper's Crate",
+          "slots": 20,
+          "price": 1500
+        },
+        {
+          "key": "traveler",
+          "name": "Traveler's Case",
+          "slots": 40,
+          "price": 6000
+        },
+        {
+          "key": "bone",
+          "name": "Bone Chest",
+          "slots": 70,
+          "price": 18000
+        },
+        {
+          "key": "gem",
+          "name": "Gem Vault",
+          "slots": 100,
+          "price": 45000
+        }
+      ],
+      "doc": "--- The shared chest (Art, 2026-12-27) ---\nOne per account, bought for gold. A bigger one costs the difference: what was\npaid for the old one counts. Tier = index + 1 (`stash_chests.tier`). The\nmigration 20261227_bought_chest knows these sizes."
     },
     "EXTRA_PVP": {
       "value": {
