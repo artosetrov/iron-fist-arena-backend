@@ -151,6 +151,11 @@
     // The yard is half paved already: rows that want one or two slabs to sink.
     [[7, [0, 1, 2, 3, 5, 6, 7]], [6, [0, 1, 2, 5, 6, 7]], [5, [0, 6, 7]], [4, [7]], [0, [0, 1, 2, 3, 4]], [1, [0, 1]]].forEach(([r, cs]) => cs.forEach((x) => { g[r][x] = 1; }));
     for (let r = 2; r < 6; r++) g[r][3] = g[r][3] || (r !== 3 ? 1 : 0);
+    // Another yard every go: the same holes, moved along and turned over. By four the wide hole would tear in two at the edge.
+    if (!ctx.demo) {
+      const by = HX.pick([0, 1, 2, 3, 5, 6, 7]), was = g.map((r) => r.slice()), [fx, fy, turn] = [HX.rnd(2), HX.rnd(2), HX.rnd(2)];
+      for (let r = 0; r < N; r++) for (let x = 0; x < N; x++) { const a = fy ? N - 1 - r : r, b = fx ? N - 1 - x : x; g[turn ? b : a][turn ? a : b] = was[r][(x - by + N) % N]; }
+    }
     let lines = 0, tray = [];
     const board = h('div.board.bl', { style: { gridTemplateColumns: 'repeat(' + N + ',' + c + 'px)' } }), cells = [];
     for (let i = 0; i < N * N; i++) { const el = h('div.cell', { style: { width: c + 'px', height: c + 'px' } }); cells.push(el); board.append(el); }
