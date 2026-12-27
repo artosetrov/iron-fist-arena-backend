@@ -3488,6 +3488,12 @@
       "category": "Inventory",
       "routes": []
     },
+    "PlatePrice": {
+      "name": "PlatePrice",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemCardWidgets.swift",
+      "category": "Inventory",
+      "routes": []
+    },
     "ItemDetailSheet": {
       "name": "ItemDetailSheet",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemDetailSheet.swift",
@@ -3544,12 +3550,6 @@
     },
     "ItemModalTag": {
       "name": "ItemModalTag",
-      "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
-      "category": "Inventory",
-      "routes": []
-    },
-    "ItemModalStamp": {
-      "name": "ItemModalStamp",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
       "category": "Inventory",
       "routes": []

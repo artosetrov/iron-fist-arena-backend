@@ -67,11 +67,7 @@ struct ChestShop: View {
                     if isBuying {
                         ForgedCogLoader().tint(DarkFantasyTheme.textOnGold)
                     } else {
-                        HStack(spacing: LayoutConstants.spaceSM) {
-                            Text("Buy")
-                            CurrencyDisplay(gold: choice?.cost ?? 0, size: .compact, currencyType: .gold, animated: false,
-                                            textColorOverride: canPay ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.forgedInkDisabled)
-                        }
+                        PlatePrice(word: "Buy", amount: choice?.cost ?? 0)
                     }
                 }
                 .buttonStyle(.primary)

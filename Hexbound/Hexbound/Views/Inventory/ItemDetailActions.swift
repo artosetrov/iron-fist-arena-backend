@@ -207,11 +207,7 @@ extension ItemDetailSheet {
             SFXManager.shared.play(.uiTap)
             onRepair()
         } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Repair ·")
-                CurrencyDisplay(gold: repairCost, size: .compact, currencyType: .gold, animated: false,
-                                textColorOverride: DarkFantasyTheme.textOnGold)
-            }
+            PlatePrice(word: "Repair", amount: repairCost)
         }
         .buttonStyle(.primary)
         .accessibilityLabel("Repair for \(repairCost) gold")
@@ -269,11 +265,7 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onUpgrade(useProtection)
             } label: {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Upgrade ·")
-                    CurrencyDisplay(gold: upgradeCost, size: .compact, currencyType: .gold, animated: false,
-                                    textColorOverride: DarkFantasyTheme.textOnGold)
-                }
+                PlatePrice(word: "Upgrade", amount: upgradeCost)
             }
             .buttonStyle(.primary)
             .accessibilityLabel("Upgrade for \(upgradeCost) gold")
@@ -385,17 +377,8 @@ extension ItemDetailSheet {
                 } else if !shop.meetsLevel {
                     Text.plate("Opens at Level \(shop.requiredLevel)")
                 } else {
-                    HStack(spacing: LayoutConstants.spaceSM) {
-                        Text.plate(shop.onBuyAndEquip != nil ? "Buy & Equip" : quantity > 1 ? "Buy \(quantity)" : "Buy")
-                        CurrencyDisplay(
-                            gold: shop.isGemPurchase ? 0 : shop.price * quantity,
-                            gems: shop.isGemPurchase ? shop.price * quantity : nil,
-                            size: .compact,
-                            currencyType: shop.isGemPurchase ? .gems : .gold,
-                            animated: false,
-                            textColorOverride: isOff ? DarkFantasyTheme.forgedInkDisabled : DarkFantasyTheme.textOnGold
-                        )
-                    }
+                    PlatePrice(word: shop.onBuyAndEquip != nil ? "Buy & Equip" : quantity > 1 ? "Buy \(quantity)" : "Buy",
+                               amount: shop.price * quantity, isGem: shop.isGemPurchase)
                 }
             }
             .buttonStyle(.primary)
