@@ -161,6 +161,7 @@ extension ItemDetailSheet {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                        .clipShape(Circle())
                 }
                 Text(kindLine)
                     .font(DarkFantasyTheme.itemCardLabel)
@@ -246,7 +247,8 @@ extension ItemDetailSheet {
         if showsCompare {
             let deltas = Dictionary(uniqueKeysWithValues: compareDeltas.map { ($0.key, $0.delta) })
             let keys = orderedStatKeys(Array(Set(stats.keys).union(deltas.keys)))
-            return keys.map { ItemStatEntry(key: $0, value: stats[$0], delta: deltas[$0] ?? 0) }
+            // Against an empty slot the change is the number itself.
+            return keys.map { ItemStatEntry(key: $0, value: stats[$0], delta: comparedItem == nil ? 0 : deltas[$0] ?? 0) }
         }
         return orderedStatKeys(Array(stats.keys)).map { ItemStatEntry(key: $0, value: stats[$0], delta: 0) }
     }
@@ -295,12 +297,12 @@ extension ItemDetailSheet {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                if entries.count <= 4, !isShort {
+                if entries.count == 4 || (entries.count < 4 && !isShort) {
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(entries) { statColumn($0, tight: entries.count == 4, struck: struck) }
                     }
                 } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: entries.count <= 4 ? entries.count : 3), spacing: LayoutConstants.spaceSM) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: LayoutConstants.spaceSM) {
                         ForEach(entries) { statCell($0, struck: struck) }
                     }
                 }
@@ -311,7 +313,7 @@ extension ItemDetailSheet {
 
     private func statColumn(_ entry: ItemStatEntry, tight: Bool, struck: Bool) -> some View {
         VStack(spacing: 0) {
-            statIcon(entry.key, side: LayoutConstants.iconXL)
+            statIcon(entry.key, side: isShort ? LayoutConstants.iconMD : LayoutConstants.iconXL)
             HStack(spacing: LayoutConstants.space2XS) {
                 statValue(entry, font: tight ? DarkFantasyTheme.itemCardStatTight : DarkFantasyTheme.itemCardStat, struck: struck)
                 ItemDelta(delta: entry.delta, font: tight ? DarkFantasyTheme.itemCardLabel : DarkFantasyTheme.itemCardDelta,
@@ -440,9 +442,10 @@ extension ItemDetailSheet {
     /// What the change means for the hero's life: the bar with the part he loses or gains.
     @ViewBuilder
     private var healthPlate: some View {
-        if showsCompare, maxHpDelta != 0 {
-            // Beside a long list of stats or a set there is room for a line only.
-            let tight = isShort || statEntries.count > 4 || ownSet != nil || brokenSet != nil
+        // A set's plate says more: beside it Vitality speaks for the health.
+        if showsCompare, comparedItem != nil, maxHpDelta != 0, ownSet == nil, brokenSet == nil {
+            // Beside a long list of stats there is room for a line only.
+            let tight = isShort || statEntries.count > 4
             if let now = currentMaxHp, now > 0, !tight {
                 let after = max(1, now + maxHpDelta)
                 ItemCardBar(
@@ -459,7 +462,7 @@ extension ItemDetailSheet {
                     Spacer(minLength: LayoutConstants.spaceXS)
                     healthChange(currentMaxHp)
                 }
-                .itemCardPlate()
+                .itemCardPlate(inset: LayoutConstants.spaceMD)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -537,10 +540,6 @@ extension ItemDetailSheet {
                 levelLine(item.itemLevel)
             } else if shouldCheckEquipEligibility && !classMet {
                 ItemCardLine(text: "Only a \(classRestrictionName) can wear it", icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
-                if onDeposit != nil {
-                    ItemCardLine(text: "Your chest keeps it for your other heroes", icon: ChestStore.shared.picture,
-                                 ink: DarkFantasyTheme.textSecondary)
-                }
             }
             if shopMode == nil, dropMode == nil {
                 if isBroken || isWorn { wearBar }

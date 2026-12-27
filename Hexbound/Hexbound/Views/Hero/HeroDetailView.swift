@@ -56,6 +56,15 @@ struct HeroDetailView: View {
     @State var openSet: BroodSet?
     @State var showsHunts = false
 
+    /// The pictures of the preview walk: no sage over the bag.
+    private var isPhotographed: Bool {
+        #if DEBUG
+        return ItemTalePreviewView.path != nil
+        #else
+        return false
+        #endif
+    }
+
     /// An item card or the shop of chests is up: the header steps aside.
     var isCovered: Bool {
         inventoryVM?.showItemDetail == true || inventoryVM?.chestErrand != nil
@@ -196,7 +205,7 @@ struct HeroDetailView: View {
         }
         .onChange(of: inventoryVM?.items.count) { _, _ in updateHeroHint() }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(isCovered ? nil : heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {

@@ -58,9 +58,11 @@ struct ItemTalePreviewView: View {
                 case "hunts": SetHuntsView()
                 case "chest shop": ChestShop(waiting: item, onClose: {})
                 case "tavern chest": NavigationStack { StashDetailView() }
-                case "sets": NavigationStack { HeroDetailView(shelf: .sets) }.id(screen)
-                case "chest": NavigationStack { HeroDetailView(shelf: .chest) }.id(screen)
-                default: NavigationStack { HeroDetailView() }.id(screen)
+                case "sets": NavigationStack { HeroDetailView(shelf: .sets) }.defaultScrollAnchor(.bottom).id(screen)
+                case "chest offer":
+                    ZStack { ScreenBackdrop(image: "bg-armory"); ChestSection(vm: StashViewModel(appState: appState)) }
+                case "chest": NavigationStack { HeroDetailView(shelf: .chest) }.defaultScrollAnchor(.bottom).id(screen)
+                default: NavigationStack { HeroDetailView() }.defaultScrollAnchor(.bottom).id(screen)
                 }
             } else if let set {
                 SetPageView(set: set).id(set.id)
@@ -134,7 +136,11 @@ struct ItemTalePreviewView: View {
         }
         set = nil
         item = answers.cards.first?.item
-        for name in ["hunts", "chest shop", "chest shop owned", "bag", "sets", "chest", "tavern chest"] {
+        for name in ["hunts", "chest offer", "chest shop", "chest shop owned", "bag", "sets", "chest", "tavern chest"] {
+            if name == "chest offer" {
+                StashViewModel.preview = []
+                ChestStore.shared.previewLoaded()
+            }
             if name == "chest shop owned" {
                 ChestStore.shared.bought(tier: 1, slots: 20, offers: answers.chests.map {
                     .init(tier: $0.tier, key: $0.key, name: $0.name, slots: $0.slots, cost: $0.tier == 1 ? nil : ($0.cost ?? 0) - 1500)

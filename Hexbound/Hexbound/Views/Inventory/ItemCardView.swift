@@ -447,6 +447,7 @@ struct ItemCardView: View {
             .resizable()
             .interpolation(.high)
             .scaledToFit()
+            .clipShape(Circle())
             .padding(plate * 0.17)
             .frame(width: plate, height: plate)
             .background {
