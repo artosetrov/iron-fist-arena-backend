@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
+		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
 		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
 		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
 		9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */; };
@@ -486,6 +487,7 @@
 		A1B2C3D4E5F60718A9B0C1D6 /* ForgeNamePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */; };
 		85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */; };
 		F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */; };
+		054229B2C736E6B541BB200D /* GateRosterShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */; };
 		52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */; };
 		7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */; };
 		A1B2C3D4E5F6789012340001 /* TutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6789012340002 /* TutorialView.swift */; };
@@ -796,6 +798,7 @@
 /* Begin PBXFileReference section */
 		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
+		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
 		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
 		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
 		CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineScene.swift; sourceTree = "<group>"; };
@@ -1235,6 +1238,7 @@
 		A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeNamePanel.swift; sourceTree = "<group>"; };
 		314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeChronicler.swift; sourceTree = "<group>"; };
 		C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeHeroCard.swift; sourceTree = "<group>"; };
+		2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateRosterShelf.swift; sourceTree = "<group>"; };
 		3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeBackdrop.swift; sourceTree = "<group>"; };
 		7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeRaceCrowd.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6789012340002 /* TutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialView.swift; sourceTree = "<group>"; };
@@ -1944,6 +1948,7 @@
 				A1B2C3D4E5F60718A9B0C1D7 /* ForgeNamePanel.swift */,
 				314F84BE0DA8B0A08C36E0D6 /* ForgeChronicler.swift */,
 				C20F144AC1D4EEE9575DA4DB /* ForgeHeroCard.swift */,
+				2F59AA961E63E295D0EEA74A /* GateRosterShelf.swift */,
 				3CDE1F0B6E04CBBB3C4D32DA /* ForgeBackdrop.swift */,
 				7A41C0D2E95B4F1C8E30B6A2 /* ForgeRaceCrowd.swift */,
 				C413E383C1949E4D72157CC2 /* OnboardingDetailView.swift */,
@@ -1971,6 +1976,7 @@
 				F5090232855A4D5E552270AC /* LibraryPreviewView.swift */,
 				4BB149D5357B435BAB860D88 /* MinePreviewView.swift */,
 				0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */,
+				E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
@@ -3200,6 +3206,7 @@
 				ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */,
 				C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */,
 				F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */,
+				E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -3555,6 +3562,7 @@
 				A1B2C3D4E5F60718A9B0C1D6 /* ForgeNamePanel.swift in Sources */,
 				85E6F29868BE09D73AD14692 /* ForgeChronicler.swift in Sources */,
 				F3BDE67C5073AE89C8635E4A /* ForgeHeroCard.swift in Sources */,
+				054229B2C736E6B541BB200D /* GateRosterShelf.swift in Sources */,
 				52E79591293AEC2FECE9A9DE /* ForgeBackdrop.swift in Sources */,
 				7A41C0D2E95B4F1C8E30B6A1 /* ForgeRaceCrowd.swift in Sources */,
 				B2C3D4E5F60718A9B0C1D2E5 /* NetworkMonitor.swift in Sources */,

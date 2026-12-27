@@ -791,6 +791,8 @@ enum DarkFantasyTheme {
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
     /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    /// A hero's name on the plate under his wooden piece, on the gate's shelf (2026-12-26).
+    static let gatePieceName = Font.custom("PirataOne-Regular", size: 16)
     /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
     static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
     /// The numbers on the victory emblem's pennants: sized with the emblem, not with the text setting.

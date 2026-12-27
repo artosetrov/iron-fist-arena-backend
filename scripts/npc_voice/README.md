@@ -15,6 +15,15 @@ changes its key, so **re-voice any NPC line you edit** (or it goes silent — no
    speaker's `voice` id from `catalog.json`, the `tts` field as the prompt. Rate limit ≈ 4 parallel jobs.
 4. Save the mp3s as `<id>.mp3` in a folder, then `python3 scripts/npc_voice/process_audio.py <folder>`.
 
+## A voice has to be heard on the phone
+A deep voice can read -16 LUFS and still be silent on an iPhone: the meter counts the hum under 300 Hz, the speaker
+does not play it. Caspian as Grothmund was that voice: his speech band lay 19 dB under the line. So before a voice is
+cast, record one line and measure it: `ffmpeg -i take.mp3 -af highpass=f=300,highpass=f=300,ebur128 -f null -` against
+the same without the high-passes. A few dB apart is a voice; ten and more is a hum.
+`check_audio_levels.py` fails a line whose speech band sits more than 13 dB under the whole line. `process_audio.py`
+sets every line to -16 LUFS by measurement and, for the speakers in `SPEECH_UNDER_DB`, shelves the lows of a take
+that growls deeper than the rest.
+
 ## The talk of the city, in two languages
 Residents and keepers (`CityTalk`) speak English and Russian. The Russian text is in `CityTalkRussian.swift`, keyed by
 the English line; its recording is `<id>_ru.m4a`, under the key `ru:<English key>`. The language is the player's choice in
@@ -32,7 +41,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 | speaker | NPC | voice |
 |---|---|---|
-| tavern | Tavern Keeper Grothmund, tutorial guide | Caspian (Art's pick 2026-12-25, raw pitch; Bram was too cheerful) |
+| tavern | Tavern Keeper Grothmund, tutorial guide | Holden (2026-12-26, picked by Claude on measurements: low, dry, even). Caspian could not be heard on a phone (Art: «скелета вообще не слышно»); Bram was too cheerful |
 | arena | Arena Master | Gideon |
 | merchant | Merchant | Knox (Art's pick 2026-12-25) |
 | sage | Sage | Alistair |
