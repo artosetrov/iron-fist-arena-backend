@@ -90,20 +90,4 @@ enum BuildingUnlockCatalog {
         )
     }
 
-    /// Short anticipation bark shown on the level BEFORE unlock — toast only,
-    /// not a full ceremony. Distinct voice: "something is coming".
-    static func anticipationBark(for buildingId: String, fallbackLabel: String) -> String {
-        switch buildingId {
-        case "shop":        return "One more level — the merchant sets up shop."
-        case "achievements": return "One more level — the scribes sharpen their quills."
-        case "dungeon":     return "One more level — something below stirs."
-        case "gold-mine":   return "One more level — the mine rumbles awake."
-        case "tavern":      return "One more level — the tavern keeper unbars the door."
-        case "battlepass":  return "One more level — the long road reveals itself."
-        case "ranks":       return "One more level — the ladder descends for you."
-        case "guild-hall":  return "One more level — the guild unbolts its gate."
-        case "black-market": return "One more level — a lamp lights in the back alley."
-        default:            return "One more level — \(fallbackLabel) awaits."
-        }
-    }
 }

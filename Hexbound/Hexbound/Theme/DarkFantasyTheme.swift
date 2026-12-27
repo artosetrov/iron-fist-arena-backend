@@ -89,18 +89,6 @@ enum DarkFantasyTheme {
     static let statBase = goldDim                      // Dim gold — base-level stats (= 0x8B6914)
     static let statBarFill = gold                      // Standard bar fill (= 0xD4A537)
 
-    static func statBarColor(value: Int, base: Int = 5) -> Color {
-        value > base ? statBoosted : statBase
-    }
-
-    static func statBarGradient(value: Int, base: Int = 5) -> LinearGradient {
-        let color = value > base ? statBoosted : statBarFill
-        return LinearGradient(
-            colors: [color.opacity(0.7), color],
-            startPoint: .leading, endPoint: .trailing
-        )
-    }
-
     // MARK: - Class Colors
 
     static let classWarrior = Color(hex: 0xE68C33)  // Ember Orange
@@ -706,7 +694,6 @@ enum DarkFantasyTheme {
 
     static let upgradeBlue = Color(hex: 0x60A5FA)
 
-
     // MARK: - City Map Glow Effects
 
     static let glowFire = btnOrangePrimary              // = 0xFF6600 (was duplicate)
@@ -1009,8 +996,6 @@ enum DarkFantasyTheme {
     static func rankColor(for rating: Int) -> Color {
         rankColor(forTierKey: PvPLadder.current.rank(for: rating).key)
     }
-
-    static func statColor(for stat: String) -> Color { statBarFill }
 
     // ╔══════════════════════════════════════════════════════════╗
     // MARK: - Specialized Colors (active usage)

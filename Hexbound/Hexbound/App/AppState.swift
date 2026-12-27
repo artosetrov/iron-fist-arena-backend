@@ -748,10 +748,6 @@ final class AppState {
 
     // MARK: - Methods
 
-    func setLoading(_ loading: Bool) {
-        isLoading = loading
-    }
-
     /// Reload character data from the server (e.g. after gold/XP changes)
     func reloadCharacter() async {
         let charService = CharacterService(appState: self)

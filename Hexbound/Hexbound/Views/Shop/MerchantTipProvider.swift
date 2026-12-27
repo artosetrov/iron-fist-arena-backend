@@ -86,27 +86,6 @@ final class MerchantTipProvider {
 
     // MARK: - Insufficient Funds Override
 
-    func showInsufficientFunds(isGems: Bool) {
-        tipPosition = nil
-        if isGems {
-            currentTip = MerchantTip(segments: [
-                .plain("Not enough "),
-                .gem("gems"),
-                .plain("? Tap "),
-                .gold("GET MORE"),
-                .plain(" above — I'll hold your items!")
-            ])
-        } else {
-            currentTip = MerchantTip(segments: [
-                .plain("Not enough "),
-                .gold("gold"),
-                .plain("? Tap "),
-                .gold("GET MORE"),
-                .plain(" above — I'll hold your items!")
-            ])
-        }
-    }
-
     // MARK: - Private
 
     private func updateCurrentTip(animated: Bool) {

@@ -151,12 +151,6 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
 
 // MARK: - FTUE State
 
-enum FTUEObjectiveState {
-    case completed
-    case current
-    case locked
-}
-
 // MARK: - Tutorial Step Definitions
 
 /// Each tutorial step is a contextual tooltip shown once on a specific screen.
@@ -306,15 +300,6 @@ struct StarterWeaponRef: Decodable {
     let id: String
 }
 
-struct TutorialStepRequest: Encodable {
-    let characterId: String
-    let step: Int
-}
-
-struct TutorialStepResponse: Decodable {
-    let tutorialStep: Int
-}
-
 struct TutorialSkipResponse: Decodable {
     let tutorialStep: Int
     let tutorialSkipped: Bool
@@ -330,10 +315,6 @@ struct TutorialQuestRequest: Encodable {
     let questId: String
     let action: TutorialQuestAction
     let amount: Int?
-}
-
-struct TutorialQuestProgressResponse: Decodable {
-    let justCompleted: Bool
 }
 
 struct TutorialQuestRewardPayload: Decodable, Equatable {
@@ -507,27 +488,6 @@ final class TutorialManager {
         loadSealsSeen()
     }
 
-    /// State of a specific FTUE objective
-    func ftueState(for objective: FTUEObjective) -> FTUEObjectiveState {
-        if ftueCompleted.contains(objective.rawValue) {
-            return .completed
-        }
-        // Current = first non-completed objective whose prerequisite is done
-        if let prereq = objective.prerequisite {
-            if ftueCompleted.contains(prereq.rawValue) {
-                // Check no earlier uncompleted objective exists
-                let isFirst = FTUEObjective.allCases
-                    .first { !ftueCompleted.contains($0.rawValue) }
-                return isFirst == objective ? .current : .locked
-            }
-            return .locked
-        }
-        // No prerequisite — current if not completed
-        let isFirst = FTUEObjective.allCases
-            .first { !ftueCompleted.contains($0.rawValue) }
-        return isFirst == objective ? .current : .locked
-    }
-
     /// The current active FTUE objective (first uncompleted)
     var currentFTUEObjective: FTUEObjective? {
         FTUEObjective.allCases.first { !ftueCompleted.contains($0.rawValue) }
@@ -558,17 +518,6 @@ final class TutorialManager {
     func dismissFTUE() {
         ftueDismissed = true
         defaults.set(true, forKey: ftueDismissedKey)
-    }
-
-    /// Reset FTUE (for dev/testing)
-    func resetFTUE() {
-        ftueCompleted.removeAll()
-        ftueDismissed = false
-        persistFTUE()
-        ftueSealsSeen = 0
-        ftueFinaleSeen = false
-        defaults.set(0, forKey: ftueSealsSeenKey)
-        defaults.set(false, forKey: ftueSealsSeenKey + ".finale")
     }
 
     private func persistFTUE() {
@@ -637,29 +586,6 @@ final class TutorialManager {
         }
     }
 
-    /// Advance tutorial step on server
-    func advanceTutorialStep(characterId: String) async -> Bool {
-        let nextStep = serverTutorialStep + 1
-        guard nextStep <= 3 else { return false }
-        do {
-            let response: TutorialStepResponse = try await APIClient.shared.post(
-                "/api/tutorial/step",
-                body: TutorialStepRequest(characterId: characterId, step: nextStep)
-            )
-            serverTutorialStep = response.tutorialStep
-            AnalyticsService.shared.track(.onboardingStep, ["step": .int(response.tutorialStep)])
-            if response.tutorialStep >= 3 {
-                AnalyticsService.shared.track(.tutorialComplete, ["skipped": false])
-            }
-            return true
-        } catch {
-            #if DEBUG
-            print("Tutorial step advance failed:", error)
-            #endif
-            return false
-        }
-    }
-
     /// Skip tutorial entirely
     func skipTutorial(characterId: String, referralCode: String? = nil) async -> Bool {
         do {
@@ -676,27 +602,6 @@ final class TutorialManager {
             print("Tutorial skip failed:", error)
             #endif
             return false
-        }
-    }
-
-    /// Update quest progress on server
-    func updateQuestProgress(characterId: String, questId: String, amount: Int = 1) async {
-        do {
-            let _: TutorialQuestProgressResponse = try await APIClient.shared.post(
-                "/api/tutorial/quest",
-                body: TutorialQuestRequest(
-                    characterId: characterId,
-                    questId: questId,
-                    action: .progress,
-                    amount: amount
-                )
-            )
-            // Refresh state
-            await fetchTutorialState(characterId: characterId)
-        } catch {
-            #if DEBUG
-            print("Quest progress update failed:", error)
-            #endif
         }
     }
 

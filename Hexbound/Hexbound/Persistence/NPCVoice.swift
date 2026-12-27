@@ -120,11 +120,6 @@ final class NPCVoice {
         stop()
     }
 
-    /// True when a recording exists for `text` (used by previews / QA).
-    func hasRecording(for text: String) -> Bool {
-        manifest[Self.normalize(text)] != nil
-    }
-
     /// Who voices `text` — read from the recording name (`npc_<speaker>_<hash>`),
     /// so the face on screen always matches the voice. nil for silent lines.
     func speaker(for text: String) -> NPCSpeaker? {

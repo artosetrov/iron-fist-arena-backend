@@ -205,9 +205,7 @@ final class PassiveTreeViewModel {
     }
 
     func isUnlocked(_ node: PassiveNode) -> Bool { unlockedIds.contains(node.id) }
-    func isUnlockable(_ node: PassiveNode) -> Bool { unlockableIds.contains(node.id) }
     func isPending(_ node: PassiveNode) -> Bool { pendingRanks[node.id] != nil }
-    func pendingTargetRank(_ node: PassiveNode) -> Int? { pendingRanks[node.id] }
 
     /// Reachable now: learned (or staged) already, a start node, or next to one that is.
     func isReachable(_ node: PassiveNode) -> Bool {

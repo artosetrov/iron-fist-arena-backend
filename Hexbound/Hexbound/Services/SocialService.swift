@@ -121,10 +121,6 @@ class SocialService {
         return await performAction(characterId: characterId, targetId: targetId, action: "block")
     }
 
-    func unblockUser(characterId: String, targetId: String) async -> Bool {
-        return await performAction(characterId: characterId, targetId: targetId, action: "unblock")
-    }
-
     private func performAction(characterId: String, targetId: String, action: String) async -> Bool {
         do {
             let body = SocialFriendActionRequest(
@@ -217,7 +213,6 @@ class SocialService {
         }
     }
 }
-
 
 // MARK: - Report dialog (SwiftUI)
 

@@ -29,37 +29,6 @@ struct HubLogoButton: View {
 
 // MARK: - Screen Layout (uses HubLogoButton)
 
-struct ScreenLayout<Content: View>: View {
-    let title: String
-    let content: Content
-    @Environment(AppState.self) private var appState
-
-    init(title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
-            content
-        }
-        .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text(title)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-        }
-    }
-}
-
 // MARK: - Screen Backdrop (a painted room behind a whole screen)
 
 /// The room a screen happens in, painted in the house pen-and-ink style
