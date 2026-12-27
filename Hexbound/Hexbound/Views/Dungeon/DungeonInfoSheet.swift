@@ -212,12 +212,24 @@ struct DungeonInfoSheet: View {
     @ViewBuilder
     private func cardLoot(of boss: BossInfo, judge: LootJudge?) -> some View {
         let own = Array(boss.trophies.prefix(2))
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(spacing: own.count > 1 ? LayoutConstants.spaceMD : LayoutConstants.spaceSM) {
             ForEach(own) { loot in
                 LootSlot(loot: loot, side: 46)
                     .overlay(alignment: .topTrailing) {
                         if judge?.fit(of: loot).isUpgrade == true {
                             ItemSlotMark(kind: .better, size: 20).offset(x: 6, y: -6)
+                        }
+                    }
+                    // Two things: each carries its own chance on the lower edge of its square.
+                    .overlay(alignment: .bottom) {
+                        if own.count > 1, let chance = loot.chanceText {
+                            Text(chance)
+                                .font(DarkFantasyTheme.itemCardLabel)
+                                .foregroundStyle(DarkFantasyTheme.goldBright)
+                                .fixedSize()
+                                .shadow(color: DarkFantasyTheme.livingDark, radius: 1)
+                                .shadow(color: DarkFantasyTheme.livingDark, radius: 2, y: 1)
+                                .offset(y: LayoutConstants.spaceSM)
                         }
                     }
             }
@@ -228,7 +240,6 @@ struct DungeonInfoSheet: View {
                     .scaledToFit()
                     .frame(width: 42, height: 42)
             }
-            // Two things leave no room for their chances: those are in the lair.
             if own.count < 2, let chance = (own.first ?? boss.randomGear)?.chanceText {
                 Text(chance)
                     .font(DarkFantasyTheme.dungeonChance)
