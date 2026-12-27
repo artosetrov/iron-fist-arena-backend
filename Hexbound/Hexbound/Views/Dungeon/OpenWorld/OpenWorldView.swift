@@ -483,10 +483,11 @@ struct OpenWorldView: View {
             }
             .frame(height: layout.size.height)
             .offset(y: selection == nil ? (reduceMotion ? 0 : 140) : 0)
-            .opacity(selection == nil ? 0 : 1)
+            // Never over the map of the world, whoever asked for the card.
+            .opacity(selection == nil || atlas.isOpen ? 0 : 1)
             // Not `.disabled`: the plate would flash grey on the way in.
-            .allowsHitTesting(selection != nil && darkness == nil)
-            .accessibilityHidden(selection == nil)
+            .allowsHitTesting(selection != nil && darkness == nil && !atlas.isOpen)
+            .accessibilityHidden(selection == nil || atlas.isOpen)
         }
     }
 
@@ -541,7 +542,7 @@ struct OpenWorldView: View {
             VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
                 .modifier(StepsAway(isAway: atlas.land != nil
                     ? atlas.layout.cardMeetsRail
-                    : selection.map { !layout.fits(circles: stage.isFar ? 6 : 5, over: shape(of: $0)) } ?? false))
+                    : atlas.isOpen ? false : selection.map { !layout.fits(circles: stage.isFar ? 6 : 5, over: shape(of: $0)) } ?? false))
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
         .padding(.top, layout.navTop)
