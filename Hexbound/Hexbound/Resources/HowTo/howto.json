@@ -1,0 +1,186 @@
+{
+ "arena": {
+  "goal": {
+   "en": "Two fighters, two dice each. Fight until one goes down.",
+   "ru": "Два бойца, у каждого две кости. Бой идёт, пока один не упадёт."
+  },
+  "steps": [
+   {
+    "pic": "duel-1",
+    "head": {
+     "en": "Four dice",
+     "ru": "Четыре кости"
+    },
+    "text": {
+     "en": "Yours are always on the left, his on the right. Top (1): your blow against his shield. Bottom (2): his blow against your shield.",
+     "ru": "Твои всегда слева, его справа. Сверху (1): твой удар против его щита. Снизу (2): его удар против твоего щита."
+    },
+    "ratio": 0.914
+   },
+   {
+    "pic": "duel-2",
+    "head": {
+     "en": "Same place or not",
+     "ru": "Туда же или нет"
+    },
+    "text": {
+     "en": "Left: the blow and the shield came to one place. Blocked, no harm done. Right: he struck the head, the shield covered the legs. The blow goes through.",
+     "ru": "Слева удар и щит пришлись в одно место: отбито, урона нет. Справа били в голову, а щит закрыл ноги: удар прошёл."
+    },
+    "ratio": 1.218
+   },
+   {
+    "pic": "duel-3",
+    "head": {
+     "en": "Where to strike",
+     "ru": "Куда бить"
+    },
+    "text": {
+     "en": "The head: a crit, the hardest blow. The chest: a plain one. The legs: a little weaker, but his guard breaks, and next round he has no shield.",
+     "ru": "Голова: крит, самый тяжёлый удар. Грудь: обычный. Ноги: чуть слабее, зато защита сбита, и в следующем раунде он без щита."
+    },
+    "ratio": 1.117
+   },
+   {
+    "pic": "duel-4",
+    "head": {
+     "en": "Do not like the throw?",
+     "ru": "Не нравится бросок?"
+    },
+    "text": {
+     "en": "Spend Focus. Two crystals (1): the die is thrown again. Four (2): tap a place on the body and choose it yourself. One change a round. Then press FIGHT.",
+     "ru": "Трать фокус. Два кристалла (1): кость бросят снова. Четыре (2): ткни в нужное место на теле и выбери сам. Одна замена за раунд. Потом жми FIGHT."
+    },
+    "ratio": 1.218
+   }
+  ],
+  "tips": [
+   {
+    "en": "Look at your guard first. If his blow goes to your head and you are open, that is what Focus is for.",
+    "ru": "Сначала смотри на свою защиту. Он бьёт в голову, а ты открыт? Вот на это фокус и нужен."
+   },
+   {
+    "en": "Focus grows by one a round and stops at five. At five do not save: spend.",
+    "ru": "Фокус растёт на один за раунд и упирается в пять. Накопил пять, не копи дальше, трать."
+   },
+   {
+    "en": "You hit the legs? Next round he is without a shield. Keep Focus for a blow to the head.",
+    "ru": "Попал в ноги? В следующем раунде он без щита. Прибереги фокус на удар в голову."
+   },
+   {
+    "en": "If your blow already goes through and your guard holds, change nothing. Just fight.",
+    "ru": "Удар и так проходит, а защита держит? Ничего не меняй. Просто бей."
+   }
+  ],
+  "win": {
+   "en": "He is out of health.",
+   "ru": "У него кончилось здоровье."
+  },
+  "lose": {
+   "en": "You are out of yours, or you left the fight.",
+   "ru": "Оно кончилось у тебя, или ты ушёл из боя."
+  }
+ },
+ "runaway-cart": {
+  "goal": {
+   "en": "Load the gold and do not tip the cart.",
+   "ru": "Грузи золото и не опрокинь вагонетку."
+  },
+  "steps": [
+   {
+    "pic": "cart-1",
+    "head": {
+     "en": "Tap the gold",
+     "ru": "Хватай золото"
+    },
+    "text": {
+     "en": "What flies on the left falls on the left side of the cart. What flies on the right falls on the right.",
+     "ru": "Что летит слева, падает на левый борт. Что летит справа, на правый."
+    },
+    "ratio": 0.914
+   },
+   {
+    "pic": "cart-3",
+    "head": {
+     "en": "It has weight",
+     "ru": "У него есть вес"
+    },
+    "text": {
+     "en": "A coin weighs one, a nugget three, bars six. The heavier, the more gold.",
+     "ru": "Монета весит один, самородок три, слитки шесть. Чем тяжелее, тем больше золота."
+    },
+    "ratio": 2.01
+   },
+   {
+    "pic": "cart-2",
+    "head": {
+     "en": "Keep it level",
+     "ru": "Держи ровно"
+    },
+    "text": {
+     "en": "The left side is heavier, and the cart leans. Take from the right to even it out. Lean too far, and it goes over.",
+     "ru": "Левый борт тяжелее, и вагонетка кренится. Бери справа, чтобы выровнять. Перекосит сильно, и она ляжет."
+    },
+    "ratio": 0.914
+   },
+   {
+    "pic": "cart-4",
+    "head": {
+     "en": "Too heavy? Throw it out",
+     "ru": "Перегруз? Выкинь"
+    },
+    "text": {
+     "en": "Tap the heavy side of the cart itself: the last piece flies out, and its gold with it. That is cheaper than tipping.",
+     "ru": "Ткни в тяжёлый борт самой вагонетки: последний кусок вылетит вместе со своим золотом. Это дешевле, чем опрокинуться."
+    },
+    "ratio": 0.914
+   },
+   {
+    "pic": "cart-5",
+    "head": {
+     "en": "What else is on the road",
+     "ru": "Что ещё на пути"
+    },
+    "text": {
+     "en": "A keg: hands off. A boulder: three taps or more. A bat: one, or it steals. A glowing wall: six, and there is a chest behind it.",
+     "ru": "Бочка: не трогай. Валун: три тапа или больше. Мышь: один, иначе украдёт. Светящаяся стена: шесть, за ней сундук."
+    },
+    "ratio": 1.34
+   },
+   {
+    "pic": "cart-6",
+    "head": {
+     "en": "The lift: go or stop",
+     "ru": "Подъёмник: дальше или хватит"
+    },
+    "text": {
+     "en": "Every twenty seconds there is a lift. Haul Up: all the gold is yours. Go Deeper: gold is worth more, but the cart tips sooner. Tipped: half is left.",
+     "ru": "Каждые двадцать секунд подъёмник. Haul Up: всё золото твоё. Go Deeper: золото дороже, но вагонетка валится легче. Опрокинулся: останется половина."
+    },
+    "ratio": 1.748
+   }
+  ],
+  "tips": [
+   {
+    "en": "Load the sides in turn: left, right, left. Then there is nothing to straighten out.",
+    "ru": "Грузи борта по очереди: левый, правый, левый. Тогда и выравнивать нечего."
+   },
+   {
+    "en": "Keep taking and the Golden Vein fills up. While it runs, gold weighs nothing: grab everything.",
+    "ru": "Хватай без остановки, и заполнится золотая жила. Пока она идёт, золото ничего не весит: греби всё."
+   },
+   {
+    "en": "A ride never pays more than its limit. The lift shows it: once you have it, go up.",
+    "ru": "Больше потолка поездка не заплатит. Подъёмник его покажет: набрал, поднимайся."
+   }
+  ],
+  "win": {
+   "en": "You hauled the cart up.",
+   "ru": "Ты поднял вагонетку наверх."
+  },
+  "lose": {
+   "en": "It tipped over. Half of the load is still yours.",
+   "ru": "Она опрокинулась. Половина груза всё равно твоя."
+  }
+ }
+}
