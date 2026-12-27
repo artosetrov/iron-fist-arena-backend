@@ -1195,7 +1195,6 @@
 		851C837AEE3485F0447C5271 /* DailyQuestsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuestsViewModel.swift; sourceTree = "<group>"; };
 		8680209AC977567266A09DA1 /* defeat-sting.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "defeat-sting.mp3"; path = "Hexbound/Resources/Audio/BGM/defeat-sting.mp3"; sourceTree = SOURCE_ROOT; };
 		86950AC4E5F14D02EB978CC4 /* ContextualHintProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextualHintProvider.swift; sourceTree = "<group>"; };
-		877EA698C6CB6187721D94A8 /* Applogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Applogo.png; sourceTree = "<group>"; };
 		8825D55175E1FECF38EF971F /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
 		8832D5981A718B505131DA10 /* ui_purchase.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_purchase.caf; sourceTree = "<group>"; };
 		8870F2B4BB738AA326CE4191 /* combat_heal.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_heal.caf; sourceTree = "<group>"; };
@@ -2772,7 +2771,6 @@
 		FD066CAA89D84FCA763443C8 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				877EA698C6CB6187721D94A8 /* Applogo.png */,
 				5E9F432E444EE871124DC12E /* Assets.xcassets */,
 				E414D292A1F428053E90D29B /* LivingWorlds */,
 				DEED00000000000000000003 /* Deeds */,
