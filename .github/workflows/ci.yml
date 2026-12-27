@@ -106,6 +106,17 @@ jobs:
       - name: The boss cards name the same places
         run: python3 scripts/living_places.py --check
 
+  plate-lettering:
+    name: Lettering Fits Its Plates
+    # Words set over a painted piece of a fixed height are drawn over its rim
+    # when they need more room than it has, and nothing says so. The script
+    # adds the lines up with the game's own font files.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fixed heights against what their content needs
+        run: python3 scripts/check_plate_lettering.py
+
   ios-release-config:
     name: iOS Release Config Preflight
     runs-on: ubuntu-latest

@@ -237,7 +237,6 @@ struct ClaimRewardModalView: View {
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)
-        .frame(height: 50)
         .opacity(showButton ? 1 : 0)
         .offset(y: showButton ? 0 : 15)
         .shimmer(color: DarkFantasyTheme.goldBright, duration: 2.5)

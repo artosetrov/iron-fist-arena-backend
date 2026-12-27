@@ -12,6 +12,10 @@ struct SettingsDetailView: View {
     @State private var vm = SettingsViewModel()
     @State private var page = SettingsPage.tab(.profile)
     @State private var question: SettingsQuestion.Kind?
+    #if DEBUG
+    /// The Developer page: every strike of a storm shows him (`Omen`), until the app is closed.
+    @State private var showsOmenAlways = Omen.test != nil
+    #endif
 
     /// Where the iron plate begins on the 402-point board.
     private static let plateTop: CGFloat = 309
@@ -168,6 +172,14 @@ struct SettingsDetailView: View {
                             note: language("All screens, Living dungeons switch", "Все экраны и Living dungeons")) {
                 appState.mainPath.append(AppRoute.screenCatalog)
             }
+            #if DEBUG
+            SettingsLeverRow(icon: "icon-bolt", title: language("He looks at every strike", "Он смотрит в каждую молнию"),
+                             note: language("The storm's omen, to check it", "Знамение грозы, для проверки"),
+                             isOn: Binding(get: { showsOmenAlways }, set: {
+                                 showsOmenAlways = $0
+                                 Omen.test = $0 ? .every : nil
+                             }))
+            #endif
         }
     }
 }

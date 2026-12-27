@@ -15,6 +15,8 @@ enum GraphicsLoad {
         var weather = true
         var shake = true
         var easesOff = true
+        /// The sky over the city and the land outside it; nil: the hour picks.
+        var sky: CityWeather? = nil
     }
 
     /// Views that draw embers and fog watch this key themselves.

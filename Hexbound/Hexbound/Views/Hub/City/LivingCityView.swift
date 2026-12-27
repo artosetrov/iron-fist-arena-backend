@@ -105,6 +105,7 @@ struct LivingCityView: View {
         stage.onTouch = { hideNote() }
         stage.onStorm = { SFXManager.shared.play(.rainAmbient) }
         stage.onStrike = { SFXManager.shared.play(.thunderRumble) }
+        stage.onOmen = { HapticManager.heavy() }
         // Half a sign: letters of about 10 pt, the iron straps.
         stage.signs = cityBuildings.compactMap { building in
             CityMap.sign(of: building.id).map { ($0.x, CGFloat(building.label.count) * 5 + 26) }

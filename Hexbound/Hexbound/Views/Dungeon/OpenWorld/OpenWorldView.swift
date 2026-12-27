@@ -155,8 +155,19 @@ struct OpenWorldView: View {
         let model = vm ?? DungeonSelectViewModel(appState: appState, cache: cache)
         model.primeFromCache()
         let isFirst = vm == nil
+        #if DEBUG
+        if WorldPreviewView.mode != nil { WorldPreviewView.stage = stage }
+        #endif
         stage.isStill = reduceMotion
         stage.onTouch = { touched() }
+        stage.onStrike = { isOmen in
+            SFXManager.shared.play(.thunderRumble)
+            // He was seen, with his left hand on: the witness has something to ask in the city.
+            if isOmen {
+                HapticManager.heavy()
+                CityTalk.hear(Omen.rumour)
+            }
+        }
         refreshMist(model)
         if isFirst {
             vm = model

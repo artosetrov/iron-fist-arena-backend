@@ -48,6 +48,9 @@ final class WorldStage {
     /// Mist per land: where, and 1 = closed … 0 = open.
     @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
     @ObservationIgnored var onTouch: () -> Void = {}
+    /// Lightning over the land: the storm is the city's own (`WeatherClock`). `isOmen`:
+    /// the strike showed He Who Remembers (`Omen`).
+    @ObservationIgnored var onStrike: (_ isOmen: Bool) -> Void = { _ in }
     @ObservationIgnored fileprivate weak var driver: WorldStageController?
     /// Asked for before the screen has a size.
     @ObservationIgnored fileprivate var waiting: Flight?
@@ -214,16 +217,24 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         addChild(host)
         host.safeAreaRegions = []
         host.view.backgroundColor = .clear
+        // The names stand on plates of a fixed height: the phone's text size
+        // must not grow them. A hosting controller of its own takes that size
+        // from UIKit, past the root's `.dynamicTypeSize`.
+        host.view.minimumContentSizeCategory = .large
+        host.view.maximumContentSizeCategory = .large
         host.view.frame = ground.bounds
         ground.addSubview(host.view)
         host.didMove(toParent: self)
 
         canvas.frameState = { [weak self] in
-            guard let self else { return (WorldCamera(center: .zero, zoom: 1), 0, []) }
+            guard let self else { return (WorldCamera(center: .zero, zoom: 1), 0, [], CitySky(.skullMoon)) }
             let step = self.frameStep
             self.frameStep = 0
-            return (self.camera, self.clock, self.stage.veils(step: step))
+            // The sky over the land is the sky over the city.
+            let sky = WeatherClock.shared.sky(step: step, isStill: self.stage.isStill)
+            return (self.camera, self.clock, self.stage.veils(step: step), sky)
         }
+        canvas.onStrike = { [weak self] isOmen in self?.stage.onStrike(isOmen) }
     }
 
     private static let maxZoom: CGFloat = 1.7

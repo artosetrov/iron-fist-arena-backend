@@ -22,6 +22,12 @@ final class CharacterSelectionViewModel {
         error = nil
 
         #if DEBUG
+        if let heroes = DuelPreviewView.gateRoster {
+            characters = heroes
+            selectedCharacterId = heroes.first?.id
+            isLoading = false
+            return
+        }
         if let hero = DuelPreviewView.gateHero {
             characters = [hero]
             selectedCharacterId = hero.id

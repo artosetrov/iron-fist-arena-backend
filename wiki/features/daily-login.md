@@ -43,8 +43,8 @@ On first launch of each new game-day, players see a popup awarding the day's rew
 
 ### Views
 
-- `Hexbound/Hexbound/Views/DailyLogin/DailyLoginDetailView.swift` — "A · chests of the week" (2026-11-04): DAY N OF 7 + streak pill over the treasure vault (`DescentBackdrop`, night grade), today's chest, the week of seven chests, OPEN THE CHEST / TO THE CASTLE, "Tomorrow: … · wooden chest"
-- `Hexbound/Hexbound/Views/DailyLogin/DailyTributeViews.swift` — `TributeChestStage` (rocks until tapped; opened: rays, burst, reward rises), `TributeWeekStrip`, `TributeStreakPill`, chest tiers (days 1–3 wood, 4–5 iron, 6 gold — `rush2-chest-*`; day 7 the amethyst reliquary `tribute-chest-gem-*`; presentation only)
+- `Hexbound/Hexbound/Views/DailyLogin/DailyLoginDetailView.swift` — the week's chests in the vault (2026-11-04, restaged 2026-12-26): DAY N OF 7 + streak pill over the treasure vault (`DescentBackdrop` with `bg-tribute-vault`, 9:16, night grade, the room runs to the bottom edge — no plate under the week), today's chest on the tribute stone, the week on a stone ledge, OPEN THE CHEST / TO THE CASTLE, "Tomorrow: … · bone casket"
+- `Hexbound/Hexbound/Views/DailyLogin/DailyTributeViews.swift` — `TributeChestStage` (the chest on `tribute-plinth`, its name and reward over it; rocks until tapped; opened: rays, burst, reward rises), `TributeWeekLedge` (seven blocks of `tribute-ledge`, a chest on each, day and reward on the block's face, `slot-seal-claimed` stamped on an opened one), `TributeStreakPill`, `TributeChest` — seven chests, one a day: pauper's box, apothecary's case, oak chest, bone casket, chained strongbox, king's coffer, amethyst reliquary (`tribute-chest-*` and the Descent's `rush2-chest-*`; presentation only). The stone and the ledge go through `descentNightGrade` like the room. Art: `docs/08_prompts/DAILY_TRIBUTE_PIGEON_POST_ART_2026-12-26.md`
 - `Hexbound/Hexbound/Views/DailyLogin/DailyLoginPopupView.swift` — legacy, unused
 
 ### ViewModel

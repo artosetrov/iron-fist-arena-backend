@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "tribute-chest-bone-open.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "tribute-chest-bone-open@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "tribute-chest-bone-open@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
