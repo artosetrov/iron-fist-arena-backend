@@ -386,7 +386,7 @@ extension NPCSpeaker {
     /// their trade ("Arena Master"): the voices are filed under it.
     var name: String {
         switch self {
-        case .tavern: "Grothmund"
+        case .tavern: "Grotmund"
         case .arena: "Kazzar"
         case .merchant: "Snirk"
         case .scavenger: "Rix"

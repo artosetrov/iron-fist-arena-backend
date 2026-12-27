@@ -23,10 +23,10 @@ The world is cursed. The curse is called **The Hex** — an ancient magical corr
 - A god died. Five peoples carved his bones into dice and hammered runes into them.
 - His last breath is the Hex. The **Fate Dragon** drank it and has never lost a throw.
 - Since then every quarrel is settled by throwing the bones.
-- **Grothmund**, the tavern keeper, tells it. He threw against the dragon and lost everything he had, his flesh included.
+- **Grotmund**, the tavern keeper, tells it. He threw against the dragon and lost everything he had, his flesh included.
 - The dragon is the last fight of the game, planned for a team. It takes four, one of each class. Until then his lair can only be looked at: the cave in the far corner of the open world.
 
-This is Grothmund's version. "Nobody knows its origin" stays true for everyone else in the world.
+This is Grotmund's version. "Nobody knows its origin" stays true for everyone else in the world.
 
 ### Effects of The Hex
 

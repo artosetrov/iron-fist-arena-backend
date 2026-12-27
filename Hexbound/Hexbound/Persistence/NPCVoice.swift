@@ -188,7 +188,7 @@ enum NPCSpeaker: String, CaseIterable {
     /// Mirrors `SPEAKER` in `scripts/npc_voice/build_catalog.py`.
     init?(npcName: String) {
         switch npcName {
-        case "Tavern Keeper", "Tavern Keeper Grothmund", "Guide": self = .tavern
+        case "Tavern Keeper", "Tavern Keeper Grotmund", "Guide": self = .tavern
         case "Arena Master": self = .arena
         case "Merchant": self = .merchant
         case "Sage": self = .sage

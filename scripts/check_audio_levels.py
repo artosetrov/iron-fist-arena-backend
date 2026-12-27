@@ -25,7 +25,7 @@ Four rules, in order of how objective they are:
      check_a11y.py: it catches NEW drift and never blocks on the old.
 
   4. SPEECH BAND. A voice line has to be loud where a phone speaker plays.
-     Grothmund sat at -16 LUFS like every other NPC and nobody could hear him
+     Grotmund sat at -16 LUFS like every other NPC and nobody could hear him
      (2026-12-26): nearly all of that level was his 77 Hz fundamental, and
      what an iPhone speaker reproduces (300 Hz up) lay 19 dB under it. So a
      line in `NPC/` whose speech band is more than SPEECH_UNDER_DB under the
