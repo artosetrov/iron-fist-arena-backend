@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// The hero standing in the portrait frame he wears — the centre of the doll on
-/// the Hero screen and on a profile (2026-12-18, Art: "the hero in the centre
+/// The hero standing in the portrait frame he wears — on the
+/// cards of the gate (2026-12-18, Art: "the hero in the centre
 /// must be in the frame that is selected or bought in the shop").
 ///
 /// Top to bottom inside the portrait cell: the painted arch (`PortraitFrameArt`,
 /// the same frames as the duel) with the whole figure in its window, the level on
 /// a gold seal and the class on an iron stud at the window's upper corners, the
 /// name on the iron ribbon across the frame's foot, the class line, and the
-/// caller's info (XP for your hero, rank and rating for someone else's), and with
-/// `hp` the forged HP bar at the cell's foot (Art, 2026-12-27: "the HP bar under
-/// the avatar, the avatar higher").
+/// caller's info (XP for your hero, rank and rating for someone else's).
 ///
 /// A null or unknown frame key is the standard wood-and-iron arch.
 struct HeroDollPortrait<Info: View>: View {
@@ -23,35 +21,14 @@ struct HeroDollPortrait<Info: View>: View {
     var prestige: Int? = nil
     /// The hero's id: a bot without a skin keeps the face it has in the arena.
     var seed: String? = nil
-    /// HP under the portrait. The doll then stands as high as its frame's crest
-    /// allows, and the window gives way if the cell is too short for it all.
-    var hp: HP? = nil
     /// The portrait cell this view fills.
     let size: CGSize
     @ViewBuilder var info: () -> Info
 
-    struct HP: Equatable {
-        let current: Int
-        let max: Int
-    }
-
-    /// The window's width and the room above it for the frame's crest.
-    private func seat(for art: PortraitFrameArt) -> (window: CGFloat, headroom: CGFloat) {
-        let full = size.width * LayoutConstants.heroFrameWindow
-        guard hp != nil else {
-            return (full.rounded(), full.rounded() * LayoutConstants.heroFrameHeadroom)
-        }
-        // Every crest is its own height: this one's tip, not the tallest frame's,
-        // decides how high the hero stands.
-        let rise = LayoutConstants.heroFrameCrestRise
-        let room = size.height + rise - LayoutConstants.heroFrameFoot
-        let window = min(full, room / (art.spillAbove + LayoutConstants.heroFrameWindowAspect)).rounded(.down)
-        return (window, max(0, window * art.spillAbove - rise))
-    }
-
     var body: some View {
         let art = PortraitFrameArt.worn(frameKey)
-        let (windowW, headroom) = seat(for: art)
+        let windowW = (size.width * LayoutConstants.heroFrameWindow).rounded()
+        let headroom = windowW * LayoutConstants.heroFrameHeadroom
         let windowH = (windowW * LayoutConstants.heroFrameWindowAspect).rounded()
         let tile = CGSize(width: windowW, height: windowH)
         let seal = (windowW * LayoutConstants.heroFrameSeal).rounded()
@@ -130,11 +107,6 @@ struct HeroDollPortrait<Info: View>: View {
             )
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 1.5, y: 1)
             .padding(.top, LayoutConstants.space2XS)
-
-            if let hp {
-                HPBarView(currentHp: hp.current, maxHp: hp.max, size: .large)
-                    .padding(.top, LayoutConstants.spaceXS)
-            }
         }
         .frame(width: size.width, height: size.height, alignment: .top)
         .contentShape(Rectangle())

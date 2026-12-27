@@ -135,8 +135,6 @@ enum LayoutConstants {
 
     // MARK: - Hero Integrated Card
 
-    static let heroCardRadius: CGFloat = radiusLG          // 12
-    static let heroCardPadding: CGFloat = spaceMS          // 12
     static let heroSlotGap: CGFloat = spaceMS              // 12
     static let heroSlotRadius: CGFloat = radiusLG          // 12 — same as cardRadius
     static let heroBarHeight: CGFloat = 28                 // HP bar with text inside (unique)
@@ -148,8 +146,6 @@ enum LayoutConstants {
     static let heroFrameWindow: CGFloat = 0.70             // window width ÷ the portrait cell's width
     static let heroFrameWindowAspect: CGFloat = 1.14       // every frame's window: height ÷ width
     static let heroFrameHeadroom: CGFloat = 0.36           // room above the window for the crest, ÷ window width
-    static let heroFrameCrestRise: CGFloat = 8             // with HP in the cell: how far a crest climbs into the card's top padding
-    static let heroFrameFoot: CGFloat = 121                // with HP in the cell: ribbon, class line, XP, HP bar and the gap under it
     static let heroFrameSeal: CGFloat = 0.34               // the level seal ÷ window width
     static let heroFrameStud: CGFloat = 0.27               // the class stud ÷ window width
     static let heroFrameRibbonOverlap: CGFloat = 12        // how far the name ribbon climbs onto the frame's foot
