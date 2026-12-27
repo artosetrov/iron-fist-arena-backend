@@ -16,6 +16,10 @@ as it is, so it can be played on a phone from the real map, before each deed is 
   while the server pays nobody), and tells the app how it went (`webkit.messageHandlers.deed`:
   `{type: "result", spot, win, mult}`, `{type: "close"}`). After a win at a go that pays, the app answers with
   `HX.reward({ gold, xp })`, or `HX.reward({ failed: true })` when no word came back from the server.
+- While the page loads the app holds its own curtain over it (`DeedCurtain`, 2026-12-27): the place's room
+  (`Deeds/a/bg-<id>.webp`, framed as the page frames it), its name and the forged seal. The page says
+  `{type: "ready"}` once the painting and the lettering are in, and the curtain fades. No word in six seconds: a
+  **Leave** button.
 - Spot ids are `WorldSpot.art`, except `chest` → `wreck` and `dice` → `cross`. The server's table uses the same ids.
 
 ## The rules in the Book (2026-12-27)
