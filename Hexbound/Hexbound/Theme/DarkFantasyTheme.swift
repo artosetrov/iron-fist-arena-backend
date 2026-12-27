@@ -821,10 +821,10 @@ enum DarkFantasyTheme {
     static let loreRow = Font.custom(displayFace, size: 22)
     static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
     static let loreLabel = Font.custom("Oswald-Regular", size: 16)
-    // Settings (2026-12-26): the Library's faces a size up, for rows read at arm's length.
-    static let machineText = Font.custom("IM_FELL_English_Roman", size: 20)
-    static let machineNoteFace = Font.custom("IM_FELL_English_Italic", size: 17)
-    static let machineNoteFaceCyrillic = Font.custom("OldStandardTT-Italic", size: 16)
+    // Settings (2026-12-26): rows and small print in Oswald, like the orbs' labels, in both
+    // languages. Art turned the Library's serifs down here.
+    static let machineText = Font.custom("Oswald-Regular", size: 20)
+    static let machineNoteFace = Font.custom("Oswald-Regular", size: 16)
     static let machineCode = Font.custom("Oswald-Regular", size: 29)
     static let worldNameCyrillic = Font.custom("RuslanDisplay", size: 28)
     static let cardTitle = Font.custom(displayFace, size: 21)

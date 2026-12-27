@@ -317,7 +317,7 @@ struct SettingsGraphicsPage: View {
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(spacing: LayoutConstants.spaceMS) {
                 SettingsPorthole(icon: "icon-bolt")
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: language.machineNoteLift) {
                     Text(title)
                         .font(language.machineText)
                         .foregroundStyle(DarkFantasyTheme.machineIvory)

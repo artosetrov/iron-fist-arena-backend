@@ -2,16 +2,19 @@ import SwiftUI
 
 // MARK: - Letters
 
-/// The machine is lettered like the Library: Fell and Pirata in English, Old
-/// Standard and Ruslan in Russian.
+/// Headings and plates are lettered like the Library: Pirata in English, Ruslan
+/// in Russian. Rows and small print are Oswald in both (no serifs here).
 extension GameLanguage {
-    var machineText: Font { self == .en ? DarkFantasyTheme.machineText : DarkFantasyTheme.loreTextCyrillic }
-    var machineNote: Font { self == .en ? DarkFantasyTheme.machineNoteFace : DarkFantasyTheme.machineNoteFaceCyrillic }
+    var machineText: Font { DarkFantasyTheme.machineText }
+    var machineNote: Font { DarkFantasyTheme.machineNoteFace }
     var machineHeading: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.sectionCyrillic }
     var machineButton: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.loreRowCyrillic }
     var machineOption: Font { self == .en ? DarkFantasyTheme.loreRow : DarkFantasyTheme.loreSpineCyrillic }
     /// Ruslan sits high in its line.
     var machineSink: CGFloat { self == .en ? 0 : LayoutConstants.spaceXS }
+    /// Oswald's line is half again its size: a note is pulled up under its
+    /// title, so a row with a note stays as tall as a row without.
+    var machineNoteLift: CGFloat { -LayoutConstants.spaceXS }
 }
 
 /// Pressed iron goes dim. No sound: each control has its own.
@@ -222,7 +225,7 @@ struct SettingsRowFace<Trailing: View>: View {
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             SettingsPorthole(icon: icon)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: language.machineNoteLift) {
                 Text(title)
                     .font(language.machineText)
                     .foregroundStyle(ink)
