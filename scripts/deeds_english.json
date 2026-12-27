@@ -499,7 +499,6 @@
 "Тропа нашлась. Завтра она будет в другом месте: сосны не любят, когда их запоминают.": "The trail is found. Tomorrow it will be somewhere else: the pines do not like being remembered.",
 "Сначала": "Restart",
 "Корень": "Root",
-"Корней осталось: ": "Roots left: ",
 "Лес услышал": "The forest heard",
 "Корни растут на звук шагов. Ты нашумел трижды. Стоять можно. Уйти уже нет.": "The roots grow toward footsteps. You made noise three times. You may stand. You may no longer leave.",
 "Нора пустая. В глубине что-то выдохнуло и подвинулось ближе.": "The burrow is empty. Something in the deep breathed out and moved closer.",
@@ -507,7 +506,6 @@
 "Пять рядов легли. Те, кто под ними, наконец лежат. Это здесь редкость.": "Five rows are laid. Those under them lie at last. That is rare here.",
 "Класть некуда": "Nowhere to lay",
 "Плиты кончились раньше воды. Мёртвые подвинулись и сели обратно.": "The slabs ran out before the water did. The dead shifted and sat back up.",
-"Оборотов жернова: ": "Turns of the stone: ",
 "Кость вышла. Клеймо кривое, на арене такая выдаст себя на третьем броске. До третьего надо дожить.": "The bone is out. The brand is crooked: in the arena such a die gives itself away on the third throw. You have to live to the third.",
 "Жернов встал": "The stone stopped",
 "Кости в крошку, крошка в пыль. Пыли на мельнице и так хватает.": "Bones to crumbs, crumbs to dust. The mill has dust enough.",
@@ -529,7 +527,6 @@
 "Ходов: ": "Moves: ",
 "Золото Торгулу, кости на мельницу, синее Риксу. Оба стараются не думать про смену, которая до сих пор сдаёт норму.": "Gold to Thorgul, bones to the mill, the blue to Rix. Both try not to think about the shift that still meets its quota.",
 "Заклёпка": "Rivet",
-"Заклёпок осталось: ": "Rivets left: ",
 ". В лотке ": ". In the tray ",
 "Грудь открыта": "Its chest is open",
 "Письмо на месте. В нём ответ Гирракса: не когда он вернётся, а к чему он готовился. Дочитывать не хочется.": "The letter is in place. In it is Gyrrax's answer: not when he returns, but what he was preparing for. You do not want to read to the end.",
@@ -1135,5 +1132,8 @@
 "В пещере загораются глаза меньше чем на секунду. Успей нажать «Звонить», пока они открыты.": "Eyes light up in the cave for less than a second. Press \"Ring\" while they are open.",
 "Внизу появятся три кнопки: голова, корпус, ноги. Нажми их в том же порядке. Проговаривай удары вслух, так проще.": "Three buttons appear below: head, chest, legs. Press them in the same order. Say the blows aloud, it helps.",
 "Первая же неверная кнопка, и подход окончен.": "The very first wrong button ends the go.",
-"Чем меньше граней с этой зоной, тем меньше шанс, что он поймает. Нажми кнопку внизу.": "The fewer faces with that zone, the smaller the chance he catches it. Press a button below."
+"Чем меньше граней с этой зоной, тем меньше шанс, что он поймает. Нажми кнопку внизу.": "The fewer faces with that zone, the smaller the chance he catches it. Press a button below.",
+"Заклёпок: ": "Rivets: ",
+"Оборотов: ": "Turns: ",
+"Корней: ": "Roots: "
 }

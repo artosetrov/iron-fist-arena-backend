@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/prisma/schema.prisma",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-prisma-models.mjs",
   "counts": {
-    "models": 69,
+    "models": 70,
     "enums": 19,
-    "totalFields": 896
+    "totalFields": 901
   },
   "enums": {
     "CharacterClass": [
@@ -671,6 +671,13 @@
           "type": "StashItem",
           "optional": false,
           "array": true,
+          "modelRef": true
+        },
+        {
+          "name": "stashChest",
+          "type": "StashChest",
+          "optional": true,
+          "array": false,
           "modelRef": true
         },
         {
@@ -2294,6 +2301,43 @@
           "itemId"
         ]
       ],
+      "uniques": []
+    },
+    "StashChest": {
+      "name": "StashChest",
+      "tableName": "stash_chests",
+      "fields": [
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "user_id",
+          "isId": true
+        },
+        {
+          "name": "tier",
+          "type": "Int",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "boughtAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "bought_at",
+          "default": "now("
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "optional": false,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [],
       "uniques": []
     },
     "PvpMatch": {

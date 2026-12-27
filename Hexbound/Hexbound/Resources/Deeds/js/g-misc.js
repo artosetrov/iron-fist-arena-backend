@@ -5,7 +5,7 @@
 
   // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
   HX.games.rivets = function (ctx) {
-    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (innerHeight <= 700 ? 184 : 236)) / L.h, 1.2);
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - 16 - HX.FRAME() - 76) / L.h, 1.2);
     const goneP = new Set(), goneR = new Set(); let tray = [];
     const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
     const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });
@@ -15,7 +15,7 @@
     const covered = (r) => L.plates.some((q) => q.z > L.plates[r.p].z && !goneP.has(q.z) && q.x - 6 < r.x && r.x < q.x + q.w + 6 && q.y - 6 < r.y && r.y < q.y + q.h + 6);
     function draw() {
       trayEl.replaceChildren(...[0, 1, 2, 3, 4].map((i) => h('i', tray[i] != null ? h('b.rvt.c' + tray[i], { style: { position: 'static', margin: 0, width: '30px', height: '30px' } }) : null)));
-      ctx.info('Заклёпок осталось: ' + (L.rivets.length - goneR.size) + '. В лотке ' + tray.length + ' из ' + L.tray + '. Собирай по три одного цвета.');
+      ctx.info('Заклёпок: ' + (L.rivets.length - goneR.size) + '. В лотке ' + tray.length + ' из ' + L.tray + '. Собирай по три одного цвета.');
     }
     function take(i) {
       const r = L.rivets[i]; if (goneR.has(i) || ctx.over) return;
@@ -90,7 +90,7 @@
   // ---------- Glacier Edge: find yours in the ice ----------
   HX.games.faces = function (ctx) {
     const asks = ctx.demo ? D.FACES : HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
-    const say = h('div.say'), bar = h('i'), grid = h('div.icegrid');
+    const say = h('div.say'), bar = h('i'), grid = h('div.icegrid', { style: { maxWidth: Math.min(380, (ctx.body.clientHeight - 166) / 3 * 4) + 'px' } });
     const order = HX.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     order.forEach((i) => grid.append(h('button', { 'data-i': i, 'aria-label': 'Лицо во льду', on: { click: (e) => pick(i, e.currentTarget) } }, img('ice-' + i))));
     ctx.body.append(say, h('div.timer', bar), grid);

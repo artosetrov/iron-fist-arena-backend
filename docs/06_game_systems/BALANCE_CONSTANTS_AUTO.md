@@ -470,6 +470,15 @@ Valid zones: `head`, `chest`, `legs`
 
 **Derived:** max slots a character can ever reach = 28 + 3 × 10 = 58.
 
+The shared chest (`STASH_CHESTS`), one per account. A bigger one costs the difference.
+
+| Tier | Chest | Places | Gold |
+|---|---|---|---|
+| 1 | Pauper's Crate | 20 | 1500 |
+| 2 | Traveler's Case | 40 | 6000 |
+| 3 | Bone Chest | 70 | 18000 |
+| 4 | Gem Vault | 100 | 45000 |
+
 ## Extra PvP
 
 

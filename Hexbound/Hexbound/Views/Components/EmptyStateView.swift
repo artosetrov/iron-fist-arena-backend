@@ -243,14 +243,6 @@ struct EmptyStateSteps: View {
 extension EmptyStateView {
 
     /// Inventory with no items
-    static var stash: EmptyStateView {
-        EmptyStateView(
-            icon: "shippingbox",
-            title: "Your Chest Is Empty",
-            message: "Open an item in your bag and tap STASH: it waits here for every hero you have."
-        )
-    }
-
     static func inventory(shopAction: @escaping () -> Void) -> EmptyStateView {
         EmptyStateView(
             icon: "backpack",

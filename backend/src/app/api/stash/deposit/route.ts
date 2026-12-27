@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-
-const STASH_MAX_SLOTS = 100
+import { chestSlots } from '@/lib/game/stash-chest'
 
 /**
  * POST /api/stash/deposit — move an unequipped item from character inventory to account stash.
@@ -39,10 +38,16 @@ export async function POST(req: NextRequest) {
           user.id,
         )
 
+        const chest = await tx.stashChest.findUnique({
+          where: { userId: user.id },
+          select: { tier: true },
+        })
+        if (!chest) throw new Error('NO_CHEST')
+
         const stashCount = await tx.stashItem.count({
           where: { userId: user.id },
         })
-        if (stashCount >= STASH_MAX_SLOTS) {
+        if (stashCount >= chestSlots(chest.tier)) {
           throw new Error('STASH_FULL')
         }
 
@@ -85,11 +90,11 @@ export async function POST(req: NextRequest) {
       })
     } catch (error) {
       if (error instanceof Error) {
+        if (error.message === 'NO_CHEST') {
+          return NextResponse.json({ error: 'You have no chest yet', code: 'NO_CHEST' }, { status: 400 })
+        }
         if (error.message === 'STASH_FULL') {
-          return NextResponse.json(
-            { error: 'Stash is full', maxSlots: STASH_MAX_SLOTS },
-            { status: 400 }
-          )
+          return NextResponse.json({ error: 'Your chest is full', code: 'STASH_FULL' }, { status: 400 })
         }
         if (error.message === 'ITEM_NOT_FOUND') {
           return NextResponse.json({ error: 'Item not found in inventory' }, { status: 404 })

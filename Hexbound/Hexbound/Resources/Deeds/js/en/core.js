@@ -6,6 +6,10 @@
   const $ = HX.$ = (s, el) => (el || document).querySelector(s);
   const A = HX.A = (n) => 'a/' + n + (/\.(jpg|webp)$/.test(n) ? '' : '.webp');
   const ZONES = HX.ZONES = ['head', 'chest', 'legs'];
+  // Games played with a finger on the board alone: no row of deeds under the hint.
+  const BOARD = ['queens', 'zip', 'arrows', 'blocks', 'merge', 'dig', 'sort', 'rivets', 'rings', 'liar', 'faces', 'tide'];
+  // The height of the painted frame round a board: its rim, the gap over it and the board's own edge.
+  HX.FRAME = () => (innerHeight <= 700 ? 32 : 66);
   const ZBTN = { head: 'Head', chest: 'Chest', legs: 'Legs' };
   HX.ZRU = { head: 'head', chest: 'chest', legs: 'legs', hand: 'Hand' };
 
@@ -396,6 +400,8 @@
       // right; what helps stands dark on its left; gold takes the loot and leaves. opt.tool: Restart, beside the hint.
       btn(t, cls, fn, opt) { opt = opt || {}; const cap = opt.img ? [img(opt.img), String(opt.n)] : null; const b = h('button.pl.sm' + (cls ? '.' + cls : opt.tool ? '' : '.main') + (cap ? '.hascap' : '') + (opt.tool ? '.tool' : ''), { on: { click: () => { sfx(opt.snd || 'ui_tap', 0.5); fn(b); } } }, h('span.in', opt.icon ? img(opt.icon) : null, t), cap ? h('small.cap', cap) : null); (opt.tool ? this.foot : this.acts).append(b); return b; },
       clear() { this.acts.replaceChildren(); },
+      // The desk takes its full height before the scene is measured, and keeps the row of deeds through the whole game.
+      stand(id) { this.infoEl.dataset.t = ''; this.infoEl.replaceChildren(h('div.score', h('span.sc')), h('p.hint')); this.acts.classList.toggle('keep', !BOARD.includes(id)); },
       // Head, chest or legs: the same three plates wherever a zone is chosen.
       zones(fn) { this.clear(); return ZONES.map((z) => this.btn(ZBTN[z], 'iron', (b) => fn(z, b), { icon: 'dice-emblem-warrior-' + z, snd: 'ui_tap' })); },
       hintBtn(fn) { const price = 150; const b = this.btn('Hint', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Not enough gold.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
@@ -434,7 +440,7 @@
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
     // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its
     // rules instead. The game, and any clock in it, starts after that.
-    const begin = () => { if (!ctx.dead) fn(ctx); };
+    const begin = () => { if (!ctx.dead) { ctx.stand(gid); fn(ctx); } };
     S.rs = S.rs || {}; S.dm = S.dm || {};
     if (HX.DEMO[gid] && !S.dm[gid]) { S.dm[gid] = S.rs[gid] = 1; save(); HX.demo(ctx, gid, begin); }
     else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin, null, true); } else begin();
