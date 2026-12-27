@@ -3,7 +3,7 @@ import SwiftUI
 /// Another player's profile (redone 2026-12-24, Art: "templated and awkward …
 /// use the ready elements from my own profile"). The hero screen's pieces: HERO
 /// with the hero himself, big, in his hall behind the slots (2026-12-27, as on your
-/// own screen), his rank and HP on his chest; the armory behind the other tab;
+/// own screen), his HP on his chest, his rank under the slots; the armory behind the other tab;
 /// STATUS with the arena's pre-fight comparison, then every stat on the same
 /// two bars. What you can do to him stays under the thumb: ally, message, challenge.
 /// Pushed via AppRoute.characterProfile onto the NavigationStack.
@@ -161,13 +161,14 @@ struct CharacterProfileView: View {
                 inspectedItem = item
             },
             portraitInfo: {
-                VStack(spacing: LayoutConstants.space2XS) {
-                    CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
-                    HPBarView(currentHp: profile.currentHp, maxHp: profile.maxHp, size: .large)
-                }
+                // Nothing more on his chest: with the rank here too the name climbed
+                // onto his chin.
+                HPBarView(currentHp: profile.currentHp, maxHp: profile.maxHp, size: .large)
             }
         )
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stageScroll.slotsTop = $0 }
+
+        CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
         // What he wears, by name: what a player buys has to be seen.
         let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
