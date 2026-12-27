@@ -88,8 +88,8 @@ VALUES
 
   -- Crusader lane — primary (balance, tier 2, x=430) -----------------------
   (gen_random_uuid(), 'warrior.crus.iron_will',     'Iron Will',    '+3%/+6%/+9% Magic Resist',                'percent_magic_resist'::"PassiveBonusType", NULL,  3, 2,  160, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: "all resists" → magic resist only
-  (gen_random_uuid(), 'warrior.crus.retribution',   'Retribution',  '+3%/+6%/+9% Damage Reduction',            'damage_reduction'::"PassiveBonusType",   NULL,  3, 2,  160, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: reflect melee
-  (gen_random_uuid(), 'warrior.crus.sanctified',    'Sanctified',   '+10%/+20%/+30% Life Steal',               'lifesteal'::"PassiveBonusType",          NULL, 10, 2,  160, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: heal on block
+  (gen_random_uuid(), 'warrior.crus.retribution',   'Retribution',  '+5%/+10%/+15% Damage Reduction',            'damage_reduction'::"PassiveBonusType",   NULL,  5, 2,  160, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: reflect melee
+  (gen_random_uuid(), 'warrior.crus.sanctified',    'Sanctified',   '+5%/+10%/+15% Life Steal',               'lifesteal'::"PassiveBonusType",          NULL, 5, 2,  160, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: heal on block
 
   -- Crusader lane — mirror (balance, tier 2, x=600) ------------------------
   (gen_random_uuid(), 'warrior.crus.fortitude',     'Fortitude',    '+6%/+12%/+18% Max HP',                    'percent_hp'::"PassiveBonusType",         NULL,  6, 2,  240, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),

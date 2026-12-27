@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { diceHitProfile } from '@/lib/game/combat'
 import { aggregatePassiveBonuses, getRankCosts } from '@/lib/game/passives'
-import { mageWard, createDiceState, rollRound, resolveRound, aiDecide, applyAction, validateAction } from '@/lib/game/dice'
+import { monsterWard, createDiceState, rollRound, resolveRound, aiDecide, applyAction, validateAction } from '@/lib/game/dice'
 import { RUNES, socketsForLevel } from '@/lib/game/runes'
 import { weaponTrait } from '@/lib/game/weapon-traits'
 import { gearPowerFor } from '@/lib/game/gear-effects'
@@ -136,7 +136,7 @@ export async function bossWins(cls: string, foe: Foe, points: number, n: number)
     let w = 0
     for (let i = 0; i < n; i++) {
       const { h, p, o } = draws[i % GEAR_DRAWS], r = rng(i * 7919 + 13)
-      const s = createDiceState({ id: 'h', name: 'h', maxHp: h.maxHp, hit: p.hit, lifesteal: p.lifesteal, agi: h.agi, trait: h.trait, gear: h.gear, ...(points > 0 ? runes(cls, L, b) : botDiceLoadout('b' + (i % 40), cls, L)), ward: mageWard(cls, h.maxHp, DICE.MAGE_WARD) }, { id: 'boss', name: 'boss', maxHp: foe.maxHp, hit: o.hit, agi: foe.agi, boss: true })
+      const s = createDiceState({ id: 'h', name: 'h', maxHp: h.maxHp, hit: p.hit, lifesteal: p.lifesteal, agi: h.agi, trait: h.trait, gear: h.gear, ...(points > 0 ? runes(cls, L, b) : botDiceLoadout('b' + (i % 40), cls, L)), ward: monsterWard(cls, h.maxHp, DICE) }, { id: 'boss', name: 'boss', maxHp: foe.maxHp, hit: o.hit, agi: foe.agi, boss: true })
       rollRound(s, r); let g = 0
       while (!s.finished && g++ < 60) resolveRound(s, r, r)
       if (s.winner === 'p') w++

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
 import { DICE } from '@/lib/game/balance'
-import { createDiceState, mageWard, previewStrike, publicView, resolveRound, WARD_NAME, type DiceState } from '@/lib/game/dice'
+import { createDiceState, monsterWard, previewStrike, publicView, resolveRound, WARD_NAME, type DiceState } from '@/lib/game/dice'
 
 const HEAD = 0, CHEST = 2, LEGS = 4
 
@@ -17,7 +17,7 @@ function hitBy(ward: number, foeAtk = HEAD, guard = LEGS): { s: DiceState; strik
   return { s, strike: ev.find((e) => e.t === 'strike' && e.from === 'o') as unknown as Record<string, unknown> }
 }
 
-describe('Arcane Ward', () => {
+describe('Ward against monsters', () => {
   it('takes the strike before the health does and runs out', () => {
     const { s, strike } = hitBy(100)
     expect(strike).toMatchObject({ out: 'crit', dmg: 124, runes: [WARD_NAME] })
@@ -41,12 +41,13 @@ describe('Arcane Ward', () => {
     s.p.ward = 100
     expect(previewStrike(s, 'o').expected).toBe(124)
   })
-  it('is a mage\'s, a share of his health, and only against monsters', () => {
-    expect(mageWard('mage', 955, DICE.MAGE_WARD)).toBe(191)
-    for (const cls of ['warrior', 'tank', 'rogue']) expect(mageWard(cls, 955, DICE.MAGE_WARD)).toBe(0)
-    expect(mageWard('mage', 955, 0)).toBe(0)
+  it('is a mage\'s and a rogue\'s, a share of his health, and only against monsters', () => {
+    expect(monsterWard('mage', 955, DICE)).toBe(191)
+    expect(monsterWard('rogue', 1000, DICE)).toBe(150)
+    for (const cls of ['warrior', 'tank']) expect(monsterWard(cls, 955, DICE)).toBe(0)
+    expect(monsterWard('mage', 955, { MAGE_WARD: 0, ROGUE_WARD: 0 })).toBe(0)
     const route = readFileSync(join(__dirname, '../../src/app/api/pvp/match/start/route.ts'), 'utf8')
-    expect(route.match(/mageWard\(/g)).toHaveLength(1)
-    expect(route).toContain("ward: opponentType === 'dungeon_boss' || isBeast || isRush ? mageWard(attacker.class")
+    expect(route.match(/monsterWard\(/g)).toHaveLength(1)
+    expect(route).toContain("ward: opponentType === 'dungeon_boss' || isBeast || isRush ? monsterWard(attacker.class")
   })
 })

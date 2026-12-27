@@ -1,5 +1,7 @@
 # Talents and class balance — 2026-12-27
 
+> Later the same day: Sanctified, Retribution and a rogue's Ward, `WARRIOR_ROGUE_VS_BOSSES_2026-12-27.md`.
+
 Without talents the four classes were close. With talents on they were not: nobody had measured the trees in real gear.
 
 Method: `backend/tests/helpers/talent-sim.ts`. Real dice engine, stat points 50/40/10, the best catalog gear of a rarity up to the hero's level, weapon traits and slot effects, level − 1 skill points, only the runes the hero's own talents grant. Three builds a class (each path's keystone and ultimate first, the rest greedy), every build against every build of the other classes, computer play on both sides.

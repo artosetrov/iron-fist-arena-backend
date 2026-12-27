@@ -1,5 +1,7 @@
 # Dungeon bosses and beasts for a hero with talents — 2026-12-27
 
+> Later the same day: Sanctified, Retribution and a rogue's Ward, `WARRIOR_ROGUE_VS_BOSSES_2026-12-27.md`.
+
 `DUNGEON_BOSS_CURVE_2026-12-25.md` set the curve on heroes without talents. A hero who had spent his points won 95–100% of the fights, final bosses included.
 
 ## The rule now
