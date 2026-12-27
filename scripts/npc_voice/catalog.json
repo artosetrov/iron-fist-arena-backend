@@ -2709,6 +2709,24 @@
   "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
  },
  {
+  "id": "npc_sage_c8ccf383",
+  "speaker": "sage",
+  "text": "He was a wall. A wall stands in front of something. I would not repeat that question either.",
+  "key": "hewasawallawallstandsinfrontofsomethingiwouldnotrepeatthatquestioneither",
+  "source": "city",
+  "tts": "He was a wall. A wall stands in front of something. I would not repeat that question either.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_c8ccf383_ru",
+  "speaker": "sage",
+  "text": "He was a wall. A wall stands in front of something. I would not repeat that question either.",
+  "key": "ru:hewasawallawallstandsinfrontofsomethingiwouldnotrepeatthatquestioneither",
+  "source": "city:ru",
+  "tts": "Он был стеной. Стена стоит перед чем-то. Этот вопрос я бы тоже не повторял.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
   "id": "npc_sage_6f8995ab",
   "speaker": "sage",
   "text": "You can. Four days. On the fifth everybody drinks, and drinks greedily.",
@@ -3102,6 +3120,24 @@
   "key": "ru:itiscountingtheknucklesitismissingyouthrowthemeveryevening",
   "source": "city:ru",
   "tts": "Считает, скольких костяшек не хватает. Ты бросаешь их каждый вечер.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_62d54b99",
+  "speaker": "cultist",
+  "text": "Keep your voice down. Forty years we have not asked whose it is. We are not starting tonight.",
+  "key": "keepyourvoicedownfortyyearswehavenotaskedwhoseitiswearenotstartingtonight",
+  "source": "city",
+  "tts": "Keep your voice down. Forty years we have not asked whose it is. We are not starting tonight.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_62d54b99_ru",
+  "speaker": "cultist",
+  "text": "Keep your voice down. Forty years we have not asked whose it is. We are not starting tonight.",
+  "key": "ru:keepyourvoicedownfortyyearswehavenotaskedwhoseitiswearenotstartingtonight",
+  "source": "city:ru",
+  "tts": "Тише. Сорок лет мы не спрашиваем, чья она. Сегодня начинать не будем.",
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {

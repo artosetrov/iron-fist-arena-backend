@@ -23,6 +23,8 @@ final class CityStage {
     @ObservationIgnored var marksArena = false
     @ObservationIgnored var onTouch: () -> Void = {}
     @ObservationIgnored var onStrike: () -> Void = {}
+    /// The strike that has just hit showed him awake (`Omen`).
+    @ObservationIgnored var onOmen: () -> Void = {}
     @ObservationIgnored var onStorm: () -> Void = {}
     /// The signs' halves and hooks, city units: a pan never stops with one cut
     /// by the icon column.
@@ -31,11 +33,8 @@ final class CityStage {
     @ObservationIgnored fileprivate var waiting: Flight?
     @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
 
-    // Weather.
-    @ObservationIgnored private var slot = -1
-    @ObservationIgnored private(set) var weather = CityWeather.skullMoon
-    @ObservationIgnored private var from = CitySky(.skullMoon)
-    @ObservationIgnored private var turned: Float = 1
+    /// One sky with the land outside the wall: `WeatherClock`.
+    var weather: CityWeather { WeatherClock.shared.weather }
 
     struct Flight {
         var center: CGPoint
@@ -103,42 +102,17 @@ final class CityStage {
 
     /// The next sky, until the hour brings its own.
     func turnWeather() {
-        guard GraphicsLoad.drawsWeather else { return }
-        turn(to: weather.next)
-    }
-
-    private func turn(to next: CityWeather) {
-        guard next != weather else { return }
-        from = sky
-        weather = next
-        turned = isStill ? 1 : 0
-        if next == .storm { onStorm() }
-    }
-
-    private var sky: CitySky {
-        let to = CitySky(weather)
-        guard turned < 1 else { return to }
-        return from.turned(to: to, by: turned * turned * (3 - 2 * turned))
+        let clock = WeatherClock.shared
+        let before = clock.weather
+        clock.turnNext(isStill: isStill)
+        if clock.weather == .storm, before != .storm { onStorm() }
     }
 
     fileprivate func sky(step: Double) -> CitySky {
-        guard GraphicsLoad.drawsWeather else {
-            // Weather is off in Settings: one clear night. The hour picks the sky when it is back.
-            weather = .skullMoon
-            slot = -1
-            var clear = CitySky(.skullMoon)
-            clear.fog = 0
-            clear.ember = 0
-            return clear
-        }
-        let now = CityWeather.slot(at: Date())
-        if now != slot {
-            let isFirst = slot < 0
-            slot = now
-            turn(to: CityWeather.at(slot: now))
-            if isFirst { turned = 1 }
-        }
-        turned = min(1, turned + Float(step / 3))
+        let clock = WeatherClock.shared
+        let before = clock.weather
+        let sky = clock.sky(step: step, isStill: isStill)
+        if clock.weather == .storm, before != .storm { onStorm() }
         return sky
     }
 }
@@ -361,7 +335,10 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         let sky = stage.sky(step: step)
         if let renderer = canvas.renderer {
             renderer.life.step(step, time: clock, sky: sky)
-            if renderer.life.hasStruck { stage.onStrike() }
+            if renderer.life.hasStruck {
+                stage.onStrike()
+                if renderer.life.isOmen { stage.onOmen() }
+            }
         }
         return CityFrameState(camera: camera, time: clock, step: step, sky: sky, veils: stage.veils(step: step))
     }

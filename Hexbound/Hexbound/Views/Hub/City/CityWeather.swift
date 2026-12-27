@@ -1,10 +1,10 @@
 import Foundation
 import simd
 
-// MARK: - Weather over the city
+// MARK: - Weather over the city and the land outside its wall
 
 /// Five skies. The hour picks one, the same for everybody; a tap on the moon
-/// turns to the next.
+/// turns to the next; Settings → Graphics can keep one (`GraphicsLoad.Choice.sky`).
 enum CityWeather: Int, CaseIterable {
     case skullMoon, storm, bloodMoon, hexFog, boneAsh
 
@@ -114,4 +114,136 @@ struct CitySky: Equatable {
         sky.hex = mix(hex, other.hex)
         return sky
     }
+}
+
+// MARK: - One sky for the city and the land
+
+/// The sky of this moment. The hub and the open world both ask here, so the
+/// storm over the city is the storm on the road. Whoever is on screen winds
+/// it: `sky(step:isStill:)` once a frame.
+@MainActor
+final class WeatherClock {
+    static let shared = WeatherClock()
+    private init() {}
+
+    private var slot = -1
+    private(set) var weather = CityWeather.skullMoon
+    private var from = CitySky(.skullMoon)
+    private var turned: Float = 1
+    /// The first sky is simply there; the ones after it roll in.
+    private var hasBegun = false
+
+    /// The next sky, until the hour brings its own. A sky kept in Settings stays.
+    func turnNext(isStill: Bool) {
+        guard GraphicsLoad.drawsWeather, GraphicsLoad.choice.sky == nil else { return }
+        turn(to: weather.next, isStill: isStill)
+    }
+
+    private func turn(to next: CityWeather, isStill: Bool) {
+        guard next != weather else { return }
+        from = sky
+        weather = next
+        turned = isStill ? 1 : 0
+    }
+
+    private var sky: CitySky {
+        let to = CitySky(weather)
+        guard turned < 1 else { return to }
+        return from.turned(to: to, by: turned * turned * (3 - 2 * turned))
+    }
+
+    /// `step`: seconds since the frame before.
+    func sky(step: Double, isStill: Bool) -> CitySky {
+        guard GraphicsLoad.drawsWeather else {
+            // Weather is off in Settings: one clear night. The hour picks the sky when it is back.
+            weather = .skullMoon
+            slot = -1
+            turned = 1
+            hasBegun = false
+            var clear = CitySky(.skullMoon)
+            clear.fog = 0
+            clear.ember = 0
+            return clear
+        }
+        var wanted = weather
+        if let kept = GraphicsLoad.choice.sky {
+            wanted = kept
+            // Let go of in Settings, the hour picks again.
+            slot = -1
+        } else {
+            let now = CityWeather.slot(at: Date())
+            if now != slot {
+                slot = now
+                wanted = CityWeather.at(slot: now)
+            }
+        }
+        turn(to: wanted, isStill: isStill || !hasBegun)
+        hasBegun = true
+        turned = min(1, turned + Float(step / 3))
+        return sky
+    }
+}
+
+// MARK: - The omen
+
+/// In a storm, once in a great while, a strike shows He Who Remembers standing over the
+/// land: his shadow across the open world, the sockets blazing on the hub's horizon. The
+/// Church says he is dead. Art, 2026-12-26: "very rarely the lord of this world looks out,
+/// in the worst weather, with lightning", then "sew a secret into the omen".
+///
+/// The secret is in the shadow itself: his right arm ends in a stump, his left hand is
+/// whole. So the left hand the Night Feeders keep under the city is not his. Whoever saw
+/// the shadow carries the rumour into the city (`CityTalk`: the cultist, then Old Umber).
+enum Omen {
+    /// One strike in this many is his. A storm watched to its end has about seventeen.
+    static let odds = 40
+    /// Seconds before he can be seen again.
+    static let rest: Double = 120
+    /// What a witness has to ask about.
+    static let rumour = "shadow"
+
+    /// Whether the strike that begins now is his. `quiet`: seconds since he was last seen.
+    static func shows(after quiet: Double) -> Bool {
+        #if DEBUG
+        if test != nil { return true }
+        #endif
+        return quiet >= rest && Int.random(in: 0..<odds) == 0
+    }
+
+    /// 0…1 of a strike's light while `bolt` burns from 1 down to 0. His strike beats
+    /// three times: long enough to be sure of what was seen.
+    static func flash(bolt: Double, isHis: Bool) -> Double {
+        guard bolt > 0 else { return 0 }
+        guard isHis else {
+            if bolt > 0.86 { return 1 }
+            return bolt > 0.74 ? 0.15 : bolt * 0.9
+        }
+        if bolt > 0.93 { return 1 }
+        if bolt > 0.87 { return 0.15 }
+        if bolt > 0.74 { return 0.95 }
+        if bolt > 0.69 { return 0.2 }
+        return min(0.8, bolt * 1.2)
+    }
+
+    /// How much of a strike burns out in a second.
+    static func fade(isHis: Bool) -> Double { isHis ? 0.9 : 1.9 }
+
+    /// How much of him the strike still shows.
+    static func presence(bolt: Double) -> Double { min(1, bolt * 4) }
+
+    /// What is left of a strike after `step` seconds.
+    static func burn(_ bolt: Double, step: Double, isHis: Bool) -> Double {
+        let left = max(0, bolt - step * fade(isHis: isHis))
+        #if DEBUG
+        if isHis, test == .held { return max(left, 0.8) }
+        #endif
+        return left
+    }
+
+    #if DEBUG
+    enum Test { case every, held }
+    /// `.every`: each strike is his (`OMEN_TEST=1`, to look at him on a phone). `.held`:
+    /// and it does not burn out, for the pictures (`WeatherPreviewView`).
+    nonisolated(unsafe) static var test: Test? = ProcessInfo.processInfo.environment["OMEN_TEST"] == nil ? nil : .every
+    #endif
 }
