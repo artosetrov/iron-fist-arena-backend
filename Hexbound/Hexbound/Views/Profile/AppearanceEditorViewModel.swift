@@ -62,7 +62,7 @@ final class AppearanceEditorViewModel {
     var isSaving = false
     var errorMessage = ""
 
-    /// The question before a look is bought (`LookPurchaseCard`).
+    /// The question before a look is bought (`AppearancePurchaseCard`).
     var showPurchaseConfirm = false
 
     /// Skins bought during this visit — the cached catalog's `owned` flag

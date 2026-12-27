@@ -109,6 +109,8 @@ final class HeroHallsViewModel {
     /// The hall tried on; nil with `hasPicked` = no hall (the class's room).
     private(set) var pickedKey: String?
     private(set) var hasPicked = false
+    /// The question before the hall on the stage is bought (`AppearancePurchaseCard`).
+    var isAsking = false
 
     static let stageAnchor = "hero-hall-stage"
 
@@ -226,7 +228,20 @@ final class HeroHallsViewModel {
                 }
                 return
             }
-            wear(key, price: (currency, p))
+            isAsking = true
+        }
+    }
+
+    /// The question's "Buy & Equip".
+    func confirmPurchase() {
+        guard isAsking else { return }
+        isAsking = false
+        let key = hasPicked ? pickedKey : wornKey
+        switch previewStatus {
+        case .gold(let p): wear(key, price: (.gold, p))
+        case .gems(let p): wear(key, price: (.gems, p))
+        case .owned: wear(key, price: nil)
+        case .worn, .level: break
         }
     }
 

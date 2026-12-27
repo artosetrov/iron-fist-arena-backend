@@ -14,7 +14,7 @@ import SwiftUI
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
 /// then all five of them; nobody enters.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
-/// `look-purchase`, the same way: the question before a look is bought, for gems and for gold.
+/// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -32,7 +32,7 @@ struct DuelPreviewView: View {
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
     @State private var statPoints: Bool?
-    @State private var look: String?
+    @State private var asked: Int?
 
     var body: some View {
         ZStack {
@@ -41,8 +41,8 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
-            if let look {
-                NavigationStack { AppearanceEditorDetailView(asksFor: look) }.id(look)
+            if let asked {
+                NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
             }
             if let asks = statPoints {
                 NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
@@ -66,10 +66,12 @@ struct DuelPreviewView: View {
             }
             if Self.scenes.contains("look-purchase") {
                 cache.cacheSkins(Self.looks)
-                for skin in Self.looks {
-                    look = skin.skinKey
+                appState.currentCharacter?.avatar = Self.looks[1].skinKey
+                appState.currentCharacter?.gems = 900
+                for (i, question) in Self.questions.enumerated() {
+                    asked = i
                     try? await Task.sleep(for: .seconds(12))
-                    await Self.picture("look for \(skin.priceGems > 0 ? "gems" : "gold")")
+                    await Self.picture(question.0)
                 }
                 return Self.write("[tour] end")
             }
@@ -170,6 +172,22 @@ struct DuelPreviewView: View {
             rarity: "rare", priceGold: 5000, priceGems: 0, imageUrl: nil, imageKey: nil,
             isDefault: false, sortOrder: 2, owned: false
         ),
+    ]
+
+    private static let questions: [(String, AppearanceEditorDetailView.Question)] = [
+        ("look for gems", .look("orc_m_berserker")),
+        ("frame for gems", .frame(PortraitFrameEntry(
+            key: "dragon-hoard", name: "Dragon Hoard", owned: false,
+            source: .init(kind: "shop", currency: "gems", price: 400, dungeonName: nil, tierName: nil)
+        ))),
+        ("frame for gold", .frame(PortraitFrameEntry(
+            key: "bone-carver", name: "Bone Carver", owned: false,
+            source: .init(kind: "shop", currency: "gold", price: 8000, dungeonName: nil, tierName: nil)
+        ))),
+        ("hall for gems", .hall(HeroHallEntry(
+            key: "sanctum", name: "Celestial Sanctum", owned: false,
+            source: .init(kind: "shop", level: nil, currency: "gems", price: 500)
+        ))),
     ]
 
     private static func write(_ line: String) {

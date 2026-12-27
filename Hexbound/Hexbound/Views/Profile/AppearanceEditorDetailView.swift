@@ -3,8 +3,8 @@ import SwiftUI
 /// Appearance (2026-12-23, canvas "Appearance, герой в центре"): the hero is the
 /// screen. LOOKS, FRAMES and HALLS dress the same stage — he stands across the
 /// whole width in his room; under him his name, one strip with everything to try on
-/// and one button: buy, equip, or how to earn it. Paid looks go through a
-/// question (`LookPurchaseCard`) that shows the price and the balance after.
+/// and one button: buy, equip, or how to earn it. Whatever costs gold or gems goes
+/// through a question (`AppearancePurchaseCard`): the price and the balance after.
 struct AppearanceEditorDetailView: View {
     private enum Tab: Int {
         case looks, frames, halls
@@ -19,15 +19,27 @@ struct AppearanceEditorDetailView: View {
     /// Which side the next look slides in from.
     @State private var direction: CGFloat = 1
 
-    /// Opens with this look chosen and the question asked: for the pictures (`DuelPreviewView`).
-    private let asksFor: String?
+    /// A thing to open with, chosen and asked about: for the pictures (`DuelPreviewView`).
+    enum Question {
+        case look(String)
+        case frame(PortraitFrameEntry)
+        case hall(HeroHallEntry)
+    }
 
-    init(asksFor: String? = nil) {
+    private let asksFor: Question?
+
+    init(asksFor: Question? = nil) {
         self.asksFor = asksFor
     }
 
     /// While the question is up, only what is on its card can be pressed.
-    private var isAsking: Bool { vm?.showPurchaseConfirm ?? false }
+    private var isAsking: Bool {
+        switch tab {
+        case .looks: vm?.showPurchaseConfirm ?? false
+        case .frames: framesVM?.isAsking ?? false
+        case .halls: hallsVM?.isAsking ?? false
+        }
+    }
 
     private var tab: Tab { Tab(rawValue: tabIndex) ?? .looks }
 
@@ -77,14 +89,16 @@ struct AppearanceEditorDetailView: View {
                 }
             }
 
-            if let vm, vm.showPurchaseConfirm, let skin = vm.selectedSkin, let status = vm.selectedStatus {
-                LookPurchaseCard(
-                    skin: skin,
-                    status: status,
+            if isAsking, let item = selectedItem {
+                AppearancePurchaseCard(
+                    item: item,
+                    hero: vm?.selectedSkin,
+                    characterClass: heroClass,
+                    hall: hallsVM?.stageHall,
                     gold: appState.currentCharacter?.gold ?? 0,
                     gems: appState.currentCharacter?.gems ?? 0,
-                    onBuy: { vm.confirmPurchase() },
-                    onCancel: { vm.showPurchaseConfirm = false }
+                    onBuy: confirmPurchase,
+                    onCancel: cancelPurchase
                 )
                 .transition(.opacity)
                 .zIndex(ZLayer.modal)
@@ -136,17 +150,50 @@ struct AppearanceEditorDetailView: View {
                 let newVM = AppearanceEditorViewModel(appState: appState, cache: cache)
                 vm = newVM
                 Task { await newVM.fetchSkins() }
-                if let asksFor {
-                    newVM.selectedSkinKey = asksFor
-                    newVM.showPurchaseConfirm = true
-                }
             }
             if hallsVM == nil {
                 hallsVM = HeroHallsViewModel(appState: appState)
             }
             if framesVM == nil {
                 framesVM = PortraitFramesViewModel(appState: appState)
+                if let asksFor { ask(asksFor) }
             }
+        }
+    }
+
+    // MARK: - The question before a purchase
+
+    private func confirmPurchase() {
+        switch tab {
+        case .looks: vm?.confirmPurchase()
+        case .frames: framesVM?.confirmPurchase()
+        case .halls: hallsVM?.confirmPurchase()
+        }
+    }
+
+    private func cancelPurchase() {
+        switch tab {
+        case .looks: vm?.showPurchaseConfirm = false
+        case .frames: framesVM?.isAsking = false
+        case .halls: hallsVM?.isAsking = false
+        }
+    }
+
+    private func ask(_ question: Question) {
+        switch question {
+        case .look(let key):
+            vm?.selectedSkinKey = key
+            vm?.showPurchaseConfirm = true
+        case .frame(let entry):
+            tabIndex = Tab.frames.rawValue
+            framesVM?.frames = [entry]
+            framesVM?.pick(entry.key)
+            framesVM?.isAsking = true
+        case .hall(let entry):
+            tabIndex = Tab.halls.rawValue
+            hallsVM?.halls = [entry]
+            hallsVM?.pick(entry.key)
+            hallsVM?.isAsking = true
         }
     }
 
@@ -402,52 +449,68 @@ struct AppearanceEditorDetailView: View {
     }
 }
 
-// MARK: - The question before a look is bought
+// MARK: - The question before a thing is bought
 
 /// The game's own dialog in place of the iOS sheet (2026-12-27, after the stat
-/// points'): the look in the standard arch rises over the card's edge, under it
-/// what it is, what is left in the purse, and the answers.
-private struct LookPurchaseCard: View {
+/// points'), for a look, a frame and a hall alike: the thing in its arch rises over
+/// the card's edge, under it what it is, what is left in the purse, and the answers.
+private struct AppearancePurchaseCard: View {
+    /// The room behind the hero in a frame tried on.
+    let characterClass: CharacterClass
+    let hall: String?
     let onBuy: () -> Void
     let onCancel: () -> Void
 
-    /// What was asked. Kept: the gems are taken and the look is worn on the tap,
+    /// What was asked. Kept: the price is taken and the thing is worn on the tap,
     /// while the card still fades.
-    @State private var skin: AppearanceSkin
-    @State private var status: SkinStatus
+    @State private var item: AppearanceItem
+    /// Who stands in a frame.
+    @State private var hero: AppearanceSkin?
     @State private var gold: Int
     @State private var gems: Int
 
-    /// The look's window, and how much of it stands above the card.
+    /// The arch's window, and how much of it stands above the card.
     private static let window: CGFloat = 120
     private static let rise: CGFloat = 70
 
     init(
-        skin: AppearanceSkin, status: SkinStatus, gold: Int, gems: Int,
-        onBuy: @escaping () -> Void, onCancel: @escaping () -> Void
+        item: AppearanceItem, hero: AppearanceSkin?, characterClass: CharacterClass, hall: String?,
+        gold: Int, gems: Int, onBuy: @escaping () -> Void, onCancel: @escaping () -> Void
     ) {
-        _skin = State(initialValue: skin)
-        _status = State(initialValue: status)
+        _item = State(initialValue: item)
+        _hero = State(initialValue: hero)
         _gold = State(initialValue: gold)
         _gems = State(initialValue: gems)
+        self.characterClass = characterClass
+        self.hall = hall
         self.onBuy = onBuy
         self.onCancel = onCancel
     }
 
-    private var rarityColor: Color { DarkFantasyTheme.rarityColor(for: skin.itemRarity) }
+    private var rarityColor: Color { DarkFantasyTheme.rarityColor(for: item.rarity) }
+
+    /// A look has a rarity of its own; a frame's and a hall's is only read off the
+    /// price, so they are named for what they are.
+    private var kind: String {
+        switch item.art {
+        case .look: item.tag
+        case .frame: "PORTRAIT FRAME"
+        case .hall: "HALL"
+        }
+    }
 
     var body: some View {
         GameModal(accent: rarityColor, dismissOnBackdropTap: false, onDismiss: onCancel) {
             VStack(spacing: LayoutConstants.spaceMD) {
-                portrait
+                picture
 
-                ForgedTag(text: skin.rarity.uppercased(), ink: rarityColor, dot: rarityColor)
+                ForgedTag(text: kind, ink: rarityColor, dot: rarityColor)
 
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Text(skin.name)
+                    Text(item.name)
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                    Text("Only a look. Stats don't change.")
+                    Text("Only for show. Stats don't change.")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -470,15 +533,24 @@ private struct LookPurchaseCard: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    private var portrait: some View {
-        let art = PortraitFrameArt.standard
+    /// A look and a hall in the standard arch, a frame round the hero himself.
+    private var picture: some View {
+        let art: PortraitFrameArt = if case .frame(let frame) = item.art { frame } else { .standard }
         let tile = CGSize(
             width: Self.window,
             height: (Self.window * LayoutConstants.heroFrameWindowAspect).rounded()
         )
-        return ZStack {
+        return ZStack(alignment: .bottom) {
             DarkFantasyTheme.bgTertiary
-            CachedAssetImage(key: skin.resolvedImageKey, url: skin.imageUrl, systemIcon: "person.fill")
+            switch item.art {
+            case .look(let skin):
+                figure(skin)
+            case .frame:
+                HeroClassScene(characterClass: characterClass, size: tile, hall: hall)
+                if let hero { figure(hero) }
+            case .hall(let key):
+                HeroClassScene(characterClass: characterClass, size: tile, hall: key)
+            }
         }
         .frame(width: tile.width, height: tile.height)
         .clipped()
@@ -489,14 +561,18 @@ private struct LookPurchaseCard: View {
         .accessibilityHidden(true)
     }
 
+    private func figure(_ skin: AppearanceSkin) -> some View {
+        CachedAssetImage(key: skin.resolvedImageKey, url: skin.imageUrl, systemIcon: "person.fill")
+    }
+
     @ViewBuilder
     private var balanceLeft: some View {
-        switch status {
+        switch item.offer {
         case .gems(let price):
             balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
         case .gold(let price):
             balanceRow("Gold left", value: gold - price, color: DarkFantasyTheme.goldBright)
-        case .equipped, .owned:
+        case .worn, .owned, .locked:
             EmptyView()
         }
     }
@@ -518,7 +594,7 @@ private struct LookPurchaseCard: View {
     /// Gems buy on the amethyst plate, gold on gold.
     @ViewBuilder
     private var buyButton: some View {
-        switch status {
+        switch item.offer {
         case .gems(let price):
             Button(action: onBuy) { buyLabel("icon-gems", price) }
                 .buttonStyle(.premium)
@@ -527,7 +603,7 @@ private struct LookPurchaseCard: View {
             Button(action: onBuy) { buyLabel("icon-gold", price) }
                 .buttonStyle(.primary)
                 .accessibilityLabel("Buy and equip for \(price) gold")
-        case .equipped, .owned:
+        case .worn, .owned, .locked:
             EmptyView()
         }
     }
