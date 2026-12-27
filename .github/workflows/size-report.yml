@@ -1,0 +1,62 @@
+name: App size report
+
+# Archives a Release build for an @3x iPhone, unsigned, and prints what it weighs:
+# the app, Assets.car by catalog folder, the on-demand packs and a zipped copy
+# (a stand-in for the download; the App Store's own figure differs a little).
+# Lines start with SIZE so they can be pulled out of the log.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['opt/app-size*']
+
+jobs:
+  size:
+    name: Release size
+    runs-on: macos-15
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            settings: ''
+          - label: catalog-space
+            settings: 'ASSETCATALOG_COMPILER_OPTIMIZATION=space'
+    defaults:
+      run:
+        working-directory: Hexbound
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode.app
+
+      - name: Provide placeholder runtime config
+        run: cp Config/Local.secrets.example.xcconfig Config/Local.secrets.xcconfig
+
+      - name: Archive (Release, thinned for iPhone17,1)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Hexbound.xcodeproj \
+            -scheme Hexbound \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Hexbound.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            ASSETCATALOG_FILTER_FOR_THINNING_DEVICE_CONFIGURATION=iPhone17,1 \
+            ASSETCATALOG_FILTER_FOR_DEVICE_OS_VERSION=18.0 \
+            ${{ matrix.settings }} \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || { grep -n -A8 "error:" "$RUNNER_TEMP/xcodebuild.log" | head -80; exit 1; }
+
+      - name: Weigh it
+        run: |
+          APP="$RUNNER_TEMP/Hexbound.xcarchive/Products/Applications/Hexbound.app"
+          ODR=$(find "$RUNNER_TEMP/Hexbound.xcarchive" "$RUNNER_TEMP/dd" -type d -name OnDemandResources | head -1)
+          xcodebuild -version
+          python3 ../scripts/app_size_report.py "$APP" Hexbound/Resources/Assets.xcassets "${{ matrix.label }}" "$ODR"
+          mkdir -p "$RUNNER_TEMP/pay/Payload" && cp -R "$APP" "$RUNNER_TEMP/pay/Payload/"
+          (cd "$RUNNER_TEMP/pay" && zip -qry -9 ../app.zip Payload)
+          echo "SIZE ${{ matrix.label }} zipped $(( $(stat -f%z "$RUNNER_TEMP/app.zip") / 10000 ))e-2"
