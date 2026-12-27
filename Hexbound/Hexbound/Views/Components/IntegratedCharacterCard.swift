@@ -273,7 +273,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
                 }
                 .overlay { if isPicked { ItemSlotCorners(side: size) } }
                 .flightAnchor(HeroSlotsStage.anchor(slot))
-                .brightness(stage.picked == nil || isPicked ? 0 : -0.28)
+                .colorMultiply(stage.picked == nil || isPicked ? .white : DarkFantasyTheme.worldChained)
                 .animation(MotionConstants.snappy, value: stage.picked)
         } else {
             slotCell(slot, size: size, index: index)
