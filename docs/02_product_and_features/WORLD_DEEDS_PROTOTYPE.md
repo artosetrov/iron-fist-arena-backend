@@ -18,6 +18,12 @@ as it is, so it can be played on a phone from the real map, before each deed is 
   `HX.reward({ gold, xp })`, or `HX.reward({ failed: true })` when no word came back from the server.
 - Spot ids are `WorldSpot.art`, except `chest` → `wreck` and `dice` → `cross`. The server's table uses the same ids.
 
+## The rules in the Book (2026-12-27)
+
+Every deed has its rules on the page of its place in the Library: `Resources/Deeds/howto/howto.json` (goal, steps, how to
+win, win, loss, in both languages, keyed by the Book's entry id) and the pictures beside it, taken from this page by
+`scripts/howto_pictures.py`. See `LoreHowTo.swift` and *The Library* in `Hexbound/CLAUDE.md`.
+
 ## Language (2026-12-26)
 
 The page speaks the game's language (`GameLanguage`, Settings). It was written in Russian; its English is made, not
