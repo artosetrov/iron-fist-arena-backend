@@ -122,7 +122,7 @@ struct OpenWorldView: View {
         .tutorialOverlay(steps: [.dungeonEntry])
         .contextualHint(dungeonHint, onCTA: {
             if dungeonHint?.id == "dungeon_low_hp" {
-                appState.mainPath.append(AppRoute.hero)
+                appState.openHero(from: .map)
             }
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
         .sheet(item: $lootOf) { dungeon in
@@ -504,7 +504,7 @@ struct OpenWorldView: View {
                 .overlay(alignment: .top) {
                     if let hero = appState.currentCharacter {
                         UnifiedHeroWidget(character: hero, context: .world,
-                                          onTap: { appState.mainPath.append(AppRoute.hero) })
+                                          onTap: { appState.openHero(from: .map) })
                     }
                 }
             ZStack {

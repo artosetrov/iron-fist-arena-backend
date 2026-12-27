@@ -66,7 +66,7 @@ final class ArenaViewModel {
     }
 
     func goToEquipment() {
-        appState.mainPath.append(AppRoute.hero)
+        appState.openHero()
     }
 
     var canFight: Bool {

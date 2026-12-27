@@ -261,7 +261,7 @@ struct DungeonRoomDetailView: View {
                 character: char,
                 context: .dungeon,
                 showCurrencies: false,
-                onTap: { appState.mainPath.append(AppRoute.hero) }
+                onTap: { appState.openHero() }
             )
             .padding(.horizontal, LayoutConstants.screenPadding)
             .padding(.top, LayoutConstants.spaceSM)

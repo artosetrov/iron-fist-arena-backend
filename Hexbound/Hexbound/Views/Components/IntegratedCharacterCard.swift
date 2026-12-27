@@ -42,6 +42,9 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
     /// Tap on an empty slot (slot key, e.g. "helmet"). When set, empty slots
     /// show a "+" and lead to the Shop instead of doing nothing.
     var onTapEmptySlot: ((String) -> Void)? = nil
+    /// The hero's own screen (2026-12-27): no card and no framed portrait, the big
+    /// hero stands behind the slots (`HeroStage`) and the middle carries his name.
+    var stage: HeroSlotsStage? = nil
     /// Overrides the room the hero stands in (a try-on). Nil = his own hall
     /// (`display.heroHallKey`: by level, or the one he wears).
     var backdrop: String? = nil
@@ -51,6 +54,15 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
     // MARK: - Body
 
     var body: some View {
+        if stage != nil {
+            equipmentGrid
+                .padding(.horizontal, LayoutConstants.spaceMS)
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         VStack(spacing: 0) {
             // ═══ EQUIPMENT GRID ═══
             equipmentGrid
@@ -142,7 +154,12 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
                     }
                     .frame(width: cw)
 
-                    characterPortrait(width: portraitW, height: portraitH)
+                    if let stage {
+                        stagePlate(stage, size: CGSize(width: portraitW, height: portraitH), fullWidth: containerW)
+                            .zIndex(1)
+                    } else {
+                        characterPortrait(width: portraitW, height: portraitH)
+                    }
 
                     VStack(spacing: slotGap) {
                         equipSlot("amulet", size: cw)
@@ -181,6 +198,22 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
             info: portraitInfo
         )
         .onTapGesture { onTapPortrait?() }
+    }
+
+    /// Name, class and XP on the big hero's chest; a tap on him opens his looks.
+    private func stagePlate(_ stage: HeroSlotsStage, size: CGSize, fullWidth: CGFloat) -> some View {
+        HeroStagePlate(
+            name: display.characterName,
+            characterClass: display.characterClass,
+            level: display.level,
+            prestige: display.prestigeLevel,
+            size: size,
+            gains: stage.gains,
+            fullWidth: fullWidth,
+            info: portraitInfo
+        )
+        .onTapGesture { onTapPortrait?() }
+        .accessibilityAction(named: "Change appearance") { onTapPortrait?() }
     }
 
     // MARK: - Equipment Slot
@@ -225,10 +258,34 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
 
     @ViewBuilder
     private func equipSlot(_ slot: String, size: CGFloat, index: Int = 0) -> some View {
+        if let stage {
+            let isPicked = stage.picked == slot
+            let isBetter = stage.better.contains(slot)
+            slotCell(slot, size: size, index: index)
+                .background {
+                    if isBetter { HeroSlotLight(side: size) }
+                }
+                .overlay(alignment: .topLeading) {
+                    if isBetter {
+                        ItemSlotMark(kind: .better, size: size * ItemSlotLayout.mark)
+                            .offset(x: -size * ItemSlotLayout.markOut, y: -size * ItemSlotLayout.markOut)
+                    }
+                }
+                .overlay { if isPicked { ItemSlotCorners(side: size) } }
+                .flightAnchor(HeroSlotsStage.anchor(slot))
+                .brightness(stage.picked == nil || isPicked ? 0 : -0.28)
+                .animation(MotionConstants.snappy, value: stage.picked)
+        } else {
+            slotCell(slot, size: size, index: index)
+        }
+    }
+
+    @ViewBuilder
+    private func slotCell(_ slot: String, size: CGFloat, index: Int) -> some View {
         let item = findEquippedItem(slot: slot, index: index)
         let slotAsset = EquipmentViewModel.slotAssets[slot]
 
-        if let item {
+        if let item, item.id != stage?.arriving {
             ItemCardView(
                 item: item,
                 context: .equipment(slotAsset: slotAsset)
@@ -281,7 +338,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Empty \(emptySlotName(slot)) slot")
-                    .accessibilityHint("Opens the Shop")
+                    .accessibilityHint(stage?.better.contains(slot) == true ? "Shows what fits it in the bag" : "Opens the Shop")
                 }
             }
         }
@@ -291,6 +348,27 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
 /// "ring2" → "ring", "helmet" → "helmet" — for VoiceOver on empty slots.
 private func emptySlotName(_ slot: String) -> String {
     slot.trimmingCharacters(in: .decimalDigits)
+}
+
+/// A soft green light behind a slot the bag can better.
+private struct HeroSlotLight: View {
+    let side: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isLit = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: side * 0.18)
+            .fill(DarkFantasyTheme.success.opacity(0.34))
+            .padding(-side * 0.06)
+            .blur(radius: side * 0.07)
+            .opacity(isLit || reduceMotion ? 1 : 0.4)
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(MotionConstants.pulse) { isLit = true }
+            }
+            .onDisappear { isLit = false }
+    }
 }
 
 /// Torchlight breathing in the hero's hall: two warm pools, high left and right,

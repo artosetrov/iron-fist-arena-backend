@@ -230,7 +230,7 @@ struct HubView: View {
                     UnifiedHeroWidget(
                         character: char,
                         context: .hub,
-                        onTap: { appState.mainPath.append(AppRoute.hero) }
+                        onTap: { appState.openHero() }
                     )
                     .tutorialAnchor(.hubCharacterCard)
                     .padding(.horizontal, LayoutConstants.screenPadding)
@@ -308,6 +308,16 @@ struct HubView: View {
                     appState.mainPath.append(AppRoute.inbox)
                 }
                 .accessibilityLabel("Inbox")
+
+                // Moved here from the hero's screen (Art, 2026-12-27).
+                Button { appState.mainPath.append(AppRoute.settings) } label: {
+                    Image(decorative: "icon-settings")
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 34, height: 34)
+                }
+                .buttonStyle(.forgedIcon(.round, size: 50))
+                .accessibilityLabel("Settings")
 
                 FloatingSoundToggle(size: 50)
                     .accessibilityLabel("Toggle sound")
@@ -415,6 +425,8 @@ struct HubView: View {
         .task { await fetchUnreadMailCount() }
         .onAppear {
             PerfTrace.shared.arriveAtHub()
+            // Whatever opens the hero from here on leads back to the city.
+            appState.heroPlace = .city
             // The 3-step "Welcome" NPC tour is retired: it ran right after the
             // `tutorialOverlay` guide below covered the same ground, so a new
             // player sat through 6 tips in a row and the second tour's body text
