@@ -215,7 +215,7 @@ struct BindHeroModal: View {
             return "\(heroName) has a name now, and the road goes on only for those in the book. Everything he has stays his."
         }
         let why = "\(heroName) lives only in this phone. Bind him, and he follows you to any device."
-        return offer == nil ? why : why + " He Who Remembers pays for the trouble."
+        return offer == nil ? why : why + " He Who Remembers pays."
     }
 
     private var note: String? {
@@ -262,7 +262,8 @@ struct BindHeroPicture: View {
         }
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 3)
         .padding(.top, -LayoutConstants.spaceLG - rise)
-        .padding(.bottom, LayoutConstants.spaceMS)
+        // The card's own spacing would leave a hole under a thing that takes no room.
+        .padding(.bottom, -LayoutConstants.spaceMS)
     }
 }
 

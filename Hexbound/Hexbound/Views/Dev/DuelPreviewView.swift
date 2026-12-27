@@ -104,16 +104,19 @@ struct DuelPreviewView: View {
                     bindScreen = name
                     await Self.picture(name)
                 }
-                appState.guestBind = gift
-                bindScreen = "bind hero strip"
-                await Self.picture("bind hero strip")
                 bindScreen = nil
                 appState.claimRewardConfig = ClaimRewardConfig(
                     title: "HE KEEPS HIS WORD", subtitle: "Your hero is bound to your account",
                     goldReward: 1500, gemsReward: 50, xpReward: 0, lootItems: [],
                     art: .object("bind-gift", fill: 0.92), showsBalance: true
                 )
-                await Self.picture("bind reward")
+                try? await Task.sleep(for: .seconds(6))
+                await Self.picture(appState.activeModal == nil ? "bind reward, no card" : "bind reward")
+                appState.claimRewardConfig = nil
+                appState.guestBind = gift
+                bindScreen = "bind hero strip"
+                try? await Task.sleep(for: .seconds(12))
+                await Self.picture(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
