@@ -149,6 +149,8 @@ final class LoreLibraryModel {
     /// A move is playing.
     private(set) var isMoving = false
     var isStill = false
+    /// A step of the rules the open page is asked to show (`LoreHowToSection`); 0 is their heading.
+    var howToStep: Int?
 
     private static let turned: Double = 104
 

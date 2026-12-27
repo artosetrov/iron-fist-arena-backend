@@ -3,15 +3,15 @@
 (function () {
   const HX = window.HX, { h, img, sfx } = HX;
   const S = () => HX.S;
-  // The biggest cell that fits `cols` across and `rows` down in the stage body.
-  // `tall`: more to keep on a tall screen, where the count and the buttons under the board come after it is measured.
-  const fit = (ctx, cols, rows, keepH, max, tall) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - ((ctx.demo && ctx.demo.low) || 0) - (innerHeight <= 700 ? 60 : 64 + (tall || 0))) / rows) - 3));
+  // The biggest cell that fits `cols` across and `rows` down. The desk already stands when a game is built (core.js, `begin`), so the
+  // body is exactly what is left; from it go its padding, the painted frame (HX.FRAME) and `beside`: what else stands in the scene.
+  const fit = (ctx, cols, rows, beside, max) => Math.max(20, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 58) / cols) - 3, Math.floor((ctx.body.clientHeight - 16 - HX.FRAME() - (beside || 0)) / rows) - 3));
 
   // ---------- Standing Stones: five champions, like Queens ----------
   HX.games.queens = function (ctx) {
     const L = HX.L.queens, n = L.n, st = L.lands.map((r) => r.map(() => 0));
     const PEOPLE = ['Humans', 'Orcs', 'Skeletons', 'Demons', 'Beastfolk'];
-    const c = fit(ctx, n, n, 104, 72, 50), step = c + 2;
+    const c = fit(ctx, n, n, 38, 72), step = c + 2;
     const board = h('div.board.q', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)', '--c': c + 'px' } });
     const cells = [], at = (r, col) => (L.lands[r] || [])[col];
     L.lands.forEach((row, r) => row.forEach((land, col) => {
@@ -52,7 +52,7 @@
   HX.games.zip = function (ctx) {
     const L = HX.L.zip, n = L.n, sol = L.path.map(([r, c]) => r * n + c);
     const mark = {}; L.marks.forEach((i, k) => { mark[sol[i]] = k + 1; });
-    const c = fit(ctx, n, n, 20, 72), step = c + 3;
+    const c = fit(ctx, n, n, 0, 72), step = c + 3;
     let path = [sol[0]], down = false, word = '';
     const board = h('div.board.zp', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)' } });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -109,7 +109,7 @@
 
   // ---------- Root Burrow: pull the roots out in order, like Arrows ----------
   HX.games.arrows = function (ctx) {
-    const L = HX.L.arrows, W = L.w, H = L.h, c = fit(ctx, W, H, 54, 62, 58);
+    const L = HX.L.arrows, W = L.w, H = L.h, c = fit(ctx, W, H, 0, 62);
     const D = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }, ANG = { R: 0, D: 90, L: 180, U: 270 };
     const alive = new Set(L.roots.map((_, i) => i)); let lives = 3;
     const occ = {}; L.roots.forEach((r, i) => r.cells.forEach(([y, x]) => { occ[y + ',' + x] = i; }));
@@ -127,7 +127,7 @@
       while (y >= 0 && y < H && x >= 0 && x < W) { const j = occ[y + ',' + x]; if (j != null && alive.has(j)) return false; y += dy; x += dx; }
       return true;
     }
-    function draw() { ctx.info('Roots left: ' + alive.size + '. Noise: ' + (3 - lives) + ' of 3. Tap a root with a clear way out.'); }
+    function draw() { ctx.info('Roots: ' + alive.size + '. Noise: ' + (3 - lives) + ' of 3. Tap a root with a clear way out.'); }
     function pull(i, g) {
       if (!alive.has(i) || ctx.over) return;
       if (!free(i)) {
@@ -145,7 +145,7 @@
 
   // ---------- Drowned Yard: lay the slabs, like Block Blast ----------
   HX.games.blocks = function (ctx) {
-    const N = 8, GOAL = 5, c = fit(ctx, N, N, innerHeight <= 700 ? 176 : 244, 44);
+    const N = 8, GOAL = 5, c = fit(ctx, N, N, ctx.demo ? 78 : innerHeight <= 700 ? 98 : 124, 44);
     const SH = [[[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]], [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 0], [1, 0], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [1, 1, 1]]];
     const g = []; for (let r = 0; r < N; r++) g.push(Array(N).fill(0));
     // The yard is half paved already: rows that want one or two slabs to sink.
@@ -172,7 +172,7 @@
       tray = [0, 1, 2].map((k) => ({ sh: ctx.demo ? SH[ctx.demo.slabs[k]] : HX.pick(SH), used: false }));
       if (!tray.some((p) => anyFit(p.sh))) tray[0].sh = SH[0];
       trayEl.replaceChildren(...tray.map((p, k) => {
-        const el = h('div.pc', { style: { gridTemplateColumns: 'repeat(' + p.sh[0].length + ',26px)' } }, p.sh.flat().map((v) => h('i' + (v ? '.f' : ''))));
+        const el = h('div.pc', { style: { gridTemplateColumns: 'repeat(' + p.sh[0].length + ',auto)' } }, p.sh.flat().map((v) => h('i' + (v ? '.f' : ''))));
         el.addEventListener('pointerdown', (e) => grab(e, p, el)); p.el = el; return el;
       }));
     }
@@ -222,7 +222,7 @@
 
   // ---------- Old Mill: grind bone into a die, like 2048 ----------
   HX.games.merge = function (ctx) {
-    const N = 4, GOAL = 6, c = fit(ctx, N, N, 110, 80);
+    const N = 4, GOAL = 6, c = fit(ctx, N, N, 42, 80);
     let g = Array(16).fill(0), moves = 42, top = 4;
     const empty = () => g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
     if (ctx.demo) g = ctx.demo.stone; else [4, 3, 2, 2, 1, 1].forEach((v) => { g[HX.pick(empty())] = v; });
@@ -234,7 +234,7 @@
     function draw(fresh) {
       cells.forEach((el, i) => { el.className = 'cell' + (i === fresh ? ' new' : ''); el.replaceChildren(g[i] ? img('b-' + g[i]) : ''); });
       steps.replaceChildren(...[1, 2, 3, 4, 5, 6].map((k) => img('b-' + k, (k <= top ? 'on' : '') + (k === GOAL ? ' goal' : ''))));
-      ctx.info('Turns of the stone: ' + moves + '. Swipe: two of a kind fuse.');
+      ctx.info('Turns: ' + moves + '. Swipe: two of a kind fuse.');
     }
     function slide(dir) {
       if (ctx.over) return;
@@ -264,7 +264,7 @@
 
   // ---------- Dry City: touch nothing that sits, like Minesweeper ----------
   HX.games.mines = function (ctx) {
-    const W = 6, H = 7, M = 7, c = fit(ctx, W, H, innerHeight <= 700 ? 104 : 184, 58);
+    const W = 6, H = 7, M = 7, c = fit(ctx, W, H, 0, 58);
     let husk = null, open = new Set(), flag = new Set(), strikes = 0, flagMode = false;
     const board = h('div.board.mn', { style: { gridTemplateColumns: 'repeat(' + W + ',' + c + 'px)' } }), cells = [];
     const nb = (i) => { const r = Math.floor(i / W), x = i % W, out = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const y = r + a, z = x + b; if (y >= 0 && y < H && z >= 0 && z < W) out.push(y * W + z); } return out; };
@@ -306,7 +306,7 @@
 
   // ---------- Horned Skull: dig by the number, like a dig-out event ----------
   HX.games.dig = function (ctx) {
-    const N = 6, c = fit(ctx, N, N, 40, 60);
+    const N = 6, c = fit(ctx, N, N, 0, 60);
     let strikes = 16, found = 0;
     const part = {};
     if (ctx.demo) Object.assign(part, ctx.demo.part);

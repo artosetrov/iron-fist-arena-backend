@@ -74,9 +74,8 @@ h1,h2,h3{font-family:Ruslan,Oswald,serif;font-weight:400;margin:0;letter-spacing
 
 /* ---------- kit: panel, plates, chips ---------- */
 .panel{border:28px solid transparent;border-image:url(../a/fk-panel.webp) 90 fill/28px stretch}
-.pl{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;min-width:132px;border-style:solid;border-width:0 44px;border-image:url(../a/plate-ember.webp) 0 101 fill/0 44px stretch;font:500 17px/1 Oswald,sans-serif;letter-spacing:.03em;color:#fff4dc;text-shadow:0 1px 2px #000;white-space:nowrap;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
-.pl>*{margin:0 -22px}.pl>*+*:not(.cap){margin-left:28px}
-.pl span.in{display:inline-flex;align-items:center;gap:5px;margin:0 -24px}
+.pl{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;min-width:132px;box-sizing:border-box;padding:0 20px;border-style:solid;border-width:0 1px;border-image:url(../a/plate-ember.webp) 0 101 fill/0 44px stretch;font:500 17px/1 Oswald,sans-serif;letter-spacing:0;color:#fff4dc;text-shadow:0 1px 2px #000;white-space:nowrap;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.pl span.in{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;top:calc(var(--osw)*-1)}
 .pl img{width:20px;height:20px;object-fit:contain}
 .pl.smoke{border-image-source:url(../a/plate-smoke.webp);color:var(--sub)}
 .pl.gold{border-image-source:url(../a/plate-gold.webp);color:#2a1a04;text-shadow:0 1px 0 rgba(255,240,190,.6)}
@@ -84,8 +83,7 @@ h1,h2,h3{font-family:Ruslan,Oswald,serif;font-weight:400;margin:0;letter-spacing
 .pl.crimson{border-image-source:url(../a/plate-crimson.webp)}
 .pl.short{filter:saturate(.45) brightness(.9)}
 .pl[disabled]{border-image-source:url(../a/plate-disabled.webp);color:#8d8676;pointer-events:none}
-.pl.sm{height:40px;border-width:0 35px;border-image-width:0 35px;font-size:15px;min-width:96px}
-.pl.sm span.in{margin:0 -20px}
+.pl.sm{height:40px;border-image-width:0 35px;font-size:15px;min-width:96px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 3px;border-radius:2px;background:#26242c;box-shadow:inset 0 0 0 1px #4c4638;font:500 12px/16px Oswald;letter-spacing:.05em;text-transform:uppercase;color:var(--ember)}
 .chip.ref{color:#b9b3a3}.chip.hexc{color:var(--hex);box-shadow:inset 0 0 0 1px #2d6f85}
 .chip img{width:14px;height:14px;object-fit:contain}
@@ -686,8 +684,8 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 @keyframes scb5{from{transform:scale(1.45);color:#fff}}
 .info .hint{margin:0;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 0 5px;border-style:solid;border-width:0 34px;border-image:url(../a/plate-smoke.webp) 0 101 fill / 0 34px stretch;font:500 14px/17px Oswald,sans-serif;color:#efe4c8;text-align:center;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .st-foot .info.tick{animation:none}
-.st-foot .pl.sm{height:50px;min-width:132px;font-size:18px;border-width:0 42px;border-image-width:0 42px}
-#modal .pl.sm{height:48px;min-width:124px;font-size:17px;border-width:0 40px;border-image-width:0 40px}
+.st-foot .pl.sm{height:50px;min-width:132px;font-size:18px;border-image-width:0 42px}
+#modal .pl.sm{height:48px;min-width:124px;font-size:17px;border-image-width:0 40px}
 .pl .cap{position:absolute;left:50%;top:100%;margin:4px 0 0;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;font:500 12.5px/15px Oswald,sans-serif;letter-spacing:.04em;text-transform:none;color:#d9cdb4;text-shadow:0 1px 2px #000;pointer-events:none}
 .pl .cap img{width:16px;height:16px;object-fit:contain}
 .pl:disabled .cap{opacity:.55}
@@ -823,32 +821,61 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .zp .cell:active{transform:none;filter:none}
 
 /* ---------- the desk: one set of controls for every game (Art, 2026-12-27) ----------
-   top to bottom, always: the numbers · the hint · the row of deeds. What is pressed is a plate, what is read is a panel:
-   the hint no longer looks like a button. Main (ember) on the right and widest, help (dark) on its left, gold = take and go. */
-#stage .st-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 0;min-height:0;padding:6px 12px 16px;align-items:center}
+   top to bottom, always: the numbers · the hint · the row of deeds. What is pressed is a plate, what is read is a panel.
+   Main (ember) on the right, help (dark) on its left, gold = take and go. Plates of one row are of one size, and the row,
+   the hint and the numbers share the same left and right edge.
+   Letters stand in the middle by their ink, not by their line box: --osw is how far below the middle Oswald's capitals sit,
+   --dsp how far above it the display face does (hhea and cap height of f/*.woff2). Measured: scripts/check_deeds_layout.py */
+:root{--osw:.047em;--dsp:.1045em;--edge:12px;--gap:10px;--deed:60px}
+:root:lang(en){--dsp:.02em}
+#stage .st-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 0;min-height:0;padding:6px var(--edge) 16px;align-items:center}
 .st-foot>.info{display:contents}
-.st-foot .score{grid-column:1/-1;grid-row:1}
-.st-foot .hint{grid-column:2;grid-row:2;min-height:50px;padding:0 4px;border:12px solid transparent;border-image:url(../a/fk-panel-sm.webp) 62 fill/12px stretch;font:500 16px/19px Oswald,sans-serif;margin:0}
-.st-foot .hint:not(:last-child){margin:0}
-.st-foot .pl.tool{grid-column:1;grid-row:2;margin:0 8px 0 0}
-.st-foot .acts{grid-column:1/-1;grid-row:3;display:flex;gap:10px;justify-content:center}
-.st-foot .acts:empty{display:none}
-.demo .st-foot .acts:empty{display:flex}.demo .st-foot .acts{min-height:60px}.demo .st-foot .tool{display:none}
-#stage .st-foot .pl.sm{height:60px;min-width:0;font-size:20px;border-width:0 36px;border-image-width:0 50px;margin-bottom:0}
+.st-foot .score{grid-column:1/-1;grid-row:1;display:flex;gap:var(--gap);justify-content:center}
+.info .sc{box-sizing:border-box;width:148px;min-width:0;height:62px;padding:1px 4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-width:0 1px;border-image-width:0 26px}
+.info .sc b,.info .sc small{display:block;position:relative;top:calc(var(--osw)*-1);line-height:.81em;white-space:nowrap}
+.info .sc b{font:600 24px/.81em Oswald,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.info .sc b i{font:500 16px/1px Oswald,sans-serif;margin-left:2px;color:#cbb98a}
+.info .sc small{font:500 13px/.81em Oswald,sans-serif;letter-spacing:.03em;margin-right:-.03em}
+.st-foot .hint{box-sizing:border-box;grid-column:2;grid-row:2;height:58px;min-height:0;margin:0;padding:0 2px 1.5px;border:12px solid transparent;border-image:url(../a/fk-panel-sm.webp) 62 fill/12px stretch;font:500 16px/19px Oswald,sans-serif;text-wrap:balance}
+.st-foot .acts{grid-column:1/-1;grid-row:3;display:flex;gap:var(--gap)}
+.st-foot .acts:empty{display:none}.st-foot .acts.keep{display:flex;min-height:var(--deed)}
+.demo .st-foot .acts:empty{display:flex}.demo .st-foot .acts{min-height:var(--deed)}.demo .st-foot .tool{display:none}
+#stage .st-foot .pl.sm,#modal .pl.sm{height:var(--deed);min-width:0;padding:0 14px;margin:0;font-size:20px;border-image-width:0 calc(var(--deed)*.84)}
 #stage .st-foot .pl.sm.hascap{margin-bottom:21px}
-#stage .st-foot .pl.tool{height:56px;font-size:18px;border-image-width:0 47px}
-.acts .pl{flex:1 1 0;max-width:200px}
-.acts .pl.main{order:2;flex-grow:1.5;max-width:300px}
-.acts .pl.iron,.acts .pl.gold:has(img){max-width:none;color:#fff4dc;text-shadow:0 1px 2px #000}
-#stage .acts .pl:has(.in img){border-width:0 24px;border-image-width:0 40px;font-size:17px;letter-spacing:0}
-.acts .pl .in img{width:28px;height:30px}.acts .pl .in:has(img){gap:4px}
-.holdbtn{touch-action:none;width:auto;border-radius:0;background:none;padding:0}
+#stage .st-foot .pl.tool{grid-column:1;grid-row:2;width:108px;height:58px;margin-right:var(--gap);font-size:18px;border-image-width:0 48px}
+.acts .pl{flex:1 1 0}
+.acts .pl.main{order:2}
+.acts .pl.iron,.acts .pl.gold:has(img){color:#fff4dc;text-shadow:0 1px 2px #000}
+#stage .acts .pl:has(.in img){padding:0 8px;font-size:18px}
+/* the zone signs carry a fifth of empty field on each side: the picture is drawn bigger and the field goes under the plate */
+.acts .pl .in img{width:42px;height:42px;margin:-6px -8px;position:relative;top:var(--osw)}
+.holdbtn{touch-action:none}
 .holdbtn.on{filter:brightness(1.3) drop-shadow(0 0 14px var(--ember))}
 /* the windows keep the same order and size */
-#modal .btns .pl.sm{height:56px;font-size:19px}#modal .btns .pl.smoke{order:-1}
-/* Skip: always up there, beside the way out */
-.dm-skip.smoke{position:absolute;right:56px;top:9px;z-index:6}
-#stage .dm-skip.smoke.pl.sm{height:44px;min-width:0;font-size:16px;border-width:0 28px;border-image-width:0 37px}
-.demo .st-top{padding-right:178px}.demo .st-top h2{font-size:20px;line-height:23px}.demo .st-top .where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-height:700px){#stage .st-foot{gap:6px 0;padding:4px 12px 10px}#stage .st-foot .pl.sm{height:52px;font-size:18px;border-image-width:0 43px}#stage .st-foot .pl.tool{height:48px;font-size:17px;border-image-width:0 40px}.st-foot .hint{min-height:44px;border-width:10px;border-image-width:10px;font-size:15px;line-height:17px}.info:has(.score) .hint{display:flex}.st-foot:has(.acts .pl) .info:has(.score) .hint{display:none}.demo .st-foot .acts{min-height:52px}.info .sc{padding:1px 2px 3px}}
-@media (max-height:700px){.bellimg{height:84px;max-height:84px}}
+#modal .btns{align-items:stretch;gap:var(--gap)}
+#modal .btns .pl.sm{flex:1 1 0;max-width:168px}#modal .btns .pl.smoke{order:-1}
+#modal .btns .pl.sm:only-child{flex:0 1 200px;max-width:200px}
+/* the head: three controls of one height on one line; Skip stands where the book does */
+.st-top .xbtn{right:var(--edge);top:9px;width:44px;height:44px}
+.st-top .rbtn{right:calc(var(--edge) + 52px);top:9px}
+#stage .dm-skip.smoke{position:absolute;right:calc(var(--edge) + 52px);top:9px;z-index:6;width:108px;height:44px;min-width:0;padding:0;font-size:17px;border-image-width:0 37px}
+.demo .st-top{padding-right:182px}.demo .st-top h2{font-size:20px;line-height:23px}.st-top .where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* what is read: one body size, one name size */
+.st-brief,.say,.note{font-size:14px;line-height:18px}
+.say{column-gap:12px}
+.say b{font-size:16px;line-height:18px;position:relative;top:calc(var(--dsp)*.5)}
+.say>div:last-child{align-self:center}
+.dm-tab{font-size:15px;line-height:26px}.dm-tab>*{position:relative}
+.st-brief.dm{font-size:17px;line-height:21px}
+/* the ribbon's face lies above the middle of its picture: the tails hang */
+.pot{box-sizing:border-box;height:38px;padding:0 34px 4px;display:grid;place-items:center;line-height:20px}
+/* the longest rule of the bell stays on one line of its ribbon */
+.pot.ask{white-space:nowrap}@media (max-width:380px){.pot.ask{font-size:15px}}
+.st-body>.say,.st-body>.pot,.st-body>.note,.st-body>.legend,.st-body>.tray{flex:none}.tray{min-height:112px}.demo .tray{min-height:66px}.bellimg{min-height:0;flex:0 1 auto}
+.embed .legend{gap:3px;font:500 12px/16px Oswald,sans-serif;letter-spacing:.01em}
+.embed .legend span{box-sizing:border-box;height:26px;padding:0 5px 1px;align-items:center}
+@media (max-height:700px){:root{--deed:52px}#stage .st-foot{gap:6px 0;padding:4px var(--edge) 10px}#stage .st-foot .pl.sm,#modal .pl.sm{font-size:19px}.info .sc{height:52px;gap:5px}.info .sc b{font-size:21px}.info .sc b i{font-size:15px}.info .sc small{font-size:12px}
+.st-foot .hint,#stage .st-foot .pl.tool{height:50px}.st-foot .hint{border-width:10px;border-image-width:10px;font-size:15px;line-height:17px}.info:has(.score) .hint{display:flex}.st-foot:has(.acts .pl) .info:has(.score) .hint{display:none}.st-brief,.say,.note{font-size:13.5px;line-height:17px}}
+@media (max-width:380px){#stage .acts .pl:has(.in img){font-size:17px;padding:0 4px}.acts .pl .in img{width:36px;height:36px;margin:-4px -7px}.acts .pl .in:has(img){gap:4px}
+.embed .legend{gap:2px;font-size:11.5px;letter-spacing:0}.embed .legend span{padding:0 3px 1px}}
+@media (max-height:700px){.bellimg{height:auto;max-height:84px;min-height:0;flex:0 1 84px}.tray{min-height:88px}.tray .pc i{width:20px;height:20px}}

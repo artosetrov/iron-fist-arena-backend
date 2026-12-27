@@ -5,7 +5,7 @@
 
   // ---------- Fallen Colossus: rivets off the chest, like a screw puzzle ----------
   HX.games.rivets = function (ctx) {
-    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - (innerHeight <= 700 ? 184 : 236)) / L.h, 1.2);
+    const L = HX.L.rivets, k = Math.min((ctx.body.clientWidth - 52) / L.w, (ctx.body.clientHeight - 16 - HX.FRAME() - 76) / L.h, 1.2);
     const goneP = new Set(), goneR = new Set(); let tray = [];
     const board = h('div.rv', { style: { width: L.w * k + 'px', height: L.h * k + 'px' } });
     const plates = L.plates.map((p, i) => { const el = h('div.plt', { style: { left: p.x * k + 'px', top: p.y * k + 'px', width: p.w * k + 'px', height: p.h * k + 'px', zIndex: p.z * 2 + 1 }, on: { click: () => { el.classList.add('shake'); ctx.after(() => el.classList.remove('shake'), 340); sfx('combat_block', 0.3); } } }); board.append(el); return el; });
@@ -15,7 +15,7 @@
     const covered = (r) => L.plates.some((q) => q.z > L.plates[r.p].z && !goneP.has(q.z) && q.x - 6 < r.x && r.x < q.x + q.w + 6 && q.y - 6 < r.y && r.y < q.y + q.h + 6);
     function draw() {
       trayEl.replaceChildren(...[0, 1, 2, 3, 4].map((i) => h('i', tray[i] != null ? h('b.rvt.c' + tray[i], { style: { position: 'static', margin: 0, width: '30px', height: '30px' } }) : null)));
-      ctx.info('Rivets left: ' + (L.rivets.length - goneR.size) + '. In the tray ' + tray.length + ' of ' + L.tray + '. Collect three of a colour.');
+      ctx.info('Rivets: ' + (L.rivets.length - goneR.size) + '. In the tray ' + tray.length + ' of ' + L.tray + '. Collect three of a colour.');
     }
     function take(i) {
       const r = L.rivets[i]; if (goneR.has(i) || ctx.over) return;
@@ -70,7 +70,7 @@
     let round = 0, miss = 0;
     // Three riddles out of the pile, and the three who speak stand in another order.
     const asks = ctx.demo ? D.LIAR : HX.deal('liar', D.LIAR.length, 3).map((i) => { const q = D.LIAR[i], o = HX.shuffle([0, 1, 2]); return { rule: q.rule, why: q.why, say: o.map((k) => q.say[k]), liar: o.indexOf(q.liar) }; });
-    const bell = img('spot-bell', 'bellimg'), rule = h('div.pot', { style: { fontSize: '17px' } }), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
+    const bell = img('spot-bell', 'bellimg'), rule = h('div.pot.ask'), list = h('div', { style: { display: 'grid', gap: '8px', width: '100%', justifyItems: 'center' } });
     ctx.body.append(bell, rule, list);
     function show() {
       const q = asks[round]; rule.textContent = q.rule;
@@ -92,7 +92,7 @@
   // ---------- Glacier Edge: find yours in the ice ----------
   HX.games.faces = function (ctx) {
     const asks = ctx.demo ? D.FACES : HX.shuffle(D.FACES).slice(0, 3); let n = 0, t = 34, T = 34;
-    const say = h('div.say'), bar = h('i'), grid = h('div.icegrid');
+    const say = h('div.say'), bar = h('i'), grid = h('div.icegrid', { style: { maxWidth: Math.min(380, (ctx.body.clientHeight - 166) / 3 * 4) + 'px' } });
     const order = HX.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     order.forEach((i) => grid.append(h('button', { 'data-i': i, 'aria-label': 'A face in the ice', on: { click: (e) => pick(i, e.currentTarget) } }, img('ice-' + i))));
     ctx.body.append(say, h('div.timer', bar), grid);
