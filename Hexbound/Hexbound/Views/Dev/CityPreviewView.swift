@@ -53,7 +53,7 @@ struct CityPreviewView: View {
         // The painting unpacks and the camera glides to the arena.
         try? await Task.sleep(for: .seconds(8))
         say("the city")
-        try? await Task.sleep(for: .seconds(3))
+        try? await Task.sleep(for: .seconds(Self.hold))
         for spot in CityMap.spots {
             look(at: spot.point.x)
             try? await Task.sleep(for: .seconds(1))
@@ -73,11 +73,14 @@ struct CityPreviewView: View {
         say("end")
     }
 
+    /// How long a stop stands after it is named. A runner without a GPU photographs late:
+    /// with five seconds the first pictures of a walk showed the stop after their own.
+    private static let hold: Double = 10
+
     @MainActor private func stop(_ name: String) async {
-        // A runner without a GPU draws a few frames a second and photographs late.
-        try? await Task.sleep(for: .seconds(4))
+        try? await Task.sleep(for: .seconds(3))
         say(name)
-        try? await Task.sleep(for: .seconds(5))
+        try? await Task.sleep(for: .seconds(Self.hold))
     }
 
     private func say(_ name: String) {
