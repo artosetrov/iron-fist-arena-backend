@@ -6,7 +6,7 @@ import SwiftUI
 /// The runed gate from the title art fills the screen and glows in the
 /// selected hero's class colour. Heroes are a swipeable deck of big cards
 /// (neighbours peek at the sides, the last card forges a new hero), mirrored
-/// by a strip of medallions for quick jumps. ENTER sends the card flying into
+/// by a shelf of wooden pieces for quick jumps (`GateRosterShelf`). ENTER sends the card flying into
 /// the gate, then the hub loads. Rename/delete live behind "…" — no trash can
 /// on the card any more.
 struct CharacterSelectionView: View {
@@ -165,6 +165,11 @@ struct CharacterSelectionView: View {
             prepareEntrance()
             #if DEBUG
             DuelPreviewView.enterGate { primaryAction() }
+            DuelPreviewView.walkRoster(forge: Self.forgeCardID, select: { select($0) }) { heroes in
+                vm.characters = heroes
+                vm.selectedCharacterId = heroes.first?.id
+                deckPosition = heroes.first?.id
+            }
             #endif
 
             // Guest with no heroes → skip empty state, go straight to hero creation
@@ -252,7 +257,7 @@ struct CharacterSelectionView: View {
     private var gateDeck: some View {
         GeometryReader { geo in
             // The card takes whatever height is really left between the header
-            // and the medallions (Art, 2026-12-22: "on big phones the card can be
+            // and the shelf of pieces (Art, 2026-12-22: "on big phones the card can be
             // bigger, too much air"). It used to be sized from a guess of the
             // other rows, which left big phones with a small card. A guest's
             // "Save your progress" banner still shrinks it, so the CTA never
@@ -267,10 +272,14 @@ struct CharacterSelectionView: View {
                         .frame(width: slot.size.width, height: slot.size.height)
                 }
                 .frame(minHeight: 200)
-                medallions
+                roster(compact: geo.size.height < Self.shortScreen)
+                    // The pieces stand in the room under the card (the deck's float
+                    // padding), not below it: the card keeps its size.
+                    .padding(.top, -(LayoutConstants.spaceMD + Self.rosterRise))
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 24 : 0)
                 bottomBar
+                    .padding(.top, -LayoutConstants.spaceXS)
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 40 : 0)
             }
@@ -293,9 +302,17 @@ struct CharacterSelectionView: View {
 
     /// Height over width of `gate-title-crest`.
     private static let crestAspect: CGFloat = 382.0 / 1258.0
+    /// The caption's ribbon: its width, and how far it is tucked under the crest's
+    /// plaque (the crest's lower quarter is filigree and hanging chains).
+    private static let captionWidth: CGFloat = 300
+    private static let captionTuck: CGFloat = 27
+    /// How far the shelf's pieces rise into the deck's float padding.
+    private static let rosterRise: CGFloat = 18
+    /// Below this height of the deck's area the shelf takes its smaller pieces.
+    private static let shortScreen: CGFloat = 660
 
     private var deckHeader: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
+        VStack(spacing: 0) {
             // The skull crest is painted; the title is typeset on its plaque
             // in the Descent's inked gothic (2026-12-19, Art: "something custom").
             Image("gate-title-crest")
@@ -313,11 +330,14 @@ struct CharacterSelectionView: View {
                 .padding(.horizontal, LayoutConstants.spaceXS)
                 .accessibilityElement()
                 .accessibilityLabel("The Gate Awaits")
-            Text(isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through")
-                .font(DarkFantasyTheme.uiLabel)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .contentTransition(.opacity)
-                .animation(MotionConstants.snappy, value: isForgeCardSelected)
+            // The caption hangs under the crest on the painted iron ribbon, the one a
+            // hero's name sits on (2026-12-26, Art: the plain line "looks like a system one").
+            HeroNameRibbon(
+                text: isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through",
+                width: Self.captionWidth
+            )
+            .padding(.top, -Self.captionTuck)
+            .animation(MotionConstants.snappy, value: isForgeCardSelected)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -393,52 +413,18 @@ struct CharacterSelectionView: View {
         }
     }
 
-    private var medallions: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(vm.characters) { hero in
-                let on = deckPosition == hero.id
-                Button { select(hero.id) } label: {
-                    AvatarImageView(skinKey: hero.avatar, characterClass: hero.characterClass, size: on ? 52 : 44)
-                        .frame(width: on ? 52 : 44, height: on ? 52 : 44)
-                        .clipShape(Circle())
-                        .opacity(on ? 1 : 0.8)
-                        // A dark socket under each face so it reads over the iron.
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss).padding(-3))
-                        .overlay(
-                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim,
-                                            lineWidth: on ? 2 : 1.5)
-                        )
-                        .shadow(color: on ? DarkFantasyTheme.classColor(for: hero.characterClass).opacity(0.85) : .clear,
-                                radius: 8)
-                        .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(hero.characterName), level \(hero.level)")
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-            if vm.canCreateNewHero {
-                Button { select(Self.forgeCardID) } label: {
-                    Image(systemName: "plus")
-                        .font(DarkFantasyTheme.iconMedium)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss))
-                        .overlay(
-                            Circle().strokeBorder(DarkFantasyTheme.goldDim,
-                                                  style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        )
-                        .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Forge a new hero")
-            }
-        }
-        // The row sits on a smoked plate of its own (2026-12-20, Art: the faces got
-        // lost over the slot's iron).
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(ForgedPlate(family: .smoke))
-        .animation(MotionConstants.spring, value: deckPosition)
+    /// The heroes as wooden pieces on a stone shelf, the way to the forge last
+    /// (`GateRosterShelf`; 2026-12-26, in place of the round faces on a smoked plate).
+    private func roster(compact: Bool) -> some View {
+        GateRosterShelf(
+            heroes: vm.characters,
+            showsForge: vm.canCreateNewHero,
+            selection: deckPosition,
+            forgeID: Self.forgeCardID,
+            compact: compact,
+            onSelect: { select($0) }
+        )
+        .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
     private var bottomBar: some View {

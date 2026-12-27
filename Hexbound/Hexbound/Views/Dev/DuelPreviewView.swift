@@ -11,6 +11,8 @@ import SwiftUI
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
+/// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
+/// then all five of them; nobody enters.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -40,7 +42,12 @@ struct DuelPreviewView: View {
         }
         .task {
             MockData.injectIntoAppState(appState)
-            for name in Self.scenes where name != "gate" { await play(name) }
+            for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
+            if Self.scenes.contains("roster") {
+                Self.gateRoster = Self.rosterPieces(3)
+                appState.currentScreen = .characterSelect
+                return
+            }
             guard Self.scenes.contains("gate") else { return stop("end") }
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
@@ -70,6 +77,53 @@ struct DuelPreviewView: View {
             write("[tour] hub")
             try? await Task.sleep(for: .seconds(3))
             write("[tour] end")
+        }
+    }
+
+    /// Who stands at the gate in the `roster` scene; nil everywhere else.
+    private(set) static var gateRoster: [Character]?
+
+    /// Called by the gate once its heroes are on screen: chooses each piece in turn
+    /// for the pictures, then seats all five.
+    static func walkRoster(forge: String, select: @escaping (String) -> Void, seat: @escaping ([Character]) -> Void) {
+        guard let heroes = gateRoster, heroes.count > 1 else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            await picture("roster first")
+            select(heroes[1].id)
+            await picture("roster second")
+            select(forge)
+            await picture("roster forge")
+            let five = rosterPieces(5)
+            seat(five)
+            await picture("roster five")
+            select(five[3].id)
+            await picture("roster long name")
+            write("[tour] end")
+        }
+    }
+
+    private static func picture(_ name: String) async {
+        try? await Task.sleep(for: .seconds(2))
+        write("[tour] \(name)")
+        try? await Task.sleep(for: .seconds(4))
+    }
+
+    /// Made-up heroes for the shelf: every race, every class, one name of sixteen letters.
+    private static func rosterPieces(_ count: Int) -> [Character] {
+        let cast: [(name: String, role: CharacterClass, race: CharacterOrigin, level: Int)] = [
+            ("Ghostbane", .warrior, .human, 14),
+            ("Ashwalker", .tank, .skeleton, 7),
+            ("Vexra", .warrior, .demon, 23),
+            ("Mogra Bonecaller", .mage, .orc, 3),
+            ("Rusk", .rogue, .dogfolk, 11),
+        ]
+        return cast.prefix(count).enumerated().map { index, who in
+            Character(
+                id: "mock-gate-\(index)", characterName: who.name, characterClass: who.role, origin: who.race,
+                level: who.level, gold: 0, currentHp: 100, maxHp: 100, currentStamina: 100, maxStamina: 100,
+                pvpRating: 1000, pvpWins: 4, pvpLosses: 2
+            )
         }
     }
 

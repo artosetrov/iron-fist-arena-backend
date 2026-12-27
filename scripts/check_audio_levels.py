@@ -9,7 +9,7 @@ families were the worst of it: `play(_:)` picks a random take, and
 `hit_critical`'s four takes spanned 15 dB, so the same critical hit was a
 coin flip between a thud and a slam.
 
-Three rules, in order of how objective they are:
+Four rules, in order of how objective they are:
 
   1. VARIATION SPREAD. Takes of one sound (`hit_physical.caf`,
      `hit_physical_2.caf`, …) must land within TAKE_SPREAD_DB of each other.
@@ -23,6 +23,14 @@ Three rules, in order of how objective they are:
      broken asset. Usually — footsteps really are meant to sit 15 dB under
      combat. So this rule carries a baseline of accepted outliers, like
      check_a11y.py: it catches NEW drift and never blocks on the old.
+
+  4. SPEECH BAND. A voice line has to be loud where a phone speaker plays.
+     Grothmund sat at -16 LUFS like every other NPC and nobody could hear him
+     (2026-12-26): nearly all of that level was his 77 Hz fundamental, and
+     what an iPhone speaker reproduces (300 Hz up) lay 19 dB under it. So a
+     line in `NPC/` whose speech band is more than SPEECH_UNDER_DB under the
+     whole line fails. Fix: another voice, or the speaker in `SPEECH_UNDER_DB`
+     of `scripts/npc_voice/process_audio.py` (see its README).
 
 Ambient is exempt from rule 3 on purpose: `AmbientManager` gives every layer
 its own volume in code (`AmbientLayer(file:volume:)`), so that mix is
@@ -65,6 +73,8 @@ PEAK_CEILING_DB = -1.0
 SHORT_CLIP_S = 0.5
 BAND_DB = 10.0          # distance from the category median that counts as drift
 BAND_EXEMPT = {"Ambient"}
+SPEECH_BAND = "highpass=f=300,highpass=f=300"   # roughly what a phone speaker plays
+SPEECH_UNDER_DB = 13.0  # the deepest voice that is still heard (the Mine Foreman) sits 8 under, his worst line 12
 MIN_AMBIENT_LOOP_S = 8.0   # AmbientManager loops every layer forever:
                            # a short file reads as a metronome, not a room
 
@@ -141,6 +151,14 @@ def measure(path: Path) -> dict:
         ).stdout.strip())
 
     lufs = _f(_I.findall(ebur)[-1]) if _I.findall(ebur) else None
+    speech = None
+    if path.relative_to(AUDIO_ROOT).parts[0] == "NPC":
+        band = subprocess.run(
+            ["ffmpeg", "-nostdin", "-hide_banner", "-i", str(path),
+             "-af", SPEECH_BAND + ",ebur128", "-f", "null", "-"],
+            capture_output=True, text=True,
+        ).stderr[-2000:]
+        speech = _f(_I.findall(band)[-1]) if _I.findall(band) else None
     peak = _f(_PEAK.findall(ebur)[-1]) if _PEAK.findall(ebur) else None
     rms = _f(_MEAN.search(vol).group(1)) if _MEAN.search(vol) else None
     if peak is None:
@@ -157,7 +175,7 @@ def measure(path: Path) -> dict:
         "path": str(path.relative_to(AUDIO_ROOT)),
         "category": path.relative_to(AUDIO_ROOT).parts[0],
         "level": level, "scale": scale,
-        "lufs": lufs, "rms": rms, "peak": peak, "dur": dur,
+        "lufs": lufs, "rms": rms, "peak": peak, "dur": dur, "speech": speech,
         "frames": (n // int(_f(fmt[1]))) if n and len(fmt) >= 2 and _f(fmt[1]) else None,
         "pakt_frames": _pakt_frames(path),
     }
@@ -236,7 +254,18 @@ def violations(rows: list[dict]) -> list[str]:
                         f"{cat} median ({median:.1f}) — {r['path']}"
                     )
 
-    # 4 — ambient layers loop forever, so they must not be one-shots.
+    # 4 — a voice must be loud where a phone speaker plays
+    for r in rows:
+        if r.get("speech") is None or r["lufs"] is None or r["lufs"] <= -70:
+            continue
+        under = r["lufs"] - r["speech"]
+        if under > SPEECH_UNDER_DB:
+            out.append(
+                f"speech band {under:.1f} dB under the line in {r['path']} "
+                f"(limit {SPEECH_UNDER_DB:.0f}) — a phone speaker plays almost none of it"
+            )
+
+    # ambient layers loop forever, so they must not be one-shots.
     # amb_anvil_ambient was a 0.45 s hammer strike: on the hero screen it hit
     # twice a second until the player left. Fix with scripts/make_sparse_ambient.py.
     for r in rows:
