@@ -100,6 +100,8 @@ struct DuelPreviewView: View {
 
     /// Who stands at the gate in the `gate` scene; nil everywhere else.
     private(set) static var gateHero: Character?
+    /// How long the shut gate "loads" there (`film_frames.py` knows it as `WAIT`).
+    static let gateWait: Duration = .seconds(2)
 
     /// Called by the gate once its hero is on screen: presses ENTER and watches the frames.
     static func enterGate(_ press: @escaping () -> Void) {
@@ -111,6 +113,9 @@ struct DuelPreviewView: View {
             try? await Task.sleep(for: .seconds(6))
             let watch = FrameWatch()
             press()
+            try? await Task.sleep(for: .milliseconds(1200))
+            write("[tour] gate-shut")
+            try? await Task.sleep(for: .milliseconds(800))
             // The portcullis on its way up, then the doors open on the city.
             try? await Task.sleep(for: .milliseconds(800))
             write("[tour] gate-rising")

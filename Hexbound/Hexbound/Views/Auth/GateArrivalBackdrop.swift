@@ -10,7 +10,7 @@ import SwiftUI
 /// Equatable: until the veil closes it is handed a clock that stands still, so
 /// the rift in front of it does not pay for a scene nobody sees.
 struct GateArrivalBackdrop: View, Equatable {
-    /// Seconds since ENTER (the rift's clock).
+    /// Seconds since the gate started to open (the rift's clock).
     let s: Double
     let veilStart: Double
     /// When the hero touches the dais.
@@ -289,6 +289,9 @@ enum GateArt {
         }
     }
 
+    /// The gate does not open before these are in (`CharacterSelectionViewModel.beginLoading`).
+    static func finishLoading() async { await loading?.value }
+
     /// About 40 MB unpacked: gone as soon as the hero is in the city.
     static func release() {
         loading?.cancel()
@@ -327,9 +330,6 @@ private struct BrazierNearSide: Shape {
 /// Everything of the gate that ENTER moves (`CharacterSelectionView.openGate`). Each
 /// beat flips a value here inside `withAnimation`: nothing is computed per frame.
 struct GateMotion: Equatable {
-    /// Where the hero's card stands: in the deck, at the threshold, gone in.
-    enum Card { case seat, threshold, inside }
-
     /// The portcullis: 0 on the threshold, 1 where it is painted, up in its slot.
     var rise: CGFloat = 0
     /// The lock letting go, in points.
@@ -341,8 +341,8 @@ struct GateMotion: Equatable {
     /// What the eye gets first between the leaves, before it can see the city.
     var glare: Double = 0
     var rays: Double = 0
-    var card: Card = .seat
-    var backlit = false
+    /// The hero's card has left its seat.
+    var cardGone = false
     /// The city is behind shut doors until ENTER: drawn only from then on.
     var cityShown = false
     /// The camera going through the arch, and the arch gone past it.
@@ -427,7 +427,7 @@ struct GateScene: View {
                 sparks(layout)
             }
             .frame(width: size.width, height: size.height)
-            // The arch slides past the camera as the hero walks in.
+            // The arch slides past the camera as we walk in.
             .scaleEffect(1 + 2.6 * motion.push, anchor: UnitPoint(x: 0.5, y: 0.62))
             .opacity(motion.gone ? 0 : 1)
 
@@ -577,7 +577,7 @@ private struct GateRays: View {
 }
 
 /// What ENTER puts in front of the hero: the crows that burst out of the gate over
-/// our heads, and the light he walks into. Blocks the screen while the gate opens.
+/// our heads, and the light we walk into. Blocks the screen while the gate opens.
 struct GateOpeningOverlay: View {
     let motion: GateMotion
 
