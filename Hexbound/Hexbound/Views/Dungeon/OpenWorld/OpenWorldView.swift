@@ -45,6 +45,8 @@ struct OpenWorldView: View {
     @State private var deed: WorldDeed?
     /// The spot whose go the server is opening: its button waits.
     @State private var deedOpening: String?
+    /// The notch picked at a place, when it is not the highest open one.
+    @State private var notches: [String: Int] = [:]
     /// What the server paid at the deed that has just closed, on its way to the hero's header.
     @State private var haul: WorldDeedPay?
 
@@ -602,11 +604,25 @@ struct OpenWorldView: View {
                         .minimumScaleFactor(0.75)
                 }
                 if WorldDeed.isAvailable {
-                    WorldDeedPlate(deed: WorldDeed(spot: spot), offer: offer)
+                    let deed = WorldDeed(spot: spot)
+                    let shown = notch(of: deed, offer: offer)
+                    WorldDeedPlate(deed: deed, offer: offer, notch: shown)
+                    if let offer, offer.unlocked, let top = offer.topNotch, let shown {
+                        WorldNotchRow(open: top, shown: shown) { picked in
+                            tapSound()
+                            notches[deed.id] = picked == top ? nil : picked
+                        }
+                    }
                     placeAction(spot, offer: offer)
                 }
             }
         }
+    }
+
+    /// The notch a place's task would be played on: the picked one, else the highest open.
+    private func notch(of deed: WorldDeed, offer: WorldDeedOffer?) -> Int? {
+        guard let top = offer?.topNotch else { return nil }
+        return min(notches[deed.id] ?? top, top)
     }
 
     /// One button, one word (Art, 2026-12-26). A closed place never has a dead
@@ -615,6 +631,8 @@ struct OpenWorldView: View {
     private func placeAction(_ spot: WorldSpot, offer: WorldDeedOffer?) -> some View {
         let deed = WorldDeed(spot: spot)
         let isDuel = deed.isDuel(offer)
+        let shown = notch(of: deed, offer: offer)
+        let climb = offer?.climbs(at: shown) == true ? shown.map { "A win opens notch \($0 + 1)" } : nil
         Group {
             if let offer, !offer.unlocked {
                 let left = max(1, offer.unlockLevel - (vm?.playerLevel ?? 1))
@@ -631,19 +649,19 @@ struct OpenWorldView: View {
                     }
                 }
             } else if let offer, offer.paidToday {
-                WorldPlaceAction(title: "Paid today", line: "Pays again tomorrow") {
+                WorldPlaceAction(title: "Paid today", line: climb ?? "Pays again tomorrow") {
                     Button("Again") { takeOn(deed, offer: offer) }
                         .buttonStyle(.secondary)
-                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
                 }
             } else {
                 let cost = offer?.staminaCost ?? 0
                 WorldPlaceAction(title: offer == nil ? "No pay here yet" : cost > 0 ? "\(cost) stamina" : "Free",
-                                 line: offer == nil ? nil : "Pays once a day",
+                                 line: offer == nil ? nil : climb ?? "Pays once a day",
                                  icon: cost > 0 ? "icon-stamina" : nil) {
                     Button(isDuel ? "Fight" : "Start") { takeOn(deed, offer: offer) }
                         .buttonStyle(.primary)
-                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
                 }
             }
         }
@@ -981,16 +999,16 @@ struct OpenWorldView: View {
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 } else {
                     let isDuel = deed.isDuel(offer)
-                    Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
+                    Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)) }
                         .buttonStyle(.secondary)
-                    deedTerms(offer)
+                    deedTerms(offer, notch: notch(of: deed, offer: offer))
                 }
             }
             .disabled(deedOpening != nil)
         }
     }
 
-    private func deedLabel(_ offer: WorldDeedOffer?, isDuel: Bool) -> some View {
+    private func deedLabel(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Text(isDuel
                  ? (offer?.paidToday == true ? "Fight again" : "Fight")
@@ -1006,25 +1024,25 @@ struct OpenWorldView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
+        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch))
     }
 
-    private func deedSpoken(_ offer: WorldDeedOffer?, isDuel: Bool) -> String {
+    private func deedSpoken(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> String {
         let go = isDuel ? "Fight" : "Take it on"
         guard let offer else { return "\(go), no pay here yet" }
         if offer.paidToday { return isDuel ? "Fight again, paid today" : "Play again, paid today" }
         let cost = offer.staminaCost > 0 ? "\(offer.staminaCost) stamina" : "free"
-        return "\(go), \(cost), pays up to \(offer.gold) gold and \(offer.xp) XP once a day"
+        return "\(go), \(cost), pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day"
     }
 
     /// What the place pays today, under its button.
     @ViewBuilder
-    private func deedTerms(_ offer: WorldDeedOffer?) -> some View {
+    private func deedTerms(_ offer: WorldDeedOffer?, notch: Int?) -> some View {
         Group {
             if let offer, !offer.paidToday {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Text("Pays")
-                    if offer.gold > 0 { deedPrize("icon-gold", offer.gold) }
+                    if offer.gold(at: notch) > 0 { deedPrize("icon-gold", offer.gold(at: notch)) }
                     if offer.xp > 0 { deedPrize("icon-xp", offer.xp) }
                     Text("once a day")
                 }
@@ -1073,7 +1091,7 @@ struct OpenWorldView: View {
         deedOpening = deed.id
         Task { @MainActor in
             defer { deedOpening = nil }
-            switch await vm.startDeed(deed.id) {
+            switch await vm.startDeed(deed.id, notch: notch(of: deed, offer: offer)) {
             case .go(let go):
                 var opened = deed
                 opened.go = go
@@ -1104,7 +1122,7 @@ struct OpenWorldView: View {
         deedOpening = deed.id
         Task { @MainActor in
             defer { deedOpening = nil }
-            switch await vm.startDeed(deed.id) {
+            switch await vm.startDeed(deed.id, notch: notch(of: deed, offer: offer)) {
             case .go(let go):
                 guard let rival = go.rival else {
                     // A server that still leaves this fight to the page: the go is
@@ -1431,7 +1449,7 @@ private struct WorldLayout: Equatable {
     static let deedPrizeIcon: CGFloat = 20
     /// The task and its button make a spot's card taller where the deeds are (debug builds).
     static var deedGrew: CGFloat {
-        WorldDeed.isAvailable ? WorldDeedPlate.height + LayoutConstants.buttonHeightLG + LayoutConstants.spaceMS * 2 : 0
+        WorldDeed.isAvailable ? WorldDeedPlate.height + WorldNotchRow.height + LayoutConstants.buttonHeightLG + LayoutConstants.spaceMS * 3 : 0
     }
     /// The way into the Book is a ribbon now, taller than the line it replaced.
     static let bookLinkGrew = WorldBookLink.height - LayoutConstants.touchMin

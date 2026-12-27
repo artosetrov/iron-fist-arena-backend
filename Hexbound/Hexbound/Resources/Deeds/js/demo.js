@@ -163,7 +163,7 @@
     function round() {
       let dead = false; const timers = [];
       const line = h('span', { 'aria-live': 'polite' }), hand = img('guide-gauntlet', 'dm-hand');
-      const me = Object.assign(Object.create(ctx), { ti: [], iv: [], off: [], raf: 0, dead: false, over: false, paused: false, demo: JSON.parse(JSON.stringify(D.level || {})),
+      const me = Object.assign(Object.create(ctx), { ti: [], iv: [], off: [], raf: 0, dead: false, over: false, paused: false, notch: 0, demo: JSON.parse(JSON.stringify(D.level || {})),
         body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), acts: h('div.acts'), fx: null, win() { this.over = true; }, lose() { this.over = true; } });
       me.foot.append(me.infoEl, me.acts);
       was.forEach((e) => { if (e) e.style.display = 'none'; });

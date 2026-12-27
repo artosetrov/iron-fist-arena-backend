@@ -46,6 +46,8 @@ const waiting = {
 function makeTx(options: {
   hero?: Record<string, unknown> | null; go?: Record<string, unknown> | null; paidToday?: string[]
   rivals?: Array<Record<string, unknown>>
+  /** Wins that opened a notch: the place, the notch, when. */
+  climbed?: Array<[string, number, Date]>
 } = {}) {
   const hero = options.hero === undefined
     ? { user_id: 'me', level: 30, current_stamina: 50, max_stamina: 180, last_stamina_update: new Date() }
@@ -60,7 +62,9 @@ function makeTx(options: {
     },
     user: { findUniqueOrThrow: vi.fn(async () => ({ gold: 5000 })) },
     minigameSession: {
-      findMany: vi.fn(async () => (options.paidToday ?? []).map((deed) => ({ secretData: { deed, pays: true, level: 30, stamina: 0 } }))),
+      findMany: vi.fn(async ({ where }: { where: { result?: unknown } }) => (where.result ? (options.climbed ?? []).map(
+        ([deed, opened, claimedAt]) => ({ secretData: { deed, pays: true, level: 30, stamina: 0 }, result: { win: true, opened }, claimedAt }),
+      ) : options.paidToday ?? []).map((row) => (typeof row !== 'string' ? row : { deed: row })).map((row) => ('secretData' in row ? row : ({ secretData: { deed: row.deed, pays: true, level: 30, stamina: 0 } })))),
       findUnique: vi.fn(async () => (options.go === undefined ? goRow() : options.go)),
       updateMany: vi.fn(),
       update: vi.fn(),
@@ -293,5 +297,71 @@ describe('the Crossroads, a place that is a fight', () => {
     expect((await response.json()).code).toBe('DEED_DUEL')
     expect(grant).not.toHaveBeenCalled()
     expect(tx.minigameSession.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('the ten notches of a place', () => {
+  const yesterday = new Date(Date.now() - 48 * 3600 * 1000)
+  const climbed = (notch: number, when = yesterday): [string, number, Date] => ['camp', notch, when]
+  const on = (notch: number, over = {}) => goRow({ secretData: { deed: 'camp', pays: true, level: 30, stamina: 10, notch, ...over } })
+
+  it('opens a go on a notch that is open, and pays by it', async () => {
+    const tx = use(makeTx({ climbed: [climbed(2), climbed(4), climbed(3)] }))
+    const body = await (await post(start, { character_id: 'hero', deed_id: 'camp', notch: 4 })).json()
+    expect(body).toMatchObject({ notch: 4, climbs: true, gold: deedPay(camp, 30, 1, 4).gold })
+    expect(tx.minigameSession.create.mock.calls[0][0].data.secretData).toMatchObject({ deed: 'camp', notch: 4 })
+  })
+
+  it('refuses a notch that is not open yet, takes nothing, and refuses nonsense', async () => {
+    const tx = use(makeTx({ climbed: [climbed(2)] }))
+    expect((await post(start, { character_id: 'hero', deed_id: 'camp', notch: 3 })).status).toBe(409)
+    expect(tx.character.update).not.toHaveBeenCalled()
+    expect(tx.minigameSession.create).not.toHaveBeenCalled()
+    for (const notch of [0, 11, 2.5, '3']) {
+      expect((await post(start, { character_id: 'hero', deed_id: 'camp', notch })).status, String(notch)).toBe(400)
+    }
+  })
+
+  it('an older app names no notch: paid as the first, and it climbs nowhere', async () => {
+    use(makeTx())
+    expect(await (await post(start, { character_id: 'hero', deed_id: 'camp' })).json()).toMatchObject({ notch: null, climbs: false })
+    use(makeTx())
+    expect((await (await post(finish, settle())).json()).notch_opened).toBeNull()
+  })
+
+  it('a win on the highest open notch opens the next', async () => {
+    const tx = use(makeTx({ go: on(3), climbed: [climbed(3)] }))
+    const body = await (await post(finish, settle())).json()
+    expect(body).toMatchObject({ notch_opened: 4, deed_gold: deedPay(camp, 30, 1, 3).gold })
+    expect(tx.minigameSession.update.mock.calls[0][0].data.result).toMatchObject({ win: true, opened: 4 })
+  })
+
+  it('opens it at a place that has already paid too', async () => {
+    use(makeTx({ go: on(1, { pays: false, stamina: 0 }), paidToday: ['camp'] }))
+    expect(await (await post(finish, settle())).json()).toMatchObject({ paid: false, notch_opened: 2 })
+  })
+
+  it('opens nothing for a loss, a lower notch, a small share, the tenth, or a second time in a day', async () => {
+    const opened = async (options: Parameters<typeof makeTx>[0], over = {}) => {
+      use(makeTx(options))
+      return (await (await post(finish, settle(over))).json()).notch_opened
+    }
+    expect(await opened({ go: on(1) }, { win: false })).toBeNull()
+    expect(await opened({ go: on(2), climbed: [climbed(5)] })).toBeNull()
+    expect(await opened({ go: on(1) }, { share: 0.49 })).toBeNull()
+    expect(await opened({ go: on(1) }, { share: 0.5 })).toBe(2)
+    expect(await opened({ go: on(10), climbed: [climbed(10)] })).toBeNull()
+    expect(await opened({ go: on(2), climbed: [climbed(2, new Date())] })).toBeNull()
+  })
+
+  it('tells a repeated finish the same', async () => {
+    use(makeTx({ go: on(3, {}) && goRow({ status: 'claimed', claimedGold: 90, result: { win: true, share: 1, xp: 40, opened: 4 } }) }))
+    expect((await (await post(finish, settle())).json()).notch_opened).toBe(4)
+  })
+
+  it('a place with one button has none', async () => {
+    const tx = use(makeTx())
+    expect(await (await post(start, { character_id: 'hero', deed_id: 'lantern', notch: 1 })).json()).toMatchObject({ notch: null, climbs: false })
+    expect(tx.minigameSession.create.mock.calls[0][0].data.secretData).not.toHaveProperty('notch')
   })
 })

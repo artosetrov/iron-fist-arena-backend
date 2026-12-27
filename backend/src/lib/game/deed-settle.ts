@@ -11,11 +11,15 @@
 import type { Prisma } from '@prisma/client'
 import type { LevelUpResult } from './progression'
 import { grantRewardEntries } from './reward-grants'
-import { deedPay, deedShare, deedsPaidToday, type DeedGo, type WorldDeed } from './world-deeds'
+import {
+  DEED_NOTCH_SHARE, canClimb, climbAt, deedClimbs, deedPay, deedShare, deedsPaidToday, type DeedGo, type WorldDeed,
+} from './world-deeds'
 
 export interface DeedSettlement {
   paid: { gold: number; xp: number }
   levelUp: LevelUpResult | null
+  /** The notch this win has opened, if it did. */
+  opened: number | null
 }
 
 /**
@@ -23,6 +27,9 @@ export interface DeedSettlement {
  * one, and the place has not paid this account since. The caller holds the
  * hero's row; the wallet's row is locked here, so the place pays one of the
  * account's heroes a day.
+ *
+ * A win on the highest open notch opens the next, once a day at a place,
+ * whether or not the place still paid: the wallet's row is the lock here too.
  *
  * `mayPay: false` settles without paying whatever happened (the `world_deeds`
  * flag was shut while the go was open).
@@ -51,7 +58,7 @@ export async function settleDeedGo(
   let paid = { gold: 0, xp: 0 }
   let levelUp: LevelUpResult | null = null
   if (pays) {
-    paid = deedPay(deed, promised.level, share)
+    paid = deedPay(deed, promised.level, share, promised.notch)
     const granted = await grantRewardEntries(tx, {
       userId,
       characterId,
@@ -62,14 +69,19 @@ export async function settleDeedGo(
     })
     levelUp = granted.levelUpResult
   }
+  let opened: number | null = null
+  if (won && share >= DEED_NOTCH_SHARE && promised.notch !== undefined && !deed.plain && args.mayPay !== false) {
+    const climb = climbAt(await deedClimbs(tx, userId, now), deed.id)
+    if (canClimb(climb, promised.notch)) opened = promised.notch + 1
+  }
   await tx.minigameSession.update({
     where: { id: goId },
     data: {
       status: pays ? 'claimed' : won ? 'played' : 'lost',
       claimedGold: paid.gold,
       claimedAt: now,
-      result: { win: won, share, xp: paid.xp },
+      result: { win: won, share, xp: paid.xp, ...(opened === null ? {} : { opened }) },
     },
   })
-  return { paid, levelUp }
+  return { paid, levelUp, opened }
 }

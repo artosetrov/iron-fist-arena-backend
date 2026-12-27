@@ -451,7 +451,7 @@ export async function POST(req: NextRequest) {
                 goId: go.id, promised, deed, userId: user.id, characterId: attacker.id,
                 won: attackerWon, share: 1, now, mayPay,
               })
-            : { paid: { gold: 0, xp: 0 }, levelUp: null }
+            : { paid: { gold: 0, xp: 0 }, levelUp: null, opened: null }
           const closed = await tx.pvpMatch.updateMany({
             where: { id: match.id, status: 'in_progress' },
             data: {
@@ -505,6 +505,8 @@ export async function POST(req: NextRequest) {
           new_level: settled.levelUp?.newLevel,
           stat_points_awarded: settled.levelUp?.statPointsAwarded,
           passive_points_awarded: settled.levelUp?.passivePointsAwarded,
+          // The notch of the place this win has opened, null when none.
+          notch_opened: settled.opened,
         },
         // The fight costs no HP: the hero walks away as he came.
         post_combat_hp: { player: attacker.currentHp, enemy: defenderFinalHp },

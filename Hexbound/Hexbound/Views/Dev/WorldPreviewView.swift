@@ -66,8 +66,11 @@ struct WorldPreviewView: View {
         let free: Set<String> = ["sword", "lantern", "wreck", "rock", "shallows", "cart", "gallery", "wheel"]
         let level = MockData.character.level
         return Dictionary(uniqueKeysWithValues: levels.map { id, opensAt in
-            (id, WorldDeedOffer(id: id, unlockLevel: opensAt, unlocked: level >= opensAt, paidToday: id == "skull",
-                                staminaCost: free.contains(id) ? 0 : 5, gold: 60, xp: 31, duel: id == "cross"))
+            let hasNotches = !["lantern", "rock"].contains(id)
+            return (id, WorldDeedOffer(id: id, unlockLevel: opensAt, unlocked: level >= opensAt, paidToday: id == "skull",
+                                       staminaCost: free.contains(id) ? 0 : 5, gold: 60, xp: 31, duel: id == "cross",
+                                       notchOpen: hasNotches ? 4 : 0, notchToday: hasNotches && id != "skull",
+                                       notchGold: hasNotches ? (0..<10).map { id == "skull" ? 0 : 60 + $0 / 2 * 5 } : []))
         })
     }
 
