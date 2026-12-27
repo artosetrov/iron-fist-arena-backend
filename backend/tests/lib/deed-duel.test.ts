@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { checkDuelGo, DEED_MATCH_TYPE, DEED_RIVAL_BANDS, pickDeedRival, rivalView } from '@/lib/game/deed-duel'
+import { checkDuelGo, DEED_MATCH_TYPE, DEED_RIVAL_BANDS, pickDeedRival, rivalView, rivalsOfNotch } from '@/lib/game/deed-duel'
 import { WORLD_DEEDS, deedTable, parseDeedGo } from '@/lib/game/world-deeds'
 
 const hero = { id: 'hero', userId: 'me', level: 20 }
 const rival = (id: string, level: number) => ({
-  id, characterName: id, class: 'warrior', origin: 'human', level, avatar: null, maxHp: 1000,
+  id, characterName: id, class: 'warrior', origin: 'human', level, avatar: null, maxHp: 1000, pvpRating: 1000,
 })
 
 function world(answers: Array<Array<ReturnType<typeof rival>>>) {
@@ -109,5 +109,32 @@ describe('a go remembers its fight', () => {
       .toEqual({ deed: 'cross', pays: true, level: 20, stamina: 10, rival: 'r', match: 'm' })
     expect(parseDeedGo({ deed: 'cross', pays: true, level: 20, stamina: 10, rival: 7 }))
       .toEqual({ deed: 'cross', pays: true, level: 20, stamina: 10 })
+  })
+})
+
+describe('the notches of the Crossroads', () => {
+  const near = Array.from({ length: 30 }, (_, i) => ({ ...rival(`r${i}`, 17 + (i % 7)), pvpRating: 900 + i * 10 }))
+
+  it('goes from the weakest near the hero on the first to the best on the tenth', () => {
+    expect(rivalsOfNotch(near, 1)[0].level).toBe(17)
+    const top = rivalsOfNotch(near, 10)
+    expect(top[top.length - 1]).toBe(near.filter((r) => r.level === 23).at(-1))
+    const levels = Array.from({ length: 10 }, (_, i) => rivalsOfNotch(near, i + 1)[0].level)
+    expect([...levels].sort((a, b) => a - b)).toEqual(levels)
+  })
+
+  it('always finds somebody, however few there are', () => {
+    for (let n = 1; n <= 10; n++) {
+      expect(rivalsOfNotch(near.slice(0, 1), n)).toEqual(near.slice(0, 1))
+      expect(rivalsOfNotch(near.slice(0, 2), n).length).toBeGreaterThan(0)
+    }
+    expect(rivalsOfNotch([], 5)).toEqual([])
+  })
+
+  it('without a notch anybody near may wait, as before', async () => {
+    const { db } = world([[rival('a', 19), rival('b', 22)]])
+    expect((await pickDeedRival(db, hero, () => 0.99))?.id).toBe('b')
+    const again = world([[rival('b', 22), rival('a', 19)]])
+    expect((await pickDeedRival(again.db, hero, () => 0.99, 1))?.id).toBe('a')
   })
 })

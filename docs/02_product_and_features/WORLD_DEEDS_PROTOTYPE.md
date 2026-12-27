@@ -176,6 +176,17 @@ fight is fought for nothing. On a server older than this the go has no `rival` a
 A new place that is a fight needs `duel: true` in `WORLD_DEEDS` and its id in `WorldDeed.duels`; nothing else.
 The page's own fight (`cross` in `Resources/Deeds`) stays in the bundle for the standalone prototype.
 
+## Ten notches of difficulty (2026-12-27)
+
+Art: "the mini-games must get harder, say ten levels". Every place but the Lantern and the Lone Rock has ten notches.
+
+- **Climbing**: a win on the highest open notch opens the next, at most one a UTC day at a place, for the whole account, also when the place has already paid today. Any open notch may be picked on the place's card (`WorldNotchRow`). Nothing is ever taken away; after three losses in a row the page suggests a lower one. In the games where one takes a share and leaves (the Bridge, the Shore, the Sword, a draw at the Bones) the win must be worth half of the pay.
+- **What a notch changes**: `js/notches.js`, one row a game, with the notch's own brief in its own numbers. The third notch is the game as it was before; a go without a notch (an older server, the shown round) plays that too. On the tenth something new comes in: pits among the Stones, fallen trunks on the Trail, crates in the Cart, rusty rivets, a jammed cell in the Mill, a number that lies at the Skull, green eyes in the cave, thin cracks on the Shore, a mark that moves at the Sword.
+- **Boards**: the five puzzles have 16 boards a notch in `js/notch-levels.js`, made and solved by `scripts/deeds_levels.py` (about ten minutes). The odds of the rest were played through by a bot, not by people: the numbers are starting ones.
+- **Where it is kept**: in the row of the win that opened it (`minigame_sessions.result.opened`), no table and no migration. Do not purge won goes of `world_deed`.
+- **Pay**: +2% of gold a notch, ECONOMY_RULES R20.
+- **The rules** (`js/rules.js`) name no number that a notch changes; the brief and the plates under the board do. The Book's pages show the third notch and say so.
+
 ## What it is not
 
 - Not in Release: `WorldDeed.isAvailable` is false outside `DEBUG`, and `Release.xcconfig` leaves the folder

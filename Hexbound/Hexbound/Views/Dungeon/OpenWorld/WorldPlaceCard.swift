@@ -183,6 +183,8 @@ struct WorldLevelChain: View {
 struct WorldDeedPlate: View {
     let deed: WorldDeed
     let offer: WorldDeedOffer?
+    /// The notch it would be played on: the pay is that one's.
+    var notch: Int?
 
     static let height: CGFloat = 64
     private static let coin: CGFloat = 30
@@ -206,7 +208,7 @@ struct WorldDeedPlate: View {
             Spacer(minLength: 0)
             if let offer, !offer.paidToday {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    if offer.gold > 0 { prize("icon-gold", offer.gold) }
+                    if offer.gold(at: notch) > 0 { prize("icon-gold", offer.gold(at: notch)) }
                     if offer.xp > 0 { prize("icon-xp", offer.xp) }
                 }
                 .fixedSize()
@@ -236,7 +238,58 @@ struct WorldDeedPlate: View {
     private var spoken: String {
         let task = "\(deed.task.name). \(deed.task.rule)"
         guard let offer, !offer.paidToday else { return task }
-        return "\(task) Pays up to \(offer.gold) gold and \(offer.xp) XP once a day"
+        return "\(task) Pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day"
+    }
+}
+
+/// The ten notches of a place's task (Art, 2026-12-27: "the mini-games must get
+/// harder, say ten levels"): the open ones are iron, the one it will be played on
+/// is lit, the rest are empty sockets. A tap picks any that is open.
+struct WorldNotchRow: View {
+    let open: Int
+    let shown: Int
+    let onPick: (Int) -> Void
+
+    static let count = 10
+    static let height = LayoutConstants.touchMin
+    private static let side: CGFloat = 30
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(1...Self.count, id: \.self) { notch in
+                let isOpen = notch <= open
+                Button { onPick(notch) } label: {
+                    socket(notch, isOpen: isOpen, isShown: notch == shown)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: Self.height)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!isOpen)
+                .accessibilityLabel("Notch \(notch) of \(Self.count)")
+                .accessibilityValue(isOpen ? "Open" : "Closed")
+                .accessibilityAddTraits(notch == shown ? .isSelected : [])
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func socket(_ notch: Int, isOpen: Bool, isShown: Bool) -> some View {
+        ZStack {
+            if isOpen {
+                ForgedIconPlate(kind: .round)
+            } else {
+                Circle().fill(DarkFantasyTheme.worldSocket)
+                    .overlay(Circle().strokeBorder(DarkFantasyTheme.worldSocketRim, lineWidth: 1))
+            }
+            Text("\(notch)")
+                .font(DarkFantasyTheme.worldPinLine)
+                .foregroundStyle(isShown ? DarkFantasyTheme.goldBright : isOpen ? DarkFantasyTheme.worldInk : DarkFantasyTheme.worldInkClosed)
+                .opacity(isOpen ? 1 : DarkFantasyTheme.opacityMedium)
+        }
+        .frame(width: Self.side, height: Self.side)
+        .overlay { if isShown { Circle().strokeBorder(DarkFantasyTheme.gold, lineWidth: 2) } }
+        .shadow(color: isShown ? DarkFantasyTheme.gold.opacity(DarkFantasyTheme.opacityDense) : .clear, radius: 6)
     }
 }
 

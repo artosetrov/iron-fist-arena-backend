@@ -17,7 +17,8 @@
  *
  * Body:     { character_id, session_id, win, share? }
  * Response: { paid, deed_gold, deed_xp, gold, xp, leveled_up, new_level,
- *             stat_points_awarded, passive_points_awarded }
+ *             stat_points_awarded, passive_points_awarded, notch_opened }
+ *           `notch_opened`: the notch this win has opened, null when none.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
@@ -82,9 +83,11 @@ export async function POST(req: NextRequest) {
 
       let paid = { gold: 0, xp: 0 }
       let levelUp: LevelUpResult | null = null
+      let opened: number | null = null
       if (SETTLED.has(go.status)) {
-        const saved = go.result as { xp?: number } | null
+        const saved = go.result as { xp?: number; opened?: number } | null
         paid = { gold: go.claimedGold ?? 0, xp: saved?.xp ?? 0 }
+        opened = saved?.opened ?? null
       } else {
         // A fight is settled by the fight: a word that it was won proves nothing.
         if (deed.duel) throw new Error('DEED_DUEL')
@@ -97,12 +100,13 @@ export async function POST(req: NextRequest) {
         })
         paid = settled.paid
         levelUp = settled.levelUp
+        opened = settled.opened
       }
 
       // What the hero has now, for the app's counters (a level-up moves the XP).
       const wallet = await tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { gold: true } })
       const after = await tx.character.findUniqueOrThrow({ where: { id: character_id }, select: { currentXp: true } })
-      return { paid, levelUp, gold: wallet.gold, xp: after.currentXp }
+      return { paid, levelUp, opened, gold: wallet.gold, xp: after.currentXp }
     }, { maxWait: 5_000, timeout: 10_000 })
 
     // The reward is committed: a cache that would not clear must not turn it into an error.
@@ -121,6 +125,7 @@ export async function POST(req: NextRequest) {
       deed_xp: result.paid.xp,
       gold: result.gold,
       xp: result.xp,
+      notch_opened: result.opened,
       leveled_up: result.levelUp?.leveledUp ?? false,
       new_level: result.levelUp?.newLevel,
       stat_points_awarded: result.levelUp?.statPointsAwarded,

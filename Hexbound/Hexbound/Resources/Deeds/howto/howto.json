@@ -66,6 +66,10 @@
    {
     "en": "A land left with one light cell has already decided for you. A land with none: someone stands wrong, take him off.",
     "ru": "Осталась у земли одна светлая клетка? Она всё решила за тебя. Ни одной? Кто-то стоит не там, убирай."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -144,6 +148,10 @@
    {
     "en": "Look from the end. The last lantern must be the last cell, so do not close the way to it.",
     "ru": "Смотри с конца. Последний фонарь должен стать последней клеткой, не перекрой к нему дорогу."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -211,6 +219,10 @@
    {
     "en": "There is no clock. Only noise kills here.",
     "ru": "Времени никто не считает. Губит тут только шум."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -289,6 +301,10 @@
    {
     "en": "Columns count too. Look down, not only across.",
     "ru": "Столбцы тоже считаются. Смотри вниз, а не только вбок."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -363,6 +379,10 @@
    {
     "en": "Before a swipe, count the pairs. A swipe with no pair only adds dust.",
     "ru": "Перед ходом считай пары. Ход без пары только добавляет пыли."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -437,6 +457,10 @@
    {
     "en": "Round a big number everything nearby is empty. Do not waste strikes there.",
     "ru": "Рядом с большим числом пусто. Не трать туда удары."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -499,6 +523,10 @@
    {
     "en": "Look one piece deeper: what will be on top after you take this one?",
     "ru": "Смотри на кусок глубже: что окажется сверху, когда этот уйдёт?"
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -577,6 +605,10 @@
    {
     "en": "Of two equal rivets take the one that frees a plate.",
     "ru": "Из двух одинаковых бери ту, что освобождает плиту."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -651,6 +683,10 @@
    {
     "en": "A tap turns a ring one way only. Went past the mark: eight steps make a full circle.",
     "ru": "Тап крутит кольцо только в одну сторону. Проскочил: полный круг это восемь шагов."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -720,6 +756,10 @@
    {
     "en": "Sometimes it is not logic but the Book that knows. Read what is written about the speakers.",
     "ru": "Иногда ответ не в логике, а в Книге. Прочти, что там сказано о тех, кто говорит."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -772,6 +812,10 @@
    {
     "en": "The faces do not move. While you look for the first, remember where the others are.",
     "ru": "Лица не двигаются. Пока ищешь первого, запоминай, где остальные."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -823,6 +867,10 @@
    {
     "en": "A pull near the circle still counts. Do not freeze waiting for the perfect moment.",
     "ru": "Рывок рядом с кругом тоже засчитают. Не замирай в ожидании идеального мига."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -874,6 +922,10 @@
    {
     "en": "Missed one? Do not make up for it by ringing at random: a false alarm costs exactly as much.",
     "ru": "Пропустил? Не отыгрывайся звоном наугад: ложная тревога стоит ровно столько же."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -942,6 +994,10 @@
    {
     "en": "The third notch is for the greedy. More often the shore goes first.",
     "ru": "Третья зарубка для жадных. Чаще берег обрывается раньше."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -992,6 +1048,10 @@
    {
     "en": "Use both thumbs. Nobody forbade it.",
     "ru": "Работай двумя пальцами. Никто не запрещал."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -1043,6 +1103,10 @@
    {
     "en": "Write the order down. The chest on the Wreck is locked with the same one.",
     "ru": "Запиши порядок. Сундук на Затонувшем корабле заперт на тот же самый."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -1182,6 +1246,10 @@
    {
     "en": "After the second you hold a little over half of the whole stake, and past the senior one you get a little over half the time. The odds are even: here character decides, not arithmetic.",
     "ru": "После второго у тебя чуть больше половины всего заклада, а старшего проходят чуть чаще, чем через раз. Расклад ровный: тут решает характер, а не счёт."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -1251,6 +1319,10 @@
    {
     "en": "Level hands bring back only a part. If you have a reroll left, use it.",
     "ru": "Ровные руки вернут только часть. Остался переброс, используй."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -1317,6 +1389,10 @@
    {
     "en": "Do not repeat what has already come up grey. There are only five tries.",
     "ru": "Не повторяй то, что уже вышло серым. Попыток всего пять."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {
@@ -1368,6 +1444,10 @@
    {
     "en": "So a good first check is: the Hand by the note, and in the other places head, chest, legs and head again.",
     "ru": "Поэтому хорошая первая проверка: Рука по записке, а остальное голова, грудь, ноги и снова голова."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
    }
   ],
   "win": {

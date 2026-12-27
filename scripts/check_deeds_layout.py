@@ -4,6 +4,7 @@
     pip install playwright pillow && playwright install chromium
     python3 scripts/check_deeds_layout.py                 # every phone, both languages
     python3 scripts/check_deeds_layout.py --phone 402x778 --lang ru --shots /tmp/deeds
+    python3 scripts/check_deeds_layout.py --notch 1,5,10  # the games on those notches of difficulty (js/notches.js)
 
 Every game is opened as the app opens it, and in each this is checked:
   spill   the scene does not run under the desk or the brief; nothing leaves the screen
@@ -14,6 +15,7 @@ Not run in CI: it needs a browser. Fails with exit code 1 when anything is off.
 """
 import argparse
 import io
+import os
 import sys
 from pathlib import Path
 
@@ -75,10 +77,11 @@ def main():
     ap.add_argument('--lang')
     ap.add_argument('--game')
     ap.add_argument('--shots')
+    ap.add_argument('--notch', default='0', help='0: a go without a notch')
     a = ap.parse_args()
     bad = 0
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=['--allow-file-access-from-files'])
+        browser = p.chromium.launch(executable_path=os.environ.get('CHROME'), args=['--allow-file-access-from-files'])
         pg = browser.new_page()
         pg.goto(PAGE)
         spots = pg.evaluate("HX.D.SPOTS.filter(s => s.g && s.g.id !== 'duel').map(s => [s.id, s.g.id])")
@@ -87,12 +90,12 @@ def main():
             w, h = map(int, phone.split('x'))
             for lang in ([a.lang] if a.lang else ['ru', 'en']):
                 off = 0
-                for spot, game in spots:
+                for notch, (spot, game) in [(int(n), s) for n in a.notch.split(',') for s in spots]:
                     if a.game and game not in a.game.split(','):
                         continue
                     ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=SCALE)
                     pg = ctx.new_page()
-                    pg.add_init_script("window.webkit={messageHandlers:{deed:{postMessage(){}}}};window.HX_EMBED={spot:'%s',lang:'%s',server:{pays:true,gold:60,cost:5}};" % (spot, lang))
+                    pg.add_init_script("window.webkit={messageHandlers:{deed:{postMessage(){}}}};window.HX_EMBED={spot:'%s',lang:'%s',server:{pays:true,gold:60,cost:5,notch:%d}};" % (spot, lang, notch))
                     pg.goto(PAGE)
                     pg.add_style_tag(content=STILL)
                     pg.wait_for_timeout(350)
@@ -115,10 +118,10 @@ def main():
                             says += [f'ink {sel} "{t[:34]}" {x:+.1f} {y:+.1f}' for t, x, y in crooked]
                         for s in dict.fromkeys(says):
                             off += 1
-                            print(f'{phone} {lang} {game}/{where}: {s}')
+                            print(f'{phone} {lang} {game}{f" notch {notch}" if notch else ""}/{where}: {s}')
                         if a.shots:
                             Path(a.shots).mkdir(parents=True, exist_ok=True)
-                            pg.screenshot(path=f'{a.shots}/{phone}_{lang}_{game}_{where}.png')
+                            pg.screenshot(path=f'{a.shots}/{phone}_{lang}_{game}{notch or ""}_{where}.png')
 
                     skip = pg.query_selector('.dm-skip')
                     if skip:
@@ -131,7 +134,7 @@ def main():
                                 break
                             pg.click('#modal .btns .pl:not(.smoke)')
                             pg.wait_for_timeout(120)
-                    pg.wait_for_timeout(5700 if game == 'vision' else 300)
+                    pg.wait_for_timeout((9000 if notch else 5700) if game == 'vision' else 300)
                     look('play')
                     if game == 'poker':
                         pg.click('.acts button')

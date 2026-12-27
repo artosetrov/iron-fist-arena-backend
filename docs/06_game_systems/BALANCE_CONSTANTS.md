@@ -406,10 +406,15 @@ The mini-game every spot of the open world has (`WORLD_DEEDS_PROTOTYPE.md`). Shu
 | XP of a clean win | share × arena win XP × 0.5 | `DEED_XP_PART`; a banked win never teaches under half of it |
 | A banked win | 0.1–1 of the gold | `DEED_MIN_SHARE`; the app reports the share, the server bounds it |
 | A go stays open | 30 minutes | `DEED_SESSION_TTL_SEC`; opening the place again closes the old go |
+| Notches of difficulty | 10 (`DEED_NOTCHES`) | a win on the highest open one opens the next, once a UTC day at a place, for the account; none at the Lantern and the Lone Rock |
+| Gold of a notch | +2% for each over the first (`DEED_NOTCH_GOLD`) | +18% on the tenth; XP does not grow |
+| A win that opens a notch | at least half of the pay (`DEED_NOTCH_SHARE`) | a pot taken at the first guard opens nothing |
 | Sold inside a deed | nothing | the prototype's hint for gold, retry for stamina or gems and ransom are off in the game |
 | The Crossroads | a dice duel, not a game | `duel: true`; fought on the arena's board against another player's hero, the server sees who won (`deed-duel.ts`). Same price and pay as before (10 stamina, 0.4 / 0.4); no rating, HP or wear |
 
-Shares are in arena wins. The two last columns are a clean win at the level the place opens and at level 50, gold / XP.
+What a notch changes in each game is on the page: `Resources/Deeds/js/notches.js`, and the boards of the five puzzles in `js/notch-levels.js` (`scripts/deeds_levels.py`). At the Crossroads the notch picks the rival: from the weakest of those near the hero to the best (`rivalsOfNotch`).
+
+Shares are in arena wins, on the first notch. The two last columns are a clean win at the level the place opens and at level 50, gold / XP.
 
 | Place | id | Opens at | Stamina | Gold share | XP share | At its level | At level 50 |
 |-------|----|----------|---------|------------|----------|--------------|-------------|
