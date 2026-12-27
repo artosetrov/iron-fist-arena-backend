@@ -50,6 +50,8 @@ Class against class, both in their sets (row's win %):
 
 Beasts against heroes in rare gear of the tier's level: 48-92% wins; in epic gear and up 100%. The sets are aimed at the first group.
 
-**Hunts:** `/pvp/match/start` with `opponent_type: world_beast`, `opponent_id` = the beast's id. No rating, no arena record. A beast has 1.7 of the health and damage of the last dungeon floor at its level. Watch the real win rate and move `WORLD_BEASTS`.
+**In the app** (2026-12-27): `GET /api/sets?character_id=` (`set-book.ts`, `backend/tests/lib/set-book.test.ts`) gives the hero's class its three sets and the Hide: pieces (owned or not), bonuses, who drops them. Shown on the item card, on the set's page and shelves (`Views/Sets`), under the hero's bag. Six older sets in `item-sets.ts` (Shadow Assassin, Iron Bastion, Arcane Scholar, Berserker, Fortune Seeker, Wanderer's Charm) have no items in the catalog and are not shown.
+
+**Hunts:** `/pvp/match/start` with `opponent_type: world_beast`, `opponent_id` = the beast's id. No rating, no arena record. A beast is about as hard as the last dungeon floor at its level (`BOSS_CURVE_TALENTS_2026-12-27.md`). Watch the real win rate and move `WORLD_BEASTS`.
 
 **Migration:** `20261225_brood_sets` inserts the catalog rows. Generated: `cd backend && npx tsx scripts/generate-brood-migration.ts`. Run it after the backend is live. Until then a won roll finds no row and gives nothing.

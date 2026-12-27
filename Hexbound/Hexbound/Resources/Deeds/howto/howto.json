@@ -1,0 +1,1462 @@
+{
+ "standing-stones": {
+  "goal": {
+   "en": "Place five fighters so that nobody is in anybody’s way.",
+   "ru": "Расставь пятерых так, чтобы никто никому не мешал."
+  },
+  "steps": [
+   {
+    "pic": "queens-1",
+    "head": {
+     "en": "Tap a cell",
+     "ru": "Ткни в клетку"
+    },
+    "text": {
+     "en": "A fighter stands there. Tap him again, and he leaves.",
+     "ru": "Туда встанет боец. Ткни в него ещё раз, и он уйдёт."
+    },
+    "ratio": 0.952
+   },
+   {
+    "pic": "queens-2",
+    "head": {
+     "en": "What one fighter closes",
+     "ru": "Что закрывает один боец"
+    },
+    "text": {
+     "en": "His row, his column, his whole land and every cell that touches him, corners too. All of it goes dark: nobody else may stand there.",
+     "ru": "Свой ряд, свой столбец, всю свою землю и все клетки вокруг, углы тоже. Всё это темнеет: туда больше никому нельзя."
+    },
+    "ratio": 0.952
+   },
+   {
+    "pic": "queens-3",
+    "head": {
+     "en": "A mistake",
+     "ru": "Ошибка"
+    },
+    "text": {
+     "en": "Two side by side, even corner to corner. Both cells turn red. Move one of them.",
+     "ru": "Двое рядом, пусть даже углами. Обе клетки краснеют. Убери одного."
+    },
+    "ratio": 0.952
+   },
+   {
+    "pic": "queens-4",
+    "head": {
+     "en": "The end",
+     "ru": "Конец"
+    },
+    "text": {
+     "en": "One in every row, one in every column, one in every land. No red.",
+     "ru": "По одному в каждом ряду, в каждом столбце и на каждой земле. Красного нет."
+    },
+    "ratio": 0.952
+   }
+  ],
+  "tips": [
+   {
+    "en": "Start with the smallest land. Few cells, few choices.",
+    "ru": "Начинай с самой маленькой земли: клеток мало, выбирать почти не из чего."
+   },
+   {
+    "en": "If all the light cells of a land lie in one row, that row belongs to it. Put nobody else there.",
+    "ru": "Если все светлые клетки земли лежат в одном ряду, ряд занят ею. Других туда не ставь."
+   },
+   {
+    "en": "A land left with one light cell has already decided for you. A land with none: someone stands wrong, take him off.",
+    "ru": "Осталась у земли одна светлая клетка? Она всё решила за тебя. Ни одной? Кто-то стоит не там, убирай."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "All five stand and nothing is red.",
+   "ru": "Все пятеро стоят, красного нет."
+  },
+  "lose": {
+   "en": "You cannot lose. Restart clears the board.",
+   "ru": "Проиграть нельзя. «Сначала» очищает поле."
+  }
+ },
+ "pine-trail": {
+  "goal": {
+   "en": "Draw one trail through every clearing.",
+   "ru": "Проведи одну тропу через все поляны."
+  },
+  "steps": [
+   {
+    "pic": "zip-1",
+    "head": {
+     "en": "Draw from the first lantern",
+     "ru": "Веди от первого фонаря"
+    },
+    "text": {
+     "en": "Put a finger on lantern 1 and draw. The next lantern is 2, then 3, and so on in order.",
+     "ru": "Поставь палец на фонарь 1 и веди. Следующий фонарь 2, потом 3 и дальше по порядку."
+    },
+    "ratio": 0.948
+   },
+   {
+    "pic": "zip-2",
+    "head": {
+     "en": "Leave no cell behind",
+     "ru": "Не бросай клетки"
+    },
+    "text": {
+     "en": "Every cell has to be passed, and only once. So go the long way round. The last lantern will not let you in until all the others are walked.",
+     "ru": "Пройти надо каждую клетку, и только один раз. Поэтому иди в обход. Последний фонарь не пустит, пока не пройдено всё остальное."
+    },
+    "ratio": 0.948
+   },
+   {
+    "pic": "zip-3",
+    "head": {
+     "en": "Took a wrong turn",
+     "ru": "Свернул не туда"
+    },
+    "text": {
+     "en": "Tap a cell you have passed. Everything after it is wiped, and you go on from there.",
+     "ru": "Ткни в пройденную клетку. Всё, что после неё, сотрётся, и веди дальше оттуда."
+    },
+    "ratio": 0.948
+   },
+   {
+    "pic": "zip-4",
+    "head": {
+     "en": "The end",
+     "ru": "Конец"
+    },
+    "text": {
+     "en": "The whole field burns, and the trail stops at the last lantern.",
+     "ru": "Всё поле горит, а тропа кончается у последнего фонаря."
+    },
+    "ratio": 0.948
+   }
+  ],
+  "tips": [
+   {
+    "en": "A corner has one way in and one way out. If you are passing by, go through it now.",
+    "ru": "У угла один вход и один выход. Идёшь мимо, заходи сразу."
+   },
+   {
+    "en": "Do not cut the field in two: you will not get back to the other half.",
+    "ru": "Не режь поле пополам: во вторую половину уже не вернёшься."
+   },
+   {
+    "en": "Look from the end. The last lantern must be the last cell, so do not close the way to it.",
+    "ru": "Смотри с конца. Последний фонарь должен стать последней клеткой, не перекрой к нему дорогу."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Every cell is passed, and the last one is the last lantern.",
+   "ru": "Пройдены все клетки, и тропа кончилась у последнего фонаря."
+  },
+  "lose": {
+   "en": "You cannot lose. Restart wipes the trail.",
+   "ru": "Проиграть нельзя. «Сначала» стирает тропу."
+  }
+ },
+ "root-burrow": {
+  "goal": {
+   "en": "Pull out every root without waking the forest.",
+   "ru": "Вытащи все корни и не разбуди лес."
+  },
+  "steps": [
+   {
+    "pic": "arrows-1",
+    "head": {
+     "en": "Tap a root",
+     "ru": "Ткни в корень"
+    },
+    "text": {
+     "en": "It leaves the way its point looks, straight to the edge. The road ahead of the point must be empty.",
+     "ru": "Он уйдёт туда, куда смотрит остриё, прямо до края. Дорога перед остриём должна быть пустой."
+    },
+    "ratio": 0.839
+   },
+   {
+    "pic": "arrows-2",
+    "words": true,
+    "head": {
+     "en": "The way is blocked",
+     "ru": "Дорога закрыта"
+    },
+    "text": {
+     "en": "Another root lies in front (red). Yours only twitches, and that is a noise. On the third the forest wakes.",
+     "ru": "Впереди лежит другой корень (красный). Твой только дёрнется, и это шум. На третий лес проснётся."
+    },
+    "ratio": 0.736
+   },
+   {
+    "pic": "arrows-3",
+    "head": {
+     "en": "Take them in order",
+     "ru": "Бери по очереди"
+    },
+    "text": {
+     "en": "First those with nothing in front of them. Each one that leaves opens the road for the next.",
+     "ru": "Сначала те, перед кем пусто. Каждый ушедший открывает дорогу следующему."
+    },
+    "ratio": 0.839
+   }
+  ],
+  "tips": [
+   {
+    "en": "Before a tap, run your eye from the point to the edge of the field.",
+    "ru": "Перед тапом проведи взглядом от острия до края поля."
+   },
+   {
+    "en": "Stuck? Look at what blocks a root, then at what blocks that one. The end of the chain is free.",
+    "ru": "Застрял? Смотри, кто мешает корню, потом кто мешает тому. В конце цепочки кто-то свободен."
+   },
+   {
+    "en": "There is no clock. Only noise kills here.",
+    "ru": "Времени никто не считает. Губит тут только шум."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "The burrow is empty.",
+   "ru": "Нора пустая."
+  },
+  "lose": {
+   "en": "Three noises.",
+   "ru": "Три шума."
+  }
+ },
+ "the-drowned-yard": {
+  "goal": {
+   "en": "Send five full rows to the bottom.",
+   "ru": "Отправь на дно пять полных рядов."
+  },
+  "steps": [
+   {
+    "pic": "blocks-1",
+    "head": {
+     "en": "Drag a slab",
+     "ru": "Тащи плиту"
+    },
+    "text": {
+     "en": "Take one from below and carry it to the yard. It hangs a little above your finger, so you can see where it goes. Slabs do not turn.",
+     "ru": "Возьми снизу и неси на погост. Плита висит чуть выше пальца, чтобы было видно, куда ляжет. Поворачивать нельзя."
+    },
+    "ratio": 0.753
+   },
+   {
+    "pic": "blocks-2",
+    "head": {
+     "en": "Fill a row",
+     "ru": "Закрой ряд"
+    },
+    "text": {
+     "en": "A full row or a full column sinks and frees the place. Here one slab closed two rows at once: that counts as two.",
+     "ru": "Полный ряд или столбец тонет и освобождает место. Здесь одна плита закрыла сразу два ряда: это два в счёт."
+    },
+    "ratio": 0.949
+   },
+   {
+    "pic": "blocks-3",
+    "head": {
+     "en": "It does not fit",
+     "ru": "Не лезет"
+    },
+    "text": {
+     "en": "A slab needs empty water under every piece of it. If one cell is taken, it goes back down.",
+     "ru": "Под каждым куском плиты должна быть вода. Занята хоть одна клетка, и плита вернётся вниз."
+    },
+    "ratio": 0.753
+   },
+   {
+    "pic": "blocks-4",
+    "head": {
+     "en": "Big one first",
+     "ru": "Сначала большую"
+    },
+    "text": {
+     "en": "New slabs come only when all three are laid. Find a place for the big one (1), the thin ones (2) will squeeze in.",
+     "ru": "Новые дадут, только когда уложишь все три. Сначала найди место большой (1), тонкие (2) втиснутся."
+    },
+    "ratio": 0.726
+   }
+  ],
+  "tips": [
+   {
+    "en": "Keep one empty patch of two by three for the big slab.",
+    "ru": "Держи пустым кусок два на три, под большую плиту."
+   },
+   {
+    "en": "Do not leave single holes: few slabs can fill them.",
+    "ru": "Не оставляй дырок в одну клетку: заткнуть их почти нечем."
+   },
+   {
+    "en": "Columns count too. Look down, not only across.",
+    "ru": "Столбцы тоже считаются. Смотри вниз, а не только вбок."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Five rows or columns have gone under.",
+   "ru": "Пять рядов или столбцов ушли на дно."
+  },
+  "lose": {
+   "en": "Not one of the slabs left has a place.",
+   "ru": "Ни одной из оставшихся плит некуда лечь."
+  }
+ },
+ "the-old-mill": {
+  "goal": {
+   "en": "Grind the bones into one with the crooked brand.",
+   "ru": "Сотри кости в одну, с кривым клеймом."
+  },
+  "steps": [
+   {
+    "pic": "merge-1",
+    "head": {
+     "en": "Swipe",
+     "ru": "Смахни"
+    },
+    "text": {
+     "en": "Up, down, left or right. Everything on the stone slides that way until it hits something.",
+     "ru": "Вверх, вниз, влево или вправо. Всё, что на камне, едет туда, пока не упрётся."
+    },
+    "ratio": 0.951
+   },
+   {
+    "pic": "merge-2",
+    "head": {
+     "en": "Two alike become one",
+     "ru": "Две одинаковые станут одной"
+    },
+    "text": {
+     "en": "Dust with dust, chips with chips: you get the next piece (1). After every turn something new falls on the stone (2).",
+     "ru": "Пыль с пылью, крошка с крошкой: получится следующая (1). После каждого хода на камень падает что-то новое (2)."
+    },
+    "ratio": 0.951
+   },
+   {
+    "pic": "merge-3",
+    "head": {
+     "en": "The ladder",
+     "ru": "Лестница"
+    },
+    "text": {
+     "en": "Dust, chips, knuckle, bone, blank and the branded bone. You need the last. There are forty-two turns.",
+     "ru": "Пыль, крошка, сустав, кость, заготовка и кость с клеймом. Нужна последняя. Ходов сорок два."
+    },
+    "ratio": 1.795
+   },
+   {
+    "pic": "merge-4",
+    "head": {
+     "en": "Hold the corner",
+     "ru": "Держи угол"
+    },
+    "text": {
+     "en": "Keep the biggest piece in a corner and swipe only towards it: here, left and down. Swipe up, and it leaves its place.",
+     "ru": "Самую большую держи в углу и мети только к нему: здесь влево и вниз. Махнёшь вверх, и она сойдёт с места."
+    },
+    "ratio": 0.951
+   }
+  ],
+  "tips": [
+   {
+    "en": "Lay pieces by size along the edge: they will fold into each other one after another.",
+    "ru": "Выкладывай куски по росту вдоль края: потом они сложатся один за другим."
+   },
+   {
+    "en": "Before a swipe, count the pairs. A swipe with no pair only adds dust.",
+    "ru": "Перед ходом считай пары. Ход без пары только добавляет пыли."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "A branded bone lies on the stone.",
+   "ru": "На камне лежит кость с клеймом."
+  },
+  "lose": {
+   "en": "The turns ran out, or nothing can move.",
+   "ru": "Кончились ходы, или ничего не двигается."
+  }
+ },
+ "horned-skull": {
+  "goal": {
+   "en": "Find three pieces under the ground in sixteen strikes.",
+   "ru": "Найди под землёй три куска за шестнадцать ударов."
+  },
+  "steps": [
+   {
+    "pic": "dig-1",
+    "head": {
+     "en": "Strike and read",
+     "ru": "Бей и читай"
+    },
+    "text": {
+     "en": "The number is how many steps to the nearest bone. A diagonal step counts as one. A 2: the bone is on the edge of this square, no nearer.",
+     "ru": "Число говорит, сколько шагов до ближайшей кости. Наискосок тоже шаг. Двойка: кость на краю этого квадрата, не ближе."
+    },
+    "ratio": 0.941
+   },
+   {
+    "pic": "dig-2",
+    "head": {
+     "en": "Cross two numbers",
+     "ru": "Сложи два числа"
+    },
+    "text": {
+     "en": "A second pit says 1. The bone must suit both numbers, so only a few cells are left. Strike there.",
+     "ru": "Во второй яме единица. Кость должна подойти обоим числам, и клеток остаётся всего ничего. Туда и бей."
+    },
+    "ratio": 0.941
+   },
+   {
+    "pic": "dig-3",
+    "head": {
+     "en": "Found one: follow the line",
+     "ru": "Нашёл: иди по линии"
+    },
+    "text": {
+     "en": "Pieces lie straight, across or down. Two claws side by side, so the third is at one of the ends. After every find the numbers are counted again.",
+     "ru": "Куски лежат прямо, вдоль или поперёк. Два когтя рядом, значит третий с одного из концов. После каждой находки числа пересчитываются."
+    },
+    "ratio": 0.941
+   },
+   {
+    "pic": "dig-4",
+    "head": {
+     "en": "What is down there",
+     "ru": "Что там лежит"
+    },
+    "text": {
+     "en": "The claw takes three cells, the vertebra two, the skull one. Six cells in all.",
+     "ru": "Коготь занимает три клетки, позвонок две, череп одну. Всего шесть."
+    },
+    "ratio": 0.941
+   }
+  ],
+  "tips": [
+   {
+    "en": "Do not make the first strikes next to each other. Far apart they tell you more.",
+    "ru": "Первые удары не делай рядом. Врозь они расскажут больше."
+   },
+   {
+    "en": "Round a big number everything nearby is empty. Do not waste strikes there.",
+    "ru": "Рядом с большим числом пусто. Не трать туда удары."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "All six cells with bones are open.",
+   "ru": "Открыты все шесть клеток с костями."
+  },
+  "lose": {
+   "en": "The strikes ran out.",
+   "ru": "Кончились удары."
+  }
+ },
+ "the-lost-cart": {
+  "goal": {
+   "en": "One kind of load in each cart.",
+   "ru": "В каждой вагонетке груз одного сорта."
+  },
+  "steps": [
+   {
+    "pic": "sort-1",
+    "head": {
+     "en": "Take and put",
+     "ru": "Взял и положил"
+    },
+    "text": {
+     "en": "Tap a cart: its top piece rises (1). Tap another: it goes over (2). It lies only on its own kind.",
+     "ru": "Ткни в вагонетку: верхний кусок поднимется (1). Ткни в другую: он перейдёт (2). Ложится только на своих."
+    },
+    "ratio": 1.467
+   },
+   {
+    "pic": "sort-2",
+    "head": {
+     "en": "What is allowed",
+     "ru": "Что можно"
+    },
+    "text": {
+     "en": "Into an empty cart: anything. On another kind: never. A cart holds four.",
+     "ru": "В пустую вагонетку: что угодно. На чужой сорт: никогда. В вагонетку влезает четыре."
+    },
+    "ratio": 1.467
+   },
+   {
+    "pic": "sort-3",
+    "head": {
+     "en": "The end",
+     "ru": "Конец"
+    },
+    "text": {
+     "en": "Gold, bones and the blue lie apart, four each. One cart stays empty.",
+     "ru": "Золото, кости и синее лежат отдельно, по четыре. Одна вагонетка пустая."
+    },
+    "ratio": 1.467
+   }
+  ],
+  "tips": [
+   {
+    "en": "The empty cart is all the room you have. Fill it only to free something you need right away.",
+    "ru": "Пустая вагонетка это весь твой запас. Занимай её, только если сразу освободишь нужное."
+   },
+   {
+    "en": "Look one piece deeper: what will be on top after you take this one?",
+    "ru": "Смотри на кусок глубже: что окажется сверху, когда этот уйдёт?"
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Three full carts, one empty.",
+   "ru": "Три полные вагонетки, одна пустая."
+  },
+  "lose": {
+   "en": "You cannot lose. Restart returns the load.",
+   "ru": "Проиграть нельзя. «Сначала» вернёт груз на место."
+  }
+ },
+ "the-fallen-colossus": {
+  "goal": {
+   "en": "Take every rivet off the chest of the colossus.",
+   "ru": "Сними с груди колосса все заклёпки."
+  },
+  "steps": [
+   {
+    "pic": "rivets-1",
+    "head": {
+     "en": "Tap a rivet",
+     "ru": "Ткни в заклёпку"
+    },
+    "text": {
+     "en": "It goes to the tray below. The tray has five places.",
+     "ru": "Она уйдёт в лоток внизу. В лотке пять мест."
+    },
+    "ratio": 0.772
+   },
+   {
+    "pic": "rivets-3",
+    "head": {
+     "en": "Three of one colour",
+     "ru": "Три одного цвета"
+    },
+    "text": {
+     "en": "They leave the tray by themselves and free the room. Two red ones are there already: take the third.",
+     "ru": "Сами уходят из лотка и освобождают место. Две красные уже там: бери третью."
+    },
+    "ratio": 0.772
+   },
+   {
+    "pic": "rivets-2",
+    "head": {
+     "en": "What is under the plate",
+     "ru": "Что под плитой"
+    },
+    "text": {
+     "en": "A rivet under a plate cannot be reached. Take all the rivets off the upper plate, and it falls.",
+     "ru": "Заклёпку под плитой не достать. Сними с верхней плиты все заклёпки, и она отвалится."
+    },
+    "ratio": 0.906
+   },
+   {
+    "pic": "rivets-4",
+    "head": {
+     "en": "The tray is full",
+     "ru": "Лоток полон"
+    },
+    "text": {
+     "en": "Five rivets and no three alike: that is the end.",
+     "ru": "Пять заклёпок, и нет трёх одинаковых: это конец."
+    },
+    "ratio": 2.735
+   }
+  ],
+  "tips": [
+   {
+    "en": "Do not take a colour if you cannot see two more of it.",
+    "ru": "Не бери цвет, если не видишь ещё двух таких же."
+   },
+   {
+    "en": "Two pairs in the tray leave one free place. Close a pair first.",
+    "ru": "Две пары в лотке, и свободно одно место. Сначала закрой пару."
+   },
+   {
+    "en": "Of two equal rivets take the one that frees a plate.",
+    "ru": "Из двух одинаковых бери ту, что освобождает плиту."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Every rivet is off.",
+   "ru": "Сняты все заклёпки."
+  },
+  "lose": {
+   "en": "The tray is full.",
+   "ru": "Лоток полон."
+  }
+ },
+ "the-great-wheel": {
+  "goal": {
+   "en": "Bring three blue marks under the pointer.",
+   "ru": "Подведи три синие метки под стрелку."
+  },
+  "steps": [
+   {
+    "pic": "rings-1",
+    "head": {
+     "en": "Find the marks",
+     "ru": "Найди метки"
+    },
+    "text": {
+     "en": "Each ring has one blue mark: outer (1), middle (2), inner (3). All three must come under the dagger at the top.",
+     "ru": "На каждом кольце одна синяя метка: внешнее (1), среднее (2), внутреннее (3). Все три надо подвести под кинжал наверху."
+    },
+    "ratio": 0.899
+   },
+   {
+    "pic": "rings-2",
+    "head": {
+     "en": "First the outer",
+     "ru": "Сначала внешнее"
+    },
+    "text": {
+     "en": "Tap its rim: it turns one step and drags the middle ring along. Tap until its mark is at the top.",
+     "ru": "Ткни в обод: он сделает шаг и потащит за собой среднее. Тыкай, пока его метка не встанет наверху."
+    },
+    "ratio": 0.899
+   },
+   {
+    "pic": "rings-3",
+    "head": {
+     "en": "Then the middle",
+     "ru": "Потом среднее"
+    },
+    "text": {
+     "en": "It turns by itself and pushes the inner ring the other way (red). The outer one stays where it stood.",
+     "ru": "Оно идёт само и толкает внутреннее обратно (красная стрелка). Внешнее стоит, где стояло."
+    },
+    "ratio": 0.899
+   },
+   {
+    "pic": "rings-4",
+    "head": {
+     "en": "Last the inner",
+     "ru": "Последним внутреннее"
+    },
+    "text": {
+     "en": "It drags nobody. Finish with it: three marks in one line.",
+     "ru": "Оно никого не тянет. Им и заканчивай: три метки на одной линии."
+    },
+    "ratio": 0.899
+   }
+  ],
+  "tips": [
+   {
+    "en": "The order is everything: outer, middle, inner. In any other you will spoil what stands.",
+    "ru": "Порядок решает всё: внешнее, среднее, внутреннее. В любом другом собьёшь то, что уже стоит."
+   },
+   {
+    "en": "A tap turns a ring one way only. Went past the mark: eight steps make a full circle.",
+    "ru": "Тап крутит кольцо только в одну сторону. Проскочил: полный круг это восемь шагов."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Three marks stand under the pointer.",
+   "ru": "Три метки стоят под стрелкой."
+  },
+  "lose": {
+   "en": "The turns ran out.",
+   "ru": "Кончились ходы."
+  }
+ },
+ "buried-bell": {
+  "goal": {
+   "en": "Three speak. Find the one who lies.",
+   "ru": "Говорят трое. Найди того, кто лжёт."
+  },
+  "steps": [
+   {
+    "pic": "liar-1",
+    "words": true,
+    "head": {
+     "en": "Read the condition",
+     "ru": "Прочти условие"
+    },
+    "text": {
+     "en": "It hangs over the three (1) and says how many lie. Then hear everybody out (2).",
+     "ru": "Оно висит над троими (1) и говорит, сколько лжецов. Потом выслушай каждого (2)."
+    },
+    "ratio": 1.182
+   },
+   {
+    "pic": "liar-2",
+    "words": true,
+    "head": {
+     "en": "Try each one on",
+     "ru": "Примерь на каждого"
+    },
+    "text": {
+     "en": "Say Thorgul lies. Then Rix, who stands up for him, lies too, and that makes two. It does not fit. So these two are clean, and the liar is Gretta.",
+     "ru": "Допустим, лжёт Торгул. Тогда лжёт и Рикс, он за него ручается, а это уже двое. Не сходится. Значит, эти двое чисты, а лжёт Гретта."
+    },
+    "ratio": 1.182
+   },
+   {
+    "pic": "liar-3",
+    "words": true,
+    "head": {
+     "en": "Point at the liar",
+     "ru": "Укажи на лжеца"
+    },
+    "text": {
+     "en": "The bell rings: you are right. It is silent: that one told the truth.",
+     "ru": "Колокол звонит: угадал. Молчит: этот сказал правду."
+    },
+    "ratio": 0.852
+   }
+  ],
+  "tips": [
+   {
+    "en": "Look for those who speak about each other. If one vouches for another, they are both right or both lying.",
+    "ru": "Ищи тех, кто говорит друг о друге. Кто ручается за другого, прав вместе с ним или вместе с ним лжёт."
+   },
+   {
+    "en": "If two contradict each other, one of them is the liar. The third can be let go.",
+    "ru": "Двое спорят, значит лжёт один из них. Третьего можно отпустить."
+   },
+   {
+    "en": "Sometimes it is not logic but the Book that knows. Read what is written about the speakers.",
+    "ru": "Иногда ответ не в логике, а в Книге. Прочти, что там сказано о тех, кто говорит."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Three rounds, three liars.",
+   "ru": "Три круга, три лжеца."
+  },
+  "lose": {
+   "en": "A second mistake. One is forgiven for the whole game.",
+   "ru": "Вторая ошибка. На всю игру прощают одну."
+  }
+ },
+ "glacier-edge": {
+  "goal": {
+   "en": "Find three faces in the ice before dark.",
+   "ru": "Найди во льду три лица, пока не стемнело."
+  },
+  "steps": [
+   {
+    "pic": "faces-1",
+    "words": true,
+    "head": {
+     "en": "Read the marks",
+     "ru": "Прочти приметы"
+    },
+    "text": {
+     "en": "The top says who is looking and for whom. A beard and a patch over the eye: here he is. Tap him.",
+     "ru": "Сверху сказано, кто ищет и кого. Борода и повязка на глазу: вот он. Жми."
+    },
+    "ratio": 0.868
+   },
+   {
+    "pic": "faces-2",
+    "words": true,
+    "head": {
+     "en": "A mistake costs time",
+     "ru": "Ошибка стоит времени"
+    },
+    "text": {
+     "en": "The blue bar is what is left of the day. A wrong face takes four seconds off it.",
+     "ru": "Синяя полоса это остаток дня. Чужое лицо съедает четыре секунды."
+    },
+    "ratio": 0.868
+   }
+  ],
+  "tips": [
+   {
+    "en": "Look for one mark that nobody else has: horns, a pipe, a patch.",
+    "ru": "Ищи одну примету, какой больше ни у кого нет: рога, трубку, повязку."
+   },
+   {
+    "en": "The faces do not move. While you look for the first, remember where the others are.",
+    "ru": "Лица не двигаются. Пока ищешь первого, запоминай, где остальные."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Three are found.",
+   "ru": "Найдены трое."
+  },
+  "lose": {
+   "en": "It got dark first.",
+   "ru": "Стемнело раньше."
+  }
+ },
+ "the-giants-sword": {
+  "goal": {
+   "en": "Pull three times, each time on the beat.",
+   "ru": "Дёрни три раза, и каждый раз вовремя."
+  },
+  "steps": [
+   {
+    "pic": "sword-1",
+    "head": {
+     "en": "Wait",
+     "ru": "Жди"
+    },
+    "text": {
+     "en": "The golden ring closes on the hilt. While it is wider than the thin circle, it is too early.",
+     "ru": "Золотое кольцо сжимается к рукояти. Пока оно шире тонкого круга, рано."
+    },
+    "ratio": 0.866
+   },
+   {
+    "pic": "sword-2",
+    "words": true,
+    "head": {
+     "en": "Now",
+     "ru": "Пора"
+    },
+    "text": {
+     "en": "The ring lies on the circle: press Pull. Then the ring starts again. Three pulls in all.",
+     "ru": "Кольцо легло на круг: жми «Тянуть». Потом всё сначала. Рывков три."
+    },
+    "ratio": 0.614
+   }
+  ],
+  "tips": [
+   {
+    "en": "Let the first ring pass and catch the rhythm: it always closes at the same speed.",
+    "ru": "Пропусти первое кольцо и поймай ритм: сжимается оно всегда с одной скоростью."
+   },
+   {
+    "en": "A pull near the circle still counts. Do not freeze waiting for the perfect moment.",
+    "ru": "Рывок рядом с кругом тоже засчитают. Не замирай в ожидании идеального мига."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Three pulls are made. The more of them were true, the more you are paid.",
+   "ru": "Сделаны три рывка. Чем больше из них точных, тем больше заплатят."
+  },
+  "lose": {
+   "en": "You cannot lose. And the sword will not come out.",
+   "ru": "Проиграть нельзя. А меч всё равно не выйдет."
+  }
+ },
+ "the-watchtower": {
+  "goal": {
+   "en": "Ring when the eyes open. Only then.",
+   "ru": "Звони, когда открылись глаза. И только тогда."
+  },
+  "steps": [
+   {
+    "pic": "watch-1",
+    "words": true,
+    "head": {
+     "en": "Eyes: ring",
+     "ru": "Глаза: звони"
+    },
+    "text": {
+     "en": "Two lights in the cave burn for less than a second. Press Ring at once. In a shift they open six times.",
+     "ru": "Два огня в пещере горят меньше секунды. Сразу жми «Звонить». За смену они откроются шесть раз."
+    },
+    "ratio": 0.646
+   },
+   {
+    "pic": "watch-2",
+    "head": {
+     "en": "Everything else: wait",
+     "ru": "Остальное: терпи"
+    },
+    "text": {
+     "en": "Crows fly past, heat lightning flashes. That is not him. A false alarm is taken off your count.",
+     "ru": "Летят вороны, вспыхивает зарница. Это не он. Ложную тревогу вычтут из счёта."
+    },
+    "ratio": 0.935
+   }
+  ],
+  "tips": [
+   {
+    "en": "Keep your finger over the button and your eyes on the cave, not the other way round.",
+    "ru": "Палец держи над кнопкой, а глаза на пещере. Не наоборот."
+   },
+   {
+    "en": "Missed one? Do not make up for it by ringing at random: a false alarm costs exactly as much.",
+    "ru": "Пропустил? Не отыгрывайся звоном наугад: ложная тревога стоит ровно столько же."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Caught, less false alarms: four or more.",
+   "ru": "Пойманные минус ложные тревоги: четыре или больше."
+  },
+  "lose": {
+   "en": "Fewer than four in twenty-two seconds.",
+   "ru": "Меньше четырёх за двадцать две секунды."
+  }
+ },
+ "cracked-shore": {
+  "goal": {
+   "en": "Stand on the edge and leave in time.",
+   "ru": "Постой на краю и уйди вовремя."
+  },
+  "steps": [
+   {
+    "pic": "hold-1",
+    "words": true,
+    "head": {
+     "en": "Press and hold",
+     "ru": "Нажми и держи"
+    },
+    "text": {
+     "en": "While your finger is on the button, you stand on the edge. The bar fills.",
+     "ru": "Пока палец на кнопке, ты стоишь на краю. Полоса растёт."
+    },
+    "ratio": 0.631
+   },
+   {
+    "pic": "hold-2",
+    "head": {
+     "en": "Three notches",
+     "ru": "Три зарубки"
+    },
+    "text": {
+     "en": "The farther the bar goes, the bigger your share of the pay. Left before the first notch: nothing.",
+     "ru": "Чем дальше ушла полоса, тем больше твоя доля награды. Ушёл до первой зарубки: ничего."
+    },
+    "ratio": 2.185
+   },
+   {
+    "pic": "hold-3",
+    "words": true,
+    "head": {
+     "en": "Cracks: let go",
+     "ru": "Трещины: отпускай"
+    },
+    "text": {
+     "en": "Cracks run over the screen. You have less than a second to take your finger off.",
+     "ru": "По экрану пошли трещины. У тебя меньше секунды, чтобы убрать палец."
+    },
+    "ratio": 0.631
+   }
+  ],
+  "tips": [
+   {
+    "en": "The edge never breaks before the first notch. Stand till it without fear.",
+    "ru": "До первой зарубки край не ломается никогда. До неё стой спокойно."
+   },
+   {
+    "en": "It breaks at a different moment every time. There is no use counting: watch for the cracks.",
+    "ru": "Каждый раз он ломается в свой миг. Считать без толку, следи за трещинами."
+   },
+   {
+    "en": "The third notch is for the greedy. More often the shore goes first.",
+    "ru": "Третья зарубка для жадных. Чаще берег обрывается раньше."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "You let go after the first notch or later, before the fall.",
+   "ru": "Отпустил после первой зарубки или позже, но до обрыва."
+  },
+  "lose": {
+   "en": "You did not let go in time, or left before the first notch.",
+   "ru": "Не успел отпустить или ушёл до первой зарубки."
+  }
+ },
+ "the-shallows": {
+  "goal": {
+   "en": "Gather six finds before the water is back.",
+   "ru": "Собери шесть находок, пока не вернулась вода."
+  },
+  "steps": [
+   {
+    "pic": "tide-1",
+    "head": {
+     "en": "Take what shines",
+     "ru": "Хватай, что блестит"
+    },
+    "text": {
+     "en": "A shell, a ring, a bottle: tap, and it is yours. They vanish in a second or so. A crab bites two seconds off your time.",
+     "ru": "Ракушка, кольцо, бутылка: ткнул, и твоё. Пропадают они через секунду с небольшим. Краб откусит две секунды."
+    },
+    "ratio": 0.661
+   },
+   {
+    "pic": "tide-2",
+    "head": {
+     "en": "The water comes from below",
+     "ru": "Вода идёт снизу"
+    },
+    "text": {
+     "en": "In sixteen seconds it covers everything. Towards the end look at the top: there is still sand there.",
+     "ru": "Через шестнадцать секунд накроет всё. Под конец смотри наверх: песок останется там."
+    },
+    "ratio": 0.661
+   }
+  ],
+  "tips": [
+   {
+    "en": "Six is enough to win, but the pay grows up to ten. Do not stop.",
+    "ru": "Шести хватит, чтобы выиграть, но награда растёт до десяти. Не останавливайся."
+   },
+   {
+    "en": "Use both thumbs. Nobody forbade it.",
+    "ru": "Работай двумя пальцами. Никто не запрещал."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Six finds or more.",
+   "ru": "Шесть находок или больше."
+  },
+  "lose": {
+   "en": "Fewer than six.",
+   "ru": "Меньше шести."
+  }
+ },
+ "glow-pool": {
+  "goal": {
+   "en": "Remember four blows and repeat them.",
+   "ru": "Запомни четыре удара и повтори."
+  },
+  "steps": [
+   {
+    "pic": "vision-1",
+    "head": {
+     "en": "Watch",
+     "ru": "Смотри"
+    },
+    "text": {
+     "en": "The pool shows four dice one after another: head, chest or legs. Once. Touch nothing yet.",
+     "ru": "Омут покажет четыре кости одну за другой: голова, грудь или ноги. Один раз. Пока ничего не трогай."
+    },
+    "ratio": 0.823
+   },
+   {
+    "pic": "vision-2",
+    "words": true,
+    "head": {
+     "en": "Repeat",
+     "ru": "Повтори"
+    },
+    "text": {
+     "en": "Tap the blows in the same order. The right ones line up on top.",
+     "ru": "Жми удары в том же порядке. Верные встают в ряд наверху."
+    },
+    "ratio": 1.494
+   }
+  ],
+  "tips": [
+   {
+    "en": "Say it aloud: chest, head, legs, head. The tongue remembers better than the eye.",
+    "ru": "Проговаривай вслух: грудь, голова, ноги, голова. Язык помнит лучше глаза."
+   },
+   {
+    "en": "Write the order down. The chest on the Wreck is locked with the same one.",
+    "ru": "Запиши порядок. Сундук на Затонувшем корабле заперт на тот же самый."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "All four are repeated.",
+   "ru": "Повторены все четыре."
+  },
+  "lose": {
+   "en": "The very first mistake.",
+   "ru": "Первая же ошибка."
+  }
+ },
+ "the-hanged-lantern": {
+  "goal": {
+   "en": "Light your torch.",
+   "ru": "Зажги свой факел."
+  },
+  "steps": [
+   {
+    "pic": "lantern-1",
+    "words": true,
+    "head": {
+     "en": "One button",
+     "ru": "Одна кнопка"
+    },
+    "text": {
+     "en": "Press Light. There is no trick here.",
+     "ru": "Жми «Зажечь». Подвоха тут нет."
+    },
+    "ratio": 0.597
+   }
+  ],
+  "tips": [
+   {
+    "en": "It is free. Look in whenever you pass by.",
+    "ru": "Это бесплатно. Заглядывай каждый раз, как идёшь мимо."
+   }
+  ],
+  "win": {
+   "en": "The torch burns.",
+   "ru": "Факел горит."
+  },
+  "lose": {
+   "en": "You cannot lose.",
+   "ru": "Проиграть нельзя."
+  }
+ },
+ "the-lone-rock": {
+  "goal": {
+   "en": "Learn when the water leaves.",
+   "ru": "Узнай, когда уйдёт вода."
+  },
+  "steps": [
+   {
+    "pic": "rock-1",
+    "words": true,
+    "head": {
+     "en": "Read and note",
+     "ru": "Прочти и запомни"
+    },
+    "text": {
+     "en": "The slip says when the tide goes out. Press Note it, and that is all.",
+     "ru": "На листке сказано, когда отлив. Жми «Запомнить», и всё."
+    },
+    "ratio": 0.793
+   }
+  ],
+  "tips": [
+   {
+    "en": "It is free and takes three seconds.",
+    "ru": "Это бесплатно и занимает три секунды."
+   }
+  ],
+  "win": {
+   "en": "The time of low tide is written down.",
+   "ru": "Час отлива записан."
+  },
+  "lose": {
+   "en": "You cannot lose.",
+   "ru": "Проиграть нельзя."
+  }
+ },
+ "the-bridge-camp": {
+  "goal": {
+   "en": "Strike where the shield is not. Leave in time.",
+   "ru": "Бей туда, где нет щита. И вовремя уйди."
+  },
+  "steps": [
+   {
+    "pic": "bridge-1",
+    "words": true,
+    "head": {
+     "en": "Count the faces",
+     "ru": "Сосчитай грани"
+    },
+    "text": {
+     "en": "The six faces of his shield die are in plain sight. This one has three heads and only one pair of legs. So strike the legs.",
+     "ru": "Все шесть граней его щита на виду. У этого три головы и только одни ноги. Значит, бей в ноги."
+    },
+    "ratio": 0.889
+   },
+   {
+    "pic": "bridge-2",
+    "words": true,
+    "head": {
+     "en": "Through: take it or go on",
+     "ru": "Прошёл: бери или иди"
+    },
+    "text": {
+     "en": "The shield came up elsewhere, and the stake grew. Claim (1): it is yours, the game is over. Next (2): another guard, and if he catches you, you lose it all.",
+     "ru": "Щит выпал не туда, и заклад вырос. «Забрать» (1): он твой, игра кончена. «Дальше» (2): новый стражник, и если поймает, потеряешь всё."
+    },
+    "ratio": 0.885
+   },
+   {
+    "pic": "bridge-3",
+    "words": true,
+    "head": {
+     "en": "The senior one",
+     "ru": "Старший"
+    },
+    "text": {
+     "en": "He has two dice, and one of them is enough to catch you. Count both rows together: heads are the fewest.",
+     "ru": "У него две кости, и чтобы поймать тебя, хватит одной. Считай оба ряда вместе: голов меньше всего."
+    },
+    "ratio": 0.841
+   }
+  ],
+  "tips": [
+   {
+    "en": "Strike the first guard in the legs and you get past five times in six.",
+    "ru": "Первого бей в ноги: пройдёшь пять раз из шести."
+   },
+   {
+    "en": "The second covers all three places alike. It does not matter where you strike.",
+    "ru": "Второй закрывает всё поровну. Куда бить, всё равно."
+   },
+   {
+    "en": "After the second you hold a little over half of the whole stake, and past the senior one you get a little over half the time. The odds are even: here character decides, not arithmetic.",
+    "ru": "После второго у тебя чуть больше половины всего заклада, а старшего проходят чуть чаще, чем через раз. Расклад ровный: тут решает характер, а не счёт."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "You claimed the stake or got past all three.",
+   "ru": "Ты забрал заклад или прошёл всех троих."
+  },
+  "lose": {
+   "en": "The shield caught your blow. The stake stays on the bridge.",
+   "ru": "Щит поймал удар. Заклад остался на мосту."
+  }
+ },
+ "beast-bones": {
+  "goal": {
+   "en": "Make a hand higher than the hunter’s.",
+   "ru": "Собери руку старше, чем у охотника."
+  },
+  "steps": [
+   {
+    "pic": "poker-1",
+    "words": true,
+    "head": {
+     "en": "Throw and keep",
+     "ru": "Бросай и оставляй"
+    },
+    "text": {
+     "en": "His hand is already on the table, at the top. Throw yours and tap the dice you keep: here, two legs of one colour.",
+     "ru": "Его рука уже на столе, сверху. Брось свою и ткни кости, которые оставишь: здесь двое ног одного цвета."
+    },
+    "ratio": 1.711
+   },
+   {
+    "pic": "poker-2",
+    "words": true,
+    "head": {
+     "en": "Reroll the rest",
+     "ru": "Остальные перебрось"
+    },
+    "text": {
+     "en": "The dice without a gold frame are thrown again. You have two rerolls. Happy with the hand: press Stand.",
+     "ru": "Кости без золотой рамки полетят снова. Перебросов два. Рука устраивает: жми «Хватит»."
+    },
+    "ratio": 0.864
+   },
+   {
+    "pic": "poker-3",
+    "words": true,
+    "head": {
+     "en": "Who beats whom",
+     "ru": "Кто старше"
+    },
+    "text": {
+     "en": "From weak to strong, top to bottom. Colour matters: a red head and a blue head are different faces.",
+     "ru": "От слабой к сильной, сверху вниз. Цвет важен: красная голова и синяя это разные грани."
+    },
+    "ratio": 0.988
+   }
+  ],
+  "tips": [
+   {
+    "en": "Look at his hand first. Once yours is higher, stop: a stronger one pays no more.",
+    "ru": "Сначала смотри на его руку. Перебил, останавливайся: за большее не доплатят."
+   },
+   {
+    "en": "A pair: keep it, reroll three. Two pairs: keep both, reroll one.",
+    "ru": "Пара: оставь её, перебрось три. Две пары: оставь обе, перебрось одну."
+   },
+   {
+    "en": "Level hands bring back only a part. If you have a reroll left, use it.",
+    "ru": "Ровные руки вернут только часть. Остался переброс, используй."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "Your hand is higher.",
+   "ru": "Твоя рука старше."
+  },
+  "lose": {
+   "en": "His is higher.",
+   "ru": "Старше его рука."
+  }
+ },
+ "the-wreck": {
+  "goal": {
+   "en": "Find the four blows that lock the chest.",
+   "ru": "Подбери четыре удара, на которые заперт сундук."
+  },
+  "steps": [
+   {
+    "pic": "lock-1",
+    "head": {
+     "en": "Set the dice",
+     "ru": "Выставь кости"
+    },
+    "text": {
+     "en": "Each tap changes the face: head, chest, legs, and round again. Set all four and press Check.",
+     "ru": "Каждый тап меняет грань: голова, грудь, ноги и по кругу. Выставь все четыре и жми «Проверить»."
+    },
+    "ratio": 1.627
+   },
+   {
+    "pic": "lock-2",
+    "head": {
+     "en": "Read the answer",
+     "ru": "Прочти ответ"
+    },
+    "text": {
+     "en": "Green (1): right here. Gold (2): there is such a blow, but in another place. Grey (3): no more of these.",
+     "ru": "Зелёная (1): стоит верно. Золотая (2): такой удар есть, но не здесь. Серая (3): больше таких нет."
+    },
+    "ratio": 1.679
+   },
+   {
+    "pic": "lock-3",
+    "head": {
+     "en": "Move and check again",
+     "ru": "Переставь и проверь снова"
+    },
+    "text": {
+     "en": "Leave the green one. Move the gold ones to other places. Put something new instead of the grey.",
+     "ru": "Зелёную не трогай. Золотые переставь на другие места. Вместо серой поставь новое."
+    },
+    "ratio": 1.653
+   }
+  ],
+  "tips": [
+   {
+    "en": "Listen to Edric. He says how many times he hit the head, and in this he does not lie.",
+    "ru": "Слушай Эдрика. Он говорит, сколько раз бил в голову, и в этом не врёт."
+   },
+   {
+    "en": "The Glow Pool shows the same order. Look there first, and the lock is half open.",
+    "ru": "Светящийся омут показывает тот же порядок. Загляни сперва туда, и замок наполовину открыт."
+   },
+   {
+    "en": "Do not repeat what has already come up grey. There are only five tries.",
+    "ru": "Не повторяй то, что уже вышло серым. Попыток всего пять."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "All four are green.",
+   "ru": "Все четыре зелёные."
+  },
+  "lose": {
+   "en": "Five tries are spent.",
+   "ru": "Пять попыток кончились."
+  }
+ },
+ "the-old-gallery": {
+  "goal": {
+   "en": "Find the five faces of the night shift’s lock.",
+   "ru": "Подбери пять граней замка ночной смены."
+  },
+  "steps": [
+   {
+    "pic": "lock2-1",
+    "words": true,
+    "head": {
+     "en": "Read the note",
+     "ru": "Прочти записку"
+    },
+    "text": {
+     "en": "It says which place the Hand stands in. Tap that die until the Hand comes up. One is done.",
+     "ru": "В ней сказано, где стоит Рука. Тыкай эту кость, пока не выпадет Рука. Одна готова."
+    },
+    "ratio": 1.806
+   },
+   {
+    "pic": "lock2-2",
+    "head": {
+     "en": "Check and move",
+     "ru": "Проверь и переставь"
+    },
+    "text": {
+     "en": "Green is in its place, gold belongs elsewhere, grey is not needed. Move the gold ones and check again.",
+     "ru": "Зелёная на месте, золотая должна стоять не здесь, серая лишняя. Переставь золотые и проверь снова."
+    },
+    "ratio": 2.044
+   }
+  ],
+  "tips": [
+   {
+    "en": "There is only one Hand. In the other four places are the head, the chest and the legs, and one of them stands twice.",
+    "ru": "Рука только одна. На остальных четырёх местах голова, грудь и ноги, и что-то из них стоит дважды."
+   },
+   {
+    "en": "So a good first check is: the Hand by the note, and in the other places head, chest, legs and head again.",
+    "ru": "Поэтому хорошая первая проверка: Рука по записке, а остальное голова, грудь, ноги и снова голова."
+   },
+   {
+    "en": "Every place has ten notches of difficulty. The numbers here are the third one’s: it is gentler below and harsher above.",
+    "ru": "У каждого места десять зарубок сложности. Числа здесь от третьей: ниже мягче, выше злее."
+   }
+  ],
+  "win": {
+   "en": "All five are green.",
+   "ru": "Все пять зелёные."
+  },
+  "lose": {
+   "en": "Six tries are spent.",
+   "ru": "Шесть попыток кончились."
+  }
+ }
+}

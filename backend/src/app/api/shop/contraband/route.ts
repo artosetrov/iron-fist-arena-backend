@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { type Prisma } from '@prisma/client'
 import { invalidatePassiveCache, invalidateSkillCache } from '@/lib/game/combat-loader'
 import { grantRewardEntries, type RewardGrantEntry } from '@/lib/game/reward-grants'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // ──── Contraband System ────
 //
@@ -362,11 +363,12 @@ export async function POST(req: NextRequest) {
         }
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: price } },
+          data: { gold: { decrement: price }, ...walletNote('black_market', character_id) },
         })
       }
 
       const rewardResult = await grantRewardEntries(tx, {
+        reason: 'black_market',
         userId: user.id,
         characterId: character_id,
         rewards: contents,

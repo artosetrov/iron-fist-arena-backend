@@ -34,6 +34,8 @@ extension BossInfo {
 struct BossRoomPicture: View {
     let dungeonId: String
     let bossIndex: Int
+    /// On a card: a small copy, so ten of them fit in memory.
+    var isSmall = false
 
     @State private var picture: UIImage?
 
@@ -54,7 +56,8 @@ struct BossRoomPicture: View {
         .task(id: isHere) {
             guard isHere, picture == nil else { return }
             let name = "lw-\(LivingWorlds.art(of: dungeonId))-r\(bossIndex)"
-            let found = await Task.detached(priority: .userInitiated) { BossRooms.picture(name) }.value
+            let small = isSmall
+            let found = await Task.detached(priority: .userInitiated) { BossRooms.picture(name, isSmall: small) }.value
             guard !Task.isCancelled, let found else { return }
             withAnimation(.easeOut(duration: MotionConstants.fast)) { picture = found }
         }
@@ -67,22 +70,24 @@ struct BossRoomPicture: View {
 private enum BossRooms {
     private static let kept: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 6
+        cache.countLimit = 14
         return cache
     }()
     private static let longSide = 1500
+    private static let smallSide = 900
 
-    static func picture(_ name: String) -> UIImage? {
-        if let old = kept.object(forKey: name as NSString) { return old }
+    static func picture(_ name: String, isSmall: Bool = false) -> UIImage? {
+        let key = (isSmall ? name + "-small" : name) as NSString
+        if let old = kept.object(forKey: key) { return old }
         guard let data = NSDataAsset(name: name)?.data,
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,
                   kCGImageSourceShouldCacheImmediately: true,
-                  kCGImageSourceThumbnailMaxPixelSize: longSide,
+                  kCGImageSourceThumbnailMaxPixelSize: isSmall ? smallSide : longSide,
               ] as CFDictionary) else { return nil }
         let picture = UIImage(cgImage: image)
-        kept.setObject(picture, forKey: name as NSString)
+        kept.setObject(picture, forKey: key)
         return picture
     }
 }
@@ -122,7 +127,8 @@ struct BossLair<Spoils: View>: View {
         .frame(maxWidth: .infinity)
         .background(alignment: .top) { figureInRoom }
         .background { room }
-        .overlay(alignment: .topTrailing) { ribbon.padding(.top, LayoutConstants.spaceLG) }
+        // Under the cross that closes the lair.
+        .overlay(alignment: .topTrailing) { ribbon.padding(.top, LayoutConstants.space2XL + LayoutConstants.spaceLG) }
         .overlay(alignment: .topLeading) {
             if state == .defeated {
                 Image(decorative: "rush2-stamp-slain")
@@ -228,5 +234,93 @@ struct BossLair<Spoils: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(boss.name) in the Book"))
+    }
+}
+
+// MARK: - The lair on a card
+
+/// A boss on the dungeon's page, two in a row (Art, 2026-12-27): the same room and the
+/// same figure as in his lair, in the item card's painted frame. The next one to fight
+/// stands in the gold frame.
+struct BossLairCard<Loot: View>: View {
+    let boss: BossInfo
+    let dungeonId: String
+    let state: BossState
+    let isNext: Bool
+    @ViewBuilder let loot: () -> Loot
+
+    private static var height: CGFloat { 272 }
+    /// The room stays behind the frame's rails.
+    private static var rail: CGFloat { 5 }
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Self.height)
+            .overlay { room.padding(Self.rail) }
+            .overlay(alignment: .bottom) {
+                BossArtImage(boss: boss, kind: .full)
+                    .frame(height: 166)
+                    .padding(.horizontal, Self.rail)
+                    .padding(.bottom, 92)
+            }
+            .overlay(alignment: .bottom) {
+                VStack(spacing: LayoutConstants.spaceXS) {
+                    Text(boss.name)
+                        .font(DarkFantasyTheme.cardTitle)
+                        .foregroundStyle(DarkFantasyTheme.worldInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
+                        .shadow(color: DarkFantasyTheme.livingDark, radius: 6)
+                    loot().frame(height: 46)
+                }
+                .padding(.horizontal, LayoutConstants.spaceMD)
+                .padding(.bottom, 20)
+            }
+            .clipped()
+            .overlay {
+                Image(decorative: isNext ? "item-frame-legendary" : "item-frame-common")
+                    .resizable()
+                    .interpolation(.high)
+                    .shadow(color: isNext ? DarkFantasyTheme.worldLine.opacity(0.7) : .clear, radius: 6)
+            }
+            .overlay(alignment: .topTrailing) {
+                Text("\(boss.level)")
+                    .font(DarkFantasyTheme.itemCardLabel)
+                    .foregroundStyle(DarkFantasyTheme.textOnGold)
+                    .frame(width: 34, height: 34)
+                    .background { Image(decorative: "hero-level-seal").resizable().scaledToFit() }
+                    .padding(LayoutConstants.spaceSM)
+            }
+            .overlay(alignment: .topLeading) {
+                if state == .defeated {
+                    Image(decorative: "rush2-stamp-slain")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 84)
+                        .rotationEffect(.degrees(-8))
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
+                        .padding(.top, LayoutConstants.spaceSM)
+                        .padding(.leading, LayoutConstants.spaceXS)
+                }
+            }
+            .contentShape(Rectangle())
+    }
+
+    private var room: some View {
+        Color.clear
+            .overlay { BossRoomPicture(dungeonId: dungeonId, bossIndex: boss.id, isSmall: true) }
+            .clipped()
+            .overlay {
+                LinearGradient(stops: [
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0.3), location: 0),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.2),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0), location: 0.45),
+                    .init(color: DarkFantasyTheme.livingDark.opacity(0.9), location: 0.72),
+                    .init(color: DarkFantasyTheme.livingDark, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+            }
     }
 }

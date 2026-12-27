@@ -99,6 +99,24 @@ final class LoreLibraryModel {
         case scrolls
     }
 
+    /// The two leaves of the menu.
+    enum Tab {
+        case volumes
+        case marks
+    }
+
+    /// A page as the menu names it.
+    struct Leaf: Identifiable {
+        let page: Page
+        let title: String
+        let volume: LoreVolume
+        /// Its number in the volume; nil when it has none.
+        let place: Int?
+        let isThing: Bool
+
+        var id: Page { page }
+    }
+
     /// A section inside a volume: what can be read, and how much is under wax.
     struct Chapter: Identifiable {
         let id: String
@@ -131,6 +149,12 @@ final class LoreLibraryModel {
     // The table
     private(set) var taken: Taken?
     private(set) var page: Page = .contents
+    /// The page the menu was opened from: the arrow leads back to it, the plate marks it.
+    private(set) var pageBehind: Page?
+    private(set) var tab: Tab = .volumes
+    private(set) var marks: [Page] = LoreMarks.all
+    /// The sheet follows a finger: whatever lies under it is not pressed.
+    var isHeld = false
     /// The page left for the contents: they open where the reader was.
     private(set) var lastEntry: String?
     /// The volume tipped out of its row, and the one that has left it.
@@ -149,6 +173,8 @@ final class LoreLibraryModel {
     /// A move is playing.
     private(set) var isMoving = false
     var isStill = false
+    /// A step of the rules the open page is asked to show (`LoreHowToSection`); 0 is their heading.
+    var howToStep: Int?
 
     private static let turned: Double = 104
 
@@ -273,7 +299,7 @@ final class LoreLibraryModel {
         return LoreVolume.all[id]
     }
 
-    /// Back leads to the contents, not to the shelf.
+    /// A page of a volume that has contents.
     var hasContentsBehind: Bool {
         guard let volume = volumeInHand, volume.craft == nil else { return false }
         switch page {
@@ -282,8 +308,96 @@ final class LoreLibraryModel {
         }
     }
 
+    /// The page in hand, by its place in the volume.
+    var pageNumber: (place: Int, count: Int)? {
+        let number: (place: Int, count: Int)?
+        switch page {
+        case .entry(let id): number = self.number(of: id)
+        case .thing(let id): number = self.number(ofThing: id)
+        case .contents, .scrolls: number = nil
+        }
+        return number.flatMap { $0.count > 1 ? $0 : nil }
+    }
+
+    // MARK: - The menu of the whole Book
+
+    func show(_ tab: Tab) {
+        guard isOpen, !isMoving, !isHeld else { return }
+        self.tab = tab
+    }
+
+    /// Another volume from the small shelf: its contents lie open, no walk to the big one.
+    func pick(_ volume: LoreVolume) {
+        guard isOpen, !isMoving, !isHeld, page == .contents, volumeInHand?.id != volume.id else { return }
+        SFXManager.shared.play(.clothRustle)
+        hold(volume.id)
+    }
+
+    /// The volume in hand; it is the one that is missing from the shelf.
+    private func hold(_ volume: Int) {
+        taken = .volume(volume)
+        missing = volume
+        pulled = volume
+    }
+
+    private func shelfPlace(of page: Page) -> Int? {
+        switch page {
+        case .entry(let id): volumeOf[id]
+        case .thing: LoreVolume.things.id
+        case .contents, .scrolls: nil
+        }
+    }
+
+    /// The page's number in its volume.
+    func place(of page: Page) -> Int? {
+        switch page {
+        case .entry(let id): number(of: id)?.place
+        case .thing(let id): number(ofThing: id)?.place
+        case .contents, .scrolls: nil
+        }
+    }
+
+    /// nil for a page this hero may not read: another hero of the device marked it.
+    func leaf(_ page: Page) -> Leaf? {
+        guard let home = shelfPlace(of: page) else { return nil }
+        let volume = LoreVolume.volumes[home]
+        switch page {
+        case .entry(let id):
+            guard let title = entry(id)?.title else { return nil }
+            return Leaf(page: page, title: title, volume: volume, place: place(of: page), isThing: false)
+        case .thing(let id):
+            let thing = (things?.groups ?? []).flatMap(\.items).first { $0.found && $0.catalogId == id }
+            guard let title = thing?.name else { return nil }
+            return Leaf(page: page, title: title, volume: volume, place: place(of: page), isThing: true)
+        case .contents, .scrolls:
+            return nil
+        }
+    }
+
+    var markedPages: [Leaf] { marks.compactMap { leaf($0) } }
+    var lastRead: Leaf? { (pageBehind ?? LoreMarks.last).flatMap { leaf($0) } }
+
+    func isMarked(_ page: Page) -> Bool { marks.contains(page) }
+    func isHere(_ page: Page) -> Bool { pageBehind == page }
+
+    /// A fresh bookmark lies on top.
+    func toggleMark(_ page: Page) {
+        guard !isHeld else { return }
+        if let index = marks.firstIndex(of: page) { marks.remove(at: index) } else { marks.insert(page, at: 0) }
+        LoreMarks.keep(marks)
+    }
+
+    func go(to page: Page) {
+        switch page {
+        case .entry(let id): turn(to: id)
+        case .thing(let id): turn(toThing: id)
+        case .contents, .scrolls: break
+        }
+    }
+
     private func turned(to id: String) {
         lastEntry = id
+        LoreMarks.last = .entry(id)
         LoreRead.mark(id)
         unread.remove(id)
     }
@@ -322,6 +436,7 @@ final class LoreLibraryModel {
         guard taken == nil, !isMoving else { return }
         page = .thing(id)
         lastThing = id
+        LoreMarks.last = page
         lie(.volume(LoreVolume.things.id))
     }
 
@@ -345,6 +460,8 @@ final class LoreLibraryModel {
 
     private func take(_ what: Taken, page: Page) {
         self.page = page
+        pageBehind = nil
+        tab = .volumes
         lastEntry = nil
         lastThing = nil
         if case .entry(let id) = page { turned(to: id) }
@@ -412,6 +529,7 @@ final class LoreLibraryModel {
 
     private func reshelve() {
         taken = nil
+        pageBehind = nil
         missing = nil
         pulled = nil
         flight = 0
@@ -421,31 +539,34 @@ final class LoreLibraryModel {
     // MARK: - Turning pages
 
     func turn(to id: String) {
-        guard isOpen, !isMoving, openIds.contains(id), page != .entry(id) else { return }
+        guard isOpen, !isMoving, !isHeld, openIds.contains(id), page != .entry(id) else { return }
         // A ribbon leads into another volume: that is the one in hand now.
         if let home = volumeOf[id], volumeInHand?.craft == nil {
-            taken = .volume(home)
-            missing = home
-            pulled = home
+            hold(home)
         }
         leaf(over: .entry(id))
     }
 
     /// A found thing: its page is in volume VIII, whatever volume the ribbon was in.
     func turn(toThing id: String) {
-        guard isOpen, !isMoving, page != .thing(id), volumeInHand?.craft == nil else { return }
-        let home = LoreVolume.things.id
-        taken = .volume(home)
-        missing = home
-        pulled = home
+        guard isOpen, !isMoving, !isHeld, page != .thing(id), volumeInHand?.craft == nil else { return }
+        hold(LoreVolume.things.id)
         leaf(over: .thing(id))
     }
 
     private func land(on next: Page) {
+        if next == .contents {
+            if page != .contents { pageBehind = page }
+            tab = .volumes
+        } else {
+            pageBehind = nil
+        }
         page = next
         switch next {
         case .entry(let id): turned(to: id)
-        case .thing(let id): lastThing = id
+        case .thing(let id):
+            lastThing = id
+            LoreMarks.last = next
         case .contents, .scrolls: break
         }
     }
@@ -486,42 +607,51 @@ final class LoreLibraryModel {
         }
     }
 
-    /// A swipe: the next page of the volume, or the one before.
-    func swipe(forward: Bool) {
-        guard isOpen, !isMoving, let volume = volumeInHand, volume.craft == nil else { return }
-        let list = pages(in: volume.id)
-        switch page {
-        case .contents:
-            guard forward else { return }
-            if volume.isThings {
-                if let first = foundThings.first { turn(toThing: first) }
-            } else if let first = list.first {
-                turn(to: first)
+    /// The page of the volume a swipe leads to; before the first one lie the contents.
+    func neighbour(forward: Bool) -> Page? {
+        guard isOpen, !isMoving, let volume = volumeInHand, volume.craft == nil else { return nil }
+        let list: [Page] = volume.isThings ? foundThings.map { .thing($0) } : pages(in: volume.id).map { .entry($0) }
+        if page == .contents { return forward && tab == .volumes ? list.first : nil }
+        guard let index = list.firstIndex(of: page) else { return nil }
+        if forward { return index + 1 < list.count ? list[index + 1] : nil }
+        return index > 0 ? list[index - 1] : .contents
+    }
+
+    /// The sheet leaves with the finger, and the next page lies there already.
+    func flick(to next: Page, sheetIsGone: @escaping () -> Void) {
+        guard isOpen, !isMoving else { return }
+        SFXManager.shared.play(.scrollUnfurl)
+        guard !isStill else {
+            land(on: next)
+            return sheetIsGone()
+        }
+        isMoving = true
+        Task {
+            await pause(0.2)
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                land(on: next)
+                sheetIsGone()
             }
-        case .thing(let id):
-            let found = foundThings
-            guard let index = found.firstIndex(of: id) else { return }
-            if forward {
-                if index + 1 < found.count { turn(toThing: found[index + 1]) }
-            } else {
-                turnBack(to: index > 0 ? .thing(found[index - 1]) : .contents)
-            }
-        case .entry(let id):
-            guard let index = list.firstIndex(of: id) else { return }
-            if forward {
-                if index + 1 < list.count { turn(to: list[index + 1]) }
-            } else {
-                turnBack(to: index > 0 ? .entry(list[index - 1]) : .contents)
-            }
-        case .scrolls:
-            break
+            isMoving = false
         }
     }
 
-    /// The arrow and the plate: a page back to its contents, the contents back to the shelf.
+    func showContents() {
+        guard isOpen, !isMoving, hasContentsBehind else { return }
+        turnBack(to: .contents)
+    }
+
+    /// The arrow: a page back to the shelf, the contents back to the page they were opened from.
     func goBack() {
         guard isOpen, !isMoving else { return }
-        if hasContentsBehind { turnBack(to: .contents) } else { putBack() }
+        if let pageBehind {
+            if let home = shelfPlace(of: pageBehind) { hold(home) }
+            leaf(over: pageBehind)
+        } else {
+            putBack()
+        }
     }
 
     private func pause(_ seconds: Double) async {

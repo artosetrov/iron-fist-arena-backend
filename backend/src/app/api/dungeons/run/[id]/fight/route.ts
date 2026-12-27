@@ -22,6 +22,7 @@ import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { rateLimit } from '@/lib/rate-limit'
 import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
+import { walletNote } from '@/lib/wallet-ledger'
 
 interface DungeonRunFightState {
   enemies: Enemy[]
@@ -244,7 +245,7 @@ export async function POST(
       // Gold now lives on User
       await tx.user.update({
         where: { id: user.id },
-        data: { gold: { increment: goldReward } },
+        data: { gold: { increment: goldReward }, ...walletNote('fight_boss', character_id) },
       })
 
       await tx.character.update({

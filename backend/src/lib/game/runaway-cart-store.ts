@@ -16,6 +16,7 @@ import {
   type ChestTier,
   type RideSecret,
 } from './runaway-cart'
+import { walletNote } from '@/lib/wallet-ledger'
 
 type Reader = PrismaClient | Prisma.TransactionClient
 
@@ -102,12 +103,13 @@ export async function openSecretChest(
   }
   if (tier === 'potion') {
     await grantRewardEntries(tx, {
+      reason: 'mine_ride',
       userId,
       characterId,
       rewards: [{ type: 'consumable', id: SECRET_CHEST_POTION, quantity: 1 }],
     })
     return { tier, gold: 0, consumable: SECRET_CHEST_POTION, item: null }
   }
-  await tx.user.update({ where: { id: userId }, data: { gold: { increment: secret.gold } } })
+  await tx.user.update({ where: { id: userId }, data: { gold: { increment: secret.gold }, ...walletNote('mine_ride', characterId) } })
   return { tier: 'gold', gold: secret.gold, consumable: null, item: null }
 }

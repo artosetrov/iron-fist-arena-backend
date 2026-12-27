@@ -9,6 +9,7 @@ on:
     branches: ['feat/city-spots*']
     paths:
       - 'Hexbound/Hexbound/Views/Hub/City/**'
+      - 'Hexbound/Hexbound/Views/Components/NPCSpeech.swift'
       - 'Hexbound/Hexbound/Views/Dev/CityPreviewView.swift'
       - 'Hexbound/Hexbound/Resources/Assets.xcassets/LivingCity/**'
       - '.github/workflows/city-pictures.yml'

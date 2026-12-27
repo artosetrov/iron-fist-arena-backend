@@ -15,17 +15,22 @@ struct CityPreviewView: View {
 
     /// What the walk asks of the city in a finger's stead.
     enum Ask {
-        case spot(String), walker(String)
+        case spot(String), walker(String), nobody
     }
 
     /// Set by `LivingCityView`.
     static var ask: ((Ask) -> Void)?
+    /// Set by the talk on the screen: a question by its place, nil = a tap on the bubble.
+    static var press: ((Int?) -> Void)?
 
     @Environment(AppState.self) private var appState
     @State private var stage = CityStage()
     @State private var isReady = false
-    /// A building's keeper, asked on his own sheet.
+    /// A building's keeper, over the city as he is over his own house.
     @State private var keeper: CityTalk.Keeper?
+    @State private var isAsking = false
+    /// The same bubble elsewhere: hosts in their scenes, a coach, the gate.
+    @State private var gallery = 0
 
     var body: some View {
         ZStack {
@@ -35,8 +40,12 @@ struct CityPreviewView: View {
                     .ignoresSafeArea()
             }
             if let keeper {
-                KeeperTalkSheet(keeper: keeper)
+                Color.clear
+                    .allowsHitTesting(false)
+                    .keeperTalkCover(isPresented: $isAsking, keeper: keeper)
+                    .id(keeper.id)
             }
+            if gallery > 0 { page }
         }
         .task {
             MockData.injectIntoAppState(appState)
@@ -66,11 +75,55 @@ struct CityPreviewView: View {
             Self.ask?(.walker(id))
             await stop("talk with the " + id)
         }
-        for id in ["shop", "tavern"] {
+        // The thief tells his tale: the answer, then the first line of it.
+        Self.press?(3)
+        await stop("a tale begins")
+        Self.press?(nil)
+        try? await Task.sleep(for: .seconds(1))
+        Self.press?(nil)
+        await stop("a tale goes on")
+        Self.ask?(.nobody)
+        for id in ["arena", "shop", "tavern"] {
             keeper = CityTalk.keeper(id)
+            try? await Task.sleep(for: .seconds(1))
+            withTransaction(.keeperTalk) { isAsking = true }
             await stop("keeper of the " + id)
+            withTransaction(.keeperTalk) { isAsking = false }
+            try? await Task.sleep(for: .seconds(1))
+        }
+        for number in 1...4 {
+            gallery = number
+            await stop("bubbles \(number)")
         }
         say("end")
+    }
+
+    @ViewBuilder private var page: some View {
+        ZStack {
+            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            switch gallery {
+            case 1:
+                VStack(spacing: LayoutConstants.spaceXL) {
+                    ShopkeeperHeader(style: .shop, title: "Shop", tagline: "Goblin trading post", keeperName: "Snirk",
+                                     keeperImage: NPCSpeaker.merchant.portrait, lines: ShopkeeperLines.merchant, startIndex: 0)
+                    NPCSpeechBubble(speaker: .chronicler, message: "2 warriors ask to raise a banner with you. Answer below.")
+                        .padding(.horizontal, LayoutConstants.screenPadding)
+                    Spacer()
+                }
+            case 2:
+                BlackMarketStage(state: .loading)
+                    .frame(height: 430)
+            case 3:
+                NPCGuideOverlay(onBackdropTap: {}) {
+                    NPCGuideWidget(npcTitle: "Arena Master", onDismiss: {}, npcImageName: NPCSpeaker.arena.portrait,
+                                   plainMessage: NPCHint.arena.message, ctaLabel: "Fight", onCTA: {},
+                                   steps: NPCFrameSteps(index: 0, count: 3))
+                }
+            default:
+                TutorialView()
+            }
+        }
+        .id(gallery)
     }
 
     /// How long a stop stands after it is named. A runner without a GPU photographs late:

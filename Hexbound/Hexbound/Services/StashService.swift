@@ -16,14 +16,27 @@ final class StashService {
         let items: [StashItemEntry]
         let maxSlots: Int
         let usedSlots: Int
+        let chestTier: Int?
+        let chests: [ChestStore.Offer]?
 
         func toResponse() -> StashResponse {
             StashResponse(
                 items: items.map { $0.toItem() },
                 maxSlots: maxSlots,
-                usedSlots: usedSlots
+                usedSlots: usedSlots,
+                chestTier: chestTier,
+                chests: chests ?? []
             )
         }
+    }
+
+    private struct BuyRequest: Encodable { let tier: Int }
+
+    private struct BuyResponse: Decodable {
+        let gold: Int
+        let chestTier: Int
+        let maxSlots: Int
+        let chests: [ChestStore.Offer]
     }
 
     private struct StashItemEntry: Codable {
@@ -104,7 +117,9 @@ final class StashService {
     func loadStash() async -> LoadOutcome<StashResponse> {
         do {
             let response: StashPayload = try await APIClient.shared.get(APIEndpoints.stash)
-            return .loaded(response.toResponse())
+            let loaded = response.toResponse()
+            ChestStore.shared.take(loaded)
+            return .loaded(loaded)
         } catch {
             #if DEBUG
             print("[StashService] loadStash error: \(error)")
@@ -128,6 +143,7 @@ final class StashService {
                 APIEndpoints.stashDeposit,
                 body: body
             )
+            ChestStore.shared.moved(1)
             HapticManager.light()
             return true
         } catch let error as APIError {
@@ -140,6 +156,28 @@ final class StashService {
             return false
         } catch {
             appState.showToast("Failed to deposit item", type: .error)
+            return false
+        }
+    }
+
+    // MARK: - Buy
+
+    /// A chest, or a bigger one for the difference. The purse is the server's answer.
+    func buy(tier: Int) async -> Bool {
+        do {
+            let answer: BuyResponse = try await APIClient.shared.post(APIEndpoints.stashBuy, body: BuyRequest(tier: tier))
+            ChestStore.shared.bought(tier: answer.chestTier, slots: answer.maxSlots, offers: answer.chests)
+            appState.currentCharacter?.gold = answer.gold
+            return true
+        } catch let error as APIError {
+            if case .clientError(_, let message, _) = error {
+                appState.showToast(message, type: .error)
+            } else {
+                appState.showToast("The chest was not bought", subtitle: "Check your connection and try again", type: .error)
+            }
+            return false
+        } catch {
+            appState.showToast("The chest was not bought", subtitle: "Check your connection and try again", type: .error)
             return false
         }
     }
@@ -159,6 +197,7 @@ final class StashService {
                 APIEndpoints.stashWithdraw,
                 body: body
             )
+            ChestStore.shared.moved(-1)
             HapticManager.light()
             return true
         } catch let error as APIError {
@@ -183,4 +222,7 @@ struct StashResponse {
     let items: [Item]
     let maxSlots: Int
     let usedSlots: Int
+    /// nil = a server older than the bought chest.
+    var chestTier: Int? = nil
+    var chests: [ChestStore.Offer] = []
 }

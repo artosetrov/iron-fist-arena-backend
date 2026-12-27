@@ -422,7 +422,7 @@ private struct DragonLorePanel: View {
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            line("A god died here. We carved his bones into dice. His last breath became the Hex, and this thing drank it. He has been rotting ever since, and he has never lost a throw. Grothmund played him once. That is where his flesh went.")
+            line("A god died here. We carved his bones into dice. His last breath became the Hex, and this thing drank it. He has been rotting ever since, and he has never lost a throw. Grotmund played him once. That is where his flesh went.")
 
             ForgedDivider(showsBoss: false).padding(.vertical, LayoutConstants.spaceSM)
             heading("The final trial")

@@ -88,13 +88,6 @@ enum ObservabilityService {
         }
     }
 
-    /// Leave a trail of what the player did before a crash.
-    static func breadcrumb(_ message: String, category: String) {
-        guard isEnabled else { return }
-        let crumb = Breadcrumb(level: .info, category: category)
-        crumb.message = message
-        SentrySDK.addBreadcrumb(crumb)
-    }
 }
 
 // MARK: - Analytics backend

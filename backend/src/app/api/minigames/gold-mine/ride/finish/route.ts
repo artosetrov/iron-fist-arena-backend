@@ -21,6 +21,7 @@ import { buildSlotsArray } from '@/lib/game/gold-mine'
 import { loadItemPowerContext } from '@/lib/game/item-balance'
 import { minRideSeconds, parseRideSecret, RIDE_DEPTHS, RIDE_GAME_TYPE, settleRide } from '@/lib/game/runaway-cart'
 import { loadRideHistory, openSecretChest, type SecretChest } from '@/lib/game/runaway-cart-store'
+import { walletNote } from '@/lib/wallet-ledger'
 
 interface FinishBody {
   character_id?: string
@@ -112,7 +113,7 @@ export async function POST(req: NextRequest) {
         if (gold > 0 || gems > 0) {
           await tx.user.update({
             where: { id: user.id },
-            data: { gold: { increment: gold }, gems: { increment: gems } },
+            data: { gold: { increment: gold }, gems: { increment: gems }, ...walletNote('mine_ride', character_id) },
           })
         }
         await tx.minigameSession.update({

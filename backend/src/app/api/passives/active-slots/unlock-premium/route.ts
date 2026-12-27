@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { PASSIVES } from '@/lib/game/balance'
 import { invalidateActiveSlotsCache } from '@/lib/game/active-slots'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // Unlock the 4th (premium) active-skill slot for a character.
 // Flat gem cost — `PASSIVES.PREMIUM_ACTIVE_SLOT_GEM_COST`.
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: PASSIVES.PREMIUM_ACTIVE_SLOT_GEM_COST } },
+        data: { gems: { decrement: PASSIVES.PREMIUM_ACTIVE_SLOT_GEM_COST }, ...walletNote('talent_slot', character_id) },
       })
       const updatedChar = await tx.character.update({
         where: { id: character_id },

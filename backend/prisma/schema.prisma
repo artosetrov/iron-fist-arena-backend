@@ -292,9 +292,17 @@ model User {
   iapTransactions IapTransaction[]
   dailyGemCard  DailyGemCard?
   stashItems    StashItem[]
+  stashChest    StashChest?
   itemDiscoveries ItemDiscovery[]
   premiumSubscription PremiumSubscription?
   milestoneClaims MilestoneClaim[]
+  walletLedger    WalletLedger[]
+
+  // Why this very update moves gold or gems. A trigger copies them into
+  // wallet_ledger and clears them at once: always NULL at rest.
+  // Set them through walletNote() in lib/wallet-ledger.ts.
+  walletReason      String? @map("wallet_reason")
+  walletCharacterId String? @map("wallet_character_id")
 
   @@index([gold])
   @@index([deviceId])
@@ -613,6 +621,18 @@ model StashItem {
   @@index([userId])
   @@index([itemId])
   @@map("stash_items")
+}
+
+/// The account's shared chest, bought for gold. No row = no chest yet.
+model StashChest {
+  userId   String   @id @map("user_id")
+  /// Index in STASH_CHESTS (balance.ts), counted from 1.
+  tier     Int
+  boughtAt DateTime @default(now()) @map("bought_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("stash_chests")
 }
 
 model PvpMatch {
@@ -1735,6 +1755,27 @@ model AnalyticsEvent {
   @@index([userId, createdAt])
   @@index([createdAt])
   @@map("analytics_events")
+}
+
+/// One row per change of an account's gold or gems. Written only by the
+/// trigger from migration 20261227b_wallet_ledger; bots are not recorded.
+model WalletLedger {
+  id          BigInt   @id @default(autoincrement())
+  userId      String   @map("user_id")
+  characterId String?  @map("character_id")
+  level       Int?
+  reason      String
+  goldDelta   Int      @default(0) @map("gold_delta")
+  gemsDelta   Int      @default(0) @map("gems_delta")
+  goldAfter   Int      @map("gold_after")
+  gemsAfter   Int      @map("gems_after")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("wallet_ledger")
 }
 
 // --- Moderation (UGC) ---

@@ -223,31 +223,6 @@ enum ContextualHintProvider {
 
     // MARK: - GOLD MINE Screen
 
-    /// Returns the highest-priority contextual hint for the Gold Mine screen.
-    static func mineHint(
-        readySlotsCount: Int,
-        allSlotsBusy: Bool,
-        quests: [Quest]
-    ) -> NPCHint? {
-        // Priority 1: Slots ready to collect
-        if readySlotsCount > 0 {
-            return .mineReadyCollect
-        }
-
-        // Priority 2: Mine collect quest
-        let hasMineQuest = quests.contains { $0.type == "gold_mine_collect" && !$0.completed }
-        if hasMineQuest {
-            return .mineCollectQuest
-        }
-
-        // Priority 3: All busy (informational, no action needed)
-        if allSlotsBusy {
-            return .mineAllBusy
-        }
-
-        return nil
-    }
-
     // MARK: - BATTLE PASS Screen
 
     /// Returns contextual hint for Battle Pass screen.

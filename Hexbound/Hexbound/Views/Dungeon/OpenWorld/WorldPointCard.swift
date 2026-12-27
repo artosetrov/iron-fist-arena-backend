@@ -18,6 +18,8 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     let isUp: Bool
     let onClose: () -> Void
     var isChained = false
+    /// A place closed by level: the hero on his way there, across the sill.
+    var chain: WorldLevelChain?
     @ViewBuilder let figure: Figure
     @ViewBuilder let window: Window
     /// Over the window, on the left: who the figure is.
@@ -31,7 +33,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, WorldCardMetrics.sidePadding)
-            .padding(.top, metrics.sill + LayoutConstants.spaceMS)
+            .padding(.top, metrics.sill + (chain == nil ? LayoutConstants.spaceMS : WorldLevelChain.hang))
             .padding(.bottom, WorldCardMetrics.sidePadding)
             .background(alignment: .top) { stageBack }
             .overlay(alignment: .top) { stageFront }
@@ -67,7 +69,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                 .fill(RadialGradient(colors: [tint.opacity(0.5), tint.opacity(0)],
                                      center: .center, startRadius: 0, endRadius: 170))
                 .frame(width: 340, height: 260)
-                .offset(x: shape == .boss ? 40 : 0, y: -110)
+                .offset(x: shape == .boss ? 40 : shape == .object ? -50 : 0, y: -110)
                 .allowsHitTesting(false)
             ForgedPanel()
             window
@@ -93,11 +95,11 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
         return ZStack(alignment: .top) {
             WorldFigure(isUp: isUp, tint: tint) { figure }
                 .id(turn)
-                .frame(width: side, height: side, alignment: .bottom)
+                .frame(width: metrics.figureWidth(shape), height: side, alignment: .bottom)
                 // What the hero wins at this place flies out of its figure.
                 .flightAnchor(WorldCardMetrics.figureAnchor)
-                .frame(maxWidth: .infinity, alignment: shape == .object ? .center : .trailing)
-                .offset(x: shape == .dragon ? WorldCardMetrics.margin : 0,
+                .frame(maxWidth: .infinity, alignment: shape == .object ? .leading : .trailing)
+                .offset(x: shape == .dragon ? WorldCardMetrics.margin : shape == .object ? -LayoutConstants.spaceXS : 0,
                         y: metrics.sill + shape.drop - side)
                 .accessibilityHidden(true)
             if isChained {
@@ -117,6 +119,12 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
                     .padding(.top, metrics.sill * 0.6 - ChainCross.lockSide / 2)
                     .accessibilityHidden(true)
             }
+            if let chain {
+                chain
+                    .id(turn)
+                    .padding(.horizontal, WorldCardMetrics.rim)
+                    .padding(.top, metrics.sill - WorldLevelChain.hang)
+            }
             aside
                 .frame(width: WorldCardMetrics.asideWidth, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,7 +139,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
 enum WorldFigureShape {
     /// On the right, its name on the left.
     case boss
-    /// In the middle.
+    /// On the left; what goes on at the place is painted on the right of the window.
     case object
     /// Head and claws, off the right edge of the screen.
     case dragon
@@ -172,6 +180,11 @@ struct WorldCardMetrics: Equatable {
         case .dragon: return sill * 1.86
         }
     }
+
+    /// A thing leaves the right third of the window to the place.
+    func figureWidth(_ shape: WorldFigureShape) -> CGFloat {
+        shape == .object ? sill * 1.5 : figure(shape)
+    }
 }
 
 // MARK: - The way into the Book
@@ -184,10 +197,13 @@ struct WorldCardMetrics: Equatable {
 struct WorldBookLink: View {
     /// The page's volume on the shelves (`LoreVolume.id`): its ribbon.
     let volume: Int
+    /// Beside a place's name instead of a row of its own.
+    var isCompact = false
     let action: () -> Void
 
     static let height: CGFloat = 58
-    private static let ribbon: CGFloat = 40
+    private var side: CGFloat { isCompact ? LayoutConstants.touchMin : Self.height }
+    private var ribbon: CGFloat { isCompact ? 32 : 40 }
     /// How far the Book hangs past the ribbon's end.
     private static let overhang: CGFloat = 12
     /// The Places volume has the pale ribbon: written in ink, not in gilt.
@@ -196,17 +212,19 @@ struct WorldBookLink: View {
     var body: some View {
         Button(action: action) {
             Text("In the Book")
-                .font(DarkFantasyTheme.cardTitle)
+                .font(isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle)
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
                 .lineLimit(1)
-                .padding(.leading, Self.height - Self.overhang + LayoutConstants.spaceSM)
+                .padding(.leading, side - Self.overhang + (isCompact ? LayoutConstants.spaceXS : LayoutConstants.spaceSM))
                 // The ribbon's torn end.
-                .padding(.trailing, LayoutConstants.spaceXL)
-                .frame(height: Self.ribbon)
+                .padding(.trailing, isCompact ? LayoutConstants.spaceMD : LayoutConstants.spaceXL)
+                .frame(height: ribbon)
                 .background {
                     Image(decorative: "lore-ribbon-\(volume)")
                         .resizable()
+                        // The Places cloth is grey: ink was lost on it.
+                        .brightness(isPale ? 0.22 : 0)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 3)
                 }
                 .padding(.leading, Self.overhang)
@@ -215,11 +233,11 @@ struct WorldBookLink: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: Self.height, height: Self.height)
+                        .frame(width: side, height: side)
                         .rotationEffect(.degrees(-8))
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 3, y: 3)
                 }
-                .frame(height: Self.height, alignment: .leading)
+                .frame(height: side, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -370,12 +388,18 @@ struct WorldLandWindow: View {
     /// Points per world unit.
     private static let zoom: CGFloat = 1.5
 
+    private static func slide(_ window: CGFloat, to point: CGFloat, of land: CGFloat) -> CGFloat {
+        min(0, max(window - land * zoom, window / 2 - point * zoom))
+    }
+
     var body: some View {
         GeometryReader { proxy in
             Image(decorative: "open-world-blur")
                 .resizable()
                 .frame(width: WorldMap.size.width * Self.zoom, height: WorldMap.size.height * Self.zoom)
-                .offset(x: proxy.size.width / 2 - point.x * Self.zoom, y: proxy.size.height / 2 - point.y * Self.zoom)
+                // Near the edge of the world the land stops short of the frame: it never slides past its end.
+                .offset(x: Self.slide(proxy.size.width, to: point.x, of: WorldMap.size.width),
+                        y: Self.slide(proxy.size.height, to: point.y, of: WorldMap.size.height))
         }
         .background(DarkFantasyTheme.worldSocket)
         .overlay {

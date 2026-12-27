@@ -18,10 +18,24 @@ enum HeroTab: Int, CaseIterable {
     }
 }
 
+/// What lies under the hero on his first tab.
+enum HeroShelf: Int, CaseIterable {
+    case bag, chest, sets
+
+    var label: String {
+        switch self {
+        case .bag: "Bag"
+        case .chest: "Chest"
+        case .sets: "Sets"
+        }
+    }
+}
+
 // MARK: - Hero Detail View
 
 struct HeroDetailView: View {
     @Environment(AppState.self) var appState
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(GameDataCache.self) var cache
     @State var selectedTab: HeroTab = .equipment
     @State var characterVM: CharacterViewModel?
@@ -37,11 +51,43 @@ struct HeroDetailView: View {
     @State var showUnsavedPoints = false
     @State var pendingTab: HeroTab?
     @State var pendingLeave = false
+    /// The slot whose things the bag shows (Art, 2026-12-27); nil = the whole bag.
+    @State var pickedSlot: String?
+    @State var stageScroll = HeroStageScroll()
+    /// A thing on its way from the bag to its slot, and what it gave.
+    @State var gearFlight: HeroGearFlight?
+    @State var gains: [HeroGain] = []
+    @State var gainsShown = 0
+    /// Under the hero: his bag, the shared chest, his sets.
+    @State var shelf: HeroShelf = .bag
+    @State var chestVM: StashViewModel?
+    @State var openSet: BroodSet?
+    @State var showsHunts = false
+
+    /// The pictures of the preview walk: no sage over the bag.
+    private var isPhotographed: Bool {
+        #if DEBUG
+        return ItemTalePreviewView.path != nil
+        #else
+        return false
+        #endif
+    }
+
+    /// An item card or the shop of chests is up: no advice over it.
+    var isCovered: Bool {
+        inventoryVM?.showItemDetail == true || inventoryVM?.chestErrand != nil
+            || chestVM?.showItemDetail == true || chestVM?.isShopOpen == true
+    }
 
     var body: some View {
         ZStack {
-            // The hero's armory, behind every tab (2026-12-19).
-            ScreenBackdrop(image: "bg-armory")
+            if selectedTab == .equipment, let char = appState.currentCharacter {
+                // The hero himself, big, in his hall (Art, 2026-12-27).
+                HeroStage(character: char, scroll: stageScroll)
+            } else {
+                // The hero's armory, behind the other tabs (2026-12-19).
+                ScreenBackdrop(image: "bg-armory")
+            }
 
             if let char = appState.currentCharacter {
                 tabContent(char)
@@ -53,7 +99,7 @@ struct HeroDetailView: View {
                         comparedItem: vm.equippedItemInSlot(for: item),
                         playerGems: appState.currentCharacter?.gems ?? 0,
                         upgradeChances: cache.gameConfig?.upgradeChances ?? [100,100,100,100,100,80,60,40,25,15],
-                        onEquip: { let _ = Task { await vm.equip(item) } },
+                        onEquip: { putOn(item, vm: vm) },
                         onUnequip: { let _ = Task { await vm.unequip(item) } },
                         onSell: { let _ = Task { await vm.sell(item) } },
                         onUse: { let _ = Task { await vm.useItem(item) } },
@@ -69,18 +115,33 @@ struct HeroDetailView: View {
                         playerLevel: char.gearLevel,
                         playerClass: char.characterClass,
                         onDeposit: item.isEquipped != true && item.itemType != .consumable
-                            ? { let _ = Task { await vm.depositToStash(item) } }
+                            ? { let _ = Task { await vm.sendToChest(item) } }
                             : nil,
                         currentMaxHp: char.maxHp,
                         heroStamina: (current: char.currentStamina, max: char.maxStamina),
+                        heroHealth: (current: char.currentHp, max: char.maxHp),
                         upgradeOutcome: vm.upgradeOutcome,
                         isUpgrading: vm.isUpgrading,
                         onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil }
                     )
                     .transition(.opacity)
                 }
+                if let vm = inventoryVM, let errand = vm.chestErrand {
+                    ChestShop(
+                        waiting: errand.item,
+                        onBought: { if let item = errand.item { Task { await vm.depositToStash(item) } } },
+                        onClose: { vm.chestErrand = nil }
+                    )
+                }
+                if let chestVM {
+                    ChestOverlays(vm: chestVM) { await inventoryVM?.loadInventory() }
+                }
             } else {
                 HexPulseLoader(.compact)
+            }
+
+            if let gearFlight {
+                HeroGearFlightView(flight: gearFlight).id(gearFlight.id)
             }
 
             // Sticky Save Bar (stats tab)
@@ -89,32 +150,9 @@ struct HeroDetailView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton(action: hasUnsavedStats ? {
-                    pendingLeave = true
-                    showUnsavedPoints = true
-                } : nil)
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text("Hero")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button { appState.mainPath.append(AppRoute.settings) } label: {
-                    Image("icon-settings")
-                        .resizable()
-                        .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                }
-                .buttonStyle(.forgedIcon(.round))
-                .accessibilityLabel("Settings")
-            }
-            .noGlassPlatter()
-        }
+        .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(item: $openSet) { SetPageView(set: $0).environment(appState) }
+        .fullScreenCover(isPresented: $showsHunts) { SetHuntsView() }
         .forgedDialog(
             "Save Your Stat Points?",
             isPresented: $showUnsavedPoints,
@@ -141,6 +179,7 @@ struct HeroDetailView: View {
         .onAppear {
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
+            if chestVM == nil { chestVM = StashViewModel(appState: appState) }
             // The forge zone was written for this screen (upgrade + inventory)
             // and had never been entered from anywhere.
             AmbientManager.shared.setZone(.forge)
@@ -152,10 +191,16 @@ struct HeroDetailView: View {
             guard let vm = inventoryVM else { return }
             await vm.loadInventory()
             updateHeroHint()
+            await SetBookStore.shared.load(appState)
         }
         .onChange(of: inventoryVM?.items.count) { _, _ in updateHeroHint() }
+        .onChange(of: HeroPotion.count(in: appState.cachedInventory)) { _, _ in
+            // A potion drunk from the widget leaves the bag too.
+            if let bag = appState.cachedInventory { inventoryVM?.items = bag }
+        }
+        .onChange(of: selectedTab) { _, _ in pickedSlot = nil }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {
@@ -260,49 +305,40 @@ struct HeroDetailView: View {
         appState.cachedInventory = vm.items
     }
 
-    func useHealthPotion() async {
-        guard var items = appState.cachedInventory else { return }
-        guard let potion = items.first(where: { $0.consumableType?.contains("health_potion") == true }) else { return }
-
-        // Optimistic UI — update inventory + HP instantly
-        let previousItems = items
-        let previousHp = appState.currentCharacter?.currentHp ?? 0
-        let maxHp = appState.currentCharacter?.maxHp ?? 100
-
-        if let qty = potion.quantity, qty > 1 {
-            items = items.map { existing in
-                guard existing.id == potion.id else { return existing }
-                var updated = existing
-                updated.quantity = qty - 1
-                return updated
-            }
-        } else {
-            items.removeAll { $0.id == potion.id }
+    /// The thing flies from its cell into its slot, and the hero says what it gave.
+    /// The change itself is made at once, the flight only shows it.
+    func putOn(_ item: Item, vm: InventoryViewModel) {
+        let before = vm.items
+        let after = InventoryViewModel.wearing(item, in: before)
+        let slot = InventoryViewModel.predictedSlot(for: item, in: before)
+        if !reduceMotion,
+           let from = FlightAnchors.shared.frame(FlightAnchors.inventoryCell(item.id)),
+           let to = slot.flatMap({ FlightAnchors.shared.frame(HeroSlotsStage.anchor($0 == "ring2" ? "ring" : $0)) }) {
+            gearFlight = HeroGearFlight(item: item, from: from, to: to)
         }
-        appState.cachedInventory = items
-        inventoryVM?.items = items
+        let flight = gearFlight
 
-        let estimatedHeal = InventoryService.estimatedHpRestore(consumableType: potion.consumableType, maxHp: maxHp)
-        let newHp = min(previousHp + estimatedHeal, maxHp)
-        appState.currentCharacter?.currentHp = newHp
-
-        HapticManager.success()
-        appState.showToast("Healed! HP: \(newHp)/\(maxHp)", type: .reward)
-
-        // Fire API in background — server corrects HP on success
-        let potionId = potion.id
-        let consumableType = potion.consumableType
-        let service = InventoryService(appState: appState)
+        Task { await vm.equip(item, announces: false) }
         Task {
-            let success = await service.useItem(inventoryId: potionId, consumableType: consumableType)
-            if !success {
-                await MainActor.run {
-                    appState.cachedInventory = previousItems
-                    inventoryVM?.items = previousItems
-                    appState.currentCharacter?.currentHp = previousHp
-                }
+            if let flight {
+                try? await Task.sleep(for: .seconds(HeroGearFlightView.seconds))
+                if gearFlight == flight { gearFlight = nil }
+            }
+            SFXManager.shared.play(.armorClink)
+            HapticManager.success()
+            if let char = appState.currentCharacter {
+                await show(HeroGain.between(before, after, for: char.characterClass))
             }
         }
+    }
+
+    private func show(_ news: [HeroGain]) async {
+        gainsShown += 1
+        let turn = gainsShown
+        withAnimation(reduceMotion ? nil : MotionConstants.snappy) { gains = news }
+        try? await Task.sleep(for: .seconds(2.6))
+        guard turn == gainsShown else { return }
+        withAnimation(reduceMotion ? nil : MotionConstants.smooth) { gains = [] }
     }
 
     // MARK: - Unsaved stat points
@@ -316,7 +352,20 @@ struct HeroDetailView: View {
         pendingTab = nil
         if pendingLeave {
             pendingLeave = false
-            if !appState.mainPath.isEmpty { appState.mainPath.removeLast(1) }
+            appState.leaveHero()
+        }
+    }
+
+    // MARK: - One slot
+
+    /// A tap on a slot shows what fits it in the bag; a second tap, the whole bag.
+    func pick(_ slot: String) {
+        let slot = slot == "ring2" ? "ring" : slot
+        SFXManager.shared.play(.uiTap)
+        HapticManager.selection()
+        withAnimation(reduceMotion ? nil : MotionConstants.snappy) {
+            pickedSlot = pickedSlot == slot ? nil : slot
+            shelf = .bag
         }
     }
 
@@ -363,6 +412,20 @@ struct HeroDetailView: View {
         let equippedItems = inventoryVM?.items.filter { $0.isEquipped == true } ?? []
 
         VStack(spacing: 0) {
+            // The same widget as on the hub and over the open world, in the same
+            // place; the medallion leads back instead of showing his face.
+            UnifiedHeroWidget(character: char, context: .hero, place: appState.heroPlace) {
+                SFXManager.shared.play(.uiTap)
+                if hasUnsavedStats {
+                    pendingLeave = true
+                    showUnsavedPoints = true
+                } else {
+                    appState.leaveHero()
+                }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.bottom, LayoutConstants.spaceLG)
+
             // ── Sticky tab selector (pinned at top, does NOT scroll) ──
             tabSelector()
                 .padding(.horizontal, LayoutConstants.screenPadding)
@@ -389,17 +452,27 @@ struct HeroDetailView: View {
                                 }
                             }
 
-                            // Hero card only on Inventory tab
+                            // The slots over the big hero.
                             IntegratedCharacterCard(
                                 display: char,
                                 equippedItems: equippedItems,
                                 onTapPortrait: { appState.mainPath.append(AppRoute.appearanceEditor) },
-                                onTapSlot: { item in inventoryVM?.selectItem(item) },
+                                onTapSlot: { item in pick(item.equipSlot) },
                                 onTapEmptySlot: { slot in
-                                    // Weapons tab for the weapon slot, Equipment for the rest.
-                                    appState.shopInitialTab = slot == "weapon" ? 1 : 2
-                                    appState.mainPath.append(AppRoute.shop)
+                                    if inventoryVM?.shelf(for: slot).isEmpty == false {
+                                        pick(slot)
+                                    } else {
+                                        // Weapons tab for the weapon slot, Equipment for the rest.
+                                        appState.shopInitialTab = slot == "weapon" ? 1 : 2
+                                        appState.mainPath.append(AppRoute.shop)
+                                    }
                                 },
+                                stage: .init(
+                                    picked: pickedSlot,
+                                    better: inventoryVM?.betterSlots ?? [],
+                                    arriving: gearFlight?.item.id,
+                                    gains: gains
+                                ),
                                 portraitInfo: {
                                     CharacterPortraitXPInfo(
                                         experience: char.experience ?? 0,
@@ -407,16 +480,9 @@ struct HeroDetailView: View {
                                         xpPercentage: char.xpPercentage,
                                         isMaxLevel: char.level >= (cache.gameConfig?.maxLevel ?? Character.maxLevel)
                                     )
-                                },
-                                footer: {
-                                    HPBarView(
-                                        currentHp: char.currentHp,
-                                        maxHp: char.maxHp,
-                                        size: .large,
-                                        label: "HP"
-                                    )
                                 }
                             )
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stageScroll.slotsTop = $0 }
 
                             // Low HP / no potions — only shows when it matters.
                             lowResourcesWidget(char)

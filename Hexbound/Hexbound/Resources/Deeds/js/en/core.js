@@ -2,10 +2,16 @@
 // Nothing here knows the rules of a particular game; those live in g-*.js and register in HX.games.
 (function () {
   const D = window.HX_DATA;
-  const HX = window.HX = { games: {}, D, L: window.HX_LEVELS };
+  // HX.DECKS: many boards a puzzle. HX.L: the one on the table, dealt when a go begins.
+  const HX = window.HX = { games: {}, D, DECKS: window.HX_LEVELS, L: {} };
   const $ = HX.$ = (s, el) => (el || document).querySelector(s);
   const A = HX.A = (n) => 'a/' + n + (/\.(jpg|webp)$/.test(n) ? '' : '.webp');
   const ZONES = HX.ZONES = ['head', 'chest', 'legs'];
+  // Games played with a finger on the board alone: no row of deeds under the hint.
+  const BOARD = ['queens', 'zip', 'arrows', 'blocks', 'merge', 'dig', 'sort', 'rivets', 'rings', 'liar', 'faces', 'tide'];
+  // The height of the painted frame round a board: its rim, the gap over it and the board's own edge.
+  HX.FRAME = () => (innerHeight <= 700 ? 32 : 66);
+  const ZBTN = { head: 'Head', chest: 'Chest', legs: 'Legs' };
   HX.ZRU = { head: 'head', chest: 'chest', legs: 'legs', hand: 'Hand' };
 
   // h('div.cls', {attrs}, kids...): the whole page is built with it.
@@ -60,6 +66,23 @@
     if (o && o.code && o.done) { Object.assign(S, o); }
   };
   const save = HX.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // A new board every go: the deck is dealt to the end before a board comes back, and what is left of it is remembered.
+  HX.deal = function (id, size, n) {
+    S.deck = S.deck || {}; const out = [];
+    let left = (S.deck[id] || []).filter((i) => i < size);
+    while (out.length < Math.min(n, size)) {
+      if (!left.length) left = HX.shuffle([...Array(size).keys()].filter((i) => !out.includes(i)));
+      const i = left.pop(); if (!out.includes(i)) out.push(i);
+    }
+    S.deck[id] = left; save(); return out;
+  };
+  // The order a lock is shut with: never the one before it, never one zone all the way.
+  HX.newCode = function (old) { let c; do c = [0, 1, 2, 3].map(() => HX.pick(ZONES)); while (new Set(c).size < 2 || (old && c.join() === old.join())); return c; };
+  // n blows in any order, and an order of four that begins with these: what the pool shows of the wreck's chest.
+  HX.anyCode = function (n) { let c; do c = Array.from({ length: n }, () => HX.pick(ZONES)); while (new Set(c).size < 2); return c; };
+  HX.codeFrom = function (c) { let o; do o = c.slice(0, 2).concat(HX.pick(ZONES), HX.pick(ZONES)); while (new Set(o).size < 2); return o; };
+  HX.newCode2 = function (old) { let c; do c = HX.shuffle(['hand', 'head', 'chest', 'legs', HX.pick(ZONES)]); while (old && c.join() === old.join()); return c; };
+  HX.nightCode = (n) => HX.shuffle(['hand', 'head', 'chest', 'legs'].concat(Array.from({ length: n - 4 }, () => HX.pick(ZONES))));
   HX.newDay = function () { S.done = {}; S.tries = {}; S.torch = false; S.refills = 0; S.st = Math.min(180, S.st + 90); S.omen = fresh().omen; save(); hud(); pins(); omen(); };
   HX.reset = function () { const snd = S.sound; S = HX.S = fresh(); S.sound = snd; save(); hud(); buildPins(); omen(); };
 
@@ -332,23 +355,24 @@
   const SRV = HX.SRV = window.HX_EMBED ? (window.HX_EMBED.server || { pays: false, closed: true }) : null;
   const UNPAID = () => ({ t: SRV && SRV.closed ? 'Nobody is paid here yet. That one was for the soul.' : 'This place has paid today already. That one was for the soul.' });
   // A win is answered by the app with what the server paid: HX.reward({ gold, xp }), or { failed: true } when no word came back.
+  // climbs: a win of this go opens the next notch of the place (js/notches.js), whether or not the place still pays.
   let paidWord = null, onPaid = null;
   HX.reward = (r) => { paidWord = r || {}; if (onPaid) { const f = onPaid; onPaid = null; f(paidWord); } };
   function serverLoot(then) {
     const read = (r) => {
-      if (r.failed) return then({ loot: [{ t: 'Word did not reach the city. No pay was given.' }], paid: false });
-      const loot = [];
+      if (r.failed) return then({ loot: [{ t: SRV.pays ? 'Word did not reach the city. No pay was given.' : 'No word came back from the city.' }], paid: false });
+      const loot = [], next = r.notch ? [{ img: 't-stone', t: String(r.notch), l: 'notch opened', cls: 'new' }] : [];
       if (r.gold) loot.push({ img: 'icon-gold', t: '+' + r.gold, l: 'gold' });
       if (r.xp) loot.push({ img: 'icon-xp', t: '+' + r.xp, l: 'XP' });
-      then({ loot: loot.length ? loot : [UNPAID()], paid: loot.length > 0 });
+      then({ loot: loot.concat(next, loot.length ? [] : [UNPAID()]), paid: loot.length > 0 });
     };
-    if (!SRV.pays) return then({ loot: [UNPAID()], paid: false });
+    if (!SRV.pays && !SRV.climbs) return then({ loot: [UNPAID()], paid: false });
     if (paidWord) return read(paidWord);
     onPaid = read; setTimeout(() => { if (onPaid === read) { onPaid = null; read({ failed: true }); } }, 15000);
   }
   function closeStage(keep) {
     if (!live) return;
-    live.dead = true; live.ti.forEach(clearTimeout); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
+    live.dead = true; live.ti.forEach((o) => clearTimeout(o.id)); live.iv.forEach(clearInterval); cancelAnimationFrame(live.raf); live.off.forEach((f) => f());
     live = null; const st = $('#stage'); st.hidden = true; st.replaceChildren(); hud(); pins(); omen(); ambient(); HX.music('world');
     if (window.HX_EMBED && keep !== true) HX.host({ type: 'close' });
   }
@@ -376,9 +400,9 @@
     if (cost > S.st) return needEnergy(cost, () => play(s, mode, retry));
     if (cost) { S.st -= cost; save(); hud(); }
     closeCard(true); closeStage(true); sfx(hunt ? 'dungeon_boss_appear' : 'dungeon_enter', 0.5);
-    const st = $('#stage');
-    const ctx = live = { s, g, mode, ti: [], iv: [], off: [], raf: 0, dead: false,
-      body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'),
+    const st = $('#stage'), fell = S.fell = S.fell || {}, step = key + '@' + ((SRV && SRV.notch) || 0);
+    const ctx = live = { s, g, mode, notch: (!hunt && SRV && SRV.notch) || 0, ti: [], iv: [], off: [], raf: 0, dead: false,
+      body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), acts: h('div.acts'),
       // Numbers go on plates, big; the sentence that is left stays a hint under them.
       info(t) {
         const el = this.infoEl;
@@ -391,12 +415,22 @@
           stats.length ? h('div.score', stats.map((m) => { const v = m[2] + (m[3] ? '/' + m[3] : ''); return h('span.sc' + (old[m[1]] != null && old[m[1]] !== v ? '.bump' : ''), { 'data-k': m[1], 'data-v': v }, h('b', m[2], m[3] ? h('i', '/' + m[3]) : null), h('small', m[1])); })) : null,
           rest.length ? h('p.hint', rest.join(' ')) : null].filter(Boolean));
       },
-      after(f, ms) { const t = setTimeout(() => { if (!this.dead) f(); }, ms); this.ti.push(t); return t; },
-      every(f, ms) { const t = setInterval(() => { if (!this.dead) f(); }, ms); this.iv.push(t); return t; },
+      after(f, ms) { const o = { left: ms, go: () => { o.at = performance.now(); o.id = setTimeout(() => { o.done = true; if (!this.dead) f(); }, o.left); } }; this.ti.push(o); if (!this.paused) o.go(); return o; },
+      every(f, ms) { const t = setInterval(() => { if (!this.dead && !this.paused) f(); }, ms); this.iv.push(t); return t; },
+      // While the rules lie over a game, or a round is being shown, its clock stands.
+      pause() { if (this.paused) return; this.paused = true; this.ti.forEach((o) => { if (!o.done && o.id) { clearTimeout(o.id); o.left = Math.max(0, o.left - (performance.now() - o.at)); } }); },
+      resume() { if (!this.paused) return; this.paused = false; this.ti.forEach((o) => { if (!o.done) o.go(); }); },
       frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
-      btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
+      // One desk for every game (css: "the desk"): the numbers, the hint, the row of deeds. The main button is ember, big and on the
+      // right; what helps stands dark on its left; gold takes the loot and leaves. opt.tool: Restart, beside the hint.
+      btn(t, cls, fn, opt) { opt = opt || {}; const cap = opt.img ? [img(opt.img), String(opt.n)] : null; const b = h('button.pl.sm' + (cls ? '.' + cls : opt.tool ? '' : '.main') + (cap ? '.hascap' : '') + (opt.tool ? '.tool' : ''), { on: { click: () => { sfx(opt.snd || 'ui_tap', 0.5); fn(b); } } }, h('span.in', opt.icon ? img(opt.icon) : null, t), cap ? h('small.cap', cap) : null); (opt.tool ? this.foot : this.acts).append(b); return b; },
+      clear() { this.acts.replaceChildren(); },
+      // The desk takes its full height before the scene is measured, and keeps the row of deeds through the whole game.
+      stand(id) { this.infoEl.dataset.t = ''; this.infoEl.replaceChildren(h('div.score', h('span.sc')), h('p.hint')); this.acts.classList.toggle('keep', !BOARD.includes(id)); },
+      // Head, chest or legs: the same three plates wherever a zone is chosen.
+      zones(fn) { this.clear(); return ZONES.map((z) => this.btn(ZBTN[z], 'iron', (b) => fn(z, b), { icon: 'dice-emblem-warrior-' + z, snd: 'ui_tap' })); },
       hintBtn(fn) { const price = 150; const b = this.btn('Hint', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Not enough gold.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
-      win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
+      win(o) { if (this.over) return; this.over = true; o = o || {}; delete fell[step]; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
         const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait, t0 = performance.now();
         const card = (r) => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'It fell' : 'It came together'), text: o.text,
           loot: r.loot, btns: [{ t: r.paid ? 'Claim' : 'Next', snd: r.paid ? 'coins_jingle|coins_jingle_3' : null, fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
@@ -404,9 +438,9 @@
         // In the game the card shows what the server paid and nothing else: the prototype's own finds stay in the prototype.
         if (SRV) { save(); HX.host({ type: 'result', spot: s.id, mode, win: true, mult }); return serverLoot((r) => this.after(() => card(r), Math.max(0, wait - (performance.now() - t0)))); }
         const r = grant(s, mode, mult, o.loot); this.after(() => card(r), wait); },
-      lose(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
+      lose(o) { if (this.over) return; this.over = true; o = o || {}; fell[step] = (fell[step] || 0) + 1; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
         const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
-        if (SRV) { if (!SRV.pays) btns.push({ t: 'Again', cap: 'no reward', fn: () => play(s, mode) }); }
+        if (SRV) { if (!SRV.pays && !SRV.climbs) btns.push({ t: 'Again', cap: 'no reward', fn: () => play(s, mode) }); }
         else if (paid && n === 1) btns.push({ t: 'Again', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
         else if (paid && n === 2) btns.push({ t: 'Again', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
         else if (!paid) btns.push({ t: 'Again', cap: 'no reward', fn: () => play(s, mode) });
@@ -414,27 +448,39 @@
         btns.push({ t: 'Leave', cls: 'smoke', fn: closeStage });
         save();
         this.after(() => modal({ art: o.art, title: o.title || 'Not this time', bad: true, text: o.text, btns,
-          fine: SRV ? (SRV.pays ? 'The place still pays today. A new go starts from its card.' : null)
+          // Three falls in a row on a notch: a lower one is offered, nothing is taken away.
+          fine: SRV ? (ctx.notch > 1 && fell[step] >= 3 ? 'Three falls in a row. The notch below is easier: pick it on the place\'s card.' : SRV.pays ? 'The place still pays today. A new go starts from its card.' : SRV.climbs ? 'A new go starts from the place\'s card.' : null)
             : paid ? (n === 1 ? 'The first extra try costs stamina, the second gems. A place gives no more than two a day.' : n === 2 ? 'The second try is for gems. There will be no third today.' : 'That is all for today. The place opens again tomorrow.') : null }), o.wait == null ? 450 : o.wait); },
     };
     const bgpos = (-s.x * 0.75 + W() / 2) + 'px ' + (-s.y * 0.75 + H() / 3) + 'px';
     const fxc = h('canvas.fxl'), gid = hunt ? 'fight' : g.id;
+    // The board first: the notch's brief is said in its own numbers. A notch has its own deck, a go without one the old deck.
+    const own = HX.notchDeck(gid, ctx.notch), deck = own || HX.DECKS[gid];
+    if (deck) HX.L[gid] = deck[HX.deal(own ? gid + ctx.notch : gid, deck.length, 1)[0]];
+    const where = [s.ru, hunt ? 'hunt' : ctx.notch ? 'notch ' + ctx.notch : g.kind].join(' · ');
     st.replaceChildren(h('div.bg.scene', { style: { backgroundImage: 'url(' + A('bg-' + s.id) + ')' } }), h('div.bg2'), fxc,
-      h('div.st-top', h('div.where', s.ru + (hunt ? ' · hunt' : ' · ' + g.kind)), h('h2', hunt ? g.ru : g.name),
-        h('button.rbtn', { 'aria-label': 'Rules', on: { click: () => { sfx('scroll_unfurl', 0.4); HX.rules(s, mode); } } }, img('ic-rules')),
+      h('div.st-top', h('div.where', where), h('h2', hunt ? g.ru : g.name),
+        h('button.rbtn', { 'aria-label': 'Rules', on: { click: () => { sfx('scroll_unfurl', 0.4); ctx.pause(); const back = () => ctx.resume(); HX.rules(s, mode, back, HX.DEMO[gid] && !ctx.over && (() => HX.demo(ctx, gid, back))); } } }, img('ic-rules')),
         h('button.xbtn', { 'aria-label': 'Exit', on: { click: () => { sfx('dungeon_door_close', 0.5); closeStage(); } } })),
-      hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
-    ctx.foot.append(ctx.infoEl);
+      hunt ? null : h('div.st-brief', HX.notchBrief(ctx, gid) || g.brief), ctx.body, ctx.foot);
+    ctx.foot.append(ctx.infoEl, ctx.acts);
     st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
     const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => { ldr.remove(); standing(ctx); }; pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
-    // The first time at a game its rules come first, and the game (and any clock in it) starts when they are put away.
-    const begin = () => { if (!ctx.dead) fn(ctx); };
-    S.rs = S.rs || {};
-    if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin); } else begin();
+    // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its
+    // rules instead. The game, and any clock in it, starts after that.
+    const begin = () => {
+      if (ctx.dead) return;
+      ctx.stand(gid); fn(ctx);
+    };
+    S.rs = S.rs || {}; S.dm = S.dm || {};
+    if (HX.DEMO[gid] && !S.dm[gid]) { S.dm[gid] = S.rs[gid] = 1; save(); HX.demo(ctx, gid, begin); }
+    else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin, null, true); } else begin();
   }
   HX.play = play;
+  // The plates of the desk are at hand before the first of them is needed: a button never comes up as a bare word.
+  ['plate-ember', 'plate-smoke', 'plate-gold', 'plate-iron', 'plate-disabled', 'plate-ember-pressed'].forEach((n) => { (HX.plates = HX.plates || []).push(Object.assign(new Image(), { src: A(n) })); });
 
   // ---------- journal ----------
   let jtab = 'do';

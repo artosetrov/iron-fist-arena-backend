@@ -152,9 +152,14 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero |
-| GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut |
-| POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id }`. Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
-| POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
+| GET | /sets | Yes | The Brood sets of this hero's class: pieces, bonuses, who drops them |
+| GET | /stash | Yes | The shared chest: items, `chestTier` (0 = none), `maxSlots`, `chests` with prices |
+| POST | /stash/buy | Yes | `{ tier }`: buy the chest, or a bigger one for the difference |
+| POST | /stash/deposit | Yes | Bag to chest; codes `NO_CHEST`, `STASH_FULL` |
+| POST | /stash/withdraw | Yes | Chest to bag |
+| GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today; a place closed by level shows the pay of the level it opens at. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut. The ten notches of difficulty: `notch_open` (the highest open one, 0 where a place has none), `notch_today` (a win on it opens the next), `notch_gold` (a clean win on each of the ten) |
+| POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id, notch? }`. `notch` is any open one (409 when it is not, 400 for nonsense); without it the go is paid as the first and opens nothing. Answers `notch` and `climbs` (a win opens the next). Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
+| POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. `notch_opened`: the notch this win has opened, or null; `/pvp/match/complete` says the same in `result` for a place that is a fight. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
 
 Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result, so the day's sum is the guard, not the single answer.
 

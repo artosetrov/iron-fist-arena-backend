@@ -104,7 +104,8 @@ final class PerfTrace: NSObject {
     /// The span ended somewhere else (an error, the sign-in screen).
     func drop(_ span: Span) {
         guard let run = runs.removeValue(forKey: span) else { return }
-        signposter.endInterval(span.signpostName, run.signpost, "dropped")
+        // Arrived and only settling: its interval is over, ending it twice traps in Debug.
+        if run.arrivedAt == nil { signposter.endInterval(span.signpostName, run.signpost, "dropped") }
         stopLinkIfIdle()
     }
 

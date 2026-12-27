@@ -73,21 +73,6 @@ struct LeaderboardSearchResult: Codable, Identifiable {
         }
     }
 
-    /// Convert to LeaderboardEntry for profile sheet compatibility
-    func toLeaderboardEntry() -> LeaderboardEntry {
-        LeaderboardEntry(
-            characterId: characterId,
-            characterName: characterName,
-            characterClass: characterClass,
-            avatar: avatar,
-            level: level,
-            value: rating,
-            rank: 0,
-            tierKey: nil,
-            division: nil,
-            tierLabel: nil
-        )
-    }
 }
 
 struct LeaderboardSearchResponse: Codable {

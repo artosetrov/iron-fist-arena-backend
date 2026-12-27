@@ -81,6 +81,49 @@ final class InventoryViewModel {
         return map
     }
 
+    // MARK: - One slot of the hero
+
+    /// The slot a thing goes to first: a weapon belongs to the main hand, whatever
+    /// the off-hand would also take.
+    private static func homeSlot(of item: Item) -> String? {
+        serverSlotsByType[item.itemType.rawValue]?.first
+    }
+
+    /// Slots of the doll with something better in the bag that the hero can wear:
+    /// the same comparison as the arrows in the bag, and an empty slot is always worse.
+    var betterSlots: Set<String> {
+        let worn = equippedBySlot
+        return Set(items.compactMap { item -> String? in
+            guard item.isEquipped != true, item.itemType != .consumable, canEquip(item),
+                  let slot = Self.homeSlot(of: item) else { return nil }
+            let rival = worn[item.equipSlot] ?? worn[slot]
+            return item.totalPower > (rival?.totalPower ?? 0) ? slot : nil
+        })
+    }
+
+    /// What the hero has for one slot: the worn thing first, then the strongest he
+    /// can wear, then what he can't wear yet.
+    func shelf(for slot: String) -> [Item] {
+        let worn = items.filter {
+            guard $0.isEquipped == true else { return false }
+            return $0.equipSlot == slot || (slot == "ring" && $0.itemType == .ring)
+        }
+        let spare = items
+            .filter { $0.isEquipped != true && $0.itemType != .consumable && Self.homeSlot(of: $0) == slot }
+            .sorted { a, b in
+                let (canA, canB) = (canEquip(a), canEquip(b))
+                return canA == canB ? a.totalPower > b.totalPower : canA
+            }
+        return worn + spare
+    }
+
+    /// The shelf as cells, with empty sockets to the end of its second row.
+    func slots(for slot: String) -> [InventorySlot] {
+        let things = shelf(for: slot)
+        let shown = max(LayoutConstants.inventoryCols * 2, things.count)
+        return (0..<shown).map { InventorySlot(index: $0, item: $0 < things.count ? things[$0] : nil) }
+    }
+
     // BUG-63: mirror of the server's equip validation
     // (backend/src/app/api/inventory/equip/route.ts) so the inventory grid
     // can pre-dim items that this character can't wear yet (level too low
@@ -159,7 +202,30 @@ final class InventoryViewModel {
         showItemDetail = true
     }
 
-    // MARK: - Deposit to Stash
+    // MARK: - Deposit to the chest
+
+    /// The chest shop is open; `item` waits to go in as soon as there is room.
+    struct ChestErrand: Identifiable {
+        let id = UUID()
+        var item: Item? = nil
+    }
+    var chestErrand: ChestErrand?
+
+    /// "To Chest": into the chest when there is room, else to the one who sells them.
+    func sendToChest(_ item: Item) async {
+        let chest = ChestStore.shared
+        if !chest.isLoaded {
+            // Could not ask: the deposit itself will say what is wrong.
+            _ = await StashService(appState: appState).loadStash()
+        }
+        if chest.isLoaded, !chest.isOwned || (chest.isFull && !chest.isLargest) {
+            chestErrand = ChestErrand(item: item)
+        } else if chest.isLoaded, chest.isFull {
+            appState.showToast("Your chest is full", subtitle: "Take something out first", type: .error)
+        } else {
+            await depositToStash(item)
+        }
+    }
 
     func depositToStash(_ item: Item) async {
         // Optimistic UI — remove instantly, API in background with rollback
@@ -167,7 +233,7 @@ final class InventoryViewModel {
         items.removeAll { $0.id == item.id }
         appState.cachedInventory = items
         showItemDetail = false
-        appState.showToast("Stored in chest", type: .success)
+        appState.showToast("\(item.displayName) is in the chest", type: .success)
 
         let stashService = StashService(appState: appState)
         let success = await stashService.deposit(equipmentId: item.id)
@@ -175,7 +241,6 @@ final class InventoryViewModel {
             // Rollback on failure
             items = previousItems
             appState.cachedInventory = previousItems
-            appState.showToast("Failed to deposit item", type: .error)
         }
     }
 
@@ -205,18 +270,35 @@ final class InventoryViewModel {
     /// isn't guaranteed to contain the older change — reload once at the end.
     private var mutationsOverlapped = false
 
-    func equip(_ item: Item) async {
+    /// `announces`: false where the screen itself shows what came of it.
+    func equip(_ item: Item, announces: Bool = true) async {
         // Optimistic UI: update immediately
         let previousItems = items
         let seq = beginMutation()
         applyOptimisticEquip(item)
         appState.cachedInventory = items
         showItemDetail = false
-        appState.showToast("Equipped \(item.displayName)", type: .reward)
+        if announces { appState.showToast("Equipped \(item.displayName)", type: .reward) }
 
         // Failure toast comes from the service (it has the server's reason).
         let updated = await service.equip(inventoryId: item.id)
         endMutation(seq: seq, snapshot: updated, rollback: previousItems)
+    }
+
+    /// Every piece of a set he has, one after another: the server's slot rules are
+    /// the same as for one.
+    func wearAll(_ pieces: [Item], of name: String) async {
+        for piece in pieces {
+            let previousItems = items
+            let seq = beginMutation()
+            applyOptimisticEquip(piece)
+            appState.cachedInventory = items
+            let updated = await service.equip(inventoryId: piece.id)
+            endMutation(seq: seq, snapshot: updated, rollback: previousItems)
+            guard updated != nil else { return }
+        }
+        SFXManager.shared.play(.armorClink)
+        appState.showToast("\(name): everything is on", type: .reward)
     }
 
     func unequip(_ item: Item) async {
@@ -584,18 +666,23 @@ final class InventoryViewModel {
     }
 
     private func applyOptimisticEquip(_ item: Item) {
+        items = Self.wearing(item, in: items)
+    }
+
+    /// The bag as it will be with `item` on.
+    static func wearing(_ item: Item, in items: [Item]) -> [Item] {
         // Mirror the server: pick the slot (first free candidate, else the
         // primary), unequip ONLY what occupies that slot, plus the two-handed
         // rules. BUG-59 still holds — the equipped item always gets an
         // explicit `equippedSlot` so the card never matches it twice.
-        guard let slot = Self.predictedSlot(for: item, in: items) else { return }
+        guard let slot = predictedSlot(for: item, in: items) else { return items }
 
         let isTwoHanded = item.itemType == .weapon && item.isTwoHanded == true
         let mainHandIsTwoHanded = slot == "relic"
             && item.itemType == .weapon
             && items.contains { $0.isEquipped == true && $0.equippedSlot == "weapon" && $0.itemType == .weapon && $0.isTwoHanded == true }
 
-        items = items.map { existing in
+        return items.map { existing in
             var updated = existing
             if existing.id == item.id {
                 updated.isEquipped = true

@@ -39,6 +39,7 @@ import { claimRevenge, REVENGE_USED } from '@/lib/game/revenge-claim'
 import { BOT_TICKET_SECRET_MISSING, createBotBattleTicketId } from '@/lib/game/bot-ticket'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { afterResponse } from '@/lib/after-response'
+import { walletNote } from '@/lib/wallet-ledger'
 
 function isNewUtcDay(date: Date | null): boolean {
   if (!date) return true
@@ -408,11 +409,11 @@ export async function POST(req: NextRequest) {
       // Gold rewards on user level (shared wallet)
       await tx.user.update({
         where: { id: attacker.userId },
-        data: { gold: { increment: goldReward } },
+        data: { gold: { increment: goldReward }, ...walletNote(isRevenge ? 'fight_revenge' : 'fight_arena', attacker.id) },
       })
       await tx.user.update({
         where: { id: defender.userId },
-        data: { gold: { increment: defenderGoldReward } },
+        data: { gold: { increment: defenderGoldReward }, ...walletNote('fight_defense', defender.id) },
       })
 
       const pvpMatch = await tx.pvpMatch.create({
@@ -813,7 +814,7 @@ async function resolveBotFight(
     // Gold reward on user level (shared wallet)
     await tx.user.update({
       where: { id: attacker.userId },
-      data: { gold: { increment: goldReward } },
+      data: { gold: { increment: goldReward }, ...walletNote('fight_bot', attacker.id) },
     })
 
     // Bot fight PvpMatch: player2Id is null because the bot has no DB record

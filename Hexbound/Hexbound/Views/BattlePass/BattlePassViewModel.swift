@@ -63,11 +63,6 @@ final class BattlePassViewModel {
         isLoading = false
     }
 
-    /// Whether a specific level is currently mid-claim (for UI disabling)
-    func isClaimingLevel(_ level: Int) -> Bool {
-        claimingLevels.contains(level)
-    }
-
     /// Latency pass (2026-10-15): optimistic. Every reward the server will
     /// grant for this level (free + premium when owned — the route claims
     /// them together) is already in `data`, so the nodes flip to claimed, the

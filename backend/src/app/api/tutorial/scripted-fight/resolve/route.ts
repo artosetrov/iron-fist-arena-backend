@@ -9,6 +9,7 @@ import { getScriptedOpponent } from '@/lib/game/tutorial-opponents'
 import { applyLevelUp } from '@/lib/game/progression'
 import { TUTORIAL_FIGHT_REWARDS, getBuildingsUnlockedAt } from '@/lib/game/tutorial'
 import { logTutorialEvent } from '@/lib/game/tutorial-analytics'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * POST /api/tutorial/scripted-fight/resolve
@@ -185,6 +186,7 @@ export async function POST(req: NextRequest) {
         await tx.user.update({
           where: { id: user.id },
           data: {
+            ...walletNote('tutorial', character_id),
             gold: { increment: TUTORIAL_FIGHT_REWARDS.gold },
           },
         })

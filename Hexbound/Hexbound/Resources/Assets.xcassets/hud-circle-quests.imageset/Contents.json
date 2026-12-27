@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hud-circle-quests.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hud-circle-quests@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hud-circle-quests@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

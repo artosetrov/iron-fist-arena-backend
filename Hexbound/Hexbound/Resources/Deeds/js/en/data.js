@@ -148,17 +148,102 @@ window.HX_DATA = (function () {
       liar: 2, why: 'He is not dead. You drank him this morning.' },
     { rule: 'Exactly one lies.',
       say: [['Orc hunter', 'npc-mine-face', 'The thing swallowed the finger by the Ribs.'], ['Bald hunter', 'npc-smith-face', 'The orc lies. It was by the Pool.'], ['Old huntress', 'npc-dungeon-face', 'I was not there. But the bald one lies.']],
-      liar: 1, why: 'If the orc lies, the old woman lies too. The bell does not name two.' }
+      liar: 1, why: 'If the orc lies, the old woman lies too. The bell does not name two.' },
+    { rule: 'Exactly one lies.',
+      say: [['Thorgul', 'npc-mine-face', 'I never touched the cart last night.'], ['Hargrim', 'npc-smith-face', 'Thorgul did. His hands are blue with it.'], ['Rix', 'npc-scavenger-face', 'Hargrim tells it as it was.']],
+      liar: 0, why: 'If Hargrim lies, Rix lies after him. The bell never names two.' },
+    { rule: 'Exactly one lies.',
+      say: [['Grotmund', 'npc-tavern-face', 'It was Kazzar who broke the bench on the wall.'], ['Kazzar', 'npc-arena-face', 'I was at the arena till dawn. Counting teeth.'], ['Hargrim', 'npc-smith-face', 'Kazzar never left the arena till dawn. I was grinding steel beside him.']],
+      liar: 0, why: 'Two of them saw each other at the arena. The one who points his finger broke the bench.' },
+    { rule: 'Exactly one lies.',
+      say: [['Snirk', 'npc-merchant-face', 'Rix got to the body first.'], ['Rix', 'npc-scavenger-face', 'I came after Hargrim. The boots were gone by then.'], ['Hargrim', 'npc-smith-face', 'I came last.']],
+      liar: 1, why: 'Hargrim came last. Nobody comes after the last.' },
+    { rule: 'Exactly one lies.',
+      say: [['Thorgul', 'npc-mine-face', 'They hauled up more than five bodies last night.'], ['Rix', 'npc-scavenger-face', 'Fewer than three. I was waiting.'], ['Snirk', 'npc-merchant-face', 'Two. I paid for both.']],
+      liar: 0, why: 'Two is fewer than three. It is never more than five.' },
+    { rule: 'Exactly one lies.',
+      say: [['Kazzar', 'npc-arena-face', 'Three went down on the sand yesterday.'], ['Grotmund', 'npc-tavern-face', 'More than two. I changed the water in the basin three times.'], ['Old Umber', 'npc-sage-face', 'Nobody went down yesterday. A quiet day.']],
+      liar: 2, why: 'Three is more than two. There are no quiet days there.' },
+    { rule: 'Exactly one lies.',
+      say: [['Gretta', 'npc-dungeon-face', 'The key to the cage is under the barrel.'], ['Grotmund', 'npc-tavern-face', 'There is no key under the barrel. There is a rat. There was.'], ['Snirk', 'npc-merchant-face', 'The key hangs on a nail, in plain sight.']],
+      liar: 0, why: 'There is one key. If it hangs on the nail, there is only a rat under the barrel.' },
+    { rule: 'Exactly one lies.',
+      say: [['Rix', 'npc-scavenger-face', 'It poured all night, until morning.'], ['Velmor', 'npc-chronicler-face', 'It was dry at midnight. I was writing under the open sky.'], ['Gretta', 'npc-dungeon-face', 'I stood in the rain all night. My bones are still wet.']],
+      liar: 1, why: 'Two of them were soaked till morning. Ink does not hold in the rain.' },
+    { rule: 'Exactly one lies.',
+      say: [['Snirk', 'npc-merchant-face', 'Thorgul owes me twenty coins.'], ['Thorgul', 'npc-mine-face', 'I never once borrowed from Snirk.'], ['Grotmund', 'npc-tavern-face', 'I saw Snirk count out twenty to Thorgul. On loan.']],
+      liar: 1, why: 'A debt with a witness. If Snirk lies, so does Grotmund.' },
+    { rule: 'Exactly one lies.',
+      say: [['Velmor', 'npc-chronicler-face', 'There are three names in the record of that hanging.'], ['Kazzar', 'npc-arena-face', 'There were three ropes. I tied them myself. One to a neck.'], ['Old Umber', 'npc-sage-face', 'They hanged two. The third rope stayed empty.']],
+      liar: 2, why: 'Three ropes, one to a neck, and three names. They leave none empty there.' }
   ];
 
+  // The higher notches of the Bell: four speak, five speak, two of the five lie. Every one has exactly one answer: they were
+  // counted through before they were written.
+  const LIAR4 = [
+    { rule: 'Exactly one lies.',
+      say: [['Thorgul', 'npc-mine-face', 'I was first at the pot.'], ['Gretta', 'npc-dungeon-face', 'I came before Thorgul.'], ['Snirk', 'npc-merchant-face', 'Gretta came last. She got the bottom.'], ['Hargrim', 'npc-smith-face', 'Nobody stood between me and Thorgul.']],
+      liar: 1, why: 'The last one never comes before the first.' },
+    { rule: 'Exactly one lies.',
+      say: [['Rix', 'npc-scavenger-face', 'The key is not under the barrel. I looked there.'], ['Snirk', 'npc-merchant-face', 'The key is in the boot. The boot is mine.'], ['Gretta', 'npc-dungeon-face', 'The key is under the barrel or on the nail.'], ['Velmor', 'npc-chronicler-face', 'There is no key in the boot.']],
+      liar: 1, why: 'The key is on the nail. Were it in the boot, two would be lying.' },
+    { rule: 'Exactly one lies.',
+      say: [['Thorgul', 'npc-mine-face', 'There was an even number of bodies.'], ['Rix', 'npc-scavenger-face', 'Fewer than five.'], ['Snirk', 'npc-merchant-face', 'Four. I paid for each.'], ['Grotmund', 'npc-tavern-face', 'Three. I poured for three.']],
+      liar: 3, why: 'Four is even and less than five. Three agrees with nobody.' },
+    { rule: 'Exactly one lies.',
+      say: [['Kazzar', 'npc-arena-face', 'It was not me who took the ham.'], ['Hargrim', 'npc-smith-face', 'Kazzar took the ham.'], ['Grotmund', 'npc-tavern-face', 'Hargrim is lying.'], ['Old Umber', 'npc-sage-face', 'It was not me, and not Grotmund.']],
+      liar: 1, why: 'If Kazzar took it, both he and Grotmund lie. The bell never names two.' },
+    { rule: 'Exactly one lies.',
+      say: [['Velmor', 'npc-chronicler-face', 'The rain began before midnight and went on till morning.'], ['Gretta', 'npc-dungeon-face', 'At midnight it was dry.'], ['Rix', 'npc-scavenger-face', 'Midnight struck in the rain.'], ['Snirk', 'npc-merchant-face', 'At midnight I stood by the gate and got soaked.']],
+      liar: 1, why: 'Three were wet at midnight. Only Gretta was dry.' },
+    { rule: 'Exactly one lies.',
+      say: [['Thorgul', 'npc-mine-face', 'I am older than Snirk.'], ['Snirk', 'npc-merchant-face', 'I am older than Umber.'], ['Old Umber', 'npc-sage-face', 'I am older than Thorgul.'], ['Grotmund', 'npc-tavern-face', 'Nobody here is older than Umber.']],
+      liar: 1, why: 'Umber is the oldest. Older than Snirk, then, too.' }
+  ];
+  const LIAR5 = [
+    { rule: 'Exactly one lies.',
+      say: [['Kazzar', 'npc-arena-face', 'Rix came out on the sand before Snirk.'], ['Hargrim', 'npc-smith-face', 'Snirk came out before Thorgul.'], ['Gretta', 'npc-dungeon-face', 'Thorgul came out before Rix.'], ['Grotmund', 'npc-tavern-face', 'Of those three, Rix was first.'], ['Old Umber', 'npc-sage-face', 'Thorgul came out last.']],
+      liar: 2, why: 'Rix, Snirk, Thorgul. The last does not come out before the first.' },
+    { rule: 'Exactly one lies.',
+      say: [['Snirk', 'npc-merchant-face', 'There are more than ten coins in the purse.'], ['Rix', 'npc-scavenger-face', 'Fewer than twelve.'], ['Thorgul', 'npc-mine-face', 'Eleven.'], ['Gretta', 'npc-dungeon-face', 'The number is odd.'], ['Velmor', 'npc-chronicler-face', 'Twelve. I wrote it down.']],
+      liar: 4, why: 'Eleven. You can write down anything.' },
+    { rule: 'Exactly one lies.',
+      say: [['Grotmund', 'npc-tavern-face', 'The rat is not in the cellar.'], ['Gretta', 'npc-dungeon-face', 'And not in the attic.'], ['Snirk', 'npc-merchant-face', 'It is in the well.'], ['Thorgul', 'npc-mine-face', 'It is in the cellar or in the well.'], ['Rix', 'npc-scavenger-face', 'It is not in the well. I drink there.']],
+      liar: 4, why: 'It is in the well. Better not tell Rix.' },
+    { rule: 'Exactly one lies.',
+      say: [['Kazzar', 'npc-arena-face', 'Velmor stole the seal.'], ['Velmor', 'npc-chronicler-face', 'I did not take it.'], ['Old Umber', 'npc-sage-face', 'Not me, and not Kazzar.'], ['Hargrim', 'npc-smith-face', 'Kazzar is lying.'], ['Thorgul', 'npc-mine-face', 'It is not Umber and not Velmor.']],
+      liar: 0, why: 'If Velmor stole it, three lie at once. The liar is the one who pointed at him.' },
+    { rule: 'Exactly one lies.',
+      say: [['Old Umber', 'npc-sage-face', 'Gretta tells it as it was.'], ['Gretta', 'npc-dungeon-face', 'Snirk tells it as it was.'], ['Snirk', 'npc-merchant-face', 'Rix is lying.'], ['Rix', 'npc-scavenger-face', 'Umber is lying.'], ['Grotmund', 'npc-tavern-face', 'Snirk can be trusted today.']],
+      liar: 3, why: 'If Umber lies, Gretta lies after him. That leaves Rix.' }
+  ];
+  const LIAR52 = [
+    { rule: 'Exactly two lie.',
+      say: [['Thorgul', 'npc-mine-face', 'Snirk is lying.'], ['Snirk', 'npc-merchant-face', 'It is Thorgul who lies.'], ['Gretta', 'npc-dungeon-face', 'Rix is lying.'], ['Rix', 'npc-scavenger-face', 'It is Gretta who lies.'], ['Hargrim', 'npc-smith-face', 'Thorgul and Rix are both lying.']],
+      liar: [0, 3], why: 'One in each pair lies, and that is two already. So Hargrim tells it as it was.' },
+    { rule: 'Exactly two lie.',
+      say: [['Velmor', 'npc-chronicler-face', 'Seven drowned.'], ['Kazzar', 'npc-arena-face', 'Eight.'], ['Old Umber', 'npc-sage-face', 'Six of them.'], ['Gretta', 'npc-dungeon-face', 'More than seven.'], ['Snirk', 'npc-merchant-face', 'The number is even.']],
+      liar: [0, 2], why: 'Eight. More than seven, and even.' },
+    { rule: 'Exactly two lie.',
+      say: [['Snirk', 'npc-merchant-face', 'Rix took the ham.'], ['Rix', 'npc-scavenger-face', 'Not me.'], ['Thorgul', 'npc-mine-face', 'It was Snirk.'], ['Gretta', 'npc-dungeon-face', 'Rix. There is nobody else.'], ['Grotmund', 'npc-tavern-face', 'Rix sat at my place till morning.']],
+      liar: [0, 3], why: 'Rix sat at Grotmund\'s. It was taken by the one who pointed first.' },
+    { rule: 'Exactly two lie.',
+      say: [['Kazzar', 'npc-arena-face', 'I was the first to come.'], ['Velmor', 'npc-chronicler-face', 'The first to come was me.'], ['Old Umber', 'npc-sage-face', 'Kazzar came before Velmor.'], ['Thorgul', 'npc-mine-face', 'Velmor came before Kazzar.'], ['Grotmund', 'npc-tavern-face', 'The first to come was not Kazzar.']],
+      liar: [0, 2], why: 'Velmor was first. Kazzar lies, and Umber lies after him.' },
+    { rule: 'Exactly two lie.',
+      say: [['Rix', 'npc-scavenger-face', 'Hargrim tells it as it was.'], ['Hargrim', 'npc-smith-face', 'Snirk is lying.'], ['Snirk', 'npc-merchant-face', 'Rix is lying.'], ['Thorgul', 'npc-mine-face', 'I say it too: Rix is lying.'], ['Velmor', 'npc-chronicler-face', 'Rix can be trusted today.']],
+      liar: [2, 3], why: 'If Rix lies, Hargrim and Velmor lie too. The bell never names three.' }
+  ];
+
+  // dim: what is said of them on the highest notch.
   const FACES = [
-    { i: 1, who: 'Thorgul', face: 'npc-mine-face', ask: 'An orc. One tusk broken, a ring in the ear. Owes me three shifts.' },
-    { i: 3, who: 'Hargrim', face: 'npc-smith-face', ask: 'A beard, a patch over one eye. My father. He said he would bear it.' },
-    { i: 6, who: 'Gretta', face: 'npc-dungeon-face', ask: 'A boy in a cap, freckles. He was told it would not be for long.' },
-    { i: 11, who: 'Rix', face: 'npc-scavenger-face', ask: 'A fox with a pipe. They left him the pipe. Out of kindness.' },
-    { i: 12, who: 'Grotmund', face: 'npc-tavern-face', ask: 'A cook, a moustache. He refused to bleed: the soup was getting cold.' },
-    { i: 8, who: 'Velmor', face: 'npc-chronicler-face', ask: 'Bald, a scar across the face. One of the Quiet. He keeps silent there too.' },
-    { i: 10, who: 'Snirk', face: 'npc-merchant-face', ask: 'Ram\'s horns, beads. The beads are mine. The rest is hers.' }
+    { i: 1, who: 'Thorgul', face: 'npc-mine-face', ask: 'An orc. One tusk broken, a ring in the ear. Owes me three shifts.', dim: 'An orc. Not the one with braids.' },
+    { i: 3, who: 'Hargrim', face: 'npc-smith-face', ask: 'A beard, a patch over one eye. My father. He said he would bear it.', dim: 'Looks with one eye.' },
+    { i: 6, who: 'Gretta', face: 'npc-dungeon-face', ask: 'A boy in a cap, freckles. He was told it would not be for long.', dim: 'The youngest of them all.' },
+    { i: 11, who: 'Rix', face: 'npc-scavenger-face', ask: 'A fox with a pipe. They left him the pipe. Out of kindness.', dim: 'A beast. Not snarling.' },
+    { i: 12, who: 'Grotmund', face: 'npc-tavern-face', ask: 'A cook, a moustache. He refused to bleed: the soup was getting cold.', dim: 'A moustache and no beard.' },
+    { i: 8, who: 'Velmor', face: 'npc-chronicler-face', ask: 'Bald, a scar across the face. One of the Quiet. He keeps silent there too.', dim: 'No hair, no horns, no helmet.' },
+    { i: 10, who: 'Snirk', face: 'npc-merchant-face', ask: 'Ram\'s horns, beads. The beads are mine. The rest is hers.', dim: 'Horns, unbroken. Both.' }
   ];
 
   // The plan in the pocket: shown in the journal, so the rules travel with the prototype.
@@ -188,5 +273,5 @@ window.HX_DATA = (function () {
       'Nothing that hits harder in the arena.']]
   ];
 
-  return { AW, XW, SPOTS, DOOR, PLACES, SCROLLS, LIAR, FACES, RULES };
+  return { AW, XW, SPOTS, DOOR, PLACES, SCROLLS, LIAR, LIAR4, LIAR5, LIAR52, FACES, RULES };
 })();

@@ -97,6 +97,7 @@ export async function applyDescentEffects(
   const xp = Math.max(0, Math.floor(out.xpGranted))
   if (gold > 0 || xp > 0) {
     const res = await grantRewardEntries(tx, {
+      reason: 'descent',
       userId: args.userId,
       characterId: args.characterId,
       rewards: [

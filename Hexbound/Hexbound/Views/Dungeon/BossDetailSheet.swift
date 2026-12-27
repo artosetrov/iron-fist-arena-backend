@@ -29,7 +29,6 @@ struct BossDetailSheet: View {
     @Environment(GameDataCache.self) private var cache
     @State private var selectedLootForModal: LootPreview? = nil
     @State private var showLootModal = false
-    @State private var hasTriggeredReveal = false
     @State private var loreExpanded = false
 
     private static let tileHeight: CGFloat = 64
@@ -127,34 +126,6 @@ struct BossDetailSheet: View {
                 statusPill
             }
             .noGlassPlatter()
-        }
-        .onAppear { maybeTriggerReveal() }
-    }
-
-    // MARK: - Boss Reveal (once-per-boss ceremony)
-
-    /// Fires the root-level `BossRevealOverlayView` the first time the
-    /// player opens a real boss in `.current` state. Gated by
-    /// UserDefaults so subsequent visits skip the ceremony.
-    private func maybeTriggerReveal() {
-        guard !hasTriggeredReveal else { return }
-        guard boss.isRealBoss else { return }
-        guard state == .current else { return }
-
-        let key = "bossRevealSeen_\(boss.name)_\(boss.id)"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-        hasTriggeredReveal = true
-
-        // Small delay so the sheet/nav push animation settles before
-        // the overlay fades in — avoids a double transition.
-        DispatchQueue.main.asyncAfter(deadline: .now() + MotionConstants.navigationDelay) {
-            let data = BossRevealData.fromDungeonBoss(
-                boss,
-                onChallenge: { appState.dismissBossReveal() },
-                onSkip: { appState.dismissBossReveal() }
-            )
-            appState.presentBossReveal(data)
         }
     }
 

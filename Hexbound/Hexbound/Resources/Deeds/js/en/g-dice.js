@@ -46,9 +46,9 @@
       ctx.info(focus > 0 ? 'Don\'t like the throw? Tap your die: a reroll for one Focus.' : 'No Focus left. All that is left is to strike.');
     };
     const buttons = () => {
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      ctx.btn('Auto', auto ? 'gold' : 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle', cap: auto ? 'runs itself' : 'off' });
-      ctx.btn('Fight', '', resolve, { snd: 'swing_whoosh', cap: 'strike with this throw' }).disabled = busy || !roll;
+      ctx.clear();
+      ctx.btn('Auto', auto ? 'gold' : 'smoke', () => { auto = !auto; buttons(); if (auto && !busy && roll) resolve(); }, { snd: 'ui_toggle' });
+      ctx.btn('Fight', '', resolve, { snd: 'swing_whoosh' }).disabled = busy || !roll;
     };
     function round() {
       if (ctx.over) return;
@@ -93,47 +93,49 @@
 
   // ---------- the Bridge: one throw, one strike, three guards ----------
   HX.games.bridge = function (ctx) {
-    const G = [
-      { name: 'First guard', dice: [['head', 'head', 'head', 'chest', 'chest', 'legs']], pot: 0.25, say: 'I hold the shield high. A habit.' },
-      { name: 'Second guard', dice: [['head', 'head', 'chest', 'chest', 'legs', 'legs']], pot: 0.56, say: 'I cover everything evenly. I do not care where.' },
-      { name: 'The senior one', dice: [['head', 'head', 'chest', 'chest', 'legs', 'legs'], ['head', 'chest', 'chest', 'legs', 'legs', 'legs']], pot: 1, say: 'I have two shields. The second I took off one like you.' },
-    ];
+    // Who stands there and what his shield die has on it is the notch's (js/notches.js); what he says goes by that shield.
+    const P = HX.tune(ctx, 'bridge'), Z = { H: 'head', C: 'chest', L: 'legs' }, NAME = ['First guard', 'Second guard', 'Third guard', 'Fourth guard'];
+    const SAY = { HHHCCC: 'I leave the legs open. Who strikes there?', HHHCCL: 'I hold the shield high. A habit.', CCCHHL: 'They always go for the belly. I have learned.', LLLCCH: 'The last one went for the knee. Never again.', HHCCLL: 'I cover everything evenly. I do not care where.' };
+    const last = P.guards.length - 1;
+    const G = P.guards.map((dice, k) => ({ name: k === last ? 'The senior one' : NAME[k], pot: P.pots[k], hide: k === last ? P.hide || 0 : 0,
+      dice: dice.map((d) => [...d].map((c) => Z[c])), say: dice.length > 1 ? 'I have two shields. The second I took off one like you.' : SAY[dice[0]] }));
     let i = 0, pot = 0, busy = false;
     // The whole bridge: in the game what the server pays for it (nothing at a place that has paid), else the sample.
     // The pot is counted in fives, as it is paid.
     const pay = HX.SRV ? (HX.SRV.pays ? HX.SRV.gold || 0 : 0) : ctx.g.pay.g * HX.D.AW;
     const inPot = () => Math.round(pot * pay / 5) * 5;
-    const potEl = h('div.pot'), say = h('div.say', img('c-guard'), h('div')), faces = h('div'), big = h('div.row'), zb = h('div.zonebtns');
-    const art = img('c-guard', 'bigart'), GA = ['c-guard', 'c-guard2', 'c-guard3'];
-    ctx.body.append(art, potEl, say, faces, big, zb);
+    const say = h('div.say', img('c-guard'), h('div')), faces = h('div'), big = h('div.row');
+    const tell = (t) => ctx.info('Past: ' + i + ' of ' + G.length + '. At stake: ' + inPot() + '. ' + t);
+    let zb = [];
+    const art = img('c-guard', 'bigart'), GA = G.map((_, k) => (k === last ? 'c-guard3' : k % 2 ? 'c-guard2' : 'c-guard'));
+    ctx.body.append(art, say, faces, big);
     function show() {
       const g = G[i]; busy = false; if (i) sfx('armor_clink', 0.4);
-      potEl.textContent = 'At stake: ' + inPot() + ' gold';
       say.lastChild.replaceChildren(h('b', g.name), g.say);
       art.src = say.firstChild.src = HX.A(GA[i]); art.classList.remove('in'); void art.offsetWidth; art.classList.add('in');
-      faces.replaceChildren(...g.dice.map((d) => h('div.faces6', { style: { margin: '3px 0' } }, d.map((z) => HX.die(z, true, { cls: 'xs', kit: 'tank' })))));
+      faces.replaceChildren(...g.dice.map((d) => h('div.faces6', { style: { margin: '3px 0' } }, shown(d, g.hide).map((z) => (z ? HX.die(z, true, { cls: 'xs', kit: 'tank' }) : h('div.die.xs.g.shut', '?'))))));
       big.replaceChildren(...g.dice.map(() => HX.die(null, true, { kit: 'tank' })));
-      zb.replaceChildren(...ZONES.map((z) => h('button', { 'aria-label': ZRU[z], on: { click: () => strike(z) } }, img('dice-emblem-warrior-' + z))));
-      ctx.info('Where do you strike? The faces of his shield are above: what his die has fewer of, he covers less often.');
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
+      zb = ctx.zones(strike);
+      tell('Strike where the shield has least.');
     }
+    // The covered faces are any of them: what is left says something, not all.
+    function shown(d, hide) { const off = HX.shuffle(d.map((_, k) => k)).slice(0, hide || 0); return d.map((z, k) => (off.includes(k) ? null : z)); }
     function strike(z) {
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7);
-      const g = G[i], res = g.dice.map((d) => HX.pick(d));
+      const g = G[i], res = ctx.demo ? ['head'] : g.dice.map((d) => HX.pick(d));
       [...big.children].forEach((d, k) => HX.spin(ctx, d, res[k], 700 + k * 250, 'tank', g.dice[k]));
-      [...zb.children].forEach((b, k) => b.classList.toggle('on', ZONES[k] === z));
+      zb.forEach((b, k) => { b.classList.toggle('gold', ZONES[k] === z); b.classList.toggle('iron', ZONES[k] !== z); });
       ctx.after(() => {
         if (res.includes(z)) {
           sfx('combat_shield', 0.55);
           return ctx.lose({ title: 'Caught', art: GA[i], text: 'The shield came up right there. The stake stays on the bridge, you walk back.', buyout: pot || 0 });
         }
         sfx('hit_physical|hit_physical_2', 0.7); pot = g.pot; i++;
-        potEl.textContent = 'At stake: ' + inPot() + ' gold';
-        if (i === G.length) return ctx.win({ mult: 1, title: 'The bridge is yours', text: 'The three stepped aside. The senior one said you could not have done it in the arena. He is right: there is a crowd there.' });
-        ctx.info('Through. More shields ahead.');
-        zb.replaceChildren();
-        ctx.btn('Claim', 'gold', () => ctx.win({ mult: pot, title: 'Took your own', text: 'The clever one leaves the bridge on his own feet.' }), { snd: 'pouch_drop', img: 'icon-gold', n: inPot() });
-        ctx.btn('Next', '', show, { snd: 'footstep_wood', cap: 'on to the next shield' });
+        if (i === G.length) return ctx.win({ mult: 1, title: 'The bridge is yours', text: 'They all stepped aside. The elder says you could not do that in the arena. He is right: there they watch.' });
+        tell('Claim it, or risk it for more.');
+        ctx.clear();
+        ctx.btn('Claim', 'gold', () => ctx.win({ mult: pot, title: 'Took your own', text: 'The clever one leaves the bridge on his own feet.' }), { snd: 'pouch_drop' });
+        ctx.btn('Next', '', show, { snd: 'footstep_wood' });
       }, 700 + g.dice.length * 250 + 150);
     }
     show();
@@ -146,30 +148,35 @@
     const rank = (a) => { const c = {}; a.forEach((v) => { c[v] = (c[v] || 0) + 1; }); const s = Object.values(c).sort((x, y) => y - x).join(''); return { 5: 6, 41: 5, 32: 4, 311: 3, 221: 2, 2111: 1, 11111: 0 }[s]; };
     const rollN = () => HX.rnd(6);
     // The hunter throws once and keeps his best pair or better.
-    let hn = [0, 0, 0, 0, 0].map(rollN);
-    const cnt = {}; hn.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
-    const best = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-    hn = hn.map((v) => (v === best ? v : rollN()));
-    const hr = rank(hn);
+    const P = HX.tune(ctx, 'poker');
+    const hand = () => {
+      let a = [0, 0, 0, 0, 0].map(rollN);
+      const cnt = {}; a.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
+      const best = +Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
+      for (let k = 0; k < P.again; k++) a = a.map((v) => (v === best ? v : rollN()));
+      return a;
+    };
+    // Two of them: the better hand is the one to beat, and it lies on top.
+    const hands = (ctx.demo ? [ctx.demo.hunter] : Array.from({ length: P.hunters }, hand)).sort((a, b) => rank(b) - rank(a)), hr = rank(hands[0]);
     const mk = (v, cls) => HX.die(F[v][0], !!F[v][1], { cls });
-    let mine = [null, null, null, null, null], held = [0, 0, 0, 0, 0], left = 3, busy = false;
+    let mine = [null, null, null, null, null], held = [0, 0, 0, 0, 0], left = P.throws, busy = false;
     const row = h('div.row.five'), title = h('div.pot');
     ctx.body.append(img('spot-bones', 'bigart'),
-      h('div.say', img('npc-mine-face'), h('div', h('b', 'Hunter: ' + NAMES[hr]), h('div.faces6', { style: { justifyContent: 'flex-start', marginTop: '4px' } }, hn.map((v) => mk(v, 'xs'))))),
+      ...hands.map((hn, k) => h('div.say', img(k ? 'npc-smith-face' : 'npc-mine-face'), h('div', h('b', (k ? 'Second: ' : 'Hunter: ') + NAMES[rank(hn)]), h('div.faces6', { style: { justifyContent: 'flex-start', marginTop: '4px' } }, hn.map((v) => mk(v, 'xs')))))),
       title, row);
-    const dice = mine.map((_, i) => { const d = h('div.die.empty'); d.onclick = () => { if (mine[i] == null || !left || busy || left === 3) return; held[i] = !held[i]; d.classList.toggle('sel', !!held[i]); sfx(held[i] ? 'ui_equip' : 'ui_unequip', 0.4); }; row.append(d); return d; });
+    const dice = mine.map((_, i) => { const d = h('div.die.empty'); d.onclick = () => { if (mine[i] == null || !left || busy || left === P.throws) return; held[i] = !held[i]; d.classList.toggle('sel', !!held[i]); sfx(held[i] ? 'ui_equip' : 'ui_unequip', 0.4); }; row.append(d); return d; });
     function draw() {
       title.textContent = mine[0] == null ? 'Your hand' : 'You have: ' + NAMES[rank(mine)];
-      [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
-      if (left) ctx.btn(left === 3 ? 'Throw' : 'Reroll', '', throwIt, { cap: left === 3 ? 'five dice' : 'left: ' + left });
-      if (left < 3) ctx.btn('Stand', left ? 'smoke' : '', done, { snd: 'seal_stamp' });
-      ctx.info(left === 3 ? 'Red dice strike, blue ones guard. Matching faces are what counts.' : left ? 'Tap the dice you keep. The rest will be rerolled.' : 'No rerolls left.');
+      ctx.clear();
+      if (left) ctx.btn(left === P.throws ? 'Throw' : 'Reroll', '', throwIt);
+      if (left < P.throws) ctx.btn('Stand', left ? 'smoke' : '', done, { snd: 'seal_stamp' });
+      ctx.info('Throws: ' + left + '. ' + (left === P.throws ? 'Match as many faces as you can.' : left ? 'Tap the dice you keep.' : 'Nothing left to throw.'));
     }
     function throwIt() {
       if (busy) return; busy = true; sfx('dice_shake|dice_shake_2', 0.7); left--;
       dice.forEach((d, i) => {
         if (held[i]) return;
-        mine[i] = rollN(); d.className = 'die roll';
+        mine[i] = ctx.demo ? ctx.demo.rolls.shift() : rollN(); d.className = 'die roll';
         const iv = ctx.every(() => { const v = rollN(); d.classList.toggle('g', !!F[v][1]); HX.face(d, F[v][0]); }, 80);
         ctx.after(() => { clearInterval(iv); d.className = 'die' + (F[mine[i]][1] ? ' g' : ''); HX.face(d, F[mine[i]][0]); sfx('dice_hit|dice_hit_2|dice_hit_3', 0.35); }, 500 + i * 90);
       });
@@ -188,8 +195,8 @@
   function lock(ctx, o) {
     const code = o.code, N = code.length, faces = o.faces;
     let tries = o.tries, cur = code.map((z, i) => (i < o.known ? z : null));
-    const hist = h('div.hist'), row = h('div.row' + (N > 4 ? '.five' : '')), left = h('div.pot');
-    ctx.body.append(...[h('div.say', img(o.face), h('div', h('b', o.who), o.line)), o.note ? h('div.note', o.note) : null, hist, row, left].filter(Boolean));
+    const hist = h('div.hist'), row = h('div.row' + (N > 4 ? '.five' : '') + (N > 5 ? '.six' : ''));
+    ctx.body.append(...[h('div.say', img(o.face), h('div', h('b', o.who), o.line)), o.note ? h('div.note', o.note) : null, hist, row].filter(Boolean));
     const slots = cur.map((z, i) => {
       const d = z ? HX.die(z, false) : h('div.die.empty');
       if (i < o.known) d.classList.add('ok');
@@ -209,23 +216,26 @@
       draw();
     });
     check.disabled = true;
-    function draw() { left.textContent = 'Tries: ' + tries; ctx.info('Tap a die to change its face. Green stands right, yellow is there, but not here.'); }
+    function draw() { ctx.info('Tries: ' + tries + '. Tap a die to change its face.'); }
     draw();
   }
   HX.games.lock = function (ctx) {
-    const s = S(), n = s.code.filter((z) => z === 'head').length;
-    lock(ctx, { code: s.code, faces: ZONES, tries: 5, known: s.codeKnown, who: 'Edric the Proud', face: 'c-edric',
-      line: (n ? 'I hit him in the head ' + ['', 'once', 'twice', 'three times', 'four times'][n] + '. Write that down. The others will tell you it was them.' : 'I never struck him in the head. Up there it was all settled anyway.') + (s.codeKnown ? ' I see the pool has already blabbed the start to you.' : ''),
+    // The fifth die of a high notch is kept like the rest of the order: the same until the chest opens.
+    const P = HX.tune(ctx, 'lock'), s = S(), code = P.dice === 4 ? s.code : s.code.concat(s.codeFive = s.codeFive || HX.pick(ZONES)), n = code.filter((z) => z === 'head').length;
+    lock(ctx, { code, faces: ZONES, tries: P.tries, known: s.codeKnown, who: 'Edric the Proud', face: 'c-edric',
+      line: (!P.clue ? 'Remember it yourself. Forty years I have been telling it, and nobody wrote it down.' : n ? 'I hit him in the head ' + ['', 'once', 'twice', 'three times', 'four times', 'five times'][n] + '. Write that down. The others will tell you it was them.' : 'I never struck him in the head. Up there it was all settled anyway.') + (s.codeKnown ? ' I see the pool has already blabbed the start to you.' : ''),
       winTitle: 'The chest is open', winText: 'Inside is the little finger. Warm. Edric goes on telling how he tore its owner apart.',
       loseText: 'Edric says locks were more honest in his day. The sea will give the trail back at the next low tide.',
-      loot: () => { s.fingers.pinky = 1; return [{ img: 'crest-hand-base', t: 'the little finger', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
+      // Opened: it is shut again with another order, and the pool is asked anew.
+      loot: () => { s.fingers.pinky = 1; s.code = HX.newCode(s.code); s.codeKnown = 0; s.codeFive = null; return [{ img: 'crest-hand-base', t: 'the little finger', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
   };
   HX.games.lock2 = function (ctx) {
-    const s = S(), k = s.code2.indexOf('hand') + 1;
-    lock(ctx, { code: s.code2, faces: ['head', 'chest', 'legs', 'hand'], tries: 6, known: 0, open: 'dungeon_door_open', who: 'The night shift', face: 'npc-mine-face',
-      line: 'Knocking comes from behind the door. Steady, as by the quota.', note: '"The quota is met. The Hand stands ' + ['', 'first', 'second', 'third', 'fourth', 'fifth'][k] + '. Do not knock. Do not open. Gormag."',
+    const P = HX.tune(ctx, 'lock2'), s = S(), own = s.codes2 = s.codes2 || {};
+    const code = P.dice === 5 ? s.code2 : (own[P.dice] = own[P.dice] || HX.nightCode(P.dice)), k = code.indexOf('hand') + 1;
+    lock(ctx, { code, faces: ['head', 'chest', 'legs', 'hand'], tries: P.tries, known: 0, open: 'dungeon_door_open', who: 'The night shift', face: 'npc-mine-face',
+      line: 'Knocking comes from behind the door. Steady, as by the quota.', note: P.note && '"The quota is met. The Hand stands ' + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][k] + '. Do not knock. Do not open. Gormag."',
       winTitle: 'The gallery is open', winText: 'The shift is in place. Working. The finger lies on a crate, the ring is gone from it already. So is Gormag.',
       loseText: 'The knocking behind the door stopped. Then it began again. The shift does not like its count broken.',
-      loot: () => { s.fingers.ring = 1; return [{ img: 'crest-hand-base', t: 'the ring finger', cls: 'new' }]; } });
+      loot: () => { s.fingers.ring = 1; if (P.dice === 5) s.code2 = HX.newCode2(s.code2); else delete own[P.dice]; return [{ img: 'crest-hand-base', t: 'the ring finger', cls: 'new' }]; } });
   };
 })();

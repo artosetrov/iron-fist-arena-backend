@@ -55,11 +55,32 @@ struct LibraryPreviewView: View {
         model.take(LoreVolume.volumes[0])
         try? await Task.sleep(for: .milliseconds(700))
         say("cover")
+        await photographed()
         await stop("contents")
         model.turn(to: "the-right-hand")
         await stop("the right hand")
-        model.goBack()
+        model.showContents()
         await stop("contents again")
+        // The menu of the whole Book: another volume, the marks, and back to the page.
+        model.pick(LoreVolume.volumes[2])
+        await stop("the city from the small shelf")
+        if !model.isMarked(.entry("the-right-hand")) { model.toggleMark(.entry("the-right-hand")) }
+        model.show(.marks)
+        await stop("bookmarks")
+        model.goBack()
+        try? await Task.sleep(for: .seconds(2))
+        model.showContents()
+        try? await Task.sleep(for: .seconds(2))
+        // A place with a game: the rules under the story.
+        for (page, steps) in [("cracked-shore", [0, 2]), ("standing-stones", [2, 4]), ("arena", [1, 3])] {
+            model.turn(to: page)
+            await stop(page)
+            for step in steps {
+                model.howToStep = step
+                await stop("\(page) \(step)")
+            }
+        }
+        // The arrow on a page: straight to the shelves.
         model.goBack()
         await stop("shelves again")
         model.take(LoreVolume.crafts[3])
@@ -71,13 +92,32 @@ struct LibraryPreviewView: View {
         say("end")
     }
 
+    private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
+    /// How many pictures the walk has asked for.
+    private static var pictures = 0
+
     private func stop(_ name: String) async {
         try? await Task.sleep(for: .seconds(3))
         say(name)
-        try? await Task.sleep(for: .seconds(2))
+        await photographed()
+    }
+
+    /// Waits until this stop's picture is taken: here one can take a minute, and the walk
+    /// was three stops further by then. Without a photographer, a moment to look.
+    private func photographed() async {
+        guard let path = Self.ackPath else {
+            try? await Task.sleep(for: .seconds(5))
+            return
+        }
+        for _ in 0..<600 {
+            try? await Task.sleep(for: .milliseconds(500))
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func say(_ name: String) {
+        Self.pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }

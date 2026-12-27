@@ -19,11 +19,11 @@ struct LootPreviewSheet: View {
 
     private func context(fit: LootFit?) -> ItemDetailSheet.DropContext {
         var drop = ItemDetailSheet.DropContext(fit: fit)
-        if let boss { drop.facts.append(.init(label: "Drops from", value: boss.name)) }
+        if let boss { drop.facts.append(.init(label: "Held by", value: boss.name)) }
         drop.facts.append(.init(label: loot.chance == nil ? "Amount" : "Chance",
                                 value: loot.chanceText ?? loot.detail, isGold: true))
         if loot.isRandomGear {
-            drop.headline = .init(kind: "Second roll", name: "Any gear", line: "For your level and class")
+            drop.headline = .init(kind: "Second roll", name: "Any Gear", line: "Always for your level and class")
             drop.note = "Luck raises the chance. When nothing suits you, a shard drops instead."
         } else if !loot.isTrophy {
             drop.headline = .init(kind: "Always paid", name: loot.name, line: "For every win")
@@ -98,7 +98,7 @@ struct SpoilsCard: View {
         if loot.isGoldLike {
             drop.headline = .init(kind: "Spoils", name: "\(loot.resolvedQuantity ?? 0) Gold", line: "Already in your purse")
         } else if loot.isShard {
-            drop.headline = .init(kind: "\(item.rarity.displayName) · Shard", name: loot.displayName, line: "Already in your bag")
+            drop.headline = .init(kind: "\(item.rarity.displayName.capitalized) shard", name: loot.displayName, line: "Already in your bag")
         } else if loot.resolvedSellPrice > 0 {
             drop.facts.append(.init(label: "Sells for", value: "\(loot.resolvedSellPrice) gold", isGold: true))
         }
@@ -147,16 +147,6 @@ enum LootFit: Equatable {
         }
     }
 
-    /// The word on the item's art.
-    @MainActor var tag: ItemModalTag {
-        switch self {
-        case .foreign: return .blocked("OTHER CLASS")
-        case .later(let level, _): return .blocked("LEVEL \(level)")
-        case .upgrade: return .better()
-        case .weaker: return .worse()
-        }
-    }
-
     var ink: Color {
         switch self {
         case .foreign: return DarkFantasyTheme.textDanger
@@ -188,20 +178,25 @@ struct LootJudge {
 
     func fit(of loot: LootPreview) -> LootFit {
         if !Character.canWear(characterClass: hero.characterClass.rawValue, restriction: loot.classRestriction) {
-            return .foreign("\((loot.classRestriction ?? "").capitalized) only")
+            return .foreign("Only a \(Self.className(loot.classRestriction)) can wear it")
         }
         // Its biggest number does nothing for him; a weapon has to hit with his stat.
         if let top = loot.stats.max(by: { $0.value < $1.value })?.key,
            idleStats.contains(top) || (loot.itemTypeRaw == "weapon" && Self.damageStats.contains(top) && top != damageStat) {
             switch top {
-            case "int": return .foreign("Made for a mage")
-            case "agi": return .foreign("Made for a rogue")
-            default: return .foreign("Made for a warrior or a tank")
+            case "int": return .foreign("Made for a Warlock")
+            case "agi": return .foreign("Made for an Assassin")
+            default: return .foreign("Made for a Warrior or a Guardian")
             }
         }
         let isUpgrade = power(loot.stats) > power(worn(for: loot)?.effectiveStats ?? [:])
         if let level = loot.level, hero.gearLevel < level { return .later(level: level, isUpgrade: isUpgrade) }
         return isUpgrade ? .upgrade : .weaker
+    }
+
+    /// The class as the game names it: "Assassin" for rogue.
+    private static func className(_ raw: String?) -> String {
+        CharacterClass(rawValue: (raw ?? "").lowercased())?.displayName ?? (raw ?? "").capitalized
     }
 
     private static let damageStats: Set<String> = ["str", "agi", "int"]

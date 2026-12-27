@@ -65,11 +65,11 @@ struct ShopDetailView: View {
         // One coach at a time: while "Warrior's Gear" is open the merchant
         // overlay leads with the quest tip, so the generic intro waits.
         .npcHint(.shop, isReady: vm != nil && !gearQuestOpen)
-        .contextualHint(shopHint)
+        .contextualHint(vm?.showItemDetail == true ? nil : shopHint)
         .tutorialOverlay(steps: [.shopGems])
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
+                HubLogoButton().steppedAside(vm?.showItemDetail == true)
             }
             .noGlassPlatter()
         }
@@ -479,7 +479,9 @@ struct ShopDetailView: View {
                         : { vm.requestBuy(shopItem, equipAfter: true) }
                 ),
                 playerLevel: vm.gearLevel,
-                currentMaxHp: appState.currentCharacter?.maxHp
+                currentMaxHp: appState.currentCharacter?.maxHp,
+                heroStamina: appState.currentCharacter.map { (current: $0.currentStamina, max: $0.maxStamina) },
+                heroHealth: appState.currentCharacter.map { (current: $0.currentHp, max: $0.maxHp) }
             )
             .transition(.opacity)
             .animation(MotionConstants.snappy, value: vm.showItemDetail)

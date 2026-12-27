@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { GOLD_REWARDS, levelScaledReward } from '../../src/lib/game/balance'
 import {
-  DEED_MIN_SHARE, WORLD_DEEDS, deedDayStart, deedPay, deedRound, deedShare, deedTable, parseDeedGo, worldDeed,
+  DEED_MIN_SHARE, DEED_NOTCHES, WORLD_DEEDS, deedDayStart, deedPay, deedRound, deedShare, deedTable, parseDeedGo, worldDeed,
 } from '../../src/lib/game/world-deeds'
 
 const repo = path.resolve(__dirname, '../../..')
@@ -75,9 +75,11 @@ describe('what a win pays', () => {
     // g-dice.js, the bridge: Math.round(pot * SRV.gold / 5) * 5, with SRV.gold the clean win the app was told.
     const camp = worldDeed('camp')!
     for (let level = 20; level <= 50; level++) {
-      const clean = deedPay(camp, level).gold
-      for (const pot of [0.25, 0.56, 1]) {
-        expect(deedPay(camp, level, pot).gold, `level ${level}, pot ${pot}`).toBe(Math.round(pot * clean / 5) * 5)
+      for (const notch of [1, 5, 10]) {
+        const clean = deedPay(camp, level, 1, notch).gold
+        for (const pot of [0.1, 0.25, 0.35, 0.56, 1]) {
+          expect(deedPay(camp, level, pot, notch).gold, `level ${level}, notch ${notch}, pot ${pot}`).toBe(Math.round(pot * clean / 5) * 5)
+        }
       }
     }
   })
@@ -120,7 +122,41 @@ describe('the table the app is shown', () => {
     expect(deedTable(12, new Set()).find((r) => r.id === 'bell')).toMatchObject({ unlocked: false, unlock_level: 45 })
   })
 
+  it('shows a closed place with the pay of the level it opens at', () => {
+    const tower = worldDeed('tower')!
+    const shown = (level: number) => deedTable(level, new Set()).find((r) => r.id === 'tower')!
+    expect(shown(20)).toMatchObject({ unlocked: false, ...deedPay(tower, 45) })
+    expect(shown(50)).toMatchObject({ unlocked: true, ...deedPay(tower, 50) })
+  })
+
   it('starts the day at UTC midnight', () => {
     expect(deedDayStart(new Date('2026-12-26T23:59:59Z')).toISOString()).toBe('2026-12-26T00:00:00.000Z')
+  })
+})
+
+describe('the ten notches', () => {
+  it('shows how many are open, whether one more may open today, and the gold of each', () => {
+    const climbs = new Map([['stones', { open: 4, climbedToday: true }], ['pines', { open: 10, climbedToday: false }]])
+    const rows = deedTable(30, new Set(['sword']), climbs)
+    const row = (id: string) => rows.find((r) => r.id === id)!
+    expect(row('stones')).toMatchObject({ notch_open: 4, notch_today: false })
+    expect(row('pines')).toMatchObject({ notch_open: 10, notch_today: false })
+    expect(row('burrow')).toMatchObject({ notch_open: 1, notch_today: true })
+    expect(row('burrow').notch_gold).toHaveLength(10)
+    expect(row('burrow').notch_gold[0]).toBe(row('burrow').gold)
+    expect(row('burrow').notch_gold[9]).toBe(deedPay(worldDeed('burrow')!, 30, 1, 10).gold)
+    // Paid today: nothing on any of them, but a notch may still be opened.
+    expect(row('sword')).toMatchObject({ notch_today: true, notch_gold: Array(10).fill(0) })
+    // One button and nothing to be good at.
+    for (const id of ['lantern', 'rock']) expect(row(id)).toMatchObject({ notch_open: 0, notch_today: false, notch_gold: [] })
+  })
+
+  it('the page has a game for every notch of every place that has them', () => {
+    const window: { HX: { NOTCH?: Record<string, { at?: unknown[] }>; TOP?: number } } = { HX: {} }
+    new Function('window', read('Hexbound/Hexbound/Resources/Deeds/js/notches.js'))(window)
+    expect(window.HX.TOP).toBe(DEED_NOTCHES)
+    for (const [id, game] of Object.entries(window.HX.NOTCH!)) {
+      if (game.at) expect(game.at, id).toHaveLength(DEED_NOTCHES)
+    }
   })
 })

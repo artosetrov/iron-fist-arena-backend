@@ -93,7 +93,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 |--------|-----------|--------|---------|
 | Open World | `OpenWorldView.swift` | arrival, dungeon card (open / closed / cleared), spot card, dragon card, whole world, mist lifting, error | Pick a dungeon on one painted land you drag in every direction; the dragon's cave in the corner opens his lair; City button |
 | The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
-| Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (lore, rewards, difficulty info) |
+| Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (facts, boss lairs, loot; the lore opens in the Library) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |
 | Dungeon Victory | `DungeonVictoryView.swift` | default | Victory with loot display |
@@ -194,7 +194,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `HubLogoButton` | `ScreenLayout.swift` | Custom logo navigation button |
 | `HubCharacterCard` | `HubCharacterCard.swift` | Hub character summary card |
 | `ItemCardView` | `ItemCardView.swift` | Unified item card (inventory/shop/loot) |
-| `NPCGuideWidget` | `NPCGuideWidget.swift` | Reusable NPC speech card in the forged iron frame (`NPCForgedFrame`, 2026-12-17) + mini button |
+| `NPCGuideWidget` | `NPCGuideWidget.swift` | A coach with one button in the one NPC bubble (`NPCSpeech.swift`, 2026-12-27) + mini button |
 | `IntegratedCharacterCard` | `IntegratedCharacterCard.swift` | Shared hero/opponent equipment grid with portrait |
 | `UnifiedHeroWidget` | `UnifiedHeroWidget.swift` | Compact hero HP/XP/Stamina widget |
 | `PvPStatsWidget` | `PvPStatsWidget.swift` | Arena stats summary widget |

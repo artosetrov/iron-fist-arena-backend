@@ -48,14 +48,17 @@ final class DungeonSelectViewModel {
 
     func loadDeeds() async {
         guard WorldDeed.isAvailable else { return }
+        #if DEBUG
+        if WorldPreviewView.mode != nil { return deeds = WorldPreviewView.deeds }
+        #endif
         let list = await service.worldDeeds()
         deeds = list.map { offers in
             Dictionary(offers.map { offer in (offer.id, offer) }, uniquingKeysWith: { first, _ in first })
         }
     }
 
-    func startDeed(_ id: String) async -> DungeonService.DeedStart {
-        await service.startDeed(id)
+    func startDeed(_ id: String, notch: Int?) async -> DungeonService.DeedStart {
+        await service.startDeed(id, notch: notch)
     }
 
     func hunt(_ beast: WorldBeast) {

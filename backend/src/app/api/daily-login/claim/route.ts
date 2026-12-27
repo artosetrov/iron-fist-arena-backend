@@ -12,6 +12,7 @@ import {
   PREMIUM_ENTITLEMENT_USER_SELECT,
 } from '@/lib/game/premium'
 import { track as trackAnalytics } from '@/lib/analytics'
+import { walletNote } from '@/lib/wallet-ledger'
 
 type LockedDailyLoginRow = {
   currentDay: number
@@ -112,12 +113,12 @@ export async function POST(req: NextRequest) {
       if (reward.type === 'gold') {
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { increment: reward.amount } },
+          data: { gold: { increment: reward.amount }, ...walletNote('daily_login', character_id) },
         })
       } else if (reward.type === 'gems') {
         await tx.user.update({
           where: { id: user.id },
-          data: { gems: { increment: reward.amount } },
+          data: { gems: { increment: reward.amount }, ...walletNote('daily_login', character_id) },
         })
       } else if (reward.type === 'consumable' && reward.itemId) {
         if (!isConsumableType(reward.itemId)) {
@@ -187,6 +188,7 @@ export async function POST(req: NextRequest) {
         await tx.user.update({
           where: { id: user.id },
           data: {
+            ...walletNote('premium_daily', character_id),
             gems: { increment: PREMIUM_DAILY_GEMS },
             premiumGemClaimDate: new Date(),
           },
