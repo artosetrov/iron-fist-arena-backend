@@ -12,9 +12,6 @@ extension GameLanguage {
     var machineOption: Font { self == .en ? DarkFantasyTheme.loreRow : DarkFantasyTheme.loreSpineCyrillic }
     /// Ruslan sits high in its line.
     var machineSink: CGFloat { self == .en ? 0 : LayoutConstants.spaceXS }
-    /// Oswald's line is half again its size: a note is pulled up under its
-    /// title, so a row with a note stays as tall as a row without.
-    var machineNoteLift: CGFloat { -LayoutConstants.spaceXS }
 }
 
 /// Pressed iron goes dim. No sound: each control has its own.
@@ -225,7 +222,7 @@ struct SettingsRowFace<Trailing: View>: View {
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             SettingsPorthole(icon: icon)
-            VStack(alignment: .leading, spacing: language.machineNoteLift) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(language.machineText)
                     .foregroundStyle(ink)
@@ -243,7 +240,10 @@ struct SettingsRowFace<Trailing: View>: View {
         .padding(.leading, LayoutConstants.spaceMS)
         .padding(.trailing, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceSM)
-        .frame(minHeight: 66)
+        // A title and a note in Oswald are 53.4 pt by their line boxes, 69.4
+        // with the padding: every row is 70, with a note or without. The
+        // lines keep their boxes (a row may wrap), nothing is squeezed.
+        .frame(minHeight: 70)
         .background { Image("settings-key-row").resizable() }
         .contentShape(Rectangle())
     }
