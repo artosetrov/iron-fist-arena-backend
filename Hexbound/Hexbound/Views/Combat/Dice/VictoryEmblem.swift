@@ -10,7 +10,8 @@
 //  The horn sounds, two headsman's swords cross, He Who Remembers rises behind
 //  them, spears with skulls fan out, and the banner with VICTORY painted on it
 //  comes down (`hit`). Three pennants unroll under it with the fight's numbers,
-//  the player's own two dice of this match land on them, and the townsfolk of all five
+//  the player's own two dice of this match land on the outer ones, a skull on two
+//  blades is stamped over the rounds, and the townsfolk of all five
 //  races cheer along the lower edge (Art, 2026-12-27; until then they knelt).
 //
 //  One `Canvas`, a pure function of the time. Art: `Assets.xcassets/VictoryEmblem`,
@@ -37,7 +38,7 @@ struct DuelTally: Equatable {
 /// Everything the emblem draws, unpacked once off the main thread. What hangs is
 /// cut into strips, so that it can sway without a clip per strip per frame.
 struct VictoryEmblemArt: @unchecked Sendable {
-    let trophy, sword, rememberer, banner: CGImage
+    let trophy, sword, rememberer, banner, skull: CGImage
     /// The cheering townsfolk, one picture a place in `VictoryCrowd.seats`.
     let people: [CGImage]
     /// The pole with its rings, then the cloth under it.
@@ -69,10 +70,12 @@ struct VictoryEmblemArt: @unchecked Sendable {
         guard let trophy = bitmap("victory-trophy"), let sword = bitmap("victory-sword"),
               let rememberer = bitmap("victory-rememberer"), let banner = bitmap("victory-banner"), let left = bitmap("victory-pennant-left"),
               let right = bitmap("victory-pennant-right"), let middle = bitmap("victory-pennant-middle"),
+              let skull = bitmap("victory-skull"),
               let pole = slice(banner, from: 0, to: clothTop)
         else { return nil }
         return VictoryEmblemArt(
-            trophy: trophy, sword: sword, rememberer: rememberer, banner: banner, people: VictoryCrowd.cut(),
+            trophy: trophy, sword: sword, rememberer: rememberer, banner: banner, skull: skull,
+            people: VictoryCrowd.cut(),
             pole: pole, cloth: strips(banner, from: clothTop, count: 16),
             pennants: [left, right, middle].map { strips($0, from: 0, count: 16) },
             crows: (1...4).compactMap { bitmap("arrival-crow-\($0)") },
@@ -256,6 +259,7 @@ struct VictoryEmblem: View {
         rememberer(art, ctx, f, t)
         pennants(art, ctx, f, t)
         banner(art, ctx, f, t)
+        skull(art, ctx, f, t)
         numbers(ctx, f, t)
         dice(art, ctx, f, t)
 
@@ -483,11 +487,40 @@ struct VictoryEmblem: View {
 
     // MARK: The fight's numbers
 
+    /// The rounds: middle of the digits in screens, their size in units, delay after the hit.
+    private static let roundsY: CGFloat = 0.695, roundsSize: CGFloat = 0.135, roundsAt = 0.72
+
+    /// A skull on two blades between the banner's point and the rounds, where the
+    /// outer pennants have their dice (Art, 2026-12-27: "the place over the rounds
+    /// is empty"). Stamped in together with the number.
+    private func skull(_ art: VictoryEmblemArt, _ ctx: GraphicsContext, _ f: Frame, _ t: Double) {
+        let k = Self.clamp((t - Self.hit - Self.roundsAt) / 0.2)
+        guard k > 0 else { return }
+        // On a short phone the gap is lower than the skull: it stands on the number
+        // and covers the banner's point, never the word.
+        let point = f.pole + f.u * 1.07 * aspect(art.banner) * 0.861
+        let digits = f.h * Self.roundsY - f.u * Self.roundsSize * 0.42
+        let gap = f.u * 0.012
+        let h = min(f.u * 0.215, max(f.u * 0.155, digits - point - gap * 2))
+        let w = h / aspect(art.skull)
+        let at = CGPoint(x: f.mid, y: digits - gap - h / 2)
+        let after = t - Self.hit - Self.roundsAt - 0.2
+        let ring = after > 0 ? exp(-after * 9) * sin(after * 24) * 0.08 * sway : 0
+        let scale = CGFloat(1.8 - 0.8 * Self.out(k) + ring)
+        shade(ctx, CGPoint(x: at.x, y: at.y + h * 0.1), h * 0.85, 0.7 * k)
+        var c = ctx
+        c.opacity = k
+        c.translateBy(x: at.x, y: at.y)
+        c.rotate(by: .radians(sin(t * 0.9) * 0.015 * sway))
+        c.scaleBy(x: scale, y: scale)
+        c.draw(picture(art.skull), in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+    }
+
     private func numbers(_ ctx: GraphicsContext, _ f: Frame, _ t: Double) {
         let u = f.u, d = t - Self.hit
         let side = f.h * 0.713
         let rows: [(value: Int, label: String, color: Color, x: CGFloat, y: CGFloat, size: CGFloat, room: CGFloat, at: Double)] = [
-            (tally.rounds, tally.rounds == 1 ? "ROUND" : "ROUNDS", DarkFantasyTheme.textPrimary, 0, f.h * 0.695, 0.135, 0.27, 0.72),
+            (tally.rounds, tally.rounds == 1 ? "ROUND" : "ROUNDS", DarkFantasyTheme.textPrimary, 0, f.h * Self.roundsY, Self.roundsSize, 0.27, Self.roundsAt),
             (tally.dealt, "DEALT", DarkFantasyTheme.goldBright, -0.292, side, 0.105, 0.215, 0.94),
             (tally.taken, "TAKEN", DarkFantasyTheme.diceSheetHitText, 0.292, side, 0.105, 0.215, 1.06),
         ]
