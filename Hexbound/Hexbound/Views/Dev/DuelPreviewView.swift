@@ -271,6 +271,8 @@ struct DuelPreviewView: View {
         hero.characterName = "Degon"
         hero.avatar = "human_m_knight"
         hero.heroHall = "warcamp"
+        // The Sage would stand over the picture with his advice.
+        hero.statPoints = 0
         hero.currentHp = 380
         let bag = Self.heroBag
         let steps: [(name: String, view: HeroDetailView)] = [
