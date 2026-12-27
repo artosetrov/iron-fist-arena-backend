@@ -1,17 +1,22 @@
 import SwiftUI
 
-/// Daily Tribute — "A · chests of the week" (canvas 2026-11-04).
+/// Daily Tribute — the week's seven chests in the vault (canvas 2026-11-04,
+/// restaged 2026-12-26: Art's "сундук в воздухе, фон обрезан, все сундуки
+/// одинаковые, галочки не кастомные").
 ///
-/// Composition, top to bottom, over the Descent's treasure vault at night:
+/// One painting from the arch to the bottom edge of the screen, and on it,
+/// top to bottom:
 ///   DAILY TRIBUTE · DAY N OF 7 · streak pill (close ✕ top-right)
-///     → today's chest on the floor (`TributeChestStage`): tap or the CTA opens
-///       it, the reward rises out, then the tribute reward card follows
-///     → THIS WEEK's CHESTS: seven chests, wood → iron → gold → day 7's amethyst reliquary
-///     → OPEN THE CHEST / TO THE CASTLE · "Tomorrow: … · wooden chest"
+///     → today's chest on the tribute stone (`TributeChestStage`): its name
+///       and what it holds over it; tap or the CTA opens it, the reward rises
+///       out, then the tribute reward card follows
+///     → the week on a stone ledge (`TributeWeekLedge`): seven different
+///       chests, pauper's box → amethyst reliquary, a wax seal on the opened
+///     → OPEN THE CHEST / TO THE CASTLE · "Tomorrow: … · bone casket"
 ///
 /// Day numbers all come from `vm.displayDay` (BUG-23) — the title, the chest,
 /// the week and the reward card always agree. Rewards are server-authored
-/// (`GameConfig.dailyLoginRewards`); the chest tiers are presentation only.
+/// (`GameConfig.dailyLoginRewards`); the chests are presentation only.
 struct DailyLoginDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -60,15 +65,19 @@ struct DailyLoginDetailView: View {
 
     // MARK: - Backdrop
 
-    /// The treasure vault under the Descent's night grade, a pool of warm
-    /// light where the chest stands, the bottom fading into the panel.
+    /// The treasure vault under the Descent's night grade, painted for a tall
+    /// screen (`bg-tribute-vault`, 9:16): the floor fills the lower half, so
+    /// the stone and the ledge stand on it, and the room runs to the bottom
+    /// edge behind the week instead of ending at a panel. A pool of warm light
+    /// where the chest stands; the bottom sinks into the dark for the buttons.
     private var vault: some View {
         ZStack {
             DescentBackdrop(
-                asset: "rush2-bg-treasure",
+                asset: "bg-tribute-vault",
                 dim: 0.05,
-                focusY: 0.55,
-                lights: [DescentLight(center: CGPoint(x: 0.5, y: 0.62), radius: 0.62, strength: 0.55)]
+                aspect: 1530.0 / 2720.0,
+                focusY: 0.5,
+                lights: [DescentLight(center: CGPoint(x: 0.5, y: 0.55), radius: 0.62, strength: 0.55)]
             )
             DescentVignette(strength: 0.55)
             VStack(spacing: 0) {
@@ -80,7 +89,12 @@ struct DailyLoginDetailView: View {
                 .frame(height: 220)
                 Spacer(minLength: 0)
                 LinearGradient(
-                    colors: [DarkFantasyTheme.bgPrimary.opacity(0), DarkFantasyTheme.bgPrimary],
+                    stops: [
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0), location: 0),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.5), location: 0.35),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.82), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgPrimary.opacity(0.96), location: 1),
+                    ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -112,7 +126,9 @@ struct DailyLoginDetailView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+            // The week takes its own height first; the stage gets the rest.
             weekPanel(rewards: rewards, vm: vm)
+                .layoutPriority(1)
                 .transaction { $0.animation = nil }
         }
     }
@@ -173,21 +189,13 @@ struct DailyLoginDetailView: View {
 
     // MARK: - Week panel
 
+    /// The ledge with the week's chests, the way on, and tomorrow's promise.
+    /// No plate behind it: the vault goes on under all three.
     private func weekPanel(rewards: [DailyReward], vm: DailyLoginPopupViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceMS) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("This Week's Chests")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Spacer()
-                Text("\(vm.claimedCount)/7 opened")
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-            .accessibilityElement(children: .combine)
-
-            TributeWeekStrip(rewards: rewards, displayDay: vm.displayDay, hasClaimed: vm.hasClaimed)
+            TributeWeekLedge(rewards: rewards, displayDay: vm.displayDay, hasClaimed: vm.hasClaimed)
+                // The ledge runs a little past the buttons' column on both sides.
+                .padding(.horizontal, -LayoutConstants.spaceSM)
 
             cta(vm: vm)
                 .padding(.top, LayoutConstants.space2XS)
@@ -195,21 +203,7 @@ struct DailyLoginDetailView: View {
             tomorrowLine(vm: vm)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceMS)
         .padding(.bottom, LayoutConstants.spaceMD)
-        .background(alignment: .top) {
-            DarkFantasyTheme.bgPrimary
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(LinearGradient(
-                            colors: [DarkFantasyTheme.gold.opacity(0), DarkFantasyTheme.goldDim.opacity(0.6), DarkFantasyTheme.gold.opacity(0)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        ))
-                        .frame(height: 1)
-                }
-                .ignoresSafeArea(edges: .bottom)
-        }
     }
 
     @ViewBuilder
@@ -246,7 +240,7 @@ struct DailyLoginDetailView: View {
                 TributeRewardIcon(reward: next, size: LayoutConstants.iconSM + 2)
                 Text(next.label)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text("· \(TributeChestTier(day: next.day).adjective) chest")
+                Text("· \(TributeChest(day: next.day).phrase)")
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             }
             .font(DarkFantasyTheme.body)
