@@ -668,9 +668,27 @@
       "category": "Auth",
       "routes": []
     },
-    "GatePortalOverlay": {
-      "name": "GatePortalOverlay",
-      "path": "Hexbound/Hexbound/Views/Auth/CharacterSelectionView.swift",
+    "GateScene": {
+      "name": "GateScene",
+      "path": "Hexbound/Hexbound/Views/Auth/GateArrivalBackdrop.swift",
+      "category": "Auth",
+      "routes": []
+    },
+    "GateRays": {
+      "name": "GateRays",
+      "path": "Hexbound/Hexbound/Views/Auth/GateArrivalBackdrop.swift",
+      "category": "Auth",
+      "routes": []
+    },
+    "GateOpeningOverlay": {
+      "name": "GateOpeningOverlay",
+      "path": "Hexbound/Hexbound/Views/Auth/GateArrivalBackdrop.swift",
+      "category": "Auth",
+      "routes": []
+    },
+    "GateCrow": {
+      "name": "GateCrow",
+      "path": "Hexbound/Hexbound/Views/Auth/GateArrivalBackdrop.swift",
       "category": "Auth",
       "routes": []
     },

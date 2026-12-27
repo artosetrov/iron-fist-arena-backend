@@ -68,6 +68,15 @@ jobs:
           TOUR_MODEL: iPhone SE
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
 
+      - name: The gate's ENTER and small copies in the log
+        # For a reader who gets the log but not the artifact. The pictures of a
+        # slow runner come seconds late: ENTER is read from the film.
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --break-system-packages opencv-python-headless
+          python3 scripts/film_frames.py "$RUNNER_TEMP/tour"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
