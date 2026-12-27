@@ -47,7 +47,7 @@ VALUES
   (gen_random_uuid(), 'mage.found.intellect',     'Intellect',    '+3%/+6%/+9% Damage',                'percent_damage'::"PassiveBonusType",     NULL,  3, 1,  0, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: spell power
   (gen_random_uuid(), 'mage.found.mana_pool',     'Mana Pool',    '+3%/+6%/+9% Max HP',                'percent_hp'::"PassiveBonusType",         NULL,  3, 1,  80, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: max mana → max HP substitute
   (gen_random_uuid(), 'mage.found.focus',         'Focus',        '+3%/+6%/+9% Damage',                'percent_damage'::"PassiveBonusType",     NULL,  3, 1,  160, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: cast speed
-  (gen_random_uuid(), 'mage.found.resonance',     'Resonance',    '+2%/+4%/+6% Cooldown Reduction',    'cooldown_reduction'::"PassiveBonusType", NULL,  2, 1,  240, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'mage.found.resonance',     'Resonance',    '+3%/+6%/+9% Max HP',    'percent_hp'::"PassiveBonusType", NULL,  3, 1,  240, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'mage.found.arcane_armor',  'Arcane Armor', '+2/+4/+6 Magic Resist',             'flat_magic_resist'::"PassiveBonusType",  NULL,  2, 1,  320, 0, 6, 'mage'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'mage.found.ward',          'Ward',         '+5%/+10%/+15% Damage Reduction',    'damage_reduction'::"PassiveBonusType",   NULL,  5, 1, 400, 0, 6, 'mage'::"CharacterClass", TRUE, FALSE, FALSE, NULL, NULL, NULL), -- PROXY: shield strength
 
@@ -59,21 +59,21 @@ VALUES
   -- Arcanist lane (balance, tier 2) -----------------------------------------
   (gen_random_uuid(), 'mage.arc.focus_flow',      'Focus Flow',     '+5%/+10%/+15% Damage',            'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  200, 80, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: mana regen
   (gen_random_uuid(), 'mage.arc.arcane_might',    'Arcane Might',   '+5%/+10%/+15% Damage',            'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  200, 160, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
-  (gen_random_uuid(), 'mage.arc.chronomancy',     'Chronomancy',    '+3%/+6%/+9% Cooldown Reduction',  'cooldown_reduction'::"PassiveBonusType", NULL,  3, 2,  200, 240, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'mage.arc.chronomancy',     'Chronomancy',    '+5%/+10%/+15% Damage',  'percent_damage'::"PassiveBonusType", NULL,  5, 2,  200, 240, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
 
   -- Cryomancer lane (defense, tier 2) ---------------------------------------
   (gen_random_uuid(), 'mage.cryo.frost',          'Frost',          '+5%/+10%/+15% Damage',            'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  280, 80, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: slow magnitude
   (gen_random_uuid(), 'mage.cryo.freeze',         'Freeze',         '+3%/+6%/+9% Critical Strike Chance', 'flat_crit_chance'::"PassiveBonusType", NULL, 3, 2,  280, 160, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: freeze chance on crit
-  (gen_random_uuid(), 'mage.cryo.glacial',        'Glacial',        '+10%/+20%/+30% Damage Reduction', 'damage_reduction'::"PassiveBonusType",   NULL, 10, 2,  280, 240, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: shield on freeze
+  (gen_random_uuid(), 'mage.cryo.glacial',        'Glacial',        '+8%/+16%/+24% Damage Reduction', 'damage_reduction'::"PassiveBonusType",   NULL, 8, 2,  280, 240, 6, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: shield on freeze
 
   -- Keystones (tier 3, single-rank, cost 3) ---------------------------------
   (gen_random_uuid(), 'mage.key.ignite',          'Ignite',         '+15% Damage (burn spread on kill)','percent_damage'::"PassiveBonusType",    NULL, 15, 3,  120, 320, 3, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
-  (gen_random_uuid(), 'mage.key.manaflow',        'Manaflow',       '+10% Cooldown Reduction (free spell every 3rd)', 'cooldown_reduction'::"PassiveBonusType", NULL, 10, 3, 200, 320, 3, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
-  (gen_random_uuid(), 'mage.key.frostbite',       'Frostbite',      '+25% Damage (vs frozen targets)', 'percent_damage'::"PassiveBonusType",     NULL, 25, 3,  280, 320, 3, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'mage.key.manaflow',        'Manaflow',       '+15% Damage', 'percent_damage'::"PassiveBonusType", NULL, 15, 3, 200, 320, 3, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'mage.key.frostbite',       'Frostbite',      '+18% Damage', 'percent_damage'::"PassiveBonusType",     NULL, 18, 3,  280, 320, 3, 'mage'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
 
   -- Ultimates (tier 4, single-rank, cost 5, isActivatable) ------------------
   (gen_random_uuid(), 'mage.ult.meteor',          'Meteor',         '+15% Damage. Active: Cataclysm.', 'percent_damage'::"PassiveBonusType",     NULL, 15, 4, 160, 400, 5, 'mage'::"CharacterClass", FALSE, TRUE, TRUE, 'aoe_damage'::"TalentSlotAction",      90,  0.7),
-  (gen_random_uuid(), 'mage.ult.timewarp',        'Timewarp',       '+10% Cooldown Reduction. Active: Rewind.', 'cooldown_reduction'::"PassiveBonusType", NULL, 10, 4, 240, 400, 5, 'mage'::"CharacterClass", FALSE, TRUE, TRUE, 'cooldown_reset'::"TalentSlotAction", 180,  0);
+  (gen_random_uuid(), 'mage.ult.timewarp',        'Timewarp',       '+15% Damage. Active: Rewind.', 'percent_damage'::"PassiveBonusType", NULL, 15, 4, 240, 400, 5, 'mage'::"CharacterClass", FALSE, TRUE, TRUE, 'cooldown_reset'::"TalentSlotAction", 180,  0);
 
 WITH n AS (SELECT id, node_key FROM passive_nodes WHERE node_key LIKE 'mage.%')
 INSERT INTO passive_connections (id, from_id, to_id)

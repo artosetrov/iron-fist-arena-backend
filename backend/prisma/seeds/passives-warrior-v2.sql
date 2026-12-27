@@ -82,8 +82,8 @@ VALUES
   (gen_random_uuid(), 'warrior.found.lifesteal',    'Lifesteal',    '+2%/+4%/+6% Life Steal',                  'lifesteal'::"PassiveBonusType",          NULL,  2, 1, 400, 0, 6, 'warrior'::"CharacterClass", TRUE, FALSE, FALSE, NULL, NULL, NULL),
 
   -- Berserker lane (offense, tier 2, x~220→300) ----------------------------
-  (gen_random_uuid(), 'warrior.berserk.rage',       'Rage',         '+4%/+8%/+12% Damage',                     'percent_damage'::"PassiveBonusType",     NULL,  4, 2,  80, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
-  (gen_random_uuid(), 'warrior.berserk.momentum',   'Momentum',     '+3%/+6%/+9% Critical Strike Chance',      'flat_crit_chance'::"PassiveBonusType",   NULL,  3, 2,  80, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: crit-after-kill (30s)
+  (gen_random_uuid(), 'warrior.berserk.rage',       'Rage',         '+5%/+10%/+15% Damage',                     'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  80, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'warrior.berserk.momentum',   'Momentum',     '+4%/+8%/+12% Critical Strike Chance',      'flat_crit_chance'::"PassiveBonusType",   NULL,  4, 2,  80, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: crit-after-kill (30s)
   (gen_random_uuid(), 'warrior.berserk.bloodlust',  'Bloodlust',    '+4%/+8%/+12% Life Steal',                 'lifesteal'::"PassiveBonusType",          NULL,  4, 2,  80, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: only below 50% HP
 
   -- Crusader lane — primary (balance, tier 2, x=430) -----------------------
@@ -92,23 +92,23 @@ VALUES
   (gen_random_uuid(), 'warrior.crus.sanctified',    'Sanctified',   '+10%/+20%/+30% Life Steal',               'lifesteal'::"PassiveBonusType",          NULL, 10, 2,  160, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: heal on block
 
   -- Crusader lane — mirror (balance, tier 2, x=600) ------------------------
-  (gen_random_uuid(), 'warrior.crus.fortitude',     'Fortitude',    '+5%/+10%/+15% Max HP',                    'percent_hp'::"PassiveBonusType",         NULL,  5, 2,  240, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'warrior.crus.fortitude',     'Fortitude',    '+6%/+12%/+18% Max HP',                    'percent_hp'::"PassiveBonusType",         NULL,  6, 2,  240, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'warrior.crus.second_wind',   'Second Wind',  '+10%/+20%/+30% Max HP (threshold heal)',  'percent_hp'::"PassiveBonusType",         NULL, 10, 2,  240, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: threshold heal at 25% HP
   (gen_random_uuid(), 'warrior.crus.aegis',         'Aegis',        '+5%/+10%/+15% Damage Reduction',          'damage_reduction'::"PassiveBonusType",   NULL,  5, 2,  240, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: only below 30% HP
 
   -- Executioner lane (defense grid / theme=finishers, tier 2, x~830→800) ---
   (gen_random_uuid(), 'warrior.exec.ruthless',      'Ruthless',     '+5%/+10%/+15% Damage',                    'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  320, 80, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: crit damage
   (gen_random_uuid(), 'warrior.exec.execute',       'Execute',      '+10%/+20%/+30% Damage',                   'percent_damage'::"PassiveBonusType",     NULL, 10, 2,  320, 160, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: vs enemies < 30% HP
-  (gen_random_uuid(), 'warrior.exec.decapitate',    'Decapitate',   '+5%/+10%/+15% Cooldown Reduction',        'cooldown_reduction'::"PassiveBonusType", NULL,  5, 2,  320, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: skip enemy turn on kill
+  (gen_random_uuid(), 'warrior.exec.decapitate',    'Decapitate',   '+5%/+10%/+15% Damage',        'percent_damage'::"PassiveBonusType", NULL,  5, 2,  320, 240, 6, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: skip enemy turn on kill
 
   -- Keystones (tier 3, single-rank, cost 3) --------------------------------
-  (gen_random_uuid(), 'warrior.key.frenzy',         'Frenzy',       '+7% Damage (Chance of extra strike)',     'percent_damage'::"PassiveBonusType",     NULL,  7, 3,  80, 320, 3, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: 15% extra-strike @ 50% dmg
+  (gen_random_uuid(), 'warrior.key.frenzy',         'Frenzy',       '+15% Damage',     'percent_damage'::"PassiveBonusType",     NULL,  15, 3,  80, 320, 3, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: 15% extra-strike @ 50% dmg
   (gen_random_uuid(), 'warrior.key.bulwark',        'Bulwark',      '+10% Damage Reduction (while >80% HP)',   'damage_reduction'::"PassiveBonusType",   NULL, 10, 3,  200, 320, 3, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'warrior.key.headsman',       'Headsman',     '+15% Damage (crits on <40% HP)',          'percent_damage'::"PassiveBonusType",     NULL, 15, 3,  320, 320, 3, 'warrior'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: 1.8× crit vs low HP
 
   -- Ultimates (tier 4, single-rank, cost 5, isActivatable) ------------------
   (gen_random_uuid(), 'warrior.ult.unleash',        'Unleash the Beast', '+25% Damage (also +10% damage taken). Active: Rampage.', 'percent_damage'::"PassiveBonusType", NULL, 25, 4, 80, 400, 5, 'warrior'::"CharacterClass", FALSE, TRUE, TRUE,  'burst_damage'::"TalentSlotAction",     90, 0.6),
-  (gen_random_uuid(), 'warrior.ult.champion',       'Champion''s Resolve','+20% Armor. Active: Guardian Oath.',               'percent_armor'::"PassiveBonusType",  NULL, 20, 4, 200, 400, 5, 'warrior'::"CharacterClass", FALSE, TRUE, TRUE,  'shield_self'::"TalentSlotAction",      75, 0.5);
+  (gen_random_uuid(), 'warrior.ult.champion',       'Champion''s Resolve','+10% Max HP. Active: Guardian Oath.',               'percent_hp'::"PassiveBonusType",  NULL, 10, 4, 200, 400, 5, 'warrior'::"CharacterClass", FALSE, TRUE, TRUE,  'shield_self'::"TalentSlotAction",      75, 0.5);
   -- NOTE: Unleash's "+10% damage taken" drawback + Champion's "+20% magic resist"
   -- second bonus are NOT applied here (single-bonus-per-node schema). Track as
   -- Phase 1.5 follow-up; see seed header §4.
