@@ -365,9 +365,9 @@ struct HubView: View {
             // NPCGuideOverlay handles full-screen dim + tap-block + bottom placement.
             if shouldShowOnboarding, appState.currentCharacter != nil {
                 NPCGuideOverlay(onBackdropTap: { dismissOnboarding() }) {
-                    // Grothmund voices the hub tour, so he is the one on screen.
+                    // Grotmund voices the hub tour, so he is the one on screen.
                     NPCGuideWidget(
-                        npcTitle: "Grothmund",
+                        npcTitle: "Grotmund",
                         onDismiss: { dismissOnboarding() },
                         npcImageName: NPCSpeaker.tavern.portrait,
                         plainMessage: onboardingSteps[currentOnboardingStep].message,

@@ -109,7 +109,7 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     /// Roman numeral of the seal.
     var numeral: String { ["I", "II", "III"][index] }
 
-    /// Grothmund's line while this trial is the current one.
+    /// Grotmund's line while this trial is the current one.
     var gateLine: String {
         switch self {
         case .firstBattle:
