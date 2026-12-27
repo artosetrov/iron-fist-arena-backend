@@ -457,6 +457,11 @@ struct CityWalker {
         cultist.walked = 40
         return [doctor, thief, rat, knight, digger, butcher, cultist]
     }()
+
+    #if DEBUG
+    /// A resident by name, for the pictures' walk (`CityPreviewView`).
+    static func named(_ id: String) -> CityWalker? { everyone.first { $0.id == id } }
+    #endif
 }
 
 // MARK: - The view

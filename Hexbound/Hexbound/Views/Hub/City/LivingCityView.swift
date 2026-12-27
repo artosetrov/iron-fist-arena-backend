@@ -48,7 +48,29 @@ struct LivingCityView: View {
     private struct Note: Equatable {
         let title: String
         let line: String
+        /// Who or what tells it; the sky has no picture.
+        var picture: Picture?
     }
+
+    /// The teller of a note, close up over its words.
+    private struct Picture: Equatable {
+        let asset: String
+        /// Its lower edge cuts it and has to melt into the dark.
+        let isCutBelow: Bool
+
+        /// A resident is drawn to the waist and cut there.
+        static func resident(_ id: String) -> Picture {
+            Picture(asset: CityTalk.portrait(ofWalker: id), isCutBelow: true)
+        }
+
+        /// A painted thing stands whole, unless its picture runs off below.
+        static func place(_ spot: CitySpot) -> Picture {
+            Picture(asset: spot.art, isCutBelow: spot.isCutBelow)
+        }
+    }
+
+    /// Counts the notes with a picture, so that each one rises anew.
+    @State private var noteTurn = 0
 
     /// The glide from the market to the arena plays once per launch.
     @MainActor private static var hasArrived = false
@@ -106,6 +128,9 @@ struct LivingCityView: View {
         stage.onStorm = { SFXManager.shared.play(.rainAmbient) }
         stage.onStrike = { SFXManager.shared.play(.thunderRumble) }
         stage.onOmen = { HapticManager.heavy() }
+        #if DEBUG
+        CityPreviewView.ask = { show($0) }
+        #endif
         // Half a sign: letters of about 10 pt, the iron straps.
         stage.signs = cityBuildings.compactMap { building in
             CityMap.sign(of: building.id).map { ($0.x, CGFloat(building.label.count) * 5 + 26) }
@@ -180,12 +205,12 @@ struct LivingCityView: View {
         case .walker(let walker):
             stage.startle(walker)
             if CityTalk.topics(for: walker.id).isEmpty {
-                tell(walker.name, walker.line)
+                tell(walker.name, walker.line, picture: .resident(walker.id))
             } else {
                 begin(walker)
             }
         case .spot(let spot):
-            tell(spot.name, spot.line)
+            tell(spot.name, spot.line, picture: .place(spot))
         case .gate:
             hideNote()
             onGate()
@@ -226,14 +251,19 @@ struct LivingCityView: View {
 
     // MARK: - The note
 
-    private func tell(_ title: String, _ line: String) {
+    private func tell(_ title: String, _ line: String, picture: Picture? = nil) {
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
-        let next = Note(title: language.city(title), line: language.city(line))
+        let next = Note(title: language.city(title), line: language.city(line), picture: picture)
+        if picture != nil { noteTurn += 1 }
         shownNote = next
         withAnimation(.easeOut(duration: MotionConstants.fast)) { note = next }
         say(line, after: title)
         noteTimer?.cancel()
+        #if DEBUG
+        // The pictures' walk photographs a note late: there it stays.
+        if CityPreviewView.mode == "1" { return }
+        #endif
         noteTimer = Task { @MainActor in
             // Long enough for the narrator to finish the longest line.
             try? await Task.sleep(for: .seconds(6.5))
@@ -249,9 +279,17 @@ struct LivingCityView: View {
         withAnimation(.easeOut(duration: MotionConstants.fast)) { note = nil }
     }
 
-    /// What somebody in the city has to say, over the wall.
+    /// What somebody in the city has to say, over the wall. A place or a resident tells it
+    /// under its own picture (Art, 2026-12-26: "where is the fountain when you tap it").
     private var noteView: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let picture = shownNote?.picture {
+                // Still: nothing may breathe on under a note that has gone.
+                TalkPortrait(asset: picture.asset, beat: "", height: 176,
+                             fade: picture.isCutBelow ? TalkPortrait.waistFade : 0, isAlive: false)
+                    .id(noteTurn)
+                    .padding(.bottom, picture.isCutBelow ? 0 : LayoutConstants.spaceXS)
+            }
             Text(shownNote?.title ?? "")
                 .font(language.worldNameFont)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -281,6 +319,21 @@ struct LivingCityView: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+
+    #if DEBUG
+    /// The pictures' walk asks in a finger's stead (`CityPreviewView`).
+    private func show(_ ask: CityPreviewView.Ask) {
+        endTalk()
+        switch ask {
+        case .spot(let id):
+            guard let spot = CityMap.spots.first(where: { $0.id == id }) else { return }
+            tell(spot.name, spot.line, picture: .place(spot))
+        case .walker(let id):
+            guard let walker = CityWalker.named(id) else { return }
+            begin(walker)
+        }
+    }
+    #endif
 
     // MARK: - Talk
 
@@ -815,11 +868,21 @@ struct KeeperTalkSheet: View {
 
 /// A half-length picture of whoever is talking. It rises into place, breathes while it waits,
 /// and gives a small nod each time a new line is said. With Reduce Motion it only appears.
+///
+/// A figure drawn to the waist is cut straight by its picture's lower edge: there it melts
+/// into the dark (Art, 2026-12-26: "where is the fade"). Never show such a cut bare.
 struct TalkPortrait: View {
+    /// How much of a waist-length figure melts at its foot.
+    static let waistFade: CGFloat = 0.24
+
     let asset: String
     /// Changes when a new line is said.
     let beat: String
     let height: CGFloat
+    /// The share of the height that melts at the foot; 0 for a thing drawn whole.
+    var fade: CGFloat = TalkPortrait.waistFade
+    /// A place neither breathes nor nods: it only rises.
+    var isAlive = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasRisen = false
@@ -831,6 +894,7 @@ struct TalkPortrait: View {
             .resizable()
             .scaledToFit()
             .frame(height: height)
+            .mask { foot }
             .scaleEffect(x: 1, y: isBreathingIn ? 1.022 : 1, anchor: .bottom)
             .rotationEffect(.degrees(isNodding ? -2.5 : 0), anchor: .bottom)
             .offset(y: (hasRisen ? 0 : height * 0.35) + (isNodding ? -5 : 0))
@@ -843,15 +907,29 @@ struct TalkPortrait: View {
                     return
                 }
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { hasRisen = true }
+                guard isAlive else { return }
                 withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { isBreathingIn = true }
             }
             .onChange(of: beat) {
-                guard !reduceMotion else { return }
+                guard isAlive, !reduceMotion else { return }
                 withAnimation(.easeOut(duration: 0.12)) { isNodding = true }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(130))
                     withAnimation(.spring(response: 0.36, dampingFraction: 0.5)) { isNodding = false }
                 }
             }
+    }
+
+    /// Whole above, gone at the lower edge.
+    @ViewBuilder private var foot: some View {
+        if fade > 0 {
+            LinearGradient(stops: [
+                .init(color: .black, location: 0),
+                .init(color: .black, location: 1 - fade),
+                .init(color: .clear, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+        } else {
+            Color.black
+        }
     }
 }

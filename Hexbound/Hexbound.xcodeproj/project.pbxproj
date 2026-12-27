@@ -10,6 +10,7 @@
 		C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB149D5357B435BAB860D88 /* MinePreviewView.swift */; };
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
 		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
+		C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */; };
 		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
 		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
 		9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */; };
@@ -800,6 +801,7 @@
 		4BB149D5357B435BAB860D88 /* MinePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinePreviewView.swift; sourceTree = "<group>"; };
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
 		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
+		C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPreviewView.swift; sourceTree = "<group>"; };
 		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
 		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
 		CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineScene.swift; sourceTree = "<group>"; };
@@ -1979,6 +1981,7 @@
 				4BB149D5357B435BAB860D88 /* MinePreviewView.swift */,
 				0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */,
 				E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */,
+				C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
@@ -3210,6 +3213,7 @@
 				C280EAA63DAE4DE2A1495717 /* MinePreviewView.swift in Sources */,
 				F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */,
 				E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */,
+				C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
