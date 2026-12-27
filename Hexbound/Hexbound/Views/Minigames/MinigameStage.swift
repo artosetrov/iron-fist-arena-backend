@@ -29,27 +29,6 @@ struct MinigameGoldPill: View {
     }
 }
 
-/// The host's line, in a plate by their head: the NPC frame's iron
-/// (`npcForgedPlate`, 2026-12-17).
-struct MinigameSpeechBubble: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(DarkFantasyTheme.body)
-            .foregroundStyle(DarkFantasyTheme.npcSpeechText)
-            .lineSpacing(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .npcForgedPlate(RoundedRectangle(cornerRadius: LayoutConstants.npcFrameRadius))
-            .depthShadow(.elevated)
-            .animation(MotionConstants.smooth, value: text)
-            .accessibilityAddTraits(.isStaticText)
-    }
-}
-
 /// A capsule on the stage (Fortune's Table entry, the Treasury, the payout line).
 struct MinigameStagePill<Content: View>: View {
     var accent: Color = DarkFantasyTheme.gold

@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "victory-kneeling.png",
+      "filename": "npc-bubble-tail.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "victory-kneeling@2x.png",
+      "filename": "npc-bubble-tail@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "victory-kneeling@3x.png",
+      "filename": "npc-bubble-tail@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }
