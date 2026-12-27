@@ -2,11 +2,11 @@ import SwiftUI
 
 // MARK: - Letters
 
-/// The machine is lettered like the Library: Fell and Pirata in English, Old
-/// Standard and Ruslan in Russian.
+/// Headings and plates are lettered like the Library: Pirata in English, Ruslan
+/// in Russian. Rows and small print are Oswald in both (no serifs here).
 extension GameLanguage {
-    var machineText: Font { self == .en ? DarkFantasyTheme.machineText : DarkFantasyTheme.loreTextCyrillic }
-    var machineNote: Font { self == .en ? DarkFantasyTheme.machineNoteFace : DarkFantasyTheme.machineNoteFaceCyrillic }
+    var machineText: Font { DarkFantasyTheme.machineText }
+    var machineNote: Font { DarkFantasyTheme.machineNoteFace }
     var machineHeading: Font { self == .en ? DarkFantasyTheme.title : DarkFantasyTheme.sectionCyrillic }
     var machineButton: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.loreRowCyrillic }
     var machineOption: Font { self == .en ? DarkFantasyTheme.loreRow : DarkFantasyTheme.loreSpineCyrillic }
@@ -240,7 +240,10 @@ struct SettingsRowFace<Trailing: View>: View {
         .padding(.leading, LayoutConstants.spaceMS)
         .padding(.trailing, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceSM)
-        .frame(minHeight: 66)
+        // A title and a note in Oswald are 53.4 pt by their line boxes, 69.4
+        // with the padding: every row is 70, with a note or without. The
+        // lines keep their boxes (a row may wrap), nothing is squeezed.
+        .frame(minHeight: 70)
         .background { Image("settings-key-row").resizable() }
         .contentShape(Rectangle())
     }
