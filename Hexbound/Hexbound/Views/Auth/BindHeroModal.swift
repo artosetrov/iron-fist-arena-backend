@@ -142,7 +142,7 @@ struct BindHeroModal: View {
 
     private func card(rise: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceMS) {
-            picture(rise: rise)
+            BindHeroPicture(isWalled: isWalled, rise: rise)
 
             Text(title)
                 .font(DarkFantasyTheme.section)
@@ -156,12 +156,7 @@ struct BindHeroModal: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if let offer {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    if offer.giftGold > 0 { purse("icon-gold", offer.giftGold, "gold", DarkFantasyTheme.goldBright) }
-                    if offer.giftGems > 0 { purse("icon-gems", offer.giftGems, "gems", DarkFantasyTheme.cyan) }
-                }
-            }
+            if let offer { BindGiftPurses(offer: offer) }
 
             if let error = vm.errorMessage {
                 Text(error)
@@ -210,51 +205,6 @@ struct BindHeroModal: View {
         }
     }
 
-    /// Stands behind the card's upper edge and takes no room in it.
-    private func picture(rise: CGFloat) -> some View {
-        Group {
-            if isWalled {
-                Image(decorative: "npc-chronicler-check")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: rise)
-            } else {
-                // The wrist stays below the edge: the hand comes out from behind the card.
-                Image(decorative: "bind-gift")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: rise * 1.36)
-                    .frame(height: rise, alignment: .top)
-                    .clipped()
-            }
-        }
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 3)
-        .padding(.top, -LayoutConstants.spaceLG - rise)
-        .padding(.bottom, LayoutConstants.spaceMS)
-    }
-
-    private func purse(_ icon: String, _ amount: Int, _ unit: String, _ color: Color) -> some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image(decorative: icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-            Text(amount.formatted())
-                .font(DarkFantasyTheme.numeral)
-                .foregroundStyle(color)
-            Text(unit)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .padding(.horizontal, LayoutConstants.spaceSM)
-        .frame(maxWidth: .infinity)
-        .frame(height: 48)
-        .forgedWell(tint: color)
-        .accessibilityElement(children: .combine)
-    }
-
     private var title: String {
         if isWalled { return "Sign the book" }
         return offer == nil ? "Bind your hero" : "A gift for your name"
@@ -284,5 +234,68 @@ struct BindHeroModal: View {
     private func leave(to route: AppRoute) {
         appState.dismissActiveModal()
         appState.mainPath.append(route)
+    }
+}
+
+/// The chest in the dead hand, or the Chronicler with his book. Stands behind the
+/// upper edge of a `.modalOverlay()` card, first in it, and takes no room.
+struct BindHeroPicture: View {
+    let isWalled: Bool
+    let rise: CGFloat
+
+    var body: some View {
+        Group {
+            if isWalled {
+                Image(decorative: "npc-chronicler-check")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: rise)
+            } else {
+                // The wrist stays below the edge: the hand comes out from behind the card.
+                Image(decorative: "bind-gift")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: rise * 1.36)
+                    .frame(height: rise, alignment: .top)
+                    .clipped()
+            }
+        }
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 3)
+        .padding(.top, -LayoutConstants.spaceLG - rise)
+        .padding(.bottom, LayoutConstants.spaceMS)
+    }
+}
+
+/// What the bind pays.
+struct BindGiftPurses: View {
+    let offer: GuestBindOffer
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if offer.giftGold > 0 { purse("icon-gold", offer.giftGold, "gold", DarkFantasyTheme.goldBright) }
+            if offer.giftGems > 0 { purse("icon-gems", offer.giftGems, "gems", DarkFantasyTheme.cyan) }
+        }
+    }
+
+    private func purse(_ icon: String, _ amount: Int, _ unit: String, _ color: Color) -> some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image(decorative: icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            Text(amount.formatted())
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(color)
+            Text(unit)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .frame(maxWidth: .infinity)
+        .frame(height: 48)
+        .forgedWell(tint: color)
+        .accessibilityElement(children: .combine)
     }
 }

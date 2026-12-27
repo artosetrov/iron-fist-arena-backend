@@ -34,6 +34,7 @@ struct DuelPreviewView: View {
     @State private var ending: DuelFinaleOverlay?
     @State private var statPoints: Bool?
     @State private var asked: Int?
+    @State private var bindScreen: String?
 
     var body: some View {
         ZStack {
@@ -47,6 +48,12 @@ struct DuelPreviewView: View {
             }
             if let asks = statPoints {
                 NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
+            }
+            if let bindScreen {
+                NavigationStack {
+                    if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
+                }
+                .id(bindScreen)
             }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -92,6 +99,15 @@ struct DuelPreviewView: View {
                     appState.dismissActiveModal()
                     try? await Task.sleep(for: .seconds(1))
                 }
+                for (name, offer) in [("bind email gift", gift), ("bind email wall", wall)] {
+                    appState.guestBind = offer
+                    bindScreen = name
+                    await Self.picture(name)
+                }
+                appState.guestBind = gift
+                bindScreen = "bind hero strip"
+                await Self.picture("bind hero strip")
+                bindScreen = nil
                 appState.claimRewardConfig = ClaimRewardConfig(
                     title: "HE KEEPS HIS WORD", subtitle: "Your hero is bound to your account",
                     goldReward: 1500, gemsReward: 50, xpReward: 0, lootItems: [],

@@ -1,182 +1,31 @@
 import SwiftUI
 import AuthenticationServices
 
-/// Full registration screen for upgrading a guest account.
-/// Supports email/password, Google, and Apple sign-in.
-/// Preserves all progress — character data is transferred to the new identity.
+/// Binding a guest's hero to an email: the second page of `BindHeroModal`, which
+/// has already offered Apple and Google. It was the old Register form until
+/// 2026-12-27 (Art's screenshot: system icons, blue boxes, three fields).
+/// The name of the account is taken from the email; nobody sees it in the game.
 struct UpgradeGuestView: View {
     @Environment(AppState.self) private var appState
     @State private var vm = UpgradeGuestViewModel()
 
+    private var isWalled: Bool { appState.isGuestWalled }
+    private var heroName: String { appState.currentCharacter?.characterName ?? "Your hero" }
+
+    /// How much of the picture stands above the card.
+    private static let rise: CGFloat = 150
+
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            ScreenBackdrop(image: "bg-armory", scrim: .text)
 
-            ScrollView {
-                VStack(spacing: LayoutConstants.spaceLG) {
-                    // Header
-                    VStack(spacing: LayoutConstants.spaceSM) {
-                        Image(decorative: "bind-gift")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 150)
-
-                        Text("Save Your Progress")
-                            .font(DarkFantasyTheme.title)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-
-                        Text(appState.guestGift.map { "Bind your hero to an account and take \($0.giftWords)." }
-                             ?? "Bind your hero to an account and he follows you to any device.")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, LayoutConstants.spaceLG)
-
-                    // Apple & Google — brand-standard (SocialSignInButtons.swift)
-                    SocialSignInButtons(
-                        purpose: .continue,
-                        onApple: {
-                            SFXManager.shared.play(.uiTap)
-                            vm.triggerAppleSignIn(appState: appState)
-                        },
-                        onGoogle: {
-                            SFXManager.shared.play(.uiTap)
-                            Task { await vm.handleGoogleSignIn(appState: appState) }
-                        }
-                    )
-                    .disabled(vm.isLoading)
+            ScrollView(showsIndicators: false) {
+                card
+                    .padding(.top, Self.rise + LayoutConstants.spaceMD)
                     .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Divider — "OR"
-                    HStack(spacing: LayoutConstants.spaceMD) {
-                        Rectangle()
-                            .fill(DarkFantasyTheme.borderSubtle)
-                            .frame(height: 1)
-                        Text("OR")
-                            .font(DarkFantasyTheme.body)
-                            .tracking(1)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            .fixedSize()
-                        Rectangle()
-                            .fill(DarkFantasyTheme.borderSubtle)
-                            .frame(height: 1)
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Email/Password Form
-                    VStack(spacing: LayoutConstants.spaceMD) {
-                        // Email
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Email")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            TextField("", text: $vm.email)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .keyboardType(.emailAddress)
-                                .textContentType(.emailAddress)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                        }
-
-                        // Username
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Username")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            TextField("", text: $vm.username)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .textContentType(.username)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                        }
-
-                        // Password
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Password")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            SecureField("", text: $vm.password)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .textContentType(.newPassword)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-
-                            if vm.password.count > 0 && vm.password.count < 6 {
-                                Text("Minimum 6 characters")
-                                    .font(DarkFantasyTheme.body)
-                                    .foregroundStyle(DarkFantasyTheme.danger)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Error message
-                    if let error = vm.errorMessage {
-                        Text(error)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.danger)
-                            .padding(.horizontal, LayoutConstants.screenPadding)
-                    }
-
-                    // Register button (email/password)
-                    Button {
-                        SFXManager.shared.play(.uiConfirm)
-                        Task { await vm.upgrade(appState: appState) }
-                    } label: {
-                        Text("Create Account")
-                    }
-                    .buttonStyle(.primary(enabled: vm.isValid))
-                    .buttonLoading(vm.isLoading)
-                    .disabled(!vm.isValid || vm.isLoading)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Reassurance
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(DarkFantasyTheme.iconSmall)
-                            .foregroundStyle(DarkFantasyTheme.textSuccess)
-                        Text("All your progress will be kept")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSuccess)
-                    }
-                }
-                .padding(.bottom, LayoutConstants.spaceLG)
+                    .padding(.bottom, LayoutConstants.spaceLG)
             }
+            .scrollDismissesKeyboard(.interactively)
 
             if vm.isLoading {
                 LoadingOverlay()
@@ -190,11 +39,60 @@ struct UpgradeGuestView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Register")
+                Text("Bind by Email")
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
         }
+    }
+
+    private var card: some View {
+        VStack(spacing: LayoutConstants.spaceMD) {
+            BindHeroPicture(isWalled: isWalled, rise: Self.rise)
+
+            Text("\(heroName) follows your email to any device. Everything he has stays his.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let offer = appState.guestGift {
+                BindGiftPurses(offer: offer)
+            }
+
+            StyledTextField(
+                placeholder: "Email",
+                text: $vm.email,
+                assetIcon: "hud-inbox",
+                keyboardType: .emailAddress,
+                autocapitalization: .never
+            )
+            .accessibilityLabel("Email address")
+
+            StyledSecureField(
+                placeholder: "Password, 6 or more",
+                text: $vm.password,
+                assetIcon: "icon-padlock"
+            )
+            .accessibilityLabel("Password, six characters or more")
+
+            if let error = vm.errorMessage {
+                Text(error)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textDanger)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button("Bind my hero") {
+                SFXManager.shared.play(.uiConfirm)
+                vm.username = vm.email.split(separator: "@").first.map(String.init) ?? "player"
+                Task { await vm.upgrade(appState: appState) }
+            }
+            .buttonStyle(.primary(enabled: vm.isValid))
+            .disabled(!vm.isValid || vm.isLoading)
+        }
+        .modalOverlay()
     }
 }
 
@@ -264,7 +162,7 @@ final class UpgradeGuestViewModel {
     }
 
     var isValid: Bool {
-        !email.isEmpty && email.contains("@") && password.count >= 6 && !username.isEmpty
+        !email.isEmpty && email.contains("@") && password.count >= 6
     }
 
     // MARK: - Email/Password Upgrade
