@@ -340,6 +340,31 @@ private struct ItemPlateButtonStyle: ButtonStyle {
     }
 }
 
+/// "Repair (coin) 750": the price in the plate's own ink, big enough to read.
+struct PlatePrice: View {
+    let word: String
+    let amount: Int
+    var isGem = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceXS + 2) {
+            Text.plate(word)
+            Image(decorative: isGem ? "icon-gems" : "icon-gold")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 26, height: 26)
+                .saturation(isEnabled ? 1 : 0.2)
+            Text(amount.formatted())
+                .font(DarkFantasyTheme.itemCardStatTight)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(word) for \(amount) \(isGem ? "gems" : "gold")")
+    }
+}
+
 extension Text {
     /// Words in the button's face, numbers in Oswald: Pirata's zero reads as an eight.
     static func plate(_ string: String, number: Font = DarkFantasyTheme.numeral) -> Text {

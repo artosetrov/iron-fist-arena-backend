@@ -45,7 +45,7 @@ enum ItemModalArtTreatment {
         switch self {
         case .normal: 0
         case .dimmed: -0.15
-        case .drained: -0.3
+        case .drained: -0.12
         }
     }
 
@@ -115,6 +115,8 @@ struct ItemModalCard<Stage: View, Content: View>: View {
     var forge: ItemForgePhase = .idle
     /// A set's own land behind the thing.
     var backdrop: String? = nil
+    /// The light behind the thing when it is not its rarity's: a set's rank.
+    var light: Color? = nil
     @ViewBuilder var stage: () -> Stage
     @ViewBuilder var content: () -> Content
 
@@ -126,7 +128,7 @@ struct ItemModalCard<Stage: View, Content: View>: View {
     @State private var blows: Task<Void, Never>?
 
     private var rarity: ItemRarity { item.rarity }
-    private var tint: Color { DarkFantasyTheme.rarityColor(for: rarity) }
+    private var tint: Color { light ?? DarkFantasyTheme.rarityColor(for: rarity) }
     private var stageHeight: CGFloat { LayoutConstants.itemCardArtTop + artSize }
 
     var body: some View {
@@ -365,6 +367,11 @@ struct ItemModalCardFace: View {
                         .scaledToFill()
                         .frame(width: w, height: scrimTop + LayoutConstants.spaceLG)
                         .clipped()
+                        // Melts into the card before the words begin.
+                        .mask {
+                            LinearGradient(stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
+                                           startPoint: .top, endPoint: .bottom)
+                        }
                         .opacity(0.8)
                 }
 
@@ -504,103 +511,6 @@ struct ItemModalTag: View {
         .overlay(Capsule().stroke(stroke, lineWidth: 1))
         .shadow(color: stroke.opacity(DarkFantasyTheme.opacityMedium), radius: 6)
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 2)
-    }
-}
-
-/// A rubber stamp that lands on the art. Only BROKEN uses it now; an upgrade
-/// verdict is the item's own +N tab (`ItemForgeMark`).
-struct ItemModalStamp: View {
-    enum Kind {
-        case upgraded, failed, protected, broken
-
-        var ink: Color {
-            switch self {
-            case .upgraded: DarkFantasyTheme.textOnGold
-            case .failed, .broken: DarkFantasyTheme.textPrimary
-            case .protected: DarkFantasyTheme.itemCardStampMintInk
-            }
-        }
-
-        var top: Color {
-            switch self {
-            case .upgraded: DarkFantasyTheme.itemCardStampGoldTop
-            case .failed, .broken: DarkFantasyTheme.itemCardStampRedTop
-            case .protected: DarkFantasyTheme.itemCardStampMintTop
-            }
-        }
-
-        var bottom: Color {
-            switch self {
-            case .upgraded: DarkFantasyTheme.itemCardStampGoldBottom
-            case .failed, .broken: DarkFantasyTheme.itemCardStampRedBottom
-            case .protected: DarkFantasyTheme.itemCardStampMintBottom
-            }
-        }
-
-        var edge: Color {
-            switch self {
-            case .upgraded: DarkFantasyTheme.itemCardStampGoldEdge
-            case .failed, .broken: DarkFantasyTheme.itemCardStampRedEdge
-            case .protected: DarkFantasyTheme.itemCardStampMintEdge
-            }
-        }
-
-        var tilt: Double {
-            switch self {
-            case .upgraded, .protected: -8
-            case .failed, .broken: -11
-            }
-        }
-    }
-
-    let title: String
-    var subtitle: String? = nil
-    let kind: Kind
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var landed = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(DarkFantasyTheme.itemCardStamp)
-                .tracking(2)
-            if let subtitle {
-                Text(subtitle)
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .tracking(2)
-            }
-        }
-        .foregroundStyle(kind.ink)
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .fill(LinearGradient(colors: [kind.top, kind.bottom], startPoint: .top, endPoint: .bottom))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                .stroke(kind.edge, lineWidth: 2)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                .stroke(kind.edge.opacity(0.6), lineWidth: 1)
-                .padding(LayoutConstants.spaceXS)
-        )
-        .compositingGroup()
-        .shadow(color: kind.edge.opacity(DarkFantasyTheme.opacityStrong), radius: 12)
-        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 8, y: 6)
-        .rotationEffect(.degrees(kind.tilt))
-        .opacity(landed ? 1 : 0)
-        .offset(y: landed ? 0 : -18)
-        .onAppear {
-            if reduceMotion {
-                landed = true
-            } else {
-                withAnimation(MotionConstants.spring) { landed = true }
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

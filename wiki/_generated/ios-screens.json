@@ -8,8 +8,8 @@
   "counts": {
     "routes": 48,
     "tabs": 0,
-    "screens": 733,
-    "viewFiles": 405,
+    "screens": 742,
+    "viewFiles": 407,
     "routesWithDestination": 45
   },
   "tabs": [],
@@ -486,6 +486,24 @@
     "LorePicture": {
       "name": "LorePicture",
       "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreBook.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreHowToLink": {
+      "name": "LoreHowToLink",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreHowTo.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreHowToSection": {
+      "name": "LoreHowToSection",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreHowTo.swift",
+      "category": "Achievements",
+      "routes": []
+    },
+    "LoreHowToPicture": {
+      "name": "LoreHowToPicture",
+      "path": "Hexbound/Hexbound/Views/Achievements/Library/LoreHowTo.swift",
       "category": "Achievements",
       "routes": []
     },
@@ -3010,6 +3028,36 @@
       "category": "Dungeon",
       "routes": []
     },
+    "WorldPlaceWindow": {
+      "name": "WorldPlaceWindow",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPlaceCard.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldCaveEyes": {
+      "name": "WorldCaveEyes",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPlaceCard.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldLevelChain": {
+      "name": "WorldLevelChain",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPlaceCard.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldDeedPlate": {
+      "name": "WorldDeedPlate",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPlaceCard.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
+    "WorldPlaceAction": {
+      "name": "WorldPlaceAction",
+      "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPlaceCard.swift",
+      "category": "Dungeon",
+      "routes": []
+    },
     "WorldPointCard": {
       "name": "WorldPointCard",
       "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPointCard.swift",
@@ -3224,6 +3272,12 @@
       "category": "Hub",
       "routes": []
     },
+    "TalkShade": {
+      "name": "TalkShade",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "KeeperTalkSheet": {
       "name": "KeeperTalkSheet",
       "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
@@ -3434,6 +3488,12 @@
       "category": "Inventory",
       "routes": []
     },
+    "PlatePrice": {
+      "name": "PlatePrice",
+      "path": "Hexbound/Hexbound/Views/Inventory/ItemCardWidgets.swift",
+      "category": "Inventory",
+      "routes": []
+    },
     "ItemDetailSheet": {
       "name": "ItemDetailSheet",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemDetailSheet.swift",
@@ -3490,12 +3550,6 @@
     },
     "ItemModalTag": {
       "name": "ItemModalTag",
-      "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
-      "category": "Inventory",
-      "routes": []
-    },
-    "ItemModalStamp": {
-      "name": "ItemModalStamp",
       "path": "Hexbound/Hexbound/Views/Inventory/ItemModalCard.swift",
       "category": "Inventory",
       "routes": []

@@ -104,7 +104,12 @@ extension ItemDetailSheet {
         } else if showUpgradeConfirm {
             levelPillLayer(from: currentUpgradeLevel, to: currentUpgradeLevel + 1)
         } else if isBroken {
-            stampLayer(ItemModalStamp(title: "Broken", kind: .broken), crack: true)
+            // The mark on the left says the word; the art shows the crack.
+            VStack(spacing: 0) {
+                Color.clear.frame(height: LayoutConstants.itemCardArtTop)
+                ItemModalCrack()
+                    .aspectRatio(1, contentMode: .fit)
+            }
         }
     }
 
@@ -112,23 +117,6 @@ extension ItemDetailSheet {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ItemForgeLevelTabs(from: from, to: to)
-        }
-    }
-
-    private func stampLayer(_ stamp: ItemModalStamp, crack: Bool) -> some View {
-        ZStack {
-            if crack {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: LayoutConstants.itemCardArtTop)
-                    ItemModalCrack()
-                        .aspectRatio(1, contentMode: .fit)
-                }
-            }
-            VStack(spacing: 0) {
-                Color.clear.frame(height: LayoutConstants.itemCardArtTop)
-                stamp
-                    .frame(maxHeight: .infinity)
-            }
         }
     }
 
@@ -310,12 +298,12 @@ extension ItemDetailSheet {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                if entries.count <= 4 {
+                if entries.count <= 4, !isShort {
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(entries) { statColumn($0, tight: entries.count == 4, struck: struck) }
                     }
                 } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: LayoutConstants.spaceSM) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: entries.count <= 4 ? entries.count : 3), spacing: LayoutConstants.spaceSM) {
                         ForEach(entries) { statCell($0, struck: struck) }
                     }
                 }
@@ -457,7 +445,7 @@ extension ItemDetailSheet {
     private var healthPlate: some View {
         if showsCompare, maxHpDelta != 0 {
             // Beside a long list of stats or a set there is room for a line only.
-            let tight = statEntries.count > 4 || ownSet != nil || brokenSet != nil
+            let tight = isShort || statEntries.count > 4 || ownSet != nil || brokenSet != nil
             if let now = currentMaxHp, now > 0, !tight {
                 let after = max(1, now + maxHpDelta)
                 ItemCardBar(

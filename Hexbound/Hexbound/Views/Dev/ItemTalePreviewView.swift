@@ -99,14 +99,15 @@ struct ItemTalePreviewView: View {
         )
     }
 
-    /// The hero's own potions: two, many, the last one.
+    /// The hero's own potions: two, many, the last one; and one on the shop's shelf.
     private var potions: [Card] {
-        [("health_potion_large", 2), ("health_potion_small", 12), ("stamina_potion_medium", 1)].map { key, count in
-            Card(name: "potion x\(count)", item: Item(
+        [("health_potion_large", 2, "bag"), ("health_potion_small", 12, "bag"), ("stamina_potion_medium", 1, "bag"),
+         ("health_potion_medium", 1, "shop")].map { key, count, mode in
+            Card(name: "potion \(mode) x\(count)", item: Item(
                 id: key, itemName: ConsumableCatalog.displayName(for: key), itemType: .consumable,
-                rarity: ConsumableCatalog.rarity(for: key) ?? .common, itemLevel: 1,
+                rarity: ConsumableCatalog.rarity(for: key) ?? .common, itemLevel: 1, buyPrice: 150,
                 catalogId: key, imageKey: key, quantity: count, consumableType: key
-            ), worn: nil)
+            ), worn: nil, mode: mode)
         }
     }
 
@@ -128,7 +129,8 @@ struct ItemTalePreviewView: View {
 
         SetBookStore.shared.preload(answers.sets, for: appState.currentCharacter?.id)
         ChestStore.shared.bought(tier: 0, slots: 0, offers: answers.chests)
-        for one in answers.cards + potions {
+        // First: a slow runner does not get past the first pictures.
+        for one in potions + answers.cards {
             let wearing = Set(one.wearing ?? [])
             appState.cachedInventory = answers.bag.map { thing in
                 var thing = thing

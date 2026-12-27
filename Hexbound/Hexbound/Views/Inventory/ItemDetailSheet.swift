@@ -257,7 +257,8 @@ struct ItemDetailSheet: View {
                 artSize: artSize(in: geo.size.height),
                 treatment: artTreatment,
                 forge: forgePhase,
-                backdrop: setRank?.backdrop
+                backdrop: setRank?.backdrop,
+                light: setRank?.ink.opacity(0.7)
             ) {
                 cardStage
             } content: {

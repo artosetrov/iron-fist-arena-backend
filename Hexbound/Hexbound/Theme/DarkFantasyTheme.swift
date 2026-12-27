@@ -1148,22 +1148,12 @@ extension DarkFantasyTheme {
     static let itemCardSaved = Color(hex: 0x9AF5C6)
     static let itemCardCrackShadow = Color(hex: 0x1A0606)
     // Stamps on the art: upgraded, failed, protected, broken
-    static let itemCardStampGoldTop = Color(hex: 0xFFE7A0)
-    static let itemCardStampGoldBottom = Color(hex: 0xD4A537)
-    static let itemCardStampGoldEdge = Color(hex: 0xFFF3C4)
-    static let itemCardStampRedTop = Color(hex: 0xB0242C)
-    static let itemCardStampRedBottom = Color(hex: 0x76141A)
-    static let itemCardStampRedEdge = Color(hex: 0xFF9C9C)
     static let itemCardStampMintTop = Color(hex: 0xB8F7D4)
-    static let itemCardStampMintBottom = Color(hex: 0x4CC487)
-    static let itemCardStampMintEdge = Color(hex: 0xE2FFF0)
-    static let itemCardStampMintInk = Color(hex: 0x0E2A1B)
 
     static let itemCardName = Font.custom("Oswald-Regular", size: 26)
     static let itemCardNameLong = Font.custom("Oswald-Regular", size: 22)
     static let itemCardLabel = Font.custom("Oswald-Regular", size: 16)
     static let itemCardValue = Font.custom("Oswald-Regular", size: 20)
-    static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
 
     // The card without a scroll (2026-12-27): the name in Pirata, numbers in Oswald.
     static let itemCardTitle = Font.custom(displayFace, size: 36)
