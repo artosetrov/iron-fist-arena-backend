@@ -17,7 +17,6 @@ import SwiftUI
 ///     - Hero call site → `CharacterPortraitXPInfo`
 ///     - Opponent call site → `CharacterPortraitRankInfo`
 ///     - No extra info → `EmptyPortraitInfo`
-/// - `footer`: ViewBuilder slot rendered below the divider (HP bar, pills, etc.)
 ///
 /// Anything else (XP, rank, rating, prestige, stat points, gold, gems) that differs
 /// between call sites is injected through those slots — never baked into the component.
@@ -27,11 +26,12 @@ import SwiftUI
 /// - The portrait cell is `HeroDollPortrait` (2026-12-18): the hero stands in the
 ///   painted frame he wears (`display.portraitFrameKey`, the standard arch when he
 ///   wears none), level on a gold seal, class on an iron stud, name on the iron
-///   ribbon, the class line, then the `portraitInfo` slot
+///   ribbon, the class line, the `portraitInfo` slot, then the HP bar (2026-12-27, Art:
+///   HP under the avatar; the footer that held it is gone)
 /// - Low HP: the window reddens and the frame's glow pulses (`glowPulse`)
 /// - Uses `ItemCardView` for every slot — painted slots, no manual re-inventions
 @MainActor
-struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Footer: View>: View {
+struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: View {
     // MARK: - Inputs
 
     let display: Display
@@ -47,7 +47,6 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
     var backdrop: String? = nil
 
     @ViewBuilder var portraitInfo: () -> PortraitInfo
-    @ViewBuilder var footer: () -> Footer
 
     // MARK: - Body
 
@@ -57,22 +56,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             equipmentGrid
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.top, LayoutConstants.heroCardPadding)
-                .padding(.bottom, LayoutConstants.spaceLG)
-
-            // ═══ DIVIDER ═══
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, DarkFantasyTheme.borderSubtle, .clear],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
-                .padding(.horizontal, LayoutConstants.heroCardPadding)
-
-            // ═══ FOOTER SLOT (HP bar, pills, etc.) ═══
-            footer()
-                .padding(LayoutConstants.heroCardPadding)
+                .padding(.bottom, LayoutConstants.spaceMS)
         }
         // The hall is painted 9:16, taller than the card: clipping hides what
         // sticks out above and below, but it still took the touches there (the
@@ -96,7 +80,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .clipped()
                 // Slots stay readable: the room falls into shadow at the top,
-                // around the edges and under the HP bar; the alcove behind the
+                // around the edges and at the foot; the alcove behind the
                 // portrait keeps its firelight.
                 // Darker room so the worn gear carries the eye (Art, 2026-12-21).
                 DarkFantasyTheme.bgAbyss.opacity(0.32)
@@ -192,6 +176,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
             isLowHp: display.hpPercentage < 0.25,
             prestige: display.prestigeLevel,
             seed: display.id,
+            hp: .init(current: display.currentHp, max: display.maxHp),
             size: CGSize(width: width, height: height),
             info: portraitInfo
         )
@@ -306,26 +291,6 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View, Fo
 /// "ring2" → "ring", "helmet" → "helmet" — for VoiceOver on empty slots.
 private func emptySlotName(_ slot: String) -> String {
     slot.trimmingCharacters(in: .decimalDigits)
-}
-
-// MARK: - Convenience initializers for common call-site shapes
-
-extension IntegratedCharacterCard where PortraitInfo == EmptyPortraitInfo {
-    /// Initializer for call sites that don't want any extra info under the class tag.
-    init(
-        display: Display,
-        equippedItems: [Item],
-        onTapPortrait: (() -> Void)? = nil,
-        onTapSlot: ((Item) -> Void)? = nil,
-        @ViewBuilder footer: @escaping () -> Footer
-    ) {
-        self.display = display
-        self.equippedItems = equippedItems
-        self.onTapPortrait = onTapPortrait
-        self.onTapSlot = onTapSlot
-        self.portraitInfo = { EmptyPortraitInfo() }
-        self.footer = footer
-    }
 }
 
 /// Torchlight breathing in the hero's hall: two warm pools, high left and right,

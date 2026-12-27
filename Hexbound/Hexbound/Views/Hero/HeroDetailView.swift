@@ -407,14 +407,6 @@ struct HeroDetailView: View {
                                         xpPercentage: char.xpPercentage,
                                         isMaxLevel: char.level >= (cache.gameConfig?.maxLevel ?? Character.maxLevel)
                                     )
-                                },
-                                footer: {
-                                    HPBarView(
-                                        currentHp: char.currentHp,
-                                        maxHp: char.maxHp,
-                                        size: .large,
-                                        label: "HP"
-                                    )
                                 }
                             )
 

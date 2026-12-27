@@ -205,7 +205,7 @@ Character summary display. Contexts: `.hub`, `.arena`, `.dungeon`, `.hero`, `.wo
 - Deprecated: `HubCharacterCard.swift`, `HubCharacterCardWrapper`
 
 ### HeroIntegratedCard
-Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment grid + footer.
+Equipment-first layout on Hero page (INVENTORY tab only). Portrait (with HP under it) + equipment grid; no footer.
 - Component: `Views/Components/IntegratedCharacterCard.swift` (generic: your hero, and someone else's on a profile)
 - A guest sees `GuestOathBanner` above the card (2026-12-23, Art: "компактнее и заметнее"): one 64 pt parchment strip (`scroll-parchment`), the unstamped wax seal (`guest-oath-seal`, cut from the oath scroll, Higgsfield `5ab0e3d8…`), two lines in ink and a gold "Sign Up" plate; the whole strip is the button and opens `AppRoute.upgradeGuest`.
 - The card's hall painting is taller than the card and `.clipped()` does not clip touches: a `scaledToFill` background takes `.allowsHitTesting(false)`, or it eats the taps of its neighbours.
@@ -222,7 +222,7 @@ Equipment-first layout on Hero page (INVENTORY tab only). Portrait + equipment g
 - New thing to try on = an `AppearanceItem`; no new gallery view.
 - **Portrait = the hero in his frame** (2026-12-18, `HeroDollPortrait`): a 2×3 cell holding the painted portrait frame the hero wears (`display.portraitFrameKey` → `PortraitFrameArt.worn`, the standard arch when null), the whole figure in its window, the level on the gold seal (`hero-level-seal`, upper right), the class crest on the kit's round stud (upper left), the name on the iron ribbon across the frame's foot (`HeroNameRibbon`), the class line, then the `portraitInfo` slot. Low HP reddens the window and pulses the frame's glow. Sizes are fractions of the cell: `LayoutConstants.heroFrame*`. Do not bring back the full-bleed avatar, the glow border or the shimmer.
 - `portraitInfo`: `CharacterPortraitXPInfo` (your hero: the kit's `ForgedProgressBar` + "XP n / m") or `CharacterPortraitRankInfo` (a rival: tier crest, tier, rating).
-- Footer: HP is the hero's forged bar (`HPBarView(size: .large)`, rails 30 pt, number in the window)
+- HP is the hero's forged bar at the foot of the portrait cell, under `portraitInfo` (2026-12-27, Art: "HP under the avatar, the avatar higher"): `HeroDollPortrait(hp:)`. With `hp` the hero stands as high as his own frame's crest allows (`PortraitFrameArt.spillAbove`, `heroFrameCrestRise`), and the window narrows when a short cell or a tall crest leaves no room (`heroFrameFoot`). Something new in the cell → raise `heroFrameFoot`. The gate's hero cards pass no `hp` and keep `heroFrameHeadroom`
 - **Slots** are painted (`ItemCardView(.equipment(...))`, see below): no E tag in the doll, durability is the bar along the bottom of the opening, an empty socket shows its slot icon and — with `onTapEmptySlot` — the painted plus that leads to the Shop
 - Layout tokens: `LayoutConstants.hero*` for card/slot sizing and bar heights
 - Stance is separate `StanceDisplayView` below the card

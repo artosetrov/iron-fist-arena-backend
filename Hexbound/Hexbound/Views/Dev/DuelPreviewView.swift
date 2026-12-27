@@ -9,6 +9,7 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `doll`: the hero card on the Hero screen in the lowest and the tallest frames.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
@@ -28,6 +29,7 @@ struct DuelPreviewView: View {
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
+    @State private var doll: Character?
 
     var body: some View {
         ZStack {
@@ -36,6 +38,7 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
+            if let doll { dollCard(doll) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
@@ -170,6 +173,7 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
+        if name == "doll" { return await dolls() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
@@ -228,6 +232,36 @@ struct DuelPreviewView: View {
         model.cancel()
         vm = nil
         await wait(0.6)
+    }
+
+    /// The hero card alone, one frame after another; the last hero is almost dead.
+    private func dolls() async {
+        for key in ["bone-carver", PortraitFrameArt.standardKey, "dragon-hoard", "arena-gold"] {
+            var hero = MockData.character
+            hero.portraitFrame = key
+            if key == "arena-gold" { hero.currentHp = 90 }
+            doll = hero
+            await wait(3)
+            stop("doll \(key)")
+            await wait(6)
+        }
+        doll = nil
+    }
+
+    /// The rows under the HP bar wear the frames with the tallest crests.
+    private static let dollGear: [Item] = {
+        let worn = [("helmet", "rare"), ("chest", "epic"), ("weapon", "epic"), ("relic", "legendary"), ("ring", "common")]
+        let json = worn.map {
+            #"{"id":"doll-\#($0.0)","itemName":"\#($0.0)","itemType":"\#($0.0)","rarity":"\#($0.1)","itemLevel":20,"upgradeLevel":7,"isEquipped":true,"equippedSlot":"\#($0.0)"}"#
+        }
+        return (try? JSONDecoder().decode([Item].self, from: Data("[\(json.joined(separator: ","))]".utf8))) ?? []
+    }()
+
+    private func dollCard(_ hero: Character) -> some View {
+        IntegratedCharacterCard(display: hero, equippedItems: Self.dollGear) {
+            CharacterPortraitXPInfo(experience: hero.experience ?? 0, xpNeeded: hero.xpNeeded, xpPercentage: hero.xpPercentage)
+        }
+        .id(hero.portraitFrame)
     }
 
     /// The finale alone, in the time a real one takes.
