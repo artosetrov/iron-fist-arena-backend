@@ -50,7 +50,6 @@ enum TributeChest: Int, CaseIterable {
     /// Day 7 closes the week: the amethyst reliquary, lit violet instead of gold.
     var isBonus: Bool { self == .amethyst }
 
-    static func isBonusDay(_ day: Int) -> Bool { TributeChest(day: day).isBonus }
 }
 
 // MARK: - Reward icon

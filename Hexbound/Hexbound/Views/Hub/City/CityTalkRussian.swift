@@ -10,7 +10,7 @@ extension CityTalk {
         "Kazzar": "Каззар",
         "Snirk": "Снирк",
         "Rix": "Рикс",
-        "Grothmund": "Гротмунд",
+        "Grotmund": "Гротмунд",
         "Thorgul": "Торгул",
         "Velmor": "Велмор",
         "The Herald": "Глашатай",

@@ -80,12 +80,6 @@ struct TavernPose {
     }
 }
 
-struct TavernSprite: Identifiable {
-    let id: String
-    let asset: String
-    let frame: CGRect
-}
-
 enum TavernSceneArt {
     static let size = CGSize(width: 1536, height: 2752)
 

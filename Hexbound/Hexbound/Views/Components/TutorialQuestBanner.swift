@@ -167,7 +167,7 @@ struct TutorialQuestBanner: View {
 // MARK: - Quest medallion (Hub right rail)
 
 /// The current NPC quest as a round icon in the Hub's right rail, next to
-/// Daily Login / Daily Quests / Inbox. Grothmund's painted medallion with a
+/// Daily Login / Daily Quests / Inbox. Grotmund's painted medallion with a
 /// gold progress ring (1/3 = a third of the ring) and a glow that keeps
 /// blinking while the quest is open. Tapping it opens `QuestSheet`.
 /// Replaced the full-width banner, which covered the city (Art, 2026-12-17).
@@ -240,7 +240,7 @@ struct QuestMedallionIcon: View {
     }
 }
 
-/// Bottom card opened from the quest medallion: Grothmund's line and the
+/// Bottom card opened from the quest medallion: Grotmund's line and the
 /// quest row with its reward and the button that goes there.
 struct QuestSheet<Row: View>: View {
     let npcMessage: String
