@@ -4,7 +4,7 @@ import SwiftUI
 /// screen. LOOKS, FRAMES and HALLS dress the same stage — he stands across the
 /// whole width in his room; under him his name, one strip with everything to try on
 /// and one button: buy, equip, or how to earn it. Paid looks go through a
-/// confirmation sheet that shows the price and the balance after.
+/// question (`LookPurchaseCard`) that shows the price and the balance after.
 struct AppearanceEditorDetailView: View {
     private enum Tab: Int {
         case looks, frames, halls
@@ -19,8 +19,15 @@ struct AppearanceEditorDetailView: View {
     /// Which side the next look slides in from.
     @State private var direction: CGFloat = 1
 
-    /// The look's window in the purchase sheet.
-    private static let sheetWindow: CGFloat = 120
+    /// Opens with this look chosen and the question asked: for the pictures (`DuelPreviewView`).
+    private let asksFor: String?
+
+    init(asksFor: String? = nil) {
+        self.asksFor = asksFor
+    }
+
+    /// While the question is up, only what is on its card can be pressed.
+    private var isAsking: Bool { vm?.showPurchaseConfirm ?? false }
 
     private var tab: Tab { Tab(rawValue: tabIndex) ?? .looks }
 
@@ -66,20 +73,41 @@ struct AppearanceEditorDetailView: View {
                         case .halls: await hallsVM.load()
                         }
                     }
+                    .accessibilityHidden(isAsking)
                 }
             }
+
+            if let vm, vm.showPurchaseConfirm, let skin = vm.selectedSkin, let status = vm.selectedStatus {
+                LookPurchaseCard(
+                    skin: skin,
+                    status: status,
+                    gold: appState.currentCharacter?.gold ?? 0,
+                    gems: appState.currentCharacter?.gems ?? 0,
+                    onBuy: { vm.confirmPurchase() },
+                    onCancel: { vm.showPurchaseConfirm = false }
+                )
+                .transition(.opacity)
+                .zIndex(ZLayer.modal)
+            }
         }
+        .animation(.easeOut(duration: MotionConstants.overlayFade), value: isAsking)
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton()
+                    // Hidden in place: hiding the whole bar would make the page jump.
+                    .opacity(isAsking ? 0 : 1)
+                    .disabled(isAsking)
+                    .accessibilityHidden(isAsking)
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 Text("Appearance")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .opacity(isAsking ? 0 : 1)
+                    .accessibilityHidden(isAsking)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
@@ -97,28 +125,21 @@ struct AppearanceEditorDetailView: View {
                 }
                 .buttonStyle(.forgedIcon(.round))
                 .accessibilityLabel("Switch hero")
+                .opacity(isAsking ? 0 : 1)
+                .disabled(isAsking)
+                .accessibilityHidden(isAsking)
             }
             .noGlassPlatter()
-        }
-        .sheet(
-            isPresented: Binding(
-                get: { vm?.showPurchaseSheet ?? false },
-                set: { vm?.showPurchaseSheet = $0 }
-            ),
-            onDismiss: { vm?.purchaseSheetDismissed() }
-        ) {
-            if let vm {
-                purchaseSheet(vm: vm)
-                    .presentationDetents([.height(580), .large])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(DarkFantasyTheme.bgSecondary)
-            }
         }
         .onAppear {
             if vm == nil {
                 let newVM = AppearanceEditorViewModel(appState: appState, cache: cache)
                 vm = newVM
                 Task { await newVM.fetchSkins() }
+                if let asksFor {
+                    newVM.selectedSkinKey = asksFor
+                    newVM.showPurchaseConfirm = true
+                }
             }
             if hallsVM == nil {
                 hallsVM = HeroHallsViewModel(appState: appState)
@@ -379,117 +400,147 @@ struct AppearanceEditorDetailView: View {
             Text(how)
         }
     }
+}
 
-    // MARK: - Purchase Sheet
+// MARK: - The question before a look is bought
 
-    @ViewBuilder
-    private func purchaseSheet(vm: AppearanceEditorViewModel) -> some View {
-        if let skin = vm.selectedSkin, let status = vm.selectedStatus {
-            let rarityColor = DarkFantasyTheme.rarityColor(for: skin.itemRarity)
+/// The game's own dialog in place of the iOS sheet (2026-12-27, after the stat
+/// points'): the look in the standard arch rises over the card's edge, under it
+/// what it is, what is left in the purse, and the answers.
+private struct LookPurchaseCard: View {
+    let onBuy: () -> Void
+    let onCancel: () -> Void
 
+    /// What was asked. Kept: the gems are taken and the look is worn on the tap,
+    /// while the card still fades.
+    @State private var skin: AppearanceSkin
+    @State private var status: SkinStatus
+    @State private var gold: Int
+    @State private var gems: Int
+
+    /// The look's window, and how much of it stands above the card.
+    private static let window: CGFloat = 120
+    private static let rise: CGFloat = 70
+
+    init(
+        skin: AppearanceSkin, status: SkinStatus, gold: Int, gems: Int,
+        onBuy: @escaping () -> Void, onCancel: @escaping () -> Void
+    ) {
+        _skin = State(initialValue: skin)
+        _status = State(initialValue: status)
+        _gold = State(initialValue: gold)
+        _gems = State(initialValue: gems)
+        self.onBuy = onBuy
+        self.onCancel = onCancel
+    }
+
+    private var rarityColor: Color { DarkFantasyTheme.rarityColor(for: skin.itemRarity) }
+
+    var body: some View {
+        GameModal(accent: rarityColor, dismissOnBackdropTap: false, onDismiss: onCancel) {
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("Confirm Purchase")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .padding(.top, LayoutConstants.spaceLG)
+                portrait
 
-                let tile = CGSize(
-                    width: Self.sheetWindow,
-                    height: (Self.sheetWindow * LayoutConstants.heroFrameWindowAspect).rounded()
-                )
-                ZStack {
-                    DarkFantasyTheme.bgTertiary
-                    editorSkinImage(skin)
-                }
-                .frame(width: tile.width, height: tile.height)
-                .clipped()
-                .portraitFrame(.standard, tile: tile)
-                .padding(.vertical, Self.sheetWindow * 0.18)
-                .dualShadow(glowColor: rarityColor.opacity(0.35), glowRadius: 14, depth: .elevated)
-                .accessibilityHidden(true)
+                ForgedTag(text: skin.rarity.uppercased(), ink: rarityColor, dot: rarityColor)
 
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    ForgedTag(text: skin.rarity.uppercased(), ink: rarityColor, dot: rarityColor)
-                    Text(skin.displayName)
-                        .font(DarkFantasyTheme.title)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Text("Cosmetic only — stats don't change")
+                    Text(skin.name)
+                        .font(DarkFantasyTheme.section)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                    Text("Only a look. Stats don't change.")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+                ForgedDivider(railHeight: 7)
+                    .frame(height: 14)
+                    .padding(.horizontal, LayoutConstants.spaceLG)
+
+                balanceLeft
 
                 VStack(spacing: LayoutConstants.spaceSM) {
-                    confirmRow("Price") { priceDisplay(status, balance: nil) }
-                    confirmRow("Balance after") { priceDisplay(status, balance: balance(for: status)) }
+                    buyButton
+                    Button("Cancel", action: onCancel)
+                        .buttonStyle(.ghost)
                 }
-                .padding(LayoutConstants.spaceMD)
-                .forgedPanel(small: true)
-                .padding(.horizontal, LayoutConstants.spaceMD)
-
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Cancel") {
-                        vm.showPurchaseSheet = false
-                    }
-                    .buttonStyle(.ghost)
-
-                    if case .gems = status {
-                        Button("Buy & Equip") {
-                            vm.confirmPurchase()
-                        }
-                        .buttonStyle(.premium)
-                    } else {
-                        Button("Buy & Equip") {
-                            vm.confirmPurchase()
-                        }
-                        .buttonStyle(.primary)
-                    }
-                }
-                .padding(.horizontal, LayoutConstants.spaceMD)
-
-                Spacer(minLength: 0)
             }
         }
+        .accessibilityAddTraits(.isModal)
     }
 
-    private func balance(for status: SkinStatus) -> Int {
-        let character = appState.currentCharacter
-        switch status {
-        case .gems(let price): return (character?.gems ?? 0) - price
-        case .gold(let price): return (character?.gold ?? 0) - price
-        case .equipped, .owned: return 0
+    private var portrait: some View {
+        let art = PortraitFrameArt.standard
+        let tile = CGSize(
+            width: Self.window,
+            height: (Self.window * LayoutConstants.heroFrameWindowAspect).rounded()
+        )
+        return ZStack {
+            DarkFantasyTheme.bgTertiary
+            CachedAssetImage(key: skin.resolvedImageKey, url: skin.imageUrl, systemIcon: "person.fill")
         }
+        .frame(width: tile.width, height: tile.height)
+        .clipped()
+        .portraitFrame(art, tile: tile)
+        .dualShadow(glowColor: rarityColor.opacity(0.35), glowRadius: 14, depth: .elevated)
+        .padding(.top, -LayoutConstants.spaceLG - Self.rise)
+        .padding(.bottom, Self.window * art.spillBelow)
+        .accessibilityHidden(true)
     }
 
-    /// `balance == nil` shows the price; otherwise the remaining balance in the same currency.
     @ViewBuilder
-    private func priceDisplay(_ status: SkinStatus, balance: Int?) -> some View {
+    private var balanceLeft: some View {
         switch status {
         case .gems(let price):
-            CurrencyDisplay(gold: 0, gems: balance ?? price, size: .mini, currencyType: .gems, animated: false)
+            balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
         case .gold(let price):
-            CurrencyDisplay(gold: balance ?? price, size: .mini, currencyType: .gold, animated: false)
+            balanceRow("Gold left", value: gold - price, color: DarkFantasyTheme.goldBright)
         case .equipped, .owned:
             EmptyView()
         }
     }
 
-    private func confirmRow<Content: View>(_ label: String, @ViewBuilder value: () -> Content) -> some View {
+    private func balanceRow(_ label: String, value: Int, color: Color) -> some View {
         HStack {
             Text(label)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()
-            value()
+            Text(value.formatted())
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(color)
+        }
+        .padding(.horizontal, LayoutConstants.spaceXS)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Gems buy on the amethyst plate, gold on gold.
+    @ViewBuilder
+    private var buyButton: some View {
+        switch status {
+        case .gems(let price):
+            Button(action: onBuy) { buyLabel("icon-gems", price) }
+                .buttonStyle(.premium)
+                .accessibilityLabel("Buy and equip for \(price) gems")
+        case .gold(let price):
+            Button(action: onBuy) { buyLabel("icon-gold", price) }
+                .buttonStyle(.primary)
+                .accessibilityLabel("Buy and equip for \(price) gold")
+        case .equipped, .owned:
+            EmptyView()
         }
     }
 
-    // MARK: - Skin Image Helper
-
-    private func editorSkinImage(_ skin: AppearanceSkin) -> some View {
-        CachedAssetImage(
-            key: skin.resolvedImageKey,
-            url: skin.imageUrl,
-            systemIcon: "person.fill"
-        )
+    private func buyLabel(_ icon: String, _ price: Int) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text("Buy & Equip")
+            Image(decorative: icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+            Text(price.formatted())
+                .font(DarkFantasyTheme.numeral)
+        }
     }
 }
