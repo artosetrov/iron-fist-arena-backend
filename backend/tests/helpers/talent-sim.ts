@@ -38,7 +38,7 @@ export function hero(cls: string, L: number, rar: string, b: B): any {
   const g = gear(cls, L, rar); for (const i of g) for (const [k, x] of Object.entries<number>(i.stats)) s[k] += x
   const p = aggregatePassiveBonuses(Object.entries(b).map(([k, r]) => ({ bonusType: by[k].bt, bonusStat: by[k].bs, bonusValue: by[k].v * r })))
   const hp = 80 + 5 * s.vit + 3 * s.end + p.flatHp, ar = 2 * s.end + .5 * s.str + p.flatArmor, mr = 2 * s.wis + .5 * s.int + p.flatMagicResist
-  return { id: cls, name: cls, class: cls, level: L, ...s, maxHp: Math.floor(hp * (1 + p.percentHp / 100)), armor: Math.floor(ar * (1 + p.percentArmor / 100)), magicResist: Math.floor(mr * (1 + p.percentMagicResist / 100)), passiveBonuses: p, combatStance: { attack: 'chest', defense: 'chest' }, trait: weaponTrait(g.find((i) => i.type === 'weapon')?.id), gear: gearPowerFor(g.map((i) => ({ itemType: i.type, rarity: i.rarity }))) }
+  return { id: cls, name: cls, class: cls, level: L, ...s, maxHp: Math.floor(hp * (1 + p.percentHp / 100)), armor: Math.floor(ar * (1 + p.percentArmor / 100)), magicResist: Math.floor(mr * (1 + p.percentMagicResist / 100)), passiveBonuses: p, combatStance: { attack: 'chest', defense: 'chest' }, trait: weaponTrait(g.find((i: any) => i.type === 'weapon')?.id), gear: gearPowerFor(g.map((i: any) => ({ itemType: i.type, rarity: i.rarity }))) }
 }
 function runes(cls: string, L: number, b: B) {
   const out: any = { atk: Array(6).fill(null), grd: Array(6).fill(null) }, sock: any = socketsForLevel(L), rk: any = { great: 0, path: 1, lesser: 2 }
