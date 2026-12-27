@@ -76,7 +76,7 @@ struct LivingLoot: View {
         .onAppear {
             guard !hasPlayedSting else { return }
             hasPlayedSting = true
-            AudioManager.shared.playSting("victory-fanfare.mp3")
+            AudioManager.shared.playVictorySting()
             #if DEBUG
             LivingPreviewView.clearTable = { items = [] }
             #endif
