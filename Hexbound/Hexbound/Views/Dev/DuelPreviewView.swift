@@ -249,7 +249,8 @@ struct DuelPreviewView: View {
     private func hudScreens() async {
         var hero = MockData.character
         hero.avatar = "human_m_knight"
-        hero.currentHp = 380
+        hero.currentHp = 560
+        hero.statPoints = 0
         appState.currentCharacter = hero
         appState.cachedInventory = Self.heroBag
         appState.dailyLoginCanClaim = true
@@ -260,6 +261,7 @@ struct DuelPreviewView: View {
         for place in [HeroPlace.city, .map] {
             hud = place
             await wait(14)
+            appState.unreadMailCount = 3
             await hold("hud \(place.spokenName)")
         }
         hud = nil

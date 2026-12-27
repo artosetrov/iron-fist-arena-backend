@@ -267,7 +267,7 @@ struct HubView: View {
                     ) { showQuestSheet = true }
                 }
 
-                HudCircle(icon: "icon-map", label: "To the open world", action: leaveCity)
+                HudCircle(icon: "hud-circle-map", label: "To the open world", action: leaveCity)
                 HudCommonCircles(isTourStop: true)
 
                 FloatingSoundToggle(size: 50)

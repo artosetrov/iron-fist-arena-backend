@@ -517,16 +517,13 @@ struct OpenWorldView: View {
     /// The city, the whole world, then what the city has too. A card that comes up
     /// to them on a short phone sends the common ones away until it is down.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
-        let isCrowded = selection.map { !layout.fitsCircles(over: shape(of: $0)) } ?? false
-        return VStack(spacing: LayoutConstants.spaceSM) {
+        VStack(spacing: LayoutConstants.spaceSM) {
             HudCircle(icon: "icon-city", label: "To the city", action: leave)
-            HudCircle(icon: stage.isFar ? figurine : "icon-map",
+            HudCircle(icon: stage.isFar ? figurine : "hud-circle-map",
                       label: stage.isFar ? "Back to your hero" : "See the whole world") { toggleWorld(vm) }
+                .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 2, over: shape(of: $0)) } ?? false))
             VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
-                .opacity(isCrowded ? 0 : 1)
-                .allowsHitTesting(!isCrowded)
-                .accessibilityHidden(isCrowded)
-                .animation(reduceMotion ? nil : MotionConstants.snappy, value: isCrowded)
+                .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 6, over: shape(of: $0)) } ?? false))
         }
         .padding(.top, layout.navTop)
         .padding(.trailing, LayoutConstants.screenPadding)
@@ -1409,6 +1406,20 @@ private struct SignpostTip: Shape {
     }
 }
 
+/// Circles a card has no room for fade until it is down.
+private struct StepsAway: ViewModifier {
+    let isAway: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isAway ? 0 : 1)
+            .allowsHitTesting(!isAway)
+            .accessibilityHidden(isAway)
+            .animation(reduceMotion ? nil : MotionConstants.snappy, value: isAway)
+    }
+}
+
 // MARK: - Layout
 
 private struct WorldLayout: Equatable {
@@ -1449,10 +1460,11 @@ private struct WorldLayout: Equatable {
     var navTop: CGFloat { heroBottom + Self.heroGap }
     var headerBottom: CGFloat { heroBottom }
 
-    /// Six circles down the side end above a card of this shape.
-    func fitsCircles(over shape: WorldFigureShape) -> Bool {
-        let circles = 6 * LayoutConstants.hudCircle + 5 * LayoutConstants.spaceSM
-        return navTop + circles <= size.height - cardBottom - cardHeight(shape)
+    /// So many circles down the side end above a card of this shape, clear of the
+    /// cross at its corner.
+    func fits(circles: Int, over shape: WorldFigureShape) -> Bool {
+        let column = CGFloat(circles) * LayoutConstants.hudCircle + CGFloat(circles - 1) * LayoutConstants.spaceSM
+        return navTop + column + LayoutConstants.spaceLG <= size.height - cardBottom - cardHeight(shape)
     }
 
     /// Where the signpost may stand: under the header, clear of the side
