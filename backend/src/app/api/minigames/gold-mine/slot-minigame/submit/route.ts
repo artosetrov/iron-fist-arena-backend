@@ -46,6 +46,7 @@ import {
   expectedSpawnCount,
   MINIGAME_GAME_TYPE,
 } from '@/lib/game/shaft-catalog'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // Minimum elapsed time (ms) between session start and submit.
 // The actual minigame takes ~60s; 8s floor blocks instant bot submits
@@ -229,13 +230,13 @@ export async function POST(req: NextRequest) {
       // Credit bonus.
       const updatedUserAfterGold = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { increment: bonusGold } },
+        data: { gold: { increment: bonusGold }, ...walletNote('mine_minigame', character_id) },
       })
       let updatedUser = updatedUserAfterGold
       if (bonusGems > 0) {
         updatedUser = await tx.user.update({
           where: { id: user.id },
-          data: { gems: { increment: bonusGems } },
+          data: { gems: { increment: bonusGems }, ...walletNote('mine_minigame', character_id) },
         })
       }
 

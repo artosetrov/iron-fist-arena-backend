@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { salePrice } from '@/lib/game/balance'
 import { rememberItems } from '@/lib/game/item-discoveries'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
       // Add gold to user
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { increment: finalSellPrice } },
+        data: { gold: { increment: finalSellPrice }, ...walletNote('sell_item', character_id) },
       })
 
       return { gold: updatedUser.gold, soldFor: finalSellPrice, catalogId: item.catalogId }

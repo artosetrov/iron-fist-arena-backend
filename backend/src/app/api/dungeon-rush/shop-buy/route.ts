@@ -10,6 +10,7 @@ import {
   type RushState,
 } from '@/lib/game/dungeon-rush'
 import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
       // Deduct gold from user
       await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: item.price } },
+        data: { gold: { decrement: item.price }, ...walletNote('descent_shop', character_id) },
       })
 
       let newHpPercent = state.currentHpPercent

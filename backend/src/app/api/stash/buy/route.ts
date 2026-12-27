@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { chestCost, chestOffers, chestSlots } from '@/lib/game/stash-chest'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * POST /api/stash/buy: buy the shared chest, or a bigger one for the difference.
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
       })
       const paid = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: cost } },
+        data: { gold: { decrement: cost }, ...walletNote('stash_chest') },
         select: { gold: true },
       })
       return paid.gold

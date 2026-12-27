@@ -26,6 +26,7 @@ const {
     },
     character: { updateMany: vi.fn() },
     cosmetic: { updateMany: vi.fn() },
+    walletLedger: { updateMany: vi.fn() },
     pushToken: { updateMany: vi.fn() },
     iapTransaction: { updateMany: vi.fn() },
     dailyGemCard: {

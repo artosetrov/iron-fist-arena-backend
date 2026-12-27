@@ -7,10 +7,11 @@
 import { readFileSync } from 'node:fs'
 import { diceHitProfile } from '@/lib/game/combat'
 import { aggregatePassiveBonuses, getRankCosts } from '@/lib/game/passives'
-import { createDiceState, rollRound, resolveRound, aiDecide, applyAction, validateAction } from '@/lib/game/dice'
+import { monsterWard, createDiceState, rollRound, resolveRound, aiDecide, applyAction, validateAction } from '@/lib/game/dice'
 import { RUNES, socketsForLevel } from '@/lib/game/runes'
 import { weaponTrait } from '@/lib/game/weapon-traits'
 import { gearPowerFor } from '@/lib/game/gear-effects'
+import { DICE } from '@/lib/game/balance'
 import { botDiceLoadout } from '@/lib/game/dice-loadout'
 export const N: any[] = JSON.parse(readFileSync('scripts/data/passive-tree.snapshot.json', 'utf8'))
 export const by: any = Object.fromEntries(N.map((n) => [n.k, n]))
@@ -25,17 +26,21 @@ const MAIN: any = { warrior: 'str', tank: 'str', rogue: 'agi', mage: 'int' }
 const W: any = { warrior: { str: 1.9, vit: 1, end: 1, agi: .35, luk: .7, wis: .3, int: .1, cha: .3 }, tank: { str: 1.4, vit: 1.3, end: 1, agi: .35, luk: .7, wis: .3, int: .1, cha: .3 }, rogue: { agi: 1.9, vit: 1, end: 1, str: .2, luk: .9, wis: .3, int: .1, cha: .3 }, mage: { int: 1.6, vit: 1, end: 1, wis: .6, agi: .35, luk: .7, str: .2, cha: .3 } }
 const SLOTS = ['weapon', 'helmet', 'chest', 'gloves', 'legs', 'boots', 'accessory', 'amulet', 'belt', 'relic', 'necklace', 'ring', 'ring']
 const kit: any = {}
-function gear(cls: string, L: number, rar: string) {
-  return (kit[cls + L + rar] ??= (() => {
+/** Epics in a share of the slots, on top of the rarity asked for (the boss curve's expected gear); `seed` picks the slots. */
+interface Mix { share: number; seed: number }
+const PLAIN: Mix = { share: 0, seed: 0 }
+function gear(cls: string, L: number, rar: string, mix: Mix) {
+  return (kit[`${cls}${L}${rar}${mix.share}_${mix.seed}`] ??= (() => {
     const v = (i: any) => Object.entries<number>(i.stats).reduce((s, [k, x]) => s + x * (W[cls][k] ?? 0), 0), out: any[] = []
-    for (const sl of SLOTS) { const c = items.filter((i) => i.type === sl && i.level <= L && RR[i.rarity] <= RR[rar] && (!i.cls || i.cls === cls) && !(sl === 'ring' && out.includes(i))).sort((a, b) => v(b) - v(a)); if (c[0]) out.push(c[0]) }
+    const r = rng(mix.seed * 101 + 7), epic = SLOTS.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).slice(0, Math.round(mix.share * SLOTS.length)).map((x) => x[1])
+    for (const [i, sl] of SLOTS.entries()) { const cap = epic.includes(i) ? 'epic' : rar, c = items.filter((i) => i.type === sl && i.level <= L && RR[i.rarity] <= RR[cap] && (!i.cls || i.cls === cls) && !(sl === 'ring' && out.includes(i))).sort((a, b) => v(b) - v(a)); if (c[0]) out.push(c[0]) }
     return out
   })())
 }
-export function hero(cls: string, L: number, rar: string, b: B): any {
+export function hero(cls: string, L: number, rar: string, b: B, mix: Mix = PLAIN): any {
   const s: any = { str: 10, agi: 10, vit: 10, end: 10, int: 10, wis: 10, luk: 10, cha: 10 }, P = 3 * (L - 1)
   s[MAIN[cls]] += Math.round(P * .5) + 3; s.vit += Math.round(P * .4) + 2; s.end += Math.round(P * .1)
-  const g = gear(cls, L, rar); for (const i of g) for (const [k, x] of Object.entries<number>(i.stats)) s[k] += x
+  const g = gear(cls, L, rar, mix); for (const i of g) for (const [k, x] of Object.entries<number>(i.stats)) s[k] += x
   const p = aggregatePassiveBonuses(Object.entries(b).map(([k, r]) => ({ bonusType: by[k].bt, bonusStat: by[k].bs, bonusValue: by[k].v * r })))
   const hp = 80 + 5 * s.vit + 3 * s.end + p.flatHp, ar = 2 * s.end + .5 * s.str + p.flatArmor, mr = 2 * s.wis + .5 * s.int + p.flatMagicResist
   return { id: cls, name: cls, class: cls, level: L, ...s, maxHp: Math.floor(hp * (1 + p.percentHp / 100)), armor: Math.floor(ar * (1 + p.percentArmor / 100)), magicResist: Math.floor(mr * (1 + p.percentMagicResist / 100)), passiveBonuses: p, combatStance: { attack: 'chest', defense: 'chest' }, trait: weaponTrait(g.find((i: any) => i.type === 'weapon')?.id), gear: gearPowerFor(g.map((i: any) => ({ itemType: i.type, rarity: i.rarity }))) }
@@ -56,21 +61,21 @@ export async function win(c1: string, b1: B, c2: string, b2: B, L: number, rar: 
   }
   return 100 * w / n
 }
-const score = async (cls: string, b: B, L: number, rar: string) => { const A = hero(cls, L, rar, b), Z = hero(cls, L, rar, {}), a = await diceHitProfile(A, Z), z = await diceHitProfile(Z, A); return a.hit / Math.max(.25 * z.hit, z.hit - a.lifesteal / 100 * a.hit * .7) * A.maxHp }
+const score = async (cls: string, b: B, L: number, rar: string, mix: Mix) => { const A = hero(cls, L, rar, b, mix), Z = hero(cls, L, rar, {}, mix), a = await diceHitProfile(A, Z), z = await diceHitProfile(Z, A); return a.hit / Math.max(.25 * z.hit, z.hit - a.lifesteal / 100 * a.hit * .7) * A.maxHp }
 export function road(b: B, goal: string): string[] {
   const dist: any = {}, prev: any = {}, q = new Set<string>(), c = (k: string) => (b[k] ? 0 : getRankCosts(by[k].cost)[0])
   for (const n of N) if (n.cls === by[goal].cls && (n.s || b[n.k])) { dist[n.k] = c(n.k); q.add(n.k) }
   while (q.size) { const u = [...q].sort((x, y) => dist[x] - dist[y])[0]; q.delete(u); for (const v of adj[u] ?? []) { const d = dist[u] + c(v); if (d < (dist[v] ?? 1e9)) { dist[v] = d; prev[v] = u; q.add(v) } } }
   const p: string[] = []; for (let k: any = goal; k; k = prev[k]) p.unshift(k); return p.filter((k) => !b[k])
 }
-export async function build(cls: string, goals: string[], sp: number, L: number, rar: string) {
+export async function build(cls: string, goals: string[], sp: number, L: number, rar: string, mix: Mix = PLAIN) {
   let b: B = {}; for (const g of goals) { const add = { ...b }; for (const k of road(b, g)) add[k] = 1; if (spent(add) <= sp) b = add }
   for (;;) {
-    const left = sp - spent(b), s0 = await score(cls, b, L, rar); let best: any = null
+    const left = sp - spent(b), s0 = await score(cls, b, L, rar, mix); let best: any = null
     for (const n of N) if (n.cls === cls) { const r = b[n.k] ?? 0; if (r >= getRankCosts(n.cost).length) continue
       const add: B = { ...b }; if (!r) for (const k of road(b, n.k)) add[k] = 1; else add[n.k] = r + 1
       const c = spent(add) - spent(b); if (c > left) continue
-      const rn = n.k.split('.')[1], g = Math.log(await score(cls, add, L, rar) / s0) / c + (rn === 'rune' ? .025 : rn === 'key' ? .012 : rn === 'ult' ? .012 : 0)
+      const rn = n.k.split('.')[1], g = Math.log(await score(cls, add, L, rar, mix) / s0) / c + (rn === 'rune' ? .025 : rn === 'key' ? .012 : rn === 'ult' ? .012 : 0)
       if (!best || g > best.g) best = { g, add } }
     if (!best || best.g <= .0005) return b; b = best.add
   }
@@ -108,4 +113,35 @@ export async function classAverages(n: number): Promise<Record<string, number>> 
     for (const x of all) for (const y of all) if (x.c !== y.c) (sum[x.c] ??= []).push(await win(x.c, x.b, y.c, y.b, L, rar, n))
   }
   return Object.fromEntries(C.map((c) => [c, sum[c].reduce((a, v) => a + v, 0) / sum[c].length]))
+}
+
+/** The gear the boss curve expects: rares, from L35 a growing part of epics. */
+const epicShare = (L: number) => L < 35 ? 0 : L < 40 ? .17 + (L - 35) * .016 : L < 45 ? .25 + (L - 40) * .018 : .34 + (L - 45) * .032
+const GEAR_DRAWS = 6
+export interface Foe { level: number; maxHp: number; str: number; agi: number; armor: number; magicResist: number }
+
+/**
+ * Win % of a hero of the boss's level against it, expected gear, auto play (the
+ * player never spends Focus). `points`: the share of his skill points he spent,
+ * one entry a path; 0 = no talents and a bot's runes, as in the curve doc of 2026-12-25.
+ */
+export async function bossWins(cls: string, foe: Foe, points: number, n: number): Promise<number[]> {
+  const L = Math.min(50, foe.level), out: number[] = []
+  const d: any = { id: 'boss', name: 'boss', class: 'warrior', vit: Math.round(foe.maxHp / 8), end: Math.round(foe.armor / 2), int: Math.round(foe.magicResist), wis: 5, luk: 5, cha: 1, combatStance: { attack: 'chest', defense: 'chest' }, ...foe }
+  const share = epicShare(L)
+  for (const goals of points > 0 ? Object.values<string[]>(PATH[cls]) : [[]]) {
+    const b = points > 0 ? await build(cls, goals, Math.round((L - 1) * points), L, 'rare', { share, seed: 0 }) : {}
+    const draws: any[] = []
+    for (let v = 0; v < GEAR_DRAWS; v++) { const h = hero(cls, L, 'rare', b, { share, seed: v }); draws.push({ h, p: await diceHitProfile(h, d), o: await diceHitProfile(d, h) }) }
+    let w = 0
+    for (let i = 0; i < n; i++) {
+      const { h, p, o } = draws[i % GEAR_DRAWS], r = rng(i * 7919 + 13)
+      const s = createDiceState({ id: 'h', name: 'h', maxHp: h.maxHp, hit: p.hit, lifesteal: p.lifesteal, agi: h.agi, trait: h.trait, gear: h.gear, ...(points > 0 ? runes(cls, L, b) : botDiceLoadout('b' + (i % 40), cls, L)), ward: monsterWard(cls, h.maxHp, DICE) }, { id: 'boss', name: 'boss', maxHp: foe.maxHp, hit: o.hit, agi: foe.agi, boss: true })
+      rollRound(s, r); let g = 0
+      while (!s.finished && g++ < 60) resolveRound(s, r, r)
+      if (s.winner === 'p') w++
+    }
+    out.push(100 * w / n)
+  }
+  return out
 }

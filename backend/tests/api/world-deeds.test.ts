@@ -176,6 +176,7 @@ describe('POST /api/world/deeds/finish', () => {
     expect(body).toMatchObject({ paid: true, deed_gold: pay.gold, deed_xp: pay.xp, gold: 5000, xp: 900, leveled_up: false })
     expect(grant).toHaveBeenCalledWith(tx, {
       userId: 'me', characterId: 'hero',
+      reason: 'world_deed',
       rewards: [{ type: 'gold', quantity: pay.gold }, { type: 'xp', quantity: pay.xp }],
     })
     expect(tx.minigameSession.update.mock.calls[0][0].data).toMatchObject({ status: 'claimed', claimedGold: pay.gold })

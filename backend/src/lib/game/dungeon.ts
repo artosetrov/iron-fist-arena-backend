@@ -87,7 +87,8 @@ const DIFFICULTY_HP_MULTIPLIERS: Record<string, number> = {
 // be able to practice auto-attacks + skills on it without dying.
 // `dmg` scales the damage formula of generateBossForDungeon (2026-12-25): the end
 // of the Forge was a wall, 6% wins in rare gear, right before a much easier L30
-// dungeon. HP is also shown by the iOS client (DungeonInfo.swift): change both.
+// dungeon. 2026-12-27: Catacombs and Forge again, for a hero who spends his skill
+// points (BOSS_CURVE_TALENTS_2026-12-27.md). HP is also shown by the iOS client (DungeonInfo.swift): change both.
 const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: number; dmg?: number; isPassive?: boolean }>> = {
   training_camp: [
     // Straw Dummy: passive mannequin. 120 HP lets a fresh Lv.1-2 warrior clear
@@ -106,28 +107,28 @@ const DUNGEON_BOSSES: Record<string, Array<{ name: string; level: number; hp: nu
     { name: 'Arena Warden', level: 10, hp: 583 },
   ],
   desecrated_catacombs: [
-    { name: 'Tomb Rat King', level: 10, hp: 350 },
-    { name: 'Crypt Walker', level: 11, hp: 408 },
-    { name: 'Ghoul Brute', level: 12, hp: 467 },
-    { name: 'Banshee', level: 13, hp: 513 },
-    { name: 'Skeleton Knight', level: 14, hp: 554 },
-    { name: 'Corpse Weaver', level: 15, hp: 612 },
-    { name: 'Wraith Assassin', level: 16, hp: 671, dmg: 0.97 },
-    { name: 'Bone Colossus', level: 17, hp: 758, dmg: 0.94 },
-    { name: 'Necro Priest', level: 18, hp: 846, dmg: 0.91 },
-    { name: 'Lich King Verath', level: 20, hp: 1050, dmg: 0.86 },
+    { name: 'Tomb Rat King', level: 10, hp: 630, dmg: 1.5 },
+    { name: 'Crypt Walker', level: 11, hp: 700, dmg: 1.45 },
+    { name: 'Ghoul Brute', level: 12, hp: 760, dmg: 1.4 },
+    { name: 'Banshee', level: 13, hp: 790, dmg: 1.35 },
+    { name: 'Skeleton Knight', level: 14, hp: 805, dmg: 1.3 },
+    { name: 'Corpse Weaver', level: 15, hp: 865, dmg: 1.28 },
+    { name: 'Wraith Assassin', level: 16, hp: 925, dmg: 1.21 },
+    { name: 'Bone Colossus', level: 17, hp: 1015, dmg: 1.15 },
+    { name: 'Necro Priest', level: 18, hp: 1105, dmg: 1.1 },
+    { name: 'Lich King Verath', level: 20, hp: 1335, dmg: 1.01 },
   ],
   volcanic_forge: [
-    { name: 'Lava Crawler', level: 20, hp: 583, dmg: 0.88 },
-    { name: 'Ember Sprite', level: 21, hp: 642, dmg: 0.84 },
-    { name: 'Slag Brute', level: 22, hp: 729, dmg: 0.8 },
-    { name: 'Flame Hound', level: 23, hp: 788, dmg: 0.75 },
-    { name: 'Molten Shaman', level: 24, hp: 875, dmg: 0.7 },
-    { name: 'Obsidian Knight', level: 25, hp: 962, dmg: 0.68 },
-    { name: 'Furnace Worm', level: 26, hp: 1050, dmg: 0.66 },
-    { name: 'Cinderlord', level: 27, hp: 1167, dmg: 0.64 },
-    { name: 'Magma Titan', level: 28, hp: 1200, dmg: 0.62 },
-    { name: 'Pyrox the Eternal', level: 30, hp: 1250, dmg: 0.6 },
+    { name: 'Lava Crawler', level: 20, hp: 800, dmg: 1.1 },
+    { name: 'Ember Sprite', level: 21, hp: 885, dmg: 1.05 },
+    { name: 'Slag Brute', level: 22, hp: 1015, dmg: 1.01 },
+    { name: 'Flame Hound', level: 23, hp: 1105, dmg: 0.95 },
+    { name: 'Molten Shaman', level: 24, hp: 1235, dmg: 0.89 },
+    { name: 'Obsidian Knight', level: 25, hp: 1360, dmg: 0.86 },
+    { name: 'Furnace Worm', level: 26, hp: 1485, dmg: 0.84 },
+    { name: 'Cinderlord', level: 27, hp: 1650, dmg: 0.82 },
+    { name: 'Magma Titan', level: 28, hp: 1700, dmg: 0.79 },
+    { name: 'Pyrox the Eternal', level: 30, hp: 1775, dmg: 0.77 },
   ],
 };
 

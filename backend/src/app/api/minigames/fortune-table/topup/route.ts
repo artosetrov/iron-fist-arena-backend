@@ -7,6 +7,7 @@ import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { asRoundSecret, tierFor, topUpRejection, withTopUp } from '@/lib/game/fortune-table'
 import { FORTUNE_TABLE_GAME, roundView, serializableTx } from '@/lib/game/fortune-table-server'
+import { walletNote } from '@/lib/wallet-ledger'
 
 type TopUpError = Error & { code?: string }
 
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
         const gold = lockedUser[0]?.gold ?? 0
         if (gold < amount) throw Object.assign(new Error('NOT_ENOUGH_GOLD'), { code: 'NOT_ENOUGH_GOLD' })
 
-        await tx.user.update({ where: { id: user.id }, data: { gold: { decrement: amount } } })
+        await tx.user.update({ where: { id: user.id }, data: { gold: { decrement: amount }, ...walletNote('fortune_table', characterId) } })
         const session = await tx.minigameSession.update({
           where: { id: row.id },
           data: {

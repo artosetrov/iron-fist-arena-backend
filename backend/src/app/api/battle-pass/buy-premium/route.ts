@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getGemCostsConfig } from '@/lib/game/live-config'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: PREMIUM_COST_GEMS } },
+        data: { gems: { decrement: PREMIUM_COST_GEMS }, ...walletNote('battle_pass_premium', character_id) },
       })
 
       const updatedBattlePass = await tx.battlePass.update({

@@ -17,10 +17,11 @@ describe('talent balance', () => {
     expect(N.filter((n) => n.bt === 'cooldown_reduction').map((n) => n.k)).toEqual([])
   })
 
-  it('the migration, the seeds and the snapshot hold the same numbers', () => {
-    const sql = readFileSync(join(root, 'prisma/migrations/20261227b_talent_balance/migration.sql'), 'utf8')
+  it('the migrations, the seeds and the snapshot hold the same numbers', () => {
+    const sql = ['20261227b_talent_balance', '20261227d_warrior_sustain']
+      .map((m) => readFileSync(join(root, `prisma/migrations/${m}/migration.sql`), 'utf8')).join('\n')
     const rows = [...sql.matchAll(/\('([\w.]+)', '(\w+)', ([\d.]+), '([^']+)'\)/g)]
-    expect(rows).toHaveLength(25)
+    expect(rows).toHaveLength(27)
     for (const [, key, type, value, text] of rows) {
       const node = N.find((n) => n.k === key)
       expect([node?.bt, node?.v], key).toEqual([type, Number(value)])

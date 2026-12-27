@@ -7,6 +7,7 @@ import { getRankCosts } from '@/lib/game/passives'
 import { recalculateFullDerivedStats } from '@/lib/game/build-stats'
 import { cacheDelete } from '@/lib/cache'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // POST — Respec (reset) all passives, refund points.
 //
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
       if (!useFree) {
         await tx.user.update({
           where: { id: user.id },
-          data: { gems: { decrement: PASSIVES.RESPEC_GEM_COST } },
+          data: { gems: { decrement: PASSIVES.RESPEC_GEM_COST }, ...walletNote('talent_respec', character_id) },
         })
       }
 

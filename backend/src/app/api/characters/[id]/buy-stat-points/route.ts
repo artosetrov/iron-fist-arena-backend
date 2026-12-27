@@ -6,6 +6,7 @@ import { recalculateDerivedStats } from '@/lib/game/equipment-stats'
 import { invalidateSkillCache, invalidatePassiveCache } from '@/lib/game/combat-loader'
 import { rateLimit } from '@/lib/rate-limit'
 import { STAT_PURCHASE } from '@/lib/game/balance'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // POST — Buy 1 stat point for gems (escalating daily price, daily limit, global cap)
 export async function POST(
@@ -81,7 +82,7 @@ export async function POST(
       // Deduct gems
       await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: price } },
+        data: { gems: { decrement: price }, ...walletNote('stat_points', id) },
       })
 
       await recalculateDerivedStats(id, tx)

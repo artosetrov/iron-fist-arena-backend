@@ -270,7 +270,7 @@ describe('POST /api/iap/apple-notifications', () => {
       })
       expect(prismaMock.user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
-        data: { gems: { increment: expect.any(Number) } },
+        data: { gems: { increment: expect.any(Number) }, walletReason: 'iap', walletCharacterId: null },
       })
     })
 
@@ -321,7 +321,7 @@ describe('POST /api/iap/apple-notifications', () => {
     })
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gems: { decrement: 40 }, gold: { decrement: 0 } },
+      data: { gems: { decrement: 40 }, gold: { decrement: 0 }, walletReason: 'iap_refund', walletCharacterId: null },
     })
     expect(prismaMock.premiumSubscription.findFirst).not.toHaveBeenCalled()
     warn.mockRestore()

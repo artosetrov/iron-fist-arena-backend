@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { repairCost as computeRepairCost } from '@/lib/game/item-balance'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: cost } },
+        data: { gold: { decrement: cost }, ...walletNote('repair', character_id) },
       })
 
       const updatedItem = await tx.equipmentInventory.update({

@@ -124,7 +124,7 @@ describe('POST /api/minigames/shell-game/guess', () => {
     })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { increment: 200 } },
+      data: { gold: { increment: 200 }, walletReason: 'shell_game', walletCharacterId: expect.any(String) },
       select: { gold: true },
     })
     await expect(response.json()).resolves.toMatchObject({

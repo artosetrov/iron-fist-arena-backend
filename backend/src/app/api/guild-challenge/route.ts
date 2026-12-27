@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getActiveGuildChallenge, createWeeklyChallenge } from '@/lib/game/guild-challenge'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * GET /api/guild-challenge
@@ -121,6 +122,7 @@ export async function POST(req: NextRequest) {
       await tx.user.update({
         where: { id: user.id },
         data: {
+          ...walletNote('guild_challenge', character.id),
           gold: { increment: ch.gold_reward },
           gems: { increment: ch.gem_reward },
         },

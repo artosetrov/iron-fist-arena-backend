@@ -167,6 +167,7 @@ describe('POST /api/pvp/match/complete for the Crossroads', () => {
     })
     expect(grant).toHaveBeenCalledWith(tx, {
       userId: 'me', characterId: 'hero',
+      reason: 'world_deed',
       rewards: [{ type: 'gold', quantity: pay.gold }, { type: 'xp', quantity: pay.xp }],
     })
     expect(tx.minigameSession.update.mock.calls[0][0]).toMatchObject({
