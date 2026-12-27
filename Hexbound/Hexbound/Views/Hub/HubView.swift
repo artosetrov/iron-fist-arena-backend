@@ -6,6 +6,8 @@ struct HubView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var city = CityStage()
+    /// The map of the whole world, over the city and under the header and the circles.
+    @State private var atlas = AtlasStage()
     /// Through a door: the screen is dark until the next one is up.
     @State private var isEntering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -208,7 +210,7 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty, onOpen: { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
@@ -223,6 +225,13 @@ struct HubView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
+            WorldAtlasView(atlas: atlas, here: .city) {
+                var cut = Transaction()
+                cut.disablesAnimations = true
+                withTransaction(cut) { appState.mainPath.append(AppRoute.dungeonMap) }
+            }
+            .ignoresSafeArea()
+
             // HUD widgets at top
             VStack(spacing: LayoutConstants.spaceMS) {
                 // Unified Hero Widget (replaces StaminaBarView + HubCharacterCardWrapper)
@@ -233,6 +242,7 @@ struct HubView: View {
                         onTap: { appState.openHero() }
                     )
                     .tutorialAnchor(.hubCharacterCard)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { atlas.layout.top = $0 }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                 }
 
@@ -249,7 +259,7 @@ struct HubView: View {
                     }
                 }
                 .padding(.horizontal, LayoutConstants.screenPadding)
-                .modifier(GivesWayToGuide(away: guideLightsCity))
+                .modifier(GivesWayToGuide(away: guideLightsCity || atlas.isOpen))
 
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
@@ -267,9 +277,12 @@ struct HubView: View {
                     ) { showQuestSheet = true }
                 }
 
-                HudCircle(icon: "hud-circle-map", label: "To the open world", action: leaveCity)
-                HudCommonCircles(isTourStop: true)
+                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                          isOpen: atlas.isOpen, action: toggleAtlas)
+                VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(isTourStop: true) }
+                    .modifier(StepsAway(isAway: atlas.land != nil && atlas.layout.cardMeetsRail))
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
             .padding(.top, hudHeight + LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.screenPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -353,6 +366,9 @@ struct HubView: View {
         .task { await fetchUnreadMailCount() }
         .onAppear {
             PerfTrace.shared.arriveAtHub()
+            #if DEBUG
+            WorldPreviewView.atlas = atlas
+            #endif
             // Whatever opens the hero from here on leads back to the city.
             appState.heroPlace = .city
             // The 3-step "Welcome" NPC tour is retired: it ran right after the
@@ -451,6 +467,15 @@ struct HubView: View {
 
     /// The camera leans into the door while the screen goes dark, and the next
     /// screen is simply there: no longer than the system's slide would take.
+    /// The map circle: up to the whole world, and back down into the city.
+    private func toggleAtlas() {
+        guard !isEntering else { return }
+        HapticManager.selection()
+        if atlas.isOpen { return atlas.dive(into: .city) {} }
+        SFXManager.shared.play(.uiTap)
+        atlas.open(from: .city)
+    }
+
     private func leaveCity() {
         guard !isEntering else { return }
         HapticManager.medium()

@@ -15,16 +15,19 @@ struct WorldPreviewView: View {
     static var mode: String? { ProcessInfo.processInfo.environment["WORLD_PREVIEW"] }
     /// Set by `OpenWorldView`.
     static weak var stage: WorldStage?
+    /// Set by `OpenWorldView` and `HubView`.
+    static weak var atlas: AtlasStage?
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var isReady = false
+    @State private var isInCity = false
 
     var body: some View {
         @Bindable var state = appState
         NavigationStack(path: $state.mainPath) {
             Group {
-                if isReady { OpenWorldView() } else { DarkFantasyTheme.worldDark.ignoresSafeArea() }
+                if isInCity { HubView() } else if isReady { OpenWorldView() } else { DarkFantasyTheme.worldDark.ignoresSafeArea() }
             }
             .navigationDestination(for: AppRoute.self) { MainRouterView.destination(for: $0) }
         }
@@ -93,7 +96,8 @@ struct WorldPreviewView: View {
             await stop("plate close up")
         }
         stage.showAll(duration: 0)
-        await stop("the whole world")
+        await stop("the whole land")
+        await atlasStops(from: .map)
 
         // The cards: an open dungeon, a closed one, a thing on the land.
         let goals: [(String, LorePlace)] = [
@@ -108,7 +112,27 @@ struct WorldPreviewView: View {
             appState.worldGoal = goal
             await stop(name)
         }
+
+        isInCity = true
+        try? await Task.sleep(for: .seconds(15))
+        await atlasStops(from: .city)
         say("end")
+    }
+
+    /// The map of the whole world: all of it, a closed land's card, the hand.
+    private func atlasStops(from place: HeroPlace) async {
+        guard let atlas = Self.atlas else { return say("broken") }
+        atlas.open(from: place)
+        for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
+        await stop("atlas over the \(place.spokenName)")
+        for land in place == .map ? [AtlasLand.dry, .spine, .hand] : [.wood] {
+            atlas.approach(land)
+            await stop("atlas \(land.name)")
+            atlas.stepBack()
+            for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
+        }
+        atlas.shut()
+        try? await Task.sleep(for: .seconds(3))
     }
 
     /// The photographer's note of the last picture it took (`scripts/living_tour.py`).
