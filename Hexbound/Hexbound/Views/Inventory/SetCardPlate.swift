@@ -7,7 +7,7 @@ import SwiftUI
 struct SetPiecesRow: View {
     let set: BroodSet
     let lit: Set<String>
-    var side: CGFloat = 38
+    var side: CGFloat = 36
 
     var body: some View {
         HStack(spacing: 0) {
@@ -29,7 +29,7 @@ extension View {
     /// A piece the hero does not have is a dark cut-out of itself.
     func setPieceLight(_ isLit: Bool) -> some View {
         saturation(isLit ? 1 : 0)
-            .brightness(isLit ? 0 : -0.42)
+            .brightness(isLit ? 0 : -0.24)
             .opacity(isLit ? 1 : 0.85)
     }
 }
@@ -61,7 +61,7 @@ struct SetCardPlate: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .itemCardPlate(tint: set.tier.ink)
+            .itemCardPlate(tint: set.tier.ink, inset: LayoutConstants.spaceMD)
             .contentShape(Rectangle())
         }
         .buttonStyle(.scalePress)
@@ -117,12 +117,14 @@ extension ItemDetailSheet {
         }
     }
 
-    /// Who drops this piece, while there is no comparison to read.
+    /// Who has what the hero still misses, while there is no comparison to read.
     @ViewBuilder
     var setSourceFact: some View {
-        if let set = ownSet, dropMode == nil, shopMode == nil, !showsCompare,
-           let beast = set.beast(for: set.pieces.first { $0.catalogId == item.catalogId }) {
-            ItemCardFact(label: "\(beast.name) drops it", value: "\(beast.dropChance)%")
+        if let set = ownSet, dropMode == nil, shopMode == nil, !showsCompare {
+            let have = appState.ownedPieces(of: set).union([item.catalogId ?? ""])
+            if let missing = set.pieces.first(where: { !have.contains($0.catalogId) }), let beast = set.beast(for: missing) {
+                ItemCardFact(label: "\(beast.name) has \(missing.isWeapon ? "its weapon" : "the rest")", value: "\(beast.dropChance)%")
+            }
         }
     }
 }

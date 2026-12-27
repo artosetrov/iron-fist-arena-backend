@@ -171,7 +171,7 @@ struct SetPageView: View {
             bonus("5", set.five, isOn: worn.isFull)
             bonus("+1", "With its own weapon: \(set.kindred)", isOn: worn.isFull && worn.hasWeapon)
         }
-        .itemCardPlate(tint: set.tier.ink)
+        .itemCardPlate(tint: set.tier.ink, inset: LayoutConstants.spaceMD)
     }
 
     private func bonus(_ count: String, _ text: String, isOn: Bool) -> some View {
@@ -228,6 +228,7 @@ struct SetRankLine: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                .clipShape(Circle())
             Text(showsLevel ? "\(set.tier.title) · Level \(set.level)" : "\(set.tier.title) · \(owner)")
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(set.tier.ink)
@@ -295,7 +296,8 @@ struct BeastRow: View {
                 .fixedSize()
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.leading, LayoutConstants.spaceMS)
+        .padding(.trailing, LayoutConstants.spaceMD + 2)
         .padding(.vertical, LayoutConstants.spaceXS + 2)
         .forgedWell()
         .accessibilityElement(children: .ignore)

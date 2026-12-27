@@ -150,6 +150,7 @@ struct SetProgress: Equatable {
 
     var count: String {
         if isFull { return hasWeapon ? "All 6" : "Complete" }
+        if armour == 0, hasWeapon { return "Weapon only" }
         return "\(armour) of 5" + (hasWeapon ? " + weapon" : "")
     }
 

@@ -36,10 +36,11 @@ struct ItemDelta: View {
 
 extension View {
     /// One fact, one forged plate, as wide as the card's text.
-    func itemCardPlate(tint: Color? = nil) -> some View {
+    /// `inset` 16 keeps words at the plate's ends clear of its cut corners.
+    func itemCardPlate(tint: Color? = nil, inset: CGFloat = LayoutConstants.spaceMS) -> some View {
         frame(maxWidth: .infinity)
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM + 2)
+            .padding(.horizontal, inset)
+            .padding(.vertical, LayoutConstants.spaceSM)
             .forgedWell(tint: tint)
     }
 }
@@ -97,7 +98,7 @@ struct ItemCardFact: View {
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
         }
-        .itemCardPlate()
+        .itemCardPlate(inset: LayoutConstants.spaceMD)
         .accessibilityElement(children: .combine)
     }
 }
@@ -125,7 +126,7 @@ struct ItemCardBar<Value: View>: View {
             }
             ForgedProgressBar(fraction: fraction, height: 22, tint: tint, restTint: rest, base: base)
         }
-        .itemCardPlate()
+        .itemCardPlate(inset: LayoutConstants.spaceMD)
         .accessibilityElement(children: .combine)
     }
 }
