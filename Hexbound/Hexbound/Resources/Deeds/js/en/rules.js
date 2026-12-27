@@ -28,9 +28,9 @@
       win: 'Every cell is passed, the trail ends at the last lantern.', lose: 'You cannot lose.' },
     arrows: { goal: 'Pull out every root and do not wake the forest.', steps: [
       ['Tap a root', 'Every root has a bone point. The root crawls the way the point looks and leaves the field.'],
-      ['See that the way is clear', 'If another root lies ahead of the point, yours only twitches. That is a noise, and one candle goes out.'],
+      ['See that the way is clear', 'If another root lies ahead of the point, yours only twitches. That is a noise.'],
       ['Clear the way', 'Pull out the root in the way first. Start with those whose point looks straight off the field.'],
-      ['Three candles', 'Every mistake puts one out. When all three are out, the forest has heard and the go is over.']],
+      ['Two noises are forgiven', 'The counter below shows how many noises you have made. At the third the forest has heard, and the go is over.']],
       win: 'The burrow is empty.', lose: 'Three noises.' },
     blocks: { goal: 'Sink five rows of slabs.', steps: [
       ['Drag a slab onto the yard', 'Hold a slab below and drag it up. Green cells: it fits. Red: it does not. Let go and it settles.'],
@@ -49,7 +49,7 @@
       ['Read the number', 'It says how many husks sit in the eight cells around. There are seven in the house.'],
       ['Mark: a cross on a bad cell', 'Turn "Mark" on and tap the cell where a husk sits. The cross keeps you from opening it by accident. Turn it off to open cells again.'],
       ['Never touch two', 'The first husk is a noise. At the second you run, with half of the reward at most.'],
-      ['You can leave earlier', '"Leave" takes a share for what you have searched. If the next cell worries you, leave.']],
+      ['You can leave earlier', '"Claim" gives a share for what you have searched. If the next cell worries you, claim it and leave.']],
       win: 'Everything is open but the husks. Or you left by yourself with what you found.', lose: 'You cannot lose it all: you carry off a share of the find.' },
     dig: { goal: 'Find three pieces under the ground.', steps: [
       ['Strike with the pick', 'One tap is one strike. You have only sixteen, and there are thirty-six cells.'],
@@ -62,7 +62,7 @@
       ['Where it goes', 'Onto the same load or into an empty cart. Gold on gold, bone on bone, blue on blue.'],
       ['Where it does not', 'It will not lie on another load. And a cart holds only four: nothing goes into a full one.'],
       ['One kind in each', 'It is done when every cart holds one kind. Save the empty one: everything changes carts through it.']],
-      win: 'Three full carts, one empty.', lose: 'You cannot lose. "Reset" returns the load.' },
+      win: 'Three full carts, one empty.', lose: 'You cannot lose. "Restart" returns the load.' },
     rivets: { goal: 'Take every rivet off the colossus\'s chest.', steps: [
       ['Take off a rivet', 'A tap sends it to the tray under the chest. It does not come back out.'],
       ['Gather them in threes', 'Three rivets of one colour in the tray vanish and free their places.'],
@@ -95,13 +95,13 @@
       ['Three pulls', 'The sword will not come out, nobody has ever pulled it. You are paid for precision: the more true pulls, the more.']],
       win: 'Three pulls are made.', lose: 'You cannot lose.' },
     watch: { goal: 'Sit out the shift and do not miss it.', steps: [
-      ['Eyes: strike the bell', 'Eyes light up in the cave for less than a second. Press "Bell" while they are open.'],
+      ['Eyes: strike the bell', 'Eyes light up in the cave for less than a second. Press "Ring" while they are open.'],
       ['Leave the rest alone', 'A crow flies past, lightning flickers. Do not ring for them.'],
       ['A false alarm', 'Ring when there are no eyes, and you lose a point.'],
       ['You need four', 'The shift lasts twenty-two seconds, and the eyes open six times. Caught minus false alarms must be four or more.']],
       win: 'Four points or more.', lose: 'Fewer than four.' },
     hold: { goal: 'Stand on the edge as long as you can bear.', steps: [
-      ['Hold the button', 'Hold "Stand on the edge" and do not let go: you stand and listen. Let go, and you leave with what you heard.'],
+      ['Hold the button', 'Press "Hold" and do not let go: you stand and listen. Let go, and you leave with what you heard.'],
       ['Count the notches', 'There are three, about three seconds each. The first pays 35% of the reward, the second 70%, the third all of it.'],
       ['Cracks: let go', 'When cracks run, you have less than a second. Nobody knows when they will: sometimes before the third notch.'],
       ['Too late: you fell', 'Do not let go in time, and there is no reward. Leave before the first notch, and there is none either.']],
@@ -114,8 +114,8 @@
       win: 'Six finds or more.', lose: 'Fewer than six.' },
     vision: { goal: 'Remember where they struck that night.', steps: [
       ['Look into the pool', 'It shows four blows, one after another. It will not repeat them.'],
-      ['Repeat the order', 'Three signs appear below: head, chest, legs. Press them in the same order. Say the blows aloud, it helps.'],
-      ['No mistakes', 'The very first wrong sign ends the go.'],
+      ['Repeat the order', 'Three buttons appear below: head, chest, legs. Press them in the same order. Say the blows aloud, it helps.'],
+      ['No mistakes', 'The very first wrong button ends the go.'],
       ['It is the key to a chest', 'The chest on the sunken ship is locked with the same order. Repeat it here, and the first two blows are already set in the lock.']],
       win: 'The order is repeated.', lose: 'The very first mistake.' },
     lantern: { goal: 'Light a torch from the lantern.', steps: [
@@ -127,7 +127,7 @@
       win: 'The time of low tide is written down.', lose: 'You cannot lose.' },
     bridge: { goal: 'Get past three guards. Or take yours earlier.', steps: [
       ['Look at his shield', 'All six faces of his die are laid out for you. Count how many times the head, the chest and the legs are there.'],
-      ['Strike where it is rare', 'The fewer faces with that zone, the smaller the chance he catches it. Press a sign below.'],
+      ['Strike where it is rare', 'The fewer faces with that zone, the smaller the chance he catches it. Press a button below.'],
       ['He throws the die', 'Another zone comes up: you pass. Yours comes up: he caught it, and the stake stays on the bridge.'],
       ['Take it or go on', 'Decide after every guard. "Claim": the stake is yours. "Next": the stake grows, but you can lose it all.'],
       ['The senior one has two shields', 'The third throws two dice. To pass, your zone must come up on neither.']],

@@ -6,13 +6,12 @@
   // The biggest cell that fits `cols` across and `rows` down in the stage body.
   // `tall`: more to keep on a tall screen, where the count and the buttons under the board come after it is measured.
   const fit = (ctx, cols, rows, keepH, max, tall) => Math.max(30, Math.min(max || 70, Math.floor((ctx.body.clientWidth - 54) / cols) - 3, Math.floor((ctx.body.clientHeight - (keepH || 0) - ((ctx.demo && ctx.demo.low) || 0) - (innerHeight <= 700 ? 60 : 64 + (tall || 0))) / rows) - 3));
-  const clearBtns = (ctx) => [...ctx.foot.querySelectorAll('button')].forEach((b) => b.remove());
 
   // ---------- Standing Stones: five champions, like Queens ----------
   HX.games.queens = function (ctx) {
     const L = HX.L.queens, n = L.n, st = L.lands.map((r) => r.map(() => 0));
     const PEOPLE = ['Люди', 'Орки', 'Скелеты', 'Демоны', 'Зверолюды'];
-    const c = fit(ctx, n, n, 104, 72, 26), step = c + 2;
+    const c = fit(ctx, n, n, 104, 72, 50), step = c + 2;
     const board = h('div.board.q', { style: { gridTemplateColumns: 'repeat(' + n + ',' + c + 'px)', '--c': c + 'px' } });
     const cells = [], at = (r, col) => (L.lands[r] || [])[col];
     L.lands.forEach((row, r) => row.forEach((land, col) => {
@@ -41,7 +40,7 @@
       ctx.info('Стоят: ' + q.length + ' из ' + n + '. ' + (why || (!q.length ? 'Тапни клетку: встанет боец.' : q.length < n && shut.size + q.length === n * n ? 'Ставить больше некуда. Убери кого-нибудь и попробуй иначе.' : 'На тёмные клетки ставить нельзя.')));
       if (q.length === n && !bad.size) ctx.win({ text: 'Пятеро встали разом. Земля внутри круга дрогнула и выплюнула то, что в неё закопали.' });
     }
-    ctx.btn('Сначала', 'smoke', () => { st.forEach((row) => row.fill(0)); draw(); }, { snd: 'ui_cancel' });
+    ctx.btn('Сначала', 'smoke', () => { st.forEach((row) => row.fill(0)); draw(); }, { snd: 'ui_cancel', tool: true });
     ctx.hintBtn(() => {
       const r = L.sol.findIndex((col, row) => st[row][col] !== 2);
       if (r < 0) return; st[r] = st[r].map(() => 0); st[r][L.sol[r]] = 2; sfx('stamp_slam', 0.5); draw();
@@ -103,7 +102,7 @@
     board.addEventListener('pointerdown', (e) => { down = true; was = { clientX: e.clientX, clientY: e.clientY }; touch(at(e)); });
     board.addEventListener('pointermove', (e) => { if (down) walk(e); });
     const up = () => { down = false; }; addEventListener('pointerup', up); ctx.off.push(() => removeEventListener('pointerup', up));
-    ctx.btn('Сначала', 'smoke', () => { path = [sol[0]]; word = ''; draw(); }, { snd: 'ui_cancel' });
+    ctx.btn('Сначала', 'smoke', () => { path = [sol[0]]; word = ''; draw(); }, { snd: 'ui_cancel', tool: true });
     ctx.hintBtn(() => { let k = 0; while (k < path.length && path[k] === sol[k]) k++; path = sol.slice(0, Math.min(sol.length - 1, k + 5)); word = ''; draw(); });
     draw();
   };
@@ -122,14 +121,13 @@
       const g = h('button.root', { 'aria-label': 'Корень', style: { width: n * c + 'px', height: c + 'px', left: cx - n * c / 2 + 'px', top: cy - c / 2 + 'px', '--a': ANG[r.d] + 'deg', '--c': c + 'px', '--d': -(i * 0.37 % 3) + 's' }, on: { click: () => pull(i, g) } }, h('i'));
       field.append(g); return g;
     });
-    const lv = h('div.lives.candle');
-    ctx.body.append(lv, HX.frame(h('div.board.ar', field), 'common', 'dungeon-iron'));
+    ctx.body.append(HX.frame(h('div.board.ar', field), 'common', 'dungeon-iron'));
     function free(i) {
       const r = L.roots[i], [dy, dx] = D[r.d]; let [y, x] = r.cells[r.cells.length - 1]; y += dy; x += dx;
       while (y >= 0 && y < H && x >= 0 && x < W) { const j = occ[y + ',' + x]; if (j != null && alive.has(j)) return false; y += dy; x += dx; }
       return true;
     }
-    function draw() { lv.replaceChildren('Тишина: ', ...[0, 1, 2].map((i) => h('i' + (i < lives ? '' : '.off')))); ctx.info('Корней осталось: ' + alive.size + '.'); }
+    function draw() { ctx.info('Корней осталось: ' + alive.size + '. Шум: ' + (3 - lives) + ' из 3. Ткни корень, перед которым свободно.'); }
     function pull(i, g) {
       if (!alive.has(i) || ctx.over) return;
       if (!free(i)) {
@@ -147,7 +145,7 @@
 
   // ---------- Drowned Yard: lay the slabs, like Block Blast ----------
   HX.games.blocks = function (ctx) {
-    const N = 8, GOAL = 5, c = fit(ctx, N, N, 150, 44);
+    const N = 8, GOAL = 5, c = fit(ctx, N, N, innerHeight <= 700 ? 176 : 244, 44);
     const SH = [[[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]], [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 0], [1, 0], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [1, 1, 1]]];
     const g = []; for (let r = 0; r < N; r++) g.push(Array(N).fill(0));
     // The yard is half paved already: rows that want one or two slabs to sink.
@@ -163,7 +161,7 @@
     function draw(hl, ok) {
       cells.forEach((el, i) => { const r = Math.floor(i / N), x = i % N; el.className = 'cell' + (g[r][x] ? ' f' : ''); });
       (hl || []).forEach(([r, x]) => { if (r >= 0 && r < N && x >= 0 && x < N) cells[r * N + x].classList.add(ok ? 'h' : 'hb'); });
-      ctx.info('Рядов на дне: ' + lines + ' из ' + GOAL + '.');
+      ctx.info('Рядов на дне: ' + lines + ' из ' + GOAL + '. Тащи плиту пальцем и заполни ряд.');
     }
     function deal() {
       tray = [0, 1, 2].map((k) => ({ sh: ctx.demo ? SH[ctx.demo.slabs[k]] : HX.pick(SH), used: false }));
@@ -231,7 +229,7 @@
     function draw(fresh) {
       cells.forEach((el, i) => { el.className = 'cell' + (i === fresh ? ' new' : ''); el.replaceChildren(g[i] ? img('b-' + g[i]) : ''); });
       steps.replaceChildren(...[1, 2, 3, 4, 5, 6].map((k) => img('b-' + k, (k <= top ? 'on' : '') + (k === GOAL ? ' goal' : ''))));
-      ctx.info('Оборотов жернова: ' + moves + '. Нужна кость с кривым клеймом.');
+      ctx.info('Оборотов жернова: ' + moves + '. Веди пальцем: одинаковые слипнутся.');
     }
     function slide(dir) {
       if (ctx.over) return;
@@ -261,13 +259,12 @@
 
   // ---------- Dry City: touch nothing that sits, like Minesweeper ----------
   HX.games.mines = function (ctx) {
-    const W = 6, H = 7, M = 7, c = fit(ctx, W, H, 74, 58);
+    const W = 6, H = 7, M = 7, c = fit(ctx, W, H, innerHeight <= 700 ? 104 : 184, 58);
     let husk = null, open = new Set(), flag = new Set(), strikes = 0, flagMode = false;
     const board = h('div.board.mn', { style: { gridTemplateColumns: 'repeat(' + W + ',' + c + 'px)' } }), cells = [];
     const nb = (i) => { const r = Math.floor(i / W), x = i % W, out = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const y = r + a, z = x + b; if (y >= 0 && y < H && z >= 0 && z < W) out.push(y * W + z); } return out; };
     for (let i = 0; i < W * H; i++) { const el = h('button.cell', { style: { width: c + 'px', height: c + 'px' }, on: { click: () => tap(i) } }); cells.push(el); board.append(el); }
-    const lv = h('div.lives.skull');
-    ctx.body.append(lv, HX.frame(board, 'empty', 'dungeon-bronze'));
+    ctx.body.append(HX.frame(board, 'empty', 'dungeon-bronze'));
     const safeTotal = W * H - M;
     const count = (i) => nb(i).filter((j) => husk.has(j)).length;
     function draw() {
@@ -277,8 +274,7 @@
         if (husk.has(i)) return el.replaceChildren(img('t-husk'));
         const n = count(i); el.classList.add('o' + Math.min(n, 5)); el.replaceChildren(n ? String(n) : '');
       });
-      lv.replaceChildren('Шум: ', ...[0, 1].map((i) => h('i' + (i < strikes ? '' : '.off'))));
-      ctx.info('Обыскано ' + [...open].filter((i) => !husk || !husk.has(i)).length + ' из ' + safeTotal + '.' + (flagMode ? ' Метишь сухих.' : ''));
+      ctx.info('Обыскано ' + [...open].filter((i) => !husk || !husk.has(i)).length + ' из ' + safeTotal + '. Шум: ' + strikes + ' из 2. ' + (flagMode ? 'Тап ставит метку, где сидит сухой.' : 'Цифра: сколько сухих рядом.'));
     }
     const progress = () => [...open].filter((i) => !husk.has(i)).length / safeTotal;
     function tap(i) {
@@ -298,9 +294,9 @@
       draw();
       if (progress() >= 1) ctx.win({ text: 'Дом чистый. На столе осталась посуда. Ты её не тронул. Правильно.' });
     }
-    ctx.btn('Метка', 'smoke', (b) => { flagMode = !flagMode; b.classList.toggle('smoke', !flagMode); draw(); }, { snd: 'ui_toggle', cap: 'метить сухих' });
-    ctx.btn('Уйти', 'gold', () => { if (!husk || progress() < 0.15) return HX.toast('Ты ещё ничего не нашёл.'); ctx.win({ mult: Math.max(0.1, 0.8 * progress()), title: 'Ушёл сам', text: 'Жадных здесь хватает. Они сидят за столами.' }); }, { snd: 'pouch_drop', cap: 'с добычей' });
-    husk = null; cells.forEach((el) => el.replaceChildren()); lv.replaceChildren('Шум: ', h('i.off'), h('i.off')); ctx.info('Первый шаг всегда тихий.');
+    ctx.btn('Метка', 'smoke', (b) => { flagMode = !flagMode; b.classList.toggle('smoke', !flagMode); draw(); }, { snd: 'ui_toggle' });
+    ctx.btn('Забрать', 'gold', () => { if (!husk || progress() < 0.15) return HX.toast('Ты ещё ничего не нашёл.'); ctx.win({ mult: Math.max(0.1, 0.8 * progress()), title: 'Ушёл сам', text: 'Жадных здесь хватает. Они сидят за столами.' }); }, { snd: 'pouch_drop' });
+    husk = null; cells.forEach((el) => el.replaceChildren()); ctx.info('Обыскано: 0 из ' + safeTotal + '. Шум: 0 из 2. Тапни любую половицу: первый шаг тихий.');
   };
 
   // ---------- Horned Skull: dig by the number, like a dig-out event ----------
@@ -351,7 +347,7 @@
     const done = () => carts.every((c) => !c.length || (c.length === L.cap && new Set(c).size === 1));
     function draw() {
       wrap.replaceChildren(...carts.map((c, i) => h('div.cartcol' + (sel === i ? '.sel' : '') + (c.length === L.cap && new Set(c).size === 1 ? '.full' : ''), { on: { click: () => tap(i) } }, c.map((v) => img(ART[v])))));
-      ctx.info('Ходов: ' + moves + '. У Торгула выходит за ' + L.best + '.');
+      ctx.info('Ходов: ' + moves + '. ' + (sel < 0 ? 'Тапни вагонетку, чтобы взять верхнее.' : 'Теперь тапни, куда положить.'));
     }
     function tap(i) {
       if (ctx.over) return;
@@ -363,7 +359,7 @@
       draw();
       if (done()) { S().tokens++; ctx.win({ art: 'mine-cart-side-full', text: 'Золото Торгулу, кости на мельницу, синее Риксу. Оба стараются не думать про смену, которая до сих пор сдаёт норму.', loot: [{ img: 't-crystal', t: 'синее для Рикса' }] }); }
     }
-    ctx.btn('Заново', 'smoke', reset, { snd: 'ui_cancel' });
+    ctx.btn('Сначала', 'smoke', reset, { snd: 'ui_cancel', tool: true });
     reset();
   };
 })();

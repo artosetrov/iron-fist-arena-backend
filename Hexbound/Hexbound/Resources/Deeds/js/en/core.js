@@ -6,6 +6,7 @@
   const $ = HX.$ = (s, el) => (el || document).querySelector(s);
   const A = HX.A = (n) => 'a/' + n + (/\.(jpg|webp)$/.test(n) ? '' : '.webp');
   const ZONES = HX.ZONES = ['head', 'chest', 'legs'];
+  const ZBTN = { head: 'Head', chest: 'Chest', legs: 'Legs' };
   HX.ZRU = { head: 'head', chest: 'chest', legs: 'legs', hand: 'Hand' };
 
   // h('div.cls', {attrs}, kids...): the whole page is built with it.
@@ -372,7 +373,7 @@
     closeCard(true); closeStage(true); sfx(hunt ? 'dungeon_boss_appear' : 'dungeon_enter', 0.5);
     const st = $('#stage');
     const ctx = live = { s, g, mode, ti: [], iv: [], off: [], raf: 0, dead: false,
-      body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'),
+      body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), acts: h('div.acts'),
       // Numbers go on plates, big; the sentence that is left stays a hint under them.
       info(t) {
         const el = this.infoEl;
@@ -391,7 +392,12 @@
       pause() { if (this.paused) return; this.paused = true; this.ti.forEach((o) => { if (!o.done && o.id) { clearTimeout(o.id); o.left = Math.max(0, o.left - (performance.now() - o.at)); } }); },
       resume() { if (!this.paused) return; this.paused = false; this.ti.forEach((o) => { if (!o.done) o.go(); }); },
       frame(f) { const loop = (now) => { if (this.dead) return; if (f(now) !== false) this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); },
-      btn(t, cls, fn, opt) { const cap = opt && (opt.cap || (opt.img ? [img(opt.img), String(opt.n)] : null)); const b = h('button.pl.sm' + (cls ? '.' + cls : '') + (cap ? '.hascap' : ''), { on: { click: () => { sfx((opt && opt.snd) || 'ui_tap', 0.5); fn(b); } } }, h('span.in', t), cap ? h('small.cap', cap) : null); this.foot.append(b); return b; },
+      // One desk for every game (css: "the desk"): the numbers, the hint, the row of deeds. The main button is ember, big and on the
+      // right; what helps stands dark on its left; gold takes the loot and leaves. opt.tool: Restart, beside the hint.
+      btn(t, cls, fn, opt) { opt = opt || {}; const cap = opt.img ? [img(opt.img), String(opt.n)] : null; const b = h('button.pl.sm' + (cls ? '.' + cls : opt.tool ? '' : '.main') + (cap ? '.hascap' : '') + (opt.tool ? '.tool' : ''), { on: { click: () => { sfx(opt.snd || 'ui_tap', 0.5); fn(b); } } }, h('span.in', opt.icon ? img(opt.icon) : null, t), cap ? h('small.cap', cap) : null); (opt.tool ? this.foot : this.acts).append(b); return b; },
+      clear() { this.acts.replaceChildren(); },
+      // Head, chest or legs: the same three plates wherever a zone is chosen.
+      zones(fn) { this.clear(); return ZONES.map((z) => this.btn(ZBTN[z], 'iron', (b) => fn(z, b), { icon: 'dice-emblem-warrior-' + z, snd: 'ui_tap' })); },
       hintBtn(fn) { const price = 150; const b = this.btn('Hint', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Not enough gold.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
       win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
         const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait, t0 = performance.now();
@@ -421,7 +427,7 @@
         h('button.rbtn', { 'aria-label': 'Rules', on: { click: () => { sfx('scroll_unfurl', 0.4); ctx.pause(); const back = () => ctx.resume(); HX.rules(s, mode, back, HX.DEMO[gid] && !ctx.over && (() => HX.demo(ctx, gid, back))); } } }, img('ic-rules')),
         h('button.xbtn', { 'aria-label': 'Exit', on: { click: () => { sfx('dungeon_door_close', 0.5); closeStage(); } } })),
       hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
-    ctx.foot.append(ctx.infoEl);
+    ctx.foot.append(ctx.infoEl, ctx.acts);
     st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
     const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
@@ -434,6 +440,8 @@
     else if (!S.rs[gid]) { S.rs[gid] = 1; save(); HX.rules(s, mode, begin, null, true); } else begin();
   }
   HX.play = play;
+  // The plates of the desk are at hand before the first of them is needed: a button never comes up as a bare word.
+  ['plate-ember', 'plate-smoke', 'plate-gold', 'plate-iron', 'plate-disabled', 'plate-ember-pressed'].forEach((n) => { (HX.plates = HX.plates || []).push(Object.assign(new Image(), { src: A(n) })); });
 
   // ---------- journal ----------
   let jtab = 'do';

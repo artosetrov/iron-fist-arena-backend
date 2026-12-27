@@ -776,6 +776,7 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .how .pbtn{border-style:solid;border-width:0 30px;border-image:url(../a/plate-ember.webp) 0 101 fill / 0 30px stretch;display:grid;place-items:center;font:500 15px/1 Oswald,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
 .how .pbtn span{margin:0 -30px}
 .how .pbtn.smoke{border-image-source:url(../a/plate-smoke.webp)}.how .pbtn.crimson{border-image-source:url(../a/plate-crimson.webp)}
+.how .pbtn.iron{border-image-source:url(../a/plate-iron.webp);color:#fff4dc;text-shadow:0 1px 2px #000,0 0 3px #000}.how .pbtn span{display:flex;align-items:center;gap:3px}.how .pbtn img{width:21px;height:21px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 .how .pbtn.gold{border-image-source:url(../a/plate-gold.webp);color:#2a1a04;text-shadow:0 1px 0 rgba(255,240,190,.6)}
 .how .board{box-shadow:0 0 0 2px #0c0b0a,0 4px 10px rgba(0,0,0,.7)}
 .how .mn .cell,.how .dg .cell{font-size:21px}
@@ -805,16 +806,12 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 .st-brief.dm{display:grid;place-items:center;text-align:center;font:500 16.5px/21px Oswald,sans-serif;color:#ffe9c4;animation:none}
 .st-brief.dm.new>span{animation:bodyin .28s backwards}
 .dm-tab{position:absolute;left:50%;top:-25px;height:26px;width:118px;translate:-50% 0;display:grid;place-items:center;background:url(../a/guide-nametab.webp) center/100% 100% no-repeat;font:400 15px/1 Ruslan,serif;color:#2a1608}
-.st-brief.dm{order:1}.demo .st-body{order:2}.demo .st-foot{order:3}.dm-bar{order:4}
-.dm-bar{position:relative;flex:none;display:flex;justify-content:center;gap:12px;padding:0 12px 14px;z-index:6}
-.dm-bar .pl.sm{height:48px;min-width:132px;font-size:18px;border-width:0 42px;border-image-width:0 42px}
-.demo .st-foot{padding-bottom:4px}
 .dm-hand{position:absolute;left:0;top:0;width:50px;height:105px;z-index:85;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.4,.1,.3,1),opacity .25s;filter:drop-shadow(0 5px 5px rgba(0,0,0,.8));will-change:transform}
 .dm-hand.on{opacity:1}
 .dm-hand.down{filter:drop-shadow(0 1px 2px #000) brightness(1.18)}
 .dm-ring{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;z-index:84;pointer-events:none;background:url(../a/guide-ring.webp) center/contain no-repeat;animation:dmring .46s ease-out forwards}
 @keyframes dmring{from{transform:scale(.45);opacity:1}to{transform:scale(1.2);opacity:0}}
-.demo .rbtn,.demo-done .st-foot button,.demo-done .st-foot .cap{visibility:hidden}
+.demo .rbtn{visibility:hidden}
 /* the Standing Stones: ground where nobody may stand is dark; a fighter stands over the red, not under it */
 .q .cell.shut::before{content:"";position:absolute;inset:0;background:rgba(7,6,8,.68);pointer-events:none}
 .q .cell.bad::after{z-index:0}
@@ -824,3 +821,34 @@ button.say.wrong::after{background-image:url(../a/fk-mark-cross.webp);width:34px
 @media (max-height:700px){.demo .bellimg{height:64px;max-height:64px}}
 /* a held finger must not lift its clearing under the trail: the first number went out of sight */
 .zp .cell:active{transform:none;filter:none}
+
+/* ---------- the desk: one set of controls for every game (Art, 2026-12-27) ----------
+   top to bottom, always: the numbers · the hint · the row of deeds. What is pressed is a plate, what is read is a panel:
+   the hint no longer looks like a button. Main (ember) on the right and widest, help (dark) on its left, gold = take and go. */
+#stage .st-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 0;min-height:0;padding:6px 12px 16px;align-items:center}
+.st-foot>.info{display:contents}
+.st-foot .score{grid-column:1/-1;grid-row:1}
+.st-foot .hint{grid-column:2;grid-row:2;min-height:50px;padding:0 4px;border:12px solid transparent;border-image:url(../a/fk-panel-sm.webp) 62 fill/12px stretch;font:500 16px/19px Oswald,sans-serif;margin:0}
+.st-foot .hint:not(:last-child){margin:0}
+.st-foot .pl.tool{grid-column:1;grid-row:2;margin:0 8px 0 0}
+.st-foot .acts{grid-column:1/-1;grid-row:3;display:flex;gap:10px;justify-content:center}
+.st-foot .acts:empty{display:none}
+.demo .st-foot .acts:empty{display:flex}.demo .st-foot .acts{min-height:60px}.demo .st-foot .tool{display:none}
+#stage .st-foot .pl.sm{height:60px;min-width:0;font-size:20px;border-width:0 36px;border-image-width:0 50px;margin-bottom:0}
+#stage .st-foot .pl.sm.hascap{margin-bottom:21px}
+#stage .st-foot .pl.tool{height:56px;font-size:18px;border-image-width:0 47px}
+.acts .pl{flex:1 1 0;max-width:200px}
+.acts .pl.main{order:2;flex-grow:1.5;max-width:300px}
+.acts .pl.iron,.acts .pl.gold:has(img){max-width:none;color:#fff4dc;text-shadow:0 1px 2px #000}
+#stage .acts .pl:has(.in img){border-width:0 24px;border-image-width:0 40px;font-size:17px;letter-spacing:0}
+.acts .pl .in img{width:28px;height:30px}.acts .pl .in:has(img){gap:4px}
+.holdbtn{touch-action:none;width:auto;border-radius:0;background:none;padding:0}
+.holdbtn.on{filter:brightness(1.3) drop-shadow(0 0 14px var(--ember))}
+/* the windows keep the same order and size */
+#modal .btns .pl.sm{height:56px;font-size:19px}#modal .btns .pl.smoke{order:-1}
+/* Skip: always up there, beside the way out */
+.dm-skip.smoke{position:absolute;right:56px;top:9px;z-index:6}
+#stage .dm-skip.smoke.pl.sm{height:44px;min-width:0;font-size:16px;border-width:0 28px;border-image-width:0 37px}
+.demo .st-top{padding-right:178px}.demo .st-top h2{font-size:20px;line-height:23px}.demo .st-top .where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){#stage .st-foot{gap:6px 0;padding:4px 12px 10px}#stage .st-foot .pl.sm{height:52px;font-size:18px;border-image-width:0 43px}#stage .st-foot .pl.tool{height:48px;font-size:17px;border-image-width:0 40px}.st-foot .hint{min-height:44px;border-width:10px;border-image-width:10px;font-size:15px;line-height:17px}.info:has(.score) .hint{display:flex}.st-foot:has(.acts .pl) .info:has(.score) .hint{display:none}.demo .st-foot .acts{min-height:52px}.info .sc{padding:1px 2px 3px}}
+@media (max-height:700px){.bellimg{height:84px;max-height:84px}}

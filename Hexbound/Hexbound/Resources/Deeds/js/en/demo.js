@@ -45,12 +45,12 @@
       k.say('Two of a kind fuse into the next one up.'); await k.swipe(b, -1); await k.wait(900); await k.swipe(b, -1); await k.wait(800);
       k.say('Reach the last bone in the top row before the turns run out.'); await k.to(k.one('.steps img:last-child')); await k.wait(1500);
     } },
-    mines: { level: { low: 84, husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
+    mines: { level: { low: 60, husks: [3, 4, 10, 19, 26, 33, 35] }, play: async (k) => {
       const c = k.all('.mn .cell'), b = k.all('.st-foot button');
       k.say('Tap to open floorboards. The first is always quiet.'); await k.tap(c[36]); await k.wait(900);
       k.say('A number: how many husks sit around that square.'); await k.to(c[31]); await k.wait(1700);
       k.say('Know where one sits? Mark it.'); await k.tap(b[0]); await k.tap(c[26]); await k.wait(500); await k.tap(b[0]);
-      k.say('Leave with your loot at any time. Touch two and you run with half.'); await k.wait(1500); await k.tap(b[1]);
+      k.say('Claim your loot and leave at any time. Touch two and you run with half.'); await k.wait(1500); await k.tap(b[1]);
     } },
     dig: { level: { part: { 14: 't-claw', 15: 't-claw', 16: 't-claw', 26: 't-bone', 32: 't-bone', 5: 't-skull' } }, play: async (k) => {
       const c = k.all('.dg .cell');
@@ -121,13 +121,13 @@
       await k.wait(400);
     } },
     vision: { S: { code: ['head', 'legs', 'chest', 'legs'] }, play: async (k) => {
-      k.say('Watch and remember. The pool shows four strikes, once.'); await k.till(() => k.all('.zonebtns button').length);
-      const z = k.all('.zonebtns button');
+      k.say('Watch and remember. The pool shows four strikes, once.'); await k.till(() => k.all('.acts button').length);
+      const z = k.all('.acts button');
       k.say('Now repeat them in the same order.'); await k.tap(z[0]); await k.wait(200); await k.tap(z[2]); await k.wait(200); await k.tap(z[1]); await k.wait(200); await k.tap(z[2]);
     } },
     bridge: { play: async (k) => {
       k.say('The faces of his shield. Mostly heads, legs only once.'); await k.to(k.one('.faces6')); await k.wait(2300);
-      k.say('Strike where the shield comes up least: the legs.'); await k.tap(k.all('.zonebtns button')[2]); await k.wait(1500);
+      k.say('Strike where the shield comes up least: the legs.'); await k.tap(k.all('.acts button')[2]); await k.wait(1500);
       k.say('Through. Take the pot, or risk it for more.'); await k.wait(1700); await k.tap(k.all('.st-foot button')[0]);
     } },
     poker: { level: { hunter: [0, 0, 1, 2, 4], rolls: [2, 5, 2, 0, 2, 4, 2] }, play: async (k) => {
@@ -162,14 +162,14 @@
 
     function round() {
       let dead = false; const timers = [];
-      const line = h('span', { 'aria-live': 'polite' }), bar = h('div.dm-bar'), hand = img('guide-gauntlet', 'dm-hand');
+      const line = h('span', { 'aria-live': 'polite' }), hand = img('guide-gauntlet', 'dm-hand');
       const me = Object.assign(Object.create(ctx), { ti: [], iv: [], off: [], raf: 0, dead: false, over: false, paused: false, demo: JSON.parse(JSON.stringify(D.level || {})),
-        body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), fx: null, win() { this.over = true; }, lose() { this.over = true; } });
-      me.foot.append(me.infoEl);
+        body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), acts: h('div.acts'), fx: null, win() { this.over = true; }, lose() { this.over = true; } });
+      me.foot.append(me.infoEl, me.acts);
       was.forEach((e) => { if (e) e.style.display = 'none'; });
-      const mine = [h('div.st-brief.dm', { style: { minHeight: tall + 'px' } }, h('b.dm-tab', 'How to play'), line), me.body, me.foot, bar, hand]; st.append(...mine);
       const plate = (t, cls, fn) => h('button.pl.sm.dm-ok' + cls, { on: { click: fn } }, h('span.in', t));
-      bar.append(plate('Skip', '.smoke.dm-skip', () => { end(); then(); }));
+      const skip = plate('Skip', '.smoke.dm-skip', () => { end(); then(); });
+      const mine = [h('div.st-brief.dm', { style: { minHeight: tall + 'px' } }, h('b.dm-tab', 'How to play'), line), me.body, me.foot, skip, hand]; st.append(...mine);
 
       // The hero's fingers wait: only the plates under the board and the way out answer him.
       const EV = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'keydown'];
@@ -224,7 +224,7 @@
       (async () => {
         await wait(900); hand.classList.add('on'); await D.play(k); await wait(500);
         hand.classList.remove('on'); sfx('ui_quest_complete', 0.45); k.say('That is all of it. Your turn.');
-        bar.replaceChildren(plate('Play', '.dm-skip', () => { end(); then(); }), plate('Again', '.smoke', () => { end(); round(); }));
+        skip.remove(); me.acts.replaceChildren(plate('Again', '.smoke', () => { end(); round(); }), plate('Play', '.main.dm-skip', () => { end(); then(); }));
         st.classList.add('demo-done');
       })().catch((e) => { if (e === STOP) return; console.error(e); if (!dead) { end(); then(); } });
       st.classList.remove('demo-done'); st.classList.add('demo');
