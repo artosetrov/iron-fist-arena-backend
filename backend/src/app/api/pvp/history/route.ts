@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
 
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
@@ -67,6 +68,8 @@ export async function GET(req: NextRequest) {
           // Arena fights only. Dungeon and Descent fights share the table: they
           // were dropped after the query and ate places in the page.
           { OR: [{ player2Id: { not: null } }, ...(includeBots ? [{ opponentType: 'bot' }] : [])] },
+          // The Crossroads has no witnesses: neither side finds that fight here.
+          { matchType: { not: DEED_MATCH_TYPE } },
         ],
       },
       orderBy: { playedAt: 'desc' },

@@ -7,6 +7,11 @@ import WebKit
 /// server's: what a go costs, whether the place still pays today and how much
 /// (`/api/world/deeds`, ECONOMY_RULES R20). The page sells nothing and shows
 /// only what the server paid. Debug builds only.
+///
+/// A place that is a fight is not played on the page (Art, 2026-12-26: "a dice
+/// fight, as in the arena; everywhere in the game the fights are only that
+/// fight"): its go names who waits there and the arena's dice duel is pushed
+/// (`OpenWorldView.fight`, `WorldDeedGo.rival`).
 struct WorldDeed: Identifiable, Equatable {
     /// The spot's id in the prototype and on the server.
     let id: String
@@ -22,6 +27,16 @@ struct WorldDeed: Identifiable, Equatable {
 
     /// Two spots go by another name in the prototype.
     private static let ids = ["chest": "wreck", "dice": "cross"]
+
+    /// The places that are fights: the Crossroads, where another player's hero
+    /// waits. The server's table says the same (`WorldDeedOffer.duel`); this is
+    /// what the app knows while the server keeps the deeds shut.
+    private static let duels: Set<String> = ["cross"]
+
+    /// Fought on the arena's dice board, not played on the page.
+    func isDuel(_ offer: WorldDeedOffer?) -> Bool {
+        offer?.duel ?? Self.duels.contains(id)
+    }
 
     static var page: URL? {
         Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Deeds")
@@ -47,6 +62,8 @@ struct WorldDeedOffer: Decodable, Equatable {
     /// A clean win's pay.
     let gold: Int
     let xp: Int
+    /// A fight on the dice board, not a game on the page. nil on an older server.
+    var duel: Bool?
 }
 
 struct WorldDeedsResponse: Decodable {
@@ -72,6 +89,35 @@ struct WorldDeedGo: Decodable, Equatable {
     let xp: Int
     /// What the hero has left after the go's price.
     let stamina: Stamina
+    /// A place that is a fight: who waits there. nil at every other place, and
+    /// on a server that still leaves the fight to the page.
+    var rival: WorldDeedRival?
+}
+
+/// The hero who waits at a place that is a fight: somebody else's, as he is.
+struct WorldDeedRival: Decodable, Equatable {
+    let id: String
+    let characterName: String
+    let characterClass: String
+    let origin: String?
+    let level: Int
+    let avatar: String?
+    let maxHp: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case characterName
+        case characterClass = "class"
+        case origin, level, avatar
+        case maxHp
+    }
+
+    /// The duel's header before `/pvp/match/start` answers.
+    var hint: DuelRivalHint {
+        DuelRivalHint(name: characterName, level: level,
+                      characterClass: CharacterClass(rawValue: characterClass.lowercased()) ?? .warrior,
+                      avatar: avatar)
+    }
 }
 
 /// What the server paid for a go (`POST /api/world/deeds/finish`), and what the

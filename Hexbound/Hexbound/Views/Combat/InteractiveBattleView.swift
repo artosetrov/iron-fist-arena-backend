@@ -1165,6 +1165,7 @@ struct InteractiveBattleRouteView: View {
     var revengeId: String? = nil
     var challengeId: String? = nil
     var friendCode: String? = nil
+    var deedSessionId: String? = nil
     var rival: DuelRivalHint? = nil
     var attackerHp: Int? = nil
     var defenderHp: Int? = nil
@@ -1199,6 +1200,7 @@ struct InteractiveBattleRouteView: View {
                     revengeId: revengeId,
                     challengeId: challengeId,
                     friendCode: friendCode,
+                    deedSessionId: deedSessionId,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1233,7 +1235,7 @@ struct InteractiveBattleRouteView: View {
         if let opp = cache.opponents.first(where: { $0.id == opponentId }) {
             return FighterProfile(opponent: opp)
         }
-        // Revenge / challenge: the rival came with the route.
+        // Revenge / challenge / the one who waits at a place: the rival came with the route.
         if let rival {
             return FighterProfile(id: opponentId, name: rival.name, level: rival.level,
                                   characterClass: rival.characterClass, avatar: rival.avatar)
@@ -1311,9 +1313,9 @@ struct InteractiveBattleRouteView: View {
             appState.interactiveCombatLocallyDisabled = true
             let oppId = opponentId
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
-            // A revenge or a challenge must not fall back to a plain ranked
-            // fight against the same player: say so, the next tap goes classic.
-            if revengeId != nil || challengeId != nil || friendCode != nil {
+            // A revenge, a challenge or a place's fight must not fall back to a
+            // plain ranked fight against the same player: say so, the next tap goes classic.
+            if revengeId != nil || challengeId != nil || friendCode != nil || deedSessionId != nil {
                 appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
                 return
             }

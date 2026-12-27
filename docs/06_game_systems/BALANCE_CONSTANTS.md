@@ -407,6 +407,7 @@ The mini-game every spot of the open world has (`WORLD_DEEDS_PROTOTYPE.md`). Shu
 | A banked win | 0.1–1 of the gold | `DEED_MIN_SHARE`; the app reports the share, the server bounds it |
 | A go stays open | 30 minutes | `DEED_SESSION_TTL_SEC`; opening the place again closes the old go |
 | Sold inside a deed | nothing | the prototype's hint for gold, retry for stamina or gems and ransom are off in the game |
+| The Crossroads | a dice duel, not a game | `duel: true`; fought on the arena's board against another player's hero, the server sees who won (`deed-duel.ts`). Same price and pay as before (10 stamina, 0.4 / 0.4); no rating, HP or wear |
 
 Shares are in arena wins. The two last columns are a clean win at the level the place opens and at level 50, gold / XP.
 

@@ -66,6 +66,30 @@ and the purse agree to the coin.
 
 The app cannot be trusted with the result, and the server does not check it: the guard is the day's sum (R20).
 
+## The one place that is a fight (2026-12-26)
+
+Art, on the Crossroads' own page with its own lanes: "there has to be a dice fight here, as in the arena;
+everywhere in the game the fights are only that fight; except the last dragon and maybe the bosses for one or two
+heroes, whose board will differ, but that is the next release."
+
+So the Crossroads is no longer played on the page. Rules: `backend/src/lib/game/deed-duel.ts`.
+
+1. **Fight** (the card's button at a place with `duel`) → `POST /api/world/deeds/start` as for any place: the
+   stamina, whether the place still pays. The answer also names the hero who waits (`WorldDeedGo.rival`):
+   somebody else's hero near the level, picked by the server.
+2. The app pushes the arena's duel (`AppRoute.interactiveBattle`, `opponentType: .pvp`, `deedSessionId`):
+   the curtain, the 3D table, the round's choice, the finale, all as in the arena. No stands: a place beyond
+   the wall has no witnesses.
+3. `/pvp/match/complete` settles the go with what the server saw and answers `source: "deed"`: the result card
+   shows the place's gold and XP (a win, once a day), no rating, and Continue leads back to the map.
+
+What it does not touch: rating, record, streaks, revenge, quests, the battle pass, loot, HP, wear. The one who
+waited is never told. Leaving the fight loses the go and nothing more. While the flag keeps the deeds shut the
+fight is fought for nothing. On a server older than this the go has no `rival` and the page plays it, as before.
+
+A new place that is a fight needs `duel: true` in `WORLD_DEEDS` and its id in `WorldDeed.duels`; nothing else.
+The page's own fight (`cross` in `Resources/Deeds`) stays in the bundle for the standalone prototype.
+
 ## What it is not
 
 - Not in Release: `WorldDeed.isAvailable` is false outside `DEBUG`, and `Release.xcconfig` leaves the folder
@@ -78,7 +102,7 @@ The app cannot be trusted with the result, and the server does not check it: the
 
 ## Next
 
-1. Rebuild the deeds natively, one by one, starting with the dice games (the duel table already exists).
+1. Rebuild the deeds natively, one by one, starting with the dice games. The Crossroads' duel is done (above).
 2. A gold sink to go with the gold the deeds add (the hint for gold is the prototype's answer), then the other
    paid buttons, each with its own rule in ECONOMY_RULES.
 3. The app's sound settings.

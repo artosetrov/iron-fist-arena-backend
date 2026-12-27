@@ -15,6 +15,7 @@
 
 import type { PrismaClient } from '@prisma/client'
 import { FRIENDLY_MATCH_TYPE } from './friendly-duel'
+import { DEED_MATCH_TYPE } from './deed-duel'
 
 /**
  * Whether a defense finishing now still pays the defender: true for the first
@@ -32,8 +33,12 @@ export async function defenseIsPaid(
   if (!Number.isFinite(paidPerDay)) return true
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const defensesToday = await prisma.pvpMatch.count({
-    // A friendly duel pays nobody, so it must not use up a paid defense.
-    where: { player2Id: defenderId, status: 'completed', matchType: { not: FRIENDLY_MATCH_TYPE }, playedAt: { gte: dayStart } },
+    // A friendly duel pays nobody, and the one who waited at the Crossroads is
+    // never told: neither must use up a paid defense.
+    where: {
+      player2Id: defenderId, status: 'completed',
+      matchType: { notIn: [FRIENDLY_MATCH_TYPE, DEED_MATCH_TYPE] }, playedAt: { gte: dayStart },
+    },
   })
   return defensesToday < paidPerDay
 }

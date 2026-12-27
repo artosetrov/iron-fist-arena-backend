@@ -915,12 +915,13 @@ struct OpenWorldView: View {
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 } else {
+                    let isDuel = deed.isDuel(offer)
                     // A place that has paid today is no longer the card's main business.
                     if isMain, offer?.paidToday != true {
-                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer) }
+                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
                             .buttonStyle(.fight)
                     } else {
-                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer) }
+                        Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel) }
                             .buttonStyle(.secondary)
                     }
                     deedTerms(offer)
@@ -930,9 +931,11 @@ struct OpenWorldView: View {
         }
     }
 
-    private func deedLabel(_ offer: WorldDeedOffer?) -> some View {
+    private func deedLabel(_ offer: WorldDeedOffer?, isDuel: Bool) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Text(offer?.paidToday == true ? "Play again" : "Take it on")
+            Text(isDuel
+                 ? (offer?.paidToday == true ? "Fight again" : "Fight")
+                 : (offer?.paidToday == true ? "Play again" : "Take it on"))
             if let cost = offer?.staminaCost, cost > 0 {
                 HStack(spacing: LayoutConstants.space2XS) {
                     Image("icon-stamina")
@@ -944,14 +947,15 @@ struct OpenWorldView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(deedSpoken(offer))
+        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel))
     }
 
-    private func deedSpoken(_ offer: WorldDeedOffer?) -> String {
-        guard let offer else { return "Take it on, no pay here yet" }
-        if offer.paidToday { return "Play again, paid today" }
+    private func deedSpoken(_ offer: WorldDeedOffer?, isDuel: Bool) -> String {
+        let go = isDuel ? "Fight" : "Take it on"
+        guard let offer else { return "\(go), no pay here yet" }
+        if offer.paidToday { return isDuel ? "Fight again, paid today" : "Play again, paid today" }
         let cost = offer.staminaCost > 0 ? "\(offer.staminaCost) stamina" : "free"
-        return "Take it on, \(cost), pays up to \(offer.gold) gold and \(offer.xp) XP once a day"
+        return "\(go), \(cost), pays up to \(offer.gold) gold and \(offer.xp) XP once a day"
     }
 
     /// What the place pays today, under its button.
@@ -994,6 +998,10 @@ struct OpenWorldView: View {
     /// deeds, the deed is played for nothing.
     private func takeOn(_ deed: WorldDeed, offer: WorldDeedOffer?) {
         tapSound()
+        if let vm, deed.isDuel(offer) {
+            fight(deed, offer: offer, vm: vm)
+            return
+        }
         guard let vm, let offer else {
             self.deed = deed
             return
@@ -1015,6 +1023,57 @@ struct OpenWorldView: View {
                 CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
             case .refused(let why):
                 appState.showToast(why, type: .error)
+            }
+        }
+    }
+
+    /// A place that is a fight (the Crossroads). Every fight in the game is the
+    /// arena's dice duel (Art, 2026-12-26), so nothing is fought on the page: the
+    /// server opens the go, takes its stamina and names the hero who waits, and
+    /// the duel is pushed against him. The fight settles the go; what it paid is
+    /// on the result card, and Continue leads back here.
+    private func fight(_ deed: WorldDeed, offer: WorldDeedOffer?, vm: DungeonSelectViewModel) {
+        guard deedOpening == nil, let hero = appState.currentCharacter else { return }
+        guard cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled else {
+            appState.showToast("Duels are closed right now", subtitle: "Try again later", type: .info)
+            return
+        }
+        if let offer, vm.stamina < offer.staminaCost {
+            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            return
+        }
+        deedOpening = deed.id
+        Task { @MainActor in
+            defer { deedOpening = nil }
+            switch await vm.startDeed(deed.id) {
+            case .go(let go):
+                guard let rival = go.rival else {
+                    // A server that still leaves this fight to the page: the go is
+                    // open and paid for, so it is played there, as before.
+                    var opened = deed
+                    opened.go = go
+                    self.deed = opened
+                    return
+                }
+                HapticManager.heavy()
+                appState.mainPath.append(AppRoute.interactiveBattle(
+                    characterId: hero.id,
+                    opponentId: rival.id,
+                    attackerMaxHp: hero.maxHp,
+                    defenderMaxHp: rival.maxHp,
+                    opponentType: .pvp,
+                    deedSessionId: go.sessionId,
+                    rival: rival.hint
+                ))
+            case .outOfStamina:
+                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            case .refused(let why):
+                // The deeds are shut on a server that cannot open the fight for nothing yet.
+                if offer == nil {
+                    self.deed = deed
+                } else {
+                    appState.showToast(why, type: .error)
+                }
             }
         }
     }

@@ -210,6 +210,7 @@ struct DiceBattleView: View {
 
                 if confirmLeave {
                     DuelLeaveConfirm(
+                        isUnrated: vm.friendCode != nil || vm.deedSessionId != nil,
                         onLeave: { confirmLeave = false; vm.forfeit() },
                         onStay: { confirmLeave = false }
                     )

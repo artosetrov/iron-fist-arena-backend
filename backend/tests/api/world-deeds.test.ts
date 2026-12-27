@@ -27,19 +27,25 @@ import { POST as start } from '@/app/api/world/deeds/start/route'
 import { POST as finish } from '@/app/api/world/deeds/finish/route'
 import { deedPay, worldDeed } from '@/lib/game/world-deeds'
 
-const cross = worldDeed('cross')!
+// A game the page reports. The Crossroads is a fight and has its own block below.
+const camp = worldDeed('camp')!
 const ago = (seconds: number) => new Date(Date.now() - seconds * 1000)
 
 function goRow(over: Record<string, unknown> = {}) {
   return {
     id: 'go', characterId: 'hero', gameType: 'world_deed', status: 'pending',
-    secretData: { deed: 'cross', pays: true, level: 30, stamina: 10 }, createdAt: ago(60), expiresAt: ago(-600),
+    secretData: { deed: 'camp', pays: true, level: 30, stamina: 10 }, createdAt: ago(60), expiresAt: ago(-600),
     claimedGold: null, claimedAt: null, result: null, ...over,
   }
 }
 
+const waiting = {
+  id: 'rival', characterName: 'Mora', class: 'rogue', origin: 'orc', level: 29, avatar: 'orc-rogue-1', maxHp: 1400,
+}
+
 function makeTx(options: {
   hero?: Record<string, unknown> | null; go?: Record<string, unknown> | null; paidToday?: string[]
+  rivals?: Array<Record<string, unknown>>
 } = {}) {
   const hero = options.hero === undefined
     ? { user_id: 'me', level: 30, current_stamina: 50, max_stamina: 180, last_stamina_update: new Date() }
@@ -49,6 +55,7 @@ function makeTx(options: {
     character: {
       findUnique: vi.fn(async () => (hero ? { userId: hero.user_id, level: hero.level } : null)),
       findUniqueOrThrow: vi.fn(async () => ({ currentXp: 900 })),
+      findMany: vi.fn(async () => options.rivals ?? [waiting]),
       update: vi.fn(),
     },
     user: { findUniqueOrThrow: vi.fn(async () => ({ gold: 5000 })) },
@@ -92,9 +99,9 @@ describe('GET /api/world/deeds', () => {
     const body = await (await get()).json()
     expect(body.open).toBe(true)
     expect(body.deeds).toHaveLength(23)
-    expect(body.deeds.find((d: { id: string }) => d.id === 'cross')).toMatchObject({ paid_today: true, stamina_cost: 0, gold: 0 })
+    expect(body.deeds.find((d: { id: string }) => d.id === 'cross')).toMatchObject({ paid_today: true, stamina_cost: 0, gold: 0, duel: true })
     expect(body.deeds.find((d: { id: string }) => d.id === 'camp')).toMatchObject({
-      spot: 'The Bridge Camp', paid_today: false, stamina_cost: 10, gold: deedPay(worldDeed('camp')!, 30).gold, unlocked: true,
+      spot: 'The Bridge Camp', paid_today: false, stamina_cost: 10, gold: deedPay(worldDeed('camp')!, 30).gold, unlocked: true, duel: false,
     })
     expect(body.deeds.find((d: { id: string }) => d.id === 'bell')).toMatchObject({ unlocked: false, unlock_level: 45 })
   })
@@ -108,15 +115,15 @@ describe('GET /api/world/deeds', () => {
 describe('POST /api/world/deeds/start', () => {
   it('takes the stamina and opens a go that remembers what it promised', async () => {
     const tx = use(makeTx())
-    const response = await post(start, { character_id: 'hero', deed_id: 'cross' })
+    const response = await post(start, { character_id: 'hero', deed_id: 'camp' })
     const body = await response.json()
     expect(response.status).toBe(200)
     expect(body).toMatchObject({
-      session_id: 'new', pays: true, stamina_cost: 10, stamina: { current: 40, max: 180 }, ...deedPay(cross, 30),
+      session_id: 'new', pays: true, stamina_cost: 10, stamina: { current: 40, max: 180 }, ...deedPay(camp, 30),
     })
     expect(tx.character.update.mock.calls[0][0].data.currentStamina).toBe(40)
     expect(tx.minigameSession.create.mock.calls[0][0].data).toMatchObject({
-      gameType: 'world_deed', status: 'pending', secretData: { deed: 'cross', pays: true, level: 30, stamina: 10 },
+      gameType: 'world_deed', status: 'pending', secretData: { deed: 'camp', pays: true, level: 30, stamina: 10 },
     })
     // A go the hero left open is over.
     expect(tx.minigameSession.updateMany).toHaveBeenCalledWith({
@@ -125,8 +132,8 @@ describe('POST /api/world/deeds/start', () => {
   })
 
   it('opens a place that has paid today for nothing: no stamina, no pay', async () => {
-    const tx = use(makeTx({ paidToday: ['cross'] }))
-    const body = await (await post(start, { character_id: 'hero', deed_id: 'cross' })).json()
+    const tx = use(makeTx({ paidToday: ['camp'] }))
+    const body = await (await post(start, { character_id: 'hero', deed_id: 'camp' })).json()
     expect(body).toMatchObject({ pays: false, stamina_cost: 0, gold: 0, xp: 0, stamina: { current: 50 } })
     expect(tx.character.update).not.toHaveBeenCalled()
     expect(tx.minigameSession.create.mock.calls[0][0].data.secretData).toMatchObject({ pays: false, stamina: 0 })
@@ -134,7 +141,7 @@ describe('POST /api/world/deeds/start', () => {
 
   it('refuses a hero without the stamina and opens nothing', async () => {
     const tx = use(makeTx({ hero: { user_id: 'me', level: 30, current_stamina: 4, max_stamina: 180, last_stamina_update: new Date() } }))
-    const response = await post(start, { character_id: 'hero', deed_id: 'cross' })
+    const response = await post(start, { character_id: 'hero', deed_id: 'camp' })
     expect(response.status).toBe(400)
     expect(await response.json()).toMatchObject({ error: 'Not enough stamina', currentStamina: 4, required: 10 })
     expect(tx.minigameSession.create).not.toHaveBeenCalled()
@@ -142,15 +149,15 @@ describe('POST /api/world/deeds/start', () => {
 
   it('refuses a place the hero is too green for, an unknown place and a stranger', async () => {
     use(makeTx({ hero: { user_id: 'me', level: 9, current_stamina: 50, max_stamina: 180, last_stamina_update: new Date() } }))
-    expect((await post(start, { character_id: 'hero', deed_id: 'cross' })).status).toBe(403)
+    expect((await post(start, { character_id: 'hero', deed_id: 'camp' })).status).toBe(403)
     expect((await post(start, { character_id: 'hero', deed_id: 'nowhere' })).status).toBe(400)
     use(makeTx({ hero: { user_id: 'other', level: 30, current_stamina: 50, max_stamina: 180, last_stamina_update: new Date() } }))
-    expect((await post(start, { character_id: 'hero', deed_id: 'cross' })).status).toBe(403)
+    expect((await post(start, { character_id: 'hero', deed_id: 'camp' })).status).toBe(403)
   })
 
   it('stays shut while the flag is shut', async () => {
     open.mockResolvedValue(false)
-    const response = await post(start, { character_id: 'hero', deed_id: 'cross' })
+    const response = await post(start, { character_id: 'hero', deed_id: 'camp' })
     expect(response.status).toBe(403)
     expect((await response.json()).code).toBe('DEEDS_CLOSED')
     expect(prismaMock.$transaction).not.toHaveBeenCalled()
@@ -160,7 +167,7 @@ describe('POST /api/world/deeds/start', () => {
 describe('POST /api/world/deeds/finish', () => {
   it('pays a clean win what the go promised and closes the place for the day', async () => {
     const tx = use(makeTx())
-    const pay = deedPay(cross, 30)
+    const pay = deedPay(camp, 30)
     const body = await (await post(finish, settle())).json()
     expect(body).toMatchObject({ paid: true, deed_gold: pay.gold, deed_xp: pay.xp, gold: 5000, xp: 900, leveled_up: false })
     expect(grant).toHaveBeenCalledWith(tx, {
@@ -172,14 +179,14 @@ describe('POST /api/world/deeds/finish', () => {
 
   it('pays a banked win its share, and never more than a clean one', async () => {
     use(makeTx())
-    expect((await (await post(finish, settle({ share: 0.5 }))).json()).deed_gold).toBe(deedPay(cross, 30, 0.5).gold)
+    expect((await (await post(finish, settle({ share: 0.5 }))).json()).deed_gold).toBe(deedPay(camp, 30, 0.5).gold)
     use(makeTx())
-    expect((await (await post(finish, settle({ share: 40 }))).json()).deed_gold).toBe(deedPay(cross, 30).gold)
+    expect((await (await post(finish, settle({ share: 40 }))).json()).deed_gold).toBe(deedPay(camp, 30).gold)
   })
 
   it('pays the level the go was opened at, not one gained since', async () => {
     use(makeTx({ hero: { user_id: 'me', level: 50 } }))
-    expect((await (await post(finish, settle())).json()).deed_gold).toBe(deedPay(cross, 30).gold)
+    expect((await (await post(finish, settle())).json()).deed_gold).toBe(deedPay(camp, 30).gold)
   })
 
   it('pays nothing for a loss', async () => {
@@ -191,7 +198,7 @@ describe('POST /api/world/deeds/finish', () => {
   })
 
   it('pays nothing when another go has been paid at the place since', async () => {
-    const tx = use(makeTx({ paidToday: ['cross'] }))
+    const tx = use(makeTx({ paidToday: ['camp'] }))
     const body = await (await post(finish, settle())).json()
     expect(body).toMatchObject({ paid: false, deed_gold: 0 })
     expect(grant).not.toHaveBeenCalled()
@@ -199,7 +206,7 @@ describe('POST /api/world/deeds/finish', () => {
   })
 
   it('pays nothing for a go that was opened for nothing', async () => {
-    use(makeTx({ go: goRow({ secretData: { deed: 'cross', pays: false, level: 30, stamina: 0 } }) }))
+    use(makeTx({ go: goRow({ secretData: { deed: 'camp', pays: false, level: 30, stamina: 0 } }) }))
     expect((await (await post(finish, settle())).json()).paid).toBe(false)
     expect(grant).not.toHaveBeenCalled()
   })
@@ -241,5 +248,50 @@ describe('POST /api/world/deeds/finish', () => {
     expect(await (await post(finish, settle())).json()).toMatchObject({
       leveled_up: true, new_level: 31, stat_points_awarded: 3, passive_points_awarded: 1,
     })
+  })
+})
+
+describe('the Crossroads, a place that is a fight', () => {
+  const crossroads = worldDeed('cross')!
+
+  it('opens the go like any place and names who waits', async () => {
+    const tx = use(makeTx())
+    const response = await post(start, { character_id: 'hero', deed_id: 'cross' })
+    const body = await response.json()
+    expect(response.status).toBe(200)
+    expect(body).toMatchObject({
+      session_id: 'new', pays: true, stamina_cost: 10, stamina: { current: 40 }, ...deedPay(crossroads, 30),
+      rival: { id: 'rival', character_name: 'Mora', class: 'rogue', origin: 'orc', level: 29, avatar: 'orc-rogue-1', max_hp: 1400 },
+    })
+    expect(tx.minigameSession.create.mock.calls[0][0].data.secretData).toEqual({
+      deed: 'cross', pays: true, level: 30, stamina: 10, rival: 'rival',
+    })
+    // Never one of the account's own heroes.
+    expect(tx.character.findMany.mock.calls[0][0].where).toMatchObject({ id: { not: 'hero' }, userId: { not: 'me' } })
+  })
+
+  it('opens nothing and takes nothing when nobody waits', async () => {
+    const tx = use(makeTx({ rivals: [] }))
+    const response = await post(start, { character_id: 'hero', deed_id: 'cross' })
+    expect(response.status).toBe(409)
+    expect(tx.character.update).not.toHaveBeenCalled()
+    expect(tx.minigameSession.create).not.toHaveBeenCalled()
+  })
+
+  it('is fought for nothing while the flag keeps the deeds shut', async () => {
+    open.mockResolvedValue(false)
+    const tx = use(makeTx())
+    const body = await (await post(start, { character_id: 'hero', deed_id: 'cross' })).json()
+    expect(body).toMatchObject({ pays: false, stamina_cost: 0, gold: 0, xp: 0, rival: { id: 'rival' } })
+    expect(tx.character.update).not.toHaveBeenCalled()
+  })
+
+  it('does not take a word that it was won: the fight settles it', async () => {
+    const tx = use(makeTx({ go: goRow({ secretData: { deed: 'cross', pays: true, level: 30, stamina: 10, rival: 'rival' } }) }))
+    const response = await post(finish, settle())
+    expect(response.status).toBe(409)
+    expect((await response.json()).code).toBe('DEED_DUEL')
+    expect(grant).not.toHaveBeenCalled()
+    expect(tx.minigameSession.update).not.toHaveBeenCalled()
   })
 })
