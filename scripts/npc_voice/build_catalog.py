@@ -9,7 +9,7 @@ s = open(f"{SRC}/Services/NPCHintManager.swift").read()
 for m in re.finditer(r'NPCHint\(\s*id: "([^"]+)",\s*npcName: "([^"]+)",.*?message: "((?:[^"\\]|\\.)*)"', s, re.S):
     add(m.group(2), m.group(3).replace('\\"','"'), f"hint:{m.group(1)}")
 
-# 2. Tutorial FTUE objectives (Tavern Keeper Grothmund) + tooltips
+# 2. Tutorial FTUE objectives (Tavern Keeper Grotmund) + tooltips
 t = open(f"{SRC}/Tutorial/TutorialManager.swift").read()
 obj = t[t.index("var npcDialog"):t.index("CTA button label")]
 for x in re.findall(r'return "([^"]+)"', obj): add("Tavern Keeper", x, "ftue")
@@ -51,7 +51,7 @@ for who, spk in (("merchant", "Merchant"), ("scavenger", "The Scavenger")):
     blk = blk[:blk.index("]")]
     for x in re.findall(r'"([^"]+)"', blk): add(spk, x, f"keeper:{who}")
 
-# 8. Gate of Trials: Grothmund's line per trial + the finale (TutorialView)
+# 8. Gate of Trials: Grotmund's line per trial + the finale (TutorialView)
 gl = t[t.index("var gateLine"):]; gl = gl[:gl.index("/// One-line goal")]
 for x in re.findall(r'return "([^"]+)"', gl): add("Tavern Keeper", x, "gate")
 tv = open(f"{SRC}/Views/Tutorial/TutorialView.swift").read()
@@ -75,7 +75,7 @@ for x in re.findall(r': "([^"]+)"', block(hv, "static let thanks", "\n    ]")): 
 for x in re.findall(r'[?:] "([^"]+)"', block(hv, "func pitchVoice", "\n    }\n")): add("Merchant", x, "hoard:pitch")
 for x in re.findall(r'pitch: "([^"]+)"', open(f"{SRC}/Views/Shop/Hoard/HoardOffer.swift").read()): add("Merchant", x, "hoard:pitch")
 
-# 11. Grothmund meets the new hero (the Deck of Fate's finale), one line per class
+# 11. Grotmund meets the new hero (the Deck of Fate's finale), one line per class
 hf = open(f"{SRC}/Views/Auth/HeroForgeOverlayView.swift").read()
 for x in re.findall(r'case \.\w+: "([^"]+)"', block(hf, "var greeting: String", "\n    }\n")): add("Tavern Keeper", x, "forge:greeting")
 

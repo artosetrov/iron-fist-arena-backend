@@ -116,7 +116,7 @@ struct CityTalk {
         "arena": Keeper(id: "arena", portrait: "npc-arena", name: "Kazzar", line: "He reads the list. He does not write it."),
         "shop": Keeper(id: "shop", portrait: "npc-merchant", name: "Snirk", line: "Everything here belonged to somebody. No complaints so far."),
         "market": Keeper(id: "market", portrait: "npc-scavenger", name: "Rix", line: "Shh. Fell off a cart. Do not ask which."),
-        "tavern": Keeper(id: "tavern", portrait: "npc-tavern", name: "Grothmund", line: "He pours exactly and counts in his head."),
+        "tavern": Keeper(id: "tavern", portrait: "npc-tavern", name: "Grotmund", line: "He pours exactly and counts in his head."),
         "mine": Keeper(id: "mine", portrait: "npc-mine", name: "Thorgul", line: "He talks about the quota. Only the quota."),
         "chronicle": Keeper(id: "chronicle", portrait: "npc-chronicler", name: "Velmor", line: "Ink under his claws. One year missing."),
         "herald": Keeper(id: "herald", portrait: "npc-herald", name: "The Herald", line: "He can say it in a cheerful voice."),
