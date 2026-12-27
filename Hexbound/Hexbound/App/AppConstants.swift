@@ -106,6 +106,9 @@ enum AppConstants {
     static let freePvpPerDay = 3
     // DEPRECATED: use cache.gameConfig.pvpStaminaCost — pending full migration in W4
     static let pvpStaminaCost = 10
+    // Fallback for cache.gameConfig.firstWinGoldMult / firstWinXpMult — mirrors FIRST_WIN_BONUS
+    // (used before the first /game/init, and with a server that does not send them yet)
+    static let firstWinMultiplier: Double = 2
     // Fallback for cache.gameConfig.staminaRegenMinutes — mirrors STAMINA.REGEN_INTERVAL_MINUTES
     static let staminaRegenMinutes = 8
 

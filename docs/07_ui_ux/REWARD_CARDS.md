@@ -72,9 +72,42 @@ around them the arena victory card read as "one mush" (Art). Canvas: "Victory ca
 
 ## Stars
 
-A fight's stars are one row, a star and a short label each (`RewardCardStars`): `Win · 50%+ HP ·
-Crit` on the arena card, `Win · 50%+ HP · 75%+ HP` in dungeons. A missed HP star shows what the
+A won fight's stars are one row, a star and a short label each (`RewardCardStars`): `Win · 50%+ HP ·
+Crit` on the fight result card, `Win · 50%+ HP · 75%+ HP` in dungeons. A missed HP star shows what the
 hero had ("49% HP"). VoiceOver reads the full condition (`StarCondition.spoken`).
+A won fight on the arena's frame has none since 2026-12-26 (the spoils card, below): the stars are
+counted on the client and pay nothing. A hunt on the world map, which wins on the dungeon's frame, still shows them.
+
+## The spoils card: a won arena fight (2026-12-26)
+
+Art on the victory card: "the stars are extra, and all of it could be cooler". Canvas: "Hexbound: карта победы на арене". The victory emblem has already said VICTORY and shown the rounds, so the card is what the fight paid. Code: `Views/Components/ArenaSpoils.swift`, laid out by `BattleResultCardView.spoilsCardContent`, built in `CombatResultDetailView.spoilsInfo`.
+
+```
+        crest
+  ┌───────┴───────┐
+  │  ┌─────────┐  │   ← the beaten rival on a bounty notice (`BountyNotice`): printed in ink,
+  │  │ (rival) │  │     crossed out in blood; name and "Lv 12 · Warlock" under the window;
+  │  │    ╳    │  │     a tap opens their profile. It stands in for the title.
+  │  └─ Name ──┘  │
+  │ (crest) 1254 ▲+14      ← `SpoilsRatingMedallion`: the tier's crest in a ring, the gain drawn
+  │  Silver II · 236 to Silver I     on the ring in green; what is left turns gold when one more
+  │ ┌─ First win (×2) ─┐      win like this one takes the rank
+  │ │ ̶1̶8̶7̶        ̶1̶5̶0̶   │   ← `SpoilsPanel`: gold and XP on one forged panel, the level bar
+  │ │ +374     +300  │     across it; on the first win of the day a torn ribbon and a wax seal
+  │ │ 1 ▓▓▓▓░░ 2     │     with the multiplier, and what an ordinary win would have paid, struck out
+  │ └────────────────┘
+  │  [ Next fight ]  │   ← with what it costs: "2 of 3 free today", else "10 stamina"
+  └───────┬───────┘
+```
+
+- **When.** Every won fight on the arena's frame: arena, PvP, a challenge, training. A defeat keeps the card with the winner painted big; dungeon fights keep their own cards.
+- **The notice replaces the title and the illustration's subject** (`cardArt` is the scene alone). It hangs from the header's bottom edge up over the illustration, under the crest (`ArenaSpoilsLayout`). On a short card it drops the class line, then the name.
+- **Ceremony** (`runSpoilsPhase`): the notice drops onto its nails → the cross slams (`stamp_slam`, a light shake) → the rating counts → gold and XP count; on a first win they stop at an ordinary win's amounts, the ribbon comes in, the seal is stamped (`wax_stamp`) and both run on. The cross and the seal are the card's two scales, the stamp pattern, on purpose (Art approved the prototype). Reduce Motion: no drop, no scale.
+- **The numbers are the server's.** The first win's multipliers come with `/game/init` (`firstWinGoldMult`, `firstWinXpMult`, the live config `first_win_bonus.*`; `AppConstants.firstWinMultiplier` only until the first init). The seal carries a number only when gold and XP are multiplied alike. The struck-out amount is the paid amount divided by its multiplier, rounded down: what the server would have paid without the bonus.
+- **"Next fight"** goes back to the opponents. Its second line appears only once the hero has come back from the server after this fight: the free fights used are the server's count, and the one from before the fight would be one too many.
+- **Rewards still being counted**: the medallion keeps its room (hidden), and so does the ribbon when the hero's own record says this is the day's first win, so the card does not grow when the answer lands.
+- The rival's profile is a tap on the notice; the message button of the old duel row is on the profile.
+- Art and prompts: `docs/08_prompts/ARENA_SPOILS_PROMPTS.md`, `scripts/arena_spoils_assets.py`.
 
 ## Boss victory: the drop first (2026-12-24)
 
@@ -113,7 +146,7 @@ The tier is cosmetic — it never changes what the server grants.
 
 ## Illustration — what is shown
 
-- **Fights:** the opponent (hero portrait, mirrored), sinking into the fade; a boss victory shows the drop in the boss's empty pit.
+- **Fights:** the winner (hero portrait; the rival mirrored), sinking into the fade; a won arena fight shows the scene alone under the rival's bounty notice (the spoils card); a boss victory shows the drop in the boss's empty pit.
   A skinless bot gets the same pool portrait as in the arena deck and the fight (`seed`: its id);
   on a scene the class-icon fallback has no plate (`AvatarImageView.showsFallbackPlate`).
 - **Heroes:** level up, rank up and the first fight show the player's own hero.

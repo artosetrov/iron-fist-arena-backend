@@ -6,6 +6,10 @@ extension BattleResultCardView {
         goldItemVisible = false
         xpItemVisible = false
         ratingItemVisible = false
+        showCross = false
+        showFirstWinRibbon = false
+        showFirstWinSeal = false
+        showFirstWinStruck = false
 
         // ── 0.0s — Screen flash + card scales in ──
         screenFlashOpacity = config.isVictory ? 0.4 : 0.25
@@ -41,6 +45,15 @@ extension BattleResultCardView {
             }
         }
 
+        // ── 0.85s — Spoils card: the cross slams onto the notice once it hangs ──
+        if config.spoils != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.spoilsCrossTime) {
+                showCross = true
+                SFXManager.shared.play(.stampSlam)
+                shakeSequence(strength: 0.5)
+            }
+        }
+
         // ── 0.5s — Victory stars stagger reveal ──
         // Reveal all slots (earned + missed) so players see what they missed.
         // Earned slots trigger a medium haptic + gold glow; missed slots just fade in.
@@ -71,7 +84,10 @@ extension BattleResultCardView {
         // (delayed further if stars are showing — all slots reveal, earned or not)
         let starSlotCount: Int = (config.isVictory ? (config.starConditions?.count ?? 0) : 0)
         let starsDelay: Double = Double(starSlotCount) * 0.28
-        let rewardsTime = 0.8 + starsDelay
+        // The spoils card has no stars; its rewards wait for the cross to land.
+        let rewardsTime = config.spoils != nil
+            ? Self.spoilsCrossTime + MotionConstants.normal
+            : 0.8 + starsDelay
         DispatchQueue.main.asyncAfter(deadline: .now() + rewardsTime) {
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
                 showRewards = true
@@ -102,6 +118,11 @@ extension BattleResultCardView {
     func runRewardsPhase() {
         guard !rewardsStarted else { return }
         rewardsStarted = true
+
+        if config.spoils != nil {
+            runSpoilsPhase()
+            return
+        }
 
         // Stagger reveal: Gold @0ms, XP @stagger, Rating @stagger*2 (skipping nil/zero items)
         let stagger = MotionConstants.rewardStaggerInterval
@@ -176,7 +197,12 @@ extension BattleResultCardView {
             }()
             return staggerEnd + max(MotionConstants.tickUpDuration, ratingTickEst) + MotionConstants.rewardCompletionPulse
         }()
-        let lootStartTime = max(0.6, rewardsRevealTotal)
+        revealLootThenButtons(after: max(0.6, rewardsRevealTotal))
+    }
+
+    /// The loot flips card by card (the rarer, the longer it is held back),
+    /// then the buttons come in.
+    func revealLootThenButtons(after lootStartTime: Double) {
         if !config.lootItems.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + lootStartTime) {
                 withAnimation(.easeOut(duration: MotionConstants.fast)) {
@@ -227,15 +253,104 @@ extension BattleResultCardView {
         }
     }
 
+    // MARK: - Spoils card (ArenaSpoils.swift)
+
+    /// When the cross lands on the bounty notice: after the notice has dropped
+    /// onto its nails (`showTitle`, at `MotionConstants.fast`) and settled.
+    static let spoilsCrossTime: Double = MotionConstants.fast + MotionConstants.reward
+
+    /// The spoils card's count: the rating first (the arena's own reward), then
+    /// gold and XP. On the first win of the day they stop at what an ordinary
+    /// win pays, the ribbon comes in, the seal is stamped on it and both run on
+    /// to the multiplied amounts.
+    func runSpoilsPhase() {
+        var clock: Double = 0
+
+        if let change = config.ratingChange, change != 0 {
+            withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                ratingItemVisible = true
+            }
+            HapticManager.medium()
+            let steps = abs(change)
+            let stepInterval = min(MotionConstants.ratingTickInterval,
+                                   MotionConstants.ratingTickMaxDuration / Double(steps))
+            let sign = change < 0 ? -1 : 1
+            ratingDisplay = 0
+            for i in 1...steps {
+                DispatchQueue.main.asyncAfter(deadline: .now() + stepInterval * Double(i)) {
+                    ratingDisplay = i * sign
+                    if i == steps {
+                        self.pulseRating()
+                    }
+                }
+            }
+            clock += stepInterval * Double(steps) + MotionConstants.rewardCompletionPulse
+        }
+
+        let gold = config.goldReward ?? 0
+        let xp = config.xpReward ?? 0
+        let multiplied = config.firstWinBonus && (gold > 0 || xp > 0)
+        // Where the first count stops: on a first win, at what an ordinary win
+        // would have paid (the server's multipliers, `FirstWinMultipliers`).
+        let bonus = multiplied ? config.spoils?.firstWin : nil
+        let goldStop = bonus?.ordinaryGold(gold) ?? gold
+        let xpStop = bonus?.ordinaryXp(xp) ?? xp
+
+        if gold > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + clock) {
+                withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                    goldItemVisible = true
+                }
+                HapticManager.light()
+                rollUp(to: goldStop, binding: $goldDisplay, duration: MotionConstants.tickUpDuration)
+            }
+            clock += MotionConstants.rewardStaggerInterval
+        }
+        if xp > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + clock) {
+                withAnimation(.easeOut(duration: MotionConstants.rewardItemFadeIn)) {
+                    xpItemVisible = true
+                }
+                HapticManager.light()
+                rollUp(to: xpStop, binding: $xpDisplay, duration: MotionConstants.tickUpDuration)
+            }
+        }
+        clock += MotionConstants.tickUpDuration
+
+        if multiplied {
+            // The ribbon, then the seal on it, then the amounts run on.
+            clock += MotionConstants.instant
+            DispatchQueue.main.asyncAfter(deadline: .now() + clock) {
+                showFirstWinRibbon = true
+            }
+            clock += MotionConstants.fast
+            DispatchQueue.main.asyncAfter(deadline: .now() + clock) {
+                showFirstWinSeal = true
+                SFXManager.shared.play(.waxStamp)
+            }
+            clock += MotionConstants.instant
+            DispatchQueue.main.asyncAfter(deadline: .now() + clock) {
+                showFirstWinStruck = true
+                rollUp(from: goldStop, to: gold, binding: $goldDisplay, duration: MotionConstants.tickUpDuration)
+                rollUp(from: xpStop, to: xp, binding: $xpDisplay, duration: MotionConstants.tickUpDuration)
+            }
+            clock += MotionConstants.tickUpDuration
+        }
+
+        revealLootThenButtons(after: max(0.6, clock + MotionConstants.rewardCompletionPulse))
+    }
+
     // MARK: - Shake Effect (defeat)
 
-    func shakeSequence() {
+    /// `strength` scales the jolt: 1 for a defeat, less for the cross landing
+    /// on the spoils card's notice.
+    func shakeSequence(strength: CGFloat = 1) {
         guard GraphicsLoad.shakes else { return }
         let offsets: [CGFloat] = [12, -10, 8, -6, 4, -2, 0]
         for (i, offset) in offsets.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.05) {
                 withAnimation(.easeInOut(duration: 0.05)) {
-                    shakeOffset = offset
+                    shakeOffset = offset * strength
                 }
             }
         }
