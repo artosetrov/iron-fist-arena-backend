@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The dungeon's page: a low banner of its living land with everything about the
-/// place in one group, then a lair per boss (`BossLair`), his room with him in it,
-/// and what he pays and drops. The story is in the Library: the Book in the banner's
+/// place in one group, then the bosses as cards, two in a row (`BossLairCard`). A tap
+/// opens the lair over the page (`BossLair`): his room, his line, what he pays and drops. The story is in the Library: the Book in the banner's
 /// corner opens the dungeon's page (Art, 2026-12-27; it was a Lore tab here).
 /// Opens from the map card, the trail and the room.
 struct DungeonInfoSheet: View {
@@ -16,7 +16,6 @@ struct DungeonInfoSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: - Derived
 
@@ -25,6 +24,8 @@ struct DungeonInfoSheet: View {
     private var totalBosses: Int { dungeon.totalBosses }
     /// The item whose card is open.
     @State private var openLoot: LootPreview?
+    /// The boss whose lair is open over the page.
+    @State private var openLair: BossInfo?
     @State private var bookLink: LoreLink?
 
     // MARK: - Body
@@ -34,19 +35,11 @@ struct DungeonInfoSheet: View {
             DarkFantasyTheme.livingDark
                 .ignoresSafeArea()
 
-            ScrollViewReader { page in
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        header { boss in
-                            HapticManager.selection()
-                            SFXManager.shared.play(.uiTap)
-                            withAnimation(reduceMotion ? nil : MotionConstants.smooth) {
-                                page.scrollTo(boss.id, anchor: .top)
-                            }
-                        }
-                        lairs
-                        Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
-                    }
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 0) {
+                    header
+                    cards
+                    Spacer(minLength: onEnter != nil ? 120 : LayoutConstants.spaceLG)
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -56,6 +49,13 @@ struct DungeonInfoSheet: View {
         .safeAreaInset(edge: .bottom) {
             if onEnter != nil { enterCTA }
         }
+        .overlay {
+            if let openLair {
+                lairPage(openLair).transition(.opacity)
+            }
+        }
+        // A pull down closes the lair's page first, not the whole sheet under it.
+        .interactiveDismissDisabled(openLair != nil)
         .overlay {
             if let openLoot {
                 LootPreviewSheet(loot: openLoot, boss: holder(of: openLoot)) {
@@ -89,8 +89,7 @@ struct DungeonInfoSheet: View {
         return BossPit.asset(for: dungeon.id) ?? DungeonTrailConfig.config(for: dungeon.id)?.background
     }
 
-    /// `goTo` rides down to a boss's lair.
-    private func header(goTo: @escaping (BossInfo) -> Void) -> some View {
+    private var header: some View {
         Color.clear
             .frame(height: Self.bannerHeight)
             .frame(maxWidth: .infinity)
@@ -127,9 +126,9 @@ struct DungeonInfoSheet: View {
                         DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Energy",
                                      valueTint: currentStamina < dungeon.energyCost
                                          ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
-                        lootToken(goTo: goTo)
+                        lootToken
                     }
-                    DungeonHeads(bosses: dungeon.bosses, state: state(of:), onPick: goTo)
+                    DungeonHeads(bosses: dungeon.bosses, state: state(of:), onPick: visit)
                 }
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
@@ -155,10 +154,10 @@ struct DungeonInfoSheet: View {
             }
     }
 
-    /// How many things here beat what is worn; a tap rides to the first boss who keeps one.
+    /// How many things here beat what is worn; a tap opens the first boss who keeps one.
     /// The chest stands without a number until the drops and the bag are known.
     @ViewBuilder
-    private func lootToken(goTo: @escaping (BossInfo) -> Void) -> some View {
+    private var lootToken: some View {
         let judge = LootJudge(appState)
         let better = judge.map { judge in
             dungeon.bosses.flatMap(\.trophies).filter { judge.fit(of: $0).isUpgrade }.count
@@ -173,28 +172,106 @@ struct DungeonInfoSheet: View {
             mark: keeper == nil ? nil : .better
         )
         if let keeper {
-            Button { goTo(keeper) } label: { token.contentShape(Rectangle()) }
+            Button { visit(keeper) } label: { token.contentShape(Rectangle()) }
                 .buttonStyle(ItemSlotPressStyle())
                 .accessibilityLabel(Text(better == 1 ? "1 item here beats what you wear"
                                                      : "\(better ?? 0) items here beat what you wear"))
-                .accessibilityHint("Goes to \(keeper.name)")
+                .accessibilityHint("Opens the lair of \(keeper.name)")
         } else {
             token
         }
     }
 
-    // MARK: - Lairs
+    // MARK: - Bosses
 
-    /// Ten painted lairs: only those near the screen are drawn.
-    private var lairs: some View {
-        LazyVStack(spacing: 0) {
+    /// Everyone inside, two in a row (Art, 2026-12-27). A tap opens the whole lair.
+    private var cards: some View {
+        let judge = LootJudge(appState)
+        let nextId = dungeon.bosses.first { state(of: $0) == .current }?.id
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.spaceMS), count: 2),
+                         spacing: LayoutConstants.spaceMS) {
             ForEach(dungeon.bosses) { boss in
+                Button { visit(boss) } label: {
+                    BossLairCard(boss: boss, dungeonId: dungeon.id, state: state(of: boss),
+                                 isNext: boss.id == nextId) {
+                        cardLoot(of: boss, judge: judge)
+                    }
+                }
+                .buttonStyle(ItemSlotPressStyle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(spokenCard(boss)))
+                .accessibilityHint("Opens his lair")
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceMS)
+    }
+
+    /// What he keeps, in one line at the card's foot: his own things, or the chance of any gear.
+    @ViewBuilder
+    private func cardLoot(of boss: BossInfo, judge: LootJudge?) -> some View {
+        let own = Array(boss.trophies.prefix(2))
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(own) { loot in
+                LootSlot(loot: loot, side: 46)
+                    .overlay(alignment: .topTrailing) {
+                        if judge?.fit(of: loot).isUpgrade == true {
+                            ItemSlotMark(kind: .better, size: 20).offset(x: 6, y: -6)
+                        }
+                    }
+            }
+            if own.isEmpty, boss.randomGear != nil {
+                Image(decorative: "rush2-chest-iron-closed")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 42, height: 42)
+            }
+            // Two things leave no room for their chances: those are in the lair.
+            if own.count < 2, let chance = (own.first ?? boss.randomGear)?.chanceText {
+                Text(chance)
+                    .font(DarkFantasyTheme.dungeonChance)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+        }
+    }
+
+    private func spokenCard(_ boss: BossInfo) -> String {
+        let own = boss.trophies.map { [$0.name, $0.chanceText].compactMap { $0 }.joined(separator: " ") }
+        return ([boss.name, "level \(boss.level)"] + (state(of: boss) == .defeated ? ["slain"] : []) + own)
+            .joined(separator: ", ")
+    }
+
+    private func visit(_ boss: BossInfo) {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        withAnimation(MotionConstants.snappy) { openLair = boss }
+    }
+
+    /// The lair over the page, a true modal: nothing of the page shows or answers under it.
+    private func lairPage(_ boss: BossInfo) -> some View {
+        ZStack(alignment: .topTrailing) {
+            DarkFantasyTheme.livingDark
+                .ignoresSafeArea()
+            ScrollView(.vertical, showsIndicators: false) {
                 BossLair(boss: boss, dungeonId: dungeon.id, state: state(of: boss),
                          isKeeper: boss.id == totalBosses, onBook: { openBook(boss) }) {
                     spoils(of: boss)
                 }
             }
+            .ignoresSafeArea(edges: .top)
+            Button {
+                withAnimation(MotionConstants.snappy) { openLair = nil }
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .buttonStyle(.closeButton)
+            .padding(LayoutConstants.spaceMD)
+            .accessibilityLabel("Close the lair")
         }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { openLair = nil }
     }
 
     private func state(of boss: BossInfo) -> BossState {
@@ -410,7 +487,7 @@ private struct DungeonToken: View {
 
 /// Everyone who waits inside, on one chain: the slain grey under a slash of blood, the
 /// next one big in gold, those behind him still in the dark. The chain is red-hot as far
-/// as the hero has come. A tap rides down to that boss's lair.
+/// as the hero has come. A tap opens that boss's lair.
 private struct DungeonHeads: View {
     let bosses: [BossInfo]
     let state: (BossInfo) -> BossState
@@ -428,9 +505,8 @@ private struct DungeonHeads: View {
     private var nextId: Int? { bosses.first { state($0) == .current }?.id }
 
     var body: some View {
-        // By name: the lairs below own the ids the page scrolls to.
         HStack(spacing: 0) {
-            ForEach(bosses, id: \.name) { boss in
+            ForEach(bosses) { boss in
                 Button { onPick(boss) } label: {
                     face(boss)
                         .frame(maxWidth: .infinity)
@@ -439,7 +515,7 @@ private struct DungeonHeads: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("\(boss.name), \(spoken(boss))"))
-                .accessibilityHint("Goes to his lair")
+                .accessibilityHint("Opens his lair")
             }
         }
         .background { chain }
@@ -448,7 +524,7 @@ private struct DungeonHeads: View {
 
     private var chain: some View {
         HStack(spacing: 0) {
-            ForEach(bosses, id: \.name) { boss in
+            ForEach(bosses) { boss in
                 Color.clear
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .trailing) {
