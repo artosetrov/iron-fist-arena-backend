@@ -14,6 +14,7 @@ struct LivingLoot: View {
     let name: String
     /// "Move on"
     let onwardTitle: String
+    let top: CGFloat
     let bottom: CGFloat
     let onOnward: () -> Void
 
@@ -27,6 +28,14 @@ struct LivingLoot: View {
     @State private var bag: InventoryViewModel?
     @State private var isLevelUpDelivered = false
     @State private var hasPlayedSting = false
+    /// The things whose money is already on its way to the wallet.
+    @State private var paid: Set<LivingStage.Thing> = []
+    @State private var touchToken = UUID()
+
+    /// Where the coins leave from: the finger on the thing, or the middle of the
+    /// screen when it was opened without one (VoiceOver).
+    private static let touchAnchor = "living-loot-touch"
+    private static let middleAnchor = "living-loot-middle"
 
     private struct Gain: Equatable {
         let id = UUID()
@@ -59,13 +68,58 @@ struct LivingLoot: View {
 
     private var things: [LivingStage.Thing] { Self.things(in: room) }
     private var waiting: [LivingStage.Thing] { things.filter { !stage.opened.contains($0) } }
+    // MARK: The wallet
+
+    /// Gold and gems are credited the moment he falls; the wallet holds back what
+    /// still lies here, so that it is seen coming in.
+    private var waitingGold: Int {
+        things.filter { !paid.contains($0) }.reduce(0) { $0 + (pile($1)?.gold ?? 0) }
+    }
+
+    private var waitingGems: Int { paid.contains(.gem) ? 0 : max(0, room.gems) }
+
+    /// What is still hidden about this dungeon, to be found by torchlight.
+    private var hidden: Int { vm.finds.compactMap { $0 }.count }
+
+    private var wallet: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            if let hero = appState.currentCharacter {
+                CurrencyDisplay(
+                    gold: max(0, hero.gold - waitingGold),
+                    gems: max(0, (hero.gems ?? 0) - waitingGems),
+                    size: .widget
+                )
+                .wallet()
+                .padding(.horizontal, LayoutConstants.spaceMD)
+                .padding(.vertical, LayoutConstants.spaceSM)
+                .background(ForgedPanel(small: true))
+            }
+            if hidden > 0 {
+                Text("Hidden here: \(hidden)")
+                    .font(DarkFantasyTheme.body.italic())
+                    .foregroundStyle(DarkFantasyTheme.worldInk)
+                    .monospacedDigit()
+                    .subtleShadow()
+                    .accessibilityLabel("\(hidden) hidden \(hidden == 1 ? "thing" : "things") left in this dungeon")
+            }
+        }
+        // Room above for the "+75" the wallet raises.
+        .padding(.top, max(top, LayoutConstants.spaceMD) + LayoutConstants.spaceLG)
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
     private var isDone: Bool { waiting.isEmpty && shown >= things.count && items.isEmpty }
 
     // MARK: Body
 
     var body: some View {
         ZStack {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .flightAnchor(Self.middleAnchor)
             foot
+            // Above the dimmed table of finds: the coins are still landing.
+            wallet.zIndex(2)
             if let gain { gainView(gain) }
             if !items.isEmpty { table }
             if waiting.count > 0, items.isEmpty { voiceOver }
@@ -73,7 +127,11 @@ struct LivingLoot: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: stage.opened.count) { _, _ in reveal() }
         .onChange(of: isDone) { _, isDone in if isDone { deliverLevelUp(after: 0.9) } }
+        .onDisappear { FlightAnchors.shared.forget(Self.touchAnchor, token: touchToken) }
         .onAppear {
+            // Opened before this view came back: that money is already in.
+            paid.formUnion(stage.opened)
+            stage.lastTouch = nil
             guard !hasPlayedSting else { return }
             hasPlayedSting = true
             AudioManager.shared.playVictorySting()
@@ -157,11 +215,19 @@ struct LivingLoot: View {
         guard let thing = stage.opened.last else { return }
         if thing == .grave { HapticManager.heavy() } else { HapticManager.medium() }
         let pile = pile(thing)
+        let finger = stage.lastTouch
+        stage.lastTouch = nil
+        if let finger {
+            FlightAnchors.shared.report(Self.touchAnchor, token: touchToken,
+                                        rect: CGRect(x: finger.x, y: finger.y, width: 1, height: 1))
+        }
+        let source = finger == nil ? Self.middleAnchor : Self.touchAnchor
         let found = Gain(gold: pile?.gold ?? 0, gems: thing == .gem ? room.gems : 0)
         Task { @MainActor in
             // The lid first, then what lay under it.
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 420))
-            if found.gold > 0 || found.gems > 0 { show(found) }
+            paid.insert(thing)
+            if found.gold > 0 || found.gems > 0 { show(found, from: source) }
             withAnimation(.easeOut(duration: MotionConstants.normal)) {
                 items += pile?.items ?? []
                 shown += 1
@@ -170,9 +236,11 @@ struct LivingLoot: View {
         }
     }
 
-    private func show(_ found: Gain) {
+    private func show(_ found: Gain, from source: String) {
         withAnimation(.easeOut(duration: MotionConstants.fast)) { gain = found }
-        SFXManager.shared.play(.coinDrop)
+        // The coins clink by themselves as they land in the wallet.
+        appState.currencyFlights.gain(.gold, amount: found.gold, from: source)
+        appState.currencyFlights.gain(.gems, amount: found.gems, from: source)
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(1500))
             if gain?.id == found.id { withAnimation(.easeIn(duration: MotionConstants.normal)) { gain = nil } }
