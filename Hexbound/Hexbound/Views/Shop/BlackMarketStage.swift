@@ -48,8 +48,9 @@ struct BlackMarketStage: View {
                         .allowsHitTesting(false)
                     bubble
                         .frame(width: min(214, geo.size.width * 0.54))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         .padding(LayoutConstants.spaceMS)
+                        // The stage's own size, not the room's: that runs on up under the bars.
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
                 }
             }
         }

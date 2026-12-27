@@ -213,7 +213,7 @@ struct NPCGuideWidget: View {
 
                 NPCSpokenLine(line: line, typing: typing)
                     // The first line keeps clear of the close stud.
-                    .padding(.trailing, heading == nil ? LayoutConstants.spaceMS : 0)
+                    .padding(.trailing, heading == nil ? LayoutConstants.spaceLG : 0)
                     .id(messageId)
 
                 // Optional CTA button (e.g. "Go to Shop"): it has its room from the

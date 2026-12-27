@@ -72,7 +72,7 @@ struct TutorialView: View {
             }
             .ignoresSafeArea()
 
-            VStack(spacing: LayoutConstants.spaceMS) {
+            VStack(spacing: LayoutConstants.spaceSM) {
                 Spacer(minLength: 0)
                 keeperLine
                 if finale { finaleCard } else { trialCard }
@@ -157,7 +157,7 @@ struct TutorialView: View {
         // 2026-12-24): his head rises over the frame.
         ZStack(alignment: .bottomLeading) {
             NPCSpokenLine(line: keeperWords, typing: keeperTyping, size: .note)
-                .padding(.leading, Self.keeperSize - LayoutConstants.spaceXL)
+                .padding(.leading, Self.keeperSize - LayoutConstants.spaceMS)
                 .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.space2XL - LayoutConstants.spaceMD, alignment: .topLeading)
                 .npcBubble(name: NPCSpeaker.tavern.name)
                 .contentShape(Rectangle())
