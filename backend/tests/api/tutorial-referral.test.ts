@@ -180,7 +180,7 @@ describe('/api/tutorial/referral', () => {
     })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { increment: 250 } },
+      data: { gold: { increment: 250 }, walletReason: 'referral', walletCharacterId: expect.any(String) },
     })
     expect(mockLogTutorialEvent).toHaveBeenCalledWith({
       event: 'referral_applied',

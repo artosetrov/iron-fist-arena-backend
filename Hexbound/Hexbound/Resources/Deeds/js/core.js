@@ -78,7 +78,11 @@
   };
   // The order a lock is shut with: never the one before it, never one zone all the way.
   HX.newCode = function (old) { let c; do c = [0, 1, 2, 3].map(() => HX.pick(ZONES)); while (new Set(c).size < 2 || (old && c.join() === old.join())); return c; };
+  // n blows in any order, and an order of four that begins with these: what the pool shows of the wreck's chest.
+  HX.anyCode = function (n) { let c; do c = Array.from({ length: n }, () => HX.pick(ZONES)); while (new Set(c).size < 2); return c; };
+  HX.codeFrom = function (c) { let o; do o = c.slice(0, 2).concat(HX.pick(ZONES), HX.pick(ZONES)); while (new Set(o).size < 2); return o; };
   HX.newCode2 = function (old) { let c; do c = HX.shuffle(['hand', 'head', 'chest', 'legs', HX.pick(ZONES)]); while (old && c.join() === old.join()); return c; };
+  HX.nightCode = (n) => HX.shuffle(['hand', 'head', 'chest', 'legs'].concat(Array.from({ length: n - 4 }, () => HX.pick(ZONES))));
   HX.newDay = function () { S.done = {}; S.tries = {}; S.torch = false; S.refills = 0; S.st = Math.min(180, S.st + 90); S.omen = fresh().omen; save(); hud(); pins(); omen(); };
   HX.reset = function () { const snd = S.sound; S = HX.S = fresh(); S.sound = snd; save(); hud(); buildPins(); omen(); };
 
@@ -351,17 +355,18 @@
   const SRV = HX.SRV = window.HX_EMBED ? (window.HX_EMBED.server || { pays: false, closed: true }) : null;
   const UNPAID = () => ({ t: SRV && SRV.closed ? 'Здесь пока не платят. Это было для души.' : 'Сегодня здесь уже платили. Это было для души.' });
   // A win is answered by the app with what the server paid: HX.reward({ gold, xp }), or { failed: true } when no word came back.
+  // climbs: a win of this go opens the next notch of the place (js/notches.js), whether or not the place still pays.
   let paidWord = null, onPaid = null;
   HX.reward = (r) => { paidWord = r || {}; if (onPaid) { const f = onPaid; onPaid = null; f(paidWord); } };
   function serverLoot(then) {
     const read = (r) => {
-      if (r.failed) return then({ loot: [{ t: 'Весть не дошла до города. Плата не выдана.' }], paid: false });
-      const loot = [];
+      if (r.failed) return then({ loot: [{ t: SRV.pays ? 'Весть не дошла до города. Плата не выдана.' : 'Весть не дошла до города.' }], paid: false });
+      const loot = [], next = r.notch ? [{ img: 't-stone', t: String(r.notch), l: 'зарубка открыта', cls: 'new' }] : [];
       if (r.gold) loot.push({ img: 'icon-gold', t: '+' + r.gold, l: 'золото' });
       if (r.xp) loot.push({ img: 'icon-xp', t: '+' + r.xp, l: 'опыт' });
-      then({ loot: loot.length ? loot : [UNPAID()], paid: loot.length > 0 });
+      then({ loot: loot.concat(next, loot.length ? [] : [UNPAID()]), paid: loot.length > 0 });
     };
-    if (!SRV.pays) return then({ loot: [UNPAID()], paid: false });
+    if (!SRV.pays && !SRV.climbs) return then({ loot: [UNPAID()], paid: false });
     if (paidWord) return read(paidWord);
     onPaid = read; setTimeout(() => { if (onPaid === read) { onPaid = null; read({ failed: true }); } }, 15000);
   }
@@ -381,6 +386,12 @@
       btns: (price ? [{ t: 'Долить', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Ждать', cls: 'smoke' }]),
       fine: price ? 'В игре это уже есть: полная шкала за гемы, цена растёт (50, 80, 140, 240), до четырёх раз в день. Прототип просто приводит к ней в нужный момент.' : 'Четыре пополнения за день уже были. Дальше только ждать.' });
   }
+  // The app holds its own curtain over the page until the place stands: painting in, lettering in (or late), one paint done.
+  function standing(ctx) {
+    if (!window.HX_EMBED) return;
+    const late = new Promise((ok) => setTimeout(ok, 600)), type = document.fonts ? document.fonts.ready : late;
+    Promise.race([type, late]).then(() => setTimeout(() => { if (!ctx.dead) HX.host({ type: 'ready' }); }, 50));
+  }
   function play(s, mode, retry) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : '');
     const fn = HX.games[hunt ? 'fight' : g.id]; if (!fn) return toast('Эта игра ещё не собрана.');
@@ -389,8 +400,8 @@
     if (cost > S.st) return needEnergy(cost, () => play(s, mode, retry));
     if (cost) { S.st -= cost; save(); hud(); }
     closeCard(true); closeStage(true); sfx(hunt ? 'dungeon_boss_appear' : 'dungeon_enter', 0.5);
-    const st = $('#stage');
-    const ctx = live = { s, g, mode, ti: [], iv: [], off: [], raf: 0, dead: false,
+    const st = $('#stage'), fell = S.fell = S.fell || {}, step = key + '@' + ((SRV && SRV.notch) || 0);
+    const ctx = live = { s, g, mode, notch: (!hunt && SRV && SRV.notch) || 0, ti: [], iv: [], off: [], raf: 0, dead: false,
       body: h('div.st-body'), foot: h('div.st-foot'), infoEl: h('div.info'), acts: h('div.acts'),
       // Numbers go on plates, big; the sentence that is left stays a hint under them.
       info(t) {
@@ -419,7 +430,7 @@
       // Head, chest or legs: the same three plates wherever a zone is chosen.
       zones(fn) { this.clear(); return ZONES.map((z) => this.btn(ZBTN[z], 'iron', (b) => fn(z, b), { icon: 'dice-emblem-warrior-' + z, snd: 'ui_tap' })); },
       hintBtn(fn) { const price = 150; const b = this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
-      win(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
+      win(o) { if (this.over) return; this.over = true; o = o || {}; delete fell[step]; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
         const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait, t0 = performance.now();
         const card = (r) => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
           loot: r.loot, btns: [{ t: r.paid ? 'Забрать' : 'Дальше', snd: r.paid ? 'coins_jingle|coins_jingle_3' : null, fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
@@ -427,9 +438,9 @@
         // In the game the card shows what the server paid and nothing else: the prototype's own finds stay in the prototype.
         if (SRV) { save(); HX.host({ type: 'result', spot: s.id, mode, win: true, mult }); return serverLoot((r) => this.after(() => card(r), Math.max(0, wait - (performance.now() - t0)))); }
         const r = grant(s, mode, mult, o.loot); this.after(() => card(r), wait); },
-      lose(o) { if (this.over) return; this.over = true; o = o || {}; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
+      lose(o) { if (this.over) return; this.over = true; o = o || {}; fell[step] = (fell[step] || 0) + 1; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
         const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
-        if (SRV) { if (!SRV.pays) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) }); }
+        if (SRV) { if (!SRV.pays && !SRV.climbs) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) }); }
         else if (paid && n === 1) btns.push({ t: 'Снова', img: 'icon-stamina', n: 5, fn: () => play(s, mode, 5) });
         else if (paid && n === 2) btns.push({ t: 'Снова', img: 'icon-gems', n: 15, gems: 15, fn: () => { S.gems -= 15; save(); play(s, mode, 0); } });
         else if (!paid) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) });
@@ -437,26 +448,30 @@
         btns.push({ t: 'Уйти', cls: 'smoke', fn: closeStage });
         save();
         this.after(() => modal({ art: o.art, title: o.title || 'Не сошлось', bad: true, text: o.text, btns,
-          fine: SRV ? (SRV.pays ? 'Место сегодня ещё платит. Новый подход начинается с его карточки.' : null)
+          // Three falls in a row on a notch: a lower one is offered, nothing is taken away.
+          fine: SRV ? (ctx.notch > 1 && fell[step] >= 3 ? 'Три провала подряд. Зарубкой ниже легче: выбери её в карточке места.' : SRV.pays ? 'Место сегодня ещё платит. Новый подход начинается с его карточки.' : SRV.climbs ? 'Новый подход начинается с карточки места.' : null)
             : paid ? (n === 1 ? 'Первая попытка сверх нормы стоит энергии, вторая гемов. Больше двух в день место не даёт.' : n === 2 ? 'Вторая попытка за гемы. Третьей сегодня не будет.' : 'На сегодня всё. Завтра место откроется снова.') : null }), o.wait == null ? 450 : o.wait); },
     };
     const bgpos = (-s.x * 0.75 + W() / 2) + 'px ' + (-s.y * 0.75 + H() / 3) + 'px';
     const fxc = h('canvas.fxl'), gid = hunt ? 'fight' : g.id;
+    // The board first: the notch's brief is said in its own numbers. A notch has its own deck, a go without one the old deck.
+    const own = HX.notchDeck(gid, ctx.notch), deck = own || HX.DECKS[gid];
+    if (deck) HX.L[gid] = deck[HX.deal(own ? gid + ctx.notch : gid, deck.length, 1)[0]];
+    const where = [s.ru, hunt ? 'охота' : ctx.notch ? 'зарубка ' + ctx.notch : g.kind].join(' · ');
     st.replaceChildren(h('div.bg.scene', { style: { backgroundImage: 'url(' + A('bg-' + s.id) + ')' } }), h('div.bg2'), fxc,
-      h('div.st-top', h('div.where', s.ru + (hunt ? ' · охота' : ' · ' + g.kind)), h('h2', hunt ? g.ru : g.name),
+      h('div.st-top', h('div.where', where), h('h2', hunt ? g.ru : g.name),
         h('button.rbtn', { 'aria-label': 'Правила', on: { click: () => { sfx('scroll_unfurl', 0.4); ctx.pause(); const back = () => ctx.resume(); HX.rules(s, mode, back, HX.DEMO[gid] && !ctx.over && (() => HX.demo(ctx, gid, back))); } } }, img('ic-rules')),
         h('button.xbtn', { 'aria-label': 'Выйти', on: { click: () => { sfx('dungeon_door_close', 0.5); closeStage(); } } })),
-      hunt ? null : h('div.st-brief', g.brief), ctx.body, ctx.foot);
+      hunt ? null : h('div.st-brief', HX.notchBrief(ctx, gid) || g.brief), ctx.body, ctx.foot);
     ctx.foot.append(ctx.infoEl, ctx.acts);
     st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
-    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
+    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => { ldr.remove(); standing(ctx); }; pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
     // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its
     // rules instead. The game, and any clock in it, starts after that.
     const begin = () => {
       if (ctx.dead) return;
-      const deck = HX.DECKS[gid]; if (deck) HX.L[gid] = deck[HX.deal(gid, deck.length, 1)[0]];
       ctx.stand(gid); fn(ctx);
     };
     S.rs = S.rs || {}; S.dm = S.dm || {};

@@ -342,13 +342,13 @@ final class DungeonService {
     }
 
     /// Opens a go at a spot's deed: the server takes the stamina and says
-    /// whether the place still pays today.
-    func startDeed(_ id: String) async -> DeedStart {
+    /// whether the place still pays today. `notch`: how hard it is played.
+    func startDeed(_ id: String, notch: Int?) async -> DeedStart {
         guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
         do {
             let go: WorldDeedGo = try await APIClient.shared.post(
                 APIEndpoints.worldDeedsStart,
-                body: DeedStartBody(characterId: charId, deedId: id)
+                body: DeedStartBody(characterId: charId, deedId: id, notch: notch)
             )
             appState.currentCharacter?.currentStamina = go.stamina.current
             return .go(go)
@@ -384,6 +384,7 @@ final class DungeonService {
     private struct DeedStartBody: Encodable {
         let characterId: String
         let deedId: String
+        let notch: Int?
     }
 
     private struct DeedFinishBody: Encodable {

@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { CharacterOrigin, CharacterGender } from '@prisma/client'
 import { ORIGIN_BONUSES, STAT_KEYS, calculateMaxHp } from '@/lib/game/creation-stats'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const APPEARANCE_CHANGE_COST = 100 // gold
 
@@ -150,6 +151,7 @@ export async function PATCH(
         await tx.user.update({
           where: { id: user.id },
           data: {
+            ...walletNote('appearance', id),
             ...(totalGoldCost > 0 ? { gold: { decrement: totalGoldCost } } : {}),
             ...(skinGemCost > 0 ? { gems: { decrement: skinGemCost } } : {}),
           },

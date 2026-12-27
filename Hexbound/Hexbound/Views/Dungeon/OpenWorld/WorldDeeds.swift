@@ -47,7 +47,7 @@ struct WorldDeed: Identifiable, Equatable {
         "pines": ("The Trail", "One line through the woods."),
         "lantern": ("Light the Torch", "Take its fire with you."),
         "bones": ("Dice by the Fire", "Beat the hunter's hand."),
-        "wreck": ("The Bone Lock", "Four dice, five tries."),
+        "wreck": ("The Bone Lock", "Open it before the tries run out."),
         "rock": ("Check the Tide", "Find where it stands today."),
         "shallows": ("Low Tide", "Grab what shines. Run."),
         "burrow": ("Keep Quiet", "Pull the roots. Wake nothing."),
@@ -57,18 +57,24 @@ struct WorldDeed: Identifiable, Equatable {
         "graves": ("Lay the Slabs", "A full row sinks."),
         "cross": ("The One Who Waits", "Another hero. One duel."),
         "mill": ("Millstones", "Grind like with like."),
-        "camp": ("One Throw", "Three guards. Stop in time."),
-        "skull": ("The Dig", "Three pieces, sixteen strikes."),
+        "camp": ("One Throw", "Past the guards. Stop in time."),
+        "skull": ("The Dig", "The numbers lead to the bones."),
         "shore": ("Stand and Listen", "Leave before it cracks."),
-        "pool": ("A Sip", "Repeat the four blows."),
-        "gallery": ("The Night Shift's Lock", "Five dice, six tries."),
-        "wheel": ("The Pointer", "Line up the three rings."),
+        "pool": ("A Sip", "Repeat what the pool shows."),
+        "gallery": ("The Night Shift's Lock", "One of its faces is the Hand."),
+        "wheel": ("The Pointer", "Line up the rings."),
         "tower": ("Don't Blink", "Eyes open? Ring the bell."),
-        "bell": ("Who Lies", "Three speak. One lies."),
+        "bell": ("Who Lies", "They speak. Somebody lies."),
     ]
 
     static var page: URL? {
         Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Deeds")
+    }
+
+    /// The place's own room: the page's backdrop, so the curtain melts into it.
+    var room: UIImage? {
+        Bundle.main.url(forResource: "bg-" + id, withExtension: "webp", subdirectory: "Deeds/a")
+            .flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
     static var isAvailable: Bool {
@@ -93,6 +99,30 @@ struct WorldDeedOffer: Decodable, Equatable {
     let xp: Int
     /// A fight on the dice board, not a game on the page. nil on an older server.
     var duel: Bool?
+    /// Ten notches of difficulty (Art, 2026-12-27): how many of them are open to
+    /// this account. 0 where a place has none, nil on an older server.
+    var notchOpen: Int?
+    /// A win on the highest open one opens the next: once a day.
+    var notchToday: Bool?
+    /// A clean win's gold on each of the ten; zeros once the place has paid.
+    var notchGold: [Int]?
+
+    /// The highest open notch, nil where there are none.
+    var topNotch: Int? {
+        guard let notchOpen, notchOpen > 0 else { return nil }
+        return notchOpen
+    }
+
+    /// A clean win's gold on this notch.
+    func gold(at notch: Int?) -> Int {
+        guard let notch, let notchGold, notchGold.indices.contains(notch - 1) else { return gold }
+        return notchGold[notch - 1]
+    }
+
+    /// Whether a win on this notch opens the next one now.
+    func climbs(at notch: Int?) -> Bool {
+        notchToday == true && notch != nil && notch == topNotch
+    }
 }
 
 struct WorldDeedsResponse: Decodable {
@@ -118,6 +148,9 @@ struct WorldDeedGo: Decodable, Equatable {
     let xp: Int
     /// What the hero has left after the go's price.
     let stamina: Stamina
+    /// The notch it is played on, and whether a win opens the next. nil on an older server.
+    var notch: Int?
+    var climbs: Bool?
     /// A place that is a fight: who waits there. nil at every other place, and
     /// on a server that still leaves the fight to the page.
     var rival: WorldDeedRival?
@@ -160,6 +193,8 @@ struct WorldDeedPay: Decodable, Equatable {
     let newLevel: Int?
     let statPointsAwarded: Int?
     let passivePointsAwarded: Int?
+    /// The notch this win has opened, if it did.
+    var notchOpened: Int?
 
     var isEmpty: Bool { deedGold <= 0 && deedXp <= 0 }
 
@@ -180,16 +215,38 @@ struct WorldDeedView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+    /// The page is made a frame after the curtain: starting the web view holds
+    /// the main thread, and the room has to be on screen before that.
+    @State private var isPageUp = false
+    /// The page has said the place stands.
+    @State private var isReady = false
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
-            DeedPage(deed: deed, language: language, settle: settle) { pay in
-                onOver(pay)
-                dismiss()
+            if isPageUp {
+                DeedPage(deed: deed, language: language, settle: settle, onReady: raiseCurtain, onClose: leave)
+                    .accessibilityLabel(deed.name)
+                    .accessibilityHidden(!isReady)
+            }
+            if !isReady {
+                DeedCurtain(deed: deed) { leave(nil) }
+                    .transition(.opacity)
             }
         }
-        .accessibilityLabel(deed.name)
+        .task {
+            try? await Task.sleep(for: .milliseconds(50))
+            isPageUp = true
+        }
+    }
+
+    private func raiseCurtain() {
+        withAnimation(MotionConstants.smooth) { isReady = true }
+    }
+
+    private func leave(_ pay: WorldDeedPay?) {
+        onOver(pay)
+        dismiss()
     }
 
     /// The page's result goes to the server; nil when it pays nothing here.
@@ -200,14 +257,87 @@ struct WorldDeedView: View {
     }
 }
 
+/// What stands on screen while the page loads (Art, 2026-12-27: a black screen
+/// on the way in): the place's own painted room, its name and the forged seal.
+/// The room is framed and lit as the page frames it (`#stage .bg.scene` and
+/// `.bg2` in main.css), so when the curtain fades only the seal and name go.
+private struct DeedCurtain: View {
+    let deed: WorldDeed
+    let onLeave: () -> Void
+    @State private var room: UIImage?
+    /// The page is taking too long: its own way out never came, so offer one.
+    @State private var isLate = false
+
+    /// How long the page may take before the way out shows, seconds.
+    private static let patience = 6.0
+    /// The page's camera at rest.
+    private static let roomScale = 1.03
+    private static let roomAnchor = UnitPoint(x: 0.5, y: 0.22)
+    /// The page's `brightness(.74)`.
+    private static let roomDim = 0.26
+
+    var body: some View {
+        ZStack {
+            backdrop
+            VStack(spacing: LayoutConstants.spaceLG) {
+                HexPulseLoader(.large, message: deed.name)
+                    .multilineTextAlignment(.center)
+                if isLate {
+                    Button("Leave", action: onLeave)
+                        .buttonStyle(.secondary)
+                        .frame(maxWidth: 220)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        }
+        .onAppear { room = deed.room }
+        .task {
+            try? await Task.sleep(for: .seconds(Self.patience))
+            guard !Task.isCancelled else { return }
+            withAnimation(MotionConstants.smooth) { isLate = true }
+        }
+    }
+
+    private var backdrop: some View {
+        GeometryReader { geo in
+            ZStack {
+                DarkFantasyTheme.bgAbyss
+                if let room {
+                    Image(uiImage: room)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                        .scaleEffect(Self.roomScale, anchor: Self.roomAnchor)
+                        .contrast(1.1)
+                        .saturation(0.88)
+                    DarkFantasyTheme.bgAbyss.opacity(Self.roomDim)
+                }
+                LinearGradient(stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.8), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.2), location: 0.19),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.52), location: 0.5),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.88)
+                ], startPoint: .top, endPoint: .bottom)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
 private struct DeedPage: UIViewRepresentable {
     let deed: WorldDeed
     let language: GameLanguage
     let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
+    /// The place stands: painting and lettering are in.
+    let onReady: () -> Void
     let onClose: (WorldDeedPay?) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(pays: deed.go?.pays == true, settle: settle, onClose: onClose)
+        Coordinator(isAwaited: deed.go?.pays == true || deed.go?.climbs == true, settle: settle, onReady: onReady, onClose: onClose)
     }
 
     /// What the page is told before anything else: the spot to open at, the
@@ -215,7 +345,8 @@ private struct DeedPage: UIViewRepresentable {
     private var boot: String {
         let server: String
         if let go = deed.go {
-            server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp) }"
+            server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp), "
+                + "notch: \(go.notch ?? 0), climbs: \(go.climbs ?? false) }"
         } else {
             server = "{ pays: false, closed: true }"
         }
@@ -256,9 +387,10 @@ private struct DeedPage: UIViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler {
         static let channel = "deed"
         weak var page: WKWebView?
-        /// The server pays for this go: the page waits for its word after a win.
-        private let pays: Bool
+        /// The server pays for this go, or a win opens a notch: the page waits for its word after a win.
+        private let isAwaited: Bool
         private let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
+        private let onReady: () -> Void
         private let onClose: (WorldDeedPay?) -> Void
         /// The go's result is with the server, and whether it has answered.
         private var isSettling = false
@@ -270,10 +402,11 @@ private struct DeedPage: UIViewRepresentable {
         /// How long a closing screen waits for the server's answer, seconds.
         private static let patience = 4.0
 
-        init(pays: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
-             onClose: @escaping (WorldDeedPay?) -> Void) {
-            self.pays = pays
+        init(isAwaited: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
+             onReady: @escaping () -> Void, onClose: @escaping (WorldDeedPay?) -> Void) {
+            self.isAwaited = isAwaited
             self.settle = settle
+            self.onReady = onReady
             self.onClose = onClose
         }
 
@@ -281,6 +414,8 @@ private struct DeedPage: UIViewRepresentable {
                                    didReceive message: WKScriptMessage) {
             guard let body = message.body as? [String: Any] else { return }
             switch body["type"] as? String {
+            case "ready":
+                onReady()
             case "result":
                 // The first result is the go's; a second round at a place that pays nothing has none to settle.
                 guard !isSettling else { return }
@@ -292,7 +427,7 @@ private struct DeedPage: UIViewRepresentable {
                     let paid = await self.settle(win, share)
                     if let paid, !paid.isEmpty { self.pay = paid }
                     self.isSettled = true
-                    if win, self.pays { self.tellPage(paid) }
+                    if win, self.isAwaited { self.tellPage(paid) }
                 }
             case "close":
                 guard !isClosed else { return }
@@ -313,7 +448,7 @@ private struct DeedPage: UIViewRepresentable {
 
         /// The page's win card waits for this: what the server paid, or that no word came back.
         private func tellPage(_ paid: WorldDeedPay?) {
-            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp) }" } ?? "{ failed: true }"
+            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp), notch: \($0.notchOpened ?? 0) }" } ?? "{ failed: true }"
             page?.evaluateJavaScript("window.HX && HX.reward(\(word));")
         }
     }

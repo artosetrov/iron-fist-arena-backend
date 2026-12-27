@@ -116,7 +116,7 @@ describe('ride/finish', () => {
     const body = await (await post(finish, claim())).json()
     expect(body).toMatchObject({ ride_gold: 120, ride_gems: 1, chest: CHEST, chests_since_gear: 3 })
     expect(tx.user.update).toHaveBeenCalledWith({
-      where: { id: 'me' }, data: { gold: { increment: 120 }, gems: { increment: 1 } },
+      where: { id: 'me' }, data: { gold: { increment: 120 }, gems: { increment: 1 }, walletReason: 'mine_ride', walletCharacterId: expect.any(String) },
     })
   })
 

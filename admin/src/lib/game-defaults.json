@@ -113,6 +113,7 @@
     "dice.mage_ward": 0.2,
     "dice.max_rounds": 15,
     "dice.reroll_cost": 2,
+    "dice.rogue_ward": 0.15,
     "dice.set_face_cost": 4,
     "dice.window_ms": 8000,
     "drop_chances.boss": 0.75,

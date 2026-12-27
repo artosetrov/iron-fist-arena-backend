@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
       if (!quests.every((q) => q.completed)) throw new Error('QUESTS_NOT_CLAIMED')
 
       const rewardResult = await grantRewardEntries(tx, {
+        reason: 'daily_quest_bonus',
         userId: user.id,
         characterId: character_id,
         rewards: [

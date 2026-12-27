@@ -16,6 +16,7 @@ import {
 } from '@/lib/game/tutorial'
 import { logTutorialEvent } from '@/lib/game/tutorial-analytics'
 import { GAMBLING_MINIGAMES_ENABLED, GAMBLING_TUTORIAL_QUEST_IDS } from '@/lib/game/gambling'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * GET /api/tutorial?character_id=xxx
@@ -245,7 +246,7 @@ export async function POST(req: NextRequest) {
       if (totalGold > 0) {
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { increment: totalGold } },
+          data: { gold: { increment: totalGold }, ...walletNote('tutorial', character_id) },
         })
       }
 

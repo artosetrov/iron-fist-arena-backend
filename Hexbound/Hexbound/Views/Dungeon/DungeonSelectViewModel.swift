@@ -57,8 +57,8 @@ final class DungeonSelectViewModel {
         }
     }
 
-    func startDeed(_ id: String) async -> DungeonService.DeedStart {
-        await service.startDeed(id)
+    func startDeed(_ id: String, notch: Int?) async -> DungeonService.DeedStart {
+        await service.startDeed(id, notch: notch)
     }
 
     func hunt(_ beast: WorldBeast) {

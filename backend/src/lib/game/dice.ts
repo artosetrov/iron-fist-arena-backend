@@ -91,7 +91,7 @@ export interface DiceSide {
   ward?: number
 }
 
-/** What the fight log calls a mage's shield. */
+/** What the fight log calls the shield of a mage or a rogue. */
 export const WARD_NAME = 'Ward'
 
 /** What a set effect remembers between strikes. */
@@ -172,11 +172,12 @@ export type RuneFx = 'focus' | 'heal' | 'counter' | 'reflect' | 'bleed' | 'poiso
 export interface HpSnap { p: number; o: number }
 
 /**
- * A mage's Arcane Ward against a monster: `share` of his full health, once a
- * fight. Never against a hero: there it would win a mage up to 76% of duels.
+ * The Ward of a mage or a rogue against a monster: a share of his full health,
+ * once a fight. Never against a hero: there it would win a mage up to 76% of duels.
  */
-export function mageWard(heroClass: string, maxHp: number, share: number): number {
-  return heroClass === 'mage' ? Math.round(maxHp * Math.max(0, share)) : 0
+export function monsterWard(heroClass: string, maxHp: number, cfg: { MAGE_WARD: number; ROGUE_WARD: number }): number {
+  const share = heroClass === 'mage' ? cfg.MAGE_WARD : heroClass === 'rogue' ? cfg.ROGUE_WARD : 0
+  return Math.round(maxHp * Math.max(0, share))
 }
 
 // --- setup ---------------------------------------------------------------------

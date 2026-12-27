@@ -55,6 +55,8 @@ final class WorldStage {
     /// Asked for before the screen has a size.
     @ObservationIgnored fileprivate var waiting: Flight?
     @ObservationIgnored var isStill = false
+    /// The map of the world lies over the land: nothing is drawn under it.
+    @ObservationIgnored var isCovered = false
 
     struct Flight {
         var center: CGPoint
@@ -289,6 +291,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         let now = link.timestamp
         let step = min(0.05, now - (lastTick ?? now))
         lastTick = now
+        if stage.isCovered { return }
         if !stage.isStill { clock += step }
         frameStep += step
         advanceTrip(now: now)

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The hero standing in the portrait frame he wears — the centre of the doll on
-/// the Hero screen and on a profile (2026-12-18, Art: "the hero in the centre
+/// The hero standing in the portrait frame he wears — on the
+/// cards of the gate (2026-12-18, Art: "the hero in the centre
 /// must be in the frame that is selected or bought in the shop").
 ///
 /// Top to bottom inside the portrait cell: the painted arch (`PortraitFrameArt`,
@@ -28,6 +28,7 @@ struct HeroDollPortrait<Info: View>: View {
     var body: some View {
         let art = PortraitFrameArt.worn(frameKey)
         let windowW = (size.width * LayoutConstants.heroFrameWindow).rounded()
+        let headroom = windowW * LayoutConstants.heroFrameHeadroom
         let windowH = (windowW * LayoutConstants.heroFrameWindowAspect).rounded()
         let tile = CGSize(width: windowW, height: windowH)
         let seal = (windowW * LayoutConstants.heroFrameSeal).rounded()
@@ -63,7 +64,7 @@ struct HeroDollPortrait<Info: View>: View {
                 classStud(size: stud)
                     .offset(x: -stud * 0.40, y: -stud * 0.05)
             }
-            .padding(.top, windowW * LayoutConstants.heroFrameHeadroom)
+            .padding(.top, headroom)
 
             HeroNameRibbon(text: name, width: min(size.width, windowW + 44))
                 .padding(.top, -LayoutConstants.heroFrameRibbonOverlap)

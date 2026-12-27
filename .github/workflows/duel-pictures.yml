@@ -21,7 +21,7 @@ jobs:
   pictures:
     name: The choice window on the simulator
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       SIMCTL_CHILD_DUEL_PREVIEW: ${{ inputs.scenes || 'open,broken,empty,crowd,boss' }}
     defaults:
@@ -60,12 +60,15 @@ jobs:
         run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
 
       - name: Pictures on a Pro
+        env:
+          TOUR_SECONDS: 1200
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/pro"
 
       - name: Pictures on the smallest phone
         continue-on-error: true
         env:
           TOUR_MODEL: iPhone SE
+          TOUR_SECONDS: 1200
         run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
 
       - name: The gate's ENTER and small copies in the log

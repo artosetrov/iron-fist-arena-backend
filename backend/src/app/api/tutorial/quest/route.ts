@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { TUTORIAL_QUESTS } from '@/lib/game/tutorial'
 import { logTutorialEvent } from '@/lib/game/tutorial-analytics'
 import type { TutorialQuestDef, TutorialQuestRewards } from '@/lib/game/tutorial'
+import { walletNote } from '@/lib/wallet-ledger'
 
 type TutorialQuestAction = 'progress' | 'claim'
 
@@ -170,7 +171,7 @@ async function handleClaim(
       goldDelta = rewards.gold
       await tx.user.update({
         where: { id: userId },
-        data: { gold: { increment: rewards.gold } },
+        data: { gold: { increment: rewards.gold }, ...walletNote('tutorial', characterId) },
       })
     }
 

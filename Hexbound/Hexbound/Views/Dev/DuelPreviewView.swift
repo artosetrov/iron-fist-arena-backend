@@ -9,6 +9,10 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `hud`: the widget and the circles over the city and the open world.
+/// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
+/// picked; then what a thing gave; then the same from the map, whole.
+/// `rival`: other players' profiles, four of them.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
@@ -31,6 +35,9 @@ struct DuelPreviewView: View {
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
+    @State private var rival: String?
+    @State private var hud: HeroPlace?
+    @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
 
@@ -41,6 +48,10 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
+            if let rival { NavigationStack { CharacterProfileView(characterId: rival, characterName: rival) }.id(rival) }
+            if hud == .city { NavigationStack { HubView() } }
+            if hud == .map { NavigationStack { OpenWorldView() } }
+            if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
             if let asked {
                 NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
             }
@@ -238,6 +249,9 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
+        if name == "rival" { return await rivals() }
+        if name == "hud" { return await hudScreens() }
+        if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
@@ -298,6 +312,104 @@ struct DuelPreviewView: View {
         await wait(0.6)
     }
 
+    /// The widget and the circles over the city and over the open world.
+    private func hudScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.currentHp = 560
+        hero.statPoints = 0
+        appState.currentCharacter = hero
+        appState.cachedInventory = Self.heroBag
+        appState.dailyLoginCanClaim = true
+        appState.unreadMailCount = 3
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+        for place in [HeroPlace.city, .map] {
+            hud = place
+            await wait(14)
+            appState.unreadMailCount = 3
+            await hold("hud \(place.spokenName)")
+        }
+        hud = nil
+    }
+
+    /// The hero's screen on a made-up bag.
+    private func heroScreens() async {
+        var hero = MockData.character
+        hero.characterName = "Degon"
+        hero.avatar = "human_m_knight"
+        hero.heroHall = "warcamp"
+        // The Sage would stand over the picture with his advice.
+        hero.statPoints = 0
+        hero.currentHp = 380
+        let bag = Self.heroBag
+        let steps: [(name: String, view: HeroDetailView)] = [
+            ("hero", HeroDetailView()),
+            ("hero slot", HeroDetailView(pickedSlot: "gloves")),
+            ("hero gains", HeroDetailView(gains: [
+                HeroGain(name: "Max HP", amount: 124), HeroGain(name: "Strength", amount: 19), HeroGain(name: "Armor", amount: -18),
+            ])),
+            ("hero whole from map", HeroDetailView()),
+        ]
+        for (index, step) in steps.enumerated() {
+            if index == steps.count - 1 { hero.currentHp = hero.maxHp; appState.heroPlace = .map }
+            appState.currentCharacter = hero
+            appState.cachedInventory = bag
+            heroScreen = (index, step.view)
+            await wait(5)
+            await hold(step.name)
+        }
+        heroScreen = nil
+        appState.heroPlace = .city
+    }
+
+    private static let heroBag: [Item] = {
+        // id, type, rarity, art, endurance, worn in
+        let things: [(String, String, String, String, Int, String?)] = [
+            ("w1", "helmet", "rare", "helm_dragon_visage", 12, "helmet"), ("w2", "chest", "epic", "chest_titan_cuirass", 24, "chest"),
+            ("w3", "legs", "uncommon", "legs_chain_leggings", 9, "legs"), ("w4", "amulet", "legendary", "amu_heart_of_eternity", 30, "amulet"),
+            ("w5", "gloves", "uncommon", "glove_iron_gauntlets", 8, "gloves"), ("w6", "boots", "rare", "boot_windwalkers", 10, "boots"),
+            ("w7", "ring", "common", "ring_copper", 4, "ring"), ("w8", "weapon", "uncommon", "wpn_steel_longsword", 14, "weapon"),
+            ("w9", "relic", "uncommon", "acc_iron_shield", 9, "relic"), ("w10", "belt", "epic", "belt_warbrand", 18, "belt"),
+            ("b1", "gloves", "epic", "fallen_piston_fists", 22, nil), ("b2", "helmet", "epic", "fallen_your_own_helm", 20, nil),
+            ("b3", "boots", "epic", "fallen_gatehouse_greaves", 17, nil), ("b4", "gloves", "rare", "glove_inkstained", 5, nil),
+            ("b5", "chest", "rare", "chest_plate_armor", 16, nil), ("b6", "gloves", "rare", "fallen_trollgrip", 15, nil),
+            ("b7", "helmet", "rare", "fallen_sentinels_visor", 9, nil), ("b8", "weapon", "rare", "fallen_clockwork_wingblade", 12, nil),
+        ]
+        var rows = things.map { id, type, rarity, art, power, slot in
+            #"{"id":"\#(id)","itemName":"\#(art)","itemType":"\#(type)","rarity":"\#(rarity)","itemLevel":14,"upgradeLevel":\#(slot == nil ? 0 : 6),"baseStats":{"end":\#(power)},"imageKey":"\#(art)","catalogId":"\#(art)","isEquipped":\#(slot != nil),"equippedSlot":\#(slot.map { "\"\($0)\"" } ?? "null")}"#
+        }
+        rows.append(#"{"id":"p1","itemName":"Health Potion","itemType":"consumable","rarity":"common","itemLevel":1,"quantity":2,"consumableType":"health_potion_medium","imageKey":"health_potion_medium"}"#)
+        do {
+            return try JSONDecoder().decode([Item].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+        } catch {
+            write("[hero] \(error)")
+            return []
+        }
+    }()
+
+    /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
+    private func rivals() async {
+        appState.currentCharacter = MockData.character
+        for (id, name, look, hall, hp) in [
+            ("r-knight", "Vexara", "orc_f_war_queen", "war-chamber", 850), ("r-horns", "Mortessa the Unforgiven", "demon_m_inferno_lord", "warcamp", 210),
+            ("r-ram", "Oakhorn", "dogfolk_m_ram_druid", "", 850), ("r-bot", "Grub", "", "", 640),
+        ] {
+            let json = #"{"id":"\#(id)","characterName":"\#(name)","class":"warrior","origin":"orc","level":27,"prestigeLevel":1,"currentHp":\#(hp),"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22"#
+                + (look.isEmpty ? "" : #","avatar":"\#(look)""#) + (hall.isEmpty ? "" : #","heroHall":"\#(hall)""#) + "}"
+            do {
+                var profile = try JSONDecoder().decode(OpponentProfile.self, from: Data(json.utf8))
+                profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+                cache.cacheOpponentProfile(characterId: id, profile: profile)
+            } catch { Self.write("[rival] \(error)") }
+            rival = id
+            await wait(6)
+            await hold("rival \(id)")
+        }
+        rival = nil
+    }
+
     /// The finale alone, in the time a real one takes.
     private func victory(isBoss: Bool) async {
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -353,8 +465,24 @@ struct DuelPreviewView: View {
         model.clockPaused = false
     }
 
+    /// How many pictures the walk has asked for.
+    @MainActor private static var pictures = 0
+
     private func stop(_ name: String) {
+        Self.pictures += 1
         Self.write("[tour] \(name)")
+    }
+
+    /// A stop that holds the screen until its picture is taken (`TOUR_ACK` of
+    /// `scripts/living_tour.py`): a slow runner needs a minute and more for one.
+    private func hold(_ name: String) async {
+        stop(name)
+        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else { return await wait(5) }
+        for _ in 0..<360 {
+            await wait(0.5)
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }

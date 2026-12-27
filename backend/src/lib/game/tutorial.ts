@@ -1,6 +1,7 @@
 import type { ConsumableType, PrismaClient } from '@prisma/client'
 import { logTutorialEvent } from './tutorial-analytics'
 import { GAMBLING_MINIGAMES_ENABLED, GAMBLING_TUTORIAL_QUEST_IDS } from './gambling'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * Tutorial & Onboarding — constants, quest definitions, and helper functions.
@@ -455,7 +456,7 @@ export async function awardReferralQualificationIfEligible(
   if (Object.keys(currencyUpdate).length > 0) {
     await tx.user.update({
       where: { id: referrer.userId },
-      data: currencyUpdate,
+      data: { ...currencyUpdate, ...walletNote('referral', referrer.id) },
     })
   }
 

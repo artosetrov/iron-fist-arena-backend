@@ -124,7 +124,7 @@ export async function getJourney(days: number | null) {
 }
 
 export async function getEconomy() {
-  const [totals, holders, income, items] = await Promise.all([
+  const [totals, holders, items] = await Promise.all([
     one<{ people: number; gold: number; gems: number; median: number; top2: number; bots: number }>(Prisma.sql`
       SELECT count(*) FILTER (WHERE ${PEOPLE})::int AS people,
         COALESCE(sum(u.gold) FILTER (WHERE ${PEOPLE}), 0)::float8 AS gold,
@@ -137,19 +137,40 @@ export async function getEconomy() {
       SELECT u.id, u.username, u.gold::float8 AS gold, u.gems::float8 AS gems,
         (SELECT h.character_name FROM characters h WHERE h.user_id = u.id ORDER BY h.level DESC, h.last_played DESC NULLS LAST LIMIT 1) AS hero
       FROM users u WHERE ${PEOPLE} ORDER BY u.gold DESC LIMIT 5`),
-    prisma.$queryRaw<{ source: string; gold: number }[]>(Prisma.sql`
-      SELECT source, sum(gold)::float8 AS gold FROM (
-        SELECT CASE WHEN is_revenge THEN 'revenge' WHEN COALESCE(opponent_type, 'pvp') = 'pvp' THEN 'arena' WHEN opponent_type = 'bot' THEN 'bot' ELSE 'pve' END AS source, gold_reward AS gold
-        FROM pvp_matches m WHERE played_at >= ${since(6)} AND status = 'completed' AND ${FOUGHT_BY_PEOPLE}
-        UNION ALL
-        SELECT 'mine', g.reward FROM gold_mine_sessions g JOIN characters c ON c.id = g.character_id JOIN users u ON u.id = c.user_id WHERE g.collected AND g.ends_at >= ${since(6)} AND ${PEOPLE}
-      ) s GROUP BY 1 HAVING sum(gold) > 0 ORDER BY 2 DESC`),
     prisma.$queryRaw<{ rarity: string; items: number; minLevel: number; maxLevel: number; minPrice: number; maxPrice: number }[]>(Prisma.sql`
       SELECT rarity::text AS rarity, count(*)::int AS items, min(item_level)::int AS "minLevel", max(item_level)::int AS "maxLevel",
         COALESCE(min(NULLIF(buy_price, 0)), 0)::int AS "minPrice", max(buy_price)::int AS "maxPrice"
       FROM items GROUP BY items.rarity ORDER BY items.rarity`),
   ])
-  return { totals, holders, income, items }
+  return { totals, holders, items }
+}
+
+/**
+ * Where gold and gems come from and go to, from `wallet_ledger`: one row per
+ * change of a wallet, written by a database trigger. Moving a guest's wallet to
+ * a signed-in account is neither income nor spending.
+ */
+export async function getWalletFlow(days = 7) {
+  const flow = Prisma.sql`
+    FROM wallet_ledger w JOIN users u ON u.id = w.user_id
+    WHERE ${PEOPLE} AND w.reason <> 'account_merge' AND w.created_at >= ${since(days - 1)}`
+  const [reasons, levels, start] = await Promise.all([
+    prisma.$queryRaw<{ reason: string; goldIn: number; goldOut: number; gemsIn: number; gemsOut: number }[]>(Prisma.sql`
+      SELECT w.reason,
+        COALESCE(sum(w.gold_delta) FILTER (WHERE w.gold_delta > 0), 0)::float8 AS "goldIn",
+        COALESCE(-sum(w.gold_delta) FILTER (WHERE w.gold_delta < 0), 0)::float8 AS "goldOut",
+        COALESCE(sum(w.gems_delta) FILTER (WHERE w.gems_delta > 0), 0)::float8 AS "gemsIn",
+        COALESCE(-sum(w.gems_delta) FILTER (WHERE w.gems_delta < 0), 0)::float8 AS "gemsOut"
+      ${flow} GROUP BY 1`),
+    prisma.$queryRaw<{ from: number; people: number; goldIn: number; goldOut: number; wallet: number }[]>(Prisma.sql`
+      SELECT ((w.level - 1) / 5 * 5 + 1)::int AS "from", count(DISTINCT w.user_id)::int AS people,
+        COALESCE(sum(w.gold_delta) FILTER (WHERE w.gold_delta > 0), 0)::float8 AS "goldIn",
+        COALESCE(-sum(w.gold_delta) FILTER (WHERE w.gold_delta < 0), 0)::float8 AS "goldOut",
+        percentile_disc(0.5) WITHIN GROUP (ORDER BY w.gold_after)::float8 AS wallet
+      ${flow} AND w.level IS NOT NULL GROUP BY 1 ORDER BY 1`),
+    one<{ at: Date | null }>(Prisma.sql`SELECT min(created_at) AS at FROM wallet_ledger`),
+  ])
+  return { reasons, levels, start: start.at }
 }
 
 export async function getFights() {

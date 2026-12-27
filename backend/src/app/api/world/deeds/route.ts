@@ -3,7 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
-import { DEED_FLAG, deedsPaidToday, deedTable } from '@/lib/game/world-deeds'
+import { DEED_FLAG, deedClimbs, deedsPaidToday, deedTable } from '@/lib/game/world-deeds'
 
 /**
  * GET /api/world/deeds?character_id=
@@ -13,7 +13,9 @@ import { DEED_FLAG, deedsPaidToday, deedTable } from '@/lib/game/world-deeds'
  * nothing. A go is /api/world/deeds/start, its end /api/world/deeds/finish.
  *
  * Response: { open, deeds: [{ id, spot, unlock_level, unlocked, paid_today,
- *             stamina_cost, gold, xp }] }
+ *             stamina_cost, gold, xp, notch_open, notch_today, notch_gold }] }
+ *           `gold` is a clean win's on the first notch, `notch_gold` on each of
+ *           the ten; `notch_open` is 0 and the list empty where there are none.
  */
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -34,7 +36,8 @@ export async function GET(req: NextRequest) {
     if (!(await isFeatureOpen(DEED_FLAG, user.id))) {
       return NextResponse.json({ open: false, deeds: [] })
     }
-    return NextResponse.json({ open: true, deeds: deedTable(hero.level, await deedsPaidToday(prisma, user.id)) })
+    const [paid, climbs] = await Promise.all([deedsPaidToday(prisma, user.id), deedClimbs(prisma, user.id)])
+    return NextResponse.json({ open: true, deeds: deedTable(hero.level, paid, climbs) })
   } catch (error) {
     console.error('world deeds error:', error)
     return NextResponse.json({ error: 'Failed to load the deeds' }, { status: 500 })

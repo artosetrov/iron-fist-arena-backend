@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 function maxDate(a: Date | null, b: Date | null): Date | null {
   if (!a) return b
@@ -176,6 +177,7 @@ export async function POST(req: NextRequest) {
         await tx.user.upsert({
           where: { id: oauthUserId },
           update: {
+            ...walletNote('account_merge'),
             email: oauthEmail,
             authProvider: provider,
             username: displayName,
@@ -208,6 +210,12 @@ export async function POST(req: NextRequest) {
 
         // Transfer characters
         await tx.character.updateMany({
+          where: { userId: guestUser.id },
+          data: { userId: oauthUserId },
+        })
+
+        // The wallet's history moves with the wallet
+        await tx.walletLedger.updateMany({
           where: { userId: guestUser.id },
           data: { userId: oauthUserId },
         })
