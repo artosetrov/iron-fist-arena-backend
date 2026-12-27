@@ -321,7 +321,7 @@ struct LoreLibraryView: View {
             ZStack {
                 paper
                 pages
-                    .padding(EdgeInsets(top: 36, leading: 34, bottom: 34, trailing: 32))
+                    .padding(margins(page))
             }
             .opacity(model.pageShown)
 
@@ -351,15 +351,24 @@ struct LoreLibraryView: View {
 
     private func mix(_ a: CGFloat, _ b: CGFloat, _ share: CGFloat) -> CGFloat { a + (b - a) * share }
 
-    /// Four sheets, none alike. A page always lies on the same one; contents and scrolls on the first.
-    private var sheet: String {
-        guard case .entry(let id) = model.page else { return "lore-page" }
-        let pick = id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 4 }
-        return pick == 0 ? "lore-page" : "lore-page-\(pick)"
+    /// Three sheets, none alike: a page always lies on the same one, the contents and the
+    /// scrolls on the whole one. The sheet with the torn corner went with the candle that
+    /// stood in it: the words ran off the paper onto the table.
+    private var sheet: Int {
+        switch model.page {
+        case .entry(let id), .thing(let id): id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 3 } + 1
+        case .contents, .scrolls: 3
+        }
+    }
+
+    /// The words keep to the paper: clear of the first sheet's torn corner and the second's burnt foot.
+    private func margins(_ page: CGRect) -> EdgeInsets {
+        EdgeInsets(top: sheet == 1 ? page.height * 0.125 : 36, leading: 34,
+                   bottom: sheet == 2 ? page.height * 0.165 : 34, trailing: 32)
     }
 
     private var paper: some View {
-        Image(sheet)
+        Image("lore-page-\(sheet)")
             .resizable()
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 10, y: 8)
             .accessibilityHidden(true)
