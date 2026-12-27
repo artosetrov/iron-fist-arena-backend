@@ -248,31 +248,13 @@ struct QuestSheet<Row: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                Image(NPCSpeaker.tavern.face)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.6), lineWidth: 1.5))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("Grothmund · Tavern Keeper")
-                        .font(DarkFantasyTheme.cardTitle)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text(npcMessage)
-                        .font(DarkFantasyTheme.uiLabel)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            // The quest's row below has the voice.
+            NPCSpeechBubble(speaker: .tavern, message: npcMessage, isVoiced: false)
             row()
         }
         .padding(LayoutConstants.spaceLG)
         .frame(maxWidth: .infinity, alignment: .top)
-        .presentationDetents([.height(210)])
+        .presentationDetents([.height(310)])
         .presentationDragIndicator(.hidden)
         // The sheet is the kit's forged panel (audit 2026-12-22: it was a flat
         // system sheet with the system grabber). It fills the sheet to its

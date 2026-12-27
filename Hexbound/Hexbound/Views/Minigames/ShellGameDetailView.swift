@@ -197,8 +197,8 @@ struct ShellGameDetailView: View {
                     .frame(width: w)
                     .position(x: w / 2, y: cupsTop + cup * 0.6)
 
-                MinigameSpeechBubble(text: bubbleText(vm))
-                    .frame(width: min(w * 0.46, 200), alignment: .leading)
+                NPCRemark(name: NPCSpeaker.finch.name, line: NPCLine(bubbleText(vm)), tail: .trailing(LayoutConstants.spaceLG))
+                    .frame(width: min(w * 0.5, 210), alignment: .leading)
                     .padding(.leading, LayoutConstants.screenPadding)
                     .padding(.top, LayoutConstants.spaceMD)
                     .zIndex(3)

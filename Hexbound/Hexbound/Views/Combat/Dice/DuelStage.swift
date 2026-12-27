@@ -438,7 +438,7 @@ struct DuelFinaleOverlay: View {
                     // The crowd finds its voice once it is back on its feet.
                     try? await Task.sleep(for: .seconds(0.35))
                     guard !Task.isCancelled else { return }
-                    // A roar, and then the horn brings them to their knees.
+                    // A roar, held under the horn; the second one meets the banner.
                     SFXManager.shared.play(finale.won ? .crowdCheer : .crowdBoo, level: finale.won ? 0.5 : 1)
                 }
                 guard finale.won else { return }
@@ -453,6 +453,8 @@ struct DuelFinaleOverlay: View {
                 }
                 guard await reach(Self.horn + VictoryEmblem.hit) else { return }
                 HapticManager.stamp()
+                // The townsfolk below it go wild (Art, 2026-12-27).
+                SFXManager.shared.play(.crowdCheer, level: 0.6)
                 for landing in VictoryEmblem.diceLand {
                     guard await reach(Self.horn + landing) else { return }
                     HapticManager.light()
@@ -523,7 +525,7 @@ struct DuelFinaleOverlay: View {
                 if let stands {
                     DuelStandsView(stands: stands)
                 } else if boss != nil {
-                    // The horn: they give their place to the kneeling people.
+                    // The horn: they give their place to the emblem's townsfolk.
                     DuelCrowd(won: finale.won, t: t, r: t - Self.burst)
                         .opacity(1 - StageEase.phase(t, Self.horn, 0.4))
                 }

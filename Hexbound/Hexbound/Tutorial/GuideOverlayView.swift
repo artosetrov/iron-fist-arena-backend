@@ -29,6 +29,7 @@ struct GuideOverlayView: View {
                 GuideStage(
                     step: step,
                     line: step.line(guide.battle),
+                    voice: step.voice?(guide.battle) ?? [step.line(guide.battle)],
                     hole: hole,
                     size: geo.size,
                     safeTop: safe.safeAreaInsets.top,
@@ -97,6 +98,8 @@ private struct GuideVoice: ViewModifier {
 private struct GuideStage: View {
     let step: GuideStep
     let line: String
+    /// What is said of it: the recordings leave the figures out.
+    let voice: [String]
     let hole: CGRect?
     let size: CGSize
     let safeTop: CGFloat
@@ -220,7 +223,7 @@ private struct GuideStage: View {
     private var speech: some View {
         GuideSpeechBox(
             speaker: step.speaker,
-            line: line,
+            line: NPCLine(line, spoken: voice),
             hint: hint,
             missCount: missCount,
             onTap: { GuideManager.shared.tapped(inHole: false) }
@@ -401,20 +404,18 @@ private struct GuideSpeechBox: View {
     static let minHeight: CGFloat = 148
 
     let speaker: NPCSpeaker
-    let line: String
+    let line: NPCLine
     let hint: String
     let missCount: Int
     let onTap: () -> Void
 
     @State private var shake: CGFloat = 0
+    @State private var typing = NPCTyping()
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(line)
-                    .font(DarkFantasyTheme.guideLine)
-                    .foregroundStyle(DarkFantasyTheme.npcSpeechText)
-                    .fixedSize(horizontal: false, vertical: true)
+                NPCSpokenLine(line: line, typing: typing, size: .remark)
                 Spacer(minLength: LayoutConstants.spaceXS)
                 if !hint.isEmpty {
                     Text(hint)
@@ -428,10 +429,7 @@ private struct GuideSpeechBox: View {
             .padding(.top, 30)
             .padding(.bottom, LayoutConstants.spaceMD)
             .frame(maxWidth: .infinity, minHeight: Self.minHeight - 12, alignment: .topLeading)
-            .background(
-                Image("guide-panel")
-                    .resizable(capInsets: EdgeInsets(top: 22, leading: 22, bottom: 22, trailing: 22), resizingMode: .stretch)
-            )
+            .background { ForgedPanel(small: true) }
             .padding(.leading, 34)
             .padding(.top, 12)
 
@@ -452,29 +450,23 @@ private struct GuideSpeechBox: View {
             .offset(y: -2)
             .accessibilityHidden(true)
 
-            Text(speakerName)
-                .font(DarkFantasyTheme.guideName)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.textOnGold)
-                .lineLimit(1)
-                .fixedSize()
-                // Clear of the rivets: ARENA MASTER ran onto them.
-                .padding(.horizontal, 26)
-                .frame(minWidth: 150)
-                .frame(height: 32)
-                .background(
-                    Image("guide-nametab")
-                        .resizable(capInsets: EdgeInsets(top: 0, leading: 30, bottom: 0, trailing: 30), resizingMode: .stretch)
-                )
+            NPCNamePlate(name: speaker.name)
                 .offset(x: 96, y: -2)
                 .accessibilityHidden(true)
         }
         .fixedSize(horizontal: false, vertical: true)
         .offset(x: shake)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
+        // The first tap lets the speaker finish.
+        .onTapGesture {
+            if typing.isBusy(with: line) {
+                typing.finish(line)
+            } else {
+                onTap()
+            }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(speakerName): \(line)"))
+        .accessibilityLabel(Text("\(speaker.name): \(line.plain)"))
         .accessibilityHint(Text(hint))
         .accessibilityAddTraits(.isButton)
         .onChange(of: missCount) { _, _ in
@@ -483,17 +475,6 @@ private struct GuideSpeechBox: View {
                 try? await Task.sleep(for: .milliseconds(340))
                 withAnimation(.easeOut(duration: 0.1)) { shake = 0 }
             }
-        }
-    }
-
-    private var speakerName: String {
-        switch speaker {
-        case .tavern: return "GROTHMUND"
-        case .arena: return "ARENA MASTER"
-        case .merchant: return "MERCHANT"
-        case .mine: return "FOREMAN"
-        case .dungeon: return "DUNGEON KEEPER"
-        default: return speaker.rawValue.uppercased()
         }
     }
 }

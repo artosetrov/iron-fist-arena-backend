@@ -38,6 +38,35 @@ struct WorldDeed: Identifiable, Equatable {
         offer?.duel ?? Self.duels.contains(id)
     }
 
+    /// The task's name, as on its page, and its rule in one line, for the card.
+    var task: (name: String, rule: String) { Self.tasks[id] ?? (name, "") }
+
+    private static let tasks: [String: (name: String, rule: String)] = [
+        "stones": ("The Five", "No two in one line."),
+        "sword": ("Pull", "Three pulls. Time them."),
+        "pines": ("The Trail", "One line through the woods."),
+        "lantern": ("Light the Torch", "Take its fire with you."),
+        "bones": ("Dice by the Fire", "Beat the hunter's hand."),
+        "wreck": ("The Bone Lock", "Four dice, five tries."),
+        "rock": ("Check the Tide", "Find where it stands today."),
+        "shallows": ("Low Tide", "Grab what shines. Run."),
+        "burrow": ("Keep Quiet", "Pull the roots. Wake nothing."),
+        "cart": ("Sort the Load", "Gold, bones and ore apart."),
+        "colossus": ("Rivets", "Three of a kind come off."),
+        "ice": ("Find Your Own", "Know the faces in the ice."),
+        "graves": ("Lay the Slabs", "A full row sinks."),
+        "cross": ("The One Who Waits", "Another hero. One duel."),
+        "mill": ("Millstones", "Grind like with like."),
+        "camp": ("One Throw", "Three guards. Stop in time."),
+        "skull": ("The Dig", "Three pieces, sixteen strikes."),
+        "shore": ("Stand and Listen", "Leave before it cracks."),
+        "pool": ("A Sip", "Repeat the four blows."),
+        "gallery": ("The Night Shift's Lock", "Five dice, six tries."),
+        "wheel": ("The Pointer", "Line up the three rings."),
+        "tower": ("Don't Blink", "Eyes open? Ring the bell."),
+        "bell": ("Who Lies", "Three speak. One lies."),
+    ]
+
     static var page: URL? {
         Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Deeds")
     }

@@ -509,6 +509,10 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 
 **Known and watched:** the deeds add gold and no gold sink. The Active player's simulated sink ratio (R4) goes from 0.69 to 0.56 with a full round every day, and to about 0.45 with the Gold Mine at its own cap as well: the very floor `sink-ratio.test.ts` holds for a day with neither. A Casual hero (level 15) who did the whole round every day would take 26% of his day from it; the rule is written for the Active player, as R13 is. Raise a share only together with a sink.
 
+### R21. The shared chest is a gold sink
+
+One per account, four sizes: 1 500 / 6 000 / 18 000 / 45 000 gold for 20 / 40 / 70 / 100 places (Art, 2026-12-27). A bigger one costs the difference, so buying step by step is never dearer. Never sold for gems. Things in the chest are never lost: a chest only grows. Accounts that kept things in the old free chest were given the smallest one that holds them (migration `20261227_bought_chest`).
+
 ---
 
 ## Appendix — rule → constant map
@@ -531,6 +535,7 @@ Quick reference for code reviewers:
 | R12 | `BATTLE_PASS`, `BP_WEEKLY`, `bpXpForLevel()` |
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
+| R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |

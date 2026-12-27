@@ -3,8 +3,10 @@ import SwiftUI
 /// Every item opens here: the hero's bag and equipment, the shop, the shared
 /// chest. Since 2026-12-18 the item is a painted card (`ItemModalCard`) — a
 /// frame per rarity, the art large and without a tile — with the actions under
-/// it. The card's content: `ItemDetailSections.swift`; the actions:
-/// `ItemDetailActions.swift`.
+/// it. Since 2026-12-27 it needs no scroll: every fact on its own plate, the tale's
+/// book beside the art, the level in a seal, and nothing outside the card to press.
+/// The card's content: `ItemDetailSections.swift`, its plates: `ItemCardWidgets.swift`,
+/// a set's: `SetCardPlate.swift`; the actions: `ItemDetailActions.swift`.
 struct ItemDetailSheet: View {
     let item: Item
     let comparedItem: Item?
@@ -48,6 +50,13 @@ struct ItemDetailSheet: View {
     /// A thing nobody holds yet, or has just won: a boss's drop, the spoils of a
     /// fight. The shop's card with its facts and one button, Close.
     var dropMode: DropContext? = nil
+
+    @Environment(AppState.self) var appState
+    /// What the text takes, so the art can have the rest.
+    @State private var contentHeight: CGFloat = 0
+    /// A phone too short for the pictures on the small plates.
+    @State var isShort = false
+    @State var openSet: BroodSet?
 
     struct DropContext {
         struct Fact: Identifiable {
@@ -122,7 +131,7 @@ struct ItemDetailSheet: View {
     /// consumables don't "equip" and already-equipped items obviously passed
     /// the check at some point so we don't want to paint them red.
     var shouldCheckEquipEligibility: Bool {
-        !viewMode && shopMode == nil && onWithdraw == nil && item.itemType != .consumable && !isEquipped
+        !viewMode && shopMode == nil && dropMode == nil && onWithdraw == nil && item.itemType != .consumable && !isEquipped
     }
 
     var levelMet: Bool {
@@ -190,12 +199,11 @@ struct ItemDetailSheet: View {
         GeometryReader { geo in
             let width = min(geo.size.width - 2 * LayoutConstants.spaceMS, LayoutConstants.itemCardMaxWidth)
             ZStack {
+                // Swallows every tap: the card closes by its own cross.
                 DarkFantasyTheme.bgBackdrop
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
-                    .onTapGesture { onClose() }
-                    // VoiceOver reaches the card directly; the backdrop is a
-                    // pointer affordance, not content.
+                    .onTapGesture {}
                     .accessibilityHidden(true)
 
                 RadialGradient(
@@ -220,9 +228,19 @@ struct ItemDetailSheet: View {
                 .padding(.bottom, LayoutConstants.spaceSM)
                 .frame(width: geo.size.width, height: geo.size.height)
             }
+            .onChange(of: geo.size.height, initial: true) { _, height in isShort = height < 700 }
         }
+        .accessibilityAddTraits(.isModal)
         .fullScreenCover(isPresented: $showTale) {
             ItemTaleView(catalogId: item.catalogId ?? "")
+        }
+        .fullScreenCover(item: $openSet) { set in
+            SetPageView(set: set) { onClose() }.environment(appState)
+        }
+        .task {
+            // The set's numbers are the server's: once a hero, or when they never came.
+            let needsBook = setRank != nil || SetRank(catalogId: comparedItem?.catalogId) != nil
+            if needsBook, SetBookStore.shared.sets.isEmpty { await SetBookStore.shared.load(appState) }
         }
         // Opacity only — the project does not scale modals in.
         .transition(.opacity)
@@ -234,9 +252,11 @@ struct ItemDetailSheet: View {
         GeometryReader { geo in
             ItemModalCard(
                 item: item,
-                artSize: ItemModalCardStyle.artSize(forCardHeight: geo.size.height),
+                artSize: artSize(in: geo.size.height),
                 treatment: artTreatment,
-                forge: forgePhase
+                forge: forgePhase,
+                backdrop: setRank?.backdrop,
+                light: setRank?.ink.opacity(0.7)
             ) {
                 cardStage
             } content: {
@@ -244,32 +264,34 @@ struct ItemDetailSheet: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .overlay(alignment: .topTrailing) {
-            Button { onClose() } label: {
-                Image(systemName: "xmark")
+        .overlay(alignment: .topLeading) {
+            if showsLevel {
+                ItemLevelSeal(level: item.itemLevel, tooHigh: isTooEarly)
+                    .offset(x: -LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
             }
-            .buttonStyle(.closeButton)
-            .accessibilityLabel("Close item detail")
-            .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
+        }
+        .overlay(alignment: .topTrailing) {
+            ItemCardClose(label: "Close item detail", action: onClose)
+                .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
         }
     }
 
-    /// The content under the art scrolls when the screen is short; the flavor
-    /// line sits at the bottom of the card when there is room.
+    /// The art takes what the text leaves, between its two bounds.
+    private func artSize(in height: CGFloat) -> CGFloat {
+        let free = height - LayoutConstants.itemCardArtTop - contentHeight
+            - ItemModalCardStyle.bottomClearance(item.rarity)
+        return min(LayoutConstants.itemCardStageArtMax, max(LayoutConstants.itemCardStageArtMin, free))
+    }
+
+    /// Fits without a scroll on a phone of today; on the smallest one it still scrolls.
     private var cardScroll: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: LayoutConstants.spaceMS) {
-                    cardContent
-                    Spacer(minLength: 0)
-                    flavorSection
-                }
+        ScrollView {
+            VStack(spacing: LayoutConstants.spaceSM) { cardContent }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: geo.size.height, alignment: .top)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
     }
 
     private var forgePhase: ItemForgePhase {
@@ -281,7 +303,21 @@ struct ItemDetailSheet: View {
     private var artTreatment: ItemModalArtTreatment {
         if isBroken { return .drained }
         if let outcome = upgradeOutcome, case .dropped = outcome { return .drained }
-        if shouldCheckEquipEligibility && !levelMet { return .dimmed }
+        if isTooEarly { return .dimmed }
         return .normal
+    }
+
+    // MARK: - Level
+
+    /// Gold, a shard and a potion have no level worth a seal.
+    private var showsLevel: Bool {
+        item.itemType != .consumable && dropMode?.headline == nil && item.itemLevel > 0
+    }
+
+    /// The hero is below its level, wherever he looks at it from.
+    var isTooEarly: Bool {
+        if let shop = shopMode { return !shop.meetsLevel }
+        if case .later = dropMode?.fit { return true }
+        return shouldCheckEquipEligibility && !levelMet
     }
 }

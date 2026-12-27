@@ -60,6 +60,17 @@ struct LibraryPreviewView: View {
         await stop("the right hand")
         model.goBack()
         await stop("contents again")
+        // A place with a game: the rules under the story.
+        for (page, steps) in [("cracked-shore", [0, 2]), ("standing-stones", [2, 4]), ("arena", [1, 3])] {
+            model.turn(to: page)
+            await stop(page)
+            for step in steps {
+                model.howToStep = step
+                await stop("\(page) \(step)")
+            }
+        }
+        model.goBack()
+        try? await Task.sleep(for: .seconds(2))
         model.goBack()
         await stop("shelves again")
         model.take(LoreVolume.crafts[3])

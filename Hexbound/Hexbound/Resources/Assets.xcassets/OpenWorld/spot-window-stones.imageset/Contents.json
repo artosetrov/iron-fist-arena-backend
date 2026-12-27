@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "spot-window-stones.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "spot-window-stones@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "spot-window-stones@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

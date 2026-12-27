@@ -54,6 +54,23 @@ struct WorldPreviewView: View {
         return DungeonInfo.fallback + standIns
     }
 
+    /// What the places cost and pay, as the server would say it to this hero: the
+    /// levels of `world-deeds.ts`, round sums, the Horned Skull already paid today.
+    static var deeds: [String: WorldDeedOffer] {
+        let levels: [(String, Int)] = [
+            ("stones", 1), ("sword", 1), ("pines", 1), ("lantern", 1), ("bones", 4), ("wreck", 4), ("rock", 4),
+            ("shallows", 4), ("burrow", 4), ("cart", 6), ("colossus", 10), ("ice", 10), ("graves", 10), ("cross", 10),
+            ("mill", 20), ("camp", 20), ("skull", 20), ("shore", 20), ("pool", 30), ("gallery", 35), ("wheel", 42),
+            ("tower", 45), ("bell", 45),
+        ]
+        let free: Set<String> = ["sword", "lantern", "wreck", "rock", "shallows", "cart", "gallery", "wheel"]
+        let level = MockData.character.level
+        return Dictionary(uniqueKeysWithValues: levels.map { id, opensAt in
+            (id, WorldDeedOffer(id: id, unlockLevel: opensAt, unlocked: level >= opensAt, paidToday: id == "skull",
+                                staminaCost: free.contains(id) ? 0 : 5, gold: 60, xp: 31, duel: id == "cross"))
+        })
+    }
+
     private func walk() async {
         for _ in 0..<60 where Self.stage == nil { try? await Task.sleep(for: .seconds(1)) }
         guard let stage = Self.stage else { return say("broken") }
@@ -81,7 +98,11 @@ struct WorldPreviewView: View {
         // The cards: an open dungeon, a closed one, a thing on the land.
         let goals: [(String, LorePlace)] = [
             ("card open dungeon", .dungeon("desecrated_catacombs")), ("card closed dungeon", .dungeon("frozen_abyss")),
-            ("card spot", .spot("The Wreck")),
+            // Closed by level: the hero on his chain. Then open, a fight, paid today, long names.
+            ("card closed spot", .spot("The Watchtower")), ("card closed spot far", .spot("The Great Wheel")),
+            ("card closed spot near", .spot("Glow Pool")), ("card spot", .spot("The Wreck")),
+            ("card spot long name", .spot("The Fallen Colossus")), ("card fight spot", .spot("The Crossroads")),
+            ("card paid spot", .spot("Horned Skull")),
         ]
         for (name, goal) in goals {
             appState.worldGoal = goal

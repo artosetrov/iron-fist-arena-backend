@@ -50,6 +50,7 @@ import {
   GEM_COSTS,
   STAT_PURCHASE,
   INVENTORY,
+  STASH_CHESTS,
   EXTRA_PVP,
   RARITY_DISTRIBUTION,
   STAMINA_REFILL_DR,
@@ -425,6 +426,12 @@ push();
 push(`**Derived:** max slots a character can ever reach = ` +
      `${INVENTORY.BASE_SLOTS} + ${INVENTORY.MAX_EXPANSIONS} × ${INVENTORY.EXPAND_AMOUNT} = ` +
      `${INVENTORY.MAX_SLOTS}.`);
+push('');
+push('The shared chest (`STASH_CHESTS`), one per account. A bigger one costs the difference.');
+push('');
+push('| Tier | Chest | Places | Gold |');
+push('|---|---|---|---|');
+STASH_CHESTS.forEach((c, i) => push(`| ${i + 1} | ${c.name} | ${c.slots} | ${c.price} |`));
 
 // -----------------------------------------------------------------------------
 // Extra PvP

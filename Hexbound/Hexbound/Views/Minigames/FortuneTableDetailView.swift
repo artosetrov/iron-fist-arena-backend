@@ -121,7 +121,7 @@ struct FortuneTableDetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 NPCGuideWidget(
-                    npcTitle: "LADY FORTUNA",
+                    npcTitle: "Lady Fortuna",
                     onDismiss: {},
                     npcImageName: NPCSpeaker.fortuna.portrait,
                     plainMessage: vm.npcSpeech,

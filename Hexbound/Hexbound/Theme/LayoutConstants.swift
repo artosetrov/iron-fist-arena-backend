@@ -230,17 +230,13 @@ enum LayoutConstants {
     static let npcBarPaddingV: CGFloat = spaceMS           // 12
     static let npcOuterPadding: CGFloat = spaceMD          // 16
 
-    // NPC forged frame (2026-12-17) — `NPCForgedFrame`
-    static let npcFrameRadius: CGFloat = radiusSM          // 6
-    static let npcFramePadH: CGFloat = 20                  // Inside the rim and the gold hairline
-    static let npcFramePadTop: CGFloat = 30                // Under the nameplate that straddles the top edge
-    static let npcFramePadTopBare: CGFloat = spaceMD + spaceXS // 20, no nameplate
-    static let npcFramePadBottom: CGFloat = spaceLG        // 24, over the step rivets
-    static let npcFramePlateHeight: CGFloat = 36           // Nameplate; half of it above the frame
-    static let npcFramePlateClearPortrait: CGFloat = 136   // Nameplate's leading edge, right of a peeking portrait
-    static let npcFrameCap: CGFloat = 34                   // Corner caps
-    static let npcFrameStud: CGFloat = 32                  // Close stud
-    static let npcFrameStudTrailingClear: CGFloat = 56     // Keeps the nameplate off the stud
+    // The NPCs' bubble (2026-12-27), `.npcBubble(...)`
+    static let npcBubblePadH: CGFloat = 20                 // Inside the panel's rail and its gold hairline
+    static let npcBubblePad: CGFloat = 18                  // Top and bottom
+    static let npcBubblePadNamed: CGFloat = 26             // Under the name, over the step rivets
+    static let npcBubbleTail = CGSize(width: 44, height: 28)
+    static let npcBubbleTailOut: CGFloat = 20              // The rest of the tail lies over the rail
+    static let npcNamePlateHeight: CGFloat = 34            // Half of it above the bubble
 
     // (Legacy merchant aliases removed — migrated to npc*/touchComfortable tokens)
 
@@ -283,17 +279,22 @@ extension LayoutConstants {
     static let itemCardContentInset: CGFloat = 36
     /// The art starts below the tallest crest.
     static let itemCardCrestClear: CGFloat = 64
-    static let itemCardArtMin: CGFloat = 112
-    static let itemCardArtMax: CGFloat = 150
-    /// Share of the card height the art may take, between the two bounds.
-    static let itemCardArtShare: CGFloat = 0.24
-    /// Tags and badges sit inside the corner ornaments.
-    static let itemCardTagInset: CGFloat = 38
-    static let itemCardTagTop: CGFloat = 72
+    /// The item card's own art starts here; the text under it takes what it needs
+    /// and the art gets the rest, between the two bounds.
+    static let itemCardArtTop: CGFloat = 54
+    static let itemCardStageArtMin: CGFloat = 92
+    static let itemCardStageArtMax: CGFloat = 230
+    /// The marks beside the art (what it is to you, its tale): one size, one height.
+    static let itemCardMark: CGFloat = 54
+    static let itemCardMarkInset: CGFloat = 30
+    static let itemCardMarkTop: CGFloat = 58
+    /// The level's seal and the cross hang on the card's two top corners.
+    static let itemCardSeal: CGFloat = 46
+    /// Small plates under the gold button; the short ones are for a small phone.
+    static let itemCardPlateWidth: CGFloat = 118
+    static let itemCardPlateHeight: CGFloat = 80
+    static let itemCardPlateHeightSmall: CGFloat = 58
     static let itemCardTagHeight: CGFloat = 28
-    static let itemCardStatHeight: CGFloat = 40
-    static let itemCardPipHeight: CGFloat = 10
-    static let itemCardRing: CGFloat = 54
     /// The arcane circle on the card face sits this share of the texture's
     /// width below its top edge.
     static let itemCardFaceCircle: CGFloat = 0.3868
