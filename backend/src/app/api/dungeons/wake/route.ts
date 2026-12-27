@@ -7,6 +7,7 @@ import { getDungeonBossCountFromDB } from '@/lib/game/dungeon'
 import { FIND_SELECT, findsLeft } from '@/lib/game/dungeon-finds'
 import { DUNGEON_LOOT, HAD, loadTrophyMisses, trophyChance } from '@/lib/game/dungeon-loot'
 import { LAP_SELECT, canWake, isAsleep, lapView, paidWakeUsed, wakePrice, wakesFree } from '@/lib/game/dungeon-laps'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const REFUSALS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
@@ -137,7 +138,7 @@ export async function POST(req: NextRequest) {
         if (account.gems < cost.gems) throw new Error('NOT_ENOUGH_GEMS')
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: cost.gold }, gems: { decrement: cost.gems } },
+          data: { gold: { decrement: cost.gold }, gems: { decrement: cost.gems }, ...walletNote('dungeon_wake', character_id) },
         })
       }
 

@@ -38,27 +38,27 @@ export interface WorldBeast {
 export const ARMOUR_CHANCE = 40
 export const WEAPON_CHANCE = 20
 
-// 1.7 of the health and damage of the last dungeon floor at that level. Dungeon
-// bosses are tuned for a hero without gear; these are for a dressed one. In a
-// simulation a naked hero of the tier's level wins about one hunt in five.
+// As hard as the last dungeon floor: a hero in the gear of his level who spent
+// half his skill points wins about two hunts in three on auto play
+// (BOSS_CURVE_TALENTS_2026-12-27.md). The app shows the HP too: WorldBeast.swift.
 export const WORLD_BEASTS: readonly WorldBeast[] = [
   { id: 'beast_rootmother', name: 'The Rootmother', spot: 'Root Burrow', tier: 'rot', holds: 'armour',
-    level: 30, hp: 1210, damage: 53, defense: 57, speed: 34, dropChance: ARMOUR_CHANCE,
+    level: 30, hp: 1890, damage: 72, defense: 57, speed: 34, dropChance: ARMOUR_CHANCE,
     line: 'The roots are not hers. She is theirs.' },
   { id: 'beast_pool_keeper', name: 'The Pool Keeper', spot: 'Glow Pool', tier: 'rot', holds: 'weapon',
-    level: 32, hp: 1280, damage: 54, defense: 58, speed: 37, dropChance: WEAPON_CHANCE,
+    level: 32, hp: 1995, damage: 73, defense: 58, speed: 37, dropChance: WEAPON_CHANCE,
     line: 'Everyone who drank left something at the bottom. He keeps it sharp.' },
   { id: 'beast_face_in_the_ice', name: 'The Face in the Ice', spot: 'Glacier Edge', tier: 'frost', holds: 'armour',
-    level: 40, hp: 1520, damage: 61, defense: 68, speed: 40, dropChance: ARMOUR_CHANCE,
+    level: 40, hp: 3115, damage: 101, defense: 68, speed: 40, dropChance: ARMOUR_CHANCE,
     line: 'It has been waiting for somebody to look back.' },
   { id: 'beast_rime_scavenger', name: 'The Rime Scavenger', spot: 'Beast Bones', tier: 'frost', holds: 'weapon',
-    level: 42, hp: 1590, damage: 63, defense: 69, speed: 44, dropChance: WEAPON_CHANCE,
+    level: 42, hp: 3500, damage: 110, defense: 69, speed: 44, dropChance: WEAPON_CHANCE,
     line: 'It eats the hunters and collects what they dropped.' },
   { id: 'beast_snuffer', name: 'The Snuffer', spot: 'The Hanged Lantern', tier: 'eclipse', holds: 'armour',
-    level: 50, hp: 1720, damage: 66, defense: 75, speed: 44, dropChance: ARMOUR_CHANCE,
+    level: 50, hp: 5160, damage: 142, defense: 75, speed: 44, dropChance: ARMOUR_CHANCE,
     line: 'The lantern is not a light. It is bait.' },
   { id: 'beast_nameless_drowned', name: 'The Nameless Drowned', spot: 'The Drowned Yard', tier: 'eclipse', holds: 'weapon',
-    level: 50, hp: 1780, damage: 68, defense: 76, speed: 47, dropChance: WEAPON_CHANCE,
+    level: 50, hp: 5160, damage: 143, defense: 76, speed: 47, dropChance: WEAPON_CHANCE,
     line: 'It wants a name back. Yours will do.' },
 ]
 

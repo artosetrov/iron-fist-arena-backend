@@ -39,6 +39,7 @@ import {
   advanceExpedition,
   chestJson,
 } from '@/lib/game/gold-mine-expedition'
+import { walletNote } from '@/lib/wallet-ledger'
 
 interface CollectAllBody {
   character_id?: string
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
 
       await tx.user.update({
         where: { id: user.id },
-        data: { gold: { increment: gold }, gems: { increment: gems } },
+        data: { gold: { increment: gold }, gems: { increment: gems }, ...walletNote('mine_cart', character_id) },
       })
 
       // One haul per cart — the same count as collecting them one by one.

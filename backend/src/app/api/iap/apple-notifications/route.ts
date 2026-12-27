@@ -39,6 +39,7 @@ import {
   signedDataVerifierError,
   verifyWithAnyEnvironment,
 } from '@/lib/apple-jws'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // ──────────────────────────────────────────────
 // Apple payload types (minimal — see Apple docs for full schema)
@@ -119,7 +120,7 @@ async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
     if (takeGems > 0 || takeGold > 0) {
       await dbTx.user.update({
         where: { id: row.userId },
-        data: { gems: { decrement: takeGems }, gold: { decrement: takeGold } },
+        data: { gems: { decrement: takeGems }, gold: { decrement: takeGold }, ...walletNote('iap_refund') },
       })
     }
     // A refunded Monthly Gem Card stops paying: take back the 30 days it
@@ -323,7 +324,7 @@ export async function POST(req: NextRequest) {
 
         await dbTx.user.update({
           where: { id: sub.userId },
-          data: { gems: { increment: monthlyGems } },
+          data: { gems: { increment: monthlyGems }, ...walletNote('iap') },
         })
         await dbTx.$executeRawUnsafe(
           `UPDATE "premium_subscriptions" SET "renewal_gems_tx_id" = $2 WHERE "id" = $1`,

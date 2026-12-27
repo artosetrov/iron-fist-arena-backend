@@ -53,6 +53,7 @@ export async function settleDeedGo(
   if (pays) {
     paid = deedPay(deed, promised.level, share)
     const granted = await grantRewardEntries(tx, {
+      reason: 'world_deed',
       userId,
       characterId,
       rewards: [

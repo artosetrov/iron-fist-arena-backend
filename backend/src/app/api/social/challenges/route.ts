@@ -26,6 +26,7 @@ import { CHALLENGE_GOLD_MULTIPLIER } from '@/lib/game/pvp-match-kind'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { afterResponse } from '@/lib/after-response'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const MAX_PENDING_CHALLENGES = 5
 const CHALLENGE_EXPIRY_HOURS = 24
@@ -635,11 +636,11 @@ async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBo
 
       await tx.user.update({
         where: { id: winner.userId },
-        data: { gold: { increment: winnerGold } },
+        data: { gold: { increment: winnerGold }, ...walletNote('fight_challenge', winner.id) },
       })
       await tx.user.update({
         where: { id: loser.userId },
-        data: { gold: { increment: loserGold } },
+        data: { gold: { increment: loserGold }, ...walletNote('fight_challenge', loser.id) },
       })
 
       await tx.challenge.update({

@@ -6,6 +6,7 @@ import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getStaminaConfig, getGemCostsConfig, getStaminaRefillDRConfig } from '@/lib/game/live-config'
 import { staminaRefillGemCost } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * POST /api/stamina/refill
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
 
       await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: dynamicCost } },
+        data: { gems: { decrement: dynamicCost }, ...walletNote('stamina_refill', character_id) },
       })
 
       await tx.character.update({

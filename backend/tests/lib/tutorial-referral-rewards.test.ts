@@ -47,6 +47,8 @@ describe('tutorial referral qualification rewards', () => {
       data: {
         gold: { increment: 500 },
         gems: { increment: 10 },
+        walletReason: 'referral',
+        walletCharacterId: expect.any(String),
       },
     })
     expect(mockLogTutorialEvent).toHaveBeenCalledWith({

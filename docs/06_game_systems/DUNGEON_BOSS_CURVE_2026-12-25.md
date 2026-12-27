@@ -1,5 +1,7 @@
 # Dungeon boss curve — 2026-12-25
 
+> Superseded for HP and damage by `BOSS_CURVE_TALENTS_2026-12-27.md`: the numbers here are for a hero without talents.
+
 ## What was wrong
 Measured on the dice engine after weapon traits and gear effects. The effects themselves moved boss fights by 11 points at most, in the Catacombs and the Forge. The curve was broken before them:
 

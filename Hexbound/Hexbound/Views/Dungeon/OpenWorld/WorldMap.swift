@@ -115,7 +115,9 @@ enum WorldMap {
         WorldSpot("The Old Mill", "mill", 1452, 912, "It grinds bones now. The grain ran out long ago."),
         WorldSpot("The Bridge Camp", "camp", 868, 1590, "The guards let you cross for one throw. Most people walk back."),
         WorldSpot("The Watchtower", "tower", 1392, 1470, "One watchman, one bell, one way to look: at the cave."),
-        WorldSpot("Pine Trail", "pines", 92, 392, "The trees were planted to hide the road. The road moved."),
+        // By the lower pines: at 392 the whole-world view held it under Back
+        // on every iPhone, and the land does not pull down past its edge.
+        WorldSpot("Pine Trail", "pines", 92, 570, "The trees were planted to hide the road. The road moved."),
         WorldSpot("The Lost Cart", "cart", 1172, 880, "It comes back up full every morning. Nobody is left down there to load it."),
         WorldSpot("Horned Skull", "skull", 905, 948, "Too small for a dragon. Too big for anything else."),
         WorldSpot("The Lone Rock", "rock", 570, 1382, "Sailors swear it stood on the other bank last winter."),

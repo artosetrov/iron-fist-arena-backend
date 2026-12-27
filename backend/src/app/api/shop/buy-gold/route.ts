@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const GEMS_TO_GOLD_RATE = 10 // 1 gem = 10 gold
 
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
       const updatedUser = await tx.user.update({
         where: { id: user.id },
         data: {
+          ...walletNote('gems_to_gold', character_id),
           gems: { decrement: gems_amount },
           gold: { increment: goldToAdd }
         },

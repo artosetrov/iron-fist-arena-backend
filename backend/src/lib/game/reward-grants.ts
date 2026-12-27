@@ -1,5 +1,6 @@
 import { ConsumableType, type Prisma } from '@prisma/client'
 import { applyLevelUp, type LevelUpResult } from './progression'
+import { walletNote, type WalletReason } from '@/lib/wallet-ledger'
 
 export interface RewardGrantEntry {
   readonly type: 'gold' | 'gems' | 'xp' | 'item' | 'consumable'
@@ -42,9 +43,11 @@ export async function grantRewardEntries(
     userId: string
     characterId: string
     rewards: readonly RewardGrantEntry[]
+    /** What the wallet ledger says about this gold and gems. */
+    reason: WalletReason
   },
 ): Promise<RewardGrantResult> {
-  const { userId, characterId, rewards } = args
+  const { userId, characterId, rewards, reason } = args
 
   await tx.$queryRaw`SELECT id FROM characters WHERE id = ${characterId} FOR UPDATE`
 
@@ -117,14 +120,14 @@ export async function grantRewardEntries(
   if (goldGrant > 0) {
     await tx.user.update({
       where: { id: userId },
-      data: { gold: { increment: goldGrant } },
+      data: { gold: { increment: goldGrant }, ...walletNote(reason, characterId) },
     })
   }
 
   if (gemsGrant > 0) {
     await tx.user.update({
       where: { id: userId },
-      data: { gems: { increment: gemsGrant } },
+      data: { gems: { increment: gemsGrant }, ...walletNote(reason, characterId) },
     })
   }
 

@@ -6,6 +6,7 @@ import { getDungeonLapsConfig, getGoldRewardsConfig } from '@/lib/game/live-conf
 import { claimAccountOnce, findMark } from '@/lib/game/account-once'
 import { SLAIN_SELECT, isSlain, nextAlive } from '@/lib/game/dungeon-laps'
 import { FIND_SELECT, findAt, findGold, findPage, findsLeft, isFound, markFound } from '@/lib/game/dungeon-finds'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const REFUSALS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
         ? findGold(purse, { level: hero.level, lap: state?.lap ?? 1 }, laps, goldRewards.PVP_WIN_BASE)
         : 0
       if (gold || gems) {
-        await tx.user.update({ where: { id: user.id }, data: { gold: { increment: gold }, gems: { increment: gems } } })
+        await tx.user.update({ where: { id: user.id }, data: { gold: { increment: gold }, gems: { increment: gems }, ...walletNote('dungeon_find', character_id) } })
       }
       return { marks, gold, gems, total: { gold: account.gold + gold, gems: account.gems + gems } }
     })

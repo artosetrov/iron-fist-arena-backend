@@ -430,6 +430,7 @@ describe('POST /api/battle-pass/claim/[level]', () => {
     expect(mockGrantRewardEntries).toHaveBeenCalledWith(tx, {
       userId: 'user-1',
       characterId: 'char-1',
+      reason: 'battle_pass',
       rewards: [{ type: 'gold', quantity: 250 }],
     })
     expect(mockInvalidateSkillCache).toHaveBeenCalledWith('char-1')

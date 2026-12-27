@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { BOOST_MULTIPLIER, buildSlotsArray, getBOOST_COST_GEMS } from '@/lib/game/gold-mine'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gems: { decrement: BOOST_COST } },
+        data: { gems: { decrement: BOOST_COST }, ...walletNote('mine_boost', character_id) },
       })
 
       await tx.goldMineSession.update({

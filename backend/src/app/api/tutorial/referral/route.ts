@@ -11,6 +11,7 @@ import {
   normalizeReferralCode,
 } from '@/lib/game/tutorial'
 import { logTutorialEvent } from '@/lib/game/tutorial-analytics'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * GET /api/tutorial/referral?character_id=xxx
@@ -206,7 +207,7 @@ export async function POST(req: NextRequest) {
       if (bonusGold > 0) {
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { increment: bonusGold } },
+          data: { gold: { increment: bonusGold }, ...walletNote('referral', character_id) },
         })
       }
 

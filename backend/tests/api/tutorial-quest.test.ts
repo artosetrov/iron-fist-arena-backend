@@ -108,7 +108,7 @@ describe('POST /api/tutorial/quest', () => {
     expect(response.status).toBe(200)
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { increment: 300 } },
+      data: { gold: { increment: 300 }, walletReason: 'tutorial', walletCharacterId: expect.any(String) },
     })
     expect(tx.consumableInventory.upsert).toHaveBeenCalledWith({
       where: {

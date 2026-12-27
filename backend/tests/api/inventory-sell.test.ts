@@ -183,7 +183,7 @@ describe('POST /api/inventory/sell', () => {
     expect(tx.equipmentInventory.delete).toHaveBeenCalledWith({ where: { id: 'inv-1' } })
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gold: { increment: 600 } },
+      data: { gold: { increment: 600 }, walletReason: 'sell_item', walletCharacterId: expect.any(String) },
     })
   })
 

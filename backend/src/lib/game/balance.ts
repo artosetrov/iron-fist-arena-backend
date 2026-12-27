@@ -588,6 +588,9 @@ export const DICE = {
    * shield of this share of his full health. Not in PvP (MAGE_WARD_2026-12-25.md).
    */
   MAGE_WARD: 0.2,
+  /** The same for a rogue: against monsters he had a warrior's fight without his
+   *  armor or healing (WARRIOR_ROGUE_VS_BOSSES_2026-12-27.md). */
+  ROGUE_WARD: 0.15,
 } as const;
 
 // --- Dungeon laps (2026-12-25) ---
