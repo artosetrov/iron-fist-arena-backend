@@ -350,7 +350,7 @@ struct TavernDetailView: View {
             .accessibilityLabel(language("End the talk", "Закончить разговор"))
 
             NPCTalkPanel(portrait: talk.who.portrait, name: talk.who.name, greeting: talk.who.greeting,
-                         isNarrated: true, topics: talk.who.topics,
+                         topics: talk.who.topics,
                          bottomInset: LayoutConstants.safeAreaBottom,
                          onBook: { bookLink = LoreLink(id: $0) },
                          heroLevel: level, isThing: talk.who.isThing,

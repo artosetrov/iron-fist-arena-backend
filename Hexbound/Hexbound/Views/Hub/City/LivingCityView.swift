@@ -368,7 +368,7 @@ struct LivingCityView: View {
     /// A resident over the wall; the hub's own things step aside meanwhile (`CityStage.isTalking`).
     private func talkView(_ talk: Talk) -> some View {
         NPCTalkPanel(portrait: CityTalk.portrait(ofWalker: talk.walker), name: talk.name, greeting: talk.line,
-                     isNarrated: true, topics: { CityTalk.topics(for: talk.walker) },
+                     topics: { CityTalk.topics(for: talk.walker) },
                      bottomInset: LayoutConstants.safeAreaBottom,
                      onBook: { bookLink = LoreLink(id: $0) })
             .id(talk.turn)
@@ -707,7 +707,7 @@ struct KeeperTalkSheet: View {
             .accessibilityLabel(language("End the talk", "Закончить разговор"))
 
             NPCTalkPanel(portrait: keeper.portrait, name: keeper.name, greeting: keeper.line,
-                         isNarrated: !keeper.speaksFirst, topics: { CityTalk.topics(forKeeper: keeper.id) },
+                         topics: { CityTalk.topics(forKeeper: keeper.id) },
                          bottomInset: LayoutConstants.spaceSM,
                          onBook: { bookLink = LoreLink(id: $0) })
                 .opacity(isShown ? 1 : 0)

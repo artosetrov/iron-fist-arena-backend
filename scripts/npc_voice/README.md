@@ -32,7 +32,7 @@ every line without its Russian or without a recording. These were made with `ele
 per speaker and language, cut at the pauses.
 
 The tavern (`TavernTalk`, `TavernSceneLife`, `TavernLore`) speaks the same way, and the same check reads it. Its Russian
-stands beside the English in `t("…", "…")`. In the tavern the narrator says the first line about every person and thing,
+stands beside the English in `t("…", "…")`. People say their first line themselves, in the first person (Art, 2026-12-28). The narrator says the first line about every thing,
 the hero's trophies and the first line of a page of the Book. Left without a voice on purpose: what people mutter to
 themselves, the Book's paragraphs after the first line, the receipt, a line with a number in it.
 
@@ -60,7 +60,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
 | scavenger | The Scavenger (Black Market keeper) | Archie |
-| narrator | says what the hero sees: the `line` of walkers and keepers, of the painted things and the skies | Fraser, the Book's narrator |
+| narrator | says what the hero sees: the `line` of the painted things and the skies, the tavern's things | Fraser, the Book's narrator |
 | digger | Mort the Gravedigger | Alden |
 | knight | Sir Osric the Legless | Desmond |
 | doctor | Doctor Vran, the corpse cart | Ian |
