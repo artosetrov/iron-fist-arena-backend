@@ -16,6 +16,8 @@ struct AppearanceItem: Identifiable {
         case frame(PortraitFrameArt)
         /// A hall's key; nil = the class's own room.
         case hall(String?)
+        /// A dice nest's key.
+        case nest(String)
     }
 
     /// Unique inside its tab.
@@ -40,10 +42,14 @@ enum AppearanceOffer: Equatable {
     case money(String?)
     /// Earned, not bought: how, short enough for the button.
     case locked(String)
+    /// Kept by a boss: whom to kill.
+    case hunt(String)
 
     var isLocked: Bool {
-        if case .locked = self { return true }
-        return false
+        switch self {
+        case .locked, .hunt: true
+        case .worn, .owned, .gold, .gems, .money: false
+        }
     }
 
     var spokenText: String {
@@ -54,6 +60,7 @@ enum AppearanceOffer: Equatable {
         case .gems(let price): "\(price) gems"
         case .money(let price): price ?? "for sale"
         case .locked(let how): how
+        case .hunt(let boss): "drops from \(boss)"
         }
     }
 }
@@ -319,13 +326,15 @@ private struct AppearanceSlot: View {
                 size: CGSize(width: opening, height: opening * LayoutConstants.appearanceRoomAspect),
                 hall: key
             )
+        case .nest(let key):
+            DiceNestImage(key: key, side: opening * 0.9)
         }
     }
 
     private var hasPrice: Bool {
         switch item.offer {
         case .gold, .gems, .money: true
-        case .worn, .owned, .locked: false
+        case .worn, .owned, .locked, .hunt: false
         }
     }
 
@@ -342,7 +351,7 @@ private struct AppearanceSlot: View {
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-        case .worn, .owned, .locked:
+        case .worn, .owned, .locked, .hunt:
             EmptyView()
         }
     }

@@ -556,3 +556,5 @@ Quick reference for code reviewers:
 ---
 
 *End of constitution.*
+
+**Dice nests (2026-12-28).** A cosmetic sink without stats: 500–3,000 gold, 100–250 gems. A gold or gem hall's nest alone costs about a third of the hall, and buying the hall later still brings it. Seven are boss drops (10 % a win, +5 % for each win without it, once per account), never sold. None for real money on its own.

@@ -34,7 +34,7 @@ export const WALLET_REASONS = [
   'upgrade', 'upgrade_protection', 'inventory_slots', 'stash_chest', 'focus_potion',
   // Hero
   'skill_learn', 'skill_upgrade', 'stat_points', 'stat_respec', 'talent_respec',
-  'talent_slot', 'origin_change', 'appearance', 'frame', 'hall', 'stamina_refill',
+  'talent_slot', 'origin_change', 'appearance', 'frame', 'hall', 'nest', 'stamina_refill',
   'battle_pass_premium',
   // Money and exchange
   'iap', 'iap_refund', 'gems_to_gold', 'gold_to_gems', 'account_merge',

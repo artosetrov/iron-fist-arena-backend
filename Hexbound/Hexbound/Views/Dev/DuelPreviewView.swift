@@ -19,6 +19,7 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
+/// `nest-drop`, the same way: a dice nest out of a boss, at its last beat.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -42,6 +43,7 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var nestDrop: DiceNestWon?
 
     var body: some View {
         ZStack {
@@ -66,6 +68,7 @@ struct DuelPreviewView: View {
                 }
                 .id(bindScreen)
             }
+            if let nestDrop { NestDropView(nest: nestDrop, characterClass: .warrior) { _ in } }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
@@ -92,6 +95,14 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("nest-drop") {
+                nestDrop = DiceNestWon(key: "n-worm", name: "Down the Throat", rarity: "legendary",
+                                       lore: "Juna jumped in with a crowbar. She got as far as the heart. Not back.",
+                                       boss: "Furnace Worm", kill: 3, chance: 20)
+                try? await Task.sleep(for: .seconds(12))
+                await Self.lateScreen("nest drop")
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("bind") {
@@ -255,6 +266,21 @@ struct DuelPreviewView: View {
         source: .init(kind: "iap", level: nil, currency: nil, price: nil, productId: "hall_storm_spire")
     )
 
+    private static let nestShelf: [DiceNestEntry] = [
+        nest("n-teeth", "Debtor's Teeth", "rare", "The tavern takes what a man has on him. Then what he has in him.", .init(kind: "shop", currency: "gold", price: 3000)),
+        nest("n-axe", "Headsman's Tally", "epic", "A notch for every neck. He ran out of steel before he ran out of necks.", .init(kind: "shop", currency: "gems", price: 250)),
+        nest("n-rat", "The King's Tails", "rare", "The treasurer's ring was found on a tail. The finger was not found.",
+             .init(kind: "boss", boss: "Tomb Rat King", dungeonId: "desecrated_catacombs", dungeonName: "Desecrated Catacombs")),
+        nest("n-worm", "Down the Throat", "legendary", "Juna jumped in with a crowbar. She got as far as the heart. Not back.",
+             .init(kind: "boss", boss: "Furnace Worm", dungeonId: "volcanic_forge", dungeonName: "Volcanic Forge")),
+        nest("n-weaver", "The Widow's Seam", "epic", "Ingrid came for her husband's body. He offered to sew them together. She agreed.",
+             .init(kind: "boss", boss: "Corpse Weaver", dungeonId: "desecrated_catacombs", dungeonName: "Desecrated Catacombs")),
+    ]
+
+    private static func nest(_ key: String, _ name: String, _ rarity: String, _ lore: String, _ source: DiceNestEntry.Source) -> DiceNestEntry {
+        DiceNestEntry(key: key, name: name, rarity: rarity, lore: lore, owned: false, source: source)
+    }
+
     private static let questions: [(String, AppearanceEditorDetailView.Question)] = [
         ("look for gems", .look("orc_m_berserker")),
         ("frame for gems", .frame(PortraitFrameEntry(
@@ -279,6 +305,9 @@ struct DuelPreviewView: View {
             HeroHallEntry(key: "hides", name: "Hall of Hides", owned: false,
                           source: .init(kind: "feat", level: nil, currency: nil, price: nil, how: "Dropped by the beasts beyond the wall")),
         ])),
+        ("nest from a boss", .nests(nestShelf, pick: "n-rat", asks: false)),
+        ("nest for gems", .nests(nestShelf, pick: "n-axe", asks: true)),
+        ("nest legendary", .nests(nestShelf, pick: "n-worm", asks: false)),
         ("hall to earn", .shelf([
             HeroHallEntry(key: "hides", name: "Hall of Hides", owned: false,
                           source: .init(kind: "feat", level: nil, currency: nil, price: nil, how: "Dropped by the beasts beyond the wall")),
@@ -343,6 +372,9 @@ struct DuelPreviewView: View {
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
         hero.hall = halls?.0
         rival.hall = halls?.1
+        // The nests one won and the other bought, over their halls' own.
+        if name == "empty" { hero.nest = "n-rat"; rival.nest = "n-worm" }
+        if name == "crowd" { hero.nest = "n-spears"; rival.nest = "n-teeth" }
         let model = DiceBattleViewModel(
             appState: appState, attackerCharacterId: "p", defenderCharacterId: "o",
             attackerMaxHp: 220, defenderMaxHp: 210,
