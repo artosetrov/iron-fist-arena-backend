@@ -99,6 +99,13 @@ struct SettingsProfilePage: View {
         }
     }
 
+    /// The account's address; nil for one the server made up for a guest.
+    private var boundEmail: String? {
+        guard let email = appState.currentUser?.email, email.contains("@"),
+              !email.lowercased().hasSuffix("@guest.ironfist.local") else { return nil }
+        return email
+    }
+
     @ViewBuilder
     private var progress: some View {
         if appState.isGuest {
@@ -115,7 +122,13 @@ struct SettingsProfilePage: View {
                 vm.saveProgress(appState)
             }
         } else {
-            SettingsNote(language("Progress is saved", "Прогресс сохранён"))
+            // Bound, and to whom: nothing in the game named the address a hero went to,
+            // so a typo in it could not be noticed (QA 2026-12-28).
+            if let email = boundEmail {
+                SettingsNote(language("Saved to \(email)", "Сохранено: \(email)"))
+            } else {
+                SettingsNote(language("Progress is saved", "Прогресс сохранён"))
+            }
         }
     }
 
