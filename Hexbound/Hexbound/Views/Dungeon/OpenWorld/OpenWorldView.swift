@@ -1475,7 +1475,7 @@ private struct WorldLayout: Equatable {
 
     /// The gold and XP in the line under a deed's button.
     static let deedPrizeIcon: CGFloat = 20
-    /// The task and its button make a spot's card taller where the deeds are (debug builds).
+    /// The task and its button make a spot's card taller where the deeds are.
     static var deedGrew: CGFloat {
         WorldDeed.isAvailable ? WorldDeedPlate.height + WorldNotchRow.height + LayoutConstants.buttonHeightLG + LayoutConstants.spaceMS * 3 : 0
     }
