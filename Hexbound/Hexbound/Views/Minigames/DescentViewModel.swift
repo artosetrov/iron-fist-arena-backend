@@ -452,6 +452,7 @@ final class DescentViewModel {
                 previousLevel: before
             )
         }
+        appState.announceHalls(res.hallsWon)
         if !res.granted.items.isEmpty {
             appState.cachedInventory = nil
         }

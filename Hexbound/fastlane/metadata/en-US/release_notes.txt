@@ -1,4 +1,5 @@
 • Duels open behind a rotten curtain cut for your rival's race, then both heroes take their places
+• Duel halls: 42 rooms to fight in, yours on your side and your rival's on his. Earn them or buy them
 • Every dungeon is now a living world: its own land, light, music and creatures, and a room for each boss
 • Hunt six beasts hidden on the world map for class sets with their own weapons and powers
 • Every won fight ends under a coat of arms, and the arena shows your spoils and your road to the next rank
@@ -35,12 +36,12 @@
 • Descent: the first depth is alive, with doors to light, an altar, a sleeping troll and a hungry guardian
 • Boss fights: every boss now shatters, and the next one rises from its pit
 • Dungeon bosses and talents rebalanced: an even climb, and four classes that stand level
-• Hall of Champions leaderboard, hero halls you can show off, and 40 new hero looks
+• Hall of Champions leaderboard and 40 new hero looks
 • Arena: 80 named rival fighters
 • Every rare or better item now has a real effect in battle: poison, burns, blocks that bite back
 • New weapons and armour
 • The raven post: letters, tags and duel cards in your inbox
 • Playing as a guest? Save your hero to an account and get gold and gems
-• Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
+• Every class has its own painted scene behind the hero
 • Duels have their own battle music, heavier blows, and boards that keep the scars
 • Fixed: signing in with Apple or Google, the next Arena fight after a win, a stop in the Descent, and many smaller things

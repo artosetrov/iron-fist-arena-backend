@@ -151,6 +151,96 @@
       "productID": "com.hexbound.adventurer_bundle_III",
       "referenceName": "Adventurer Bundle III",
       "type": "Consumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "HALL1",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Weaver's Lair",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_weavers_lair",
+      "referenceName": "Hall Weaver's Lair",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "HALL2",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Burnt Library",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_burnt_library",
+      "referenceName": "Hall Burnt Library",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "HALL3",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Sand King's Tomb",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_sand_kings_tomb",
+      "referenceName": "Hall Sand King's Tomb",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "HALL4",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Crimson Baths",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_crimson_baths",
+      "referenceName": "Hall Crimson Baths",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "HALL5",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Storm Spire",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_storm_spire",
+      "referenceName": "Hall Storm Spire",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "HALL6",
+      "localizations": [
+        {
+          "description": "A duel hall with its own dice nests",
+          "displayName": "Hall of Black Mirrors",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.hexbound.hall_black_mirrors",
+      "referenceName": "Hall Hall of Black Mirrors",
+      "type": "NonConsumable"
     }
   ],
   "settings": {

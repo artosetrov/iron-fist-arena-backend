@@ -16,7 +16,7 @@ import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/game/live-config'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
-import { shownHall } from '@/lib/game/hero-halls'
+import { wornHall } from '@/lib/game/hero-halls'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -741,8 +741,8 @@ export async function POST(req: NextRequest) {
           level: defender.level,
           avatar: defender.avatar,
           frame: wearableFrame(defender.portraitFrame),
-          // The room he stands in, the same one as on his arena card.
-          hero_hall: shownHall(defender.heroHall, defender.level),
+          // The room behind his side of the board. Null = none worn: his class's own.
+          hero_hall: wornHall(defender.heroHall, defender.level),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -774,7 +774,7 @@ export async function POST(req: NextRequest) {
         avatar: attacker.avatar,
         frame: wearableFrame(attacker.portraitFrame),
         // Null = none worn: his own card shows his class's room.
-        hero_hall: attacker.heroHall,
+        hero_hall: wornHall(attacker.heroHall, attacker.level),
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },

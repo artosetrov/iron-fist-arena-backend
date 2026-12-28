@@ -224,8 +224,6 @@ final class DiceBattleViewModel {
     private var started = false
     /// The defender's table — the mat under the 3D dice.
     var tableMat: DiceTableMat
-    /// The room around the mat — the tabletop under the 3D table.
-    let tableScenery: DiceTableScenery
     /// 3D table unless Reduce Motion is on (then the 2D lanes).
     let prefers3DTable: Bool
     /// The stage while it is on screen, the 3D table or a guardian's lair; nil = 2D lanes.
@@ -327,7 +325,6 @@ final class DiceBattleViewModel {
         self.prefers3DTable = !UIAccessibility.isReduceMotionEnabled
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
-        self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
         // The arena's own people; a place beyond the wall has no witnesses.
         self.stands = (opponentType == .pvp || opponentType == .bot) && deedSessionId == nil
             && !UIAccessibility.isReduceMotionEnabled
@@ -1628,6 +1625,7 @@ final class DiceBattleViewModel {
         switch outcome {
         case .success(let data):
             finalCombatData = data
+            appState.announceHalls(data.hallsWon)
             phase = .finished(winnerId: data.result.winnerId ?? winnerId ?? defenderCharacterId)
         case .failure(let error):
             if case APIError.clientError(let status, _, _) = error, status == 404 {
@@ -1760,6 +1758,7 @@ final class DiceBattleViewModel {
 
         switch outcome {
         case .success(let data):
+            appState.announceHalls(data.hallsWon)
             guard stillWaiting else {
                 // The player left the result screen first: the reward is on
                 // the server, a reload puts it on the hero.
@@ -1793,6 +1792,7 @@ final class DiceBattleViewModel {
                 Task { @MainActor in
                     switch await completeMatch(matchId: matchId) {
                     case .success(let data):
+                        appState.announceHalls(data.hallsWon)
                         await CharacterService(appState: appState).loadCharacter()
                         let gold = data.result.goldReward ?? 0
                         let xp = data.result.xpReward ?? 0

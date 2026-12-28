@@ -21,6 +21,8 @@ struct DiceTable3DView: View {
     var frameInsets = EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4)
     /// Full screen (the duel): no rounded clip, the tabletop runs to the edges.
     var fullBleed = false
+    /// Whose nests are drawn on the mat.
+    let halls: DuelHallPair
 
     @State private var scene = DiceTableScene()
     @State private var touching = false
@@ -30,24 +32,24 @@ struct DiceTable3DView: View {
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
          frameInsets: EdgeInsets = EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4),
-         fullBleed: Bool = false) {
+         fullBleed: Bool = false,
+         halls: DuelHallPair) {
         _vm = Bindable(wrappedValue: vm)
         self.hideEndCard = hideEndCard
         self.frameInsets = frameInsets
         self.fullBleed = fullBleed
+        self.halls = halls
     }
 
     var body: some View {
         let overlay = scene.overlay
         ZStack {
+            // Out of sight while the camera frames the table, but never at 0: it has to
+            // keep rendering for that. The hall shows meanwhile.
             DiceARViewContainer(scene: scene)
-                .accessibilityHidden(true)
-
-            // Covers the table while the camera frames it (ARView keeps rendering underneath).
-            DarkFantasyTheme.bgAbyss
-                .opacity(overlay.ready ? 0 : 1)
+                .opacity(overlay.ready ? 1 : 0.02)
                 .animation(.easeOut(duration: 0.35), value: overlay.ready)
-                .allowsHitTesting(false)
+                .accessibilityHidden(true)
 
             Color.clear
                 .contentShape(Rectangle())
@@ -97,8 +99,8 @@ struct DiceTable3DView: View {
             scene.resume()
             let model = vm
             scene.onTapDie = { [weak model] slot in model?.tapTableDie(slot) }
-            scene.setMat(vm.tableMat)
-            scene.setScenery(vm.tableScenery)
+            scene.setMat(vm.tableMat, nests: halls)
+            scene.stageWhenReady(vm.tableMat)
             scene.setFrameInsets(Self.uiInsets(frameInsets))
             if vm.opensWithCurtain && vm.match == nil {
                 // Behind the closed curtain: the match picks the dice skins, so
@@ -117,7 +119,8 @@ struct DiceTable3DView: View {
             vm.detachTable(scene)
             scene.teardown()
         }
-        .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat) }
+        .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat, nests: halls) }
+        .onChange(of: halls) { _, nests in scene.setMat(vm.tableMat, nests: nests) }
         .onChange(of: frameInsets) { _, insets in scene.setFrameInsets(Self.uiInsets(insets)) }
     }
 

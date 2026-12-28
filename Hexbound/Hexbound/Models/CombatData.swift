@@ -15,6 +15,8 @@ struct CombatData: Codable {
     /// `opponent_type: dungeon_boss`): which floor fell and whether the
     /// dungeon is now cleared. nil for arena / bot / challenge fights.
     let dungeon: CombatDungeonResult?
+    /// Halls this fight opened for the hero (`/pvp/match/complete`).
+    var hallsWon: [HallWon]?
 
     // Memberwise init
     init(player: CombatFighter, enemy: CombatFighter, combatLog: [CombatLog], result: CombatResultInfo, rewards: CombatRewards? = nil, loot: [CombatLootItem]? = nil, source: String? = nil, matchId: String? = nil, stamina: StaminaInfo? = nil, postCombatHp: PostCombatHp? = nil, dungeon: CombatDungeonResult? = nil) {

@@ -295,6 +295,9 @@ export interface IapProduct {
   oneTime?: boolean;
   enabled?: boolean; // default: true. If false, /api/iap/products hides it and /verify-receipt rejects new purchases.
   items?: IapItemGrant[]; // optional consumable grants for bundle SKUs
+  // Non-consumable: the hero hall this receipt opens (HERO_HALLS key, hero-halls.ts).
+  // Looks only: it must never carry currency or power.
+  hall?: string;
   // Premium Pass Phase 2 (2026-04-14): auto-renewable subscription marker.
   // When set, /verify-receipt upserts a PremiumSubscription row (not user.premiumUntil).
   // See docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.
@@ -348,6 +351,13 @@ export const IAP_PRODUCTS: Record<string, IapProduct> = {
     gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99,
     subscription: { durationDays: 30, monthlyGems: 300 },
   },
+  // Hero halls for real money (Art, 2026-12-27). Non-consumable: once per account, for every hero on it.
+  hall_weavers_lair:   { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'spider' },
+  hall_burnt_library:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'library' },
+  hall_sand_kings_tomb: { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'tomb' },
+  hall_crimson_baths:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'baths' },
+  hall_storm_spire:    { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'storm' },
+  hall_black_mirrors:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'mirrors' },
 } as const;
 
 // --- Battle Pass ---
