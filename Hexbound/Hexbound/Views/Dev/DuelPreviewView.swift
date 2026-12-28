@@ -416,18 +416,20 @@ struct DuelPreviewView: View {
             await wait(3)
         } else if name == "runes" || name == "runes-great" {
             model.clockPaused = true
-            await wait(0.4)
-            stop("\(name) flare")
-            await wait(12)
-            stop("\(name) table")
-            await wait(12)
+            await wait(3)
+            await hold("\(name) table")
         } else if name == "crowd" {
             await wait(0.6)
             await crowd(model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
-            await hold("\(name) window", model)
+            if name == "runes-window" {
+                model.clockPaused = true
+                await hold("runes window")
+            } else {
+                await hold("\(name) window", model)
+            }
             if name == "open" {
                 model.choose(.attack, face: 0)
                 await wait(0.8)

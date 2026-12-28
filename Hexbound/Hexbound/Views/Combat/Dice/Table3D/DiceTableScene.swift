@@ -1637,7 +1637,8 @@ private final class DieEntity {
             m.baseColor = .init(tint: .white, texture: .init(tex))
             if let light = lights[geo] {
                 // Always lit, so it is seen in the air and in the hand too.
-                m.emissiveColor = .init(color: .white, texture: .init(light))
+                // No colour beside the texture: RealityKit adds the two, white burnt the face out.
+                m.emissiveColor = .init(texture: .init(light))
                 m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
             } else if glow > 0.01 {
                 m.emissiveColor = .init(color: .white, texture: .init(tex))
