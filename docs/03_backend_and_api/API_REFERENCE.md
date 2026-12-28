@@ -22,7 +22,7 @@
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | /characters | Yes | Create character |
+| POST | /characters | Yes | Create character. 400 with five alive; 429 `HEROES_TODAY` after ten made in a UTC day (ECONOMY_RULES R6.7) |
 | GET | /characters/[id] | Yes | Get character |
 | PUT | /characters/[id] | Yes | Update character |
 | POST | /characters/check-name | Yes | Check name availability |
@@ -43,7 +43,7 @@
 | POST | /pvp/prepare | Yes | Old fights: battle ticket (see *Old fights*) |
 | POST | /pvp/resolve | Yes | Old fights: finalize the ticket's battle |
 | POST | /pvp/fight | Yes | Closed: 410 `GONE` |
-| POST | /pvp/opponents | Yes | Recent opponents list |
+| GET | /pvp/opponents | Yes | Five rivals for the arena; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
 | POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
 | GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
@@ -109,6 +109,7 @@ The player left an arena duel (pvp / bot): it is closed as a loss at once — sa
 - **200**: `{ forfeited: true, rating_before, rating_after, rating_change }`
 - **404** unknown match or not the caller's · **409** already settled, already won (call `/complete`), or not an arena duel · **429** rate limit (10/min)
 - A duel abandoned without this call is still closed as a loss at the next `/pvp/match/start` once its window expires.
+- Past the day's rated fights with this rival `rating_change` is 0: the loss is counted, the rating stays (`lib/game/rated-fights.ts`).
 - A friendly duel and a place's fight (`match_kind: friendly | deed`) close with no rating change; a place's fight also ends its go as lost.
 
 #### `POST /pvp/match/complete`
@@ -132,6 +133,7 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
     "rewards": { /* gold, xp, items, etc. */ }
   }
   ```
+- **Rated fights** (2026-12-28): `result.rating_rests` is true when the day's rated fights with this rival are over (3 a UTC day, `lib/game/rated-fights.ts`): `rating_change` is 0, the pay and the record are as ever.
 - **Contract note**: iOS reads final HP from `post_combat_hp`, NOT from per-actor `currentHp` fields on the match snapshot (those remain `null` post-Phase 3 and are only populated during classic `/pvp/fight` flow).
 - **Contract note**: `/pvp/match/complete` now returns `409 Player-vs-player opponent missing` if the match row has no `player2Id`; Interactive Combat v1 completion is now explicit about requiring a real PvP opponent.
 
@@ -314,8 +316,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /daily-login | Yes | Login state |
-| POST | /daily-login/claim | Yes | Claim reward |
+| GET | /daily-login | Yes | The tribute as the account stands, whichever hero asks: `{currentDay, streak, totalClaims, lastClaimDate, canClaim}` |
+| POST | /daily-login/claim | Yes | Take today's tribute for the account (ECONOMY_RULES R6.7); a potion goes to the hero named. 400 when it was taken less than 20 h ago |
 | GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 
@@ -379,7 +381,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 |--------|------|------|---------|
 | GET | /iap/products | Yes | IAP catalog |
 | GET | /iap/offers | Yes | Account state for special offers: `starterBundleAvailable` (one-time, false after the first purchase) and `gemCard` — Monthly Gem Card terms from `balance.ts` (`instantGems`, `dailyGems`, `days`) plus `active`, `daysRemaining`, `expiresAt` |
-| POST | /iap/verify-receipt | Yes | Verify Apple receipt (canonical backend route) |
+| POST | /iap/verify-receipt | Yes | Verify Apple receipt (canonical backend route). A purchase made in Apple's sandbox is credited to everybody while the switch `iap_sandbox_enabled` is open, and to our own accounts only while it is closed: 403 `RECEIPT_REJECTED` (`lib/iap-sandbox.ts`) |
 | POST | /iap/verify | Yes | Verify Apple receipt (compatibility alias used by current iOS client) |
 | POST | /iap/restore-purchases | Yes | Return verified purchase history (canonical restore surface) |
 | POST | /iap/restore | Yes | Restore purchases (compatibility alias) |

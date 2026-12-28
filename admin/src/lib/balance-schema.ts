@@ -164,6 +164,7 @@ const ROWS: Row[] = [
   ['ranks', 'elo.k_default', 'Шаг рейтинга', 'больше число, резче скачки', '', 1, 200, 1],
   ['ranks', 'elo.k_calibration', 'Шаг для новичка', '', '', 1, 200, 1],
   ['ranks', 'elo.calibration_games', 'Сколько боёв ты новичок', '', 'боёв', 0, 100, 1],
+  ['ranks', 'elo.rated_per_rival_per_day', 'Боёв на рейтинг с одним соперником', 'в сутки. Дальше бой платит, а рейтинг стоит', '', 0, 100, 1],
   ['ranks', 'pvp_ranks.silver', 'Silver начинается с', '', '', 1, 20000, 50],
   ['ranks', 'pvp_ranks.gold', 'Gold начинается с', '', '', 1, 20000, 50],
   ['ranks', 'pvp_ranks.platinum', 'Platinum начинается с', '', '', 1, 20000, 50],

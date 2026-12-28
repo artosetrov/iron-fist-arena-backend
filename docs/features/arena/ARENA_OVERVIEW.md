@@ -78,6 +78,8 @@ as a smaller dedicated CTA beneath it.
 ## Gameplay Rules
 
 - Rating is ELO-style and resolves server-side
+- The first three fights a day with one rival move it; the rest pay and count, but the rating stays
+  (`docs/06_game_systems/COMBAT.md`, *Rated Fights a Day with One Rival*)
 - Matchmaking uses the live widened search model described in `wiki/features/pvp-combat.md`
 - Revenge is its own server-backed flow, not just a local UI filter
 - Arena can still fall back through the classic fight path when that

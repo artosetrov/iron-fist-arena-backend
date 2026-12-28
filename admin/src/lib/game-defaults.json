@@ -137,6 +137,7 @@
     "elo.k_calibration": 48,
     "elo.k_default": 32,
     "elo.min_rating": 0,
+    "elo.rated_per_rival_per_day": 3,
     "extra_pvp.stamina_granted": 5,
     "first_win_bonus.gold_mult": 2,
     "first_win_bonus.xp_mult": 2,

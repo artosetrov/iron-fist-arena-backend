@@ -18,7 +18,7 @@ import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/gam
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
 import { wornNest } from '@/lib/game/dice-nests'
-import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
+import { facesBots, isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
@@ -268,6 +268,10 @@ export async function POST(req: NextRequest) {
     }
     if (opponentType === 'bot' && !isNpcBot(opponent_id)) {
       return NextResponse.json({ error: 'Invalid bot opponent id (expected npc_* prefix)' }, { status: 400 })
+    }
+    // A rematch is checked against the fight it repeats, below.
+    if (opponentType === 'bot' && !rematchOf && !(await facesBots(prisma, attacker))) {
+      return NextResponse.json({ error: 'That fighter has left the Arena. Pick another one.' }, { status: 409 })
     }
 
     // The link's code must be the opponent's own, or anyone could open a

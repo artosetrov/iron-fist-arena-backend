@@ -102,7 +102,11 @@ This step depends on:
 2. Create new version
 3. Select TestFlight build
 4. Fill in release notes
-5. Submit for review
+5. In the admin: Сезон и задания → Рубильники → «Тестовые покупки» must say «Гемы получают все». App Review buys in
+   Apple's sandbox against the production server; with the switch closed its purchase is refused and the build comes back.
+   The same goes for TestFlight testers. A change takes up to five minutes
+6. Submit for review
+7. Once the version is out, close the switch: test purchases then work for our own accounts only
 
 ### 5. Tag in Git
 

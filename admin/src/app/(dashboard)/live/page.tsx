@@ -48,7 +48,7 @@ export default async function LivePage() {
         <Link href="/seasons" className="hx-btn self-start">{next ? 'Открыть сезоны' : 'Создать сезон'}</Link>
       </Banner>
 
-      <Block title="Рубильники" className="scroll-mt-20" note="Здесь только то, что игра действительно слушает. У всех сработает за пять минут."><div id="switches"><Switches items={switches.map((s) => ({ key: s.key, title: s.title, building: s.building, closes: s.closes, open: s.open }))} canEdit={canModifyConfig(admin.role)} /></div></Block>
+      <Block title="Рубильники" className="scroll-mt-20" note="Здесь только то, что игра действительно слушает. У всех сработает за пять минут."><div id="switches"><Switches items={switches} canEdit={canModifyConfig(admin.role)} /></div></Block>
 
       {levels.length > 0 && (
         <Block title={`Battle Pass, ${count(levels.length, 'уровень', 'уровня', 'уровней')}`} action={<Link href="/battle-pass" className="hx-btn">Менять награды</Link>}>

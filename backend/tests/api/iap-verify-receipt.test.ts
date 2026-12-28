@@ -19,10 +19,12 @@ const APPLE_TO_INTERNAL: Record<string, string> = {
 const {
   mockGetAuthUser,
   mockVerifyAppleTransaction,
+  closedSwitches,
   prismaMock,
 } = vi.hoisted(() => ({
   mockGetAuthUser: vi.fn(),
   mockVerifyAppleTransaction: vi.fn(),
+  closedSwitches: new Set<string>(),
   prismaMock: {
     iapTransaction: {
       findUnique: vi.fn(),
@@ -31,6 +33,10 @@ const {
     },
     user: {
       update: vi.fn(),
+      findUnique: vi.fn(),
+    },
+    adminLog: {
+      findFirst: vi.fn(),
     },
     character: {
       findFirst: vi.fn(),
@@ -62,7 +68,7 @@ vi.mock('@/lib/prisma', () => ({
 // Kill switch (AUDIT-2026-10-13): default on; the route reads it before
 // touching prisma, so tests that don't seed featureFlag keep working.
 vi.mock('@/lib/game/feature-flags', () => ({
-  isKillSwitchOn: vi.fn(async () => true),
+  isKillSwitchOn: vi.fn(async (key: string) => !closedSwitches.has(key)),
 }))
 
 vi.mock('@/lib/apple-iap', () => ({
@@ -77,7 +83,7 @@ import { POST } from '@/app/api/iap/verify-receipt/route'
 import { POST as verifyAliasPOST } from '@/app/api/iap/verify/route'
 import { IAP_PRODUCTS, MONTHLY_GEM_CARD } from '@/lib/game/balance'
 
-function appleConfirms(appleProductId: string, transactionId: string) {
+function appleConfirms(appleProductId: string, transactionId: string, environment: 'Production' | 'Sandbox' = 'Production') {
   mockVerifyAppleTransaction.mockResolvedValue({
     valid: true,
     transactionInfo: {
@@ -88,7 +94,7 @@ function appleConfirms(appleProductId: string, transactionId: string) {
       purchaseDate: Date.now(),
       type: 'Consumable',
       inAppOwnershipType: 'PURCHASED',
-      environment: 'Production',
+      environment,
       signedDate: Date.now(),
     },
   })
@@ -110,8 +116,11 @@ function redeem(productId: string, transactionId: string) {
 describe('POST /api/iap/verify-receipt', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    closedSwitches.clear()
 
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
+    prismaMock.user.findUnique.mockResolvedValue({ role: 'player' })
+    prismaMock.adminLog.findFirst.mockResolvedValue(null)
     mockVerifyAppleTransaction.mockResolvedValue({ valid: true })
     prismaMock.iapTransaction.findUnique.mockResolvedValue(null)
     prismaMock.iapTransaction.findFirst.mockResolvedValue(null)
@@ -472,6 +481,43 @@ describe('POST /api/iap/verify-receipt', () => {
     expect((await redeem('gems_small', '02000002')).status).toBe(200)
     expect(prismaMock.iapTransaction.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ transactionId: '2000002' }),
+    })
+  })
+
+  describe('a purchase made in the sandbox', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      appleConfirms('com.hexbound.gems_small', 'tx-test', 'Sandbox')
+    })
+
+    it('is credited while the switch is open: a build under review has to get what it buys', async () => {
+      expect((await redeem('gems_small', 'tx-test')).status).toBe(200)
+      expect(prismaMock.adminLog.findFirst).not.toHaveBeenCalled()
+    })
+
+    it('is refused for good once it is closed, and the app stops sending it', async () => {
+      closedSwitches.add('iap_sandbox_enabled')
+      const response = await redeem('gems_small', 'tx-test')
+      expect(response.status).toBe(403)
+      expect(await response.json()).toMatchObject({ code: 'RECEIPT_REJECTED' })
+      expect(prismaMock.$transaction).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['a staff role', { role: 'admin' }, null, 200],
+      ['the mark on its card', { role: 'player' }, { details: { own: true } }, 200],
+      ['a mark taken back, whatever the role', { role: 'admin' }, { details: { own: false } }, 403],
+    ])('goes by %s while it is closed', async (_what, user, mark, status) => {
+      closedSwitches.add('iap_sandbox_enabled')
+      prismaMock.user.findUnique.mockResolvedValue(user)
+      prismaMock.adminLog.findFirst.mockResolvedValue(mark)
+      expect((await redeem('gems_small', 'tx-test')).status).toBe(status)
+    })
+
+    it('has nothing to do with real money', async () => {
+      closedSwitches.add('iap_sandbox_enabled')
+      appleConfirms('com.hexbound.gems_small', 'tx-real')
+      expect((await redeem('gems_small', 'tx-real')).status).toBe(200)
     })
   })
 })

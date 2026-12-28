@@ -2,11 +2,12 @@
  * Several finished fights sent in at the same moment: each counts its pay before
  * any of them is written. /pvp/match/complete looks at the day's limits once more
  * under the heroes' lock, and counts anew when one of them has been used up.
+ * And what a fight leaves alone once the day's rated ones with this rival are over.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-interface Args { where?: { id?: string }; data?: { gold?: { increment?: number } } }
+interface Args { where?: { id?: string; playedAt?: unknown }; data?: Record<string, unknown> & { gold?: { increment?: number } } }
 type Row = Record<string, unknown>
 
 const { state, prismaMock } = vi.hoisted(() => {
@@ -14,6 +15,10 @@ const { state, prismaMock } = vi.hoisted(() => {
     match: {} as Record<string, unknown>,
     /** What `pvpMatch.count` answers, one question after another; the last one stays. */
     counts: [] as number[],
+    /** Fights opened against this rival earlier today (lib/game/rated-fights.ts). */
+    openedBefore: 0,
+    /** The attacker's rating, moved by another fight after this one has read his row. */
+    ratingMeanwhile: null as number | null,
     /** The attacker's first win, taken by another fight after this one has read his row. */
     firstWinMeanwhile: null as Date | null,
     /** How many transactions have been refused: from then on his row is read as it is. */
@@ -29,9 +34,13 @@ const { state, prismaMock } = vi.hoisted(() => {
   })
   const own: Record<string, (args: Args) => Promise<unknown>> = {
     'pvpMatch.findUnique': async () => state.match,
-    'pvpMatch.count': async () => (state.counts.length > 1 ? state.counts.shift()! : state.counts[0] ?? 0),
+    'pvpMatch.count': async ({ where }) => (where?.playedAt ? state.openedBefore
+      : state.counts.length > 1 ? state.counts.shift()! : state.counts[0] ?? 0),
     'character.findUnique': async ({ where }) => (where?.id === 'me'
-      ? { ...hero('me', 'my-user'), firstWinDate: state.refused ? state.firstWinMeanwhile : null, firstWinToday: state.refused > 0 && !!state.firstWinMeanwhile }
+      ? {
+          ...hero('me', 'my-user'), firstWinDate: state.refused ? state.firstWinMeanwhile : null, firstWinToday: state.refused > 0 && !!state.firstWinMeanwhile,
+          ...(state.refused && state.ratingMeanwhile ? { pvpRating: state.ratingMeanwhile } : {}),
+        }
       : hero('foe', 'foe-user')),
     'user.findUnique': async () => ({ gold: 0, gems: 0 }),
   }
@@ -46,7 +55,12 @@ const { state, prismaMock } = vi.hoisted(() => {
   const prismaMock: Row = new Proxy({}, {
     get: (_t, model: string) => {
       if (model === 'then') return undefined
-      if (model === '$queryRaw') return async () => [{ id: 'me', first_win_date: state.firstWinMeanwhile }, { id: 'foe', first_win_date: null }]
+      if (model === '$queryRaw') {
+        return async () => [
+          { id: 'me', first_win_date: state.firstWinMeanwhile, pvp_rating: state.ratingMeanwhile ?? 1200 },
+          { id: 'foe', first_win_date: null, pvp_rating: 1200 },
+        ]
+      }
       if (model === '$queryRawUnsafe') return async () => []
       if (model === '$executeRaw') return async () => 1
       if (model === '$transaction') {
@@ -90,12 +104,14 @@ const settle = async (over: Record<string, unknown>) => {
   const res = await complete(makeNextRequest('http://t/api', { method: 'POST', body: JSON.stringify({ match_id: 'm1' }) }) as never)
   return { status: res.status, body: await res.json() }
 }
+const written = (model: string, id: string) => Object.assign({}, ...state.writes
+  .filter((w) => w.model === model && w.args.where?.id === id).map((w) => w.args.data)) as Record<string, unknown>
 const goldTo = (userId: string) => state.writes
   .filter((w) => w.model === 'user' && w.args.where?.id === userId)
   .reduce((sum, w) => sum + (w.args.data?.gold?.increment ?? 0), 0)
 
 beforeEach(() => {
-  Object.assign(state, { counts: [0], firstWinMeanwhile: null, writes: [], refused: 0 })
+  Object.assign(state, { counts: [0], openedBefore: 0, firstWinMeanwhile: null, ratingMeanwhile: null, writes: [], refused: 0 })
 })
 
 describe('the first win of the day', () => {
@@ -129,5 +145,55 @@ describe('the paid challenges of the day', () => {
     expect(status).toBe(200)
     expect(body.result).toMatchObject({ is_win: true, gold_reward: 0, xp_reward: 0 })
     expect(goldTo('my-user') + goldTo('foe-user')).toBe(0)
+  })
+})
+
+describe('the rating of a rival met again and again', () => {
+  it('moves for both while the day\u2019s rated fights last', async () => {
+    state.openedBefore = 2
+    const { body } = await settle({})
+    expect(body.result).toMatchObject({ is_win: true, rating_change: 16, rating_before: 1200, rating_after: 1216, rating_rests: false })
+    expect(written('character', 'me')).toMatchObject({ pvpRating: 1216, pvpCalibrationGames: { increment: 1 } })
+    expect(written('character', 'foe')).toMatchObject({ pvpCalibrationGames: { increment: 1 } })
+    expect(written('pvpMatch', 'm1')).toMatchObject({ player1RatingAfter: 1216, player2RatingAfter: 1184 })
+  })
+
+  it.each([['won', 'p'], ['lost', 'o']])('rests after them in a fight %s, and nothing else does', async (_how, winner) => {
+    state.openedBefore = 3
+    const lost = winner === 'o'
+    const { body } = await settle({
+      interactiveActives: { dice: { finished: true, winner } },
+      ...(lost ? { interactiveChoices: [{
+        idx: 1, player_atk: 'head', player_def: 'chest', opp_atk: 'legs', opp_def: 'chest', player_strike: {}, opp_strike: {},
+        attacker_hp_after: 0, defender_hp_after: 200,
+      }] } : {}),
+    })
+    expect(body.result).toMatchObject({ is_win: !lost, rating_change: 0, rating_before: 1200, rating_after: 1200, rating_rests: true })
+    expect(body.result.gold_reward).toBeGreaterThan(0)
+    for (const hero of ['me', 'foe']) {
+      expect(written('character', hero)).not.toHaveProperty('pvpRating')
+      expect(written('character', hero)).not.toHaveProperty('pvpCalibrationGames')
+    }
+    expect(written('character', 'me')).toHaveProperty(lost ? 'pvpLosses' : 'pvpWins')
+    expect(written('character', 'foe')).toHaveProperty(lost ? 'pvpWins' : 'pvpLosses')
+    expect(written('pvpMatch', 'm1')).toMatchObject({ status: 'completed' })
+    expect(written('pvpMatch', 'm1')).not.toHaveProperty('player1RatingAfter')
+    expect(written('pvpMatch', 'm1')).not.toHaveProperty('player2RatingAfter')
+  })
+
+  it('goes the same way with the arena\u2019s bots', async () => {
+    const bot = { opponentType: 'bot', matchType: 'bot', player2Id: null, opponentSnapshot: { kind: 'bot', id: 'npc_x', character_name: 'Bot', class: 'mage', level: 10, avatar: null, max_hp: 300 } }
+    expect((await settle(bot)).body.result).toMatchObject({ rating_change: 10, rating_rests: false })
+    state.openedBefore = 3
+    expect((await settle(bot)).body.result).toMatchObject({ rating_change: 0, rating_rests: true })
+  })
+
+  it('is counted from where it stands when another fight has just moved it', async () => {
+    state.ratingMeanwhile = 1150
+    const { status, body } = await settle({})
+    expect(status).toBe(200)
+    expect(state.refused).toBe(1)
+    expect(body.result.rating_before).toBe(1150)
+    expect(written('character', 'me').pvpRating).toBe(body.result.rating_after)
   })
 })

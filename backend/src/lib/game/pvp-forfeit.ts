@@ -24,6 +24,7 @@ import type { PrismaClient } from '@prisma/client'
 import { getEloConfig } from './live-config'
 import { FRIENDLY_MATCH_TYPE } from './friendly-duel'
 import { DEED_MATCH_TYPE, findDuelGo } from './deed-duel'
+import { ratingMoves } from './rated-fights'
 
 type DiceSnapshot = { dice?: { finished?: boolean; winner?: string | null } } | null
 
@@ -44,8 +45,8 @@ export async function forfeitAbandonedMatches(
       opponentType: { in: ['pvp', 'bot'] },
     },
     select: {
-      id: true, opponentType: true, player2Id: true, matchType: true,
-      player2RatingBefore: true, interactiveActives: true,
+      id: true, opponentType: true, player2Id: true, matchType: true, playedAt: true,
+      player2RatingBefore: true, interactiveActives: true, player2: { select: { userId: true } },
     },
     orderBy: { playedAt: 'asc' },
     take: 20,
@@ -76,12 +77,15 @@ type ForfeitMatch = {
   player2Id: string | null
   player2RatingBefore: number
   matchType?: string | null
+  playedAt: Date
+  player2: { userId: string } | null
 }
 type EloConfig = Awaited<ReturnType<typeof getEloConfig>>
 
 /**
  * Closes one open duel as the attacker's loss: rating (same Elo as
- * /pvp/match/complete; the bot loss is the asymmetric 10 %), losses and loss
+ * /pvp/match/complete; the bot loss is the asymmetric 10 %; past the day's rated
+ * fights with this rival it stays, lib/game/rated-fights.ts), losses and loss
  * streak up, win streak reset, no gold or XP. Returns the attacker's rating
  * before and after, or null when the match was no longer open.
  */
@@ -97,8 +101,8 @@ export async function settleAsLoss(
 
   return db.$transaction(async (tx) => {
     const rows = await tx.$queryRaw<Array<{
-      pvp_rating: number; pvp_calibration_games: number
-    }>>`SELECT pvp_rating, pvp_calibration_games FROM characters WHERE id = ${characterId} FOR UPDATE`
+      pvp_rating: number; pvp_calibration_games: number; user_id: string
+    }>>`SELECT pvp_rating, pvp_calibration_games, user_id FROM characters WHERE id = ${characterId} FOR UPDATE`
     const attacker = rows[0]
     if (!attacker) return null
 
@@ -129,9 +133,16 @@ export async function settleAsLoss(
       return { before: attacker.pvp_rating, after: attacker.pvp_rating }
     }
 
+    const rated = await ratingMoves(tx, {
+      id: match.id, playedAt: match.playedAt, player1Id: characterId,
+      attackerUserId: attacker.user_id, rivalUserId: match.player2?.userId ?? null,
+    }, elo.RATED_PER_RIVAL_PER_DAY)
+
     const k = kFor(attacker.pvp_calibration_games)
     let ratingAfter: number
-    if (match.opponentType === 'bot') {
+    if (!rated) {
+      ratingAfter = attacker.pvp_rating
+    } else if (match.opponentType === 'bot') {
       // Same asymmetric bot loss as /pvp/match/complete.
       ratingAfter = Math.max(0, attacker.pvp_rating - Math.round(k * 0.1))
     } else {
@@ -145,7 +156,7 @@ export async function settleAsLoss(
         status: 'completed',
         winnerId: match.opponentType === 'pvp' ? match.player2Id : null,
         loserId: characterId,
-        player1RatingAfter: ratingAfter,
+        ...(rated ? { player1RatingAfter: ratingAfter } : {}),
         goldReward: 0,
         xpReward: 0,
       },
@@ -164,11 +175,10 @@ export async function settleAsLoss(
     await tx.character.update({
       where: { id: characterId },
       data: {
-        pvpRating: ratingAfter,
         pvpLosses: { increment: 1 },
         pvpLossStreak: { increment: 1 },
         pvpWinStreak: 0,
-        pvpCalibrationGames: { increment: 1 },
+        ...(rated ? { pvpRating: ratingAfter, pvpCalibrationGames: { increment: 1 } } : {}),
       },
     })
     return { before: attacker.pvp_rating, after: ratingAfter }
@@ -192,8 +202,8 @@ export async function forfeitMatchNow(
   const match = await db.pvpMatch.findFirst({
     where: { id: matchId, player1Id: characterId },
     select: {
-      id: true, status: true, opponentType: true, player2Id: true, matchType: true,
-      player2RatingBefore: true, interactiveActives: true,
+      id: true, status: true, opponentType: true, player2Id: true, matchType: true, playedAt: true,
+      player2RatingBefore: true, interactiveActives: true, player2: { select: { userId: true } },
     },
   })
   if (!match) return { ok: false, status: 404, error: 'Match not found' }
