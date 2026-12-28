@@ -4,7 +4,7 @@
 
 ## One-liner
 
-Tavern building surfaces three minigames: Shell Game (guess-the-shell betting), Fortune Wheel (daily free spin + paid gem spin), and entry to Dungeon Rush. Gold Mine is its own building but shares the `MinigameSession` backend table.
+Shell Game (guess-the-shell betting) and Fortune Wheel (daily free spin + paid gem spin) left the Tavern on 2026-12-27: their screens stay behind `AppConstants.gamblingMinigamesEnabled`. The Tavern is a painted hall with people to talk to, doors to Dungeon Rush and the Gold Mine, and the hero's room with the shared chest. Gold Mine is its own building but shares the `MinigameSession` backend table.
 
 ## Status
 
@@ -14,12 +14,12 @@ Tavern building surfaces three minigames: Shell Game (guess-the-shell betting), 
 ## Entry points
 
 - **iOS screens:**
-  - `Hexbound/Hexbound/Views/Minigames/TavernDetailView.swift` — hub of the 3 minigames
+  - `Hexbound/Hexbound/Views/Minigames/TavernDetailView.swift` — the hall and the hero's room (`Tavern/`: map, talks, painted stage)
   - `Hexbound/Hexbound/Views/Minigames/ShellGameDetailView.swift` — shell game
   - `Hexbound/Hexbound/Views/Minigames/FortuneWheelDetailView.swift` — wheel spin
   - `Hexbound/Hexbound/Views/Minigames/TreasureRewardOverlay.swift` — shared reveal overlay
   - `Hexbound/Hexbound/Views/Minigames/MinigameCatchEffect.swift` — shared fx layer
-- **Player action:** Hub → Tavern → pick game OR Hub → Gold Mine building (separate, see [[gold-mine]]) OR Hub → Dungeon Rush building (see [[dungeon-rush]])
+- **Player action:** Hub → Tavern → Gretta's or Thorgul's door OR Hub → Gold Mine building (separate, see [[gold-mine]]) OR Hub → Dungeon Rush building (see [[dungeon-rush]])
 
 ## Backend
 
@@ -63,7 +63,7 @@ Tavern building surfaces three minigames: Shell Game (guess-the-shell betting), 
 
 ### Views
 
-- `TavernDetailView.swift` — grid of minigame tiles
+- `TavernDetailView.swift` + `Tavern/` — the hall and the hero's room: `Hexbound/CLAUDE.md`, *The Tavern*
 - `ShellGameDetailView.swift` + `ShellGameViewModel.swift` — shell UI + bet input + reveal
 - `FortuneWheelDetailView.swift` + `FortuneWheelViewModel.swift` — wheel spin UI
 - `TreasureRewardOverlay.swift` — shared reward reveal overlay
@@ -102,7 +102,7 @@ Tavern building surfaces three minigames: Shell Game (guess-the-shell betting), 
 - **Shell bet tiers.** Bet amount is constrained to a server whitelist; client must not pass arbitrary amounts — backend rejects unknown tiers.
 - **Quest hook gotcha.** Quest enum is `shell_game_play`, NOT `shell_play` or `shellgame`. See [[quests]].
 - **Sessions can expire.** `MinigameSession.status = 'expired'` for abandoned sessions; don't rely on "active" forever.
-- **Gold Mine is separate UX.** Even though it shares `MinigameSession`, Gold Mine is its own building with its own mine-slot system. Tavern does NOT surface Gold Mine.
+- **Gold Mine is separate UX.** Even though it shares `MinigameSession`, Gold Mine is its own building with its own mine-slot system. The Tavern has a door to it (Thorgul), not its state.
 - **Dungeon Rush is separate UX.** Same principle — own building, shares the session table but has its own state machine (see [[dungeon-rush]]).
 
 ## Tests / fixtures

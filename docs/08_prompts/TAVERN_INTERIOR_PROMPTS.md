@@ -1,6 +1,8 @@
 # Hexbound — Промпты для Nano Banana Pro: Tavern Interior + Minigame Assets
 
 > **Status**: `canonical` — Active prompt collection. Indexed at `docs/08_prompts/ASSET_PROMPTS_INDEX.md`
+>
+> **Фон (§1) больше не используется**: с 27.12.2026 таверна это панорама, см. `TAVERN_PANORAMA_PROMPTS.md`. Иконки и бюсты действуют.
 
 ## Назначение
 

@@ -275,7 +275,7 @@ Every item opens as a painted card: `ItemDetailSheet` fills `ItemModalCard` (`Vi
 - New frames or face: `docs/08_prompts/ITEM_CARD_FRAMES_PROMPTS.md`, then `python3 scripts/item_card_frames.py <dir>`.
 
 ### The shared chest
-One per account, bought for gold in four sizes (`STASH_CHESTS` in the backend's balance.ts); a bigger one costs the difference. `ChestStore` holds the tier, the places and the offers; `ChestSection` is the chest itself, the same in the tavern (`StashDetailView`) and beside the hero's bag (`HeroShelf`: Bag / Chest / Sets); `ChestShop` sells. "To Chest" goes through `InventoryViewModel.sendToChest`: with no chest or no room the shop opens and the thing goes in right after the purchase. Say "chest", never "stash", to the player.
+One per account, bought for gold in four sizes (`STASH_CHESTS` in the backend's balance.ts); a bigger one costs the difference. `ChestStore` holds the tier, the places and the offers; `ChestSection` is the chest itself, the same in the tavern (`StashDetailView`, the hero's room behind it) and beside the hero's bag (`HeroShelf`: Bag / Chest / Sets); `ChestShop` sells. "To Chest" goes through `InventoryViewModel.sendToChest`: with no chest or no room the shop opens and the thing goes in right after the purchase. Say "chest", never "stash", to the player.
 
 ### CurrencyDisplay
 Always use for gold/gems display. Sizes: `.standard` (36px), `.compact` (14px), `.mini` (12px).
@@ -440,6 +440,18 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - The cart stands at `CartTuning.cartZ`, about 41% of the screen's width (2026-12-26, Art: it took up half the screen). To resize it move `cartZ`, not `cartWidth`: the width is what keeps the painted wheels on the painted rails.
 - The result (`CartRideResultView`, 2026-12-26) is a `RewardCard(family: .mine)` with the cart on it: full, tipped or empty (`reward-art-cart-*`). `RewardCells` counts the gold; the old pile of falling coins had its own clock and could stop it at 0.
 - `CartTuning.legSeconds` and `RIDE_LEG_SECONDS` must match, or the server refuses honest rides.
+
+### The Tavern (the hall and the hero's room)
+`TavernDetailView` + `Views/Minigames/Tavern/` (2026-12-27, canvas "Hexbound: таверна"). One painted hall to look around in, wider than the screen; it opens on the bar. It replaced one still picture with two games. Finch and Fortuna have moved out; their screens wait behind `gamblingMinigamesEnabled`. Do not bring them back to the hall.
+- **Files**: `TavernMap` what stands where (hall units, 4672 × 3504; `TavernRoom` 1530 × 2720, y down) · `TavernTalk` who says what · `PaintedPlace` a painting, its lights, flames and moving pieces, no views and no Metal · `PaintedPlaceRenderer` + `PaintedPlace.metal` · `PaintedStage` the bridge, the canvas and its fingers. `PaintedPlace` knows nothing of the tavern: another still painting that needs live light can use it.
+- **Who and what**: six people, the rat and fifteen things. A person has his name on a plate over his head, a thing a painted stud (`NPCStepRivets`), the rat nothing: it is found. A touch counts for the stud first, then the person, then the thing. All of it talks through `NPCTalkPanel`; a thing is told about by the narrator (`isThing`).
+- **Words** are the Book's, cut into lines, under the rules of `CityTalk`: English is the key, Russian in `CityTalkRussian`, `scripts/npc_voice/city_lines.py` after any change. `Topic.level` keeps a secret until the hero has heard enough of the city; `Topic.door` is a plate that leads somewhere (Gretta to the Descent, Thorgul to the mine, the stairs to the room). What people mutter to themselves (`TavernTalk.remarks`) has no voice.
+- **The room upstairs grows with the shared chest**: four paintings for four sizes. The mannequin wears the best Brood set the hero has begun, else the sand's rags or an arena fighter's kit. No chest: the room can be seen and the chest opens the shop.
+- **The dock** under the hall is six faces, a way to everybody without looking for them.
+- 60 fps under a finger, 30 at rest, nothing while another screen lies over it. Reduce Motion: the light stands still, nobody blinks.
+- **A new painting**: `scripts/tavern_assets.py`, `docs/08_prompts/TAVERN_PANORAMA_PROMPTS.md`, then the numbers it prints into `TavernMap`.
+- Pictures without a Mac: `TAVERN_PREVIEW=1`, `.github/workflows/tavern-pictures.yml`.
+- Not here yet, all need the server: the daily vial, the Thief's find, Gretta's errands, the trophies and the bone lock.
 
 ### Black Market
 `BlackMarketStage` (2026-12-24): the crate comes down its chain with the timer; knocks play the server's `knock_hints` about the crate that will really open. Under it the counter and `ContrabandWidget`.

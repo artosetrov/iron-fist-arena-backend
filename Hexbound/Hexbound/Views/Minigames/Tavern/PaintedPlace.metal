@@ -96,7 +96,7 @@ struct PlaceSpriteVertex {
     float2 local;
     float2 unit;
     float2 at;
-    float2 half [[flat]];
+    float2 reach [[flat]];
     float4 look [[flat]];
     float kind [[flat]];
     float phase [[flat]];
@@ -116,7 +116,7 @@ vertex PlaceSpriteVertex placeSpriteVertex(uint id [[vertex_id]], uint index [[i
     out.local = local;
     out.unit = unit;
     out.at = (sprite.source.xy + (local * 0.5 + 0.5) * sprite.source.zw) / frame.size.zw;
-    out.half = sprite.place.zw;
+    out.reach = sprite.place.zw;
     out.look = sprite.look;
     out.kind = sprite.turn.y;
     out.phase = sprite.turn.z;
@@ -143,7 +143,7 @@ fragment float4 placeSpriteFragment(PlaceSpriteVertex in [[stage_in]],
         return float4(in.look.rgb * (in.look.a * glow), 0);
     }
     if (in.kind > 0.5) {
-        float2 rim = (1 - abs(in.local)) * in.half;
+        float2 rim = (1 - abs(in.local)) * in.reach;
         cover = smoothstep(0.0, 12.0, min(rim.x, rim.y));
         color *= cover;
     }

@@ -34,8 +34,9 @@ Casual gold sinks and passive income. No stamina cost.
 
 ## Tavern
 
-- Central hub for minigames
-- NPC merchant (MerchantStripView)
+- A painted hall with six people to talk to (since 2026-12-27); no games in it
+- Doors to Dungeon Rush (Gretta) and the Gold Mine (Thorgul)
+- Upstairs the hero's room with the shared chest; it grows with the chest
 
 ## Design Intent
 
