@@ -52,7 +52,7 @@ struct DiceTabView: View {
     /// The rules live in the Library, with pictures (Art, 2026-12-28): the page opens at the
     /// runes. Three steps of text used to push the dice themselves off the screen.
     private var rules: some View {
-        WorldBookLink(volume: Self.placesVolume, title: "How Dice Work") {
+        WorldBookLink(volume: Self.cityVolume, title: "How Dice Work") {
             SFXManager.shared.play(.scrollUnfurl)
             HapticManager.light()
             bookLink = LoreLink(id: "arena")
@@ -61,8 +61,8 @@ struct DiceTabView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The Arena's page stands in the Places volume.
-    private static let placesVolume = 5
+    /// The Arena's page stands in the City volume: its ribbon.
+    private static let cityVolume = 2
 
     // MARK: - Die panel
 
