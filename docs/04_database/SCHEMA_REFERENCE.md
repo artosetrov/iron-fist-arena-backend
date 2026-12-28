@@ -358,6 +358,10 @@ The account's shared chest, bought for gold. No row = no chest.
 
 **Relations:** Dungeon, Item
 
+### SkargathHand
+
+`skargath_hands`, one row a hero: the bones of Hexar's hand he has gathered (`pinky`, `ring`, `middle`, `forefinger`, `thumb`) `finger_notes` (per finger: `had`, `misses`, `day` of the last paying win; `skargath/fingers.ts`) and `wins_left` in the hand he put together. Migration `20261227e_skargath_hand`. A raid itself is a `minigame_sessions` row, `game_type` `skargath_raid`.
+
 ### DungeonProgress
 | Field | Type | Notes |
 |-------|------|-------|

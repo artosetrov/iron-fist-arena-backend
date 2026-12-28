@@ -263,7 +263,7 @@ struct MainRouterView: View {
         case .dungeonMap: OpenWorldView()
         case .dungeonTrail: DungeonEntranceView()
         case .dungeonRoom: DungeonRoomDetailView()
-        case .dragonLair: DragonLairView()
+        case .dragonLair: SkargathLairView()
         
         // Social
         case .guildHall: GuildHallDetailView()

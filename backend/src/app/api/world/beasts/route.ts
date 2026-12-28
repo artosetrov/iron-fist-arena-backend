@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getStaminaConfig } from '@/lib/game/live-config'
+import { fingerTable } from '@/lib/game/skargath/fingers'
 import { beastTable, beastsBeatenToday } from '@/lib/game/world-beasts'
 
 /**
@@ -21,14 +22,17 @@ export async function GET(req: NextRequest) {
   if (!characterId) return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
 
   try {
-    const [hero, stamina, beaten] = await Promise.all([
+    const [hero, stamina, beaten, fingers] = await Promise.all([
       prisma.character.findUnique({ where: { id: characterId }, select: { userId: true, class: true, level: true } }),
       getStaminaConfig(),
       beastsBeatenToday(prisma, characterId),
+      fingerTable(prisma, user.id),
     ])
     if (!hero) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
     if (hero.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-    return NextResponse.json({ beasts: beastTable(hero.class, hero.level, beaten, stamina.DUNGEON_NORMAL) })
+    const beasts = beastTable(hero.class, hero.level, beaten, stamina.DUNGEON_NORMAL)
+      .map((b) => ({ ...b, finger: fingers.find((f) => f.beast_id === b.id) ?? null }))
+    return NextResponse.json({ beasts })
   } catch (error) {
     console.error('world beasts error:', error)
     return NextResponse.json({ error: 'Failed to load the beasts' }, { status: 500 })

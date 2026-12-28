@@ -775,6 +775,21 @@ struct OpenWorldView: View {
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .accessibilityLabel("Drops: \(beast.dropTitle)")
+                if let held = beast.finger {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        HandFingerImage(finger: held.finger, side: 38)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("\(held.finger.title) of the hand")
+                                .font(DarkFantasyTheme.worldLevel)
+                                .foregroundStyle(DarkFantasyTheme.worldInk)
+                            Text(held.terms)
+                                .font(DarkFantasyTheme.worldLevel)
+                                .foregroundStyle(DarkFantasyTheme.worldLine)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 if beast.beatenToday {
                     Text("It crawls back tomorrow")
                         .font(DarkFantasyTheme.worldLevel)

@@ -22,7 +22,7 @@
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | /characters | Yes | Create character. 400 with five alive; 429 `HEROES_TODAY` after ten made in a UTC day (ECONOMY_RULES R6.7) |
+| POST | /characters | Yes | Create character |
 | GET | /characters/[id] | Yes | Get character |
 | PUT | /characters/[id] | Yes | Update character |
 | POST | /characters/check-name | Yes | Check name availability |
@@ -149,7 +149,7 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /dungeons/list | Yes | Available dungeons |
+| GET | /dungeons/list | Yes | Available dungeons. `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
 | GET | /dungeons | Yes | Dungeon metadata |
 | POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps; 403 `DUNGEON_LOCKED` until the dungeon before it is cleared; 404 for a name the game does not know). There is one difficulty |
 | GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
@@ -163,7 +163,7 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero |
+| GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero; `finger`: the bone of the hand this one holds, or null |
 | GET | /sets | Yes | The Brood sets of this hero's class: pieces, bonuses, who drops them |
 | GET | /stash | Yes | The shared chest: items, `chestTier` (0 = none), `maxSlots`, `chests` with prices |
 | POST | /stash/buy | Yes | `{ tier }`: buy the chest, or a bigger one for the difference |
@@ -172,10 +172,16 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 | GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today; a place closed by level shows the pay of the level it opens at. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut. The ten notches of difficulty: `notch_open` (the highest open one, 0 where a place has none), `notch_today` (a win on it opens the next), `notch_gold` (a clean win on each of the ten) |
 | POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id, notch? }`. `notch` is any open one (409 when it is not, 400 for nonsense); without it the go is paid as the first and opens nothing. Answers `notch` and `climbs` (a win opens the next). Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
 | POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. `notch_opened`: the notch this win has opened, or null; `/pvp/match/complete` says the same in `result` for a place that is a fight. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
+| GET | /world/skargath | Yes | What the lair's lock shows this hero: `{ open, level, unlocked, bones[5], wins_left, owned, throne_open }`; `{ open: false }` alone while the `skargath_raid` flag is shut |
+| POST | /world/skargath/hand | Yes | `{ character_id }`: the five bones become a hand good for six wins. 409 `NO_BONES`, `HAND_WHOLE` |
+| POST | /world/skargath/start | Yes | `{ character_id }`: four sit down (the hero and three shades), the fight runs to his first throw. `{ raid_id, seat, step, throws, wins_left }`. Costs nothing. 409 `NO_HAND`, `BAG_FULL` |
+| POST | /world/skargath/act | Yes | `{ character_id, raid_id, step, action }`: throw, reroll, set a face, strike. `{ step, throws, hp, circle, over, wins_left?, piece?, loot? }`. The step before the current one answers again with what it brought |
 | GET | /world/finds | Yes | What lies about on the open world for this account today: `{ open, finds: [{ id, taken }] }`, `<kind>-<place>` for the day's eight finds, then `stump`, `beetle`, `crow` (walkers with a coin). `{ open: false, finds: [] }` while the `world_finds` flag is shut (ECONOMY_RULES R23) |
 | POST | /world/finds/take | Yes | `{ character_id, find_id }`: pays it once per account per UTC day. Answers `{ find_id, find_gold, find_gems, rumour, gold, gems }`; 404 `NOT_HERE` (not dealt today), 409 `ALREADY_TAKEN`, 403 `FINDS_CLOSED` |
 
 Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result, so the day's sum is the guard, not the single answer.
+
+**The raid on Skargath** (2026-12-27): `lib/game/skargath/`, ECONOMY_RULES R22. The server throws every die, plays the shades and Skargath, and sends only the throws (0 to 59) up to the player's next choice; the app draws the same fight from them. `skargath_raid` opens the lair; `skargath_test_bones`, aimed at a tester, makes the five bones always there.
 
 **A place that is a fight** (2026-12-26, the Crossroads, `duel: true` in the table; Art: "every fight in the game is the arena's dice fight"): `lib/game/deed-duel.ts`. `/world/deeds/start` opens the go and names the hero who waits (somebody else's, near the level); the app then opens the dice duel against him with `/pvp/match/start { opponent_type: "pvp", opponent_id: rival.id, deed_session_id }`, and `/pvp/match/complete` settles the go with what the server saw: a win pays the place's gold and XP, once a day. One go is one fight. Nothing of the arena moves (no rating, record, streak, revenge, quests, loot), the fight costs no HP and has no HP gate, the one who waited is never told (no mail, not in his history or head-to-head, no paid defense used), and walking out loses the go and nothing more. While the `world_deeds` flag is shut such a place can still be fought, for nothing.
 
@@ -310,8 +316,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /daily-login | Yes | The tribute as the account stands, whichever hero asks: `{currentDay, streak, totalClaims, lastClaimDate, canClaim}` |
-| POST | /daily-login/claim | Yes | Take today's tribute for the account (ECONOMY_RULES R6.7); a potion goes to the hero named. 400 when it was taken less than 20 h ago |
+| GET | /daily-login | Yes | Login state |
+| POST | /daily-login/claim | Yes | Claim reward |
 | GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 

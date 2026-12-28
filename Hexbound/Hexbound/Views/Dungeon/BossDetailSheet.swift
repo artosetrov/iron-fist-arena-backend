@@ -370,6 +370,13 @@ struct BossDetailSheet: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+                if let held = boss.finger {
+                    tile(held.finger.title, detail: "Bone of the hand", rarity: .legendary) {
+                        HandFingerImage(finger: held.finger, side: 36)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(held.terms)
+                }
             }
         }
     }

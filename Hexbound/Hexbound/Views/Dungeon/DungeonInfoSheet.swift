@@ -321,6 +321,7 @@ struct DungeonInfoSheet: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             ForEach(boss.trophies) { trophyRow($0) }
             if let nest = boss.nest { nestRow(nest) }
+            if let held = boss.finger { fingerRow(held) }
             HStack(spacing: LayoutConstants.spaceSM) {
                 payout(icon: "icon-gold", text: LootPreview.bossGold(floor: boss.id), spoken: "gold")
                 Spacer(minLength: 0)
@@ -420,6 +421,28 @@ struct DungeonInfoSheet: View {
             Text("\(nest.chance)%")
                 .font(DarkFantasyTheme.itemCardName)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The finger of the Right Hand he holds: what it is for and how surely it comes.
+    private func fingerRow(_ held: FingerHolder) -> some View {
+        HStack(spacing: LayoutConstants.spaceMD) {
+            HandFingerImage(finger: held.finger, side: Self.tileSide)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text(held.finger.title)
+                    .font(DarkFantasyTheme.itemCardNameLong)
+                    .foregroundStyle(DarkFantasyTheme.itemCardTint(for: .legendary))
+                Text("Five open the Dragon's Lair")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text(held.terms)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }

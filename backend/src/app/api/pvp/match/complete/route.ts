@@ -13,6 +13,7 @@ import { getKFactor } from '@/lib/game/elo'
 import { ratingMoves } from '@/lib/game/rated-fights'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
+import { rollFinger, type Slain } from '@/lib/game/skargath/fingers'
 import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
 import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
@@ -1022,6 +1023,13 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       ? await afterCommit('boss nest', rollBossNest(prisma, attacker, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
       : null
 
+    // A bone of the hand that opens Skargath's lair, if this one holds it.
+    const slain: Slain | null = !attackerWon ? null
+      : isDungeonBoss && dungeonRun ? { dungeonId: dungeonRun.dungeonId, floor: dungeonRun.currentFloor }
+      : isBeast && match.bossKey ? { beastId: match.bossKey }
+      : null
+    const boneWon = slain ? await afterCommit('finger', rollFinger(prisma, attacker, slain, now), null) : null
+
     // Halls that hang on luck or on the sky (hero-halls.ts). Best-effort, like the drops.
     if (attackerWon && isBeast && Math.random() * 100 < HIDES_CHANCE) {
       hallsWon.push(...await afterCommit('hall of hides',
@@ -1216,6 +1224,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       halls_won: hallsWon,
       // The nest that fell out of the boss, or null.
       nest_won: nestWon,
+      // The finger he held: { finger, boss, bones[5] }, or null.
+      bone_won: boneWon,
       source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
       match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,

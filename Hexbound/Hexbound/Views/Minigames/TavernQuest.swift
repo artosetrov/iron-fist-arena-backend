@@ -84,17 +84,19 @@ struct TavernFinger {
     var isThumb = false
 
     static let all: [TavernFinger] = [
-        TavernFinger(name: TavernTalk.t("Little finger", "Мизинец"), place: "the-wreck",
-                     line: TavernTalk.t("Sank with the ship. In the hold, a chest with a bone lock. You already know the order.",
-                                        "Утонул с кораблём. В трюме сундук с костяным замком. Порядок ты уже знаешь.")),
-        TavernFinger(name: TavernTalk.t("Ring finger", "Безымянный"), place: "the-old-gallery",
-                     line: TavernTalk.t("Walled up in the drift. There is a bone lock on that door too.", "Замурован в штольне. На двери тоже костяной замок.")),
-        TavernFinger(name: TavernTalk.t("Middle finger", "Средний"), place: "black-market",
-                     line: TavernTalk.t("Goes round the black market. Ask Rix under the pink lantern.", "Ходит по чёрному рынку. Спроси Рикса под розовым фонарём.")),
+        TavernFinger(name: TavernTalk.t("Little finger", "Мизинец"), place: "the-drowned-yard",
+                     line: TavernTalk.t("One of Edric's drowned carries it about the flooded graves. He will want your name for it.",
+                                        "Один из утопленников Эдрика носит его по затопленному погосту. Взамен попросит имя.")),
+        TavernFinger(name: TavernTalk.t("Ring finger", "Безымянный"), place: "magroth-the-molten-king",
+                     line: TavernTalk.t("Went up with the night shift's quota. Magroth signed for it.", "Уехал наверх с нормой ночной смены. Расписался Магрот.")),
+        TavernFinger(name: TavernTalk.t("Middle finger", "Средний"), place: "mycora-the-overgrowth",
+                     line: TavernTalk.t("Rix hired it out. The man took it to the grotto, and Mycora kept them both.",
+                                        "Рикс сдал его внаём. Наниматель ушёл с ним в грот, и Микора оставила себе обоих.")),
         TavernFinger(name: TavernTalk.t("Index finger", "Указательный"), place: "beast-bones",
-                     line: TavernTalk.t("In the belly of the thing by the Ribs. That is what they wait for there.", "В брюхе твари у Рёбер. Её там и ждут.")),
+                     line: TavernTalk.t("In the belly of the Rime Scavenger, by the Ribs. That is what they wait for there.", "В брюхе Снежного Падальщика, у Рёбер. Его там и ждут.")),
         TavernFinger(name: TavernTalk.t("Thumb", "Большой"), place: "archfiend-malachar",
-                     line: TavernTalk.t("Malachar holds his goblet with it.", "Им Малахар держит кубок."), isThumb: true),
+                     line: TavernTalk.t("Malachar holds his goblet with it. When the throne is shut, it lies in pledge with Nyxul.",
+                                        "Им Малахар держит кубок. Пока трон закрыт, палец в залоге у Никзула."), isThumb: true),
     ]
 }
 
