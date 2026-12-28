@@ -37,11 +37,11 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
 
     var iconAsset: String {
         switch self {
-        case .human: "race-icon-human"
-        case .orc: "race-icon-orc"
-        case .skeleton: "race-icon-skeleton"
-        case .demon: "race-icon-demon"
-        case .dogfolk: "race-icon-dogfolk"
+        case .human: "race-face-human"
+        case .orc: "race-face-orc"
+        case .skeleton: "race-face-skeleton"
+        case .demon: "race-face-demon"
+        case .dogfolk: "race-face-dogfolk"
         }
     }
 
