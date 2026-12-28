@@ -219,9 +219,13 @@ struct LevelUpModalView: View {
                     appState.dismissLevelUpModal()
                 } label: {
                     Text("Later")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondary)
+                // The narrow one: in equal halves "Spend Points" stood on its rim.
+                .frame(width: 88)
                 Button {
                     HapticManager.medium()
                     appState.dismissLevelUpModal()
