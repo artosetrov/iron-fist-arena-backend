@@ -34,6 +34,12 @@ final class TitleStage {
     @ObservationIgnored var shot: Shot = .whole {
         didSet { needsFrame = true }
     }
+    /// The last hero's plate is up. Where the five stand, only the orc's bald head would
+    /// be left over its edge: they come up to be seen to the chest.
+    @ObservationIgnored var hasPlate = false {
+        didSet { needsFrame = true }
+    }
+    private var rise: Double { hasPlate ? 44 : 0 }
     @ObservationIgnored private var zoom: Double = 1
     @ObservationIgnored private var pivot = SIMD2<Double>(196.5, 128)
     /// The launch: the camera pulls back from his face while everything rises.
@@ -63,6 +69,7 @@ final class TitleStage {
         guard !Task.isCancelled else { return }
         renderer = loaded
         scene.time = rises ? Self.curtain : TitleScene.settled
+        scene.rise = rise
         pullsBack = rises
         lastTick = nil
         needsFrame = true
@@ -152,6 +159,7 @@ final class TitleStage {
         let size = canvas.bounds.size
         let scale = Double(size.width) / TitleScene.width, height = Double(size.height) / scale
         scene.lift = min(90, max(0, 780 - height))
+        scene.rise += (rise - scene.rise) * (scene.isStill ? 1 : min(1, step * 5))
         var picture = scene.picture(aspect: renderer.aspect)
         picture.frame.view = SIMD2<Float>(Float(size.width), Float(size.height))
         picture.frame.scale = Float(scale)
@@ -166,7 +174,7 @@ final class TitleStage {
     }
 
     private func moveCamera(_ step: Double) {
-        let face = SIMD2<Double>(196.5, 128), door = SIMD2<Double>(209, 539 - scene.lift * 0.8)
+        let face = SIMD2<Double>(196.5, 128), door = SIMD2<Double>(209, 539 - scene.lift * 0.8 - scene.rise)
         let isStill = scene.isStill
         if pullsBack, !isStill {
             let way = (scene.time - Self.curtain) / 2.4

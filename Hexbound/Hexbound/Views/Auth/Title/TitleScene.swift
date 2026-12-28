@@ -21,6 +21,9 @@ struct TitleScene {
     var roaredAt: Double = -99
     /// A screen shorter than the stage: the door and the five stand higher by this much.
     var lift: Double = 0
+    /// Something stands in front of the five, the last hero's plate: they come up to be
+    /// seen over it. The door stays.
+    var rise: Double = 0
     /// Reduce Motion: one drawn moment.
     var isStill = false
     var shakes = true
@@ -391,14 +394,14 @@ struct TitleScene {
         pile.add(.cutout, .gate, at: four(31.5 + rattle, y, 330, 247.5), depth: -14, color: SIMD4<Float>(0.86, 0.86, 0.95, 1))
         let light: Double = 0.6 + 0.3 * sin(t * 2.3) + (pose.roars ? 1.2 : 0)
         pile.add(.light, at: four(168, y + 72, 82, 150), depth: -14, color: four(0.5, 0.2, 0.95, 0.7 * light))
-        pile.mist(490 - lift, 200, SIMD4<Float>(0.15, 0.18, 0.26, 0.95), scale: 1.1, speed: 0.030, seed: 0.55, depth: -17)
-        pile.add(.cutout, .five, bends: true, at: four(-53.5, 508 - lift + 170 * below(1.7, 1.4), 500, 281.3), depth: -20,
+        pile.mist(490 - lift - rise, 200, SIMD4<Float>(0.15, 0.18, 0.26, 0.95), scale: 1.1, speed: 0.030, seed: 0.55, depth: -17)
+        pile.add(.cutout, .five, bends: true, at: four(-53.5, 508 - lift - rise + 170 * below(1.7, 1.4), 500, 281.3), depth: -20,
                  color: SIMD4<Float>(0.92, 0.92, 0.98, 1)) {
             $0.phase = 1
             $0.sway = 0.006
             $0.ripple = 0.0032
         }
-        pile.mist(575 - lift, 225, SIMD4<Float>(0.14, 0.17, 0.24, 0.9), scale: 0.9, speed: -0.040, seed: 0.9, depth: -26)
+        pile.mist(575 - lift - rise, 225, SIMD4<Float>(0.14, 0.17, 0.24, 0.9), scale: 0.9, speed: -0.040, seed: 0.9, depth: -26)
         crow(&pile, Self.passingCrow, t)
         pile.add(.dark, at: four(-10, -lift, 413, 800), depth: 0, color: Self.ink) {
             $0.shade = SIMD4<Float>(0.8, 0.96, 0, 0.92)
