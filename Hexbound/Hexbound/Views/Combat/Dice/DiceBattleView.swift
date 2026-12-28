@@ -283,7 +283,7 @@ struct DiceBattleView: View {
     /// it lies on the hall's slab, so the board starts under that.
     private static let matUnderColumn: CGFloat = 40
     /// …and the near border this far under yours, whose name lies on a slab too.
-    private static let matUnderMine: CGFloat = 4
+    private static let matUnderMine: CGFloat = -2
     /// The slabs of the two halls reach this far past the columns on them.
     private static let slabPad: CGFloat = 8
     /// Bare table left on each side of the mat (Art, 2026-12-25: "the board a bit bigger,

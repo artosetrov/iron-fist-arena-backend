@@ -537,7 +537,8 @@ struct DuelPreviewView: View {
         model.finale = .init(won: true, loser: .enemy)
         await wait(3)
         stop("crowd victory")
-        await wait(3)
+        // A slow runner takes its picture ten seconds and more after the word.
+        await wait(20)
     }
 
     /// The clock stands still until the slow camera has taken its picture.
