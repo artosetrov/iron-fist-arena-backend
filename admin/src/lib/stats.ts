@@ -10,7 +10,8 @@ import { TZ } from './ru'
  *  - the 150 arena bots, users with auth_provider = 'bot';
  *  - our own accounts: staff roles, and any account marked "свой" on its card.
  * The mark lives in the journal (admin_logs, action 'mark_own'): the newest
- * entry for a user wins. The game never reads it and no config restore can lose it.
+ * entry for a user wins, and no config restore can lose it. The game reads it in
+ * one place: whose sandbox purchases count (backend/src/lib/iap-sandbox.ts).
  * Days are Florida days; timestamps are stored in UTC without a zone.
  */
 const BOT = Prisma.sql`u.auth_provider IS NOT DISTINCT FROM 'bot'`

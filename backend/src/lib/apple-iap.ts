@@ -402,9 +402,10 @@ export async function verifyAppleTransaction(transactionId: string): Promise<App
     }
 
     // Sandbox money is not real money: keep these greppable in production
-    // logs (App Review, TestFlight testers, sandbox accounts).
+    // logs (App Review, TestFlight testers, sandbox accounts). Whether one is
+    // credited is decided by lib/iap-sandbox.ts.
     if (txInfo.environment === 'Sandbox' && isProductionDeploy()) {
-      console.warn(`[Apple IAP] Sandbox transaction ${transactionId} (${txInfo.productId}) accepted in production`)
+      console.warn(`[Apple IAP] Sandbox transaction ${transactionId} (${txInfo.productId}) in production`)
     }
 
     return { valid: true, transactionInfo: txInfo }

@@ -39,6 +39,7 @@ import {
   signedDataVerifierError,
   verifyWithAnyEnvironment,
 } from '@/lib/apple-jws'
+import { sandboxPurchaseCounts } from '@/lib/iap-sandbox'
 import { walletNote } from '@/lib/wallet-ledger'
 
 // ──────────────────────────────────────────────
@@ -253,6 +254,17 @@ export async function POST(req: NextRequest) {
       // Log for monitoring; /verify-receipt seeds the row once the app sends
       // a transaction from the same user.
       console.warn('[apple-webhook] no subscription for original_tx_id', tx.originalTransactionId, notificationType)
+      return NextResponse.json({ ok: true })
+    }
+
+    // A sandbox subscription renews every few minutes and nobody pays for it.
+    // Only what gives is held back: an expiry or a refund goes through below.
+    if (
+      payload.data?.environment === 'Sandbox' &&
+      ['DID_RENEW', 'SUBSCRIBED', 'OFFER_REDEEMED'].includes(notificationType) &&
+      !(await sandboxPurchaseCounts(sub.userId))
+    ) {
+      console.warn('[apple-webhook] sandbox renewal refused, the switch is closed', { userId: sub.userId, transactionId: tx.transactionId })
       return NextResponse.json({ ok: true })
     }
 

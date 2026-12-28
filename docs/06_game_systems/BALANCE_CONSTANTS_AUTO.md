@@ -258,6 +258,7 @@ Formula: `xpForLevel(level) = 100 * level + 20 * level²`
 | `K_DEFAULT` | `32` |
 | `CALIBRATION_GAMES` | `10` |
 | `MIN_RATING` | `0` |
+| `RATED_PER_RIVAL_PER_DAY` | `3` |
 
 
 ### PVP_RANKS (rating thresholds)

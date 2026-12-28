@@ -379,6 +379,10 @@ struct CityWalker {
     fileprivate var rush: Double = 0
     fileprivate(set) var place = SIMD2<Double>(0, 0)
     fileprivate var facing: Double = 1
+    /// Where he is in his step. Wound on, never `time * pace`: a change of pace would throw him.
+    fileprivate var beat: Double = 0
+    /// 0 = stands, 1 = walks: the sway comes and goes.
+    fileprivate var stir: Double = 0
 
     fileprivate init(_ id: String, _ picture: SIMD4<Float>, name: String, line: String,
                      height: Double, speed: Double, path: [SIMD2<Double>]) {
@@ -409,6 +413,10 @@ struct CityWalker {
                 (walked, direction, pause) = (0, 1, rest)
             }
         }
+        let isMoving = pause <= 0
+        let pace: Double = !isMoving ? 1.6 : id == "rat" ? 22 : (rush > 0 ? 18 : 8)
+        beat += pace * dt
+        stir += ((isMoving ? 1 : 0) - stir) * min(1, dt * 8)
         rush = max(0, rush - dt)
         jump = max(0, jump - dt * 2.2)
 
@@ -758,19 +766,17 @@ struct CityLife {
             guard lens.shows(x, y, margin: 60 * z) else { continue }
             let tall: Double = walker.height * z
             let wide: Double = tall * Double(walker.picture.z / walker.picture.w)
-            let isMoving = walker.pause <= 0
-            let pace: Double = walker.id == "rat" ? 22 : (walker.rush > 0 ? 18 : 8)
-            let beat: Double = isMoving ? t * pace : t * 1.6
-            let hop: Double = isMoving ? abs(sin(beat)) * tall * 0.05 : 0
+            let beat = walker.beat, stir = walker.stir
+            let hop: Double = abs(sin(beat)) * tall * 0.05 * stir
             let leap: Double = sin(walker.jump * Double.pi) * tall * 0.5
             list.append(CitySprite(.smoke, x: x, y: y, width: wide * 1.1, height: tall * 0.22, color: .zero, strength: 0.7))
             if let lamp = walker.lamp {
                 list.append(CitySprite(.glow, x: x + walker.facing * wide * 0.32, y: y - tall * 0.45, width: tall * 2.2, height: tall * 2.2,
                                        color: lamp, strength: 0.34 + 0.08 * sin(t * 6)))
             }
-            var lean: Double = isMoving ? sin(beat) * 0.05 : sin(beat) * 0.02
+            var lean: Double = sin(beat) * (0.02 + 0.03 * stir)
             if walker.isDrunk { lean += sin(t * 1.3) * 0.14 }
-            let breath: Double = isMoving ? 1 : 1 + sin(beat) * 0.015
+            let breath: Double = 1 + sin(beat) * 0.015 * (1 - stir)
             let body: Double = tall * breath
             var source = walker.picture
             if walker.facing < 0 { source.z = -source.z }

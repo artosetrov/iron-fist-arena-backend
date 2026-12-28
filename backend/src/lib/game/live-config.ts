@@ -211,12 +211,14 @@ export async function getEloConfig() {
     'elo.k_default': ELO.K_DEFAULT,
     'elo.calibration_games': ELO.CALIBRATION_GAMES,
     'elo.min_rating': ELO.MIN_RATING,
+    'elo.rated_per_rival_per_day': ELO.RATED_PER_RIVAL_PER_DAY,
   })
   return {
     K_CALIBRATION: configs['elo.k_calibration'] as number,
     K_DEFAULT: configs['elo.k_default'] as number,
     CALIBRATION_GAMES: configs['elo.calibration_games'] as number,
     MIN_RATING: configs['elo.min_rating'] as number,
+    RATED_PER_RIVAL_PER_DAY: configs['elo.rated_per_rival_per_day'] as number,
   }
 }
 

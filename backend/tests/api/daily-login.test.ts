@@ -94,7 +94,7 @@ describe('the daily tribute', () => {
     expect((await take('fresh')).status).toBe(400)
     expect(tx.user.update).not.toHaveBeenCalled()
     // Tomorrow he starts the ladder.
-    marks.rows[0].claimedAt = ago(20)
+    marks.rows[0].claimedAt = ago(21)
     expect(await (await take('fresh')).json()).toMatchObject({ reward: { amount: 150 }, streak: 1 })
     expect(marks.rows).toEqual([{ userId: 'me', milestoneLevel: ACCOUNT_DAY.tribute, claimedAt: expect.any(Date) }])
   })
