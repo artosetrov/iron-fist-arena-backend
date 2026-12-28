@@ -64,6 +64,11 @@ struct HeroDetailView: View {
     @State var openSet: BroodSet?
     @State var showsHunts = false
 
+    /// He came to place his points: no advice about the bag over them.
+    private var isSpending: Bool {
+        selectedTab == .stats && (appState.currentCharacter?.statPoints ?? 0) > 0
+    }
+
     /// The pictures of the preview walk: no sage over the bag.
     private var isPhotographed: Bool {
         #if DEBUG
@@ -177,6 +182,10 @@ struct HeroDetailView: View {
             ]
         )
         .onAppear {
+            if let tab = appState.heroTabToOpen {
+                appState.heroTabToOpen = nil
+                selectedTab = tab
+            }
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
             if chestVM == nil { chestVM = StashViewModel(appState: appState) }
@@ -200,7 +209,7 @@ struct HeroDetailView: View {
         }
         .onChange(of: selectedTab) { _, _ in pickedSlot = nil }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(isCovered || isPhotographed ? nil : heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed || isSpending ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {

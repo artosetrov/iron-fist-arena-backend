@@ -557,6 +557,8 @@ struct GameConfig {
     /// `first_win_bonus.*`): the spoils card's seal and struck-out amounts.
     let firstWinGoldMult: Double
     let firstWinXpMult: Double
+    /// What a run of wins adds to a win's gold, by the run's length (0.15 = +15 %).
+    let winStreakBonuses: [Double]
     let critMultiplier: Double
     let maxCritChance: Int
     let maxDodgeChance: Int

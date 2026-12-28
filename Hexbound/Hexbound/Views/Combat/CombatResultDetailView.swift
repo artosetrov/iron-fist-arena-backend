@@ -251,8 +251,10 @@ struct CombatResultDetailView: View {
             ))
             buttons.append(ResultButton(title: "Arena", style: .ghost, action: { backToArena() }))
             buttons.append(ResultButton(title: "Castle", style: .ghost, action: { appState.leaveCombatToHub() }))
-        } else if source == "arena" || source == "pvp" || source == "challenge" {
-            // "Back to Arena" for arena/pvp, "Guild Hall" for challenges
+        } else if source == "arena" || source == "pvp" || source == "challenge" || (source == "bot" && isWin) {
+            // "Next fight" for the arena, "Guild Hall" for challenges. A bot of the
+            // arena counts: a newcomer's first wins are over bots, and the card had
+            // nothing but a way out to the city (2026-12-28).
             if source == "challenge" {
                 buttons.append(ResultButton(title: "Guild Hall", icon: "building.columns.fill", style: .primary, action: {
                     appState.combatData = nil
@@ -463,6 +465,15 @@ struct CombatResultDetailView: View {
 
     // MARK: - Spoils card
 
+    /// The walk that takes pictures has no server to hear from (`DuelPreviewView`).
+    private var isPhotographed: Bool {
+        #if DEBUG
+        return !DuelPreviewView.scenes.isEmpty
+        #else
+        return false
+        #endif
+    }
+
     /// A won fight on the arena's frame (arena, PvP, a challenge, training):
     /// who was beaten and where the rating stands now. Nil for a loss and for
     /// dungeon fights, which keep their own cards.
@@ -497,6 +508,10 @@ struct CombatResultDetailView: View {
                 xp: cache.gameConfig?.firstWinXpMult ?? AppConstants.firstWinMultiplier
             ),
             holdsFirstWinRoom: pending && ranked && hero?.firstWinToday == false,
+            streak: ranked || source == "bot"
+                ? WinStreakHook(run: hero?.pvpWinStreak ?? 0, bonuses: cache.gameConfig?.winStreakBonuses ?? AppConstants.winStreakBonuses)
+                : nil,
+            isStreakKnown: heroIsServers || isPhotographed,
             onViewRival: duelInfo(res)?.onViewRival
         )
     }
@@ -824,6 +839,8 @@ struct CombatResultDetailView: View {
     private func goBack() {
         let currentSource = source
         if currentSource == "arena" || currentSource == "pvp" { return backToArena() }
+        // A bot met in the arena: the opponents are under this screen.
+        if currentSource == "bot", appState.mainPath.count > 1 { return backToArena() }
         appState.combatData = nil
         appState.combatResult = nil
         appState.invalidateCache("quests")

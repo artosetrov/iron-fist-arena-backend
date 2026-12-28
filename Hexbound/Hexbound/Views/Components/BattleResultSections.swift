@@ -666,6 +666,13 @@ extension BattleResultCardView {
                 .offset(y: showRewards ? 0 : 10)
             }
 
+            if let streak = spoils.streak {
+                WinStreakLine(hook: streak)
+                    .opacity(showButtons && spoils.isStreakKnown ? 1 : 0)
+                    .animation(MotionConstants.smooth, value: spoils.isStreakKnown)
+                    .accessibilityHidden(!spoils.isStreakKnown)
+            }
+
             if !config.lootItems.isEmpty {
                 lootSection
                     .opacity(showLoot ? 1 : 0)

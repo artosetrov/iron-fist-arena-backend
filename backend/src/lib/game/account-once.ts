@@ -24,6 +24,8 @@ export const ACCOUNT_ONCE = {
   bindGift: -1004,
   // This player has been counted as somebody's friend (REFERRAL_BONUS).
   countedAsFriend: -1005,
+  // The thing to wear in the second day's chest (day-two-gift.ts).
+  dayTwoGift: -1006,
   // Starter quests (TUTORIAL_QUESTS ids).
   'quest:equip_gear': -1101,
   'quest:win_3_pvp': -1102,

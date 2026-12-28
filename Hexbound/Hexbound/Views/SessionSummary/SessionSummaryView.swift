@@ -8,9 +8,12 @@ import SwiftUI
 /// itself only after a series of fights (`AppState.leaveCombatToHub`).
 struct SessionSummaryView: View {
     let characterId: String
+    /// For the pictures (`DuelPreviewView`): this one, and no server asked.
+    var shown: SessionSummaryData? = nil
     let onDismiss: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm: SessionSummaryViewModel?
     @State private var showLoot = false
 
@@ -27,9 +30,9 @@ struct SessionSummaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(backdrop)
         .task {
-            let newVM = SessionSummaryViewModel(characterId: characterId)
+            let newVM = SessionSummaryViewModel(characterId: characterId, summary: shown)
             vm = newVM
-            await newVM.load()
+            if shown == nil { await newVM.load() }
         }
     }
 
@@ -219,6 +222,12 @@ struct SessionSummaryView: View {
 
     // MARK: - Actions
 
+    /// The run is still going: what leaving now leaves on the table.
+    private var streak: WinStreakHook? {
+        guard let run = appState.currentCharacter?.pvpWinStreak, run > 0 else { return nil }
+        return WinStreakHook(run: run, bonuses: cache.gameConfig?.winStreakBonuses ?? AppConstants.winStreakBonuses)
+    }
+
     private var actions: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button {
@@ -228,8 +237,14 @@ struct SessionSummaryView: View {
                     appState.mainPath.append(AppRoute.arena)
                 }
             } label: {
-                Text("Fight Again")
-                    .frame(maxWidth: .infinity)
+                // On the button itself: in the panel over it the line was scrolled away.
+                if let streak {
+                    PlateTwoLines(title: "Fight Again", caption: "\(streak.run) in a row. \(streak.text)")
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("Fight Again")
+                        .frame(maxWidth: .infinity)
+                }
             }
             .buttonStyle(.primary)
 

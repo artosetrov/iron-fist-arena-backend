@@ -3,6 +3,7 @@ import { ConsumableType } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getDailyReward, takeTribute } from '@/lib/game/daily-login'
+import { giftAhead, takeDayTwoGift } from '@/lib/game/day-two-gift'
 import { getDailyLoginRewardsConfig } from '@/lib/game/live-config'
 import { rateLimit } from '@/lib/rate-limit'
 import {
@@ -59,6 +60,9 @@ export async function POST(req: NextRequest) {
 
     // One transaction: the account's tribute is taken and paid, or neither.
     const result = await prisma.$transaction(async (tx) => {
+      // The hero's row before the wallet's, the order every payout locks them in:
+      // the second day's gift needs his bag.
+      await tx.$queryRawUnsafe(`SELECT id FROM characters WHERE id = $1 FOR UPDATE`, character_id)
       const taken = await takeTribute(tx, user.id, new Date())
       if (!taken) throw new Error('ALREADY_CLAIMED')
 
@@ -94,6 +98,9 @@ export async function POST(req: NextRequest) {
           },
         })
       }
+
+      const gift = await takeDayTwoGift(tx, user.id, character_id, taken.day, taken.after)
+      const dayTwoGift = gift ? null : await giftAhead(tx, user.id, taken.after)
 
       // W3.D5 — Premium Forever: +25 bonus gems per UTC day, additive to the
       // base daily reward. Applied inside the same transaction so premium
@@ -139,7 +146,7 @@ export async function POST(req: NextRequest) {
         gems += PREMIUM_DAILY_GEMS
       }
 
-      return { reward, taken, premiumGemsAwarded, gold, gems }
+      return { reward, gift, dayTwoGift, taken, premiumGemsAwarded, gold, gems }
     })
 
     trackAnalytics({
@@ -159,6 +166,10 @@ export async function POST(req: NextRequest) {
         displayName: result.reward.displayName,
         displayIcon: result.reward.displayIcon,
       },
+      // On top of the day's own reward; older apps do not read it and find the
+      // ring in the bag.
+      gift: result.gift,
+      dayTwoGift: result.dayTwoGift,
       ...result.taken.after,
       canClaim: false,
       gold: result.gold,

@@ -292,6 +292,7 @@ private struct GameInitConfigPayload: Decodable {
     /// client then keeps the server's default (`AppConstants.firstWinMultiplier`).
     let firstWinGoldMult: Double?
     let firstWinXpMult: Double?
+    let winStreakBonuses: [Double]?
     let critMultiplier: Double
     let maxCritChance: Int
     let maxDodgeChance: Int
@@ -327,6 +328,7 @@ private extension GameConfig {
         pvpLossXp = config.pvpLossXp
         firstWinGoldMult = config.firstWinGoldMult ?? AppConstants.firstWinMultiplier
         firstWinXpMult = config.firstWinXpMult ?? AppConstants.firstWinMultiplier
+        winStreakBonuses = config.winStreakBonuses ?? AppConstants.winStreakBonuses
         critMultiplier = config.critMultiplier
         maxCritChance = config.maxCritChance
         maxDodgeChance = config.maxDodgeChance
