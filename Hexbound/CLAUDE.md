@@ -654,9 +654,11 @@ Known mappings (add to this list when new ones are found):
 - Temporary placeholders explicitly marked `// TODO: replace with asset`
 - Dev/admin screens (ScreenCatalogView, DevPanel)
 
-**Content glyphs go through `GameGlyph`** (`Theme/GameIcon.swift`), not `Image(systemName:)`. `GameGlyph("bolt.fill")` draws the painted asset from `GameIcon.painted` when there is one and the SF Symbol otherwise; size it with `.font(...)` like a symbol, or `.resizable()` + a frame. Add new symbol → asset pairs to `GameIcon.painted`. Where one symbol means two things, pass the semantic name instead: `GameIcon.stamina` (not `bolt.fill`), `GameIcon.poison`, `GameIcon.shard`. Rank badges (`PvPRank.icon`) stay system glyphs: they tell tiers apart by tint, which painted art ignores. Exception: the arena header crest — one painted crest per tier, each in its own metal (`arena-crest-*`, made by recolouring the gold master; a new server tier falls back to the glyph).
-
-**Before using `Image(systemName:)` in new code** — check `Hexbound/Resources/Assets.xcassets/` for a matching asset first. If it exists, use it. If it doesn't and the icon is player-facing, flag it for an asset add rather than silently shipping an SF Symbol.
+**Every icon goes through `GameGlyph`** (`Theme/GameIcon.swift`), never `Image(systemName:)` or `systemImage:` (Art, 2026-12-28, over "Failed to Load": "all icons are custom"). `GameGlyph("xmark")` looks the art up in `GameIcon.painted`; size it with `.font(...)` like a symbol, or `.resizable()` + a frame. Two kinds of art, `Assets.xcassets/GameGlyphs`:
+- `mark-…`: signs cut from bone (close, plus, check, chevrons, arrows, stars). Templates: `.foregroundStyle` colours them.
+- Pictures (`icon-…` and other assets) keep their own colours; `.foregroundStyle` does nothing to them.
+- A new icon: look in the catalogue first, then cut a new one (`scripts/game_glyph_assets.py`, `docs/08_prompts/GAME_GLYPHS_PROMPTS.md`) and add the pair to `GameIcon.painted`. `scripts/check_painted_icons.py` (CI) fails on a system symbol and on a name without art.
+- One symbol, two meanings: pass the asset (`GameIcon.stamina`, `.poison`, `.shard`). Ranks are the painted crests (`PvPRank.icon`), races and classes their `iconAsset`. A row of the system's menu takes `GameIcon.menuIcon("icon-trash")`.
 
 ## Sizing Rules
 

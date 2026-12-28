@@ -525,11 +525,13 @@ struct CharacterSelectionView: View {
         HStack(spacing: LayoutConstants.spaceSM) {
             if let hero = vm.selectedCharacter, !isForgeCardSelected {
                 Menu {
-                    Button("Delete hero", systemImage: "trash", role: .destructive) {
+                    Button(role: .destructive) {
                         heroToDelete = hero
+                    } label: {
+                        Label { Text("Delete hero") } icon: { GameIcon.menuIcon("icon-trash") }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    GameGlyph("ellipsis")
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)

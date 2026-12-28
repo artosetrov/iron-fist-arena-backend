@@ -40,7 +40,7 @@ struct SettingsInnerHeading: View {
             onBack()
         } label: {
             HStack(spacing: LayoutConstants.spaceMS) {
-                Image(systemName: "chevron.left")
+                GameGlyph("chevron.left")
                     .font(DarkFantasyTheme.iconMedium.weight(.heavy))
                     .foregroundStyle(DarkFantasyTheme.machineGilt)
                 SettingsHeading(title)

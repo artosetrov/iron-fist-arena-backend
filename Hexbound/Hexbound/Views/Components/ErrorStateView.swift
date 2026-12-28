@@ -90,7 +90,7 @@ struct ErrorStateView: View {
                     }
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "chevron.left")
+                        GameGlyph("chevron.left")
                         Text("Back")
                     }
                 }
@@ -130,9 +130,11 @@ struct ErrorStateView: View {
                     .foregroundStyle(DarkFantasyTheme.danger)
             }
         } else {
-            Image(systemName: icon)
-                .font(DarkFantasyTheme.cinematicTitle.weight(.thin))
+            GameGlyph(icon)
+                .resizable()
                 .foregroundStyle(DarkFantasyTheme.danger)
+                .frame(width: 96, height: 96)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 8, y: 4)
         }
     }
 
@@ -144,7 +146,7 @@ struct ErrorStateView: View {
         case .compact:
             Button(action: action) {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "arrow.clockwise")
+                    GameGlyph("arrow.clockwise")
                     Text(retryLabel)
                 }
             }
@@ -153,7 +155,7 @@ struct ErrorStateView: View {
         case .fullWidth:
             Button(action: action) {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "arrow.clockwise")
+                    GameGlyph("arrow.clockwise")
                     Text(retryLabel)
                 }
                 .frame(maxWidth: .infinity)

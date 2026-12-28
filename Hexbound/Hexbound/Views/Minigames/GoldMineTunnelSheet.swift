@@ -69,7 +69,7 @@ struct MineTunnelSheet: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close tunnel details")

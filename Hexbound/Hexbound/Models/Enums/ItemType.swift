@@ -22,17 +22,17 @@ enum ItemType: String, Codable, CaseIterable {
     var icon: String {
         switch self {
         case .weapon: "sword"
-        case .helmet: "shield.checkered"
-        case .chest: "shield.fill"
-        case .gloves: "hand.raised.fill"
-        case .legs: "figure.walk"
-        case .boots: "shoe.fill"
-        case .accessory: "ring.circle.fill"
-        case .amulet: "seal.fill"
-        case .belt: "circle.grid.cross.fill"
-        case .relic: "sparkles"
-        case .necklace: "seal.fill"
-        case .ring: "ring.circle.fill"
+        case .helmet: "icon-helmet"
+        case .chest: "icon-chest"
+        case .gloves: "icon-gloves"
+        case .legs: "icon-legs"
+        case .boots: "icon-boots"
+        case .accessory: "icon-ring"
+        case .amulet: "icon-amulet"
+        case .belt: "icon-belt"
+        case .relic: "icon-relic"
+        case .necklace: "icon-amulet"
+        case .ring: "icon-ring"
         case .consumable: "flask.fill"
         }
     }

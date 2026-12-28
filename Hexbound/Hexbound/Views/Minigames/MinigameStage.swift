@@ -99,7 +99,7 @@ struct MinigameBetDock: View {
                 Spacer()
                 Button(action: onInfo) {
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "info.circle")
+                        GameGlyph("info.circle")
                         Text(infoTitle)
                     }
                     .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -126,7 +126,7 @@ struct MinigameBetDock: View {
 
     private var stepper: some View {
         HStack(spacing: 0) {
-            stepButton(systemName: "minus", label: "Lower bet", enabled: canLower) {
+            stepButton(glyph: "minus", label: "Lower bet", enabled: canLower) {
                 selectedBet = bets[index - 1]
             }
             VStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
@@ -162,7 +162,7 @@ struct MinigameBetDock: View {
                 @unknown default: break
                 }
             }
-            stepButton(systemName: "plus", label: "Raise bet", enabled: canRaise) {
+            stepButton(glyph: "plus", label: "Raise bet", enabled: canRaise) {
                 selectedBet = bets[index + 1]
             }
         }
@@ -178,13 +178,13 @@ struct MinigameBetDock: View {
         .opacity(isLocked ? DarkFantasyTheme.opacityHeavy : 1)
     }
 
-    private func stepButton(systemName: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func stepButton(glyph: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button {
             HapticManager.light()
             SFXManager.shared.play(.uiTap)
             action()
         } label: {
-            GameGlyph(systemName)
+            GameGlyph(glyph)
                 .font(DarkFantasyTheme.cardTitle.weight(.bold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .frame(width: 44, height: LayoutConstants.buttonHeightLG)
@@ -237,7 +237,7 @@ struct MinigameInfoSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .frame(width: 44, height: 44)

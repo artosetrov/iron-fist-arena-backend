@@ -162,7 +162,7 @@ struct TalentDetailSheet: View {
             }
             Spacer(minLength: 0)
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close")

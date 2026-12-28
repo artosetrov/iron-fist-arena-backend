@@ -245,7 +245,7 @@ struct StanceSelectorDetailView: View {
             HStack(spacing: LayoutConstants.spaceMD) {
                 // Match bonus
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "checkmark.circle.fill")
+                    GameGlyph("checkmark.circle.fill")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.success)
                     Text("Match:")
@@ -258,7 +258,7 @@ struct StanceSelectorDetailView: View {
 
                 // Miss bonus
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "xmark.circle.fill")
+                    GameGlyph("xmark.circle.fill")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.danger)
                     Text("Miss:")

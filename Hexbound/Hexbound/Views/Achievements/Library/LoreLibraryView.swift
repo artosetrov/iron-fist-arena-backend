@@ -532,7 +532,7 @@ struct LoreLibraryView: View {
                 Spacer()
                 // Always here, over an open page too: one tap back to the item, the map or
                 // the city the reader came from (2026-12-27, Art).
-                Button { dismiss() } label: { Image(systemName: "xmark") }
+                Button { dismiss() } label: { GameGlyph("xmark") }
                     .buttonStyle(.closeButton)
                     .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
                     .contentShape(Rectangle())

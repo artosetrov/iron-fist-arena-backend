@@ -280,7 +280,7 @@ struct DungeonVictoryView: View {
                 .minimumScaleFactor(0.8)
             HStack(spacing: LayoutConstants.spaceXS) {
                 ForEach(Array(stars.enumerated()), id: \.offset) { _, star in
-                    Image(systemName: star.earned ? "star.fill" : "star")
+                    GameGlyph(star.earned ? "star.fill" : "star")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(star.earned ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiaryAA)
                 }

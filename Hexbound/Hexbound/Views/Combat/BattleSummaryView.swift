@@ -202,7 +202,7 @@ private struct CollapsibleRoundBlock: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
 
-            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            GameGlyph(isExpanded ? "chevron.up" : "chevron.down")
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
         }

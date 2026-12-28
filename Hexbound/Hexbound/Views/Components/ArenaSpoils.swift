@@ -383,7 +383,7 @@ struct SpoilsRatingMedallion: View {
                     .scaledToFit()
                     .padding(LayoutConstants.spaceSM + 2)
             } else {
-                Image(systemName: rank.icon)
+                GameGlyph(rank.icon)
                     .font(DarkFantasyTheme.iconLarge)
                     .foregroundStyle(rank.color)
             }

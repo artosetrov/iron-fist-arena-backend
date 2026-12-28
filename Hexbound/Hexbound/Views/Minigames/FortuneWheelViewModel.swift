@@ -24,7 +24,7 @@ struct WheelSector: Identifiable {
         case 0:   return "xmark"
         case 1.5: return "star"
         case 2:   return "star.fill"
-        case 3:   return "diamond"
+        case 3:   return "diamond.fill"
         case 5:   return "crown"
         default:  return "star"
         }

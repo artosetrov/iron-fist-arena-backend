@@ -277,7 +277,7 @@ private struct NPCBubble: ViewModifier {
     private var closeStud: some View {
         if let onClose {
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)

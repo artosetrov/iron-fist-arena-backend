@@ -192,7 +192,7 @@ extension HeroDetailView {
                     HStack(spacing: LayoutConstants.spaceXS) {
                         if delta > 0 {
                             Button { HapticManager.light(); vm.decrement(stat) } label: {
-                                Image(systemName: "minus")
+                                GameGlyph("minus")
                                     .font(DarkFantasyTheme.body.bold())
                                     .foregroundStyle(DarkFantasyTheme.danger)
                             }
@@ -213,7 +213,7 @@ extension HeroDetailView {
                         Spacer(minLength: 0)
 
                         Button { HapticManager.selection(); vm.increment(stat) } label: {
-                            Image(systemName: "plus")
+                            GameGlyph("plus")
                                 .font(DarkFantasyTheme.body.bold())
                                 .foregroundStyle(DarkFantasyTheme.textOnGold)
                         }

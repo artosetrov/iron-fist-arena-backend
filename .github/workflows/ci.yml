@@ -139,6 +139,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Fixed heights against what their content needs
         run: python3 scripts/check_plate_lettering.py
+      - name: Every icon is painted, no system symbols
+        run: python3 scripts/check_painted_icons.py
 
   ios-release-config:
     name: iOS Release Config Preflight
