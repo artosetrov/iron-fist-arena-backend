@@ -64,6 +64,14 @@ struct CityTalk {
         var tale: [String] = []
         /// The Book's entry this tale is about: heard once, it is written down.
         var book: String?
+        /// A secret kept until the hero reaches this level.
+        var level: Int?
+        /// Something to do there, offered once the answer is said (the tavern: turn the
+        /// bones, go up to the room): the host's id for it, and its words on the gold plate.
+        var deed: String?
+        var deedTitle: String?
+        /// The question is the deed itself: a tap does it at once (after its answer, if any).
+        var isDeed = false
     }
 
     /// Rumours heard on this device.

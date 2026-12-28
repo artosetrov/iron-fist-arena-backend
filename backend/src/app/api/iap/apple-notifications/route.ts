@@ -140,6 +140,8 @@ async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
       if (paid === 0) {
         await dbTx.cosmetic.deleteMany({ where: { userId: row.userId, type: 'hall', refId: product.hall } })
         await dbTx.character.updateMany({ where: { userId: row.userId, heroHall: product.hall }, data: { heroHall: null } })
+        // Its nest came with it.
+        await dbTx.character.updateMany({ where: { userId: row.userId, diceNest: product.hall }, data: { diceNest: null } })
       }
     }
     return { takeGems, takeGold }

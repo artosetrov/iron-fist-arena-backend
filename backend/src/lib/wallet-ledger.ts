@@ -28,13 +28,13 @@ export const WALLET_REASONS = [
   'tutorial', 'referral', 'mail', 'bind_gift',
   // Mine and tavern
   'mine_cart', 'mine_ride', 'mine_minigame', 'mine_chest', 'mine_boost', 'mine_slot',
-  'shell_game', 'fortune_wheel', 'fortune_table',
+  'shell_game', 'fortune_wheel', 'fortune_table', 'tavern_find',
   // Shop and gear
   'shop_item', 'shop_potion', 'shop_offer', 'black_market', 'sell_item', 'repair',
   'upgrade', 'upgrade_protection', 'inventory_slots', 'stash_chest', 'focus_potion',
   // Hero
   'skill_learn', 'skill_upgrade', 'stat_points', 'stat_respec', 'talent_respec',
-  'talent_slot', 'origin_change', 'appearance', 'frame', 'hall', 'stamina_refill',
+  'talent_slot', 'origin_change', 'appearance', 'frame', 'hall', 'nest', 'stamina_refill',
   'battle_pass_premium',
   // Money and exchange
   'iap', 'iap_refund', 'gems_to_gold', 'gold_to_gems', 'account_merge',

@@ -81,6 +81,10 @@ final class CharacterSelectionViewModel {
 
         do {
             try await APIClient.shared.delete(APIEndpoints.character(id))
+            // The title screen's plate must not call a hero who is gone.
+            if let name = characters.first(where: { $0.id == id })?.characterName, LastHero.saved?.name == name {
+                LastHero.forget()
+            }
             // Remove from local list immediately
             characters.removeAll { $0.id == id }
             // The opening film and the hero count in Settings read the shared list.
