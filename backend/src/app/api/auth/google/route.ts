@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
+import { refuseBanned } from '@/lib/ban-gate'
 
 /**
  * POST /api/auth/google
@@ -55,8 +56,10 @@ export async function POST(req: NextRequest) {
     const fullName = data.user.user_metadata?.full_name ?? ''
     const existingUser = await prisma.user.findUnique({
       where: { id: data.user.id },
-      select: { id: true },
+      select: { id: true, isBanned: true },
     })
+    const refusal = refuseBanned(existingUser)
+    if (refusal) return refusal
 
     if (existingUser) {
       try {

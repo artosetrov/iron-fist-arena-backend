@@ -14,9 +14,8 @@ struct NPCTalkPanel: View {
     let portrait: String
     /// English, as everything the talk of the city is keyed by.
     let name: String
+    /// His own first words, never the narrator's about him; a thing's is the narrator's.
     let greeting: String
-    /// The first line is the narrator's, about him.
-    let isNarrated: Bool
     let topics: () -> [CityTalk.Topic]
     let bottomInset: CGFloat
     /// Opens the Book at an entry.
@@ -51,7 +50,7 @@ struct NPCTalkPanel: View {
     private var hasMore: Bool { told < tale.count }
     private var isTyping: Bool { typing.isBusy(with: line) }
     /// His own words, not the narrator's.
-    private var isHisWord: Bool { !isThing && !isAside && (answer != nil || !isNarrated) }
+    private var isHisWord: Bool { !isThing && !isAside }
 
     var body: some View {
         GeometryReader { geo in

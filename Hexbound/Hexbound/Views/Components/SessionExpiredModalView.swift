@@ -8,11 +8,11 @@ struct SessionExpiredModalView: View {
 
     var body: some View {
         ForgedDialogView(
-            title: "Session Expired",
+            title: "You were signed out",
             medal: .padlock,
-            message: "Your session has ended. Log in again to continue.",
+            message: "Sign in again and your hero is where you left him.",
             actions: [
-                ForgedDialogAction(title: "Log In") {
+                ForgedDialogAction(title: "Sign in") {
                     HapticManager.medium()
                     appState.dismissSessionExpiredAndLogout()
                 },

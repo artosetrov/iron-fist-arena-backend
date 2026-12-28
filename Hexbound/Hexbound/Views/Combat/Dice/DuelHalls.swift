@@ -132,7 +132,7 @@ enum DuelHall {
     ]
 }
 
-/// The two halls of a fight; the board draws their nests.
+/// One key for each side of a fight: the two halls, or the nests round the dice.
 struct DuelHallPair: Equatable {
     var foe: String
     var mine: String

@@ -22,7 +22,7 @@ struct DiceTable3DView: View {
     /// Full screen (the duel): no rounded clip, the tabletop runs to the edges.
     var fullBleed = false
     /// Whose nests are drawn on the mat.
-    let halls: DuelHallPair
+    let nests: DuelHallPair
 
     @State private var scene = DiceTableScene()
     @State private var touching = false
@@ -33,12 +33,12 @@ struct DiceTable3DView: View {
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
          frameInsets: EdgeInsets = EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4),
          fullBleed: Bool = false,
-         halls: DuelHallPair) {
+         nests: DuelHallPair) {
         _vm = Bindable(wrappedValue: vm)
         self.hideEndCard = hideEndCard
         self.frameInsets = frameInsets
         self.fullBleed = fullBleed
-        self.halls = halls
+        self.nests = nests
     }
 
     var body: some View {
@@ -99,7 +99,7 @@ struct DiceTable3DView: View {
             scene.resume()
             let model = vm
             scene.onTapDie = { [weak model] slot in model?.tapTableDie(slot) }
-            scene.setMat(vm.tableMat, nests: halls)
+            scene.setMat(vm.tableMat, nests: nests)
             scene.stageWhenReady(vm.tableMat)
             scene.setFrameInsets(Self.uiInsets(frameInsets))
             if vm.opensWithCurtain && vm.match == nil {
@@ -119,8 +119,8 @@ struct DiceTable3DView: View {
             vm.detachTable(scene)
             scene.teardown()
         }
-        .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat, nests: halls) }
-        .onChange(of: halls) { _, nests in scene.setMat(vm.tableMat, nests: nests) }
+        .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat, nests: nests) }
+        .onChange(of: nests) { _, laid in scene.setMat(vm.tableMat, nests: laid) }
         .onChange(of: frameInsets) { _, insets in scene.setFrameInsets(Self.uiInsets(insets)) }
     }
 
