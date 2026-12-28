@@ -33,6 +33,8 @@ struct LoreContentsPage: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(language("\(open) of \(total) pages open", "Открыто страниц: \(open) из \(total)"))
 
+                    if volume.id == LoreVolume.placesId, WorldDeed.isAvailable { LoreDeedsLink(model: model) }
+
                     ForEach(chapters) { chapter in
                         Text(chapter.name.uppercased())
                             .font(DarkFantasyTheme.loreLabel)

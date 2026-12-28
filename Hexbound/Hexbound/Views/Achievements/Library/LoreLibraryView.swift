@@ -216,6 +216,7 @@ struct LoreLibraryView: View {
             .foregroundStyle(DarkFantasyTheme.loreGold)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .frame(width: rect.width, height: rect.height, alignment: .leading)
             .offset(x: rect.minX, y: rect.minY)
     }
@@ -415,7 +416,7 @@ struct LoreLibraryView: View {
     private var sheet: Int {
         switch model.page {
         case .entry(let id), .thing(let id): id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 3 } + 1
-        case .contents, .scrolls: 3
+        case .contents, .deeds, .scrolls: 3
         }
     }
 
@@ -453,6 +454,8 @@ struct LoreLibraryView: View {
                 LoreEntryPage(model: model, entry: entry, heroLevel: heroLevel, onTravel: { travel(to: $0) })
                     .id(id)
             }
+        case .deeds:
+            LoreDeedsPage(model: model, onTravel: { travel(to: $0) })
         case .scrolls:
             LoreScrollsPage(language: language)
         }
@@ -535,6 +538,7 @@ struct LoreLibraryView: View {
 
     private var backWord: String {
         if model.pageBehind != nil { return language("Back to the page", "Назад к странице") }
+        if model.isFromDeeds { return language("Back to the list", "Назад к списку") }
         return model.taken == .scrolls ? language("Roll it up", "Свернуть") : language("Back on the shelf", "На полку")
     }
 

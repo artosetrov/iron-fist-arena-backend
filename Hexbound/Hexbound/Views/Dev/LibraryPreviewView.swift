@@ -80,6 +80,17 @@ struct LibraryPreviewView: View {
                 await stop("\(page) \(step)")
             }
         }
+        // The list of the deeds: from its row in the contents, down to a place's rules and back.
+        model.showContents()
+        try? await Task.sleep(for: .seconds(2))
+        model.pick(LoreVolume.volumes[LoreVolume.placesId])
+        await stop("the places")
+        model.turnToDeeds()
+        await stop("the deeds")
+        model.turnToRules(of: "pine-trail", deed: "pines")
+        await stop("the rules from the deeds")
+        model.goBack()
+        await stop("the deeds again")
         // The arrow on a page: straight to the shelves.
         model.goBack()
         await stop("shelves again")

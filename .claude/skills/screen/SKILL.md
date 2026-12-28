@@ -25,6 +25,7 @@ Owns iOS client quality: SwiftUI implementation, state management, performance, 
 Run Guardian agent checks:
 - All colors from `DarkFantasyTheme`?
 - All spacing from `LayoutConstants`?
+- Words clear of their frame (`Hexbound/CLAUDE.md` → *Spacing in new interface*, `python3 scripts/check_plate_lettering.py`)?
 - All buttons from `ButtonStyles`?
 - Ornamental patterns correct?
 - `.compositingGroup()` after ornamental stacks?

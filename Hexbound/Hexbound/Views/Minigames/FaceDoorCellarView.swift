@@ -42,6 +42,8 @@ struct FaceDoorCellarView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
+        // The bright stones of the cellar turned the clock black.
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton().steppedAside(card != nil)
@@ -52,6 +54,7 @@ struct FaceDoorCellarView: View {
                     .font(language.sectionFont)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .subtleShadow()
             }
         }
