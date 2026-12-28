@@ -238,8 +238,26 @@ final class CurrencyFlightCenter {
     private(set) var puffs: [FlightPuff] = []
     private(set) var strikes: [RepairStrike] = []
 
+    /// The part of `offset` that no coin carries yet (`withhold`).
+    @ObservationIgnored private var held: [FlightCurrency: Int] = [:]
     @ObservationIgnored private var flightTasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private var refusalTask: Task<Void, Never>?
+
+    // MARK: - Held back
+
+    /// Credited already, but a ceremony will hand it over: the wallet keeps showing the balance
+    /// without it until `release()`.
+    func withhold(_ currency: FlightCurrency, _ amount: Int) {
+        guard amount > 0 else { return }
+        held[currency, default: 0] += amount
+        offset[currency, default: 0] -= amount
+    }
+
+    /// The ceremony is at its hand-over (call `gain` in the same breath), or it was left.
+    func release() {
+        for (currency, amount) in held { offset[currency, default: 0] += amount }
+        held = [:]
+    }
 
     // MARK: - Gain
 
@@ -506,6 +524,7 @@ final class CurrencyFlightCenter {
         flights.removeAll { $0.currency == currency }
         tags.removeAll { $0.currency == currency }
         offset[currency] = 0
+        held[currency] = nil
     }
 
     // MARK: - Pieces

@@ -29,6 +29,7 @@
 		F1593EEB828949028528D6DB /* WorldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */; };
 		E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */; };
 		C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */; };
+		9E57B0A4D0000000000000B2 /* QuestBoardPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */; };
 		FACED00B0000000000000B07 /* FaceDoorPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */; };
 		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
 		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
@@ -714,6 +715,7 @@
 		7C0CB8244C4F165DC21823B7 /* GuideOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87ED6D356573F8512CD4230 /* GuideOverlayView.swift */; };
 		D937315160EE56DD09107C1C /* GuideManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C83A9FB23316006293C2319 /* GuideManager.swift */; };
 		D5FCCD5B068D7267F747AA45 /* chest_open_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3A8B754E0EA032863283E957 /* chest_open_2.caf */; };
+		9E57B0A4D0000000000000B1 /* QuestBoardDone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E57B0A4D0000000000000A1 /* QuestBoardDone.swift */; };
 		D788C260A8580D588409DD3A /* DailyQuestsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903A21125F97518656FFCDB6 /* DailyQuestsDetailView.swift */; };
 		D8911F262CCE44C45338CEF1 /* SessionSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200396381DBAD59E7A4E025A /* SessionSummaryView.swift */; };
 		D8A4769BCC75756BFE3517E8 /* NPCHintManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B6038D9BA5B1E57ED479BB /* NPCHintManager.swift */; };
@@ -866,6 +868,7 @@
 		0A10315BC6784EF8902FEC60 /* WorldPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldPreviewView.swift; sourceTree = "<group>"; };
 		E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPreviewView.swift; sourceTree = "<group>"; };
 		C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPreviewView.swift; sourceTree = "<group>"; };
+		9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBoardPreviewView.swift; sourceTree = "<group>"; };
 		FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceDoorPreviewView.swift; sourceTree = "<group>"; };
 		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
 		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
@@ -1290,6 +1293,7 @@
 		8E88E6579AE4331AE8DC2F07 /* LevelUpModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelUpModalView.swift; sourceTree = "<group>"; };
 		8EF4AED0FE3D95B79C277E1C /* pouch_drop.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = pouch_drop.caf; sourceTree = "<group>"; };
 		8EF87EF6BC5CC46BDC1C4C18 /* scroll_unfurl.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = scroll_unfurl.caf; sourceTree = "<group>"; };
+		9E57B0A4D0000000000000A1 /* QuestBoardDone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBoardDone.swift; sourceTree = "<group>"; };
 		903A21125F97518656FFCDB6 /* DailyQuestsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuestsDetailView.swift; sourceTree = "<group>"; };
 		904DC67AA32D06A067C8D60D /* seal_stamp.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = seal_stamp.caf; sourceTree = "<group>"; };
 		B01DA88A22520560E41DBB0C /* wax_stamp.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wax_stamp.caf; sourceTree = "<group>"; };
@@ -2103,6 +2107,7 @@
 				E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */,
 				C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */,
 				FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */,
+				9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
 			);
@@ -2870,6 +2875,7 @@
 			isa = PBXGroup;
 			children = (
 				903A21125F97518656FFCDB6 /* DailyQuestsDetailView.swift */,
+				9E57B0A4D0000000000000A1 /* QuestBoardDone.swift */,
 				851C837AEE3485F0447C5271 /* DailyQuestsViewModel.swift */,
 			);
 			path = Quests;
@@ -3378,6 +3384,7 @@
 				E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */,
 				C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */,
 				FACED00B0000000000000B07 /* FaceDoorPreviewView.swift in Sources */,
+				9E57B0A4D0000000000000B2 /* QuestBoardPreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
 				941F9A9BC1C17F6006E85B3E /* AppConstants.swift in Sources */,
@@ -3557,6 +3564,7 @@
 				0B58867E1D94FBCA4EEB8006 /* DailyLoginPopupViewModel.swift in Sources */,
 				3C8A6DC65114A00F9500E380 /* DailyLoginService.swift in Sources */,
 				D788C260A8580D588409DD3A /* DailyQuestsDetailView.swift in Sources */,
+				9E57B0A4D0000000000000B1 /* QuestBoardDone.swift in Sources */,
 				DB86BDEC5E673543B20F30E7 /* DailyQuestsViewModel.swift in Sources */,
 				1BDC4E98CDE7ACA78658823C /* DarkFantasyTheme.swift in Sources */,
 				3449F508531BAD61DC33733A /* Difficulty.swift in Sources */,

@@ -83,6 +83,8 @@ final class AppState {
     var mainPath = NavigationPath()
     /// Where the hero's screen leads back to (`openHero(from:)`).
     var heroPlace: HeroPlace = .city
+    /// Where the finished quest board leads back to (`openQuests(from:)`).
+    var questsPlace: HeroPlace = .city
     /// Where a seal in the Book sends the hero: the world map rides there and clears it.
     var worldGoal: LorePlace?
     /// Goes up when the Book takes the hero somewhere: a sheet it was opened from closes.

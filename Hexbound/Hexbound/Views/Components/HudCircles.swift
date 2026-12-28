@@ -77,6 +77,8 @@ private struct HudCircleStyle: ButtonStyle {
 struct HudCommonCircles: View {
     /// The tour of the city lights the Tribute.
     var isTourStop = false
+    /// Which of the two places the circles stand in.
+    var place = HeroPlace.city
 
     @Environment(AppState.self) private var appState
 
@@ -99,7 +101,7 @@ struct HudCommonCircles: View {
             count: appState.cachedTypedQuests?.filter(\.canClaim).count ?? 0
         ) {
             tap()
-            appState.mainPath.append(AppRoute.dailyQuests)
+            appState.openQuests(from: place)
         }
 
         HudCircle(icon: "hud-circle-letters", label: "Letters", count: appState.unreadMailCount) {
