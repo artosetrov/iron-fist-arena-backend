@@ -573,6 +573,14 @@ Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. 
 
 Wallet reason `world_find`. What was taken is remembered by the account, a mark for every place and one for the gem of the week (R6.7). Guard: `tests/economy/world-finds-share.test.ts`.
 
+### R25. The door with a face
+
+Art, 2026-12-28: at level 4 a quest opens the Descent (`face-door.ts`). It pays little, once:
+
+- **The Knot** (300 HP, level 4): 60 XP, once per hero, and the half of a jaw the quest needs. No gold, no loot roll, no stamina: a quest must not stall on an empty bar, and a lost fight pays nothing.
+- **Two purses in its nest**, 0.3 of an arena win each, once per **account** (`account-once.ts`): a hero deleted and made again finds the nest empty. Wallet reason `dungeon_find`.
+- **The first descent is free**: 30 stamina, once per hero.
+
 ### R24. The hand pays for Skargath, and five bosses hold the hand
 
 Art, 2026-12-26: a piece of Skargath's Hide on every win, never the same one again; one hand serves several wins; **no daily limit**. The bones are the limit (`skargath/raid.ts`), shut behind the `skargath_raid` flag.
@@ -610,6 +618,7 @@ Quick reference for code reviewers:
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
 | R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
+| R25 | `KNOT`, `purseGold()` (`face-door.ts`) |
 | R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |

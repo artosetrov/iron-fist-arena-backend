@@ -32,6 +32,9 @@ export const ACCOUNT_ONCE = {
   'quest:try_tavern': -1105,
   'quest:explore_endgame': -1106,
   'quest:join_guild': -1107,
+  // The purses in the Knot's nest (face-door.ts).
+  'faceDoor:purse1': -1201,
+  'faceDoor:purse2': -1202,
 } as const
 
 export type AccountOnceKey = keyof typeof ACCOUNT_ONCE

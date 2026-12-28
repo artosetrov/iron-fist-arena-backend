@@ -31,7 +31,7 @@ enum BuildingUnlockConfig {
         "achievements": 2,     // first post-tutorial reward loop
         "dungeon": 4,          // first PvE branch
         "gold-mine": 6,        // idle loop
-        "tavern": 6,           // minigame/social beat
+        "tavern": 4,           // with the dungeon: Gretta gives the quest that opens it
         "battlepass": 8,       // long-term progression
         "ranks": 8,            // leaderboard layer
         "guild-hall": 12,      // social hub

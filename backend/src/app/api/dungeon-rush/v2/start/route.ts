@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
+import { enterFaceDoor } from '@/lib/game/face-door'
 import { DESCENT, DESCENT_DUNGEON_ID } from '@/lib/game/descent/content'
 import { createRun, isDescentState, type DescentState } from '@/lib/game/descent/engine'
 import { runScaleFor, serializeState } from '@/lib/game/descent/server'
@@ -12,7 +13,8 @@ import { buildDescentView } from '@/lib/game/descent/view'
 
 /**
  * POST /api/dungeon-rush/v2/start — begin a Descent run (or resume the active one).
- * Costs DESCENT.STAMINA_COST stamina when a new run is created.
+ * Costs DESCENT.STAMINA_COST stamina when a new run is created; the first one
+ * after the door with a face was opened is free (lib/game/face-door.ts).
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -30,6 +32,8 @@ export async function POST(req: NextRequest) {
     const characterId = typeof body?.character_id === 'string' ? body.character_id : null
     // Sent by apps that can draw the living rooms (1.0.7+); older ones get the runs they know.
     const living = body?.living === true
+    // Sent by apps that show the door with a face; for older ones it stands open.
+    const knowsDoor = body?.door === true
     if (!characterId) {
       return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
     }
@@ -57,17 +61,21 @@ export async function POST(req: NextRequest) {
         await tx.dungeonRun.delete({ where: { id: active.id } })
       }
 
+      const door = await enterFaceDoor(tx, characterId, knowsDoor)
+      if (door.shut) throw new Error('DOOR_SHUT')
+      const cost = door.free ? 0 : DESCENT.STAMINA_COST
+
       const stamina = await calculateCurrentStamina(
         character.current_stamina,
         character.max_stamina,
         character.last_stamina_update ?? new Date(),
       )
-      if (stamina.stamina < DESCENT.STAMINA_COST) {
-        throw new Error(`STAMINA:Not enough stamina. Need ${DESCENT.STAMINA_COST}, have ${stamina.stamina}`)
+      if (stamina.stamina < cost) {
+        throw new Error(`STAMINA:Not enough stamina. Need ${cost}, have ${stamina.stamina}`)
       }
       await tx.character.update({
         where: { id: characterId },
-        data: { currentStamina: stamina.stamina - DESCENT.STAMINA_COST, lastStaminaUpdate: new Date() },
+        data: { currentStamina: stamina.stamina - cost, lastStaminaUpdate: new Date() },
       })
 
       const owner = await tx.user.findUnique({ where: { id: user.id }, select: PREMIUM_ENTITLEMENT_USER_SELECT })
@@ -83,12 +91,12 @@ export async function POST(req: NextRequest) {
           state: serializeState(state),
         },
       })
-      return { resumed: false, runId: run.id, state, staminaLeft: stamina.stamina - DESCENT.STAMINA_COST }
+      return { resumed: false, runId: run.id, state, cost, staminaLeft: stamina.stamina - cost }
     })
 
     return NextResponse.json({
       resumed: result.resumed,
-      stamina_cost: DESCENT.STAMINA_COST,
+      stamina_cost: 'cost' in result ? result.cost : DESCENT.STAMINA_COST,
       current_stamina: 'staminaLeft' in result ? result.staminaLeft : null,
       view: buildDescentView(result.runId, result.state),
     }, { status: result.resumed ? 200 : 201 })
@@ -96,6 +104,9 @@ export async function POST(req: NextRequest) {
     if (error instanceof Error) {
       if (error.message === 'NOT_FOUND' || error.message === 'FORBIDDEN') {
         return NextResponse.json({ error: 'Character not found' }, { status: 404 })
+      }
+      if (error.message === 'DOOR_SHUT') {
+        return NextResponse.json({ error: 'The door is shut. Speak to Gretta in the tavern.', code: 'DOOR_SHUT' }, { status: 409 })
       }
       if (error.message.startsWith('STAMINA:')) {
         return NextResponse.json({ error: error.message.slice(8), code: 'NO_STAMINA' }, { status: 400 })
