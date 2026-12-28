@@ -135,22 +135,9 @@ struct LoreLibraryView: View {
                     .allowsHitTesting(!isReading)
                     .accessibilityHidden(isReading)
                 header(stage)
-                if quests.isOpen {
-                    questPlate(stage)
-                } else if model.isOpen {
-                    if model.hasContentsBehind {
-                        plate(stage)
-                    } else if let page = model.pageBehind {
-                        markPlate(page, stage)
-                    }
-                }
+                footPlate(stage)
                 if !model.isLoaded, !isReading { notice(stage) }
-                if let said = quests.turnLines { QuestTurn(said: said, stage: stage, language: language).transition(.opacity) }
-                if let act = quests.card {
-                    QuestActCard(act: act, language: language) { quests.dismissCard() }
-                        .id(act.act)
-                        .transition(.opacity)
-                }
+                scenes(stage)
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
             .clipped()
@@ -560,6 +547,30 @@ struct LoreLibraryView: View {
     private func back() {
         HapticManager.light()
         if quests.isOpen { quests.close() } else { model.goBack() }
+    }
+
+    @ViewBuilder
+    private func footPlate(_ stage: LoreStage) -> some View {
+        if quests.isOpen {
+            questPlate(stage)
+        } else if model.isOpen {
+            if model.hasContentsBehind {
+                plate(stage)
+            } else if let page = model.pageBehind {
+                markPlate(page, stage)
+            }
+        }
+    }
+
+    /// What the quest book shows over everything: the well and the title cards.
+    @ViewBuilder
+    private func scenes(_ stage: LoreStage) -> some View {
+        if let said = quests.turnLines { QuestTurn(said: said, stage: stage, language: language).transition(.opacity) }
+        if let act = quests.card {
+            QuestActCard(act: act, language: language) { quests.dismissCard() }
+                .id(act.act)
+                .transition(.opacity)
+        }
     }
 
     /// The one button of a page: its volume's contents, with the page's number on it.

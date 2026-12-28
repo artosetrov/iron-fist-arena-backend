@@ -619,9 +619,9 @@ private struct QuestFinds: View {
     /// What fell off the thing in the Yard.
     private struct TornCorner: Shape {
         func path(in rect: CGRect) -> Path {
-            Path { path in
-                path.addLines([(0, 0), (0.62, 0), (0.46, 0.18), (0.52, 0.3), (0.3, 0.38), (0.2, 0.54), (0, 0.58)]
-                    .map { CGPoint(x: rect.minX + rect.width * $0.0, y: rect.minY + rect.height * $0.1) })
+            let edge: [(x: CGFloat, y: CGFloat)] = [(0, 0), (0.62, 0), (0.46, 0.18), (0.52, 0.3), (0.3, 0.38), (0.2, 0.54), (0, 0.58)]
+            return Path { path in
+                path.addLines(edge.map { CGPoint(x: rect.minX + rect.width * $0.x, y: rect.minY + rect.height * $0.y) })
                 path.closeSubpath()
             }
         }
