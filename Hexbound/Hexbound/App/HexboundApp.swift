@@ -14,9 +14,9 @@ struct HexboundApp: App {
     @State private var bootStage: BootStage? = .openingGate
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The title intro — art up from the dark, crest forms, one sheen —
+    /// The title intro — the scene up from the dark, the camera back, the crest —
     /// takes about this long; the launch never hands over before it has played.
-    private static let minimumBootDuration: Duration = .seconds(2)
+    private static let minimumBootDuration: Duration = .seconds(2.6)
 
     var body: some Scene {
         WindowGroup {
@@ -200,6 +200,14 @@ struct HexboundApp: App {
                 appDelegate.pushService = pushService
                 appDelegate.routeHandler = { route in
                     appState.handlePushRoute(route)
+                }
+
+                appState.retryLaunch = {
+                    withAnimation(.easeOut(duration: MotionConstants.fast)) { bootStage = .openingGate }
+                    let result = await checkAutoLogin()
+                    bootStage = .ready
+                    try? await Task.sleep(for: .seconds(MotionConstants.fast))
+                    finishBoot(with: result)
                 }
 
                 // Restore the session while the title screen plays its intro.
@@ -451,6 +459,10 @@ struct HexboundApp: App {
         }
 
         if result == .noTokens {
+            // The session is still there: it is the server that was not.
+            if appState.signInNotice == nil, KeychainManager.shared.refreshToken != nil {
+                appState.signInNotice = .offline
+            }
             // The sign-in actions rise into the loader's place.
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
                 bootStage = nil
