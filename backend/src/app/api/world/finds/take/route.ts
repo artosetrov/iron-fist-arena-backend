@@ -4,11 +4,13 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
 import { grantRewardEntries } from '@/lib/game/reward-grants'
-import { FIND_GAME_TYPE, FINDS_FLAG, findMark, findPay, payingToday, weekStart } from '@/lib/game/world-finds'
+import { ACCOUNT_DAY, claimAccountAgain, claimAccountDay } from '@/lib/game/account-day'
+import { FINDS_FLAG, findKind, findMark, findPay, payingToday, weekStart } from '@/lib/game/world-finds'
 
-const ERRORS: Record<string, [number, string]> = {
+const ERRORS: Record<string, [number, string, string?]> = {
   NOT_FOUND: [404, 'Character not found'],
   FORBIDDEN: [403, 'Forbidden'],
+  ALREADY_TAKEN: [409, 'Already taken today', 'ALREADY_TAKEN'],
 }
 
 /**
@@ -50,24 +52,12 @@ export async function POST(req: NextRequest) {
       if (hero.user_id !== user.id) throw new Error('FORBIDDEN')
       await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, user.id)
 
-      const gemOfTheWeek = await tx.minigameSession.findFirst({
-        where: { gameType: FIND_GAME_TYPE, claimedGems: { gt: 0 }, claimedAt: { gte: weekStart(now) }, character: { userId: user.id } },
-        select: { id: true },
-      })
-      const pay = findPay(findId, hero.level, !gemOfTheWeek)
+      if (!(await claimAccountDay(tx, user.id, findMark(findId)!, now))) throw new Error('ALREADY_TAKEN')
+      // The first gem since Monday is a gem, the next ones are gold.
+      const isGem = findKind(findId)?.gem === true
+        && (await claimAccountAgain(tx, user.id, ACCOUNT_DAY.weekGem, now, weekStart(now)))
+      const pay = findPay(findId, hero.level, isGem)
       const paid = { gold: pay.kind === 'gold' ? pay.amount : 0, gems: pay.kind === 'gem' ? pay.amount : 0 }
-      // The mark is the guard: a second claim today fails on its primary key.
-      await tx.minigameSession.create({
-        data: {
-          id: findMark(findId, user.id, now),
-          characterId,
-          gameType: FIND_GAME_TYPE,
-          status: 'claimed',
-          claimedGold: paid.gold,
-          claimedGems: paid.gems,
-          claimedAt: now,
-        },
-      })
       const granted = await grantRewardEntries(tx, {
         reason: 'world_find',
         userId: user.id,
@@ -86,11 +76,8 @@ export async function POST(req: NextRequest) {
       gems: result.gems,
     })
   } catch (error) {
-    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002') {
-      return NextResponse.json({ error: 'Already taken today', code: 'ALREADY_TAKEN' }, { status: 409 })
-    }
     const known = error instanceof Error ? ERRORS[error.message] : undefined
-    if (known) return NextResponse.json({ error: known[1] }, { status: known[0] })
+    if (known) return NextResponse.json({ error: known[1], ...(known[2] ? { code: known[2] } : {}) }, { status: known[0] })
     console.error('world find take error:', error)
     return NextResponse.json({ error: 'Failed to take the find' }, { status: 500 })
   }

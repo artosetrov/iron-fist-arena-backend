@@ -65,7 +65,7 @@ describe('live tutorial quests', () => {
   // would sit on the Hub at 0/N forever.
   const COUNTERS: Record<string, string[]> = {
     equip_gear: ['inventory/equip/route.ts'],
-    win_3_pvp: ['pvp/resolve/route.ts', 'pvp/fight/route.ts', 'pvp/revenge/[id]/route.ts'],
+    win_3_pvp: ['pvp/resolve/route.ts', 'pvp/revenge/[id]/route.ts'],
     first_dungeon: ['dungeons/fight/route.ts', 'dungeons/run/[id]/fight/route.ts'],
     start_mining: ['minigames/gold-mine/start/route.ts'],
     try_tavern: ['minigames/shell-game/guess/route.ts'],

@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   CHALLENGE_GOLD_MULTIPLIER,
+  CHALLENGES_PAID_PER_DAY,
+  challengeIsPaid,
   challengePay,
   checkChallengeEntry,
   checkRevengeEntry,
@@ -27,6 +29,33 @@ describe('pvpMatchKind', () => {
   })
 })
 
+describe('challengeIsPaid', () => {
+  const ask = (settled: number, alreadyIn?: number) => {
+    const count = vi.fn(async () => settled)
+    return { count, answer: challengeIsPaid({ pvpMatch: { count } } as never, 'me', now, alreadyIn) }
+  }
+
+  it('pays the first ten duels of the day, sent and accepted together', async () => {
+    expect(CHALLENGES_PAID_PER_DAY).toBe(10)
+    expect(await ask(9).answer).toBe(true)
+    expect(await ask(10).answer).toBe(false)
+    // Asked once the duel's own row is among them.
+    expect(await ask(10, 1).answer).toBe(true)
+    expect(await ask(11, 1).answer).toBe(false)
+  })
+
+  it('counts by the day a duel was settled on, not opened', async () => {
+    const { count, answer } = ask(0)
+    await answer
+    expect(count).toHaveBeenCalledWith({
+      where: {
+        matchType: 'challenge', status: 'completed', updatedAt: { gte: new Date('2026-12-20T00:00:00Z') },
+        OR: [{ player1Id: 'me' }, { player2Id: 'me' }],
+      },
+    })
+  })
+})
+
 describe('checkRevengeEntry', () => {
   const entry = { victimId: 'me', attackerId: 'rival', isUsed: false, expiresAt: later }
 
@@ -35,7 +64,7 @@ describe('checkRevengeEntry', () => {
   })
 
   it('refuses a missing, foreign, used, expired or mismatched entry', () => {
-    expect(checkRevengeEntry(null, 'me', 'rival', now)).toMatchObject({ ok: false, status: 404 })
+    expect(checkRevengeEntry(null, 'me', 'rival', now)).toMatchObject({ ok: false, status: 409 })
     expect(checkRevengeEntry(entry, 'someone', 'rival', now)).toMatchObject({ ok: false, status: 403 })
     expect(checkRevengeEntry({ ...entry, isUsed: true }, 'me', 'rival', now)).toMatchObject({ ok: false, status: 400 })
     expect(checkRevengeEntry({ ...entry, expiresAt: earlier }, 'me', 'rival', now)).toMatchObject({ ok: false, status: 400 })
@@ -51,7 +80,7 @@ describe('checkChallengeEntry', () => {
   })
 
   it('refuses a missing, foreign, closed or mismatched challenge', () => {
-    expect(checkChallengeEntry(null, 'me', 'rival', now)).toMatchObject({ ok: false, status: 404 })
+    expect(checkChallengeEntry(null, 'me', 'rival', now)).toMatchObject({ ok: false, status: 409 })
     expect(checkChallengeEntry(entry, 'someone', 'rival', now)).toMatchObject({ ok: false, status: 403 })
     expect(checkChallengeEntry({ ...entry, status: 'accepted' }, 'me', 'rival', now)).toMatchObject({ ok: false, status: 409 })
     expect(checkChallengeEntry(entry, 'me', 'other', now)).toMatchObject({ ok: false, status: 400 })

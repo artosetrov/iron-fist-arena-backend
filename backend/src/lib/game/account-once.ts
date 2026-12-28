@@ -22,6 +22,8 @@ export const ACCOUNT_ONCE = {
   scriptedFightGold: -1003,
   // The gift for binding a guest's hero (guest-bind.ts).
   bindGift: -1004,
+  // This player has been counted as somebody's friend (REFERRAL_BONUS).
+  countedAsFriend: -1005,
   // Starter quests (TUTORIAL_QUESTS ids).
   'quest:equip_gear': -1101,
   'quest:win_3_pvp': -1102,
@@ -58,13 +60,16 @@ export function findMark(dungeonId: string, place: number): number | null {
   return dungeon === undefined ? null : -4000 - dungeon * 100 - place
 }
 
+/** The n-th friend this account was paid for (REFERRAL_BONUS.maxReferrals). */
+export const friendMark = (n: number): number => -6000 - n
+
 /**
  * Records that this account received `key`. Returns true the first time,
  * false on every later call. ON CONFLICT DO NOTHING keeps the caller's
  * transaction usable, unlike catching a P2002.
  */
 export async function claimAccountOnce(
-  tx: Prisma.TransactionClient,
+  tx: Pick<Prisma.TransactionClient, 'milestoneClaim'>,
   userId: string,
   key: AccountOnceKey | number,
   characterId?: string,

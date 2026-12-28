@@ -25,7 +25,7 @@ export interface AchievementDef {
  */
 export const ACHIEVEMENT_CATALOG: Record<string, AchievementDef> = {
   // -------------------------------------------------------------------------
-  // PVP  (tracked in pvp/fight, pvp/resolve, pvp/revenge)
+  // PVP  (tracked in pvp/match/complete)
   // -------------------------------------------------------------------------
   pvp_first_blood: {
     target: 1,
@@ -117,7 +117,7 @@ export const ACHIEVEMENT_CATALOG: Record<string, AchievementDef> = {
   },
 
   // -------------------------------------------------------------------------
-  // Ranking  (tracked after ELO update in pvp/fight + pvp/resolve)
+  // Ranking  (tracked after the rating changes in pvp/match/complete)
   // -------------------------------------------------------------------------
   // Rank achievements are named after tiers, so their targets ARE the tier
   // floors — derived, never typed out. Note they follow the FROZEN floors, not

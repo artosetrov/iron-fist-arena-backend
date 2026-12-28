@@ -23,6 +23,8 @@ export type GuestBindConfig = Awaited<ReturnType<typeof getGuestBindConfig>>
 
 const DAY_MS = 24 * 60 * 60 * 1000
 export const GUEST_PROVIDER = 'anonymous'
+/** The address guest-login makes up for a guest. Holding it is not being bound. */
+export const GUEST_EMAIL_DOMAIN = '@guest.ironfist.local'
 export const GUEST_BIND_REQUIRED = 'GUEST_BIND_REQUIRED'
 
 /** 20270115 -> that day at 00:00 UTC; anything that is not a day -> null (no wall). */

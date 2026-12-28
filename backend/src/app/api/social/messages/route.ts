@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { containsBlockedWords } from '@/lib/moderation'
+import { isBlockedPair } from '@/lib/game/blocks'
 import type { DirectMessage } from '@prisma/client'
 
 const MAX_MESSAGES_PER_DAY = 50
@@ -26,6 +27,8 @@ type MessagesBody = {
   quick_id?: string
   sender_id?: string
 }
+
+type Sender = { id: string; userId: string }
 
 type ConversationEntry = {
   otherCharacterId: string
@@ -273,9 +276,9 @@ export async function POST(req: NextRequest) {
 
     switch (action) {
       case 'send':
-        return await handleSend(character_id, body)
+        return await handleSend(character, body)
       case 'send_quick':
-        return await handleSendQuick(character_id, body)
+        return await handleSendQuick(character, body)
       case 'mark_read':
         return await handleMarkRead(character_id, body)
       default:
@@ -287,7 +290,8 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function handleSend(senderId: string, body: MessagesBody) {
+async function handleSend(sender: Sender, body: MessagesBody) {
+  const senderId = sender.id
   const { target_id, content } = body
 
   if (!target_id) {
@@ -318,24 +322,13 @@ async function handleSend(senderId: string, body: MessagesBody) {
   // Verify target exists
   const target = await prisma.character.findUnique({
     where: { id: target_id },
-    select: { id: true, characterName: true },
+    select: { id: true, characterName: true, userId: true },
   })
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
   }
 
-  // Block check: blocked users can't message
-  const friendship = await prisma.friendship.findFirst({
-    where: {
-      OR: [
-        { userId: senderId, friendId: target_id },
-        { userId: target_id, friendId: senderId },
-      ],
-      status: 'blocked',
-    },
-  })
-
-  if (friendship) {
+  if (await isBlockedPair(prisma, sender, target)) {
     return NextResponse.json({ error: 'Cannot send message to this player' }, { status: 403 })
   }
 
@@ -372,7 +365,8 @@ async function handleSend(senderId: string, body: MessagesBody) {
   })
 }
 
-async function handleSendQuick(senderId: string, body: MessagesBody) {
+async function handleSendQuick(sender: Sender, body: MessagesBody) {
+  const senderId = sender.id
   const { target_id, quick_id } = body
 
   if (!target_id) {
@@ -396,24 +390,13 @@ async function handleSendQuick(senderId: string, body: MessagesBody) {
   // Verify target exists
   const target = await prisma.character.findUnique({
     where: { id: target_id },
-    select: { id: true, characterName: true },
+    select: { id: true, characterName: true, userId: true },
   })
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
   }
 
-  // Block check: blocked users can't message
-  const friendship = await prisma.friendship.findFirst({
-    where: {
-      OR: [
-        { userId: senderId, friendId: target_id },
-        { userId: target_id, friendId: senderId },
-      ],
-      status: 'blocked',
-    },
-  })
-
-  if (friendship) {
+  if (await isBlockedPair(prisma, sender, target)) {
     return NextResponse.json({ error: 'Cannot send message to this player' }, { status: 403 })
   }
 

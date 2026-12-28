@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseOldFight } from '@/lib/game/old-fights'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
@@ -68,6 +69,9 @@ function isFirstWinOfDay(firstWinToday: boolean, firstWinDate: Date | null): boo
  * Returns: confirmed rewards, rating changes, loot, level-up info.
  */
 export async function POST(req: NextRequest) {
+  const old = refuseOldFight()
+  if (old) return old
+
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

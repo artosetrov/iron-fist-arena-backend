@@ -50,19 +50,6 @@ export async function friendlyDuelsToday(
   })
 }
 
-/** True when either hero has blocked the other. */
-export async function isBlockedPair(
-  db: Pick<PrismaClient, 'friendship'>,
-  a: string,
-  b: string,
-): Promise<boolean> {
-  const row = await db.friendship.findFirst({
-    where: { status: 'blocked', OR: [{ userId: a, friendId: b }, { userId: b, friendId: a }] },
-    select: { id: true },
-  })
-  return row !== null
-}
-
 /**
  * One hero shared the link and the other opened it: that is both sides saying
  * yes, so they become allies. A pending request between them is accepted. A

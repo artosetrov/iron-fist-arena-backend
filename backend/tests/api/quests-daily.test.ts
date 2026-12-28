@@ -11,6 +11,8 @@ const { mockGetAuthUser, prismaMock } = vi.hoisted(() => ({
     character: { findUnique: vi.fn() },
     dailyQuest: { findMany: vi.fn(), createMany: vi.fn() },
     questDefinition: { findMany: vi.fn() },
+    $queryRawUnsafe: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -54,6 +56,7 @@ async function questsCreatedAt(level: number): Promise<CreatedQuest[]> {
   })
   prismaMock.dailyQuest.findMany
     .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([]) // once more under the hero's lock
     .mockImplementationOnce(async () =>
       created.map((quest, index) => ({
         id: `quest-${index}`,
@@ -76,6 +79,7 @@ describe('GET /api/quests/daily — the draw follows the hero level', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
+    prismaMock.$transaction.mockImplementation(async (run: (tx: typeof prismaMock) => unknown) => run(prismaMock))
     // No admin quest definitions: the built-in pool is used.
     prismaMock.questDefinition.findMany.mockResolvedValue([])
   })
@@ -132,6 +136,16 @@ describe('GET /api/quests/daily — the draw follows the hero level', () => {
         }
       }
     }
+  })
+
+  it('takes the hand another look has just dealt, and deals no second one', async () => {
+    prismaMock.character.findUnique.mockResolvedValue({ id: 'char-1', userId: 'user-1', level: 1, dailyBonusDate: null })
+    const dealt = [{ id: 'q', questType: 'pvp_wins', target: 2, progress: 0, completed: false, rewardGold: 300, rewardXp: 150, rewardGems: 0 }]
+    prismaMock.dailyQuest.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce(dealt)
+    const body = await (await get()).json()
+    expect(body.quests.map((q: { id: string }) => q.id)).toEqual(['q'])
+    expect(prismaMock.$queryRawUnsafe).toHaveBeenCalledWith(expect.stringContaining('FOR UPDATE'), 'char-1')
+    expect(prismaMock.dailyQuest.createMany).not.toHaveBeenCalled()
   })
 
   it('leaves the day alone when the hero already has quests', async () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { publicUser } from '@/lib/public-user'
+import { GUEST_EMAIL_DOMAIN } from '@/lib/game/guest-bind'
 
 /**
  * Legacy compatibility surface.
@@ -32,6 +33,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: 'User not found. Create a guest account first.' },
         { status: 404 }
+      )
+    }
+
+    // A guest with nothing but the address we made up for him stays a guest.
+    if (email.endsWith(GUEST_EMAIL_DOMAIN)) {
+      return NextResponse.json(
+        { error: 'Save your progress in Settings first.' },
+        { status: 400 }
       )
     }
 

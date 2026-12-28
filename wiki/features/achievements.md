@@ -25,7 +25,7 @@ Players earn achievements across PvP / Progression / Ranking categories; progres
 - `POST /api/achievements/claim`         — `backend/src/app/api/achievements/claim/route.ts` — batch claim completed entries
 - `POST /api/achievements/[key]/claim`   — `backend/src/app/api/achievements/[key]/claim/route.ts` — claim single achievement by key
 - `GET  /api/admin/achievements`         — `backend/src/app/api/admin/achievements/route.ts` — admin view / tuning
-- Cross-cutting hooks: `backend/src/app/api/pvp/fight/route.ts`, `/api/prestige/route.ts`, `/api/game/init/route.ts`, `/api/characters/[id]/route.ts` — fire `updateMultipleAchievements()` on relevant events
+- Cross-cutting hooks: `backend/src/app/api/pvp/match/complete/route.ts`, `/api/prestige/route.ts`, `/api/game/init/route.ts`, `/api/characters/[id]/route.ts` — fire `updateMultipleAchievements()` on relevant events
 
 ### Business logic
 
@@ -86,7 +86,7 @@ Players earn achievements across PvP / Progression / Ranking categories; progres
 - **Category → tab mapping.** iOS tab order `["PvP", "Progress", "Ranking"]` maps to backend categories `["pvp", "progression", "ranking"]`. Mismatched enum = empty tab.
 - **Dual catalog source.** `achievement-catalog.ts` (code-first fallback, deploy-gated) AND `achievement_definitions` table (admin-tunable/live text) exist in parallel — keep them aligned manually.
 - **Cosmetic claim payloads carry identifiers.** `title/frame` achievement rewards now return `reward.id` plus route-level `reward_title` / `reward_frame` so clients can present the exact cosmetic grant without inventing local lookup keys.
-- **pvp/fight vs pvp/resolve hooks.** Both endpoints fire tracking — avoid double-counting when touching either.
+- **pvp/match/complete vs pvp/resolve hooks.** Both fire tracking; `resolve` answers only while dice combat is off (`lib/game/old-fights.ts`).
 
 ## Tests / fixtures
 

@@ -30,14 +30,14 @@ describe('defenseIsPaid', () => {
     }
   })
 
-  it('counts completed fights against this hero since UTC midnight', async () => {
+  it('counts fights against this hero settled since UTC midnight', async () => {
     const { prisma, count } = db(0)
     await defenseIsPaid(prisma, 'hero', NOW, 5)
     expect(count).toHaveBeenCalledWith({
       // A friendly duel pays nobody and the Crossroads has no witnesses: neither uses up a paid defense.
       where: {
         player2Id: 'hero', status: 'completed', matchType: { notIn: ['friendly', 'deed'] },
-        playedAt: { gte: new Date('2026-12-18T00:00:00Z') },
+        updatedAt: { gte: new Date('2026-12-18T00:00:00Z') },
       },
     })
   })
@@ -52,7 +52,7 @@ describe('defenseIsPaid', () => {
 describe('arena routes', () => {
   const API = join(__dirname, '../../src/app/api/pvp')
 
-  it.each(['match/complete/route.ts', 'fight/route.ts', 'resolve/route.ts', 'revenge/[id]/route.ts'])(
+  it.each(['match/complete/route.ts', 'resolve/route.ts', 'revenge/[id]/route.ts'])(
     '%s pays the defender through the cap',
     (route) => {
       const text = readFileSync(join(API, route), 'utf8')

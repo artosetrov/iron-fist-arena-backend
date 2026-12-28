@@ -12,6 +12,7 @@ import { FIND_PLACES } from '@/lib/game/dungeon-finds'
 import { HEROES_A_DAY, HERO_SLOTS, takeHeroSlot } from '@/lib/game/hero-slots'
 import { countRidesToday, markRideUsed } from '@/lib/game/runaway-cart-store'
 import { DEED_NOTCHES, WORLD_DEEDS } from '@/lib/game/world-deeds'
+import { FIND_KINDS, PAYING_WALKERS, findMark as roadMark } from '@/lib/game/world-finds'
 import { markTable } from '../helpers/account-marks'
 
 const DUNGEONS = [
@@ -55,10 +56,15 @@ describe('a day\'s reward', () => {
       ...DUNGEONS.flatMap((d) => Array.from({ length: 10 }, (_, i) => crystalMark(d, i + 1)!)),
       ...DUNGEONS.flatMap((d) => Array.from({ length: FIND_PLACES + 1 }, (_, i) => findMark(d, i)!)),
     ]
-    const all = [...once, ...Object.values(ACCOUNT_DAY), ...uses, ...WORLD_DEEDS.map((d) => deedPaidMark(d.mark)), ...notches]
+    const road = [...FIND_KINDS.flatMap((kind) => Array.from({ length: kind.places }, (_, i) => `${kind.id}-${i}`)), ...PAYING_WALKERS]
+    const all = [
+      ...once, ...Object.values(ACCOUNT_DAY), ...uses, ...WORLD_DEEDS.map((d) => deedPaidMark(d.mark)), ...notches,
+      ...road.map((id) => roadMark(id)!),
+    ]
     expect(new Set(all).size).toBe(all.length)
     expect(Math.max(...all)).toBeLessThan(0)
     for (const d of WORLD_DEEDS) expect(d.mark > 0 && d.mark < 100, d.id).toBe(true)
+    for (const kind of FIND_KINDS) expect(kind.places, kind.id).toBeLessThanOrEqual(10)
     // Every notch reads back, and only notches are read as notches.
     expect(readNotchMark(deedNotchMark(99, 10))).toEqual({ place: 99, notch: 10 })
     const isNotchMark = (n: number) => n < ANY_NOTCH_MARK.lt && n > ANY_NOTCH_MARK.gt
