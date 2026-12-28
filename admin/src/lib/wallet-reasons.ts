@@ -40,6 +40,7 @@ export const WALLET_REASON_RU: Record<string, string> = {
   shell_game: 'Напёрстки',
   fortune_wheel: 'Колесо фортуны',
   fortune_table: 'Стол фортуны',
+  tavern_find: 'Находка Вора в таверне',
   shop_item: 'Вещи в магазине',
   shop_potion: 'Зелья',
   shop_offer: 'Акции',

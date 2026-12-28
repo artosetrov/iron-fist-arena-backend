@@ -619,6 +619,11 @@
 		B6409E22684C75EBCEB5ADB0 /* amb_cave_drip.caf in Resources */ = {isa = PBXBuildFile; fileRef = 68AB362E67BF4A3BC3868DFD /* amb_cave_drip.caf */; };
 		B68B5E43109FCCF9BCEB258D /* TavernDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7B837363250403614BE1A4F /* TavernDetailView.swift */; };
 		919C452E7E6518C91561FEDE /* TavernSceneLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CEB729334DA5EAC0A8ED31 /* TavernSceneLife.swift */; };
+		9C4418D545B5EF2AE27C568A /* TavernArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9738BDB3A40A864A6FF54B26 /* TavernArt.swift */; };
+		6838D3A1263501B8702C35BE /* TavernTalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 869F392C515446C26A16C345 /* TavernTalk.swift */; };
+		1390F7A54CB001380F0851E7 /* TavernLore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4311DB46183B063B62626F7D /* TavernLore.swift */; };
+		519BDBE7CF76E91A6C73F6BF /* TavernRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C9E1B357FC09CF755452C5 /* TavernRoom.swift */; };
+		338D55A471E3D84BB866675F /* TavernQuest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61480BBAC2B25D935B3602A8 /* TavernQuest.swift */; };
 		B68B74F158D762184A676AAB /* merchant_greet.caf in Resources */ = {isa = PBXBuildFile; fileRef = D269D22916F1CEDA9ED0476F /* merchant_greet.caf */; };
 		B7A49363F89E4A8CDB1F9601 /* DungeonRoomViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7F19FB634915B3ACA1B108 /* DungeonRoomViewModel.swift */; };
 		09CF41A0A4D2AB4DC8CCDFF0 /* DungeonTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D24752064BCC860F6A68472 /* DungeonTrailView.swift */; };
@@ -1437,6 +1442,11 @@
 		D6E64D0FCA19E4DC795606E0 /* dungeon_boss_appear_3.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = dungeon_boss_appear_3.caf; sourceTree = "<group>"; };
 		D7B837363250403614BE1A4F /* TavernDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernDetailView.swift; sourceTree = "<group>"; };
 		A1CEB729334DA5EAC0A8ED31 /* TavernSceneLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernSceneLife.swift; sourceTree = "<group>"; };
+		9738BDB3A40A864A6FF54B26 /* TavernArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernArt.swift; sourceTree = "<group>"; };
+		869F392C515446C26A16C345 /* TavernTalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernTalk.swift; sourceTree = "<group>"; };
+		4311DB46183B063B62626F7D /* TavernLore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernLore.swift; sourceTree = "<group>"; };
+		86C9E1B357FC09CF755452C5 /* TavernRoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernRoom.swift; sourceTree = "<group>"; };
+		61480BBAC2B25D935B3602A8 /* TavernQuest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TavernQuest.swift; sourceTree = "<group>"; };
 		D7CD3B4C56C4E7B4A8E0608F /* LeaderboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardService.swift; sourceTree = "<group>"; };
 		D840F788B95D762912F675DD /* combat_shield_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = combat_shield_2.caf; sourceTree = "<group>"; };
 		D8AE825199A7B4BC8DAACDA3 /* crowd_roar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_roar.caf; sourceTree = "<group>"; };
@@ -2501,6 +2511,11 @@
 				48AC5CA7EF1F3DFE816AB335 /* StashViewModel.swift */,
 				D7B837363250403614BE1A4F /* TavernDetailView.swift */,
 				A1CEB729334DA5EAC0A8ED31 /* TavernSceneLife.swift */,
+				9738BDB3A40A864A6FF54B26 /* TavernArt.swift */,
+				869F392C515446C26A16C345 /* TavernTalk.swift */,
+				4311DB46183B063B62626F7D /* TavernLore.swift */,
+				86C9E1B357FC09CF755452C5 /* TavernRoom.swift */,
+				61480BBAC2B25D935B3602A8 /* TavernQuest.swift */,
 			);
 			path = Minigames;
 			sourceTree = "<group>";
@@ -3714,6 +3729,11 @@
 				02202F303EB938D9AAD66758 /* TierBadge.swift in Sources */,
 				B68B5E43109FCCF9BCEB258D /* TavernDetailView.swift in Sources */,
 				919C452E7E6518C91561FEDE /* TavernSceneLife.swift in Sources */,
+				9C4418D545B5EF2AE27C568A /* TavernArt.swift in Sources */,
+				6838D3A1263501B8702C35BE /* TavernTalk.swift in Sources */,
+				1390F7A54CB001380F0851E7 /* TavernLore.swift in Sources */,
+				519BDBE7CF76E91A6C73F6BF /* TavernRoom.swift in Sources */,
+				338D55A471E3D84BB866675F /* TavernQuest.swift in Sources */,
 				38A8AC4DDA2330F3FF73B117 /* InlineFeedback.swift in Sources */,
 				F20220F2C416CD8228A76FBA /* ToastOverlayView.swift in Sources */,
 				BA36A80CFF55488B6026D675 /* HeraldRibbonView.swift in Sources */,

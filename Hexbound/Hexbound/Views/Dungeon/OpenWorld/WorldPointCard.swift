@@ -65,11 +65,16 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     /// Under the text: the panel, the window, the sill.
     private var stageBack: some View {
         ZStack(alignment: .top) {
-            Ellipse()
-                .fill(RadialGradient(colors: [tint.opacity(0.5), tint.opacity(0)],
-                                     center: .center, startRadius: 0, endRadius: 170))
-                .frame(width: 340, height: 260)
-                .offset(x: shape == .boss ? 40 : shape == .object ? -50 : 0, y: -110)
+            // Fades out inside its own frame on every side. A round gradient in a flat
+            // ellipse was cut at the top and drew a rim (Art, 2026-12-27).
+            EllipticalGradient(stops: [
+                .init(color: tint.opacity(0.5), location: 0),
+                .init(color: tint.opacity(0.3), location: 0.35),
+                .init(color: tint.opacity(0.09), location: 0.7),
+                .init(color: tint.opacity(0), location: 1),
+            ], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                .frame(width: 360, height: 340)
+                .offset(x: shape == .boss ? 40 : shape == .object ? -50 : 0, y: -150)
                 .allowsHitTesting(false)
             ForgedPanel()
             window
