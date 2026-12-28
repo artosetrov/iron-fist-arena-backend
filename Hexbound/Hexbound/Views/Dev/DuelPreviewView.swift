@@ -28,6 +28,7 @@ import SwiftUI
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
+/// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -135,6 +136,22 @@ struct DuelPreviewView: View {
                 cacheRivals()
                 rival = "r-horns"
                 await Self.lateScreen("nest of a rival")
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("purse-low") {
+                UserDefaults.standard.set(true, forKey: AppConstants.udNPCMerchantDismissed)
+                NPCHintManager.shared.markSeen([.shop], for: MockData.character.id)
+                appState.currentCharacter?.currentStamina = 9
+                appState.currentCharacter?.maxStamina = 180
+                purse = ("purse low tavern", .tavern)
+                // The plate blinks: more than one moment of it.
+                for look in 1...3 { await Self.lateScreen("purse low tavern \(look)") }
+                purse = nil
+                hud = .city
+                for look in 1...2 { await Self.lateScreen("purse low hub \(look)") }
+                hud = nil
+                purse = ("purse low shop", .shop)
+                await Self.lateScreen("purse low shop")
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("purse") {
