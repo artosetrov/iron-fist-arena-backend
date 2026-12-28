@@ -122,6 +122,8 @@ struct AppearanceEditorDetailView: View {
         }
         .animation(.easeOut(duration: MotionConstants.overlayFade), value: isAsking)
         .navigationBarBackButtonHidden(true)
+        // Without it the bar keeps an empty line for a large title: 52 pt off the stage.
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -611,11 +613,18 @@ private struct AppearancePurchaseCard: View {
     @ViewBuilder
     private var picture: some View {
         if case .nest(let key) = item.art {
+            let side = Self.window * 1.3
             ZStack {
-                DiceNestImage(key: key, side: Self.window * 1.3)
+                // The card's edge runs behind it.
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .fill(DarkFantasyTheme.bgAbyss)
+                    .frame(width: side * 0.8, height: side * 0.8)
+                DiceNestImage(key: key, side: side)
                 DiceDieView(kind: .attack, face: 0, runeAsset: nil, size: Self.window * 0.72, look: .standard(characterClass))
             }
+            .compositingGroup()
             .shadow(color: rarityColor.opacity(0.4), radius: 14)
+            .padding(.top, -LayoutConstants.spaceLG - Self.rise)
             .accessibilityHidden(true)
         } else {
             arch

@@ -247,6 +247,8 @@ struct AppearanceStrip: View {
             onPick(item)
         } label: {
             AppearanceSlot(item: item, characterClass: characterClass, side: LayoutConstants.appearanceSlot)
+                // One silhouette: else the frame throws its light inside, over the picture.
+                .compositingGroup()
                 .dualShadow(
                     glowColor: isSelected ? DarkFantasyTheme.goldBright.opacity(0.85) : .clear,
                     glowRadius: 10,

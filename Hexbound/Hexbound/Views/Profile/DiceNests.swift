@@ -78,22 +78,21 @@ struct DiceNestBoard: View {
     var body: some View {
         let height = width * Self.aspect
         ZStack {
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(LinearGradient(colors: [DarkFantasyTheme.bgSecondary, DarkFantasyTheme.bgAbyss], startPoint: .top, endPoint: .bottom))
             Image(mat.asset)
                 .resizable()
                 .scaledToFill()
-                .frame(width: width - 20, height: height - 20)
+                .frame(width: width - 24, height: height - 28)
                 .brightness(-0.08)
                 .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(DarkFantasyTheme.goldDim, lineWidth: 2)
             HStack(spacing: width * 0.1) {
                 place(.attack, face: faces.0, tilt: -3)
                 place(.guardDie, face: faces.1, tilt: 2)
             }
         }
+        // The board shows more of itself in front than behind.
+        .offset(y: -4)
         .frame(width: width, height: height)
+        .background(wood)
         .rotation3DEffect(.degrees(reduceMotion ? 0 : 16), axis: (x: 1, y: 0, z: 0), perspective: 0.45)
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 16, y: 12)
         .contentShape(Rectangle())
@@ -102,6 +101,18 @@ struct DiceNestBoard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Your two dice in their nests")
         .accessibilityAction(named: "Roll") { if isLive { roll() } }
+    }
+
+    /// The board itself: the duel's dark wood, its front edge in the light.
+    private var wood: some View {
+        let shape = RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
+        return shape
+            .fill(LinearGradient(stops: [
+                .init(color: DarkFantasyTheme.duelBoard, location: 0.88),
+                .init(color: DarkFantasyTheme.duelBoardEdge, location: 0.92),
+                .init(color: DarkFantasyTheme.bgAbyss, location: 1),
+            ], startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(DarkFantasyTheme.duelBoardEdge, lineWidth: 2))
     }
 
     private func place(_ kind: DiceKind, face: Int, tilt: Double) -> some View {
@@ -160,9 +171,12 @@ struct DiceNestStage: View {
         // rises when his picture lands.
         let portrait = boss.flatMap { EnemyPortraitResolver.bossAsset(named: $0) }
         GeometryReader { geo in
-            let width = min(geo.size.width - 2 * LayoutConstants.screenPadding, (geo.size.height - plateHeight) * 0.62 / DiceNestBoard.aspect, 400)
+            let room = geo.size.height - plateHeight
+            // On a short phone the board takes more of the room, the boss less.
+            let share: CGFloat = room < 220 ? 0.7 : 0.62
+            let width = min(geo.size.width - 2 * LayoutConstants.screenPadding, room * share / DiceNestBoard.aspect, 400)
             let height = width * DiceNestBoard.aspect
-            let head = min(width * 0.66, geo.size.height - plateHeight - height * 0.72)
+            let head = min(width * 0.66, room - height * 0.72)
             ZStack(alignment: .bottom) {
                 if let portrait, head > 40 {
                     Image(portrait)
@@ -179,7 +193,7 @@ struct DiceNestStage: View {
                 DiceNestBoard(nest: nest, characterClass: characterClass, width: width)
             }
             .animation(MotionConstants.snappy, value: nest)
-            .frame(width: geo.size.width, height: geo.size.height - plateHeight, alignment: .bottom)
+            .frame(width: geo.size.width, height: room, alignment: .bottom)
         }
     }
 }
