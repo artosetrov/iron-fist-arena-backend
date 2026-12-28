@@ -15,11 +15,12 @@ struct DiceTabView: View {
     @Bindable var vm: DiceTabViewModel
     /// Jump to the TALENTS tab (to unlock a rune).
     var onOpenTalents: () -> Void = {}
+    @State private var bookLink: LoreLink?
 
     var body: some View {
         VStack(spacing: LayoutConstants.sectionGap) {
             if let data = vm.data {
-                intro(data)
+                rules
                 diePanel(.attack, data: data)
                 diePanel(.guardDie, data: data)
             } else if vm.isLoading {
@@ -41,61 +42,27 @@ struct DiceTabView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
+        .fullScreenCover(item: $bookLink) { link in
+            LoreLibraryView(opening: link.id, openingRule: LoreHowTo.runesStep).environment(appState)
+        }
     }
 
     // MARK: - How it works
 
-    /// Three steps, each with its picture, instead of one paragraph nobody
-    /// read (Art, 2026-12-21: "не понятно что это и как этим пользоваться").
-    private func intro(_ data: DiceLoadoutResponse) -> some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            Text("How Your Dice Work")
-                .font(DarkFantasyTheme.section)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-            ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
-            howStep(1, image: "dice-showcase-attack",
-                    title: "You roll two dice",
-                    text: "The attack die picks where you strike; the guard die picks what you cover.")
-            howStep(2, image: "rune-socket-empty",
-                    title: "Set runes on faces",
-                    text: "Tap a face below. When that face lands in a fight, its rune fires.")
-            howStep(3, image: "rune-socket-locked",
-                    title: "Get runes in Talents",
-                    text: "Runes are unlocked in Talents. Setting or moving one is free, any time out of combat.")
+    /// The rules live in the Library, with pictures (Art, 2026-12-28): the page opens at the
+    /// runes. Three steps of text used to push the dice themselves off the screen.
+    private var rules: some View {
+        WorldBookLink(volume: Self.cityVolume, title: "How Dice Work") {
+            SFXManager.shared.play(.scrollUnfurl)
+            HapticManager.light()
+            bookLink = LoreLink(id: "arena")
         }
-        .padding(LayoutConstants.spaceMD)
+        .accessibilityHint("Opens the Library at the rules of the dice")
         .frame(maxWidth: .infinity, alignment: .leading)
-        .forgedWell()
     }
 
-    private func howStep(_ n: Int, image: String, title: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-            Image(image)
-                .resizable().scaledToFit()
-                .frame(width: 30, height: 30)
-                .frame(width: 44, height: 44)
-                .background(ForgedIconPlate(kind: .round))
-                .overlay(alignment: .topLeading) {
-                    Text("\(n)")
-                        .font(DarkFantasyTheme.numeral)
-                        .foregroundStyle(DarkFantasyTheme.textOnGold)
-                        .frame(width: 20, height: 20)
-                        .background(Circle().fill(DarkFantasyTheme.goldBright))
-                        .offset(x: -4, y: -4)
-                }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text(text)
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
+    /// The Arena's page stands in the City volume: its ribbon.
+    private static let cityVolume = 2
 
     // MARK: - Die panel
 
@@ -204,22 +171,36 @@ struct DiceTabView: View {
         .accessibilityLabel("\(die.used) of \(die.sockets) rune sockets used")
     }
 
+    private static let dieSide: CGFloat = 84
+
+    fileprivate static func light(of asset: String?) -> Color {
+        DiceRuneSign(asset: asset).map { Color(uiColor: $0.power.color) } ?? .clear
+    }
+
     private func faceCell(_ kind: DiceKind, face: Int, data: DiceLoadoutResponse) -> some View {
         let die = data.loadout(kind)
         let key = vm.runeKey(kind, face: face)
         let rune = data.rune(key)
-        let saving = vm.savingFace?.kind == kind && vm.savingFace?.face == face
+        // Only a wait with nothing to show for it dims the face: a rune shown early is set.
+        let isShownEarly = vm.pending?.isOn(kind, face) ?? false
+        let saving = !isShownEarly && vm.savingFace?.kind == kind && vm.savingFace?.face == face
+        let falling = vm.falling.flatMap { $0.isOn(kind, face) ? $0 : nil }
+        let landed = vm.landed.flatMap { $0.isOn(kind, face) ? $0 : nil }
         let canAddMore = die.used < die.sockets
         return Button { vm.tapFace(kind, face: face) } label: {
             VStack(spacing: LayoutConstants.spaceXS) {
                 ZStack(alignment: .bottomTrailing) {
-                    DiceDieView(kind: kind, face: face, runeAsset: rune?.asset, size: 84,
+                    DiceDieView(kind: kind, face: face, runeAsset: falling == nil ? rune?.asset : nil, size: Self.dieSide,
                                 look: .standard(appState.currentCharacter?.characterClass ?? .warrior))
+                        // A face with a rune in it stays lit in the rune's colour, a bare one does not.
+                        .shadow(color: falling == nil ? Self.light(of: rune?.asset).opacity(0.7) : .clear, radius: 9)
                     if rune == nil, canAddMore {
                         // An open socket calls for a rune: it breathes.
                         DiceFaceSocketHint()
                             .padding(2)
                     }
+                    if let falling { DiceRuneFall(asset: falling.rune.asset, die: Self.dieSide).id(falling.id) }
+                    if let landed { DiceRuneStrike(asset: landed.rune.asset, die: Self.dieSide).id(landed.id) }
                 }
                 .opacity(saving ? 0.5 : 1)
                 if let rune {
@@ -260,6 +241,64 @@ private struct DiceFaceSocketHint: View {
                 .shadow(color: DarkFantasyTheme.goldBright.opacity(0.9 * k), radius: 6 * k)
         }
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - A rune set on its face
+
+/// The stone comes down into the corner it will sit in (`DiceDieView` draws it there afterwards).
+private struct DiceRuneFall: View {
+    let asset: String
+    let die: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDown = false
+
+    var body: some View {
+        Image(decorative: asset)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: die * 0.38, height: die * 0.42)
+            .shadow(color: DiceTabView.light(of: asset), radius: 8)
+            .padding(die * 0.01)
+            .offset(y: isDown || reduceMotion ? 0 : -die * 0.9)
+            .opacity(isDown || reduceMotion ? 1 : 0.2)
+            .allowsHitTesting(false)
+            .onAppear {
+                withAnimation(.easeIn(duration: DiceTabViewModel.fallSeconds)) { isDown = true }
+            }
+    }
+}
+
+/// It strikes: a ring and sparks off the corner, gone in under a second.
+private struct DiceRuneStrike: View {
+    let asset: String
+    let die: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isSpent = false
+
+    var body: some View {
+        ZStack {
+            Image(decorative: "fx-ring")
+                .resizable()
+                .scaledToFit()
+                .frame(width: die * 1.1, height: die * 1.1)
+                .scaleEffect(isSpent || reduceMotion ? 1 : 0.3)
+            Image(decorative: "fx-sparks")
+                .resizable()
+                .scaledToFit()
+                .frame(width: die * 0.95, height: die * 0.95)
+                .scaleEffect(isSpent || reduceMotion ? 1 : 0.5)
+        }
+        .shadow(color: DiceTabView.light(of: asset), radius: 6)
+        .opacity(isSpent ? 0 : 1)
+        // Round the stone's own middle, in the die's lower right corner.
+        .frame(width: die * 0.4, height: die * 0.44)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(.easeOut(duration: MotionConstants.reward)) { isSpent = true }
+        }
     }
 }
 

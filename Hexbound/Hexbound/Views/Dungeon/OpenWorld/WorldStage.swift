@@ -55,6 +55,8 @@ final class WorldStage {
     /// Asked for before the screen has a size.
     @ObservationIgnored fileprivate var waiting: Flight?
     @ObservationIgnored var isStill = false
+    /// Whoever walks the land and what lies about on it.
+    @ObservationIgnored let folk = WorldFolk()
     /// The map of the world lies over the land: nothing is drawn under it.
     @ObservationIgnored var isCovered = false
 
@@ -85,6 +87,22 @@ final class WorldStage {
     func showAll(duration: Double) {
         fly(Flight(center: CGPoint(x: driver?.camera.center.x ?? WorldMap.size.width / 2, y: WorldMap.size.height / 2),
                    zoom: 0, duration: duration, cardHeight: 0))
+    }
+
+    /// Points of the screen per world unit now.
+    var pointsPerUnit: CGFloat { driver?.camera.zoom ?? zoom * Self.unit }
+
+    /// Keeps a point in sight over a card of this height, at the zoom he is at. Moves
+    /// nothing if it can be seen already.
+    func keep(_ point: CGPoint, above cardHeight: CGFloat, below header: CGFloat) {
+        guard let driver, driver.isReady else { return }
+        let camera = driver.camera, height = driver.view.bounds.height
+        let y = (point.y - camera.center.y) * camera.zoom + height / 2
+        let floor = height - cardHeight - LayoutConstants.spaceLG
+        guard y > floor || y < header else { return }
+        let wanted = (header + floor) / 2
+        fly(Flight(center: CGPoint(x: camera.center.x, y: point.y + (height / 2 - wanted) / camera.zoom),
+                   zoom: camera.zoom / Self.unit, duration: Self.seconds.glance, cardHeight: cardHeight))
     }
 
     /// The card went down: its room under the land goes too.
@@ -236,10 +254,16 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
             let sky = WeatherClock.shared.sky(step: step, isStill: self.stage.isStill)
             return (self.camera, self.clock, self.stage.veils(step: step), sky)
         }
+        canvas.folk = { [weak self] camera, view, veils in
+            guard let folk = self?.stage.folk else { return ([], []) }
+            return (folk.sprites(camera: camera, view: view, veils: veils), folk.darkFires)
+        }
         canvas.onStrike = { [weak self] isOmen in self?.stage.onStrike(isOmen) }
     }
 
-    private static let maxZoom: CGFloat = 1.7
+    /// Close enough for what lies about (`WorldFolk.findsShow`) to be as big as a finger. It was
+    /// 1.7 before there was anything to look at.
+    private static let maxZoom: CGFloat = 2.5
     private static let diveZoom: CGFloat = 4
 
     /// The whole height of the world fits, and the land still fills the screen.
@@ -294,6 +318,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         if stage.isCovered { return }
         if !stage.isStill { clock += step }
         frameStep += step
+        stage.folk.step(step, isStill: stage.isStill)
         advanceTrip(now: now)
         followHero()
         settleFoot(step: step)

@@ -291,6 +291,8 @@ final class DiceBattleViewModel {
     /// The fight of a place beyond the wall (the Crossroads): the go opened there
     /// (server-checked). The same duel as the arena's; no rating, the place pays.
     let deedSessionId: String?
+    /// Today's free rematch: the match just lost by a hair (server-checked).
+    let rematchOf: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -308,6 +310,7 @@ final class DiceBattleViewModel {
          challengeId: String? = nil,
          friendCode: String? = nil,
          deedSessionId: String? = nil,
+         rematchOf: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -319,6 +322,7 @@ final class DiceBattleViewModel {
         self.challengeId = challengeId
         self.friendCode = friendCode
         self.deedSessionId = deedSessionId
+        self.rematchOf = rematchOf
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -600,7 +604,8 @@ final class DiceBattleViewModel {
             revengeId: revengeId,
             challengeId: challengeId,
             friendCode: friendCode,
-            deedSessionId: deedSessionId
+            deedSessionId: deedSessionId,
+            rematchOf: rematchOf
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)

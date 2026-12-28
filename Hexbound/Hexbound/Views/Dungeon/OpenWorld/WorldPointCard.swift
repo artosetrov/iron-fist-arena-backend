@@ -204,6 +204,7 @@ struct WorldBookLink: View {
     let volume: Int
     /// Beside a place's name instead of a row of its own.
     var isCompact = false
+    var title = "In the Book"
     let action: () -> Void
 
     static let height: CGFloat = 58
@@ -216,7 +217,7 @@ struct WorldBookLink: View {
 
     var body: some View {
         Button(action: action) {
-            Text("In the Book")
+            Text(title)
                 .font(isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle)
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)

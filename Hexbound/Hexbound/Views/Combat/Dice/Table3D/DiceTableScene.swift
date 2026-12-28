@@ -113,6 +113,9 @@ final class DiceTableScene {
     private var felt: ModelEntity?
     private var stageCue: Cancellable?
     private var dice: [Slot: DieEntity] = [:]
+    /// The light a face with a rune throws on the felt, one under every die.
+    private var pools: [Slot: ModelEntity] = [:]
+    private var breathCount = 0
     private var updateSub: Cancellable?
     private var clock: Double = 0
     private var tweens: [Tween] = []
@@ -300,6 +303,10 @@ final class DiceTableScene {
             }
             root.addChild(die.entity)
             dice[slot] = die
+            let pool = ModelEntity(mesh: DiceBoardScars.plane, materials: [])
+            pool.isEnabled = false
+            root.addChild(pool)
+            pools[slot] = pool
         }
         placeInTrays()
         placeCamera()
@@ -569,6 +576,8 @@ final class DiceTableScene {
         await arrange(roll: roll)
         if let a2 = roll.o.a2 { await dropSecondAttack(face: a2) }
         inSlots = true
+        // The runes that came up flare: seen before anything is read.
+        for slot in dice.keys { flare(slot) }
         overlay.labelsVisible = true
         publishOverlay(force: true)
         roundWaiter?.resume()
@@ -699,10 +708,12 @@ final class DiceTableScene {
         }
         await tween(0.17, ease: Ease.inQuad) { k in die.entity.position = p0 + [0, 0.95 * (1 - k), 0] }
         impactFeedback(4, kind: .felt)
+        flare(slot)
     }
 
     private func settle(_ die: DieEntity, slot: Slot, geo: Int) async {
         await glide(die, to: Self.slotPosition(slot), rotation: DiceCube.upright(geo: geo), duration: 0.34, arc: 0.35)
+        flare(slot)
     }
 
     // MARK: - Clash
@@ -1089,6 +1100,74 @@ final class DiceTableScene {
         }
     }
 
+    /// The same flash when a face with a rune has just come up; a bare one stays as it is.
+    private func flare(_ slot: Slot) {
+        guard let die = dice[slot], die.sign(on: DiceCube.landedFace(die.entity.orientation)) != nil else { return }
+        pulse(slot)
+    }
+
+    // MARK: - A rune's light
+
+    /// One soft disc for all, black to white: the material gives it the colour.
+    private static let poolMask: TextureResource? = {
+        let side: CGFloat = 128
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { ctx in
+            UIColor.black.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            let steps: [(CGFloat, CGFloat)] = [(0, 1), (0.42, 0.85), (0.6, 0.38), (0.8, 0.1), (1, 0)]
+            guard let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: steps.map { UIColor(white: $0.1, alpha: 1).cgColor } as CFArray,
+                                        locations: steps.map(\.0)) else { return }
+            let mid = CGPoint(x: side / 2, y: side / 2)
+            ctx.cgContext.drawRadialGradient(fade, startCenter: mid, startRadius: 0, endCenter: mid, endRadius: side / 2, options: [])
+        }
+        return image.cgImage.flatMap { try? TextureResource.generate(from: $0, options: .init(semantic: .raw)) }
+    }()
+
+    private static var poolMaterials: [DiceRunePower: UnlitMaterial] = [:]
+
+    private static func poolMaterial(_ power: DiceRunePower) -> UnlitMaterial? {
+        if let done = poolMaterials[power] { return done }
+        guard let mask = poolMask else { return nil }
+        var material = UnlitMaterial(color: power.color)
+        material.blending = .transparent(opacity: .init(scale: 0.7, texture: .init(mask)))
+        poolMaterials[power] = material
+        return material
+    }
+
+    /// The face on top breathes; its light lies on the felt under the die and goes out
+    /// as the die leaves the table.
+    private func updateRuneLight() {
+        breathCount += 1
+        let isBeat = breathCount % 3 == 0   // materials are swapped 20 times a second, no more
+        for (index, slot) in [Slot.pa, .pd, .oa, .od, .oa2].enumerated() {
+            guard let die = dice[slot], let pool = pools[slot] else { continue }
+            let top = DiceCube.landedFace(die.entity.orientation)
+            let size = die.entity.scale.x
+            let lift = die.entity.position.y - Self.half * size
+            let near = max(0, 1 - max(0, lift) / 0.7)
+            guard die.entity.isEnabled, near > 0.02, let sign = die.sign(on: top) else {
+                pool.isEnabled = false
+                continue
+            }
+            let breath = UIAccessibility.isReduceMotionEnabled ? 0 : sin(Float(clock) * 2.4 + Float(index) * 1.3)
+            if isBeat { die.breathe(top, breath) }
+            if die.poolPower != sign.power || pool.model?.materials.isEmpty != false {
+                guard let material = Self.poolMaterial(sign.power) else { continue }
+                pool.model?.materials = [material]
+                die.poolPower = sign.power
+            }
+            pool.isEnabled = true
+            // Under the scars and the blood.
+            pool.position = [die.entity.position.x, 0.0006 + Float(index) * 0.00008, die.entity.position.z]
+            let wide = (1.5 + 0.35 * Float(sign.strength) + 0.05 * breath + 0.3 * die.extra(top)) * size * near
+            pool.scale = [wide, 1, wide]
+        }
+    }
+
     // MARK: - Touch (from SwiftUI, in the ARView's coordinates)
 
     func touchBegan(_ point: CGPoint) {
@@ -1166,6 +1245,7 @@ final class DiceTableScene {
         runTweens()
         updateBlood(Float(dt))
         updateDebris(Float(dt))
+        updateRuneLight()
         if camShake > 0 {
             camShake = max(0, camShake - Float(dt))
             placeCamera()
@@ -1476,6 +1556,12 @@ private final class DieEntity {
     private let body: ModelEntity
     private var plates: [ModelEntity] = []
     private var textures: [TextureResource?] = Array(repeating: nil, count: 6)
+    /// The runes' light on each face, and whose it is.
+    private var lights: [TextureResource?] = Array(repeating: nil, count: 6)
+    private var signs: [DiceRuneSign?] = Array(repeating: nil, count: 6)
+    private var breaths: [Float] = Array(repeating: 0, count: 6)
+    /// The colour the pool under this die wears now.
+    var poolPower: DiceRunePower?
     private var glowing: Int?
     /// What each plate wears now, so an unchanged face isn't painted again.
     private var painted = Array(repeating: false, count: 6)
@@ -1517,10 +1603,13 @@ private final class DieEntity {
         }
         for geo in 0..<6 {
             let serverFace = DiceCube.serverFace[geo]
-            let texture = DiceFaceArt.texture(.init(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look))
+            let art = DiceFaceArt.Face(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look)
+            let texture = DiceFaceArt.texture(art)
             // Asked for before every throw, mostly with nothing changed.
             guard !painted[geo] || glows[geo] != 0 || texture !== textures[geo] else { continue }
             textures[geo] = texture
+            lights[geo] = DiceFaceArt.light(art)
+            signs[geo] = art.sign
             applyMaterial(geo, glow: 0)
         }
     }
@@ -1531,11 +1620,27 @@ private final class DieEntity {
         if let face { applyMaterial(face, glow: amount) }
     }
 
+    func sign(on geo: Int) -> DiceRuneSign? { signs[geo] }
+
+    /// How far the flash of a fired rune has the face now, 0 at rest.
+    func extra(_ geo: Int) -> Float { glows[geo] }
+
+    /// A rune's light rises and falls, −1…1.
+    func breathe(_ geo: Int, _ amount: Float) {
+        breaths[geo] = amount
+        applyMaterial(geo, glow: glows[geo])
+    }
+
     private func applyMaterial(_ geo: Int, glow: Float) {
         var m = PhysicallyBasedMaterial()
         if let tex = textures[geo] {
             m.baseColor = .init(tint: .white, texture: .init(tex))
-            if glow > 0.01 {
+            if let light = lights[geo] {
+                // Always lit, so it is seen in the air and in the hand too.
+                // No colour beside the texture: RealityKit adds the two, white burnt the face out.
+                m.emissiveColor = .init(texture: .init(light))
+                m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
+            } else if glow > 0.01 {
                 m.emissiveColor = .init(color: .white, texture: .init(tex))
                 m.emissiveIntensity = glow
             }
