@@ -157,12 +157,11 @@ struct LoreClue: Identifiable {
 
     static let all: [LoreClue] = [
         // The hand: five fingers, five holders, one door (Art, 2026-12-28; skargath/fingers.ts)
+        // This page is open from level 1 and only hints; the names stand on the dragon's door (level 30).
         LoreClue("the-right-hand", .spot("The Drowned Yard"), "The little finger came ashore in the fist of one of Edric’s drowned", "Мизинец вышел на берег в кулаке одного из утопленников Эдрика"),
-        LoreClue("the-right-hand", .dungeon("scorched_mines"), "The ring finger went up with the night shift’s quota, and Magroth signed for it.", "Безымянный ночная смена сдала вместе с нормой, и Магрот за него расписался."),
-        LoreClue("the-right-hand", .dungeon("fungal_grotto"), "Mycora kept the finger and the man.", "Микора не оставила себе и палец, и нанимателя."),
+        LoreClue("the-right-hand", .spot("The Old Gallery"), "The ring finger went up with the night shift’s quota", "Безымянный ночная смена сдала вместе с нормой"),
+        LoreClue("the-right-hand", .building("black-market"), "The middle one was rented out at the black market", "Средний ходил по чёрному рынку внаём"),
         LoreClue("the-right-hand", .spot("Beast Bones"), "The index finger is in the belly of the thing by the Ribs.", "Указательный в брюхе твари у Рёбер."),
-        LoreClue("the-right-hand", .dungeon("infernal_throne"), "With the thumb, Malachar holds his goblet", "Большим Малахар держит кубок"),
-        LoreClue("the-right-hand", .dungeon("shadow_realm"), "when his throne is shut he leaves it in pledge with Nyxul", "когда трон закрыт, оставляет его в залог Никзулу"),
         LoreClue("the-right-hand", .dragon, "Gather the whole hand and the dragon’s door will open.", "Собери кисть целиком, и дверь дракона откроется."),
         LoreClue("the-hexbone", .page("the-right-hand"), "Whoever gathers the hand gathers the bone.", "Кто соберёт кисть, соберёт и кость."),
         LoreClue("the-two-bones", .page("the-right-hand"), "For attack they gather the Hexbone, five shards from five fingers.", "Для атаки собирают Кость Хексара, пять осколков из пяти пальцев."),
