@@ -402,9 +402,10 @@ struct RunePickerOverlay: View {
                 .foregroundStyle(trailingColor)
                 .multilineTextAlignment(.trailing)
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        // Its last line stood on the well's rim at 8 pt (Art, 2026-12-28).
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(minHeight: 56)
-        .padding(.horizontal, LayoutConstants.spaceXS)
         .forgedWell(tint: dim ? nil : DarkFantasyTheme.gold)
     }
 }

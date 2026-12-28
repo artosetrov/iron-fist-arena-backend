@@ -579,13 +579,7 @@ extension BattleResultCardView {
             button.action()
         } label: {
             if let caption = button.caption {
-                VStack(spacing: 0) {
-                    Text(button.title)
-                    Text(caption)
-                        .font(DarkFantasyTheme.body)
-                        .tracking(0)
-                        .opacity(0.8)
-                }
+                PlateTwoLines(title: button.title, caption: caption)
             } else if let asset = button.assetIcon {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(asset)

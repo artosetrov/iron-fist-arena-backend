@@ -53,22 +53,26 @@ struct TalentsSummaryCard: View {
                 .shadow(color: DarkFantasyTheme.goldGlow, radius: 6)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: -6) {
+            // By their ink: a tall number over a small line sat low in the strip,
+            // the small one on its rim (Art, 2026-12-28).
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
                     Text(isLoading ? "–" : "\(pointsLeft)")
                         .font(DarkFantasyTheme.talentHudPoints)
                         .foregroundStyle(pointsInk)
                         .monospacedDigit()
+                        .inkLine(30 * DarkFantasyTheme.numeralCapHeight)
                     Text(!isLoading && pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
                         .font(DarkFantasyTheme.talentLabelFont)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.talentLabelLit)
+                        .inkLine(16 * DarkFantasyTheme.numeralCapHeight)
                 }
                 Text(subline)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(sublineInk)
-                    .lineLimit(1)
                     .minimumScaleFactor(0.9)
+                    .inkLine(16 * DarkFantasyTheme.bodyCapHeight)
             }
             .screenShake(trigger: $shakes, intensity: 6)
             .animation(.easeOut(duration: MotionConstants.fast), value: refusal)

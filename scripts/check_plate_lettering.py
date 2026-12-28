@@ -19,6 +19,10 @@ the least and compares it with the room:
    of the lines, from the top of the first capital to the last baseline, must
    leave at least PLATE_AIR points of that face free.
 2. Lettering in any other fixed frame must leave at least FRAME_AIR points.
+   On a plate, two lines or more are also checked at each edge: a stack of line
+   boxes sits low, and its last line can stand on the rim while the sum still
+   fits ("Rematch / Free, once a day", Art, 2026-12-28). RIM_AIR points between
+   the ink and the rim, above and below.
 3. Lines stacked with a picture, and kit buttons, must not be taller than the
    frame they are put in. A kit button keeps its own height whatever frame it
    is given, so `.buttonStyle(.primary)` followed by `.frame(height: 44)` is
@@ -30,6 +34,8 @@ height from `Resources/Fonts`), the sizes come from `Theme/*.swift`.
 
 How it reads the code
 ---------------------
+A label or a style that a function of the same file makes (`buttonLabel(button)`,
+`.buttonStyle(resolveButtonStyle(…))`) is followed into that function.
 Swift is not parsed. Blocks are followed by their brackets, a `VStack` adds
 its children up with its spacing, every other container takes the tallest
 child, `if` / `switch` take the tallest branch, modifiers are applied in
@@ -63,8 +69,11 @@ REPORT_ALL = '--report' in sys.argv
 # Points of the face that must stay free around the ink, top and bottom together.
 PLATE_AIR = 5.0
 FRAME_AIR = 2.0
-# What the rim takes of a kit plate's height.
+# Points between the ink of two lines or more and the plate's rim, at each edge.
+RIM_AIR = 4.0
+# What the rim takes of a kit plate's height, and how much of that is on top.
 PLATE_RIM = 0.235
+PLATE_RIM_TOP = 0.115
 # Drawn with a painted piece behind them.
 PLATE_WORDS = re.compile(r'ForgedPlate|ForgedTag|ForgedIconPlate|ForgedBannerStrip|forgedWell|npcForgedPlate|fk-plate|PlateBed')
 WAIVER = re.compile(r'//\s*lettering:\s*fits')
@@ -315,6 +324,31 @@ def statements(src, start, end):
     return spans
 
 
+HELPER = re.compile(r'(?:func|var)\s+(\w+)\s*(?:\([^{]*?\))?\s*(?:->|:)\s*some\s+(View|ButtonStyle)\s*\{')
+
+
+def helpers(src):
+    """What the file's own functions make: name → (kind, body start, body end)."""
+    return {m[1]: (m[2], m.end(), match(src, m.end() - 1) - 1) for m in HELPER.finditer(src)}
+
+
+def style_of(src, args, ctx):
+    """The kit style a `.buttonStyle(...)` argument comes to, or None."""
+    word = re.match(r'\s*\.?(\w+)', args)
+    if not word:
+        return None
+    key = SHORT.get(word[1], word[1])
+    if key in BUTTON:
+        return key
+    blob = args
+    made = ctx.get('helpers', {}).get(word[1])
+    if made and made[0] == 'ButtonStyle':
+        blob = src[made[1]:made[2]]
+    # AnyButtonStyle(PrimaryButtonStyle()), alone or in a switch: the lowest plate.
+    found = [s for s in re.findall(r'AnyButtonStyle\(\s*(\w+)', blob) if s in BUTTON and BUTTON[s][0]]
+    return min(found, key=lambda s: BUTTON[s][0]) if found else key
+
+
 def modifiers(src, start, end):
     """`.name(args) { closure }` calls of a statement, in order."""
     mods, i = [], start
@@ -430,8 +464,7 @@ def measure(src, s, e, ctx):
         if name == 'font':
             inner['font'] = font_of(a) or inner.get('font')
         elif name == 'buttonStyle':
-            style = re.match(r'\s*\.?(\w+)', a)
-            style = SHORT.get(style[1], style[1]) if style else None
+            style = style_of(src, a, ctx)
             if style in BUTTON:
                 inner['font'] = font_of(BUTTON[style][1]) or inner.get('font')
 
@@ -473,6 +506,13 @@ def measure(src, s, e, ctx):
         if body:
             need = combine(measure_block(src, body[0], body[1], inner), 'z', 0.0)
 
+    elif word == base and ctx.get('helpers', {}).get(base, ('',))[0] == 'View' and base not in ctx.get('inside', ()):
+        _, a, b = ctx['helpers'][base]
+        inner['mode'], inner['spacing'] = 'z', 0.0
+        inner['inside'] = (*ctx.get('inside', ()), base)
+        need = combine(measure_block(src, a, b, inner), 'z', 0.0)
+        SCOPE.here = s
+
     blob = ' '.join(a + ' ' + ' '.join(src[x:y] for x, y in cls) for _, a, cls, _ in mods)
     painted = bool(PLATE_WORDS.search(blob))
     for name, a, _, pos in mods:
@@ -500,7 +540,7 @@ def measure(src, s, e, ctx):
                 need = need.boxed(SCOPE.value(least[1]), f'[at least {SCOPE.value(least[1]):g}]')
         elif name == 'buttonStyle':
             style = re.match(r'\s*\.?(\w+)', a)
-            key = SHORT.get(style[1], style[1]) if style else None
+            key = style_of(src, a, ctx)
             if key in BUTTON and BUTTON[key][0]:
                 judge(ctx, pos, need, BUTTON[key][0], True, f'kit button .{style[1]}')
                 need = need.boxed(BUTTON[key][0], f'[.{style[1]} {BUTTON[key][0]:g}]', button=True)
@@ -525,9 +565,18 @@ def judge(ctx, pos, need, room, painted, what):
         air = PLATE_AIR if painted else FRAME_AIR
         spare = face - used
         bad = spare < air
+        edge = ''
+        if painted and need.lines > 1:
+            # The content is centred in the plate, its ink need not be.
+            gap = (room - need.h) / 2
+            over = gap + need.top - room * PLATE_RIM_TOP
+            under = gap + need.bottom - room * (PLATE_RIM - PLATE_RIM_TOP)
+            if min(over, under) < RIM_AIR:
+                bad, spare = True, min(spare, over, under)
+                edge = f'; {over:.1f} over the ink, {under:.1f} under it, {RIM_AIR:g} wanted at each edge'
         says = (f'{need.lines} line{"s" if need.lines != 1 else ""} of ink need {used:.1f} pt, '
                 + (f'the plate\'s face is {face:.1f} of its {room:g}' if painted else f'the frame is {room:g}')
-                + f': {spare:.1f} to spare, {air:g} wanted')
+                + f': {face - used:.1f} to spare, {air:g} wanted{edge}')
     elif need.lines or need.button:
         # Lines with a picture over or under them, or a kit button: no ink to
         # count from, the boxes themselves must fit.
@@ -559,10 +608,11 @@ def main():
             SCOPE.spans.append((m.end(), end, consts))
             SCOPE.types.setdefault(m[1], {}).update(consts)
         before = len(FINDINGS)
+        made = helpers(src)
         try:
             for m in re.finditer(r'(?:var \w+: some View|func \w+\([^)]*\)\s*->\s*some View)\s*\{', src):
                 end = match(src, m.end() - 1)
-                measure_block(src, m.end(), end - 1, dict(file=rel, mode='z', spacing=0.0))
+                measure_block(src, m.end(), end - 1, dict(file=rel, mode='z', spacing=0.0, helpers=made))
         except RecursionError:
             print(f'{rel}: too deep to follow, skipped', file=sys.stderr)
         for f in FINDINGS[before:]:

@@ -29,10 +29,11 @@ struct FirstWinBonusCard: View {
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text("Win an arena duel today")
+                    Text("Win a duel today")
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
                 ForgedTag(text: "×2", icon: "icon-gold", ink: DarkFantasyTheme.goldBright, height: 26)

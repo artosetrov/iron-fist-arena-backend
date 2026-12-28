@@ -117,9 +117,12 @@ struct AchievementsDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
+                // Between the arrow and The Book it was cut to "Achieve…".
                 Text("Achievements")
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {

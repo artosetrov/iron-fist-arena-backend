@@ -293,6 +293,28 @@ extension View {
     }
 }
 
+/// A kit button's label of two lines: what it does, and what that costs
+/// ("Rematch" / "Free, once a day"). The plate is made for one line; as two
+/// line boxes the lower one stood on its rim (Art, 2026-12-28). Both are set by
+/// their ink, so the pair stands in the middle of the plate's face.
+struct PlateTwoLines: View {
+    let title: String
+    let caption: String
+
+    var body: some View {
+        VStack(spacing: 7) {
+            Text(title)
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .inkLine(DarkFantasyTheme.buttonLabelCompactSize * DarkFantasyTheme.displayCapHeight)
+            Text(caption)
+                .font(DarkFantasyTheme.uiLabel)
+                .tracking(0)
+                .opacity(0.8)
+                .inkLine(14 * DarkFantasyTheme.bodyCapHeight)
+        }
+    }
+}
+
 // MARK: - Divider
 
 /// A forged rail with a gold boss at its middle.

@@ -507,7 +507,9 @@ struct AppearanceEditorDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         case .locked(let how):
+            // A sentence, not a word: a step smaller, or it runs onto the rivets.
             Text(how)
+                .font(DarkFantasyTheme.buttonLabelCompact)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, LayoutConstants.spaceMD)
