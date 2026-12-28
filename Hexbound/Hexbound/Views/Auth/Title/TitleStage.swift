@@ -121,6 +121,12 @@ final class TitleStage {
         let now = link.timestamp
         let step = min(0.05, max(0, now - (lastTick ?? now)))
         lastTick = now
+        // Launched on a locked phone, or left: iOS throws such frames away, and a still
+        // scene draws only one.
+        guard UIApplication.shared.applicationState != .background else {
+            needsFrame = true
+            return
+        }
         guard let renderer, let canvas, let layer = canvas.ready() else { return }
         if scene.isStill, !needsFrame { return }
         needsFrame = false
