@@ -770,6 +770,20 @@ extension AppState {
         mainPath.append(AppRoute.dailyQuests)
     }
 
+    /// The Library, with nothing in hand.
+    func openLibrary(from place: HeroPlace = .city) {
+        questsPlace = place
+        mainPath.append(AppRoute.library)
+    }
+
+    /// What the day's quests have to give right now. The chest counts only once the server has
+    /// said whether it was taken.
+    var dayRewards: Int {
+        guard let quests = cachedTypedQuests, !quests.isEmpty else { return 0 }
+        let isChestReady = cachedDailyBonusReward != nil && !cachedBonusClaimedToday && quests.allSatisfy(\.rewardClaimed)
+        return quests.filter(\.canClaim).count + (isChestReady ? 1 : 0)
+    }
+
     /// The medallion on the finished board.
     func leaveQuests() {
         guard !mainPath.isEmpty else { return }

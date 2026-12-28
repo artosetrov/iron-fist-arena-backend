@@ -345,6 +345,7 @@ extension LayoutConstants {
     /// The circles down the right edge of the city and the open world.
     static let hudCircle: CGFloat = 54
     static let hudCircleIcon: CGFloat = 38
+    static let hudCircleBook: CGFloat = 44
     static let hudCircleStud: CGFloat = 24
     static let heroFilterBar: CGFloat = 44
 

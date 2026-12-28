@@ -116,7 +116,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Daily Quests | `DailyQuestsDetailView.swift` | loading, list, all-complete | Quest list + completion |
+| Library with Daily Quests | `DailyQuestsDetailView.swift` | room, book at "Today", paid board | The Library as a screen; the day's quests are a sheet of the quest book (`QuestTodayPage.swift`) |
 | Daily Login | `DailyLoginDetailView.swift` | default, claiming | Streak reward calendar |
 | Daily Login Popup | `DailyLoginPopupView.swift` | default, claiming, claimed | Auto-popup on login with streak animation |
 | Achievements | `AchievementsDetailView.swift` | loading, list | Achievement list + claim |
