@@ -39,13 +39,13 @@ struct DuelPreviewView: View {
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
     @State private var rival: String?
+    @State private var nestDrop: DiceNestWon?
+    @State private var lair: DungeonInfo?
     @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
-    @State private var nestDrop: DiceNestWon?
-    @State private var lair: DungeonInfo?
 
     var body: some View {
         ZStack {
@@ -55,6 +55,8 @@ struct DuelPreviewView: View {
             }
             if let ending { ending }
             if let rival { NavigationStack { CharacterProfileView(characterId: rival, characterName: rival) }.id(rival) }
+            if let nestDrop { NestDropView(nest: nestDrop, characterClass: .warrior) { _ in } }
+            if let lair { DungeonInfoSheet(dungeon: lair, opensLair: 1).defaultScrollAnchor(.bottom) }
             if hud == .city { NavigationStack { HubView() } }
             if hud == .map { NavigationStack { OpenWorldView() } }
             if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
@@ -70,14 +72,27 @@ struct DuelPreviewView: View {
                 }
                 .id(bindScreen)
             }
-            if let nestDrop { NestDropView(nest: nestDrop, characterClass: .warrior) { _ in } }
-            if let lair { DungeonInfoSheet(dungeon: lair, opensLair: 1).defaultScrollAnchor(.bottom) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
+            if Self.scenes.contains("nest-drop") {
+                nestDrop = DiceNestWon(key: "n-worm", name: "Down the Throat", rarity: "legendary",
+                                       lore: "Juna jumped in with a crowbar. She got as far as the heart. Not back.",
+                                       boss: "Furnace Worm", kill: 3, chance: 20)
+                try? await Task.sleep(for: .seconds(12))
+                await Self.lateScreen("nest drop")
+                nestDrop = nil
+                lair = Self.nestLair
+                await Self.lateScreen("nest in the lair")
+                lair = nil
+                cacheRivals()
+                rival = "r-horns"
+                await Self.lateScreen("nest of a rival")
+                return Self.write("[tour] end")
+            }
             if Self.scenes.contains("stat-points") {
                 appState.currentCharacter?.gems = 330
                 appState.currentCharacter?.statPoints = 0
@@ -98,21 +113,6 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
-                return Self.write("[tour] end")
-            }
-            if Self.scenes.contains("nest-drop") {
-                nestDrop = DiceNestWon(key: "n-worm", name: "Down the Throat", rarity: "legendary",
-                                       lore: "Juna jumped in with a crowbar. She got as far as the heart. Not back.",
-                                       boss: "Furnace Worm", kill: 3, chance: 20)
-                try? await Task.sleep(for: .seconds(12))
-                await Self.lateScreen("nest drop")
-                nestDrop = nil
-                lair = Self.nestLair
-                await Self.lateScreen("nest in the lair")
-                lair = nil
-                cacheRivals()
-                rival = "r-horns"
-                await Self.lateScreen("nest of a rival")
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("bind") {
