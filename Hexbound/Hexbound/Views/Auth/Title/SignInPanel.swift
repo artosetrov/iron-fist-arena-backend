@@ -204,7 +204,8 @@ struct SignInPanel: View {
             corner()
                 .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
                 .contentShape(Rectangle())
-                .padding(.top, -LayoutConstants.spaceSM)
+                // The plate is 32 in a 48 touch: the row stays as low as its title.
+                .padding(.vertical, -LayoutConstants.spaceSM)
                 .padding(.trailing, -LayoutConstants.spaceSM)
         }
     }

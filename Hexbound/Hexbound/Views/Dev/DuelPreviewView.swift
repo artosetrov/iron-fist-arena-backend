@@ -21,6 +21,7 @@ import SwiftUI
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
+/// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -133,8 +134,11 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
-            if Self.scenes.contains("title") {
-                for pose in Self.titlePoses {
+            if Self.scenes.contains("title") || Self.scenes.contains("title-scene") {
+                for pose in Self.titleMoments + (Self.scenes.contains("title") ? Self.titlePoses : []) {
+                    title = nil
+                    TitleStage.held = pose.held
+                    if case .page = pose.what { appState.isGuest = true }
                     title = pose
                     await Self.lateScreen("title \(pose.name)")
                 }
@@ -159,11 +163,25 @@ struct DuelPreviewView: View {
             case screen(face: TitleSignIn.Face?, wait: TitleSignIn.Wait? = nil, isNew: Bool = false, correction: String? = nil,
                         last: LastHero? = nil, boot: BootStage? = nil)
             case bind(UpgradeGuestViewModel.Pose)
+            /// What the gate opens for a guest.
+            case page
         }
 
         let name: String
         let what: What
+        /// The scene's clock stands still.
+        var held: (time: Double, roars: Bool)?
     }
+
+    private static let titleMoments: [TitlePose] = [
+        TitlePose(name: "intro face", what: .screen(face: nil, boot: .openingGate), held: (1.05, false)),
+        TitlePose(name: "intro back", what: .screen(face: nil, boot: .openingGate), held: (1.9, false)),
+        TitlePose(name: "lightning", what: .screen(face: nil), held: (4.18, false)),
+        TitlePose(name: "roar", what: .screen(face: nil), held: (30.6, true)),
+        TitlePose(name: "plate", what: .screen(face: nil, last: guest)),
+        TitlePose(name: "pigeon", what: .screen(face: .notice(.offline))),
+        TitlePose(name: "guest page", what: .page),
+    ]
 
     private static let guest = LastHero(name: "Varga", level: 4, kind: "Human Warrior", figurine: "figurine-human-warrior", isGuest: true)
     private static let returning = LastHero(name: "Mogra Bonecaller", level: 17, kind: "Orc Warlock", figurine: "figurine-orc-mage", isGuest: false)
@@ -207,6 +225,8 @@ struct DuelPreviewView: View {
             .environment(\.bootStage, boot)
         case .bind(let face):
             BindHeroModal(pose: face)
+        case .page:
+            NavigationStack { AuthView(initialMode: .signup) }
         }
     }
 

@@ -142,6 +142,18 @@ struct WelcomeView: View {
         ZStack(alignment: .bottom) {
             if crestShown { crest(on: size) }
 
+            // The buttons and the small print stand on the dark, not on the five's legs.
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.72), location: 0.45),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.94), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: 210)
+            .allowsHitTesting(false)
+
             // During the launch the actions keep their place under the loader.
             actions
                 .overlay {
@@ -160,7 +172,9 @@ struct WelcomeView: View {
     /// there on any later visit. Placed by the scene's own measure, 393 points wide.
     private func crest(on size: CGSize) -> some View {
         let unit = size.width / CGFloat(TitleScene.width), width: CGFloat = 300
-        let top = 212 * unit, scale = 221 * unit / width
+        // On a short phone the plates below come up to the hands: a smaller crest.
+        let isShort = size.height / unit < 780
+        let top = 212 * unit, scale = (isShort ? 196 : 221) * unit / width
         return ZStack {
             // His cloak goes dark behind the letters.
             EllipticalGradient(
@@ -313,11 +327,11 @@ private struct LastHeroPlate: View {
             Image(decorative: hero.figurine)
                 .resizable()
                 .scaledToFit()
-                .frame(height: 78)
-                .padding(.top, -26)
+                .frame(height: 84)
+                .padding(.top, -28)
             VStack(alignment: .leading, spacing: 0) {
                 Text(hero.name)
-                    .font(DarkFantasyTheme.section)
+                    .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -330,8 +344,20 @@ private struct LastHeroPlate: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceLG)
-        .frame(height: 64)
-        .background(ForgedPlate(family: .smoke))
+        .frame(height: 68)
+        .background {
+            ZStack {
+                ForgedPlate(family: .smoke)
+                // The outline plate is glass: the scene behind it would be read with the name.
+                GeometryReader { geo in
+                    let height = geo.size.height
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                        .fill(DarkFantasyTheme.bgAbyss.opacity(0.78))
+                        .padding(.vertical, height * ForgedKitMetrics.plateFaceTop)
+                        .padding(.horizontal, height * ForgedKitMetrics.plateFaceSide)
+                }
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 }

@@ -72,6 +72,11 @@ final class TitleStage {
     /// The scene's clock when the launch shows it: his mouth is opening.
     private static let curtain: Double = 0.7
 
+    #if DEBUG
+    /// The clock stands here for a picture (`DuelPreviewView`).
+    static var held: (time: Double, roars: Bool)?
+    #endif
+
     // MARK: Touch
 
     /// His eyes and his lean go after the finger. `point` in the view's points.
@@ -125,6 +130,12 @@ final class TitleStage {
             scene.time = TitleScene.settled + 5.9
         } else {
             scene.time += step
+            #if DEBUG
+            if let held = Self.held {
+                scene.time = held.time
+                if held.roars { scene.roaredAt = held.time - 0.6 }
+            }
+            #endif
             let target = finger ?? tilt.lean
             scene.gaze += (target - scene.gaze) * min(1, step * 7)
             thunder()

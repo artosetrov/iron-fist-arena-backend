@@ -33,13 +33,13 @@ enum SignInNotice: Equatable {
 
     var art: NoticeArt {
         switch self {
-        case .offline: .figure("empty-pigeon")
+        case .offline: .figure("empty-pigeon", margin: 0.044)
         case .server: .medal("dialog-medal-skull")
         case .limit, .taken: .figure("npc-chronicler-no")
         case .signedOut: .medal("icon-padlock")
         case .banned: .medal("settings-icon-tomb")
         case .refused: .medal("settings-icon-door")
-        case .noHero: .figure("npc-chronicler")
+        case .noHero: .figure("npc-chronicler", margin: 0.031)
         }
     }
 
@@ -74,7 +74,8 @@ enum SignInNotice: Equatable {
 
 /// The picture over a card: somebody standing behind its upper edge, or a medal on it.
 enum NoticeArt: Equatable {
-    case figure(String)
+    /// `margin`: the empty strip under the figure in its file, a part of its height.
+    case figure(String, margin: CGFloat = 0)
     case medal(String)
 }
 
@@ -85,12 +86,14 @@ struct NoticePicture: View {
 
     var body: some View {
         switch art {
-        case .figure(let name):
+        case .figure(let name, let margin):
             Image(decorative: name)
                 .resizable()
                 .scaledToFit()
                 .frame(height: rise)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 3)
+                // Down to the card's edge.
+                .offset(y: rise * margin)
                 // Outside the card: it takes no room inside.
                 .padding(.top, -LayoutConstants.spaceLG - rise)
         case .medal(let name):
