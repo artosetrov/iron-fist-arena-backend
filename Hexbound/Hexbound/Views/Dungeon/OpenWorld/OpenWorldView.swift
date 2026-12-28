@@ -1115,6 +1115,7 @@ struct OpenWorldView: View {
             case .go(let go):
                 var opened = deed
                 opened.go = go
+                opened.day = vm.deeds.map { WorldDeedDay(offers: $0, here: offer) }
                 self.deed = opened
             case .outOfStamina:
                 CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
