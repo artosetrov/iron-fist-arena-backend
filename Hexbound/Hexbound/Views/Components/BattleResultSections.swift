@@ -41,8 +41,17 @@ extension BattleResultCardView {
                     .opacity(ratingItemVisible ? 1 : 0)
             }
         } else {
-            RewardCells(items: rewardCellItems, tag: tag)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                RewardCells(items: rewardCellItems, tag: tag)
+                if config.ratingRests { ratingRestsTag }
+            }
         }
+    }
+
+    /// Why no rating is shown: the line used to vanish without a word (QA 2026-12-28).
+    var ratingRestsTag: some View {
+        ForgedTag(text: "Rating rests with this rival today", ink: DarkFantasyTheme.textSecondary, height: 28)
+            .accessibilityLabel("No more rating from this rival today")
     }
 
     /// The gold and XP, counted by this card's own tick-up. No balance line:
@@ -486,12 +495,14 @@ extension BattleResultCardView {
             if entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
             if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
             if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
+            // It landed and did nothing: "Hit −0" read as a mistake.
+            if entry.damage == 0 { return ("No harm", "fx-block-silvershield", DarkFantasyTheme.textTertiary) }
             return ("Hit", "fx-physical-slash", mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
         }()
         let number: String = {
             if entry.isMiss || entry.isDodge { return "—" }
             if entry.heal > 0 { return "+\(entry.heal)" }
-            return "−\(entry.damage)"
+            return entry.damage == 0 ? "0" : "−\(entry.damage)"
         }()
         let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
@@ -646,6 +657,8 @@ extension BattleResultCardView {
                         SpoilsRatingMedallion(before: after - change, change: change, shown: ratingDisplay)
                             .opacity(ratingPulseOpacity)
                             .opacity(ratingItemVisible ? 1 : 0)
+                    } else if config.ratingRests {
+                        ratingRestsTag
                     }
                     if spoilsGold != nil || spoilsXp != nil {
                         SpoilsPanel(

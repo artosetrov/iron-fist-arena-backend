@@ -119,6 +119,7 @@ struct HeroDetailView: View {
                             : nil,
                         currentMaxHp: char.maxHp,
                         heroStamina: (current: char.currentStamina, max: char.maxStamina),
+                        staminaPotionsToday: char.staminaPotionsToday,
                         heroHealth: (current: char.currentHp, max: char.maxHp),
                         upgradeOutcome: vm.upgradeOutcome,
                         isUpgrading: vm.isUpgrading,

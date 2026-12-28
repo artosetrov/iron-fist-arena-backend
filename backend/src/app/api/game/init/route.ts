@@ -108,6 +108,7 @@ export async function GET(req: NextRequest) {
           pvpRating: true, pvpWins: true, pvpLosses: true, pvpWinStreak: true, pvpLossStreak: true,
           pvpCalibrationGames: true, highestPvpRank: true,
           freePvpToday: true, freePvpDate: true, firstWinToday: true, firstWinDate: true,
+          staminaPotionsToday: true, staminaPotionsDate: true,
           combatStance: true, inventorySlots: true, goldMineSlots: true,
           createdAt: true, lastPlayed: true,
         },

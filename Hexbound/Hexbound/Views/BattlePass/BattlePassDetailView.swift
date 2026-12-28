@@ -195,6 +195,13 @@ struct BattlePassDetailView: View {
                     }
                     .padding(.vertical, LayoutConstants.spaceXS)
                 }
+                // One is taken: the strip goes on to the next (its CLAIM stood half off the edge).
+                .onChange(of: rewards.first(where: { vm.rewardState($0) == .claimable })?.level) { _, next in
+                    guard let next else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(next, anchor: .center)
+                    }
+                }
                 .onAppear {
                     // Scroll to first claimable or current level
                     let target = rewards.first(where: { vm.rewardState($0) == .claimable })?.level

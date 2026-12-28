@@ -40,6 +40,8 @@ struct ItemDetailSheet: View {
     var onWithdraw: (() -> Void)? = nil
     /// The hero's stamina and its cap — a stamina potion shows what it restores.
     var heroStamina: (current: Int, max: Int)? = nil
+    /// Stamina potions the hero has drunk today; nil when not known.
+    var staminaPotionsToday: Int? = nil
     /// The hero's health and its cap — a health potion shows what it restores.
     var heroHealth: (current: Int, max: Int)? = nil
     /// The blacksmith's verdict, shown on the card. The card stays open while
