@@ -133,6 +133,9 @@ enum SFX: String, CaseIterable {
     case dragonBreath = "dragon_breath"
     case dragonWings = "dragon_wings"
 
+    // The title: He Who Remembers, touched (`TitleStage.roar`, scripts/sfx/titan_roar.py)
+    case titanRoar = "titan_roar"
+
     // Duel table — the blow itself and what it leaves on the board (2026-12-21)
     case swingWhoosh = "swing_whoosh"      // Weapon cutting air as the lunge starts
     case bodyThud = "body_thud"            // Meaty layer under a landed blow
@@ -198,6 +201,7 @@ enum SFX: String, CaseIterable {
         case .coinsJingle:      return 3  // coins_jingle + _2, _3
         case .armorClink:       return 2  // armor_clink + _2
         case .creatureGrowl:    return 3  // creature_growl + _2, _3
+        case .titanRoar:        return 2  // titan_roar + _2
         case .rockCrumble:      return 2  // rock_crumble + _2
         case .footstepStone:    return 4  // footstep_stone + _2.._4
         case .footstepWood:     return 3  // footstep_wood + _2, _3
@@ -223,6 +227,8 @@ enum SFX: String, CaseIterable {
         case .hitPhysical, .hitMagical, .hitCritical, .hitPoison, .hitRogue, .hitTrue,
              .combatBlock, .bodyThud, .woodSplinter, .boneCrunch:
             return 2.5
+        case .titanRoar:
+            return 4
         case .swingWhoosh:
             return 3
         case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
@@ -422,7 +428,7 @@ enum SFX: String, CaseIterable {
             return { HapticManager.medium() }
 
         // Dice table — DiceTableScene fires its own haptics by impact strength
-        case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings:
+        case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings, .titanRoar:
             return nil
 
         // Duel table layers — the hit sound under them already carries the haptic

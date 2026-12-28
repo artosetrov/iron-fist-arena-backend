@@ -48,6 +48,8 @@ final class TitleStage {
     @ObservationIgnored private var finger: SIMD2<Double>?
     @ObservationIgnored private let tilt = TitleTilt()
     @ObservationIgnored private var lastStrike = -1
+    /// The theme is held down under his roar.
+    @ObservationIgnored private var hush: Task<Void, Never>?
 
     /// Reduce Motion: one drawn moment, no clock.
     var isStill: Bool {
@@ -68,6 +70,7 @@ final class TitleStage {
         }
         guard !Task.isCancelled else { return }
         renderer = loaded
+        SFXManager.shared.preload([.titanRoar])
         scene.time = rises ? Self.curtain : TitleScene.settled
         scene.rise = rise
         pullsBack = rises
@@ -101,8 +104,16 @@ final class TitleStage {
     func roar() {
         guard !scene.isStill, scene.time - scene.roaredAt > TitleScene.roarLength, scene.time > TitleScene.settled else { return }
         scene.roaredAt = scene.time
-        SFXManager.shared.play(.creatureGrowl)
-        HapticManager.medium()
+        SFXManager.shared.play(.titanRoar)
+        HapticManager.heavy()
+        AudioManager.shared.duckBGM(for: .roar)
+        hush?.cancel()
+        hush = Task { @MainActor in
+            // Up to the echo. Leaving the title does not stop it: the theme must come back.
+            try? await Task.sleep(for: .seconds(2.2))
+            guard !Task.isCancelled else { return }
+            AudioManager.shared.restoreBGM(for: .roar)
+        }
     }
 
     // MARK: Clock
