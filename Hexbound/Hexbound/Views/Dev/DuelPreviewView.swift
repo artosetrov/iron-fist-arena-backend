@@ -22,6 +22,7 @@ import SwiftUI
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
 /// boss's own page and on a rival's.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
@@ -50,6 +51,7 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var lossScreen: String?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
@@ -83,6 +85,13 @@ struct DuelPreviewView: View {
                     if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
                 }
                 .id(bindScreen)
+            }
+            if let lossScreen {
+                if lossScreen.hasPrefix("level") {
+                    LevelUpModalView().id(lossScreen)
+                } else {
+                    NavigationStack { CombatResultDetailView() }.id(lossScreen)
+                }
             }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -180,6 +189,24 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("loss") {
+                for (name, isFree) in [("loss warm-up", true), ("loss free rematch", true), ("loss rematch", false)] {
+                    appState.combatResult = Self.lostDuel(isFree: isFree)
+                    lossScreen = name
+                    await Self.lateScreen(name)
+                    // The camera is a screen behind on a slow runner.
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                appState.levelUpStatPoints = 3
+                appState.levelUpPassivePoints = 1
+                for level in [2, 4, 5, 6, 11] {
+                    appState.levelUpNewLevel = level
+                    lossScreen = "level \(level)"
+                    await Self.lateScreen("level \(level)")
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                return Self.write("[tour] end")
+            }
             if Self.scenes.contains("title") || Self.scenes.contains("title-scene") {
                 for pose in Self.titleMoments + (Self.scenes.contains("title") ? Self.titlePoses : []) {
                     title = nil
@@ -200,6 +227,25 @@ struct DuelPreviewView: View {
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
         }
+    }
+
+    /// A duel lost with the rival on his last 4 HP.
+    private static func lostDuel(isFree: Bool) -> CombatData {
+        let me = CombatFighter(id: "p", characterName: "Bloodtooth", characterClass: .warrior, origin: .orc,
+                               level: 2, maxHp: 211, currentHp: 0, avatar: nil)
+        let rival = CombatFighter(id: "npc_preview", characterName: "Bloodheart", characterClass: .warrior, origin: nil,
+                                  level: 2, maxHp: 199, currentHp: 4, avatar: nil)
+        func blow(_ id: String, _ damage: Int) -> CombatLog {
+            CombatLog(attackerId: id, action: "attack", targetZone: nil, defendZone: nil, damage: damage,
+                      isCrit: false, isMiss: false, isDodge: false, isBlocked: false,
+                      statusApplied: nil, heal: nil, damageType: nil, skillUsed: nil)
+        }
+        let result = CombatResultInfo(
+            isWin: false, winnerId: rival.id, goldReward: 65, xpReward: 52, turnsTaken: 14, ratingChange: -24,
+            ratingBefore: 1023, ratingAfter: 999, tierChange: nil, firstWinBonus: nil,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil, freeRematch: isFree)
+        return CombatData(player: me, enemy: rival, combatLog: [blow("p", 195), blow(rival.id, 211)], result: result,
+                          source: "bot", matchId: isFree ? "preview-1" : "preview-2")
     }
 
     // MARK: The title screen
