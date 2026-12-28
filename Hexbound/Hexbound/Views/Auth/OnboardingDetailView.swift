@@ -14,7 +14,12 @@ import SwiftUI
 struct OnboardingDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
-    @State private var vm = OnboardingViewModel()
+    @State private var vm: OnboardingViewModel
+
+    init(vm: OnboardingViewModel? = nil) {
+        _vm = State(initialValue: vm ?? OnboardingViewModel())
+    }
+
     @FocusState private var nameFocused: Bool
     /// The step panel's height: the card takes what is left.
     @State private var panelHeight: CGFloat = 320

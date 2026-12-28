@@ -1,86 +1,60 @@
 #if DEBUG
 import SwiftUI
 
-// MARK: - The quest of the door without a server
-
-/// Walks the screens of "The door with a face" straight from the launch, for the pictures of
-/// `.github/workflows/face-door-pictures.yml`:
-///
-///     FACE_DOOR_PREVIEW=1
-///
-/// Every stage is pretended (`FaceDoorStore.pretend`); no server answers. `[tour] <name>` marks
-/// a picture.
+/// Throwaway branch: hero creation, the dragon's cards and the small signs, photographed.
 struct FaceDoorPreviewView: View {
     static var isOn: Bool { ProcessInfo.processInfo.environment["FACE_DOOR_PREVIEW"] == "1" }
 
-    private enum Screen: Equatable {
-        case nothing, tavern, talk(FaceDoorQuest.Stage), stamp, cellar, shard, nest, door
-    }
+    private enum Screen { case nothing, forge }
 
     @Environment(AppState.self) private var appState
-    @State private var scene: Screen = .nothing
+    @State private var vm = OnboardingViewModel()
+    @State private var screen: Screen = .nothing
+    @State private var number = 0
 
-    private static let walk: [(String, Screen, FaceDoorQuest.Stage)] = [
-        ("the tavern", .tavern, .offered),
-        ("gretta has work", .talk(.offered), .offered),
-        ("gretta knows the well", .talk(.taken), .taken),
-        ("quest taken", .stamp, .taken),
-        ("the well", .cellar, .taken),
-        ("half off its face", .shard, .knotSlain),
-        ("the nest", .nest, .knotSlain),
-        ("the nest is done", .nest, .jawWhole),
-        ("the door without a jaw", .door, .taken),
-        ("the door and the jaw", .door, .jawWhole),
-    ]
+    private static let looks = ["human": "human_m_knight", "orc": "orc_m_brute", "skeleton": "skeleton_m_bone_warrior",
+                                "demon": "demon_m_infernal", "dogfolk": "dogfolk_m_alpha"]
 
     var body: some View {
         NavigationStack {
             ZStack {
                 DarkFantasyTheme.bgAbyss.ignoresSafeArea()
-                switch scene {
+                switch screen {
                 case .nothing: EmptyView()
-                case .tavern: TavernDetailView()
-                case .talk(let stage): talk(stage)
-                case .stamp: QuestTakenStamp(quest: "The Door with a Face", art: "door-face-shut", onClose: {})
-                case .cellar: FaceDoorCellarView()
-                case .shard: FaceDoorShardCard(isFromNest: false, onTake: {})
-                case .nest: KnotNestView(isLive: true, onHalf: {}, onDoor: {})
-                case .door: FaceDoorView(isActive: true, isStarting: false, onOpened: {}, onDown: {})
+                case .forge: OnboardingDetailView(vm: vm)
                 }
             }
         }
         .task { await tour() }
     }
 
-    private func talk(_ stage: FaceDoorQuest.Stage) -> some View {
-        let who = TavernTalk.host("gretta", hero: TavernTalk.Hero(level: 4, hasChest: false, hasThumb: false, door: stage))
-        return NPCTalkPanel(portrait: who.portrait, name: who.name, greeting: who.greeting, topics: who.topics,
-                            bottomInset: LayoutConstants.safeAreaBottom, onBook: { _ in }, isQuest: who.isQuest)
-            .id(stage)
-            .ignoresSafeArea(edges: .bottom)
-    }
-
     private func tour() async {
         MockData.injectIntoAppState(appState)
-        try? await Task.sleep(for: .seconds(2))
-        for (index, stop) in Self.walk.enumerated() {
-            FaceDoorStore.shared.pretend(stop.2, for: appState.currentCharacter)
-            scene = stop.1
-            try? await Task.sleep(for: .seconds(6))
-            say(stop.0)
-            await photographed(index + 1)
+        IntroFilm.markSeen()
+        vm.allSkins = Self.looks.map { origin, key in
+            AppearanceSkin(id: key, skinKey: key, name: key, origin: origin, gender: "male", rarity: "common",
+                           priceGold: 0, priceGems: 0, imageUrl: nil, imageKey: key, isDefault: true, sortOrder: 0, owned: true)
         }
+        vm.selectedSkinKey = "human_m_knight"
+        try? await Task.sleep(for: .seconds(2))
+        screen = .forge
+        await stop("race human")
+        withAnimation(MotionConstants.smooth) { vm.selectOrigin(.demon) }
+        await stop("race demon")
+        withAnimation(MotionConstants.smooth) { vm.step = 1; vm.selectedClass = .tank }
+        await stop("class tank")
+        withAnimation(MotionConstants.smooth) { vm.step = 2; vm.characterName = "Stormfirebreaker" }
+        await stop("long name")
         say("end")
     }
 
-    /// Waits for the photographer (`living_tour.py`); without one, a moment to look.
-    private func photographed(_ number: Int) async {
-        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else {
-            try? await Task.sleep(for: .seconds(6))
-            return
-        }
+    private func stop(_ name: String, after seconds: Double = 5) async {
+        try? await Task.sleep(for: .seconds(seconds))
+        number += 1
+        say(name)
+        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else { return }
         for _ in 0..<600 {
-            try? await Task.sleep(for: .milliseconds(500))
+            try? await Task.sleep(for: .milliseconds(300))
             let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
             if taken >= number { return }
         }

@@ -6,7 +6,7 @@ name: The door with a face - pictures
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/door-with-a-face*']
+    branches: ['feat/door-with-a-face*', 'look/**']
     paths:
       - 'Hexbound/Hexbound/Views/Minigames/FaceDoor*.swift'
       - 'Hexbound/Hexbound/Views/Minigames/KnotNestView.swift'
