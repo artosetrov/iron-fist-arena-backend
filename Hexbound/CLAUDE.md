@@ -663,6 +663,23 @@ Known mappings (add to this list when new ones are found):
 - `LayoutConstants.textBadge`, `textCaption`, `textLabel` are all set to **16**. Do NOT lower them.
 - Only exception: emoji glyphs where the size controls the glyph, not readable text.
 
+### Spacing in new interface (CRITICAL, Art's standing rule, 2026-12-28)
+Holds for every new or changed screen, card, row, button, tag, bubble and toast, and for HTML prototypes of them (same numbers in px). Measured on the painted art: a small panel's rim takes 7 pt, the big one's 8.
+
+| Where | At least |
+|---|---|
+| Words inside `.forgedWell()` / `.forgedPanel(small: true)` | 12 pt on every side (`spaceMS`) |
+| Words inside `.forgedPanel()` | 16 pt (`spaceMD`), 24 (`spaceLG`) where lines reach the iron corners |
+| A one-line fact plate (`itemCardPlate`) | 8 pt above and below, 12 at the sides |
+| Between the lines of one block | 2 to 4 pt (`space2XS`, `spaceXS`), never negative |
+| Between two lines set by their ink (`.inkLine`) | 7 to 10 pt |
+| From the last baseline to a rim | 7 pt on a panel, 4 on a plate or button |
+
+- **Two lines on a button**: `PlateTwoLines`. **Two lines on any fixed height**: `.inkLine` on both, see below.
+- **A line that can grow** (a name, a number, a server's or translated text) shrinks before it is cut: `.lineLimit(1)` comes with `.minimumScaleFactor(0.75)`, or the text wraps. "Achieve…" is a bug.
+- **A highlighted word keeps the font of its line**: colour and weight only, never a size of its own.
+- **Before a PR**: `python3 scripts/check_plate_lettering.py`, then look at the piece in a picture on the smallest phone (iPhone SE) with the longest words it can get. The script does not see widths.
+
 ### Lettering on a fixed-height piece (CRITICAL)
 Words over a painted plate, tab or box of a fixed height are not clipped and not warned about: when they need more room than the piece has, they are drawn over its rim (2026-12-26, the dungeon plate on the world map: two lines in 52 pt, the level stood on the bottom edge).
 - **A line box is not the letters.** Oswald's box is 1.48 × its size, its capitals 0.81; Pirata's 1.29 and 0.79. Two lines never fit a plate by their boxes, and a negative `spacing` to squeeze them is how this bug is made.
@@ -670,8 +687,7 @@ Words over a painted plate, tab or box of a fixed height are not clipped and not
 - **Two lines on a plate are set by their ink**: `.inkLine(size × cap height)` on each (`Theme/ForgedKit.swift`; `DarkFantasyTheme.displayCapHeight` 0.793 for Pirata, `numeralCapHeight` 0.81 for Oswald, `bodyCapHeight` 0.727 for Inter) in a `VStack` with a real, positive spacing. See `DungeonPlate` in `WorldPins.swift`. A kit button of two lines (a deed and its price) takes `PlateTwoLines`, never a `VStack` of two `Text`s.
 - **A kit button keeps its own height** (56, compact 36): `.frame(height:)` after `.buttonStyle(.primary)` does not resize the plate, it only makes it hang out of its slot. Pick another style or give it the room.
 - **The phone's Text Size does not reach the game**: the root pins `.dynamicTypeSize(.large)` (`HexboundApp`), and so does every `UIHostingController` of our own (`WorldStageController`, `CityStageController`). `Font.custom(_:size:)` grows with that setting, and every plate here has a fixed height. A new hosting controller pins it too.
-- **Words on a forged panel or well keep 12 pt of padding, 16 on the big panel** (`spaceMS` / `spaceMD`): the painted rim takes 7 to 8 of them, so at 8 the last line stands on it.
-- **Gate**: `python3 scripts/check_plate_lettering.py` (CI job "Lettering Fits Its Plates") adds up every fixed height against its content with the font files' own metrics. `--report` lists all it measured, tightest first. It reads only what is written as a number: a new plate still gets looked at in a picture.
+- **Gate**: `python3 scripts/check_plate_lettering.py` (CI job "Lettering Fits Its Plates") adds up every fixed height, and every panel with two lines or more, against its content with the font files' own metrics, and finds lines that are cut without shrinking first. `--report` lists all it measured, tightest first. It reads only what is written as a number: a new plate still gets looked at in a picture.
 
 ### Section Spacing — `sectionGap` Token
 **Use `LayoutConstants.sectionGap` (16pt)** for the main `ScrollView` → `VStack(spacing:)` on every content screen.

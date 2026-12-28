@@ -62,6 +62,7 @@ Repo-wide summary:
 - Use shared `ButtonStyles.swift`, `CardStyles.swift`, `OrnamentalStyles.swift`
 - Use `LayoutConstants` spacing/radius tokens
 - Confirm token names in source before use; do not guess
+- **New or changed interface keeps the spacing rule** (Art, 2026-12-28; prototypes too): words stand at least 12 pt inside a small forged panel, 16 inside a big one, two-line buttons are `PlateTwoLines`, a one-line text shrinks before it is cut. Table: `Hexbound/CLAUDE.md` → *Spacing in new interface*; gate: `scripts/check_plate_lettering.py`
 
 ## Art Assets (AI-generated)
 

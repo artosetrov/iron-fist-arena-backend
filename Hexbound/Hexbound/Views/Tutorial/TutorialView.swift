@@ -562,6 +562,7 @@ private struct RewardTile: View {
             .font(DarkFantasyTheme.body.weight(.semibold))
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }
 

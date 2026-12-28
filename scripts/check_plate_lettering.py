@@ -36,6 +36,9 @@ height from `Resources/Fonts`), the sizes come from `Theme/*.swift`.
    (8 on the big one), so words 8 pt from its edge touch it. PANEL_AIR points
    must stay between the last baseline (or the first capital) and the rim.
 
+5. A line that can grow (anything but a short fixed word) and may not wrap
+   (`.lineLimit(1)`) must be allowed to shrink before it is cut with "…".
+
 How it reads the code
 ---------------------
 A label or a style that a function of the same file makes (`buttonLabel(button)`,
@@ -615,6 +618,35 @@ def judge(ctx, pos, need, room, painted, what):
                          lines=need.lines))
 
 
+SHORT_WORDS = re.compile(r'"[^"\\]{1,14}"')
+
+
+def cut_lines(src, raw):
+    """Positions of one-line texts that are cut before they shrink."""
+    for m in re.finditer(r'(?<![\w.])Text\(', src):
+        i = match(src, m.end() - 1)
+        words = raw[m.end():i - 1].strip()
+        given = {}
+        while True:
+            k = re.match(r'\s*\.(\w+)', src[i:])
+            if not k:
+                break
+            i, args = i + k.end(), ''
+            if i < len(src) and src[i] == '(':
+                j = match(src, i)
+                args, i = src[i + 1:j - 1], j
+            while re.match(r'[ \t]*\{', src[i:]):
+                i = match(src, src.index('{', i))
+            given[k[1]] = args.strip()
+        if given.get('lineLimit') != '1' or given.keys() & {'minimumScaleFactor', 'fixedSize', 'inkLine'}:
+            continue
+        # A short fixed word, or a choice between such words, cannot grow.
+        choice = re.fullmatch(r'[^"?]*\?\s*(".*")\s*:\s*(".*")', words)
+        if all(SHORT_WORDS.fullmatch(w) for w in (choice.groups() if choice else (words,))):
+            continue
+        yield m.start(), words
+
+
 def main():
     files = sorted(glob.glob(os.path.join(SRC, '**', '*.swift'), recursive=True))
     out = []
@@ -640,6 +672,9 @@ def main():
                 measure_block(src, m.end(), end - 1, dict(file=rel, mode='z', spacing=0.0, helpers=made))
         except RecursionError:
             print(f'{rel}: too deep to follow, skipped', file=sys.stderr)
+        for pos, words in cut_lines(src, raw):
+            FINDINGS.append(dict(file=rel, pos=pos, bad=True, spare=0.0, what='Text', lines=1, why=' '.join(words.split())[:80],
+                                 says='one line that is cut with "…" before it shrinks: add .minimumScaleFactor(0.75) or let it wrap'))
         for f in FINDINGS[before:]:
             f['line'] = bisect.bisect_right(breaks, f['pos']) + 1
             near = '\n'.join(lines[max(0, f['line'] - 2):f['line']])
