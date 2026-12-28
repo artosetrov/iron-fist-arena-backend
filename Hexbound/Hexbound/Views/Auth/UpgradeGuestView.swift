@@ -110,8 +110,29 @@ private struct GuestOAuthUpgradeRequest: Encodable {
     let provider: String
 }
 
+/// The 409 of `upgrade-guest-oauth`: the account has a hero of its own.
+private struct AccountHasHero: Decodable {
+    struct Hero: Decodable {
+        let name: String
+        let level: Int
+    }
+
+    let code: String
+    let hero: Hero
+}
+
 @MainActor @Observable
 final class UpgradeGuestViewModel {
+    /// Two rosters can't become one: the player chooses who he plays.
+    struct Conflict: Equatable {
+        let way: SignInWay
+        let hero: String
+        let level: Int
+        fileprivate let token: String
+        fileprivate let accessToken: String?
+    }
+
+
     var email = ""
     var username = ""
     var password = ""
@@ -120,6 +141,12 @@ final class UpgradeGuestViewModel {
     /// What happens once the account exists. Default: back out of Settings
     /// (`mainPath`). The auth screen's sign-up passes its own (pop `authPath`).
     var onSuccess: ((AppState) -> Void)?
+    var conflict: Conflict?
+    /// Bound without a gift: `BindHeroModal` says so itself, everywhere else it is a toast.
+    private(set) var isBound = false
+    var saysBoundItself = false
+    /// What was tried last, for "Try again".
+    private(set) var lastWay: SignInWay?
     private var appleSignInHelper: AppleSignInHelper?
 
     /// The bind went through: the account's session, and its gift if it paid one.
@@ -130,6 +157,7 @@ final class UpgradeGuestViewModel {
 
         appState.isGuest = false
         appState.guestBind = nil
+        if let hero = appState.currentCharacter { LastHero.remember(hero, isGuest: false) }
         // Persist it: after a relaunch the account must not come back as a guest.
         KeychainManager.shared.saveIsGuest(false)
         // Apple and Google binds make a new account id. A purchase that still
@@ -150,10 +178,51 @@ final class UpgradeGuestViewModel {
                 art: .object("bind-gift", fill: 0.92),
                 showsBalance: appState.currentCharacter != nil
             )
+        } else if saysBoundItself {
+            isBound = true
+            return
         } else {
             appState.showToast("Your hero is bound", subtitle: "Sign in the same way on any device", type: .reward)
         }
         finish(appState)
+    }
+
+    /// "Go on" under the news.
+    func goOn(_ appState: AppState) { finish(appState) }
+
+    func tryAgain(_ appState: AppState) {
+        errorMessage = nil
+        switch lastWay {
+        case .apple: triggerAppleSignIn(appState: appState)
+        case .google: Task { await handleGoogleSignIn(appState: appState) }
+        default: break
+        }
+    }
+
+    /// Into the account that has a hero. The guest's own stays on this phone: PLAY
+    /// finds him by the phone.
+    func playTheOther(_ appState: AppState) async {
+        guard let conflict, !isLoading else { return }
+        isLoading = true
+        errorMessage = nil
+        do {
+            let body = GuestOAuthUpgradeRequest(
+                idToken: conflict.token, accessToken: conflict.accessToken,
+                provider: conflict.way == .google ? "google" : "apple"
+            )
+            let session: AuthSessionEnvelope = try await APIClient.shared.post(
+                conflict.way == .google ? APIEndpoints.authGoogle : APIEndpoints.authApple, body: body
+            )
+            if appState.activeModal?.kind == .bindHero { appState.dismissActiveModal() }
+            appState.guestBind = nil
+            _ = await AuthService(appState: appState).enterAccount(with: session)
+        } catch let error as APIError {
+            errorMessage = error.userMessage
+        } catch {
+            errorMessage = "Something went wrong. Please try again."
+        }
+        self.conflict = nil
+        isLoading = false
     }
 
     private func finish(_ appState: AppState) {
@@ -196,6 +265,7 @@ final class UpgradeGuestViewModel {
     // MARK: - Apple Sign In
 
     func triggerAppleSignIn(appState: AppState) {
+        lastWay = .apple
         let helper = AppleSignInHelper()
         appleSignInHelper = helper
         helper.signIn { result in
@@ -235,6 +305,7 @@ final class UpgradeGuestViewModel {
     // MARK: - Google Sign In
 
     func handleGoogleSignIn(appState: AppState) async {
+        lastWay = .google
         do {
             let googleResult = try await GoogleSignInHelper.signIn()
             await upgradeWithOAuth(
@@ -278,7 +349,14 @@ final class UpgradeGuestViewModel {
 
             await adopt(result, appState: appState)
         } catch let error as APIError {
-            errorMessage = error.userMessage
+            if let other = error.decodedResponseBody(AccountHasHero.self), other.code == "ACCOUNT_HAS_HERO" {
+                conflict = Conflict(
+                    way: provider == "google" ? .google : .apple, hero: other.hero.name, level: other.hero.level,
+                    token: idToken, accessToken: accessToken
+                )
+            } else {
+                errorMessage = error.userMessage
+            }
         } catch {
             errorMessage = "Something went wrong. Please try again."
         }
@@ -286,3 +364,18 @@ final class UpgradeGuestViewModel {
         isLoading = false
     }
 }
+
+#if DEBUG
+extension UpgradeGuestViewModel {
+    /// A state of the card for the walk that takes pictures (`DuelPreviewView`).
+    enum Pose { case conflict, failed, bound }
+
+    func pose(_ pose: Pose) {
+        switch pose {
+        case .conflict: conflict = Conflict(way: .google, hero: "Grimna", level: 12, token: "", accessToken: nil)
+        case .failed: errorMessage = "Google Sign In failed"
+        case .bound: isBound = true
+        }
+    }
+}
+#endif

@@ -1,5 +1,4 @@
 import SwiftUI
-import AuthenticationServices
 
 // MARK: - Launch (cold start)
 //
@@ -42,206 +41,357 @@ extension EnvironmentValues {
 
 // MARK: - Welcome
 
+/// The title screen (Art, 2026-12-27, canvas "Hexbound: новый вход"): He Who Remembers
+/// over the dragon's door and two buttons, PLAY and "I already have a hero". A player
+/// who was here before finds his hero on a plate. Everything else is a sheet over the
+/// scene (`SignInPanel`).
 struct WelcomeView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @Environment(\.bootStage) private var bootStage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var vm = LoginViewModel()
+    @State private var model: TitleSignIn
+    @State private var stage = TitleStage()
+    @State private var last: LastHero?
+    /// The crest assembles once the scene is up behind it.
+    @State private var crestShown = false
 
-    // Launch intro: the scene comes up out of the dark while the crest
-    // assembles itself (HexboundCrest, mode .intro).
-    @State private var sceneRevealed = false
+    private let isPosed: Bool
 
     private var isBooting: Bool { bootStage != nil }
-    /// Held back only until the launch intro has played; any other visit
-    /// shows the screen at once.
-    private var sceneVisible: Bool { !isBooting || sceneRevealed }
+    private var isSheetOpen: Bool { model.face != nil }
 
-    private static let crestWidth: CGFloat = 300
+    /// `model`, `last`: a pose for the walk that takes pictures.
+    @MainActor
+    init(model: TitleSignIn? = nil, last: LastHero? = nil) {
+        _model = State(initialValue: model ?? TitleSignIn())
+        _last = State(initialValue: last)
+        isPosed = model != nil
+    }
 
     var body: some View {
-        ZStack {
-            // Same ink as the system launch screen, so a cold start fades up
-            // out of it instead of cutting.
-            DarkFantasyTheme.bgPrimary
-                .ignoresSafeArea()
-
-            ZStack {
-                AuthBackground()
-
-                // Living storm over the title art: mist, embers, ash, lightning.
-                AmbientStormView()
-                    .ignoresSafeArea()
-            }
-            .opacity(sceneVisible ? 1 : 0)
-
-            VStack(spacing: 0) {
-                Spacer()
-
-                // 1. Branding — the crest never moves between launch and menu
-                crest
-
-                Spacer()
-
-                // 2. Actions — hug the bottom. During the launch they keep
-                // their place (so the crest stays put) under the loader.
-                actions
-                    .overlay {
-                        if let bootStage {
-                            TitleBootLoader(stage: bootStage)
-                                .transition(.opacity)
-                        }
+        ZStack(alignment: .bottom) {
+            GeometryReader { safe in
+                let bottom = safe.safeAreaInsets.bottom
+                ZStack {
+                    TitleBackdrop(stage: stage, rises: isBooting, isDimmed: isSheetOpen)
+                    GeometryReader { screen in
+                        titlePage(size: screen.size, bottom: bottom)
                     }
-
-                // Error
-                if !vm.errorMessage.isEmpty {
-                    Text(vm.errorMessage)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textDanger)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, LayoutConstants.screenPadding)
-                        .padding(.bottom, LayoutConstants.spaceMD)
-                        .transition(.opacity)
+                    .ignoresSafeArea()
+                    .opacity(isSheetOpen ? 0 : 1)
+                    .allowsHitTesting(!isSheetOpen)
+                    .accessibilityHidden(isSheetOpen)
+                    .animation(.easeInOut(duration: MotionConstants.normal), value: isSheetOpen)
                 }
             }
+            // The keyboard moves the sheet, never the scene.
+            .ignoresSafeArea(.keyboard)
 
-            if vm.isLoading {
-                LoadingOverlay()
+            if isSheetOpen {
+                sheet.transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .animation(MotionConstants.smooth, value: model.face)
+        .opensSiteInside()
         .navigationBarHidden(true)
         .onAppear {
-            vm.setup(appState: appState, cache: cache)
-            AudioManager.shared.playBGM("main-theme.mp3")
-            playLaunchIntro()
-        }
-    }
-
-    // MARK: - Crest
-
-    /// The layered crest: it assembles on a cold launch and is simply there on
-    /// any later visit. Laid out as a square — the bony hands' fade runs into
-    /// the space below without pushing the actions down.
-    private var crest: some View {
-        HexboundCrest(width: Self.crestWidth, mode: isBooting ? .intro : .still)
-            // The crest runs 48 pt into the space below, over PLAY; its own
-            // accessibility frame did too, so touching PLAY with VoiceOver
-            // read the heading (QA 2026-12-16). The heading now lives in the
-            // square the crest is laid out in.
-            .accessibilityHidden(true)
-            .frame(height: Self.crestWidth, alignment: .top)
-            .overlay {
-                Color.clear
-                    .accessibilityElement()
-                    .accessibilityLabel("Hexbound. Forge your fate.")
-                    .accessibilityAddTraits(.isHeader)
+            if !isPosed {
+                model.setup(appState: appState, cache: cache)
+                last = LastHero.saved
+                if !isBooting { hearLaunch() }
             }
+            if isSheetOpen { stage.shot = .face }
+            AudioManager.shared.playBGM("main-theme.mp3")
+        }
+        .task {
+            // With the scene, and without it if it takes too long.
+            for _ in 0..<16 where isBooting && !stage.isReady && !stage.hasFailed {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            // First his face alone.
+            if isBooting && !reduceMotion { try? await Task.sleep(for: .seconds(0.45)) }
+            crestShown = true
+        }
+        .onChange(of: isSheetOpen) { _, isOpen in stage.shot = isOpen ? .face : .whole }
+        .onChange(of: model.wait) { _, wait in
+            if wait == .play {
+                stage.shot = .door
+            } else if !isSheetOpen, appState.currentScreen == .auth {
+                // Still here: it did not open. On the way in the camera keeps going.
+                stage.shot = .whole
+            }
+        }
+        .onChange(of: isBooting) { _, boots in
+            if !boots {
+                last = LastHero.saved
+                hearLaunch()
+            }
+        }
     }
 
-    private func playLaunchIntro() {
-        guard isBooting, !sceneRevealed else { return }
-        withAnimation(.easeOut(duration: reduceMotion ? MotionConstants.normal : MotionConstants.epic)) {
-            sceneRevealed = true
+    /// What the launch, or the session that has just ended, left to say.
+    private func hearLaunch() {
+        if let notice = appState.signInNotice {
+            appState.signInNotice = nil
+            model.tell(notice, again: notice == .offline ? appState.retryLaunch : nil)
+        } else if appState.opensSignIn {
+            appState.opensSignIn = false
+            model.open(.ways)
         }
+    }
+
+    // MARK: - The title
+
+    private func titlePage(size: CGSize, bottom: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
+            if crestShown { crest(on: size) }
+
+            // The buttons and the small print stand on the dark, not on the five's legs.
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.72), location: 0.45),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.94), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: 210)
+            .allowsHitTesting(false)
+
+            // During the launch the actions keep their place under the loader.
+            actions
+                .overlay {
+                    if let bootStage {
+                        TitleBootLoader(stage: bootStage)
+                            .transition(.opacity)
+                    }
+                }
+                // Clear of the home indicator, and no more: the scene needs the room.
+                .padding(.bottom, bottom > 0 ? 24 : LayoutConstants.spaceMS)
+        }
+        .frame(width: size.width, height: size.height, alignment: .bottom)
+    }
+
+    /// The layered crest on his chest: it assembles on a cold launch and is simply
+    /// there on any later visit. Placed by the scene's own measure, 393 points wide.
+    private func crest(on size: CGSize) -> some View {
+        let unit = size.width / CGFloat(TitleScene.width), width: CGFloat = 300
+        // On a short phone the plates below come up to the hands: a smaller crest.
+        let isShort = size.height / unit < 780
+        let top = 212 * unit, scale = (isShort ? 196 : 221) * unit / width
+        return ZStack {
+            // His cloak goes dark behind the letters.
+            EllipticalGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.72), location: 0.46),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0), location: 0.74),
+                ],
+                center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5
+            )
+            .frame(width: 390 * unit, height: 266 * unit)
+            .position(x: size.width / 2, y: top + 124 * unit)
+
+            HexboundCrest(width: width, mode: isBooting ? .intro : .still)
+                .scaleEffect(scale, anchor: .top)
+                .position(x: size.width / 2, y: top + width * HexboundCrest.aspect / 2)
+                .accessibilityHidden(true)
+
+            Color.clear
+                .frame(width: 221 * unit, height: 221 * unit)
+                .position(x: size.width / 2, y: top + 110 * unit)
+                .accessibilityElement()
+                .accessibilityLabel("Hexbound. Forge your fate.")
+                .accessibilityAddTraits(.isHeader)
+        }
+        .frame(width: size.width, height: size.height)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Actions
 
     private var actions: some View {
-        VStack(spacing: LayoutConstants.sectionGap) {
-            // PLAY — hero CTA. One tap = in the game.
-            Button {
-                SFXManager.shared.play(.uiConfirm)
-                Task { await vm.guestLogin(appState: appState) }
-            } label: {
-                Text("Play")
+        VStack(spacing: LayoutConstants.spaceMS) {
+            if let last {
+                LastHeroPlate(hero: last)
+                    .launchReveal(step: 0, hidden: isBooting)
             }
-            .buttonStyle(.primary(enabled: !vm.isLoading))
-            .disabled(vm.isLoading)
-            .accessibilityLabel("Play now, no account needed")
-            .launchReveal(step: 0, hidden: isBooting)
-
-            // Social divider
-            HStack(spacing: LayoutConstants.spaceMD) {
-                Rectangle()
-                    .fill(DarkFantasyTheme.borderSubtle)
-                    .frame(height: 1)
-                Text("OR")
-                    .font(DarkFantasyTheme.body)
-                    .tracking(1)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .fixedSize()
-                Rectangle()
-                    .fill(DarkFantasyTheme.borderSubtle)
-                    .frame(height: 1)
-            }
-            .launchReveal(step: 1, hidden: isBooting)
-
-            // Sign in with Apple / Google — brand-standard, not kit plates
-            // (SocialSignInButtons.swift says why).
-            SocialSignInButtons(
-                onApple: {
-                    SFXManager.shared.play(.uiTap)
-                    vm.triggerAppleSignIn(appState: appState)
-                },
-                onGoogle: {
-                    SFXManager.shared.play(.uiTap)
-                    Task { await vm.handleGoogleSignIn(appState: appState) }
+            playButton
+                .background(alignment: .top) {
+                    TitleRats(isRunning: !isBooting && !isSheetOpen && !model.isWaiting)
+                        .padding(.horizontal, -LayoutConstants.screenPadding)
+                        .offset(y: 3 - GateRatLane.rat.height)
                 }
-            )
-            .launchReveal(step: 2, hidden: isBooting)
-
-            // Email auth — text links (sign up / log in). No more duplicate social row.
-            VStack(spacing: LayoutConstants.spaceSM) {
-                Button("Sign up with email →") {
-                    SFXManager.shared.play(.uiTap)
-                    appState.authPath.append(AppRoute.register)
-                }
-                .buttonStyle(.ghost)
-                .accessibilityLabel("Sign up with email")
-
-                Button("Already have an account? Log in") {
-                    SFXManager.shared.play(.uiTap)
-                    appState.authPath.append(AppRoute.login)
-                }
-                .buttonStyle(.ghost)
-                .accessibilityLabel("Log in to existing account")
-            }
-            .padding(.top, LayoutConstants.spaceXS)
-            .launchReveal(step: 3, hidden: isBooting)
-
-            VStack(spacing: LayoutConstants.spaceSM) {
+                .launchReveal(step: 1, hidden: isBooting)
+            otherButton
+                .disabled(model.isWaiting)
+                .opacity(model.isWaiting ? 0.45 : 1)
+                .launchReveal(step: 2, hidden: isBooting)
+            VStack(spacing: LayoutConstants.spaceXS) {
                 legalNotice
-
-                Text("Osetrov Design")
+                Text("Osetrov Design LLC")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             }
-            .launchReveal(step: 4, hidden: isBooting)
+            .launchReveal(step: 3, hidden: isBooting)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.bottom, LayoutConstants.authBottomInset)
         .allowsHitTesting(!isBooting)
         .accessibilityHidden(isBooting)
     }
 
-    // MARK: - Legal notice
+    /// One tap and in the game: a guest, new or this phone's own. An account's hero
+    /// waits for his player to sign in.
+    private var playButton: some View {
+        Button(model.wait == .play ? "Opening the gate" : last == nil ? "Play" : "Continue") {
+            SFXManager.shared.play(.uiConfirm)
+            if let last, !last.isGuest {
+                model.open(.ways)
+            } else {
+                Task { await model.play() }
+            }
+        }
+        .buttonStyle(.primary)
+        .buttonLoading(model.wait == .play)
+        .disabled(model.isWaiting)
+        .accessibilityHint(last == nil ? "No account needed" : "")
+    }
 
-    /// Clickwrap notice: every way in from this screen (PLAY as a guest,
-    /// Apple, Google, email) accepts the Terms and the Privacy Policy. Guests
-    /// never see another consent step, so it has to be stated here.
-    /// `LocalizedStringKey` renders the markdown links; they open in Safari.
+    @ViewBuilder
+    private var otherButton: some View {
+        if let last, !last.isGuest {
+            Button("Play as someone else") { Task { await model.play() } }
+                .buttonStyle(.ghost)
+        } else {
+            Button("I already have a hero") { model.open(.ways) }
+                .buttonStyle(.ghost)
+        }
+    }
+
+    /// Clickwrap notice: every way in from this screen accepts the Terms and the
+    /// Privacy Policy. Guests never see another consent step, so it is stated here.
+    /// `LocalizedStringKey` renders the markdown links.
     private var legalNotice: some View {
         Text(LocalizedStringKey(
-            "By continuing, you agree to our [Terms of Service](\(AppConstants.termsURL)) and [Privacy Policy](\(AppConstants.privacyURL))."
+            "By playing you accept the [Terms](\(AppConstants.termsURL)) and the [Privacy Policy](\(AppConstants.privacyURL))."
         ))
         .font(DarkFantasyTheme.body)
-        .foregroundStyle(DarkFantasyTheme.textTertiary)
+        .foregroundStyle(DarkFantasyTheme.textSecondary)
         .tint(DarkFantasyTheme.gold)
         .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.85)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: - The sheet
+
+    private var sheet: some View {
+        SignInSheet(panel: SignInPanel(
+            model: model,
+            onClose: { model.close() },
+            onApple: {
+                SFXManager.shared.play(.uiTap)
+                model.withApple()
+            },
+            onGoogle: {
+                SFXManager.shared.play(.uiTap)
+                Task { await model.withGoogle() }
+            },
+            onEmail: { Task { await model.sendEmail() } }
+        ))
+    }
+}
+
+/// The panel at the foot of the screen, over the keyboard when there is one. Scrolls
+/// only where a small phone and a keyboard leave too little room.
+struct SignInSheet: View {
+    let panel: SignInPanel
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            panel
+                .padding(.top, panel.room + LayoutConstants.spaceLG)
+                .padding(.bottom, LayoutConstants.spaceSM)
+                .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(.bottom)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+// MARK: - Who was here last
+
+/// The last hero's figurine, name and level, on the kit's outline plate.
+private struct LastHeroPlate: View {
+    let hero: LastHero
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceMS) {
+            Image(decorative: hero.figurine)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 84)
+                .padding(.top, -28)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(hero.name)
+                    .font(DarkFantasyTheme.buttonLabel)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("Level \(hero.level) · \(hero.kind)")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .frame(height: 68)
+        .background {
+            ZStack {
+                ForgedPlate(family: .smoke)
+                // The outline plate is glass: the scene behind it would be read with the name.
+                GeometryReader { geo in
+                    let height = geo.size.height
+                    RoundedRectangle(cornerRadius: LayoutConstants.radiusXS)
+                        .fill(DarkFantasyTheme.bgAbyss.opacity(0.78))
+                        .padding(.vertical, height * ForgedKitMetrics.plateFaceTop)
+                        .padding(.horizontal, height * ForgedKitMetrics.plateFaceSide)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Rats
+
+/// The gate's rats, along the upper edge of the big plate, now and then.
+private struct TitleRats: View {
+    let isRunning: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsLife = true
+    @State private var run: GateLife.Run?
+
+    var body: some View {
+        let isLively = isRunning && drawsLife && !reduceMotion
+        GateRatLane(run: run)
+            .task(id: isLively) {
+                run = nil
+                guard isLively else { return }
+                try? await Task.sleep(for: .seconds(2.5))
+                while !Task.isCancelled {
+                    run = GateLife.Run(start: .now, toRight: Bool.random(), pair: Bool.random())
+                    try? await Task.sleep(for: .seconds(4.5))
+                    guard !Task.isCancelled else { return }
+                    run = nil
+                    try? await Task.sleep(for: .seconds(Double.random(in: 3...7)))
+                }
+            }
     }
 }
 
