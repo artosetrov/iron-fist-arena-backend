@@ -113,6 +113,7 @@ struct WelcomeView: View {
             if isBooting && !reduceMotion { try? await Task.sleep(for: .seconds(0.45)) }
             crestShown = true
         }
+        .onChange(of: last, initial: true) { _, hero in stage.hasPlate = hero != nil }
         .onChange(of: isSheetOpen) { _, isOpen in stage.shot = isOpen ? .face : .whole }
         .onChange(of: model.wait) { _, wait in
             if wait == .play {

@@ -385,9 +385,10 @@ struct DuelPreviewView: View {
             return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         }
         try? await Task.sleep(for: .seconds(path == nil ? 4 : 25))
-        let before = taken()
+        // This stop's own picture, not the one before it come late: the first of a cold
+        // simulator took a hundred seconds, and every next one showed the stop after it.
         write("[tour] \(name)")
-        for _ in 0..<120 where path != nil && taken() == before {
+        for _ in 0..<360 where path != nil && taken() < pictures {
             try? await Task.sleep(for: .milliseconds(500))
         }
     }
@@ -513,6 +514,8 @@ struct DuelPreviewView: View {
     ]
 
     private static func write(_ line: String) {
+        // The photographer counts every stop, however it is called.
+        if line.hasPrefix("[tour] ") { pictures += 1 }
         // Unbuffered: the watcher reads line by line.
         FileHandle.standardOutput.write(Data((line + "\n").utf8))
     }
@@ -807,10 +810,7 @@ struct DuelPreviewView: View {
     /// How many pictures the walk has asked for.
     @MainActor private static var pictures = 0
 
-    private func stop(_ name: String) {
-        Self.pictures += 1
-        Self.write("[tour] \(name)")
-    }
+    private func stop(_ name: String) { Self.write("[tour] \(name)") }
 
     /// A stop that holds the screen until its picture is taken (`TOUR_ACK` of
     /// `scripts/living_tour.py`): a slow runner needs a minute and more for one.
