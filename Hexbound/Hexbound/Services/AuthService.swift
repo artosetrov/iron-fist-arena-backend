@@ -39,6 +39,8 @@ struct AuthSessionEnvelope: Decodable {
     let restored: Bool?
     let needsConfirmation: Bool?
     let user: AuthUserEnvelope?
+    /// Paid for binding a guest's hero, once per account.
+    var bindGift: BindGift? = nil
 }
 
 private struct ForgotPasswordResponse: Decodable {
@@ -319,6 +321,9 @@ final class AuthService {
 
     private func setupUnauthorizedHandler() {
         Task {
+            await APIClient.shared.setOnGuestWall { [weak appState] in
+                Task { @MainActor in appState?.meetGuestWall() }
+            }
             await APIClient.shared.setOnUnauthorized { [weak self, weak appState] in
                 Task { @MainActor in
                     // Guests: attempt silent re-auth via stable deviceId.
@@ -391,6 +396,10 @@ final class AuthService {
 }
 
 extension APIClient {
+    func setOnGuestWall(_ handler: @escaping @Sendable () -> Void) {
+        onGuestWall = handler
+    }
+
     func setOnUnauthorized(_ handler: @escaping @Sendable () -> Void) {
         onUnauthorized = handler
     }

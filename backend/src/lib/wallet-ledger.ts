@@ -25,7 +25,7 @@ export const WALLET_REASONS = [
   // Tasks and gifts
   'daily_quest', 'daily_quest_bonus', 'daily_login', 'premium_daily', 'gem_card',
   'achievement', 'milestone', 'battle_pass', 'guild_challenge', 'world_deed',
-  'tutorial', 'referral', 'mail',
+  'tutorial', 'referral', 'mail', 'bind_gift',
   // Mine and tavern
   'mine_cart', 'mine_ride', 'mine_minigame', 'mine_chest', 'mine_boost', 'mine_slot',
   'shell_game', 'fortune_wheel', 'fortune_table',

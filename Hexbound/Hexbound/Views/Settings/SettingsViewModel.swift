@@ -163,7 +163,7 @@ final class SettingsViewModel {
     /// its own path and its own sign-up.
     func saveProgress(_ appState: AppState) {
         if appState.currentScreen == .game {
-            appState.mainPath.append(AppRoute.upgradeGuest)
+            appState.enqueueModal(.bindHero)
         } else {
             appState.authPath.append(AppRoute.register)
         }

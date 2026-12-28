@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { buildSlotsArray } from '@/lib/game/gold-mine'
 import { effectiveGearLevel } from '@/lib/game/gear-level'
@@ -39,6 +40,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const { character_id, slot_index } = (await req.json()) as {
       character_id?: string
       slot_index?: number

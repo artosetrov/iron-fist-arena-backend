@@ -34,6 +34,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { buildSlotsArray } from '@/lib/game/gold-mine'
 import {
@@ -61,6 +62,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const body = (await req.json()) as StartBody
     const { character_id, slot_index, picked_shaft_key } = body
 

@@ -56,6 +56,8 @@ final class AppState {
         }
     }
     var isGuest = false
+    /// The gift for binding this guest's hero, or the wall (`BindHeroModal.swift`).
+    var guestBind: GuestBindOffer?
     var pendingConfirmationEmail: String?
     var currentUser: CurrentUserSnapshot?
 
@@ -622,11 +624,13 @@ final class AppState {
         case levelUp
         case claimReward(ClaimRewardConfig)
         case rankUp(RankUpData)
+        /// The gift for binding a guest's hero, or the wall after it.
+        case bindHero
 
         /// The case without its payload. Both payloads carry closures, so
         /// `ModalType` cannot be `Equatable`; comparing kinds is what the
         /// queue actually needs.
-        enum Kind { case dailyLogin, levelUp, claimReward, rankUp }
+        enum Kind { case dailyLogin, levelUp, claimReward, rankUp, bindHero }
 
         var kind: Kind {
             switch self {
@@ -634,6 +638,7 @@ final class AppState {
             case .levelUp: .levelUp
             case .claimReward: .claimReward
             case .rankUp: .rankUp
+            case .bindHero: .bindHero
             }
         }
 
@@ -643,7 +648,7 @@ final class AppState {
         var ducksMusic: Bool {
             switch kind {
             case .rankUp: true
-            case .dailyLogin, .levelUp, .claimReward: false
+            case .dailyLogin, .levelUp, .claimReward, .bindHero: false
             }
         }
 
@@ -653,7 +658,7 @@ final class AppState {
         /// payload and has to be shown.
         var isIdempotent: Bool {
             switch kind {
-            case .dailyLogin, .levelUp: true
+            case .dailyLogin, .levelUp, .bindHero: true
             case .claimReward, .rankUp: false
             }
         }
@@ -686,7 +691,7 @@ final class AppState {
         case .levelUp:
             HapticManager.rankUp()
             withAnimation(MotionConstants.dramatic) { activeModal = next }
-        case .dailyLogin:
+        case .dailyLogin, .bindHero:
             HapticManager.medium()
             withAnimation(MotionConstants.spring) { activeModal = next }
         case .claimReward:
@@ -854,6 +859,7 @@ final class AppState {
         ChestStore.shared.forget()
         currentScreen = .auth
         isGuest = false
+        guestBind = nil
         currentCharacter = nil
         userCharacters = []
         currentUser = nil
