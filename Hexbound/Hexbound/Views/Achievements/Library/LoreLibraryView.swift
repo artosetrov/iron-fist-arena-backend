@@ -629,7 +629,8 @@ struct LoreLibraryView: View {
                 HapticManager.light()
                 quests.turn(to: isContents ? quests.now : .contents, width: stage.page.width)
             } label: {
-                Text.plate(isContents ? word : "\(word)  \(place) / \(quests.sheets.count - 1)")
+                // Beside the ribbon there is no room for the number: the words ran onto the rim.
+                Text.plate(isContents || today != nil ? word : "\(word)  \(place) / \(quests.sheets.count - 1)")
                     .font(language.rowFont)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
