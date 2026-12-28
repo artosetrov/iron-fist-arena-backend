@@ -335,8 +335,10 @@ struct TavernLightLayer: View {
     }
 
     private func glow(_ c: (Double, Double, Double), falloff: Double, radius: CGFloat) -> some View {
-        let stops: [Gradient.Stop] = [0, 0.2, 0.4, 0.6, 0.8, 1].map { d in
-            Gradient.Stop(color: tint(c).opacity(pow(1 - d, falloff)), location: d)
+        // Typed on purpose: Xcode 16's compiler can't tell Double from CGFloat in `1 - d` here.
+        let steps: [Double] = [0, 0.2, 0.4, 0.6, 0.8, 1]
+        let stops: [Gradient.Stop] = steps.map { d in
+            Gradient.Stop(color: tint(c).opacity(pow(1 - d, falloff)), location: CGFloat(d))
         }
         return Circle().fill(RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: radius))
     }
