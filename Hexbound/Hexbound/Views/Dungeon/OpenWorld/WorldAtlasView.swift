@@ -146,13 +146,14 @@ private struct AtlasPlate: View {
     let layout: AtlasLayout
     let action: () -> Void
 
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var width: CGFloat = 0
 
     private static let height: CGFloat = 38
     private static let sealSide: CGFloat = 26
-    private static let nameCap = DarkFantasyTheme.worldPlateSize * DarkFantasyTheme.displayCapHeight
 
     private var isClosed: Bool { land.place == nil }
+    private var name: String { land.name(in: language) }
 
     var body: some View {
         Button(action: action) {
@@ -164,10 +165,10 @@ private struct AtlasPlate: View {
                         .scaledToFit()
                         .frame(width: Self.sealSide, height: Self.sealSide)
                 }
-                Text(land.name)
-                    .font(DarkFantasyTheme.worldPlate)
+                Text(name)
+                    .font(language.worldPlateFont)
                     .foregroundStyle(isClosed ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldInk)
-                    .inkLine(Self.nameCap)
+                    .inkLine(language.worldPlateCap)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
             }
             .fixedSize()
@@ -178,7 +179,7 @@ private struct AtlasPlate: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .scaleEffect(layout.plateScale)
         .position(layout.plate(land, width: width * layout.plateScale))
-        .accessibilityLabel(isClosed ? "\(land.name). No road yet" : land.name)
+        .accessibilityLabel(isClosed ? "\(name). \(language("No road yet", "Дороги пока нет"))" : name)
     }
 }
 
@@ -241,25 +242,27 @@ private struct AtlasCard: View {
     let onBook: (String) -> Void
     let onClose: () -> Void
 
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+
     private static let sealSide: CGFloat = 30
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(land.name)
-                    .font(DarkFantasyTheme.worldCardName)
+                Text(land.name(in: language))
+                    .font(language == .en ? DarkFantasyTheme.worldCardName : DarkFantasyTheme.worldNameCyrillic)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .subtleShadow()
                     .accessibilityAddTraits(.isHeader)
-                Text(land.line)
+                Text(land.line(in: language))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let page = land.page {
-                WorldBookLink(volume: page.volume) { onBook(page.id) }
+                WorldBookLink(volume: page.volume, language: language) { onBook(page.id) }
                     .accessibilityHint("Opens this land in the Book")
             }
             // The hand is no land: nobody would look for a road to it.
@@ -271,7 +274,7 @@ private struct AtlasCard: View {
                         .scaledToFit()
                         .frame(width: Self.sealSide, height: Self.sealSide)
                         .accessibilityHidden(true)
-                    Text("No road yet")
+                    Text(language("No road yet", "Дороги пока нет"))
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 }

@@ -204,6 +204,8 @@ struct WorldBookLink: View {
     let volume: Int
     /// Beside a place's name instead of a row of its own.
     var isCompact = false
+    /// Russian only where the card it hangs on is.
+    var language = GameLanguage.en
     let action: () -> Void
 
     static let height: CGFloat = 58
@@ -213,14 +215,20 @@ struct WorldBookLink: View {
     private static let overhang: CGFloat = 12
     /// The Places volume has the pale ribbon: written in ink, not in gilt.
     private var isPale: Bool { volume == 5 }
+    private var face: Font {
+        if language == .ru { return isCompact ? DarkFantasyTheme.loreSpineCyrillic : DarkFantasyTheme.sectionCyrillic }
+        return isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle
+    }
 
     var body: some View {
         Button(action: action) {
-            Text("In the Book")
-                .font(isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle)
+            Text(language("In the Book", "В Книге"))
+                .font(face)
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
                 .lineLimit(1)
+                // Ruslan sits high in its line.
+                .padding(.top, language == .en ? 0 : LayoutConstants.spaceXS)
                 .padding(.leading, side - Self.overhang + (isCompact ? LayoutConstants.spaceXS : LayoutConstants.spaceSM))
                 // The ribbon's torn end.
                 .padding(.trailing, isCompact ? LayoutConstants.spaceMD : LayoutConstants.spaceXL)
