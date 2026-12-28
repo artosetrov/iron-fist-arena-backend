@@ -1,4 +1,4 @@
-Hexbound is a grimdark fantasy RPG built around one thing: the duel.
+Skargath is a grimdark fantasy RPG built around one thing: the duel.
 
 Create your hero: a Warrior, Assassin, Warlock or Guardian. Pick an origin: Human, Orc, Skeleton, Demon or Beastfolk. Then step into the Arena.
 
@@ -20,7 +20,7 @@ Daily quests, achievements and a seasonal Battle Pass. Collect from the Gold Min
 GUILD HALL
 Add allies, send scrolls and challenge friends to duels. Any player or message can be reported.
 
-Hexbound is free to play and needs an internet connection. Optional purchases: gem packs, bundles, the Monthly Gem Card and Premium Pass. Premium Pass is a monthly auto-renewing subscription with bonus PvP XP, bonus gold, extra free fights and gems, never stats. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period; manage or cancel it in your Apple Account settings.
+Skargath is free to play and needs an internet connection. Optional purchases: gem packs, bundles, the Monthly Gem Card and Premium Pass. Premium Pass is a monthly auto-renewing subscription with bonus PvP XP, bonus gold, extra free fights and gems, never stats. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period; manage or cancel it in your Apple Account settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://hexboundapp.com/privacy

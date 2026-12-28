@@ -66,7 +66,7 @@ export async function sendReward(input: { characterId: string; gold: number; gem
   if (!hero) return { ok: false, error: 'Герой не найден.' }
 
   const attachments = [...(gold ? [{ type: 'gold', amount: gold }] : []), ...(gems ? [{ type: 'gems', amount: gems }] : [])]
-  const note = String(input.note ?? '').trim().slice(0, 500) || 'A gift from the Hexbound team. Thank you for playing!'
+  const note = String(input.note ?? '').trim().slice(0, 500) || 'A gift from the Skargath team. Thank you for playing!'
   await prisma.$transaction(async (tx) => {
     const letter = await tx.mailMessage.create({
       data: { subject: 'A gift for you', body: note, senderType: 'admin', senderName: 'Game Master', attachments, targetType: 'character', createdBy: admin.id },

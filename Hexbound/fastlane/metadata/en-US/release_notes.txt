@@ -1,3 +1,4 @@
+• New name: Hexbound is now Skargath
 • A door with a face: a quest from level 4 that leads down into the Descent
 • The day's quests are now a page of the book in the Library, with a board of their own once all are done
 • Win streaks show what the next win pays, and a ring waits in a new hero's second chest
@@ -12,7 +13,7 @@
 • Hunt six beasts hidden on the world map for class sets with their own weapons and powers
 • Every won fight ends under a coat of arms, and the arena shows your spoils and your road to the next rank
 • The Gold Mine is alive: one cut through the mountain, with finds in the dark for your torch
-• The Library: the lore of Hexbound to read or to listen to, and how every game is played, in pictures
+• The Library: the lore of Skargath to read or to listen to, and how every game is played, in pictures
 • The people of the city speak out loud, each in his own voice
 • Now partly in Russian: the Library, the big map, the city and the tavern. Choose it in Settings
 • Every item has its tale, and the Collection keeps what you have found

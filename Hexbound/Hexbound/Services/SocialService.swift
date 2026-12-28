@@ -234,7 +234,7 @@ struct ReportPlayerDialogModifier: ViewModifier {
             "Report \(targetName)",
             isPresented: $isPresented,
             medal: .flag,
-            message: "Reports are reviewed by the Hexbound team. Abuse of reporting may be actioned.",
+            message: "Reports are reviewed by the Skargath team. Abuse of reporting may be actioned.",
             actions: ReportCategory.allCases.map { category in
                 ForgedDialogAction(title: category.label, role: .secondary) { submit(category) }
             } + [.cancel()]
