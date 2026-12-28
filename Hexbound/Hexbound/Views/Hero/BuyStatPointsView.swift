@@ -112,7 +112,7 @@ struct BuyStatPointsView: View {
         let gems = appState.currentCharacter?.gems ?? 0
 
         HStack {
-            HeroPurse(gold: appState.currentCharacter?.gold ?? 0, gems: gems)
+            HeroPurse(gold: appState.currentCharacter?.gold ?? 0, gems: gems, opensShop: true)
 
             Spacer()
 

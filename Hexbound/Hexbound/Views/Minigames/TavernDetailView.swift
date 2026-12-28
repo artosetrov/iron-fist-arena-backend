@@ -518,10 +518,12 @@ struct TavernDetailView: View {
     private var purse: some View {
         HeroPurse(
             gold: appState.currentCharacter?.gold ?? 0,
-            gems: appState.currentCharacter?.gems ?? 0
+            gems: appState.currentCharacter?.gems ?? 0,
+            staminaOf: appState.currentCharacter,
+            opensShop: true
         )
         .padding(.top, LayoutConstants.spaceXS)
-        .allowsHitTesting(false)
+        .allowsHitTesting(talk == nil && card == nil && !isChestShopOpen)
         .opacity(card == nil && !isChestShopOpen ? 1 : 0)
     }
 

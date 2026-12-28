@@ -234,16 +234,10 @@ struct GoldMineDetailView: View {
             }
         } else {
             VStack(spacing: 0) {
-                HStack(alignment: .top) {
-                    Button {
-                        appState.mainPath.append(AppRoute.currencyPurchase())
-                    } label: {
-                        HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true)
-                            .frame(minHeight: LayoutConstants.touchMin)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Get more gold and gems")
+                HStack(alignment: .top, spacing: 0) {
+                    HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true,
+                              staminaOf: appState.currentCharacter, opensShop: true)
+                        .frame(minHeight: LayoutConstants.touchMin)
                     Spacer()
                     ActiveQuestBanner(questTypes: ["gold_mine_collect"], style: .seal)
                 }

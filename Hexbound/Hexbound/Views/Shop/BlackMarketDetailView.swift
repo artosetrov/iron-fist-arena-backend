@@ -102,7 +102,7 @@ struct BlackMarketDetailView: View {
     @ViewBuilder
     private func currencyBar(_ vm: BlackMarketViewModel) -> some View {
         HStack(spacing: 0) {
-            HeroPurse(gold: vm.gold, gems: vm.gems)
+            HeroPurse(gold: vm.gold, gems: vm.gems, opensShop: true)
 
             Spacer(minLength: LayoutConstants.spaceXS)
 

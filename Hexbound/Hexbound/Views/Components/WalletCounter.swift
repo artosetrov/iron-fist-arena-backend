@@ -12,6 +12,11 @@ struct HeroPurse: View {
     /// `nil`: a game that is played for gold only.
     var gems: Int? = nil
     var isWallet = false
+    /// The hero whose stamina stands third in the row, where there is room for it.
+    var staminaOf: Character? = nil
+    /// A tap leads to where more is sold: gold and gems to their shelves in The Hoard,
+    /// stamina to the shop's potions (Art, 2026-12-28).
+    var opensShop = false
 
     @Environment(AppState.self) private var appState
 
@@ -21,6 +26,12 @@ struct HeroPurse: View {
             if let gems {
                 counter(.gems, gems, icon: "icon-gems", color: DarkFantasyTheme.cyan, name: "Gems")
             }
+            if let staminaOf {
+                sold(MedallionCounter.stamina(of: staminaOf), hint: "Opens the shop's potions") {
+                    appState.shopInitialTab = 3 // Potions
+                    appState.mainPath.append(AppRoute.shop)
+                }
+            }
         }
         // As wide as its numbers: in the header the counters share out the row.
         .fixedSize()
@@ -29,7 +40,7 @@ struct HeroPurse: View {
     private func counter(_ currency: FlightCurrency, _ amount: Int, icon: String, color: Color, name: String) -> some View {
         // The number waits for the coins still in the air.
         let shown = isWallet ? max(0, amount + (appState.currencyFlights.offset[currency] ?? 0)) : amount
-        return MedallionCounter(
+        let counter = MedallionCounter(
             icon: icon,
             text: MedallionCounter.short(shown),
             color: color,
@@ -37,6 +48,32 @@ struct HeroPurse: View {
             purse: isWallet ? currency : nil,
             rolls: true
         )
+        return sold(counter, hint: "Get more gold and gems") {
+            appState.mainPath.append(AppRoute.currencyPurchase(initialTab: currency == .gems ? 1 : 0))
+        }
+    }
+
+    @ViewBuilder
+    private func sold(_ counter: MedallionCounter, hint: String, open: @escaping () -> Void) -> some View {
+        if opensShop {
+            // The plate is 30 pt, a finger needs `touchMin`: the touch reaches past it, the layout doesn't.
+            let reach = max(0, (LayoutConstants.touchMin - LayoutConstants.medallionChipHeight) / 2)
+            Button {
+                HapticManager.light()
+                SFXManager.shared.play(.uiTap)
+                open()
+            } label: {
+                counter
+                    .padding(.vertical, reach)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -reach)
+            .accessibilityLabel(counter.label)
+            .accessibilityHint(hint)
+        } else {
+            counter
+        }
     }
 }
 
@@ -54,10 +91,14 @@ struct MedallionCounter: View {
     var purse: FlightCurrency? = nil
     /// The number rolls when it changes.
     var rolls = false
+    /// Running out: the plate glows crimson on and off (Art, 2026-12-28: "it blinks").
+    /// Reduce Motion: it stays crimson.
+    var isLow = false
 
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shakes = false
+    @State private var blinks = false
 
     private var isRefused: Bool { purse != nil && appState.currencyFlights.refusal?.currency == purse }
 
@@ -85,6 +126,13 @@ struct MedallionCounter: View {
         .frame(height: LayoutConstants.medallionChipHeight)
         .background {
             ForgedPlate(family: .smoke)
+                .overlay {
+                    if isLow {
+                        ForgedPlate(family: .crimson)
+                            .opacity(blinks || reduceMotion ? 1 : 0)
+                            .animation(blinks ? MotionConstants.lowBlink : nil, value: blinks)
+                    }
+                }
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
         .overlay(alignment: .leading) {
@@ -95,12 +143,28 @@ struct MedallionCounter: View {
         // The overhang is part of the counter, so its neighbour keeps its gap.
         .padding(.leading, overhang)
         .screenShake(trigger: $shakes, intensity: 6)
+        .onAppear { blinks = isLow && !reduceMotion }
+        .onChange(of: isLow) { _, low in blinks = low && !reduceMotion }
+        // NavigationStack keeps the screen alive: stop the loop.
+        .onDisappear { blinks = false }
         .landing(purse?.walletFrameAnchor)
         .onChange(of: appState.currencyFlights.refusal?.id) { _, _ in
             if isRefused && !reduceMotion { shakes = true }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
+    }
+
+    /// Stamina; when it runs out the plate blinks.
+    static func stamina(of hero: Character) -> MedallionCounter {
+        let isLow = hero.maxStamina > 0 && Double(hero.currentStamina) / Double(hero.maxStamina) < 0.15
+        return MedallionCounter(
+            icon: "icon-stamina",
+            text: "\(hero.currentStamina)",
+            color: isLow ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.stamina,
+            label: "Stamina \(hero.currentStamina) of \(hero.maxStamina)" + (isLow ? ", running out" : ""),
+            isLow: isLow
+        )
     }
 
     /// 28712 → "28.7K", 1_250_000 → "1.2M", 3_400_000_000 → "3.4B"; below 10,000

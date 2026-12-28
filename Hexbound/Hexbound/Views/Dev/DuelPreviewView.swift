@@ -141,6 +141,9 @@ struct DuelPreviewView: View {
                 for (size, gold, gems) in [("small", 5_859, 2), ("full", 128_712, 12_540)] {
                     appState.currentCharacter?.gold = gold
                     appState.currentCharacter?.gems = gems
+                    // A small purse comes with stamina running out: its plate blinks.
+                    appState.currentCharacter?.currentStamina = size == "small" ? 9 : 180
+                    appState.currentCharacter?.maxStamina = 180
                     // The mine needs its tunnels: `MINE_PREVIEW=1`.
                     let screens: [(String, AppRoute)] = [
                         ("tavern", .tavern), ("shop", .shop), ("hoard", .currencyPurchase()),

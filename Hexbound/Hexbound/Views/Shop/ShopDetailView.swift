@@ -224,7 +224,7 @@ struct ShopDetailView: View {
         HStack(spacing: 0) {
             // The screen's wallet: a purchase's coins leave it, and it answers
             // when the hero can't pay.
-            HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true)
+            HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true, opensShop: true)
 
             Spacer(minLength: LayoutConstants.spaceXS)
 

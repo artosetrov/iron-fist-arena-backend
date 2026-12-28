@@ -54,7 +54,6 @@ struct UnifiedHeroWidget: View {
     private var hpPercent: Double { character.hpPercentage }
     private var isCriticalHP: Bool { hpPercent < 0.25 }
     private var isInjured: Bool { character.currentHp < character.maxHp }
-    private var isStaminaLow: Bool { character.maxStamina > 0 && Double(character.currentStamina) / Double(character.maxStamina) < 0.15 }
     private var statPointsAvailable: Int { character.statPoints ?? 0 }
 
     var body: some View {
@@ -149,12 +148,7 @@ struct UnifiedHeroWidget: View {
                     purse: isHome ? .gems : nil
                 )
             }
-            MedallionCounter(
-                icon: "icon-stamina",
-                text: "\(character.currentStamina)",
-                color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
-                label: "Stamina \(character.currentStamina) of \(character.maxStamina)"
-            )
+            MedallionCounter.stamina(of: character)
             // Alone in the row it stays a counter, not a rail.
             .frame(maxWidth: showCurrencies ? .infinity : LayoutConstants.medallionChipAloneWidth)
             if !showCurrencies { Spacer(minLength: 0) }

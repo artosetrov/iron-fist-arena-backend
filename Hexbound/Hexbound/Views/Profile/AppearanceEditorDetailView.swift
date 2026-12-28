@@ -425,7 +425,7 @@ struct AppearanceEditorDetailView: View {
     private func bottomBar(vm: AppearanceEditorViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             if let character = appState.currentCharacter {
-                HeroPurse(gold: character.gold, gems: character.gems ?? 0, isWallet: true)
+                HeroPurse(gold: character.gold, gems: character.gems ?? 0, isWallet: true, opensShop: true)
             }
 
             if tab == .looks, !vm.errorMessage.isEmpty {
