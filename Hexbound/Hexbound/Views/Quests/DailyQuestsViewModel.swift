@@ -19,6 +19,8 @@ final class DailyQuestsViewModel {
 
     /// The chest was claimed this moment: the finished board plays its ceremony once.
     private(set) var boardPlays = false
+    /// The board stands in place of the Library, from that moment till the player leaves.
+    private(set) var isBoardUp = false
     /// A level-up waits for the board to finish.
     private var boardHold: UUID?
 
@@ -47,22 +49,6 @@ final class DailyQuestsViewModel {
         quests.filter(\.rewardClaimed).count
     }
 
-    /// Ready to claim first, then in progress, then already claimed;
-    /// server order inside each group.
-    var sortedQuests: [Quest] {
-        quests.enumerated()
-            .sorted { lhs, rhs in
-                let l = Self.sortRank(lhs.element), r = Self.sortRank(rhs.element)
-                return l != r ? l < r : lhs.offset < rhs.offset
-            }
-            .map(\.element)
-    }
-
-    private static func sortRank(_ quest: Quest) -> Int {
-        if quest.canClaim { return 0 }
-        return quest.rewardClaimed ? 2 : 1
-    }
-
     var allCompleted: Bool {
         !quests.isEmpty && completedCount == quests.count
     }
@@ -75,19 +61,8 @@ final class DailyQuestsViewModel {
         allClaimed && !bonusClaimedToday
     }
 
-    var resetTimeText: String {
-        let now = Date()
-        let calendar = Calendar(identifier: .gregorian)
-        var utcCalendar = calendar
-        utcCalendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        guard let tomorrow = utcCalendar.date(byAdding: .day, value: 1, to: now),
-              let midnight = utcCalendar.date(from: utcCalendar.dateComponents([.year, .month, .day], from: tomorrow))
-        else { return "" }
-        let remaining = midnight.timeIntervalSince(now)
-        let hours = Int(remaining) / 3600
-        let minutes = (Int(remaining) % 3600) / 60
-        return "Resets in: \(hours)h \(minutes)m"
-    }
+    /// What can be taken now: the number on the book's ribbon.
+    var claimable: Int { quests.filter(\.canClaim).count + (canClaimBonus ? 1 : 0) }
 
     // MARK: - Load
 
@@ -239,6 +214,7 @@ final class DailyQuestsViewModel {
         appState.currencyFlights.withhold(.gold, reward.gold)
         appState.currencyFlights.withhold(.gems, reward.gems)
         boardPlays = true
+        isBoardUp = true
         // Last: this is what turns the list into the board.
         bonusClaimedToday = true
 
@@ -253,6 +229,7 @@ final class DailyQuestsViewModel {
             cache.cacheDailyQuests(quests, bonusClaimed: false)
             appState.currencyFlights.settle(.gold)
             appState.currencyFlights.settle(.gems)
+            isBoardUp = false
             boardOver()
             return
         }

@@ -85,10 +85,14 @@ struct LoreLibraryView: View {
     /// Where a sheet that was let go flies; 0 = no sheet in the air.
     @State private var thrown: CGFloat = 0
     @State private var quests: QuestBookModel
+    /// The quest book opens by itself at the day's quests. Used once.
+    @State private var opensToday: Bool
     private let isOnWorldMap: Bool
+    private let today: DailyQuestsViewModel?
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
     init(opening: String? = nil, openingRule: Int? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
+         today: DailyQuestsViewModel? = nil, opensToday: Bool = false,
          model: LoreLibraryModel? = nil, quests: QuestBookModel? = nil) {
         _opening = State(initialValue: opening)
         _openingRule = State(initialValue: openingRule)
@@ -96,6 +100,8 @@ struct LoreLibraryView: View {
         _opensThings = State(initialValue: opensThings)
         _model = State(initialValue: model ?? LoreLibraryModel())
         _quests = State(initialValue: quests ?? QuestBookModel())
+        _opensToday = State(initialValue: opensToday)
+        self.today = today
         self.isOnWorldMap = isOnWorldMap
     }
 
@@ -127,7 +133,7 @@ struct LoreLibraryView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 if let taken = model.taken { table(taken, stage) }
-                if quests.isTaken { QuestBookView(book: quests, stage: stage, language: language, onTravel: { travel(to: $0) }) }
+                if quests.isTaken { QuestBookView(book: quests, stage: stage, language: language, today: today, onTravel: { travel(to: $0) }) }
                 // It lights the shelves only: over a page it covered the words (2026-12-27, Art).
                 candle(stage)
                     .opacity(isReading ? 0 : 1)
@@ -146,7 +152,14 @@ struct LoreLibraryView: View {
         .background(DarkFantasyTheme.loreNight.ignoresSafeArea())
         .task { await load() }
         .task {
+            quests.hasToday = today != nil
             quests.take(story: story, door: door, hero: appState.currentCharacter)
+            if opensToday {
+                opensToday = false
+                // The room is seen first; the screen has come to rest.
+                try? await Task.sleep(for: .milliseconds(350))
+                quests.open(atToday: true)
+            }
             await FaceDoorStore.shared.load(for: appState.currentCharacter)
             await StoryStore.shared.load(for: appState.currentCharacter)
         }
@@ -155,11 +168,13 @@ struct LoreLibraryView: View {
         .onAppear {
             model.isStill = reduceMotion
             quests.isStill = reduceMotion
-            zoneBefore = AmbientManager.shared.currentZone
+            // Once: back from a place the book has led to, the zone is still that place's.
+            if zoneBefore == nil { zoneBefore = AmbientManager.shared.currentZone }
             AmbientManager.shared.setZone(.library)
             SFXManager.shared.preload([.scrollUnfurl, .waxStamp, .clothRustle])
         }
         .onDisappear {
+            LibraryNews.shared.count(for: appState.currentCharacter)
             // Gone to another place already: that one has set its own sound.
             if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore ?? .hub) }
         }
@@ -216,7 +231,7 @@ struct LoreLibraryView: View {
             ForEach(LoreVolume.crafts) { spine($0, stage) }
             rack(stage)
             // The quest book and the things about it lie where the dice lay (Art, 2026-12-28).
-            if quests.story != nil {
+            if quests.isThere {
                 QuestTable(stage: stage, book: quests, language: language) {
                     HapticManager.light()
                     quests.open()
@@ -279,8 +294,8 @@ struct LoreLibraryView: View {
             .foregroundStyle(ink)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(volume.id == 5 ? 0 : 0.9), radius: 1, y: 1)
             .frame(width: rect.width, height: rect.height)
-            .overlay(alignment: .top) {
-                if news > 0 { LoreNewInk(count: news).offset(y: -12) }
+            .overlay(alignment: .topTrailing) {
+                if news > 0 { CountStud(news).offset(x: 7, y: -11) }
             }
             .contentShape(Rectangle())
         }
@@ -530,7 +545,9 @@ struct LoreLibraryView: View {
     }
 
     private var headline: String {
-        if quests.isTaken { return language("The Path", "Путь") }
+        if quests.isTaken {
+            return quests.story == nil ? language("Daily Quests", "Дела на сегодня") : language("The Path", "Путь")
+        }
         switch model.taken {
         case .volume(let id):
             if model.page == .contents { return language("The Book", "Книга") }
@@ -556,7 +573,8 @@ struct LoreLibraryView: View {
     @ViewBuilder
     private func footPlate(_ stage: LoreStage) -> some View {
         if quests.isOpen {
-            questPlate(stage)
+            // The story is shut: one sheet, nowhere to turn to.
+            if quests.story != nil { questPlates(stage) }
         } else if model.isOpen {
             if model.hasContentsBehind {
                 plate(stage)
@@ -599,25 +617,60 @@ struct LoreLibraryView: View {
         .transition(.opacity)
     }
 
-    /// The one button of the quest book: its contents, and from there the quest to do now.
-    private func questPlate(_ stage: LoreStage) -> some View {
+    /// Under the quest book: its contents (from there, the quest to do now), and the ribbon to
+    /// the day's quests and back.
+    private func questPlates(_ stage: LoreStage) -> some View {
         let isContents = quests.sheet == .contents
         let place = quests.sheets.firstIndex(of: quests.sheet) ?? 0
         let word = isContents ? language("To the Quest", "К заданию") : language("Contents", "Оглавление")
-        return Button {
-            HapticManager.light()
-            quests.turn(to: isContents ? quests.now : .contents, width: stage.page.width)
-        } label: {
-            Text.plate(isContents ? word : "\(word)  \(place) / \(quests.sheets.count - 1)")
-                .font(language.rowFont)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        let room = stage.size.width - 2 * LayoutConstants.spaceMS
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            Button {
+                HapticManager.light()
+                quests.turn(to: isContents ? quests.now : .contents, width: stage.page.width)
+            } label: {
+                Text.plate(isContents ? word : "\(word)  \(place) / \(quests.sheets.count - 1)")
+                    .font(language.rowFont)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .buttonStyle(.secondary)
+            .frame(width: today == nil ? 236 * min(1, stage.size.width / 390) : (room - LayoutConstants.spaceSM) * 0.54)
+            if let today { todayRibbon(today, stage).frame(width: (room - LayoutConstants.spaceSM) * 0.46) }
         }
-        .buttonStyle(.secondary)
-        .frame(width: 236 * min(1, stage.size.width / 390))
         .frame(width: stage.size.width)
         .offset(y: stage.plateY)
         .transition(.opacity)
+    }
+
+    private func todayRibbon(_ today: DailyQuestsViewModel, _ stage: LoreStage) -> some View {
+        let isToday = quests.sheet == .today
+        let count = isToday ? 0 : today.claimable
+        return Button {
+            HapticManager.light()
+            quests.turn(to: isToday ? quests.now : .today, width: stage.page.width)
+        } label: {
+            Text(isToday ? language("The Story", "К сюжету") : language("Today", "Сегодня"))
+                .font(language.rowFont)
+                .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 1, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.leading, LayoutConstants.spaceMS)
+                // The ribbon's torn tail.
+                .padding(.trailing, 34)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background {
+                    Image("lore-ribbon-0").resizable()
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 3)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 { CountStud(count).offset(x: -14, y: -8) }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(count > 0 ? language("to take: \(count)", "можно забрать: \(count)") : "")
     }
 
     /// The one button of the menu: a ribbon into the page it was opened from, or out of it.
@@ -662,29 +715,5 @@ struct LoreLibraryView: View {
         .padding(.horizontal, LayoutConstants.spaceLG)
         .frame(width: stage.size.width)
         .offset(y: 600 * stage.scale)
-    }
-}
-
-/// Pages that opened since the reader last looked: a red bookmark hangs over the spine
-/// with their count. 2026-12-26, Art: the plain ember was easy to miss.
-struct LoreNewInk: View {
-    let count: Int
-
-    var body: some View {
-        Image("lore-bookmark")
-            .resizable()
-            .frame(width: 34, height: 54)
-            .overlay(alignment: .top) {
-                Text("\(count)")
-                    .font(DarkFantasyTheme.loreLabel)
-                    .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: 26, height: 26)
-                    .padding(.top, 13)
-            }
-            .shadow(color: DarkFantasyTheme.loreCandle.opacity(0.9), radius: 8)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
     }
 }

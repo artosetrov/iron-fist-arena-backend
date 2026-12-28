@@ -9,6 +9,8 @@ import SwiftUI
 final class QuestBookModel {
     enum Sheet: Hashable {
         case contents
+        /// The day's quests and their chest.
+        case today
         case quest(String)
         /// Gretta's errand, the door with a face.
         case door
@@ -18,6 +20,9 @@ final class QuestBookModel {
     }
 
     private(set) var story: StoryProgress?
+    /// The day's quests are in the book. With the story still shut they are all there is in it.
+    var hasToday = false
+    var isThere: Bool { story != nil || hasToday }
     private(set) var door: FaceDoorQuest.Stage?
     private(set) var level = 1
     private var read = StoryRead(heroId: "")
@@ -59,15 +64,18 @@ final class QuestBookModel {
         level = hero?.level ?? 1
         self.door = door
         self.story = story
-        guard let story, hero != nil else { return }
+        guard let story, hero != nil else {
+            if !sheets.contains(sheet) { sheet = here }
+            return
+        }
         read.begin(story)
         if isNewHero || !sheets.contains(sheet) { sheet = here }
         marks += 1
     }
 
     var sheets: [Sheet] {
-        guard let story else { return [.contents] }
-        var all: [Sheet] = [.contents] + storySheets
+        guard let story else { return hasToday ? [.today] : [.contents] }
+        var all: [Sheet] = [.contents] + (hasToday ? [.today] : []) + storySheets
         if hasDoor { all.append(.door) }
         return story.done.isEmpty ? all : all + [.finds]
     }
@@ -84,7 +92,7 @@ final class QuestBookModel {
 
     /// Where the book opens: the first outcome not yet written, or the quest to do now.
     private var here: Sheet {
-        guard let story else { return .contents }
+        guard let story else { return hasToday ? .today : .contents }
         if let id = story.done.first(where: { read.isNew(end: $0) && QuestPage.of($0) != nil }) { return .quest(id) }
         // Put down before the ribbon was turned: the end of the act is still to come.
         if story.current == nil, read.isNew(card: 2), let last = story.done.last { return .quest(last) }
@@ -99,7 +107,7 @@ final class QuestBookModel {
         return switch sheet {
         case .quest(let id): read.isNew(sheet: id) || (isDone(id) && read.isNew(end: id))
         case .door: read.isNew(sheet: "door")
-        case .contents, .finds, .seal: false
+        case .contents, .today, .finds, .seal: false
         }
     }
 
@@ -108,12 +116,15 @@ final class QuestBookModel {
 
     // MARK: Taking it and putting it back
 
-    func open() {
-        guard !isTaken, let story else { return }
-        sheet = here
-        let act = self.act(of: sheet)
-        if act <= story.current?.act ?? 1, read.isNew(card: act) {
-            return show(card: act) { self.open() }
+    /// At the day's quests when asked, otherwise where the story is.
+    func open(atToday: Bool = false) {
+        guard !isTaken, isThere else { return }
+        sheet = atToday && hasToday ? .today : here
+        if let story, sheet != .today {
+            let act = self.act(of: sheet)
+            if act <= story.current?.act ?? 1, read.isNew(card: act) {
+                return show(card: act) { self.open() }
+            }
         }
         isTaken = true
         told = nil
@@ -225,7 +236,7 @@ final class QuestBookModel {
                 SFXManager.shared.play(.quillScratch, level: 0.7)
             }
             read.open(sheet: "door")
-        case .contents, .finds, .seal: break
+        case .contents, .today, .finds, .seal: break
         }
         marks += 1
     }
@@ -249,7 +260,7 @@ final class QuestBookModel {
         switch sheet {
         case .quest(let id): QuestPage.of(id)?.act ?? 0
         case .seal: 2
-        case .contents, .door, .finds: story?.current?.act ?? 2
+        case .contents, .today, .door, .finds: story?.current?.act ?? 2
         }
     }
 

@@ -21,20 +21,53 @@ struct LibraryPreviewView: View {
     @State private var model = LoreLibraryModel()
     @State private var quests = QuestBookModel()
     @State private var isReady = false
+    /// The day's quests in the quest book.
+    @State private var today: DailyQuestsViewModel?
+    /// The circles of the hub instead of the room.
+    @State private var showsCircles = false
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
             if isReady {
-                if Self.mode == "world" { world } else { LoreLibraryView(model: model, quests: quests) }
+                if Self.mode == "world" { world } else if showsCircles { circles } else { LoreLibraryView(today: today, model: model, quests: quests) }
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
             cache.cacheDungeonProgress(["training_camp": 10])
+            if Self.mode == "quests" {
+                today = DailyQuestsViewModel(appState: appState, cache: cache)
+                setDay(claimed: 0)
+            }
             isReady = true
             if Self.mode == "1" { await walk() }
             if Self.mode == "quests" { await walkQuests() }
+        }
+    }
+
+    /// One to take, one to take, one under way; then as many as `claimed` are handed in.
+    private func setDay(claimed: Int, chest: Bool = false) {
+        func quest(_ type: String, _ title: String, _ task: String, _ have: Int, of need: Int, gold: Int, xp: Int, gems: Int, _ index: Int) -> Quest {
+            let done = index < claimed
+            return Quest(id: type, type: type, title: title, description: task, icon: "", target: need, progress: done ? need : have,
+                         completed: done || have >= need, rewardClaimed: done, rewardGold: gold, rewardXp: xp, rewardGems: gems)
+        }
+        let day = [
+            quest("pvp_wins", "Warrior", "Win 3 PvP battles", 3, of: 3, gold: 300, xp: 150, gems: 0, 0),
+            quest("dungeons_complete", "Dungeon Crawler", "Complete a dungeon", 1, of: 1, gold: 250, xp: 200, gems: 0, 1),
+            quest("gold_mine_collect", "Gold Miner", "Collect from the gold mine 2 times", 1, of: 2, gold: 1100, xp: 100, gems: 2, 2)
+        ]
+        today?.quests = day
+        today?.bonusClaimedToday = chest
+        appState.cachedTypedQuests = day
+    }
+
+    private var circles: some View {
+        VStack(spacing: LayoutConstants.spaceMD) {
+            QuestMedallionIcon(progress: 3, target: 3, isCompleted: true) {}
+            QuestMedallionIcon(progress: 1, target: 3, isCompleted: false) {}
+            HudCommonCircles()
         }
     }
 
@@ -135,6 +168,13 @@ struct LibraryPreviewView: View {
         await stop("card of the prologue")
         quests.dismissCard()
         await stop("first sheet")
+        quests.turn(to: .today)
+        await stop("today, two to take")
+        setDay(claimed: 3)
+        await stop("today, the chest is ready")
+        setDay(claimed: 3, chest: true)
+        await stop("today, all paid")
+        setDay(claimed: 1)
         quests.close()
         try? await Task.sleep(for: .seconds(1))
 
@@ -184,6 +224,12 @@ struct LibraryPreviewView: View {
         await stop("a sheet in English")
         quests.show(card: 3)
         await stop("a card in English")
+        quests.dismissCard()
+        try? await Task.sleep(for: .seconds(1))
+        quests.turn(to: .today)
+        await stop("today in English")
+        showsCircles = true
+        await stop("the circles")
         say("end")
     }
 

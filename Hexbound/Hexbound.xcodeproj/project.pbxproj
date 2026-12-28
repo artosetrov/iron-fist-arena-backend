@@ -349,6 +349,7 @@
 		033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008952FCA84537AE1C20529B /* LoreLibraryLife.swift */; };
 		50770000000000000000B005 /* QuestActCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A005 /* QuestActCard.swift */; };
 		50770000000000000000B004 /* QuestBookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A004 /* QuestBookView.swift */; };
+		C1BC1E000000000000000B01 /* QuestTodayPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1BC1E000000000000000A01 /* QuestTodayPage.swift */; };
 		50770000000000000000B003 /* QuestBookModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A003 /* QuestBookModel.swift */; };
 		50770000000000000000B002 /* QuestPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A002 /* QuestPage.swift */; };
 		368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */; };
@@ -1259,6 +1260,7 @@
 		008952FCA84537AE1C20529B /* LoreLibraryLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryLife.swift; sourceTree = "<group>"; };
 		50770000000000000000A005 /* QuestActCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestActCard.swift; sourceTree = "<group>"; };
 		50770000000000000000A004 /* QuestBookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBookView.swift; sourceTree = "<group>"; };
+		C1BC1E000000000000000A01 /* QuestTodayPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestTodayPage.swift; sourceTree = "<group>"; };
 		50770000000000000000A003 /* QuestBookModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBookModel.swift; sourceTree = "<group>"; };
 		50770000000000000000A002 /* QuestPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestPage.swift; sourceTree = "<group>"; };
 		917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryPages.swift; sourceTree = "<group>"; };
@@ -2357,6 +2359,7 @@
 				008952FCA84537AE1C20529B /* LoreLibraryLife.swift */,
 				50770000000000000000A005 /* QuestActCard.swift */,
 				50770000000000000000A004 /* QuestBookView.swift */,
+				C1BC1E000000000000000A01 /* QuestTodayPage.swift */,
 				50770000000000000000A003 /* QuestBookModel.swift */,
 				50770000000000000000A002 /* QuestPage.swift */,
 				917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */,
@@ -3374,6 +3377,7 @@
 				033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */,
 				50770000000000000000B005 /* QuestActCard.swift in Sources */,
 				50770000000000000000B004 /* QuestBookView.swift in Sources */,
+				C1BC1E000000000000000B01 /* QuestTodayPage.swift in Sources */,
 				50770000000000000000B003 /* QuestBookModel.swift in Sources */,
 				50770000000000000000B002 /* QuestPage.swift in Sources */,
 				368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */,

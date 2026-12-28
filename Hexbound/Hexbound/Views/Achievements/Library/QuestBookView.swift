@@ -8,6 +8,8 @@ struct QuestBookView: View {
     let book: QuestBookModel
     let stage: LoreStage
     let language: GameLanguage
+    /// The day's quests; nil where the Library was opened over another screen.
+    var today: DailyQuestsViewModel?
     let onTravel: (LorePlace) -> Void
 
     /// How far the finger has carried the sheet; it falls back when let go.
@@ -59,7 +61,7 @@ struct QuestBookView: View {
             ForEach(visible, id: \.self) { sheet in
                 let isLeaving = sheet == book.leaving
                 let by = isLeaving ? book.leavingBy : pull
-                QuestSheet(book: book, sheet: sheet, language: language, size: page.size, onTravel: { place in
+                QuestSheet(book: book, sheet: sheet, language: language, size: page.size, today: today, onTravel: { place in
                     guard !book.isHeld else { return }
                     onTravel(place)
                 })
@@ -114,6 +116,7 @@ private struct QuestSheet: View {
     let sheet: QuestBookModel.Sheet
     let language: GameLanguage
     let size: CGSize
+    let today: DailyQuestsViewModel?
     let onTravel: (LorePlace) -> Void
 
     private var isFresh: Bool { book.fresh == sheet && !book.isStill }
@@ -168,6 +171,8 @@ private struct QuestSheet: View {
     private var words: some View {
         switch sheet {
         case .contents: QuestContents(book: book, language: language)
+        case .today:
+            if let today { QuestTodayPage(book: book, vm: today, language: language) }
         case .quest(let id):
             if let page = QuestPage.of(id) { QuestPageView(book: book, page: page, language: language, isFresh: isFresh) }
         case .door: QuestDoorPage(book: book, language: language, isFresh: isFresh)
@@ -200,7 +205,7 @@ private struct QuestSheet: View {
             } else {
                 way(book.door == .jawWhole ? QuestPage.descent : QuestPage.tavern)
             }
-        case .contents, .finds, .seal: EmptyView()
+        case .contents, .today, .finds, .seal: EmptyView()
         }
     }
 
@@ -671,7 +676,7 @@ private struct QuestSealPage: View {
 
 // MARK: - The parts of a page
 
-private struct QuestHeading: View {
+struct QuestHeading: View {
     let text: String
     let language: GameLanguage
 
@@ -684,7 +689,7 @@ private struct QuestHeading: View {
     }
 }
 
-private struct QuestLabel: View {
+struct QuestLabel: View {
     let text: String
 
     var body: some View {
@@ -742,7 +747,7 @@ private struct QuestTask: View {
     }
 }
 
-private struct QuestBar: View {
+struct QuestBar: View {
     let have: Int
     let need: Int
     let language: GameLanguage
@@ -911,7 +916,14 @@ struct QuestTable: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 9)
                 .frame(width: rect.width, height: rect.height)
                 .overlay(alignment: .topTrailing) {
-                    if news > 0 { LoreNewInk(count: news).offset(x: -14, y: -22) }
+                    if news > 0 {
+                        Image("lore-bookmark")
+                            .resizable()
+                            .frame(width: 34, height: 54)
+                            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
+                            .overlay(alignment: .topTrailing) { CountStud(news).offset(x: 11, y: -4) }
+                            .offset(x: -14, y: -22)
+                    }
                 }
                 .contentShape(Rectangle())
         }
