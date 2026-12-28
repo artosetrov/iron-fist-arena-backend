@@ -19,7 +19,8 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
-/// `nest-drop`, the same way: a dice nest out of a boss, at its last beat.
+/// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
+/// boss's own page and on a rival's.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -44,6 +45,7 @@ struct DuelPreviewView: View {
     @State private var asked: Int?
     @State private var bindScreen: String?
     @State private var nestDrop: DiceNestWon?
+    @State private var lair: DungeonInfo?
 
     var body: some View {
         ZStack {
@@ -69,6 +71,7 @@ struct DuelPreviewView: View {
                 .id(bindScreen)
             }
             if let nestDrop { NestDropView(nest: nestDrop, characterClass: .warrior) { _ in } }
+            if let lair { DungeonInfoSheet(dungeon: lair, opensLair: 1).defaultScrollAnchor(.bottom) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
@@ -103,6 +106,13 @@ struct DuelPreviewView: View {
                                        boss: "Furnace Worm", kill: 3, chance: 20)
                 try? await Task.sleep(for: .seconds(12))
                 await Self.lateScreen("nest drop")
+                nestDrop = nil
+                lair = Self.nestLair
+                await Self.lateScreen("nest in the lair")
+                lair = nil
+                cacheRivals()
+                rival = "r-horns"
+                await Self.lateScreen("nest of a rival")
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("bind") {
@@ -279,6 +289,20 @@ struct DuelPreviewView: View {
 
     private static func nest(_ key: String, _ name: String, _ rarity: String, _ lore: String, _ source: DiceNestEntry.Source) -> DiceNestEntry {
         DiceNestEntry(key: key, name: name, rarity: rarity, lore: lore, owned: false, source: source)
+    }
+
+    /// The Tomb Rat King with a thing of his own and his nest.
+    private static var nestLair: DungeonInfo {
+        var crypts = DungeonInfo.desecratedCatacombs
+        crypts.bosses[0].loot = LootPreview.pay(floor: 1) + [
+            LootPreview(icon: "shippingbox.fill", name: "The Treasurer's Signet", detail: "Rare · 15%", imageKey: "ring_copper",
+                        rarity: .rare, itemTypeRaw: "ring", chance: 15),
+            LootPreview.randomGear(chance: 30),
+        ]
+        return crypts.withNests([BossNest(
+            dungeonId: crypts.id, floor: 1, key: "n-rat", name: "The King's Tails", rarity: "rare",
+            lore: "The treasurer's ring was found on a tail. The finger was not found.", chance: 10
+        )])
     }
 
     private static let questions: [(String, AppearanceEditorDetailView.Question)] = [
@@ -507,22 +531,33 @@ struct DuelPreviewView: View {
     /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
     private func rivals() async {
         appState.currentCharacter = MockData.character
-        for (id, name, look, hall, hp) in [
-            ("r-knight", "Vexara", "orc_f_war_queen", "war-chamber", 850), ("r-horns", "Mortessa the Unforgiven", "demon_m_inferno_lord", "warcamp", 210),
-            ("r-ram", "Oakhorn", "dogfolk_m_ram_druid", "", 850), ("r-bot", "Grub", "", "", 640),
-        ] {
-            let json = #"{"id":"\#(id)","characterName":"\#(name)","class":"warrior","origin":"orc","level":27,"prestigeLevel":1,"currentHp":\#(hp),"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22"#
-                + (look.isEmpty ? "" : #","avatar":"\#(look)""#) + (hall.isEmpty ? "" : #","heroHall":"\#(hall)""#) + "}"
-            do {
-                var profile = try JSONDecoder().decode(OpponentProfile.self, from: Data(json.utf8))
-                profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
-                cache.cacheOpponentProfile(characterId: id, profile: profile)
-            } catch { Self.write("[rival] \(error)") }
+        for id in cacheRivals() {
             rival = id
             await wait(6)
             await hold("rival \(id)")
         }
         rival = nil
+    }
+
+    @discardableResult
+    private func cacheRivals() -> [String] {
+        let cast: [(id: String, name: String, look: String, hall: String, nest: String, hp: Int)] = [
+            ("r-knight", "Vexara", "orc_f_war_queen", "war-chamber", "", 850),
+            ("r-horns", "Mortessa the Unforgiven", "demon_m_inferno_lord", "warcamp", "The Widow's Seam", 210),
+            ("r-ram", "Oakhorn", "dogfolk_m_ram_druid", "", "", 850), ("r-bot", "Grub", "", "", "", 640),
+        ]
+        for who in cast {
+            var json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","class":"warrior","origin":"orc","level":27,"prestigeLevel":1,"currentHp":\#(who.hp),"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22"#
+            for (key, value) in [("avatar", who.look), ("heroHall", who.hall), ("diceNestName", who.nest)] where !value.isEmpty {
+                json += #","\#(key)":"\#(value)""#
+            }
+            do {
+                var profile = try JSONDecoder().decode(OpponentProfile.self, from: Data((json + "}").utf8))
+                profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+                cache.cacheOpponentProfile(characterId: who.id, profile: profile)
+            } catch { Self.write("[rival] \(error)") }
+        }
+        return cast.map(\.id)
     }
 
     /// The finale alone, in the time a real one takes.

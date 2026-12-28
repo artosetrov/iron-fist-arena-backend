@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  DICE_NESTS, NEST_CHANCE, NEST_PITY, bossNestFor, diceNestByKey, nestChance, ownedNests, rollBossNest, wornNest,
+  DICE_NESTS, NEST_CHANCE, NEST_PITY, bossNestFor, bossNestTable, diceNestByKey, nestChance, ownedNests, rollBossNest, wornNest,
 } from '../../src/lib/game/dice-nests'
 import { HERO_HALLS } from '../../src/lib/game/hero-halls'
 import { bossDrops } from '../../src/lib/game/dungeon-loot'
@@ -46,6 +46,8 @@ describe('dice nests', () => {
       expect(bossNestFor(n.source.dungeonSlug, n.source.floor)?.key).toBe(n.key)
     }
     expect(bossNestFor('training_camp', 10)).toBeNull()
+    // What a boss's card promises is what the roll reads.
+    expect(bossNestTable().map((n) => bossNestFor(n.dungeon_id, n.floor)?.key)).toEqual(bosses.map((n) => n.key))
   })
   it('draws only the nests it knows', () => {
     expect(wornNest(null)).toBeNull()

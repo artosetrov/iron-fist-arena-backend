@@ -110,6 +110,11 @@ export function bossNestFor(dungeonSlug: string, floor: number): DiceNestDef | n
   return DICE_NESTS.find((n) => n.source.kind === 'boss' && n.source.dungeonSlug === dungeonSlug && n.source.floor === floor) ?? null
 }
 
+/** Which boss leaves which nest, for his card in the app: the same table the roll reads. */
+export const bossNestTable = () => DICE_NESTS.flatMap((n) => (n.source.kind === 'boss'
+  ? [{ dungeon_id: n.source.dungeonSlug, floor: n.source.floor, key: n.key, name: n.name, rarity: n.rarity, lore: n.lore, chance: NEST_CHANCE }]
+  : []))
+
 /** The chance now, after `misses` wins that gave nothing. */
 export const nestChance = (misses: number): number => Math.min(100, NEST_CHANCE + NEST_PITY * Math.max(0, misses))
 

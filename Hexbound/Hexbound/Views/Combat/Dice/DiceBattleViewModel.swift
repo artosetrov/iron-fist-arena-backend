@@ -573,6 +573,10 @@ final class DiceBattleViewModel {
         flowTask?.cancel()
         completeTask?.cancel()
         stands?.clear()
+        // The fight is left while a nest lies on the screen: nobody will answer it.
+        nestDrop = nil
+        nestAnswer?.resume()
+        nestAnswer = nil
     }
 
     private func performStart() async {

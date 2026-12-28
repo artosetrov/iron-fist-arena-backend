@@ -156,13 +156,16 @@ struct DiceNestStage: View {
     let plateHeight: CGFloat
 
     var body: some View {
+        // The later dungeons' bosses come from the App Store on demand: asked for, he
+        // rises when his picture lands.
+        let portrait = boss.flatMap { EnemyPortraitResolver.bossAsset(named: $0) }
         GeometryReader { geo in
             let width = min(geo.size.width - 2 * LayoutConstants.screenPadding, (geo.size.height - plateHeight) * 0.62 / DiceNestBoard.aspect, 400)
             let height = width * DiceNestBoard.aspect
             let head = min(width * 0.66, geo.size.height - plateHeight - height * 0.72)
             ZStack(alignment: .bottom) {
-                if let boss, head > 40 {
-                    Image(boss)
+                if let portrait, head > 40 {
+                    Image(portrait)
                         .resizable()
                         .scaledToFit()
                         .frame(width: head, height: head)
@@ -170,7 +173,7 @@ struct DiceNestStage: View {
                         .brightness(isTaken ? -0.3 : 0)
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 14)
                         .offset(y: -height * 0.72)
-                        .id(boss)
+                        .id(portrait)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 DiceNestBoard(nest: nest, characterClass: characterClass, width: width)
@@ -252,6 +255,7 @@ final class DiceNestsViewModel {
     private let cache: GameDataCache
     private static var cachedNests: [DiceNestEntry] = []
 
+    /// Only those this build can draw.
     var nests: [DiceNestEntry] = []
     /// The nest tried on; nil with `hasPicked` = the hall's own.
     private(set) var pickedKey: String?
@@ -294,20 +298,21 @@ final class DiceNestsViewModel {
     var selectedID: String { stageKey ?? Self.ownID }
 
     var items: [AppearanceItem] {
+        let worn = wornKey
         let own = AppearanceItem(id: Self.ownID, name: "Your Hall's Nest", art: .nest(hallNest), rarity: .common,
-                                 tag: "WITH YOUR HALL", offer: wornKey == nil ? .worn : .owned)
-        return [own] + nests.filter { DiceNest.canDraw($0.key) }.map { nest -> AppearanceItem in
+                                 tag: "WITH YOUR HALL", offer: worn == nil ? .worn : .owned)
+        return [own] + nests.map { nest -> AppearanceItem in
             let tag: String = switch nest.source.kind {
             case "boss": (nest.owned ? "TAKEN FROM " : "DROPS FROM ") + (nest.source.boss ?? "A BOSS").uppercased()
             case "hall": "WITH A HALL"
             default: "SHOP"
             }
-            return AppearanceItem(id: nest.key, name: nest.name, art: .nest(nest.key), rarity: nest.itemRarity, tag: tag, offer: offer(of: nest))
+            return AppearanceItem(id: nest.key, name: nest.name, art: .nest(nest.key), rarity: nest.itemRarity, tag: tag, offer: offer(of: nest, worn: worn))
         }
     }
 
-    private func offer(of nest: DiceNestEntry) -> AppearanceOffer {
-        if nest.key == wornKey { return .worn }
+    private func offer(of nest: DiceNestEntry, worn: String?) -> AppearanceOffer {
+        if nest.key == worn { return .worn }
         if nest.owned { return .owned }
         switch nest.source.kind {
         case "boss": return .hunt(nest.source.boss ?? "its boss")
@@ -330,7 +335,7 @@ final class DiceNestsViewModel {
             if wornKey != nil { wear(nil, price: nil) }
             return
         }
-        switch offer(of: nest) {
+        switch offer(of: nest, worn: wornKey) {
         case .owned:
             wear(nest.key, price: nil)
         case .hunt:
@@ -375,7 +380,7 @@ final class DiceNestsViewModel {
         guard isAsking else { return }
         isAsking = false
         guard let nest = stageEntry else { return }
-        switch offer(of: nest) {
+        switch offer(of: nest, worn: wornKey) {
         case .gold(let price): wear(nest.key, price: (.gold, price))
         case .gems(let price): wear(nest.key, price: (.gems, price))
         case .owned: wear(nest.key, price: nil)
@@ -387,8 +392,8 @@ final class DiceNestsViewModel {
         guard let id = character?.id else { return }
         do {
             let res: DiceNestsResponse = try await APIClient.shared.get(APIEndpoints.characterNest(id))
-            nests = res.nests
-            Self.cachedNests = res.nests
+            nests = res.nests.filter { DiceNest.canDraw($0.key) }
+            Self.cachedNests = nests
             appState.currentCharacter?.diceNest = res.equipped
         } catch {
             if nests.isEmpty {
