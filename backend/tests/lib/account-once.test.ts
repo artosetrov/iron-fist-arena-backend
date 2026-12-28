@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ACCOUNT_ONCE, claimAccountOnce, questAccountOnceKey } from '@/lib/game/account-once'
+import { ACCOUNT_ONCE, claimAccountOnce, crystalMark, findMark, friendMark, questAccountOnceKey } from '@/lib/game/account-once'
 import { MILESTONES } from '@/lib/game/milestones'
-import { TUTORIAL_QUESTS } from '@/lib/game/tutorial'
+import { REFERRAL_BONUS, TUTORIAL_QUESTS } from '@/lib/game/tutorial'
 
 describe('account-once rewards', () => {
   it('pays the first claim of an account and refuses the next one', async () => {
@@ -26,6 +26,21 @@ describe('account-once rewards', () => {
       expect(level).toBeLessThan(0)
       expect(milestoneLevels.has(level)).toBe(false)
     }
+  })
+
+  it('gives every crystal, find and friend a number of its own', () => {
+    const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+    const dungeons = [
+      'training_camp', 'desecrated_catacombs', 'volcanic_forge', 'fungal_grotto', 'scorched_mines', 'frozen_abyss',
+      'realm_of_light', 'shadow_realm', 'clockwork_citadel', 'abyssal_depths', 'infernal_throne',
+    ]
+    const marks = [
+      ...Object.values(ACCOUNT_ONCE),
+      ...dungeons.flatMap((d) => upTo(10).flatMap((n) => [crystalMark(d, n)!, findMark(d, n)!])),
+      ...upTo(REFERRAL_BONUS.maxReferrals).map(friendMark),
+    ]
+    expect(new Set(marks).size).toBe(marks.length)
+    expect(Math.max(...marks)).toBeLessThan(0)
   })
 
   it('has a marker for every starter quest', () => {

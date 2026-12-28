@@ -27,7 +27,7 @@ Interactive Combat flow.
 | Arena screen | Hero widget, compact rating summary, stance CTA, tabs | `Hexbound/Hexbound/Views/Arena/ArenaDetailView.swift` |
 | Arena VM | Loads opponents, history, revenge data, fight preparation | `Hexbound/Hexbound/Views/Arena/ArenaViewModel.swift` |
 | PvP opponents | Carousel list for the Arena screen | `backend/src/app/api/pvp/opponents/route.ts` |
-| PvP fight | Classic compatibility start path | `backend/src/app/api/pvp/fight/route.ts` |
+| PvP fight | Closed (410) | `backend/src/app/api/pvp/fight/route.ts` |
 | Interactive start | Newer Interactive Combat match start | `backend/src/app/api/pvp/match/start/route.ts` |
 | PvP prepare | Pre-fight lock / validation | `backend/src/app/api/pvp/prepare/route.ts` |
 | PvP revenge | Rematch against prior opponent | `backend/src/app/api/pvp/revenge/route.ts` |
@@ -90,12 +90,11 @@ as a smaller dedicated CTA beneath it.
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/api/pvp/opponents` | Fetch Arena opponent list |
-| `POST` | `/api/pvp/fight` | Classic compatibility fight start |
 | `POST` | `/api/pvp/match/start` | Start interactive PvP match |
-| `POST` | `/api/pvp/prepare` | Validate/lock combat state before fight |
+| `POST` | `/api/pvp/prepare` | Old fights, only while dice combat is off: validate/lock state |
 | `POST` | `/api/pvp/revenge` | Start revenge rematch |
 | `GET` | `/api/pvp/history` | Fetch recent matches |
-| `POST` | `/api/pvp/resolve` | Resolve match and award rating/rewards |
+| `POST` | `/api/pvp/resolve` | Old fights, only while dice combat is off: resolve and award |
 | `GET` | `/api/leaderboard` | Full ranking table |
 
 ## UI States

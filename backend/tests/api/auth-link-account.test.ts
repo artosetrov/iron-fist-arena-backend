@@ -62,6 +62,23 @@ describe('POST /api/auth/link-account', () => {
     expect(prismaMock.user.update).not.toHaveBeenCalled()
   })
 
+  it('leaves a guest who has only the address we made up for him a guest', async () => {
+    mockGetAuthUser.mockResolvedValue({
+      id: 'user-1', email: 'guest_0123456789ab@guest.ironfist.local', app_metadata: { provider: 'email' },
+    })
+    prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', authProvider: 'anonymous' })
+
+    const response = await POST(
+      makeNextRequest('http://localhost/api/auth/link-account', {
+        method: 'POST',
+        body: JSON.stringify({ username: 'player' }),
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(prismaMock.user.update).not.toHaveBeenCalled()
+  })
+
   it('updates local profile fields when the email is free', async () => {
     mockGetAuthUser.mockResolvedValue({ id: 'user-1', email: 'player@example.com', app_metadata: { provider: 'google' } })
     prismaMock.user.findUnique

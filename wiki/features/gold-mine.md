@@ -29,7 +29,7 @@ Idle gold-generation minigame — player owns mining shafts that accumulate gold
 - `POST /collect` — `backend/src/app/api/minigames/gold-mine/collect/route.ts`
 - `POST /collect-all` — `backend/src/app/api/minigames/gold-mine/collect-all/route.ts`
 - `POST /minigame-bonus` — `backend/src/app/api/minigames/gold-mine/minigame-bonus/route.ts`
-- `POST /slot-minigame` — `backend/src/app/api/minigames/gold-mine/slot-minigame/route.ts`
+- `POST /slot-minigame/start`, `/submit` — the falling coins before the ride; closed 2026-12-28, 410
 - `POST /ride/start`, `POST /ride/finish` — the Runaway Cart: `backend/src/app/api/minigames/gold-mine/ride/`
 - `POST /start` — `backend/src/app/api/minigames/gold-mine/start/route.ts`
 - `GET  /status` — `backend/src/app/api/minigames/gold-mine/status/route.ts`
@@ -76,7 +76,7 @@ Idle gold-generation minigame — player owns mining shafts that accumulate gold
 ### Reward surface
 
 - **Gold / gem payouts use the mine reward modal, not a toast.**
-  - `collect-all` deltas and slot-minigame bonus payouts both flow through `GoldMineViewModel.claimReward`
+  - `collect-all` deltas and the ride's payouts both flow through `GoldMineViewModel.claimReward`
   - `GoldMineDetailView` presents `MineClaimRewardView`
   - a single-cart collect shows "+N" over its tunnel instead; the modal opens for it only when the cart fills the expedition chest
   - structural toasts remain only for failures (send, collect, boost, tunnel purchase)

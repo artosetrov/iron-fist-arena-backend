@@ -29,7 +29,7 @@ const CACHE_TTL_MS = 30_000 // 30 seconds
 
 /**
  * Get current event multipliers. Cached for 30s.
- * Call this in reward calculation paths (pvp/fight, dungeon, etc.)
+ * Call this in reward calculation paths (pvp/match/complete, dungeon, etc.)
  */
 export async function getActiveEventMultipliers(): Promise<EventMultipliers> {
   const now = Date.now()

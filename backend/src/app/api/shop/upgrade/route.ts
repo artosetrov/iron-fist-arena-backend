@@ -40,7 +40,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Get the inventory item (read-only, no race concern on item data)
+    // Price, chance and cap are counted from this read; the transaction checks
+    // under the item's lock that the level is still the same.
     const inventoryItem = await prisma.equipmentInventory.findUnique({
       where: { id: inventory_id },
       include: { item: true },
@@ -86,6 +87,13 @@ export async function POST(req: NextRequest) {
 
       if (!character) throw new Error('NOT_FOUND')
       if (character.userId !== user.id) throw new Error('FORBIDDEN')
+
+      const [held] = await tx.$queryRawUnsafe<Array<{ character_id: string; upgrade_level: number }>>(
+        `SELECT character_id, upgrade_level FROM equipment_inventory WHERE id = $1 FOR UPDATE`,
+        inventory_id
+      )
+      if (!held || held.character_id !== character_id) throw new Error('ITEM_GONE')
+      if (held.upgrade_level !== currentLevel) throw new Error('ITEM_CHANGED')
 
       // Protection source. A Protection Scroll in the character's consumable
       // inventory (Adventurer's Bundles grant them; nothing consumed them
@@ -256,6 +264,8 @@ export async function POST(req: NextRequest) {
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       if (error.message === 'NOT_ENOUGH_GOLD') return NextResponse.json({ error: 'Not enough gold' }, { status: 400 })
       if (error.message === 'NOT_ENOUGH_GEMS') return NextResponse.json({ error: 'Not enough gems for protection scroll' }, { status: 400 })
+      if (error.message === 'ITEM_GONE') return NextResponse.json({ error: 'Inventory item not found' }, { status: 404 })
+      if (error.message === 'ITEM_CHANGED') return NextResponse.json({ error: 'This item has just been worked on. Try again.' }, { status: 409 })
     }
     console.error('upgrade item error:', error)
     return NextResponse.json({ error: 'Failed to upgrade item' }, { status: 500 })
