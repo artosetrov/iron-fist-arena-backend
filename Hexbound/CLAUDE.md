@@ -388,6 +388,7 @@ The forged tree (2026-12-18, Art's "Talent tree" canvas) in `Views/Hero/Talents/
 - **The narrator** (places, skies, the first line about most people) is slanted, paler and has no tail.
 - **Names**: `NPCSpeaker.name`, one person, one name. "Arena Master" and the like stay in the hint catalogue only, because the voices are filed under them.
 - **A talk takes the screen**: `CityStage.isTalking` sends the hub's HUD away.
+- **The hub's quest is a talk too** (`QuestTalk`, 2026-12-27, Art on the forged sheet it was: "what is this modal inside a modal"): Grotmund over his bubble, the quest's row under it. Never put a bubble or a framed row inside another framed panel.
 - Not moved yet: the hosts' lines on the deeds page (`Resources/Deeds`, `.say`).
 - The repeat-visit `ContextualHintBar` is a reminder, not speech.
 
