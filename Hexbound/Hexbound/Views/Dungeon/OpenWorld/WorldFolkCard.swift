@@ -103,6 +103,11 @@ struct WorldFolkCard: View {
     let onBook: (String) -> Void
     let onJournal: () -> Void
     let onClose: () -> Void
+    /// He can be fought (`WorldDeed.outline`): what the server asks and pays. nil: only his line.
+    var offer: WorldDeedOffer?
+    /// The go is being opened.
+    var isOpening = false
+    var onFight: () -> Void = {}
 
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -111,6 +116,8 @@ struct WorldFolkCard: View {
 
     /// About how tall it stands over the foot of the screen: the camera goes by it.
     static let height: CGFloat = 350
+    /// The row with the fight, over the foot of the card.
+    static let fightRow: CGFloat = 72
     static let portraitHeight: CGFloat = 132
     /// What a find holds flies out of here.
     static let figureAnchor = "world-folk-figure"
@@ -148,6 +155,11 @@ struct WorldFolkCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(meeting.name(language)). \(meeting.line(language))")
 
+            if let offer {
+                fight(offer)
+                    .padding(.top, LayoutConstants.spaceMS)
+            }
+
             HStack(spacing: LayoutConstants.spaceSM) {
                 if let kind = meeting.kind {
                     WorldBookLink(volume: 5, isCompact: true) { onBook(kind.book) }
@@ -175,6 +187,33 @@ struct WorldFolkCard: View {
                 AccessibilityNotification.Announcement("\(meeting.name(language)). \(meeting.line(language))").post()
             }
         }
+    }
+
+    /// What the fight costs and pays, and one button with one word.
+    private func fight(_ offer: WorldDeedOffer) -> some View {
+        WorldPlaceAction(title: terms(offer), line: pay(offer)) {
+            if offer.unlocked {
+                Group {
+                    if offer.paidToday {
+                        Button(language("Again", "Ещё"), action: onFight).buttonStyle(.secondary)
+                    } else {
+                        Button(language("Fight", "Бой"), action: onFight).buttonStyle(.fight)
+                    }
+                }
+                .disabled(isOpening)
+            }
+        }
+    }
+
+    private func terms(_ offer: WorldDeedOffer) -> String {
+        if !offer.unlocked { return language("Fights from level \(offer.unlockLevel)", "Дерётся с \(offer.unlockLevel) уровня") }
+        if offer.paidToday { return language("Beaten today", "Сегодня побит") }
+        return offer.staminaCost > 0 ? language("\(offer.staminaCost) stamina", "Энергия: \(offer.staminaCost)") : language("Free", "Бесплатно")
+    }
+
+    private func pay(_ offer: WorldDeedOffer) -> String {
+        if offer.paidToday { return language("Pays again tomorrow", "Заплатит завтра") }
+        return language("\(offer.gold) gold, \(offer.xp) XP", "Золото \(offer.gold), опыт \(offer.xp)")
     }
 
     /// What it held. Comes with the server's answer.

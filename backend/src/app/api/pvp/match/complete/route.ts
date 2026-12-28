@@ -1,3 +1,4 @@
+import { KNOT, loadFaceDoor, slayKnot } from '@/lib/game/face-door'
 import { isFirstWinOfDay, rollBeastDrop } from '@/lib/game/world-beasts'
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
@@ -54,7 +55,7 @@ import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
-import { findDuelGo } from '@/lib/game/deed-duel'
+import { findDuelGo, isOutlineMatch, outlineOf } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
 import { DEED_FLAG, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
@@ -229,8 +230,10 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const isBot = opponentType === 'bot'
     const isDungeonBoss = opponentType === 'dungeon_boss'
     const isBeast = opponentType === 'world_beast'
+    // The Knot, on the quest for the door with a face (lib/game/face-door.ts).
+    const isQuestBoss = opponentType === 'quest_boss'
     // Fights against a monster: no rating, no arena record.
-    const isPve = isDungeonBoss || isBeast
+    const isPve = isDungeonBoss || isBeast || isQuestBoss
     const isPvp = opponentType === 'pvp'
     // Arena revenge and guild-hall challenges are player duels with their own
     // pay (lib/game/pvp-match-kind.ts); /match/start stored the kind.
@@ -240,8 +243,10 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const isFriendlyMatch = matchKind === 'friendly'
     // The fight of a place beyond the wall (lib/game/deed-duel.ts).
     const isDeedMatch = matchKind === 'deed'
+    // Against the hero's own copy, who has no row of his own.
+    const isOutline = isDeedMatch && isOutlineMatch(match.opponentSnapshot)
 
-    if (isPvp && !match.player2Id) {
+    if (isPvp && !match.player2Id && !isOutline) {
       return NextResponse.json(
         { error: 'Player-vs-player opponent missing' },
         { status: 409 },
@@ -252,7 +257,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     // are loaded from the characters table and receive side-effects (gold,
     // ELO, loss streak, revenge queue entry).
     interface BotSnapshot {
-      kind: 'bot' | 'dungeon_boss' | 'world_beast'
+      kind: 'bot' | 'dungeon_boss' | 'world_beast' | 'quest_boss'
       id: string
       character_name: string
       class: string
@@ -282,7 +287,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
     } as const
     // Both fighters in one round trip; the checks below keep their order.
-    const [attacker, defender] = await Promise.all([
+    const [attacker, found] = await Promise.all([
       prisma.character.findUnique({ where: { id: match.player1Id }, select }),
       isPvp && match.player2Id
         ? prisma.character.findUnique({ where: { id: match.player2Id }, select })
@@ -291,6 +296,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
+    const defender = isOutline ? outlineOf(attacker) : found
     if (isPvp && !defender) {
       return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     }
@@ -382,9 +388,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const winnerId = attackerWon ? attacker.id : defenderProxy.id
     const loserId  = attackerWon ? defenderProxy.id : attacker.id
     const winnerCharacterId =
-      attackerWon ? attacker.id : (isPvp && defender ? defender.id : null)
+      attackerWon ? attacker.id : (isPvp && defender && !isOutline ? defender.id : null)
     const loserCharacterId =
-      attackerWon ? (isPvp && defender ? defender.id : null) : attacker.id
+      attackerWon ? (isPvp && defender && !isOutline ? defender.id : null) : attacker.id
 
     // A friendly duel (a friend's link): nothing is at stake, so only the match
     // row closes and both heroes read the result in their mail.
@@ -476,7 +482,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
           const closed = await tx.pvpMatch.updateMany({
             where: { id: match.id, status: 'in_progress' },
             data: {
-              winnerId, loserId,
+              winnerId: winnerCharacterId, loserId: loserCharacterId,
               combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
               turnsTaken: combat_log.length,
               goldReward: result.paid.gold,
@@ -662,6 +668,10 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         ? Math.floor(chaGoldBonus(dungeonFloorGoldReward(10, 'normal'), attacker.cha) * goldBonusMultiplier(attacker.user))
         : 0
       xpReward = attackerWon ? dungeonFloorXpReward(10, 'normal') : 0
+    } else if (isQuestBoss) {
+      // XP, once; its bone is the quest's own, and the gold lies in the nest.
+      goldReward = 0
+      xpReward = attackerWon && (await loadFaceDoor(prisma, attacker.id))?.step === 'taken' ? KNOT.xp : 0
     } else if (isChallengeMatch && defender) {
       // A challenge pays both sides the way the old accept did: no streak,
       // first-win or event bonuses; the winner's gold ×1.2.
@@ -821,7 +831,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         : await generateDungeonFloorFromDB(dungeonNextFloor, dungeonRun.difficulty, dungeonRun.dungeonId)
     }
 
-    const fightReason: WalletReason = isDungeonBoss ? 'fight_boss'
+    const fightReason: WalletReason = isDungeonBoss || isQuestBoss ? 'fight_boss'
       : isBeast ? 'fight_beast'
       : !isPvp ? 'fight_bot'
       : isRevengeMatch ? 'fight_revenge'
@@ -867,6 +877,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       ) {
         throw new Error('COUNT_ANEW')
       }
+      // Two fights with the Knot side by side: the second one won pays nothing.
+      if (isQuestBoss && attackerWon && !(await slayKnot(tx, attacker.id)) && xpReward > 0) throw new Error('COUNT_ANEW')
 
       await tx.character.update({ where: { id: attacker.id }, data: baseAttackerUpdate })
       if (goldReward > 0) {
@@ -978,7 +990,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     //   - bot : same as PvP minus defender level-up (no DB row)
     //   - dungeon_boss : dungeons_complete quest, dungeon_<diff> loot, skip pvp achievements
     const isFinalDungeonBoss = isDungeonBoss && isLastFloor
-    const lootKey: string | null = !attackerWon || isChallengeMatch || isBeast // a beast drops only its own
+    const lootKey: string | null = !attackerWon || isChallengeMatch || isBeast || isQuestBoss // a beast drops only its own
       ? null
       : isDungeonBoss
         ? (isFinalDungeonBoss ? 'boss' : `dungeon_${dungeonRun?.difficulty ?? 'normal'}`)

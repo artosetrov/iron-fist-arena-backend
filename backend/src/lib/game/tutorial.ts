@@ -68,7 +68,7 @@ export const BUILDING_UNLOCK_LEVELS: Record<string, number> = {
   achievements: 2,
   dungeon: 4,
   gold_mine: 6,
-  tavern: 6,
+  tavern: 4, // with the dungeon: Gretta gives the quest that opens it (face-door.ts)
   battle_pass: 8,
   leaderboard: 8,
   guild: 12,
@@ -257,7 +257,7 @@ export function tutorialQuestsToUnlock(
  * whether the opponent was a bot or a player: a new hero meets bots first.
  */
 export function tutorialQuestForWin(opponentType: string): 'win_3_pvp' | 'first_dungeon' {
-  return opponentType === 'dungeon_boss' || opponentType === 'world_beast' ? 'first_dungeon' : 'win_3_pvp'
+  return opponentType === 'dungeon_boss' || opponentType === 'world_beast' || opponentType === 'quest_boss' ? 'first_dungeon' : 'win_3_pvp'
 }
 
 // ── Helper: update tutorial quest progress (fire-and-forget) ─────────

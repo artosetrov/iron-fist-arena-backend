@@ -215,7 +215,7 @@ struct WorldFolkKind: Identifiable, Equatable {
             FolkWords("It will strike where you strike. So think about where.",
                       "Ударит туда же, куда и ты. Так что подумай куда."),
         ],
-        book: "shadow-realm"
+        book: "your-outline"
     )
 
     static let cart = WorldFolkKind(

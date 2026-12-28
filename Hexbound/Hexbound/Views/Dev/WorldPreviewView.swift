@@ -68,14 +68,14 @@ struct WorldPreviewView: View {
             ("stones", 1), ("sword", 1), ("pines", 1), ("lantern", 1), ("bones", 4), ("wreck", 4), ("rock", 4),
             ("shallows", 4), ("burrow", 4), ("cart", 6), ("colossus", 10), ("ice", 10), ("graves", 10), ("cross", 10),
             ("mill", 20), ("camp", 20), ("skull", 20), ("shore", 20), ("pool", 30), ("gallery", 35), ("wheel", 42),
-            ("tower", 45), ("bell", 45),
+            ("tower", 45), ("bell", 45), ("shadow", 15),
         ]
-        let free: Set<String> = ["sword", "lantern", "wreck", "rock", "shallows", "cart", "gallery", "wheel"]
+        let free: Set<String> = ["sword", "lantern", "wreck", "rock", "shallows", "cart", "gallery", "wheel", "shadow"]
         let level = MockData.character.level
         return Dictionary(uniqueKeysWithValues: levels.map { id, opensAt in
-            let hasNotches = !["lantern", "rock"].contains(id)
+            let hasNotches = !["lantern", "rock", "shadow"].contains(id)
             return (id, WorldDeedOffer(id: id, unlockLevel: opensAt, unlocked: level >= opensAt, paidToday: id == "skull",
-                                       staminaCost: free.contains(id) ? 0 : 5, gold: 60, xp: 31, duel: id == "cross",
+                                       staminaCost: free.contains(id) ? 0 : 5, gold: 60, xp: 31, duel: id == "cross" || id == "shadow",
                                        notchOpen: hasNotches ? 4 : 0, notchToday: hasNotches && id != "skull",
                                        notchGold: hasNotches ? (0..<10).map { id == "skull" ? 0 : 60 + $0 / 2 * 5 } : []))
         })

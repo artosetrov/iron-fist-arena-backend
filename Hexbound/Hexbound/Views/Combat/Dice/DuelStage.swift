@@ -53,6 +53,7 @@ struct DuelStageCard: View {
                     bleed: bleed,
                     hall: profile.hall
                 )
+                .inShadow(profile.isOutline)
                 .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
                 .offset(x: win.minX - bleed, y: win.minY - bleed)
 
@@ -78,6 +79,15 @@ struct DuelStageCard: View {
         .aspectRatio(1 / Self.aspect, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(profile.name), level \(profile.level) \(profile.characterClass.displayName)")
+    }
+}
+
+extension View {
+    /// The hero's outline is the hero with the light gone out of him: violet and dark.
+    func inShadow(_ isOutline: Bool) -> some View {
+        saturation(isOutline ? 0.2 : 1)
+            .colorMultiply(isOutline ? DarkFantasyTheme.blastArcaneLight : .white)
+            .brightness(isOutline ? -0.12 : 0)
     }
 }
 

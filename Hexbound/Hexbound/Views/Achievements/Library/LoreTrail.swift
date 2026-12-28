@@ -72,7 +72,7 @@ enum LorePlace: Hashable {
         "clockwork-citadel": .dungeon("clockwork_citadel"), "gyrrax-the-grand-engine": .dungeon("clockwork_citadel"),
         "realm-of-light": .dungeon("realm_of_light"), "lumenar-the-heart-of-the-ray": .dungeon("realm_of_light"),
         "abyssal-depths": .dungeon("abyssal_depths"), "ulghara-the-devourer": .dungeon("abyssal_depths"),
-        "shadow-realm": .dungeon("shadow_realm"), "nyxul-the-whispering-dark": .dungeon("shadow_realm"),
+        "your-outline": .dungeon("shadow_realm"), "shadow-realm": .dungeon("shadow_realm"), "nyxul-the-whispering-dark": .dungeon("shadow_realm"),
         "infernal-throne": .dungeon("infernal_throne"), "archfiend-malachar": .dungeon("infernal_throne"),
         // The dragon
         "the-dragons-door": .dragon, "skargath-the-blue-hunger": .dragon,
