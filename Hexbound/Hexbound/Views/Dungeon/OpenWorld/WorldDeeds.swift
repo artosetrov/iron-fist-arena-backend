@@ -19,6 +19,8 @@ struct WorldDeed: Identifiable, Equatable {
     /// The go the server has opened. nil while the server pays nobody for
     /// deeds: then it is played for nothing.
     var go: WorldDeedGo?
+    /// Where today's round stood as he set out, for the win's screen.
+    var day: WorldDeedDay?
 
     init(spot: WorldSpot) {
         id = Self.ids[spot.art] ?? spot.art
@@ -127,6 +129,35 @@ struct WorldDeedsResponse: Decodable {
     let deeds: [WorldDeedOffer]
 }
 
+/// Today's round beyond the wall, as the win's screen on the page tells it
+/// (Art, 2026-12-28: "what you got and how far you have come, so that you want
+/// to go on"). Everything in it is the server's offers, added up.
+struct WorldDeedDay: Equatable {
+    /// Places open to the hero, and how many of them have paid today.
+    let open: Int
+    let done: Int
+    /// Gold still lying at the ones that have not, and this place's part of it.
+    let goldLeft: Int
+    let goldHere: Int
+    /// The place's highest open notch, and what a clean win pays on the one after it.
+    let topNotch: Int
+    let nextGold: Int
+
+    init(offers: [String: WorldDeedOffer], here: WorldDeedOffer) {
+        let unlocked = offers.values.filter(\.unlocked)
+        let waiting = unlocked.filter { !$0.paidToday }
+        func pay(_ offer: WorldDeedOffer) -> Int { offer.gold(at: offer.topNotch) }
+        open = unlocked.count
+        done = unlocked.count - waiting.count
+        goldLeft = waiting.reduce(0) { $0 + pay($1) }
+        goldHere = here.paidToday ? 0 : pay(here)
+        topNotch = here.topNotch ?? 0
+        nextGold = here.topNotch.flatMap { top in
+            here.notchGold.flatMap { $0.indices.contains(top) ? $0[top] : nil }
+        } ?? 0
+    }
+}
+
 /// A go the server has opened (`POST /api/world/deeds/start`).
 struct WorldDeedGo: Decodable, Equatable {
     struct Stamina: Decodable, Equatable {
@@ -221,7 +252,7 @@ struct WorldDeedView: View {
         ZStack {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
             if isPageUp {
-                DeedPage(deed: deed, language: language, settle: settle, onReady: raiseCurtain, onClose: leave)
+                DeedPage(deed: deed, hero: appState.currentCharacter, language: language, settle: settle, onReady: raiseCurtain, onClose: leave)
                     .accessibilityLabel(deed.name)
                     .accessibilityHidden(!isReady)
             }
@@ -326,6 +357,8 @@ private struct DeedCurtain: View {
 
 private struct DeedPage: UIViewRepresentable {
     let deed: WorldDeed
+    /// The hero as he set out: the win's screen fills his level from here.
+    let hero: Character?
     let language: GameLanguage
     let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
     /// The place stands: painting and lettering are in.
@@ -333,7 +366,14 @@ private struct DeedPage: UIViewRepresentable {
     let onClose: (WorldDeedPay?) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(isAwaited: deed.go?.pays == true || deed.go?.climbs == true, settle: settle, onReady: onReady, onClose: onClose)
+        Coordinator(isAwaited: deed.go?.pays == true || deed.go?.climbs == true, hero: hero, settle: settle, onReady: onReady, onClose: onClose)
+    }
+
+    /// Today's round and the place's ladder, for the win's screen (js/win.js).
+    private var round: String {
+        guard let day = deed.day else { return "" }
+        return ", top: \(day.topNotch), next: \(day.nextGold), "
+            + "day: { open: \(day.open), done: \(day.done), left: \(day.goldLeft), here: \(day.goldHere) }"
     }
 
     /// What the page is told before anything else: the spot to open at, the
@@ -342,7 +382,7 @@ private struct DeedPage: UIViewRepresentable {
         let server: String
         if let go = deed.go {
             server = "{ pays: \(go.pays), cost: \(go.staminaCost), gold: \(go.gold), xp: \(go.xp), "
-                + "notch: \(go.notch ?? 0), climbs: \(go.climbs ?? false) }"
+                + "notch: \(go.notch ?? 0), climbs: \(go.climbs ?? false)\(round) }"
         } else {
             server = "{ pays: false, closed: true }"
         }
@@ -388,6 +428,7 @@ private struct DeedPage: UIViewRepresentable {
         weak var page: WKWebView?
         /// The server pays for this go, or a win opens a notch: the page waits for its word after a win.
         private let isAwaited: Bool
+        private let hero: Character?
         private let settle: @MainActor (Bool, Double) async -> WorldDeedPay?
         private let onReady: () -> Void
         private let onClose: (WorldDeedPay?) -> Void
@@ -401,9 +442,10 @@ private struct DeedPage: UIViewRepresentable {
         /// How long a closing screen waits for the server's answer, seconds.
         private static let patience = 4.0
 
-        init(isAwaited: Bool, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
+        init(isAwaited: Bool, hero: Character?, settle: @escaping @MainActor (Bool, Double) async -> WorldDeedPay?,
              onReady: @escaping () -> Void, onClose: @escaping (WorldDeedPay?) -> Void) {
             self.isAwaited = isAwaited
+            self.hero = hero
             self.settle = settle
             self.onReady = onReady
             self.onClose = onClose
@@ -415,6 +457,8 @@ private struct DeedPage: UIViewRepresentable {
             switch body["type"] as? String {
             case "ready":
                 onReady()
+            case "haptic":
+                thump(body["kind"] as? String)
             case "result":
                 // The first result is the go's; a second round at a place that pays nothing has none to settle.
                 guard !isSettling else { return }
@@ -445,9 +489,30 @@ private struct DeedPage: UIViewRepresentable {
             }
         }
 
+        /// The hero's level before and after, for the XP bar. Nothing at the level cap: there is no bar to fill.
+        private func climb(_ paid: WorldDeedPay) -> String {
+            guard let hero, hero.earnsXp, paid.deedXp > 0 else { return "" }
+            let level = paid.leveledUp ? paid.newLevel ?? hero.level : hero.level
+            return ", hero: { level: \(hero.level), had: \(hero.experience ?? 0), need: \(hero.xpNeeded), "
+                + "to: \(level), have: \(paid.xp), toNeed: \(Character.xpToNextLevel(level)) }"
+        }
+
+        /// The win's blows are felt in the hand, like the arena's emblem.
+        private func thump(_ kind: String?) {
+            switch kind {
+            case "light": HapticManager.light()
+            case "medium": HapticManager.medium()
+            case "heavy": HapticManager.heavy()
+            case "stamp": HapticManager.stamp()
+            default: break
+            }
+        }
+
         /// The page's win card waits for this: what the server paid, or that no word came back.
         private func tellPage(_ paid: WorldDeedPay?) {
-            let word = paid.map { "{ gold: \($0.deedGold), xp: \($0.deedXp), notch: \($0.notchOpened ?? 0) }" } ?? "{ failed: true }"
+            let word = paid.map {
+                "{ gold: \($0.deedGold), xp: \($0.deedXp), notch: \($0.notchOpened ?? 0), purse: \($0.gold)\(climb($0)) }"
+            } ?? "{ failed: true }"
             page?.evaluateJavaScript("window.HX && HX.reward(\(word));")
         }
     }

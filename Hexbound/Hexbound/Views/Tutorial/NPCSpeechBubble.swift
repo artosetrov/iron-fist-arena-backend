@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - NPC Speech Bubble
 
-/// A host's face and his remark beside it, inline in a page (Guild Hall, the quest sheet).
+/// A host's face and his remark beside it, inline in a page (Guild Hall).
 /// The words, the typing and the bubble are `NPCRemark`'s.
 struct NPCSpeechBubble: View {
     let speaker: NPCSpeaker
