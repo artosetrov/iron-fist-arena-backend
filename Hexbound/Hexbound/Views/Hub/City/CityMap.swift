@@ -26,9 +26,14 @@ enum CityMap {
     /// The painted gate, its towers and the bridge: a tap leads out (Art,
     /// 2026-12-25). Starts below the Battle Pass sign.
     static let gateBody = CGRect(x: 838, y: 556, width: 324, height: 301)
-    /// Where the camera stands when the hub opens: the arena, a little left of
-    /// the hub's icons.
-    static let home: CGFloat = 1222
+    /// The gate's own sign, over the arch: the hub has no other word for the way
+    /// out (Art, 2026-12-27: "the button to the open world is gone").
+    static let gateID = "gate"
+    static let gateSign = CGPoint(x: 1000, y: 580)
+    /// Where the camera stands when the hub opens: the gate's sign whole at the
+    /// left edge, the arena's still clear of the hub's icons. A few points of play
+    /// on a narrow phone.
+    static let home: CGFloat = 1124
     /// The painted bowl of the arena, for the tutorial's light.
     static let arena = CGRect(x: 1085, y: 150, width: 230, height: 235)
 
