@@ -291,6 +291,28 @@ struct HubView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .modifier(GivesWayToGuide(away: givesWay))
 
+            // The way out, under the thumb: into the open world. The gate and its
+            // sign do the same. Taken away with the circles and asked back (Art,
+            // 2026-12-28). It is no part of the map of the world.
+            Button(action: leaveCity) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image(decorative: "ui-arrow-down")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                    Text("Adventures")
+                        .font(DarkFantasyTheme.section)
+                }
+                .frame(width: 200)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .padding(.vertical, LayoutConstants.spaceSM)
+            }
+            .buttonStyle(.compactPrimary)
+            .accessibilityLabel("Go to Adventures")
+            .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .modifier(GivesWayToGuide(away: city.isTalking || atlas.isOpen))
+
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)
                 .ignoresSafeArea()
