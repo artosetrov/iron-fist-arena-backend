@@ -841,15 +841,15 @@ struct OpenWorldView: View {
             if let boss, EnemyPortraitResolver.fullBodyAsset(boss) != nil {
                 if isClosed {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
-                        .shadow(color: tint.opacity(0.8), radius: 2)
+                        .shadow(color: tint.opacity(0.6), radius: 10)
                 } else if shown < defeated {
                     BossArtImage(boss: boss, style: .defeated)
                 } else if shown == defeated {
                     BossArtImage(boss: boss)
                 } else {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldUnmet)
-                        .shadow(color: tint, radius: 2)
-                        .shadow(color: tint.opacity(0.7), radius: 6)
+                        // A soft light, not a line around him.
+                        .shadow(color: tint.opacity(0.8), radius: 10)
                 }
             }
         } window: {
