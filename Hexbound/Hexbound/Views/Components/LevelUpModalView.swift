@@ -48,10 +48,14 @@ struct LevelUpModalView: View {
     /// Buildings unlocked at this exact level (e.g. Lv3 → Dungeon, Lv5 → Gold Mine)
     private var unlocks: [UnlockRow] {
         BuildingUnlockConfig.levels
-            .filter { $0.value == newLevel }
+            // The Descent is opened by a quest (`questRow`).
+            .filter { $0.value == newLevel && $0.key != "dungeon" }
             .map { UnlockRow(id: $0.key, label: buildingDisplayName($0.key)) }
             .sorted { $0.label < $1.label }
     }
+
+    /// This level brings the quest of the door with a face.
+    private var bringsQuest: Bool { BuildingUnlockConfig.levels["dungeon"] == newLevel }
 
     private func buildingDisplayName(_ id: String) -> String {
         switch id {
@@ -173,6 +177,11 @@ struct LevelUpModalView: View {
             rewardCardsSection
                 .opacity(showRewards ? 1 : 0)
                 .offset(y: showRewards ? 0 : 10)
+
+            if bringsQuest {
+                questRow
+                    .opacity(showUnlocks ? 1 : 0)
+            }
 
             if unlocks.count == 1, let nextGoal, let ahead = nextGoal.places.first {
                 // One thing open and the first of those ahead stand side by side: under each
@@ -298,6 +307,27 @@ struct LevelUpModalView: View {
                 }
             }
         }
+    }
+
+    /// Whoever waits for the hero at this level, under the quest's own seal.
+    private var questRow: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            QuestSeal(side: LayoutConstants.icon2XL)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Gretta has a quest for you")
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text("She is waiting in the tavern")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedPanel(small: true)
+        .accessibilityElement(children: .combine)
     }
 
     /// What to play on for (2026-12-28): the next place, still shut, and the

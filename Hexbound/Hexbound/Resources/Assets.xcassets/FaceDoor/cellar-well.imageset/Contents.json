@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "cellar-well.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "cellar-well@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "cellar-well@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

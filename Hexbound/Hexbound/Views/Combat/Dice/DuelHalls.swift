@@ -45,7 +45,7 @@ enum DuelHall {
         switch type {
         case .pvp, .bot:
             return nil
-        case .dungeonBoss, .worldBeast:
+        case .dungeonBoss, .worldBeast, .questBoss:
             let lair = dungeonId?.replacingOccurrences(of: "_", with: "-")
             return lair.flatMap { light[$0] != nil ? $0 : nil } ?? "desecrated-catacombs"
         case .dungeonRush, .descent:

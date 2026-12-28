@@ -422,6 +422,7 @@ struct LivingCityView: View {
 
     /// Returns the building ID that has an active (incomplete) tutorial quest
     private var questTargetBuildingId: String? {
+        if let door = FaceDoorStore.shared.signedBuilding(for: appState.currentCharacter) { return door }
         let quests = TutorialManager.shared.tutorialQuests
         for quest in quests {
             if (!quest.isCompleted || !quest.rewardClaimed),

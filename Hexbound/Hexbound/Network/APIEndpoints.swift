@@ -74,6 +74,8 @@ enum APIEndpoints {
     static let tavern = "/api/tavern"
     static let tavernVial = "/api/tavern/vial"
     static let tavernFind = "/api/tavern/find"
+    /// The door with a face: GET where the quest stands, POST its next step.
+    static let faceDoor = "/api/quests/face-door"
     /// The Brood sets of the hero's class: pieces, bonuses, who drops them.
     static let sets = "/api/sets"
 

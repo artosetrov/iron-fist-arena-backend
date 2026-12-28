@@ -72,6 +72,8 @@ struct CityTalk {
         var deedTitle: String?
         /// The question is the deed itself: a tap does it at once (after its answer, if any).
         var isDeed = false
+        /// It moves a quest on: it wears the quest's seal until it has been heard (`QuestSeal`).
+        var isQuest = false
     }
 
     /// Rumours heard on this device.

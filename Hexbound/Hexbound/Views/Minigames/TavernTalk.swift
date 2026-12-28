@@ -17,12 +17,16 @@ enum TavernTalk {
         let greeting: String
         /// A thing: the narrator says everything, its picture is a close-up.
         var isThing = false
+        /// The first words are about a quest.
+        var isQuest = false
         let topics: () -> [CityTalk.Topic]
     }
 
     /// What the talk can do for the tavern (`CityTalk.Topic.deed`).
     enum Deed: String {
         case lock, fingers, room, chests, descent, mine, groth, mort, gretta, thorgul, vial, find
+        /// The door with a face: take the quest, go under the tavern, go to the door.
+        case takeDoor, cellar, door
     }
 
     /// What the talk needs to know of the hero.
@@ -36,6 +40,8 @@ enum TavernTalk {
         var vial: Bool? = nil
         var find: Bool? = nil
         var nextGift = ""
+        /// Where the quest of the door with a face stands; nil while unknown.
+        var door: FaceDoorQuest.Stage? = nil
     }
 
     // MARK: Russian
@@ -83,7 +89,7 @@ enum TavernTalk {
         case "mort": mort(hero)
         case "thief": thief(hero)
         case "groth": groth(hero)
-        case "gretta": gretta()
+        case "gretta": gretta(hero)
         case "thorgul": thorgul()
         default: osric()
         }
@@ -225,11 +231,15 @@ enum TavernTalk {
         }
     }
 
-    private static func gretta() -> Who {
-        Who(id: "gretta", portrait: "npc-dungeon",
+    private static func gretta(_ hero: Hero) -> Who {
+        let quest = FaceDoorTalk.topics(at: hero.door)
+        return Who(id: "gretta", portrait: "npc-dungeon",
             name: t("Gretta", "Гретта"),
-            greeting: t("I am not unkind and not kind. I am tired. Speak.", "Я не злая и не добрая. Я усталая. Говори.")) {
-            [
+            greeting: FaceDoorTalk.greeting(at: hero.door, level: hero.level)
+                ?? t("I am not unkind and not kind. I am tired. Speak.", "Я не злая и не добрая. Я усталая. Говори."),
+            isQuest: !quest.isEmpty) {
+            // While the way down is shut she has one errand: the quest. Four questions at most.
+            let errands: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.gretta.errands",
                     question: t("Any errands?", "Есть поручение?"),
@@ -241,6 +251,8 @@ enum TavernTalk {
                     question: t("How far do they know me?", "Далеко обо мне знают?"),
                     answers: [t("They know you as far as the catacombs. Past that you are just meat with a smell.",
                                 "Тебя знают до катакомб. Дальше ты просто мясо с запахом.")]),
+            ]
+            let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.gretta.here",
                     question: t("Why are you not at the gates?", "Почему ты не у ворот?"),
@@ -252,6 +264,7 @@ enum TavernTalk {
                     tale: [t("He followed them.", "Он шёл за ними."), t("And then came back here. Angry.", "А потом возвращался сюда. Злой.")],
                     book: "gretta-the-gate-guard"),
             ]
+            return (quest.isEmpty ? errands : quest) + rest
         }
     }
 

@@ -108,6 +108,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Shell Game | `ShellGameDetailView.swift` | betting, playing, result | 3-cup guessing game |
 | Dungeon Rush — The Descent | `DescentDetailView.swift` | intro, depth card, fork, combat, spoils, chest, event, camp, merchant, relic, depth cleared, result; map + bag sheets | Fork-and-choice descent, 3 depths (v2, 2026-10-17; v1 `DungeonRushDetailView` unrouted) |
 | Tavern | `TavernDetailView.swift` | default | Tavern activity hub |
+| Tavern cellar | `FaceDoorCellarView.swift` | well, nest (`KnotNestView`) | Quest "The door with a face": the forty-second well, the Knot, its nest by torch |
+| The door | `FaceDoorView.swift` | no jaw, jaw in hand, open | Stands in for the Descent's intro until the quest is done |
 | Fortune Wheel | `FortuneWheelDetailView.swift` | betting, spinning, result | Fortune wheel minigame |
 
 ## Quests & Progression

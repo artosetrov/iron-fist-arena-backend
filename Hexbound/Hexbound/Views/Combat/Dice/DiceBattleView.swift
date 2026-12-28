@@ -1277,7 +1277,7 @@ extension DiceBattleView {
     static func ambientZone(for type: InteractiveOpponentType) -> AmbientZone {
         switch type {
         case .pvp, .bot: return .arenaFight
-        case .dungeonBoss, .worldBeast: return .dungeonBoss
+        case .dungeonBoss, .worldBeast, .questBoss: return .dungeonBoss
         case .descent: return .dungeonDeep
         case .dungeonRush: return .dungeon
         }

@@ -467,6 +467,8 @@ struct DescentStartRequest: Encodable {
     let characterId: String
     /// This app draws the living rooms; without it the server deals the old ones.
     let living = true
+    /// This app has the door with a face: the server keeps it shut until the quest opens it.
+    let door = true
 }
 
 /// `{ character_id, run_id, seq, action, node_id?, i?, k? }` — nil fields are omitted.

@@ -12,13 +12,15 @@ final class DescentService {
         /// the server returns its current snapshot so we can resync.
         case stale(DescentSnapshot?)
         case runOver(String)
+        /// The door with a face is still shut (`FaceDoorQuest`).
+        case doorShut(String)
         case rejected(String)
         case network(String)
 
         var message: String {
             switch self {
             case .noCharacter: "No hero selected."
-            case .noStamina(let m), .runOver(let m), .rejected(let m), .network(let m): m
+            case .noStamina(let m), .runOver(let m), .doorShut(let m), .rejected(let m), .network(let m): m
             case .stale: "The descent moved on. Showing the latest state."
             }
         }
@@ -103,6 +105,7 @@ final class DescentService {
         case .clientError(let status, let message, let body):
             let code = body?["code"] as? String
             if code == "NO_STAMINA" { return .noStamina(message) }
+            if code == "DOOR_SHUT" { return .doorShut(message) }
             if code == "STALE" || status == 409 { return .stale(decodeSnapshot(body?["view"])) }
             if code == "RUN_NOT_ACTIVE" || status == 404 { return .runOver(message) }
             return .rejected(message)
