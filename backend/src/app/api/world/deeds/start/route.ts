@@ -11,6 +11,8 @@
  * /pvp/match/start { deed_session_id }, and that fight settles the go. Such a
  * place can be fought while the `world_deeds` flag is shut, for nothing.
  *
+ * Your Outline (`shadow`) is such a fight against the hero's own copy.
+ *
  * `notch` (1 to 10) is how hard it is played: any that is open to the account.
  * Without one (an older app) the go is paid as the first and opens nothing.
  *
@@ -32,7 +34,7 @@ import {
   DEED_FLAG, DEED_GAME_TYPE, DEED_SESSION_TTL_SEC, canClimb, climbAt, deedClimbs, deedPay, deedsPaidToday, isNotch,
   worldDeed, type DeedGo,
 } from '@/lib/game/world-deeds'
-import { pickDeedRival, rivalView, type DeedRival } from '@/lib/game/deed-duel'
+import { outlineOf, pickDeedRival, RIVAL_SELECT, rivalView, type DeedRival } from '@/lib/game/deed-duel'
 
 const ERRORS: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Character not found'],
@@ -96,7 +98,12 @@ export async function POST(req: NextRequest) {
       // A fight: somebody has to wait there, or the go is not opened and costs nothing.
       let rival: DeedRival | null = null
       if (deed.duel) {
-        rival = await pickDeedRival(tx, { id: character_id, userId: user.id, level: hero.level }, Math.random, notch)
+        if (deed.walker) {
+          const self = await tx.character.findUnique({ where: { id: character_id }, select: { ...RIVAL_SELECT, userId: true } })
+          rival = self && outlineOf(self)
+        } else {
+          rival = await pickDeedRival(tx, { id: character_id, userId: user.id, level: hero.level }, Math.random, notch)
+        }
         if (!rival) throw new Error('NO_RIVAL')
       }
 

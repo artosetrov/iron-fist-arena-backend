@@ -61,8 +61,10 @@ export interface WorldDeed {
   xp: number
   /** A fight against another player's hero, on the arena's dice board (lib/game/deed-duel.ts). */
   duel?: true
-  /** One button and nothing to be good at: no notches. */
+  /** One button and nothing to be good at, or nobody else to pick: no notches. */
   plain?: true
+  /** Not a spot of the map but somebody who walks it: Your Outline, the hero's own copy (lib/game/deed-duel.ts). */
+  walker?: true
 }
 
 // Half of the prototype's sample shares, the bridge and the two locks cut
@@ -94,6 +96,8 @@ export const WORLD_DEEDS: readonly WorldDeed[] = [
   { id: 'wheel', mark: 21, spot: 'The Great Wheel', level: 42, stamina: 0, gold: 0.1, xp: 0.1 },
   { id: 'tower', mark: 22, spot: 'The Watchtower', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
   { id: 'bell', mark: 23, spot: 'Buried Bell', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
+  // Whoever wins against himself learns more than he earns: the map has 0.05 of a win of gold left (R20).
+  { id: 'shadow', mark: 24, spot: 'Your Outline', level: 15, stamina: 0, gold: 0.05, xp: 0.1, duel: true, plain: true, walker: true },
 ]
 
 export const worldDeed = (id: string): WorldDeed | undefined => WORLD_DEEDS.find((d) => d.id === id)

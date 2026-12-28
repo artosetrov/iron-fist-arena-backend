@@ -62,6 +62,8 @@ vi.mock('@/lib/game/combat-loader', () => ({
 import { POST as start } from '@/app/api/pvp/match/start/route'
 import { POST as complete } from '@/app/api/pvp/match/complete/route'
 import { deedPaidMark } from '@/lib/game/account-day'
+import { loadCombatCharacter } from '@/lib/game/combat-loader'
+import { OUTLINE_ID } from '@/lib/game/deed-duel'
 import { deedPay, worldDeed } from '@/lib/game/world-deeds'
 
 const crossroads = worldDeed('cross')!
@@ -233,5 +235,54 @@ describe('POST /api/pvp/match/complete for the Crossroads', () => {
     expect((await (await fought(true)).json()).result).toMatchObject({
       leveled_up: true, new_level: 31, stat_points_awarded: 3, passive_points_awarded: 1,
     })
+  })
+})
+
+describe('Your Outline: a fight against the hero\'s own copy', () => {
+  const outline = worldDeed('shadow')!
+  const go = (over = {}) => goRow({}, { deed: 'shadow', stamina: 0, rival: OUTLINE_ID, ...over })
+
+  it('opens with his go and is no fight with oneself, and only with a go', async () => {
+    state.go = go()
+    const body = { character_id: 'hero', opponent_id: OUTLINE_ID, opponent_type: 'pvp', deed_session_id: 'go' }
+    expect((await (await post(start, body)).json()).detail).toBe('PAST_THE_GATES')
+    expect(loadCombatCharacter).toHaveBeenCalledWith('hero')
+    expect(loadCombatCharacter).not.toHaveBeenCalledWith(OUTLINE_ID)
+    state.go = goRow()
+    expect((await post(start, body)).status).toBe(400)
+  })
+
+  const fought = (won: boolean) => {
+    state.go = go({ match: 'm2' })
+    state.match = {
+      id: 'm2', status: 'in_progress', opponentType: 'pvp', matchType: 'deed', isRevenge: false,
+      player1Id: 'hero', player2Id: null, opponentSnapshot: { kind: 'outline', id: OUTLINE_ID }, dungeonRunId: null,
+      interactiveActives: { dice: { finished: true, winner: won ? 'p' : 'o' } },
+      interactiveChoices: [{
+        idx: 0, player_atk: 'head', player_def: 'chest', opp_atk: 'legs', opp_def: 'chest',
+        player_strike: { attackerId: 'hero', defenderId: OUTLINE_ID, damage: 400, isCrit: false },
+        opp_strike: { attackerId: OUTLINE_ID, defenderId: 'hero', damage: 200, isCrit: false },
+        attacker_hp_after: won ? 900 : 0, defender_hp_after: won ? 0 : 700,
+      }],
+    }
+    return post(complete, { match_id: 'm2' })
+  }
+
+  it('a win pays, and the row names no hero who is not there', async () => {
+    const pay = deedPay(outline, 30)
+    const response = await fought(true)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      source: 'deed', result: { is_win: true, winner_id: 'hero', gold_reward: pay.gold, xp_reward: pay.xp },
+      enemy: { id: OUTLINE_ID, character_name: 'Your Outline', class: 'warrior', level: 30, max_hp: 1500 },
+    })
+    expect(tx.pvpMatch.updateMany.mock.calls[0][0].data).toMatchObject({ winnerId: 'hero', loserId: null })
+  })
+
+  it('a loss is lost: the outline is told apart from the hero', async () => {
+    const body = await (await fought(false)).json()
+    expect(body.result).toMatchObject({ is_win: false, winner_id: OUTLINE_ID, gold_reward: 0 })
+    expect(grant).not.toHaveBeenCalled()
+    expect(tx.pvpMatch.updateMany.mock.calls[0][0].data).toMatchObject({ winnerId: null, loserId: 'hero' })
   })
 })

@@ -22,7 +22,7 @@ describe('the deeds table', () => {
       .matchAll(/WorldSpot\("([^"]+)", "([^"]+)",/g)]
       .map(([, name, art]) => ({ id: other[art] ?? art, spot: name }))
     expect(map.length).toBeGreaterThan(20)
-    const table = WORLD_DEEDS.map(({ id, spot }) => ({ id, spot }))
+    const table = WORLD_DEEDS.filter((d) => !d.walker).map(({ id, spot }) => ({ id, spot }))
     const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
     expect([...table].sort(byId)).toEqual([...map].sort(byId))
   })
@@ -34,7 +34,7 @@ describe('the deeds table', () => {
       level: Number(/\blvl: (\d+)/.exec(row)?.[1]),
       stamina: Number(/\bcost: (\d+), pay:/.exec(row)?.[1]),
     }))
-    for (const deed of WORLD_DEEDS) {
+    for (const deed of WORLD_DEEDS.filter((d) => !d.walker)) {
       const row = rows.find((r) => r.id === deed.id)
       expect(row, deed.id).toBeDefined()
       expect({ level: deed.level, stamina: deed.stamina }, deed.id).toEqual({ level: row?.level, stamina: row?.stamina })
