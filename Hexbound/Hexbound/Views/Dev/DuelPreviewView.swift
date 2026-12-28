@@ -20,6 +20,7 @@ import SwiftUI
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -398,6 +399,11 @@ struct DuelPreviewView: View {
             stop("open throw")
             await wait(2.5)
         }
+        if name.hasPrefix("runes") {
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+        }
         model.table?.throwNow()
         var waited = 0.0
         while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
@@ -408,6 +414,13 @@ struct DuelPreviewView: View {
             await wait(0.4)
             stop("empty news")
             await wait(3)
+        } else if name == "runes" || name == "runes-great" {
+            model.clockPaused = true
+            await wait(0.4)
+            stop("\(name) flare")
+            await wait(12)
+            stop("\(name) table")
+            await wait(12)
         } else if name == "crowd" {
             await wait(0.6)
             await crowd(model)
@@ -614,15 +627,23 @@ struct DuelPreviewView: View {
         #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
     }
 
-    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, opened: Bool, boss: Bool = false) -> String {
-        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":[null,null,null,null,null,null],"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false) -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
     }
 
     private static func match(_ name: String) -> DiceMatchView? {
         let bare = "[null,null,null,null,null,null]"
         let isBoss = name == "boss", isOpen = name == "open", isBroken = name == "broken"
-        let focus = isOpen ? 5 : isBoss ? 4 : isBroken ? 3 : 1
-        // Faces: 0-1 head, 2-3 body, 4-5 legs.
+        let focus = isOpen ? 5 : isBoss ? 4 : isBroken || name == "runes-window" ? 3 : 1
+        // Faces: 0-1 head, 2-3 body, 4-5 legs. The rolls below show faces 4, 4 and 4, 2.
+        let runes: [String]? = [
+            "runes": [#"[null,"mage.spark",null,null,"mage.flame",null]"#, #"[null,null,"mage.barrier",null,"mage.frost",null]"#,
+                      #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
+            "runes-window": [#"[null,"mage.spark",null,null,"mage.flame",null]"#, #"[null,null,"mage.barrier",null,"mage.frost",null]"#,
+                             #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
+            "runes-great": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"mage.time",null]"#,
+                            #"[null,null,null,null,"tank.earthshatter",null]"#, #"[null,null,"tank.bastion",null,null,null]"#],
+        ][name]
         let roll = isOpen ? #"{"p":{"a":2,"d":0},"o":{"a":4,"d":3,"a2":null}}"#
             : isBoss ? #"{"p":{"a":0,"d":2},"o":{"a":2,"d":4,"a2":4}}"#
             : #"{"p":{"a":4,"d":4},"o":{"a":4,"d":2,"a2":null}}"#
@@ -636,8 +657,8 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : bare, opened: isBroken || name == "empty" || name == "crowd")),
-         "o":\(side("o", hp: 190, max: 210, focus: 3, atk: bare, opened: isBroken, boss: isBoss)),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd")),
+         "o":\(side("o", hp: 190, max: 210, focus: 3, atk: runes?[2] ?? bare, grd: runes?[3], opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),

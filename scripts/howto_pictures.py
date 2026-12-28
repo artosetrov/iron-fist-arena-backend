@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from playwright.sync_api import sync_playwright
 from scipy.ndimage import gaussian_filter, zoom
 
@@ -564,13 +564,25 @@ window.zy=(y,h,z)=>{const b=zone(z);return y-h/2+h*(b[0]+b[1]/2)};
 """
 
 
+def lit_veins(power, colour):
+    """A rune's veins in its light, as the game lays them over a face (`DiceRunePower.swift`)."""
+    side = 256
+    mask = Image.open(ASSETS / f'RuneVeins/rune-veins-{power}.imageset/rune-veins-{power}.png').getchannel('A').resize((side, side))
+    out = Image.new('RGBA', (side, side))
+    layers = [((20, 6, 6), mask.point(lambda v: v * .75)), (colour, mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, v * 1.3)))]
+    for ink, alpha in layers + [(tuple(int(c + (255 - c) * .3) for c in colour), mask)]:
+        out.alpha_composite(Image.merge('RGBA', [Image.new('L', (side, side), c) for c in ink] + [alpha.convert('L')]))
+    b = io.BytesIO(); out.save(b, 'PNG')
+    return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
 def native_art():
     d = {k: sprite(k) for k in ATLAS}
     d['track'] = 'file://%s' % (ASSETS / 'CartRide/cart-track.dataset/cart-track.jpg')
     d.update(cartFull=art('reward-art-cart-full'), cartTip=art('reward-art-cart-tip'), mat=art('dice-mat-arena'), faceA=art('dice-face-attack'), faceG=art('dice-face-guard'),
              me=art('round-fighter-human-warrior'), him=art('round-fighter-orc-rogue'), swords=art('round-swords'), shield=art('round-shield'), broken=art('round-shield-broken'),
              strike=art('round-stroke-strike'), guard=art('round-stroke-guard'), chalk=art('round-chalk'), goblin=art('round-goblin'), gold=art('icon-gold'))
-    d.update(rune=art('rune-warrior-blade'), rune2=art('rune-warrior-wrath'), rune3=art('rune-warrior-frenzy'), socket=art('rune-socket-empty'), node=art('talent-frame-talent'))
+    d.update(rune=art('rune-warrior-blade'), rune2=art('rune-warrior-wrath'), rune3=art('rune-warrior-frenzy'), socket=art('rune-socket-empty'), node=art('talent-frame-talent'), veins=lit_veins('blood', (255, 26, 33)))
     for c in ('warrior', 'rogue'):
         for z in ('head', 'chest', 'legs'): d[c + z] = art('dice-emblem-%s-%s' % (c, z))
     return d
@@ -613,7 +625,7 @@ def _(pg): pg.evaluate("""mat(330);const c=(n,x,y)=>{for(let k=0;k<n;k++)AN.pic(
   box(20,164,362,2,'background:#ffcf5a55');c(4,34,246);AN.arrow([134,246],[176,246]);const h=140,y=246;body(236,y,h);const z=zone('head');put('chalk',236,zy(y,h,'head'),86,'height:44px');AN.hand([240,zy(y,h,'head')],6,2);AN.arrow([284,246],[312,246]);die(350,246,'head',0,1,64);AN.num([22,200],2,28)""")
 
 # A face with its rune in the corner, lit like the one on the hero's Dice tab.
-RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ffcf5a) drop-shadow(0 0 4px #ffcf5a)':'');put('warrior'+z,x,y,w*.66,'filter:none');if(r)put(r,x+w*.33,y+w*.3,w*.32)};"
+RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ff2a30) drop-shadow(0 0 4px #ff2a30)':'');if(g)put('veins',x,y,w,'filter:none');put('warrior'+z,x,y,w*.66,g?'filter:drop-shadow(0 0 4px #ff2a30)':'filter:none');if(r)put(r,x+w*.33,y+w*.3,w*.32)};"
 
 @native('duel-5', 300)
 def _(pg): pg.evaluate(RUNED + """mat(300);

@@ -173,6 +173,10 @@ struct DiceTabView: View {
 
     private static let dieSide: CGFloat = 84
 
+    fileprivate static func light(of asset: String?) -> Color {
+        DiceRuneSign(asset: asset).map { Color(uiColor: $0.power.color) } ?? .clear
+    }
+
     private func faceCell(_ kind: DiceKind, face: Int, data: DiceLoadoutResponse) -> some View {
         let die = data.loadout(kind)
         let key = vm.runeKey(kind, face: face)
@@ -188,15 +192,15 @@ struct DiceTabView: View {
                 ZStack(alignment: .bottomTrailing) {
                     DiceDieView(kind: kind, face: face, runeAsset: falling == nil ? rune?.asset : nil, size: Self.dieSide,
                                 look: .standard(appState.currentCharacter?.characterClass ?? .warrior))
-                        // A face with a rune in it stays lit, a bare one does not.
-                        .shadow(color: DarkFantasyTheme.goldBright.opacity(rune != nil && falling == nil ? 0.6 : 0), radius: 9)
+                        // A face with a rune in it stays lit in the rune's colour, a bare one does not.
+                        .shadow(color: falling == nil ? Self.light(of: rune?.asset).opacity(0.7) : .clear, radius: 9)
                     if rune == nil, canAddMore {
                         // An open socket calls for a rune: it breathes.
                         DiceFaceSocketHint()
                             .padding(2)
                     }
                     if let falling { DiceRuneFall(asset: falling.rune.asset, die: Self.dieSide).id(falling.id) }
-                    if let landed { DiceRuneStrike(die: Self.dieSide).id(landed.id) }
+                    if let landed { DiceRuneStrike(asset: landed.rune.asset, die: Self.dieSide).id(landed.id) }
                 }
                 .opacity(saving ? 0.5 : 1)
                 if let rune {
@@ -255,7 +259,7 @@ private struct DiceRuneFall: View {
             .interpolation(.high)
             .scaledToFit()
             .frame(width: die * 0.38, height: die * 0.42)
-            .shadow(color: DarkFantasyTheme.goldBright.opacity(0.9), radius: 8)
+            .shadow(color: DiceTabView.light(of: asset), radius: 8)
             .padding(die * 0.01)
             .offset(y: isDown || reduceMotion ? 0 : -die * 0.9)
             .opacity(isDown || reduceMotion ? 1 : 0.2)
@@ -268,6 +272,7 @@ private struct DiceRuneFall: View {
 
 /// It strikes: a ring and sparks off the corner, gone in under a second.
 private struct DiceRuneStrike: View {
+    let asset: String
     let die: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isSpent = false
@@ -285,6 +290,7 @@ private struct DiceRuneStrike: View {
                 .frame(width: die * 0.95, height: die * 0.95)
                 .scaleEffect(isSpent || reduceMotion ? 1 : 0.5)
         }
+        .shadow(color: DiceTabView.light(of: asset), radius: 6)
         .opacity(isSpent ? 0 : 1)
         // Round the stone's own middle, in the die's lower right corner.
         .frame(width: die * 0.4, height: die * 0.44)
