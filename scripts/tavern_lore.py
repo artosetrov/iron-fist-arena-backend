@@ -16,7 +16,7 @@ IDS = ['archfiend-malachar', 'arena', 'beast-bones', 'black-market', 'bragg-bone
        'helm-of-three-burials', 'iskarn-the-eternal', 'king-rothgar', 'lich-king-verath', 'lumenar-the-heart-of-the-ray',
        'magroth-the-molten-king', 'mort-the-gravedigger', 'mycora-the-overgrowth', 'nyxul-the-whispering-dark',
        'pyrox-the-eternal', 'rothgars-castle', 'shop', 'sir-osric-the-legless', 'standing-stones', 'tavern',
-       'the-age-of-the-fist', 'the-bone-lock', 'the-cutters-knife', 'the-dark-horse', 'the-dry-cities', 'the-eclipse-sets',
+       'the-age-of-the-fist', 'the-bone-lock', 'the-cutters-knife', 'the-dark-horse', 'the-drowned-yard', 'the-dry-cities', 'the-eclipse-sets',
        'the-five-defeats', 'the-frost-sets', 'the-night-of-the-short-hand', 'the-old-gallery', 'the-rat', 'the-right-hand',
        'the-rot-sets', 'the-sixth-mug', 'the-thief', 'the-wells', 'the-wreck', 'thorgul-the-mine-foreman',
        'ulghara-the-devourer', 'what-the-king-fears', 'who-stole-the-bone']

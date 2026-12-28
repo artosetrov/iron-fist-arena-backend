@@ -26,6 +26,8 @@ struct BossInfo: Identifiable, Hashable {
     var tagline: String? = nil
     /// The dice nest he may leave (`DungeonInfo.withNests`).
     var nest: BossNest? = nil
+    /// The finger of the Right Hand he holds (`DungeonInfo.withFingers`).
+    var finger: FingerHolder? = nil
 
     /// Extended lore text for boss detail sheet.
     /// Uses server description if long enough, otherwise generates client-side lore.

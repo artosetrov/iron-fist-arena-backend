@@ -556,7 +556,7 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
 ### R23. What lies about beyond the wall
 
@@ -568,6 +568,18 @@ Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. 
 - The listening mushrooms pay nothing: they tell a rumour.
 
 Wallet reason `world_find`. What was taken is remembered by the account, a mark for every place and one for the gem of the week (R6.7). Guard: `tests/economy/world-finds-share.test.ts`.
+
+### R24. The hand pays for Skargath, and five bosses hold the hand
+
+Art, 2026-12-26: a piece of Skargath's Hide on every win, never the same one again; one hand serves several wins; **no daily limit**. The bones are the limit (`skargath/raid.ts`), shut behind the `skargath_raid` flag.
+
+- Five bones make a hand (`HAND_WINS` 6: a whole set for one hero). A win burns one, a defeat burns nothing, a raid costs no stamina.
+- A win gives one piece and nothing else: no gold, no XP. Shades take nothing. With all six pieces he gets one of them again (sells for 3,500 gold).
+- Bones are never sold, for gold or gems, and take no room in the bag.
+- **Where they come from** (Art, 2026-12-28: "scatter them over the world, among the bosses"; `skargath/fingers.ts`): Mycora the middle one, Magroth the ring, the Rime Scavenger the forefinger, the Nameless Drowned the little one, Malachar the thumb. While the Infernal Throne is shut (`dungeons.is_active`), Nyxul holds the thumb.
+- **The first is sure:** the first paying win over the holder gives his finger, whenever he was beaten before. After that `FINGER_CHANCE` 25%, `FINGER_PITY` +10 for every paying win without it, and back to 25% once it has dropped.
+- **One win a UTC day** over each holder pays, a woken dungeon included.
+- Pace, at 67% of fights won and five fights a day: the next hand in about 7 days, about six wins, a whole legendary set of one hero. An estimate, not telemetry.
 
 ---
 
@@ -582,7 +594,6 @@ Quick reference for code reviewers:
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
-| R6.7 | `ACCOUNT_DAY`, `ACCOUNT_USES` (`account-day.ts`), `HERO_SLOTS`, `HEROES_A_DAY` (`hero-slots.ts`) |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |
@@ -594,6 +605,7 @@ Quick reference for code reviewers:
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
 | R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
+| R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts` (`REFERRAL_BONUS`), `daily-login.ts` |

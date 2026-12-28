@@ -21,6 +21,7 @@ import SwiftUI
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
 /// boss's own page and on a rival's.
+/// `finger-drop`, the same way: a finger of the hand out of a boss, the fifth one, his page.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
@@ -45,6 +46,7 @@ struct DuelPreviewView: View {
     @State private var ending: DuelFinaleOverlay?
     @State private var rival: String?
     @State private var nestDrop: DiceNestWon?
+    @State private var boneDrop: FingerWon?
     @State private var lair: DungeonInfo?
     @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
@@ -65,6 +67,7 @@ struct DuelPreviewView: View {
             if let ending { ending }
             if let rival { NavigationStack { CharacterProfileView(characterId: rival, characterName: rival) }.id(rival) }
             if let nestDrop { NestDropView(nest: nestDrop, characterClass: .warrior) { _ in } }
+            if let boneDrop { FingerDropView(won: boneDrop) {}.id(boneDrop.boss) }
             if let lair { DungeonInfoSheet(dungeon: lair, opensLair: 1).defaultScrollAnchor(.bottom) }
             if hud == .city { NavigationStack { HubView() } }
             if hud == .map { NavigationStack { OpenWorldView() } }
@@ -100,6 +103,22 @@ struct DuelPreviewView: View {
         }
         .task {
             MockData.injectIntoAppState(appState)
+            if Self.scenes.contains("finger-drop") {
+                for (name, won) in [
+                    ("finger drop", FingerWon(finger: .middle, boss: "Mycora, the Overgrowth", bones: [0, 1, 1, 0, 0])),
+                    ("finger drop, the fifth", FingerWon(finger: .thumb, boss: "Nyxul, the Whispering Dark", bones: [1, 1, 2, 1, 1])),
+                ] {
+                    boneDrop = won
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.lateScreen(name)
+                }
+                boneDrop = nil
+                lair = Self.nestLair.withFingers([FingerHolder(
+                    finger: .ring, boss: "", dungeonId: Self.nestLair.id, floor: 1, chance: 25
+                )])
+                await Self.lateScreen("finger on his page")
+                return Self.write("[tour] end")
+            }
             if Self.scenes.contains("nest-drop") {
                 nestDrop = DiceNestWon(key: "n-worm", name: "Down the Throat", rarity: "legendary",
                                        lore: "Juna jumped in with a crowbar. She got as far as the heart. Not back.",
