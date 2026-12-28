@@ -2,8 +2,10 @@ import SwiftUI
 
 /// What the hero steps into (Art, 2026-12-22: the old backdrop was a 768 px
 /// landscape blown up 3.4×, "пиксельный и размытый"). A painted scene in
-/// layers, native at @3x: the avenue to the coliseum under the blood moon and
-/// two braziers. The city gate is behind us by now: the hero select stands
+/// layers, native at @3x: the market square before the arena under the skull moon and
+/// two braziers. It is the hub's own city (Art, 2026-12-28: "not our arena but some
+/// Colosseum… so that it all looks alike"): the eight-sided pit in its bone crater, the
+/// red fountain, the shop, the dead god on the horizon. The city gate is behind us by now: the hero select stands
 /// before it and ENTER walks through it (`GateScene`, 2026-12-26). Everything
 /// that moves or shines is code: the camera, fire, crows, mist, embers, light.
 ///
@@ -21,8 +23,19 @@ struct GateArrivalBackdrop: View, Equatable {
     // Points in the city painting, fractions of the picture.
     private static let imageAspect: CGFloat = 1654.0 / 2940.0
     private static let dais = CGPoint(x: 0.5, y: 0.782)
-    private static let moon = CGPoint(x: 0.5, y: 0.262)
-    private static let lanterns = [CGPoint(x: 0.364, y: 0.577), CGPoint(x: 0.604, y: 0.568)]
+    private static let moon = CGPoint(x: 0.5, y: 0.128)
+    /// Painted fires that flicker: where, and how far they light, in points.
+    private static let fires: [(at: CGPoint, reach: CGFloat)] = [
+        // The arena's baskets: the far wall, its sides, the two over the gate.
+        (CGPoint(x: 0.420, y: 0.297), 20), (CGPoint(x: 0.574, y: 0.297), 20),
+        (CGPoint(x: 0.292, y: 0.324), 22), (CGPoint(x: 0.703, y: 0.324), 22),
+        (CGPoint(x: 0.263, y: 0.361), 24), (CGPoint(x: 0.735, y: 0.359), 24),
+        (CGPoint(x: 0.390, y: 0.401), 32), (CGPoint(x: 0.606, y: 0.401), 32),
+        // The torches at its gate.
+        (CGPoint(x: 0.427, y: 0.462), 26), (CGPoint(x: 0.569, y: 0.462), 26),
+        // The market: the meat stall, the shop's lantern and its forge.
+        (CGPoint(x: 0.115, y: 0.560), 34), (CGPoint(x: 0.661, y: 0.609), 30), (CGPoint(x: 0.873, y: 0.621), 38)
+    ]
 
     /// The painting fills the screen, centred. `GateScene` shows it through the gate
     /// in the same place, so nothing jumps when the veil closes.
@@ -146,7 +159,7 @@ struct GateArrivalBackdrop: View, Equatable {
             let side: CGFloat = 26 + 20 * CGFloat(h2)
             let x = rect.minX + rect.width * CGFloat(0.12 + t * 0.8)
             let bob: Double = 0.006 * sin(s * 2.1 + h1 * 6)
-            let y = rect.minY + rect.height * CGFloat(0.17 + 0.13 * h1 - 0.05 * t + bob)
+            let y = rect.minY + rect.height * CGFloat(0.09 + 0.13 * h1 - 0.05 * t + bob)
             GateArt.image("arrival-crow-\(beat)")
                 .resizable()
                 .interpolation(.high)
@@ -160,13 +173,13 @@ struct GateArrivalBackdrop: View, Equatable {
         let blood = DarkFantasyTheme.danger
         let m = CGPoint(x: rect.minX + Self.moon.x * rect.width, y: rect.minY + Self.moon.y * rect.height)
         pool(&ctx, at: m, rx: rect.width * 0.55, ry: rect.width * 0.55, color: blood, alpha: breath)
-        for (i, l) in Self.lanterns.enumerated() {
-            let p = CGPoint(x: rect.minX + l.x * rect.width, y: rect.minY + l.y * rect.height)
-            pool(&ctx, at: p, rx: 44, ry: 44, color: DarkFantasyTheme.gateEmber, alpha: 0.55 * flicker(Double(i) * 3 + 1))
+        for (i, fire) in Self.fires.enumerated() {
+            let p = CGPoint(x: rect.minX + fire.at.x * rect.width, y: rect.minY + fire.at.y * rect.height)
+            pool(&ctx, at: p, rx: fire.reach, ry: fire.reach, color: DarkFantasyTheme.gateEmber, alpha: 0.5 * flicker(Double(i) * 3 + 1))
         }
     }
 
-    /// Low mist rolling across the avenue in two bands.
+    /// Low mist rolling across the square in two bands.
     private func drawMist(_ ctx: inout GraphicsContext, rect: CGRect) {
         for i in 0..<7 {
             let h1 = GateRift.hash(i, 31), h2 = GateRift.hash(i, 32)
@@ -399,7 +412,7 @@ struct CityGateLayout {
 /// решётка ворот… или ворота"; it replaced the crypt wall and the rift): the arch the
 /// arrival used to walk through, now shut — door leaves and a portcullis painted for
 /// it, the arch's soffit, the stonework in front. ENTER hauls the portcullis up and swings the
-/// leaves in (`GateMotion`); behind them is the arrival's own avenue, in the same
+/// leaves in (`GateMotion`); behind them is the arrival's own square, in the same
 /// place, so the gate we stand before is the gate we come out of. No shader and no
 /// per-frame drawing: painted layers moved by offset, rotation, scale and opacity.
 struct GateScene: View {
@@ -411,7 +424,7 @@ struct GateScene: View {
         ZStack {
             DarkFantasyTheme.bgAbyss
 
-            // Far away, the avenue does not grow as we walk up to the arch: it stays
+            // Far away, the city does not grow as we walk up to the arch: it stays
             // where `GateArrivalBackdrop` takes it over.
             if motion.cityShown { beyond }
 
@@ -479,7 +492,7 @@ struct GateScene: View {
             .position(x: rect.midX, y: rect.midY)
     }
 
-    /// The avenue behind the doors, where `GateArrivalBackdrop` will show it, under
+    /// The square behind the doors, where `GateArrivalBackdrop` will show it, under
     /// the light that blinds before the eye can see it.
     private var beyond: some View {
         let rect = GateArrivalBackdrop.paintingRect(in: size)
