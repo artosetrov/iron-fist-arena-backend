@@ -20,7 +20,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      SIMCTL_CHILD_CITY_PREVIEW: '1'
+      SIMCTL_CHILD_CITY_PREVIEW: 'quest'
     defaults:
       run:
         working-directory: Hexbound
