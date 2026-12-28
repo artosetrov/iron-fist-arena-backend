@@ -281,9 +281,11 @@ struct DiceBattleView: View {
     /// The mat's far border slides this far under their column (its last thing there is
     /// the round's ribbon): the strip past their waiting dice is bare felt. The bar over
     /// it lies on the hall's slab, so the board starts under that.
-    private static let matUnderColumn: CGFloat = 40
+    /// On the smallest phone the dice need every point: there the board runs under both
+    /// columns, or the verdicts between the dice climb over each other.
+    private static func matUnderColumn(_ height: CGFloat) -> CGFloat { height < 700 ? 50 : 40 }
     /// …and the near border this far under yours, whose name lies on a slab too.
-    private static let matUnderMine: CGFloat = -2
+    private static func matUnderMine(_ height: CGFloat) -> CGFloat { height < 700 ? 25 : -2 }
     /// The slabs of the two halls reach this far past the columns on them.
     private static let slabPad: CGFloat = 8
     /// Bare table left on each side of the mat (Art, 2026-12-25: "the board a bit bigger,
@@ -331,18 +333,20 @@ struct DiceBattleView: View {
 
     /// The mat's far and near borders, from the top and the bottom of the safe area. The
     /// columns set them, not the portraits: those reach over the mat.
-    private var matTop: CGFloat {
-        LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn
+    private func matTop(_ height: CGFloat) -> CGFloat {
+        LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn(height)
     }
-    private static var matBottom: CGFloat { LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine }
+    private static func matBottom(_ height: CGFloat) -> CGFloat {
+        LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine(height)
+    }
 
     /// Portrait edge for the duel: as tall as the mat lets them reach over it, between
     /// 84 and min(112, 28 % of the width): 150 crowded the dice (Art, 2026-12-25: "the
     /// avatars are too big in the fight").
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
-        let mat = size.height - matTop - Self.matBottom
-        let theirs = matTop - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
-        let mine = Self.columnHeight(.hero) - Self.matUnderMine + mat * Self.reachOverNear
+        let mat = size.height - matTop(size.height) - Self.matBottom(size.height)
+        let theirs = matTop(size.height) - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
+        let mine = Self.columnHeight(.hero) - Self.matUnderMine(size.height) + mat * Self.reachOverNear
         return max(84, min(112, size.width * 0.28, (min(theirs, mine) / Self.portraitAspect).rounded(.down)))
     }
 
@@ -358,8 +362,8 @@ struct DiceBattleView: View {
         let lowerZone = max(tall, Self.columnHeight(.hero))
         let column = geo.size.width - Self.duelEdge - edge - Self.sideGap - LayoutConstants.spaceMS
         let barWidth = (column * Self.barShare).rounded()
-        let insets = EdgeInsets(top: safe.top + matTop, leading: Self.matSide,
-                                bottom: safe.bottom + Self.matBottom, trailing: Self.matSide)
+        let insets = EdgeInsets(top: safe.top + matTop(geo.size.height), leading: Self.matSide,
+                                bottom: safe.bottom + Self.matBottom(geo.size.height), trailing: Self.matSide)
         let screen = CGSize(width: geo.size.width + safe.leading + safe.trailing,
                             height: geo.size.height + safe.top + safe.bottom)
         let halls = duelHalls

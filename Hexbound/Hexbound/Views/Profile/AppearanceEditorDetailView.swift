@@ -460,6 +460,7 @@ struct AppearanceEditorDetailView: View {
             Text(how)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .padding(.horizontal, LayoutConstants.spaceMD)
         }
     }
 }
