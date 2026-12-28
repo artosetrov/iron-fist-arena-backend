@@ -3,7 +3,7 @@ import { makeNextRequest } from '../helpers/next-request'
 
 const { auth, store, slots, prismaMock } = vi.hoisted(() => ({
   auth: vi.fn(),
-  store: { loadRideHistory: vi.fn(), openSecretChest: vi.fn(), countRidesToday: vi.fn() },
+  store: { loadRideHistory: vi.fn(), openSecretChest: vi.fn(), countRidesToday: vi.fn(), markRideUsed: vi.fn() },
   slots: vi.fn(),
   prismaMock: { $transaction: vi.fn() },
 }))
@@ -118,6 +118,9 @@ describe('ride/finish', () => {
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'me' }, data: { gold: { increment: 120 }, gems: { increment: 1 }, walletReason: 'mine_ride', walletCharacterId: expect.any(String) },
     })
+    // Written down against the account's day, once.
+    expect(store.markRideUsed).toHaveBeenCalledTimes(1)
+    expect(store.markRideUsed).toHaveBeenCalledWith(tx, 'me', expect.any(Date))
   })
 
   it('pays no chest the server did not hide', async () => {
@@ -133,6 +136,7 @@ describe('ride/finish', () => {
     const body = await (await post(finish, claim())).json()
     expect(body).toMatchObject({ ride_gold: 120, ride_gems: 1, chest: CHEST })
     expect(tx.user.update).not.toHaveBeenCalled()
+    expect(store.markRideUsed).not.toHaveBeenCalled()
     expect(store.openSecretChest).not.toHaveBeenCalled()
   })
 

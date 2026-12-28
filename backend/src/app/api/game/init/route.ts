@@ -3,7 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
-import { canClaimDailyLogin } from '@/lib/game/daily-login'
+import { canClaimDailyLogin, loadTribute } from '@/lib/game/daily-login'
 import {
   getStaminaConfig,
   getHpRegenConfig,
@@ -147,9 +147,7 @@ export async function GET(req: NextRequest) {
           rewardGems: true,
         },
       }),
-      prisma.dailyLoginReward.findUnique({
-        where: { characterId },
-      }),
+      loadTribute(prisma, user.id),
       prisma.achievement.count({
         where: { characterId },
       }),
@@ -260,14 +258,8 @@ export async function GET(req: NextRequest) {
       }
     })
 
-    // Daily login status
-    const dailyLoginStatus = {
-      currentDay: dailyLogin?.currentDay ?? 1,
-      streak: dailyLogin?.streak ?? 0,
-      totalClaims: dailyLogin?.totalClaims ?? 0,
-      lastClaimDate: dailyLogin?.lastClaimDate ?? null,
-      canClaim: canClaimDailyLogin(dailyLogin?.lastClaimDate ?? null),
-    }
+    // Daily login status: the account's, not the hero's
+    const dailyLoginStatus = { ...dailyLogin, canClaim: canClaimDailyLogin(dailyLogin.lastClaimDate) }
 
     // Achievement summary (counts only — full list fetched on demand)
     const achievementsSummary = {

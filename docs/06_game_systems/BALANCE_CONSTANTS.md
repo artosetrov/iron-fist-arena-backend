@@ -540,6 +540,8 @@ Bundle extras now route to the user's most-recently updated character.
 
 **Weekly Total:** 950 gold + 250 stamina + 25 gems
 
+One tribute a day per **account** (2026-12-28, ECONOMY_RULES R6.7): its heroes share the ladder and the streak. A potion goes to the hero who opened the chest.
+
 ### Streak System
 
 | Condition | Result |

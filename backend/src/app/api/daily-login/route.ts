@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { canClaimDailyLogin } from '@/lib/game/daily-login'
+import { canClaimDailyLogin, loadTribute } from '@/lib/game/daily-login'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -26,31 +26,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    // Get or initialize daily login record
-    let loginReward = await prisma.dailyLoginReward.findUnique({
-      where: { characterId },
-    })
-
-    if (!loginReward) {
-      loginReward = await prisma.dailyLoginReward.create({
-        data: {
-          characterId,
-          currentDay: 1,
-          streak: 0,
-          totalClaims: 0,
-        },
-      })
-    }
-
-    const canClaim = canClaimDailyLogin(loginReward.lastClaimDate)
-
-    return NextResponse.json({
-      currentDay: loginReward.currentDay,
-      streak: loginReward.streak,
-      totalClaims: loginReward.totalClaims,
-      lastClaimDate: loginReward.lastClaimDate,
-      canClaim,
-    })
+    // The account's, not the hero's (lib/game/daily-login.ts).
+    const tribute = await loadTribute(prisma, user.id)
+    return NextResponse.json({ ...tribute, canClaim: canClaimDailyLogin(tribute.lastClaimDate) })
   } catch (error) {
     console.error('get daily login status error:', error)
     return NextResponse.json(

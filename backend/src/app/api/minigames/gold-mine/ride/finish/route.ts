@@ -20,7 +20,7 @@ import { prisma } from '@/lib/prisma'
 import { buildSlotsArray } from '@/lib/game/gold-mine'
 import { loadItemPowerContext } from '@/lib/game/item-balance'
 import { minRideSeconds, parseRideSecret, RIDE_DEPTHS, RIDE_GAME_TYPE, settleRide } from '@/lib/game/runaway-cart'
-import { loadRideHistory, openSecretChest, type SecretChest } from '@/lib/game/runaway-cart-store'
+import { loadRideHistory, markRideUsed, openSecretChest, type SecretChest } from '@/lib/game/runaway-cart-store'
 import { walletNote } from '@/lib/wallet-ledger'
 
 interface FinishBody {
@@ -105,6 +105,7 @@ export async function POST(req: NextRequest) {
           tipped: body.tipped === true,
           gem: body.gem === true,
         })
+        await markRideUsed(tx, user.id, now)
         // Before the ride is marked claimed, so it does not count itself.
         const chest =
           secret.wall && body.wall_broken === true

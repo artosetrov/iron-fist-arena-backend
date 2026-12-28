@@ -746,6 +746,8 @@ enum DarkFantasyTheme {
     /// it, not by the line box: see `View.inkLine`.
     static let displayCapHeight: CGFloat = 0.793
     static let numeralCapHeight: CGFloat = 0.81
+    /// Ruslan Display's, the Russian lettering.
+    static let cyrillicCapHeight: CGFloat = 0.5
     // Oswald — numerals and tabular figures (see `displayFace` for words)
     static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
@@ -1286,6 +1288,9 @@ extension DarkFantasyTheme {
     /// boss's name in the card's window.
     static let worldPlateSize: CGFloat = 20
     static let worldPlate = Font.custom(displayFace, size: worldPlateSize)
+    /// Ruslan is half as wide again: larger, and two plates would meet on the map of the world.
+    static let worldPlateCyrillicSize: CGFloat = 16
+    static let worldPlateCyrillic = Font.custom("RuslanDisplay", size: worldPlateCyrillicSize)
     static let worldMarker = Font.custom(displayFace, size: 17)
     static let worldBoss = Font.custom(displayFace, size: 29)
     static let worldCardName = Font.custom(displayFace, size: 32)

@@ -4,7 +4,11 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { walletNote } from '@/lib/wallet-ledger'
-import { TAVERN_VIAL, giftMark, nextGiftAt, pickFind, type TavernFind, type TavernGift } from '@/lib/game/tavern'
+import { claimAccountDay } from '@/lib/game/account-day'
+import { GIFT_MARKS, TAVERN_VIAL, giftRowId, nextGiftAt, pickFind, type TavernFind, type TavernGift } from '@/lib/game/tavern'
+
+const alreadyTaken = () =>
+  NextResponse.json({ error: 'Already taken today', code: 'ALREADY_TAKEN', next_at: nextGiftAt(new Date()).toISOString() }, { status: 409 })
 
 /**
  * One of the tavern's daily gifts for the hero who asks (body: { character_id }).
@@ -32,16 +36,17 @@ export async function claimTavernGift(req: NextRequest, gift: TavernGift) {
       gift === 'vial' ? { kind: 'potion', consumableType: TAVERN_VIAL.consumableType, amount: TAVERN_VIAL.amount } : pickFind(Math.random())
 
     const result = await prisma.$transaction(async (tx) => {
-      // The mark is the guard: a second claim today fails on its primary key.
+      // The hero's row, then the account's: the order every payout locks them in.
       await tx.minigameSession.create({
         data: {
-          id: giftMark(gift, user.id, now),
+          id: giftRowId(gift, user.id, now),
           characterId,
           gameType: `tavern_${gift}`,
           status: 'claimed',
           result: found as unknown as Prisma.InputJsonValue,
         },
       })
+      if (!(await claimAccountDay(tx, user.id, GIFT_MARKS[gift], now))) throw new Error('ALREADY_TAKEN')
       if (found.kind === 'gold') {
         const paid = await tx.user.update({
           where: { id: user.id },
@@ -67,9 +72,9 @@ export async function claimTavernGift(req: NextRequest, gift: TavernGift) {
       next_at: nextGiftAt(now).toISOString(),
     })
   } catch (error) {
-    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002') {
-      return NextResponse.json({ error: 'Already taken today', code: 'ALREADY_TAKEN', next_at: nextGiftAt(new Date()).toISOString() }, { status: 409 })
-    }
+    if (error instanceof Error && error.message === 'ALREADY_TAKEN') return alreadyTaken()
+    // The day's row is there already: the same hero, or another of the account's.
+    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002') return alreadyTaken()
     console.error(`[tavern/${gift}]`, error)
     return NextResponse.json({ error: 'Failed to take the gift' }, { status: 500 })
   }

@@ -6,13 +6,16 @@
 // went (/world/deeds/finish), or the server saw the fight itself
 // (/pvp/match/complete for a place that is a duel, lib/game/deed-duel.ts).
 // Either way the place pays its gold and XP once per UTC day per account
-// (lib/game/world-deeds.ts, ECONOMY_RULES R20).
+// (lib/game/world-deeds.ts, ECONOMY_RULES R20): the account's mark is the guard,
+// and it outlives the hero who was there (account-day.ts).
 
 import type { Prisma } from '@prisma/client'
+import { claimAccountDay, deedNotchMark, deedPaidMark } from './account-day'
+import { claimAccountOnce } from './account-once'
 import type { LevelUpResult } from './progression'
 import { grantRewardEntries } from './reward-grants'
 import {
-  DEED_NOTCH_SHARE, canClimb, climbAt, deedClimbs, deedPay, deedShare, deedsPaidToday, type DeedGo, type WorldDeed,
+  DEED_NOTCH_SHARE, canClimb, climbAt, deedClimbs, deedPay, deedShare, type DeedGo, type WorldDeed,
 } from './world-deeds'
 
 export interface DeedSettlement {
@@ -53,7 +56,7 @@ export async function settleDeedGo(
   const share = deedShare(args.share)
 
   await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, userId)
-  const pays = won && promised.pays && args.mayPay !== false && !(await deedsPaidToday(tx, userId, now)).has(deed.id)
+  const pays = won && promised.pays && args.mayPay !== false && await claimAccountDay(tx, userId, deedPaidMark(deed.mark), now)
 
   let paid = { gold: 0, xp: 0 }
   let levelUp: LevelUpResult | null = null
@@ -73,7 +76,10 @@ export async function settleDeedGo(
   let opened: number | null = null
   if (won && share >= DEED_NOTCH_SHARE && promised.notch !== undefined && !deed.plain && args.mayPay !== false) {
     const climb = climbAt(await deedClimbs(tx, userId, now), deed.id)
-    if (canClimb(climb, promised.notch)) opened = promised.notch + 1
+    if (canClimb(climb, promised.notch)) {
+      opened = promised.notch + 1
+      await claimAccountOnce(tx, userId, deedNotchMark(deed.mark, opened))
+    }
   }
   await tx.minigameSession.update({
     where: { id: goId },
