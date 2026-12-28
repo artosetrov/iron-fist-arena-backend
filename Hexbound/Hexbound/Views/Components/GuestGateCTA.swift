@@ -152,7 +152,7 @@ struct GuestGateCTA: View {
                 .accessibilityLabel("Dismiss")
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell(tint: DarkFantasyTheme.gold)
     }
 
@@ -194,7 +194,7 @@ struct GuestGateCTA: View {
             }
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceSM)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .frame(minHeight: LayoutConstants.touchMin)
             .fixedSize(horizontal: false, vertical: true)
             .forgedWell(tint: DarkFantasyTheme.gold)

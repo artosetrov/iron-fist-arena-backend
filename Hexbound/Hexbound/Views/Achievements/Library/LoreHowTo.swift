@@ -40,6 +40,9 @@ struct LoreHowTo: Decodable {
     /// Where the duel's rules come to the runes (`scripts/check_howto.py` holds it to `duel-5`).
     static let runesStep = 5
 
+    /// The dice duel is followed by the list of all runes.
+    var hasRunes: Bool { steps.contains { $0.pic == "duel-5" } }
+
     /// Where its pictures lie; not in the file.
     private(set) var folder = ""
 
@@ -158,6 +161,7 @@ struct LoreHowToSection: View {
 
             tricks
             ending
+            if game.hasRunes { LoreRuneList(language: language) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, LayoutConstants.spaceMD)
@@ -251,5 +255,137 @@ private struct LoreHowToPicture: View {
                     UIImage(contentsOfFile: path)?.preparingForDisplay()
                 }.value
             }
+    }
+}
+
+// MARK: - All the runes
+
+/// One rune of the Book's list: `Resources/HowTo/runes.json`, written by `scripts/howto_runes.py`
+/// out of the server's catalogue.
+struct LoreRune: Decodable, Identifiable {
+    let asset: String
+    let role: String
+    let tier: String
+    let die: String
+    let name: LoreHowTo.Words
+    let text: LoreHowTo.Words
+
+    var id: String { asset }
+
+    private enum CodingKeys: String, CodingKey { case asset, role = "class", tier, die, name, text }
+
+    static func all() async -> [LoreRune] {
+        await Task.detached(priority: .userInitiated) { catalogue }.value
+    }
+
+    private static let catalogue: [LoreRune] = {
+        guard let url = Bundle.main.url(forResource: "runes", withExtension: "json", subdirectory: "HowTo"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([LoreRune].self, from: data)) ?? []
+    }()
+
+    func kind(_ language: GameLanguage) -> String {
+        let rank = switch tier {
+        case "great": language("Great", "Великая")
+        case "path": language("Path", "Руна Пути")
+        default: language("Lesser", "Малая")
+        }
+        return rank + ", " + (die == "atk" ? language("attack die", "кость атаки") : language("guard die", "кость защиты"))
+    }
+}
+
+/// All 36 runes, a class at a time (Art, 2026-12-28): the stone, its name, what it does.
+/// Opens on the reader's own class.
+struct LoreRuneList: View {
+    let language: GameLanguage
+    @Environment(AppState.self) private var appState: AppState?
+    @State private var runes: [LoreRune] = []
+    @State private var picked: CharacterClass?
+
+    private var shown: CharacterClass { picked ?? appState?.currentCharacter?.characterClass ?? .warrior }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                LoreRule()
+                Text(language("All the Runes", "Все руны"))
+                    .font(language.titleFont)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, LayoutConstants.spaceSM)
+                Text(language("Nine for each class, and each there is only one of.", "По девять на класс, и каждая у героя одна."))
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+            }
+            HStack(spacing: LayoutConstants.spaceXS) {
+                ForEach(CharacterClass.allCases) { tab($0) }
+            }
+            ForEach(runes.filter { $0.role == shown.rawValue }) { row($0) }
+        }
+        .task { runes = await LoreRune.all() }
+    }
+
+    private func name(_ role: CharacterClass) -> String {
+        switch role {
+        case .warrior: language("Warrior", "Воин")
+        case .rogue: language("Assassin", "Ассасин")
+        case .mage: language("Warlock", "Варлок")
+        case .tank: language("Guardian", "Страж")
+        }
+    }
+
+    private func tab(_ role: CharacterClass) -> some View {
+        let isShown = role == shown
+        return Button {
+            guard !isShown else { return }
+            SFXManager.shared.play(.uiTap)
+            HapticManager.selection()
+            picked = role
+        } label: {
+            VStack(spacing: 0) {
+                Image(DiceLook.standard(role).emblemAsset(.head))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .opacity(isShown ? 1 : 0.55)
+                Text(name(role))
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(isShown ? DarkFantasyTheme.loreRubric : DarkFantasyTheme.loreInkSoft)
+                    .lineLimit(1)
+                    .fixedSize()
+                Rectangle()
+                    .fill(isShown ? DarkFantasyTheme.loreRubric : .clear)
+                    .frame(height: 2)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name(role))
+        .accessibilityAddTraits(isShown ? .isSelected : [])
+    }
+
+    private func row(_ rune: LoreRune) -> some View {
+        HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
+            Image(decorative: rune.asset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 68, height: 72)
+                .shadow(color: DarkFantasyTheme.loreInkSoft.opacity(0.55), radius: 3, y: 2)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(rune.name(language))
+                    .font(language.rowFont)
+                    .foregroundStyle(DarkFantasyTheme.loreRubric)
+                Text(rune.kind(language))
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                Text(rune.text(language))
+                    .font(language.textFont)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

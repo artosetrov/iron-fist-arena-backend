@@ -13,9 +13,11 @@ enum InteractiveOpponentType: String, Hashable, Codable, Sendable {
     case descent
     /// A beast hiding at a point of the open world.
     case worldBeast = "world_beast"
+    /// The one a quest sends the hero to: the Knot under the tavern (`FaceDoorQuest`).
+    case questBoss = "quest_boss"
 
     /// One monster on a stage, not a rival in the duel header.
-    var isBoss: Bool { self == .dungeonBoss || self == .worldBeast }
+    var isBoss: Bool { self == .dungeonBoss || self == .worldBeast || self == .questBoss }
 }
 
 enum AppRoute: Hashable, Codable {
@@ -93,6 +95,8 @@ enum AppRoute: Hashable, Codable {
 
     // Minigames
     case tavern
+    /// Under the tavern: the forty-second well, the Knot's nest (`FaceDoorQuest`).
+    case tavernCellar
     case stash
     case shellGame
     case fortuneWheel
@@ -106,6 +110,8 @@ enum AppRoute: Hashable, Codable {
     // Quests & Achievements
     case dailyLogin
     case dailyQuests
+    /// The Library from its circle; `dailyQuests` is the same room with the quest book open.
+    case library
     case achievements
 
     // Leaderboard
@@ -274,6 +280,7 @@ struct MainRouterView: View {
 
         // Minigames
         case .tavern: TavernDetailView().keeperTalk("tavern")
+        case .tavernCellar: FaceDoorCellarView()
         case .stash: StashDetailView()
         // Not reachable from the store build (AppConstants.gamblingMinigamesEnabled);
         // a stray route lands in the tavern instead.
@@ -293,13 +300,14 @@ struct MainRouterView: View {
         // Quests & Achievements
         case .dailyLogin: DailyLoginDetailView() // BUG-53: route is legacy — modal is now a root overlay driven by appState.showDailyLoginPopup. Keep the case for the dev screen catalog.
         case .dailyQuests: DailyQuestsDetailView()
+        case .library: DailyQuestsDetailView(opensToday: false)
         case .achievements: AchievementsDetailView().keeperTalk("chronicle")
         
         // Leaderboard
-        case .leaderboard: LeaderboardDetailView().keeperTalk("umber")
+        case .leaderboard: LeaderboardDetailView().keeperTalk("umber").storyHears(.names)
         
         // Battle Pass
-        case .battlePass: BattlePassDetailView().keeperTalk("herald")
+        case .battlePass: BattlePassDetailView().keeperTalk("herald").storyHears(.season)
         
         // Session Summary
         case .sessionSummary(let characterId):

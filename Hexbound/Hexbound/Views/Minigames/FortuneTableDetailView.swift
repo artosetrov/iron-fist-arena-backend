@@ -551,12 +551,7 @@ struct FortuneTableDetailView: View {
 
                 Spacer()
 
-                CurrencyDisplay(
-                    gold: vm.gold,
-                    gems: appState.currentCharacter?.gems ?? 0,
-                    size: .standard,
-                    animated: true
-                )
+                HeroPurse(gold: vm.gold, gems: appState.currentCharacter?.gems ?? 0)
             }
 
             switch vm.phase {

@@ -8,6 +8,9 @@ import { isBuildingUnlocked } from './tutorial'
 /** Daily quests handed out per day. The daily bonus pays for all of them. */
 export const DAILY_QUEST_COUNT = 3
 
+/** Below this level one of the day's quests is always about won fights (R6.5). */
+export const FIGHT_QUEST_BELOW_LEVEL = 5
+
 /**
  * The hub building a daily quest is done in, for quests whose building opens
  * by level (BUILDING_UNLOCK_LEVELS in ./tutorial). The Arena, the Shop and the
@@ -43,6 +46,10 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
  * and the daily bonus needs every quest of the day. In the 60 days to
  * 2026-12-19 players completed 0 of 14 dungeon quests and 1 of 16 mine quests.
  *
+ * Below FIGHT_QUEST_BELOW_LEVEL the fight quest is always in the hand
+ * (2026-12-28): a newcomer fights, and one day in four none of his three quests
+ * counted it. It takes a place in the draw, so the other two are as random as before.
+ *
  * A pool edited in the admin panel can leave fewer than DAILY_QUEST_COUNT open
  * quests; the rest of the pool then fills the day, as before.
  */
@@ -53,5 +60,13 @@ export function pickDailyQuests<T extends { questType: QuestType }>(
 ): T[] {
   const open = pool.filter((quest) => isDailyQuestOpenAt(quest.questType, characterLevel))
   const closed = pool.filter((quest) => !isDailyQuestOpenAt(quest.questType, characterLevel))
-  return [...shuffled(open, random), ...shuffled(closed, random)].slice(0, DAILY_QUEST_COUNT)
+  const drawn = shuffled(open, random)
+  if (characterLevel < FIGHT_QUEST_BELOW_LEVEL) {
+    const fight = drawn.findIndex((quest) => quest.questType === 'pvp_wins')
+    if (fight >= DAILY_QUEST_COUNT) {
+      const place = Math.floor(random() * DAILY_QUEST_COUNT)
+      ;[drawn[place], drawn[fight]] = [drawn[fight], drawn[place]]
+    }
+  }
+  return [...drawn, ...shuffled(closed, random)].slice(0, DAILY_QUEST_COUNT)
 }

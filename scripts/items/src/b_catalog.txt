@@ -55,9 +55,9 @@ E: “Drink, and be grateful,” says the prayer along the hem. The cloth was us
 Р: «Пей и благодари», сказано в молитве по краю. Этим полотном сорок лет вытирали подбородки. Благодати в нём столько, что по ночам оно само ползёт к пещере. Церковь держит такие сложенными, под камнем, и называет это почтением.
 @chest_battle_robe|arena|forty|tower|mage,kazzar-the-arena-master|chest_hedge_robe,wpn_bell_ringer
 L: Quilted by someone who expected to be hit.
-E: She was a tank until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Mages complained that she would not fall down in the proper way.
+E: She was a guardian until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Warlocks complained that she would not fall down in the proper way.
 Л: Простёгана тем, кто ждал удара.
-Р: Она была танком, пока не сдали колени. Потом из вредности выучила заклинания и простегала сорок слоёв между собой и публикой. Каззар ставил её в список дважды в день. Маги жаловались, что она падает не по правилам.
+Р: Она была стражем, пока не сдали колени. Потом из вредности выучила заклинания и простегала сорок слоёв между собой и публикой. Каззар ставил её в список дважды в день. Варлоки жаловались, что она падает не по правилам.
 @glove_assassin|quiet|forty|quiet|the-quiet,rogue|wpn_quiet_pair,bot_softstep
 L: The fingertips are cut away. The Quiet want to be sure.
 E: The Quiet kill only on the sand, only when it is their turn, and always check the pulse. If there is one, they apologise and sit with the man until the healer comes. Assassins buy the gloves for the grip and complain about the manners.
@@ -126,9 +126,9 @@ E: It is for jointing, and it is worn by use on people who asked. The fourth peo
 Р: Им разделывают по суставам, и сточен он о тех, кто сам просил. После Жатвы четвёртый народ освобождал им друг друга, когда понял, что лечь больше не выходит. Самая глубокая зарубка от запястья, слишком большого для человека. Король Верат говорит: «Спроси, кто держал лампу».
 @wpn_nightmare_staff|quiet|night|scream|shadow-realm,cracked-shore|rel_unlit_grimoire,amu_nightlight
 L: A piece of driftwood from under the Cracked Shore.
-E: The scream went through the shore and through every tree on it. The wood floats still, and it hums. Sleep beside it and you will hear the note he screamed on. Mages pay for that. Three choirs have been dismissed for singing it by accident.
+E: The scream went through the shore and through every tree on it. The wood floats still, and it hums. Sleep beside it and you will hear the note he screamed on. Warlocks pay for that. Three choirs have been dismissed for singing it by accident.
 Л: Обломок дерева из-под Обрыва Крика.
-Р: Крик прошёл через берег и через каждое дерево на нём. Дерево плавает до сих пор и гудит. Ляг рядом спать и услышишь ноту, на которой он кричал. Маги за это платят. Три хора распустили за то, что спели её случайно.
+Р: Крик прошёл через берег и через каждое дерево на нём. Дерево плавает до сих пор и гудит. Ляг рядом спать и услышишь ноту, на которой он кричал. Варлоки за это платят. Три хора распустили за то, что спели её случайно.
 @wpn_hellfire_blade|forge|forty|carvers|volcanic-forge,archfiend-malachar|wpn_flamebrand,wpn_traitors_spear
 L: Forged for Malachar's guard. Rejected: too honest.
 E: The demons ordered a hundred blades from the crater when they settled below. They asked for steel that would never turn on its master. The carvers delivered ninety-nine. The hundredth burned the officer who tested it, and he admitted, before he died, that he had been thinking about it.

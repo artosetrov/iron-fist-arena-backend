@@ -28,6 +28,8 @@ struct Character: Codable, Identifiable {
     var pvpLossStreak: Int?
     var firstWinToday: Bool?
     var freePvpToday: Int?
+    /// Stamina potions drunk today (UTC); nil when the server's answer didn't carry it.
+    var staminaPotionsToday: Int?
     var inventorySlots: Int?
     var createdAt: String?
 
@@ -80,6 +82,7 @@ struct Character: Codable, Identifiable {
         case pvpLossStreak
         case firstWinToday
         case freePvpToday
+        case staminaPotionsToday
         case inventorySlots
         case createdAt
         case strength = "str"                       // JSON: "str" (Prisma 3-letter field)

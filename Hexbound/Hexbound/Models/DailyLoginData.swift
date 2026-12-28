@@ -6,9 +6,22 @@ struct DailyLoginData: Codable {
     let totalClaims: Int
     let lastClaimDate: String?
     let canClaim: Bool
+    /// The thing to wear that waits in the second day's chest; nil once had.
+    var dayTwoGift: TributeGift? = nil
 
     // No explicit CodingKeys needed — backend sends camelCase (Prisma),
     // and APIClient.decoder uses .convertFromSnakeCase which passes camelCase through unchanged.
+}
+
+/// A gift on top of a day's own reward (backend `day-two-gift.ts`).
+struct TributeGift: Codable, Equatable {
+    let name: String
+    let rarity: String
+    let imageKey: String?
+    /// The bag was full, and it came as a shard.
+    let isShard: Bool
+
+    var itemRarity: ItemRarity { ItemRarity(rawValue: rarity) ?? .common }
 }
 
 struct DailyLoginClaimReward: Codable {
@@ -39,6 +52,9 @@ struct DailyLoginClaimResponse: Codable {
     let gold: Int
     let gems: Int
     let premiumGemsAwarded: Int
+    /// What came on top of the reward today, and what is still ahead.
+    let gift: TributeGift?
+    let dayTwoGift: TributeGift?
 
     var status: DailyLoginData {
         DailyLoginData(
@@ -46,7 +62,8 @@ struct DailyLoginClaimResponse: Codable {
             streak: streak,
             totalClaims: totalClaims,
             lastClaimDate: lastClaimDate,
-            canClaim: canClaim
+            canClaim: canClaim,
+            dayTwoGift: dayTwoGift
         )
     }
 }

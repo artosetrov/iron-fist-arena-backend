@@ -422,6 +422,7 @@ struct LivingCityView: View {
 
     /// Returns the building ID that has an active (incomplete) tutorial quest
     private var questTargetBuildingId: String? {
+        if let door = FaceDoorStore.shared.signedBuilding(for: appState.currentCharacter) { return door }
         let quests = TutorialManager.shared.tutorialQuests
         for quest in quests {
             if (!quest.isCompleted || !quest.rewardClaimed),
@@ -730,6 +731,15 @@ struct KeeperTalkSheet: View {
         .accessibilityAction(.escape) { close() }
         // A seal in the Book has taken the hero elsewhere: no talk over the new place.
         .onChange(of: appState.loreTravels) { dismiss() }
+        .task {
+            // The quest book waits for these two talks.
+            let heard: StoryStore.Heard? = switch keeper.id {
+            case "chronicle": .velmor
+            case "herald": .herald
+            default: nil
+            }
+            if let heard { await StoryStore.shared.hear(heard, for: appState.currentCharacter) }
+        }
         .onAppear {
             withAnimation(.easeOut(duration: MotionConstants.fast)) { isShown = true }
         }

@@ -19,7 +19,7 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 | Сезон и задания | `/live`, `/seasons`, `/battle-pass`, `/quests`, `/daily-login` | Kill switches, season, rewards |
 | Почта и события | `/mail`, `/events`, `/push` | Letters, arena events, push campaigns |
 | Магазин | `/store`, `/iap-products`, `/offers` | Real-money catalog, gem sinks, offers |
-| Здоровье | `/health`, `/tables` | Live checks, database browser |
+| Здоровье | `/health`, `/tests`, `/tables` | Live checks, autotests on `main` and open PRs, database browser |
 | Журнал и доступ | `/journal`, `/settings`, `/design-system` | Who changed what and why, roles |
 
 ## Rules that keep it honest
@@ -45,6 +45,12 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
    transaction. `auditLog()` writes to `admin_logs`; await it.
 6. **Reverting balance** restores only the keys of that publication. A snapshot restores everything,
    hub layout included.
+7. **Autotests are read, not copied.** `/tests` asks GitHub Actions for the runs of `main` each time
+   (`admin/src/lib/ci.ts`, kept for a minute) and stores nothing. A cancelled check is shown as
+   cancelled, never as passed or failed. Set `CI_GITHUB_TOKEN` (read-only) on the panel's Vercel
+   project: without it GitHub limits requests by shared address, only three commits are read in
+   detail and open PRs are not shown. A new job in `ci.yml` appears on the page by itself; give it
+   a Russian name in `NAMES` of `tests/page.tsx`.
 
 ## Roles
 

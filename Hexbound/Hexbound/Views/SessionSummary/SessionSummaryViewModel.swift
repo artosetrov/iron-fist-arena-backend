@@ -77,8 +77,10 @@ final class SessionSummaryViewModel {
 
     private let characterId: String
 
-    init(characterId: String) {
+    /// `summary`: one already in hand, shown without asking (`DuelPreviewView`).
+    init(characterId: String, summary: SessionSummaryData? = nil) {
         self.characterId = characterId
+        self.summary = summary
     }
 
     func load() async {

@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif

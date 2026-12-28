@@ -33,6 +33,8 @@ struct LoreContentsPage: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(language("\(open) of \(total) pages open", "Открыто страниц: \(open) из \(total)"))
 
+                    if volume.id == LoreVolume.placesId, WorldDeed.isAvailable { LoreDeedsLink(model: model) }
+
                     ForEach(chapters) { chapter in
                         Text(chapter.name.uppercased())
                             .font(DarkFantasyTheme.loreLabel)
@@ -139,6 +141,54 @@ struct LoreRule: View {
         func path(in rect: CGRect) -> Path {
             Path { $0.move(to: CGPoint(x: 0, y: rect.midY)); $0.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)) }
         }
+    }
+}
+
+/// Wax, a place's name in red, a word on what a tap does.
+struct LoreSealRow: View {
+    let title: String
+    let caption: String
+    let language: GameLanguage
+    var isShut = false
+    var wax: CGFloat = 54
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Image("lore-seal")
+                .resizable()
+                .scaledToFit()
+                .frame(width: wax, height: wax)
+                .rotationEffect(.degrees(-9))
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.45), radius: 3, y: 2)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(language.rowFont)
+                    .foregroundStyle(DarkFantasyTheme.loreRubric)
+                Text(caption)
+                    .font(language.italicFont)
+                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if !isShut {
+                Image("ui-arrow-right")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 26, height: 26)
+            }
+        }
+        .padding(.vertical, LayoutConstants.spaceXS)
+        .padding(.trailing, LayoutConstants.spaceSM)
+        .background(
+            DarkFantasyTheme.loreRubric.opacity(0.10),
+            in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
+                .stroke(DarkFantasyTheme.loreRubric.opacity(0.45), lineWidth: 1)
+        )
+        .contentShape(Rectangle())
+        .opacity(isShut ? 0.6 : 1)
     }
 }
 
@@ -267,7 +317,6 @@ struct LoreEntryPage: View {
         }
     }
 
-    /// The seal: wax, the place's name in red, a word on what a tap does.
     @ViewBuilder
     private func seal(_ place: LorePlace, caption: String) -> some View {
         let isShut = place.closedUntil(heroLevel: heroLevel) != nil || !canRead(place)
@@ -276,42 +325,7 @@ struct LoreEntryPage: View {
             HapticManager.medium()
             if case .page(let id) = place { model.turn(to: id) } else { onTravel(place) }
         } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image("lore-seal")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 54, height: 54)
-                    .rotationEffect(.degrees(-9))
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.45), radius: 3, y: 2)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(model.title(of: place))
-                        .font(language.rowFont)
-                        .foregroundStyle(DarkFantasyTheme.loreRubric)
-                    Text(caption)
-                        .font(language.italicFont)
-                        .foregroundStyle(DarkFantasyTheme.loreInkSoft)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if !isShut {
-                    Image("ui-arrow-right")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 26, height: 26)
-                }
-            }
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .padding(.trailing, LayoutConstants.spaceSM)
-            .background(
-                DarkFantasyTheme.loreRubric.opacity(0.10),
-                in: RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(DarkFantasyTheme.loreRubric.opacity(0.45), lineWidth: 1)
-            )
-            .contentShape(Rectangle())
-            .opacity(isShut ? 0.6 : 1)
+            LoreSealRow(title: model.title(of: place), caption: caption, language: language, isShut: isShut)
         }
         .buttonStyle(.plain)
         .disabled(isShut)

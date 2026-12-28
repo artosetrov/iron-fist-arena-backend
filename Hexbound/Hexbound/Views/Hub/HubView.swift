@@ -226,6 +226,7 @@ struct HubView: View {
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
             .tutorialAnchor(.hubCityMap)
+            .accessibilityHidden(atlas.isOpen)
             .ignoresSafeArea()
 
             // The clock and the hero's name read over any sky.
@@ -386,7 +387,7 @@ struct HubView: View {
                 case "hub_first_mine", "hub_mine_ready":
                     appState.mainPath.append(AppRoute.goldMine)
                 case "hub_unclaimed_rewards":
-                    appState.mainPath.append(AppRoute.dailyQuests)
+                    appState.openQuests()
                 default:
                     break
                 }
@@ -474,6 +475,9 @@ struct HubView: View {
             if cache.cachedIncomingChallenges() == nil {
                 Task { await prefetchIncomingChallenges() }
             }
+            // The door with a face: its medal hangs on the sign where the next step is
+            Task { await FaceDoorStore.shared.load(for: appState.currentCharacter) }
+            Task { await StoryStore.shared.load(for: appState.currentCharacter) }
             // Fetch tutorial quest state for NPC quest banner + building indicators
             if let charId = appState.currentCharacter?.id {
                 Task {

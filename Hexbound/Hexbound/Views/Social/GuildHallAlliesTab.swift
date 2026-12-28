@@ -207,7 +207,7 @@ extension GuildHallDetailView {
                 }
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell()
     }
 
@@ -239,7 +239,7 @@ extension GuildHallDetailView {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }
-                .padding(LayoutConstants.spaceSM)
+                .padding(LayoutConstants.spaceMS)
                 .forgedWell()
             }
         }
@@ -351,7 +351,7 @@ extension GuildHallDetailView {
             .disabled(isSent)
             .accessibilityLabel(isSent ? "\(actionLabel) sent to \(warrior.name)" : "\(actionLabel) \(warrior.name)")
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell()
     }
 

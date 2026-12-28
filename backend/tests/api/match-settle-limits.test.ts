@@ -23,6 +23,8 @@ const { state, prismaMock } = vi.hoisted(() => {
     firstWinMeanwhile: null as Date | null,
     /** How many transactions have been refused: from then on his row is read as it is. */
     refused: 0,
+    /** The steps of the door with a face, as each reading of its row finds them; the last one stays. */
+    door: [] as string[],
     writes: [] as Array<{ model: string; method: string; args: Args }>,
   }
   const hero = (id: string, userId: string) => ({
@@ -42,6 +44,10 @@ const { state, prismaMock } = vi.hoisted(() => {
           ...(state.refused && state.ratingMeanwhile ? { pvpRating: state.ratingMeanwhile } : {}),
         }
       : hero('foe', 'foe-user')),
+    'minigameSession.findUnique': async () => {
+      const step = state.door.length > 1 ? state.door.shift() : state.door[0]
+      return step ? { secretData: { step } } : null
+    },
     'user.findUnique': async () => ({ gold: 0, gems: 0 }),
   }
   const answer = (model: string, method: string) => async (args: Args) => {
@@ -111,7 +117,7 @@ const goldTo = (userId: string) => state.writes
   .reduce((sum, w) => sum + (w.args.data?.gold?.increment ?? 0), 0)
 
 beforeEach(() => {
-  Object.assign(state, { counts: [0], openedBefore: 0, firstWinMeanwhile: null, ratingMeanwhile: null, writes: [], refused: 0 })
+  Object.assign(state, { counts: [0], openedBefore: 0, firstWinMeanwhile: null, ratingMeanwhile: null, writes: [], refused: 0, door: [] })
 })
 
 describe('the first win of the day', () => {
@@ -195,5 +201,45 @@ describe('the rating of a rival met again and again', () => {
     expect(state.refused).toBe(1)
     expect(body.result.rating_before).toBe(1150)
     expect(written('character', 'me').pvpRating).toBe(body.result.rating_after)
+  })
+})
+
+describe('the Knot, the boss of the door with a face', () => {
+  const knot = (over: Record<string, unknown> = {}) => settle({
+    opponentType: 'quest_boss', matchType: 'quest_boss', player2Id: null, bossKey: 'the_knot',
+    opponentSnapshot: { kind: 'quest_boss', id: 'the_knot', character_name: 'The Knot', class: 'warrior', level: 4, avatar: null, max_hp: 300 },
+    ...over,
+  })
+  const doorWrites = () => state.writes.filter((w) => w.model === 'minigameSession')
+
+  it('pays XP and its bone, no gold and no loot, and leaves the arena alone', async () => {
+    state.door = ['taken']
+    const { status, body } = await knot()
+    expect(status).toBe(200)
+    expect(body).toMatchObject({ loot: [], opponent_type: 'quest_boss', result: { is_win: true, gold_reward: 0, xp_reward: 60, rating_change: 0 } })
+    expect(goldTo('my-user')).toBe(0)
+    expect(doorWrites()).toHaveLength(1)
+    expect(doorWrites()[0].args).toMatchObject({ update: { secretData: { step: 'knot_slain' } } })
+    for (const field of ['pvpRating', 'pvpWins', 'firstWinDate']) expect(written('character', 'me')).not.toHaveProperty(field)
+  })
+
+  it('keeps its bone when it wins', async () => {
+    state.door = ['taken']
+    const { body } = await knot({
+      interactiveActives: { dice: { finished: true, winner: 'o' } },
+      interactiveChoices: [{ idx: 1, player_atk: 'head', player_def: 'chest', opp_atk: 'legs', opp_def: 'chest', player_strike: {}, opp_strike: {}, attacker_hp_after: 0, defender_hp_after: 90 }],
+    })
+    expect(body.result).toMatchObject({ is_win: false, gold_reward: 0, xp_reward: 0 })
+    expect(doorWrites()).toHaveLength(0)
+  })
+
+  it('pays once when two fights with it are won side by side', async () => {
+    // Alive when the pay was counted, dead under the lock: counted anew, for nothing.
+    state.door = ['taken', 'knot_slain']
+    const { status, body } = await knot()
+    expect(status).toBe(200)
+    expect(state.refused).toBe(1)
+    expect(body.result).toMatchObject({ is_win: true, xp_reward: 0 })
+    expect(doorWrites()).toHaveLength(0)
   })
 })

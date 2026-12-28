@@ -258,7 +258,7 @@ private struct DiceRuneFall: View {
             .resizable()
             .interpolation(.high)
             .scaledToFit()
-            .frame(width: die * 0.38, height: die * 0.42)
+            .frame(width: die * DiceRuneSign.stoneShare, height: die * DiceRuneSign.stoneShare, alignment: .bottomTrailing)
             .shadow(color: DiceTabView.light(of: asset), radius: 8)
             .padding(die * 0.01)
             .offset(y: isDown || reduceMotion ? 0 : -die * 0.9)
@@ -293,7 +293,7 @@ private struct DiceRuneStrike: View {
         .shadow(color: DiceTabView.light(of: asset), radius: 6)
         .opacity(isSpent ? 0 : 1)
         // Round the stone's own middle, in the die's lower right corner.
-        .frame(width: die * 0.4, height: die * 0.44)
+        .frame(width: die * DiceRuneSign.stoneShare, height: die * DiceRuneSign.stoneShare)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear {
@@ -402,9 +402,10 @@ struct RunePickerOverlay: View {
                 .foregroundStyle(trailingColor)
                 .multilineTextAlignment(.trailing)
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        // Its last line stood on the well's rim at 8 pt (Art, 2026-12-28).
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(minHeight: 56)
-        .padding(.horizontal, LayoutConstants.spaceXS)
         .forgedWell(tint: dim ? nil : DarkFantasyTheme.gold)
     }
 }

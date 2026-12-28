@@ -49,6 +49,9 @@ struct LoreVolume: Identifiable {
                "Каждая найденная вещь и что она сделала с прошлым хозяином.")
     )
 
+    /// Volume VI, the places: the list of the deeds beyond the wall is its first page.
+    static let placesId = 5
+
     /// The upper shelf. The same volumes stand on the site (`wiki.html`, VOLS).
     static let volumes: [LoreVolume] = [
         volume(0, "I", ["foundation", "chronicle"], 154, 0.775, ("Foundation", "Основа"), ("The Foundation", "Основа"),
@@ -71,9 +74,9 @@ struct LoreVolume: Identifiable {
     /// The lower shelf: a book for each class, open at the page of that craft.
     static let crafts: [LoreVolume] = [
         craft(8, "warrior", 128, 0.726, ("Warrior", "Воин")),
-        craft(9, "rogue", 118, 0.744, ("Rogue", "Разбойник")),
-        craft(10, "mage", 132, 0.731, ("Mage", "Маг")),
-        craft(11, "tank", 122, 0.779, ("Tank", "Танк")),
+        craft(9, "rogue", 118, 0.744, ("Assassin", "Ассасин")),
+        craft(10, "mage", 132, 0.731, ("Warlock", "Варлок")),
+        craft(11, "tank", 122, 0.779, ("Guardian", "Страж")),
     ]
 
     static let all = volumes + crafts
@@ -96,6 +99,8 @@ final class LoreLibraryModel {
         case entry(String)
         /// A found thing, by its catalog id.
         case thing(String)
+        /// Every place with a deed beyond the wall (`LoreDeedsPage`).
+        case deeds
         case scrolls
     }
 
@@ -145,6 +150,16 @@ final class LoreLibraryModel {
     private(set) var thingsFailed = false
     /// The thing left for the contents.
     private(set) var lastThing: String?
+
+    // The deeds beyond the wall
+    /// The server's word on each place, by the deed's id; nil until it has given one.
+    private(set) var deeds: [String: WorldDeedOffer]?
+    private(set) var isAskingDeeds = false
+    /// The place whose rules were opened from the list.
+    private(set) var lastDeed: String?
+    /// The page in hand was opened from the list: the arrow leads back to it.
+    private(set) var isFromDeeds = false
+    private var leavesDeeds = false
 
     // The table
     private(set) var taken: Taken?
@@ -207,6 +222,19 @@ final class LoreLibraryModel {
         } catch {
             thingsFailed = things == nil
         }
+    }
+
+    func loadDeeds(_ appState: AppState) async {
+        #if DEBUG
+        if LibraryPreviewView.mode != nil { return deeds = WorldPreviewView.deeds }
+        #endif
+        guard !isAskingDeeds else { return }
+        isAskingDeeds = true
+        // No answer keeps the last one: the list does not empty under the reader's eyes.
+        if let offers = await DungeonService(appState: appState).worldDeeds() {
+            deeds = Dictionary(offers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+        isAskingDeeds = false
     }
 
     /// The found things in the order of the contents.
@@ -305,7 +333,7 @@ final class LoreLibraryModel {
     var hasContentsBehind: Bool {
         guard let volume = volumeInHand, volume.craft == nil else { return false }
         switch page {
-        case .entry, .thing: return true
+        case .entry, .thing, .deeds: return true
         case .contents, .scrolls: return false
         }
     }
@@ -316,7 +344,7 @@ final class LoreLibraryModel {
         switch page {
         case .entry(let id): number = self.number(of: id)
         case .thing(let id): number = self.number(ofThing: id)
-        case .contents, .scrolls: number = nil
+        case .contents, .deeds, .scrolls: number = nil
         }
         return number.flatMap { $0.count > 1 ? $0 : nil }
     }
@@ -346,6 +374,7 @@ final class LoreLibraryModel {
         switch page {
         case .entry(let id): volumeOf[id]
         case .thing: LoreVolume.things.id
+        case .deeds: LoreVolume.placesId
         case .contents, .scrolls: nil
         }
     }
@@ -355,7 +384,7 @@ final class LoreLibraryModel {
         switch page {
         case .entry(let id): number(of: id)?.place
         case .thing(let id): number(ofThing: id)?.place
-        case .contents, .scrolls: nil
+        case .contents, .deeds, .scrolls: nil
         }
     }
 
@@ -371,6 +400,9 @@ final class LoreLibraryModel {
             let thing = (things?.groups ?? []).flatMap(\.items).first { $0.found && $0.catalogId == id }
             guard let title = thing?.name else { return nil }
             return Leaf(page: page, title: title, volume: volume, place: place(of: page), isThing: true)
+        case .deeds:
+            guard WorldDeed.isAvailable else { return nil }
+            return Leaf(page: page, title: LoreDeedsPage.title(in: language), volume: volume, place: nil, isThing: false)
         case .contents, .scrolls:
             return nil
         }
@@ -393,6 +425,7 @@ final class LoreLibraryModel {
         switch page {
         case .entry(let id): turn(to: id)
         case .thing(let id): turn(toThing: id)
+        case .deeds: turnToDeeds()
         case .contents, .scrolls: break
         }
     }
@@ -466,6 +499,7 @@ final class LoreLibraryModel {
         tab = .volumes
         lastEntry = nil
         lastThing = nil
+        lastDeed = nil
         if case .entry(let id) = page { turned(to: id) }
         guard !isStill else { return lie(what) }
         isMoving = true
@@ -532,6 +566,7 @@ final class LoreLibraryModel {
     private func reshelve() {
         taken = nil
         pageBehind = nil
+        isFromDeeds = false
         missing = nil
         pulled = nil
         flight = 0
@@ -556,7 +591,25 @@ final class LoreLibraryModel {
         leaf(over: .thing(id))
     }
 
+    /// The list of the deeds, from the contents of its volume or from a bookmark.
+    func turnToDeeds() {
+        guard isOpen, !isMoving, !isHeld, page != .deeds else { return }
+        hold(LoreVolume.placesId)
+        leaf(over: .deeds)
+    }
+
+    /// A row of that list: the place's page, down at its rules.
+    func turnToRules(of id: String, deed: String) {
+        guard isOpen, !isMoving, !isHeld, openIds.contains(id) else { return }
+        lastDeed = deed
+        waitingRule = 0
+        leavesDeeds = true
+        turn(to: id)
+    }
+
     private func land(on next: Page) {
+        isFromDeeds = leavesDeeds
+        leavesDeeds = false
         if next == .contents {
             if page != .contents { pageBehind = page }
             tab = .volumes
@@ -568,6 +621,10 @@ final class LoreLibraryModel {
         case .entry(let id): turned(to: id)
         case .thing(let id):
             lastThing = id
+            LoreMarks.last = next
+        case .deeds:
+            // Its row is at the head of the contents.
+            lastEntry = nil
             LoreMarks.last = next
         case .contents, .scrolls: break
         }
@@ -612,7 +669,8 @@ final class LoreLibraryModel {
     /// The page of the volume a swipe leads to; before the first one lie the contents.
     func neighbour(forward: Bool) -> Page? {
         guard isOpen, !isMoving, let volume = volumeInHand, volume.craft == nil else { return nil }
-        let list: [Page] = volume.isThings ? foundThings.map { .thing($0) } : pages(in: volume.id).map { .entry($0) }
+        var list: [Page] = volume.isThings ? foundThings.map { .thing($0) } : pages(in: volume.id).map { .entry($0) }
+        if volume.id == LoreVolume.placesId, WorldDeed.isAvailable { list.insert(.deeds, at: 0) }
         if page == .contents { return forward && tab == .volumes ? list.first : nil }
         guard let index = list.firstIndex(of: page) else { return nil }
         if forward { return index + 1 < list.count ? list[index + 1] : nil }
@@ -651,6 +709,8 @@ final class LoreLibraryModel {
         if let pageBehind {
             if let home = shelfPlace(of: pageBehind) { hold(home) }
             leaf(over: pageBehind)
+        } else if isFromDeeds {
+            turnBack(to: .deeds)
         } else {
             putBack()
         }

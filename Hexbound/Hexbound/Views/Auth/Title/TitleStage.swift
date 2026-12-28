@@ -39,7 +39,6 @@ final class TitleStage {
     @ObservationIgnored var hasPlate = false {
         didSet { needsFrame = true }
     }
-    private var rise: Double { hasPlate ? 44 : 0 }
     @ObservationIgnored private var zoom: Double = 1
     @ObservationIgnored private var pivot = SIMD2<Double>(196.5, 128)
     /// The launch: the camera pulls back from his face while everything rises.
@@ -48,6 +47,8 @@ final class TitleStage {
     @ObservationIgnored private var finger: SIMD2<Double>?
     @ObservationIgnored private let tilt = TitleTilt()
     @ObservationIgnored private var lastStrike = -1
+    /// The theme is held down under his roar.
+    @ObservationIgnored private var hush: Task<Void, Never>?
 
     /// Reduce Motion: one drawn moment, no clock.
     var isStill: Bool {
@@ -68,8 +69,8 @@ final class TitleStage {
         }
         guard !Task.isCancelled else { return }
         renderer = loaded
+        SFXManager.shared.preload([.titanRoar])
         scene.time = rises ? Self.curtain : TitleScene.settled
-        scene.rise = rise
         pullsBack = rises
         lastTick = nil
         needsFrame = true
@@ -101,8 +102,16 @@ final class TitleStage {
     func roar() {
         guard !scene.isStill, scene.time - scene.roaredAt > TitleScene.roarLength, scene.time > TitleScene.settled else { return }
         scene.roaredAt = scene.time
-        SFXManager.shared.play(.creatureGrowl)
-        HapticManager.medium()
+        SFXManager.shared.play(.titanRoar)
+        HapticManager.heavy()
+        AudioManager.shared.duckBGM(for: .roar)
+        hush?.cancel()
+        hush = Task { @MainActor in
+            // Up to the echo. Leaving the title does not stop it: the theme must come back.
+            try? await Task.sleep(for: .seconds(2.2))
+            guard !Task.isCancelled else { return }
+            AudioManager.shared.restoreBGM(for: .roar)
+        }
     }
 
     // MARK: Clock
@@ -125,7 +134,7 @@ final class TitleStage {
     }
 
     private func tick(_ link: CADisplayLink) {
-        let now = link.timestamp
+        let now = link.timestamp, isFirst = lastTick == nil
         let step = min(0.05, max(0, now - (lastTick ?? now)))
         lastTick = now
         // Launched on a locked phone, or left: iOS throws such frames away, and a still
@@ -159,7 +168,9 @@ final class TitleStage {
         let size = canvas.bounds.size
         let scale = Double(size.width) / TitleScene.width, height = Double(size.height) / scale
         scene.lift = min(90, max(0, 780 - height))
-        scene.rise += (rise - scene.rise) * (scene.isStill ? 1 : min(1, step * 5))
+        // On a short phone PLAY itself comes up to their heads.
+        let rise: Double = hasPlate ? 44 : scene.lift > 0 ? 30 : 0
+        scene.rise += (rise - scene.rise) * (isFirst || scene.isStill ? 1 : min(1, step * 5))
         var picture = scene.picture(aspect: renderer.aspect)
         picture.frame.view = SIMD2<Float>(Float(size.width), Float(size.height))
         picture.frame.scale = Float(scale)

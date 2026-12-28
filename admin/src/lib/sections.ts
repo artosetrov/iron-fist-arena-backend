@@ -59,6 +59,7 @@ export const SECTIONS: Section[] = [
   ] },
   { label: 'Здоровье', icon: 'icon-potion', tabs: [
     { label: 'Состояние', href: '/health' },
+    { label: 'Автотесты', href: '/tests' },
     { label: 'Таблицы базы', href: '/tables' },
   ] },
   { label: 'Журнал и доступ', icon: 'icon-protection-scroll', tabs: [

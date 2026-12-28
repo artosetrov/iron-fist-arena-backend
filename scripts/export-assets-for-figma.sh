@@ -84,7 +84,7 @@ done
 
 # 04 Icons
 for d in "$ASSETS_DIR/icon-"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done
-for d in "$ASSETS_DIR/race-icon-"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done
+for d in "$ASSETS_DIR/HeroIcons/"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done
 for d in "$ASSETS_DIR/hud-"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done
 for d in "$ASSETS_DIR/reward-"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done
 for d in "$ASSETS_DIR/result-"*.imageset; do copy_visual "$d" "$TMP_OUT_DIR/04_Icons"; done

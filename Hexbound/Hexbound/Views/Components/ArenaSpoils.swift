@@ -28,6 +28,11 @@ struct ArenaSpoilsInfo {
     /// the day's first: the ribbon's room is kept, so the card does not grow
     /// when the answer lands. None of it shows until the server says so.
     let holdsFirstWinRoom: Bool
+    /// The run of wins and what the next one adds; nil = no line (no streak here).
+    var streak: WinStreakHook? = nil
+    /// The hero is back from the server, so his run is the true one. Until then
+    /// the line keeps its room, hidden.
+    var isStreakKnown = false
     /// A tap on the notice; nil leaves it a picture.
     let onViewRival: (() -> Void)?
 }
@@ -56,6 +61,62 @@ struct FirstWinMultipliers: Equatable {
     private static func ordinary(_ amount: Int, by multiplier: Double) -> Int {
         guard multiplier > 1 else { return amount }
         return Int((Double(amount) / multiplier).rounded(.down))
+    }
+}
+
+/// What a run of wins pays (2026-12-28). The server has always added gold from
+/// the third win in a row on, and nothing in the app said so.
+struct WinStreakHook: Equatable {
+    /// Wins in a row so far.
+    let run: Int
+    /// How many more wins until the bonus below.
+    let winsLeft: Int
+    /// The bonus of that win, in per cent of its gold.
+    let percent: Int
+
+    /// Nil when no bonus is ahead. `bonuses` is the server's table by the run's
+    /// length; past its end the last one stays.
+    init?(run: Int, bonuses: [Double]) {
+        guard !bonuses.isEmpty else { return nil }
+        let run = max(0, run)
+        let ahead = (run + 1)...max(run + 1, bonuses.count - 1)
+        guard let win = ahead.first(where: { bonuses[min($0, bonuses.count - 1)] > 0 }) else { return nil }
+        self.run = run
+        winsLeft = win - run
+        percent = Int((bonuses[min(win, bonuses.count - 1)] * 100).rounded())
+    }
+
+    var text: String {
+        winsLeft == 1 ? "Win again: +\(percent)% gold" : "\(winsLeft) more in a row: +\(percent)% gold"
+    }
+}
+
+/// The flame, the run, and what the next win brings.
+struct WinStreakLine: View {
+    let hook: WinStreakHook
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            Image(decorative: "fx-fire-flame")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+            if hook.run > 0 {
+                Text("\(hook.run)")
+                    .font(DarkFantasyTheme.numeralLarge)
+                    .monospacedDigit()
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+            Text(hook.text)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(hook.run > 0 ? "\(hook.run) wins in a row. \(hook.text)" : hook.text))
     }
 }
 
@@ -415,7 +476,7 @@ struct SpoilsPanel: View {
             }
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.top, firstWin == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceLG)
+        .padding(.top, firstWin == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceXL)
         .padding(.bottom, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
         .forgedPanel(small: true)

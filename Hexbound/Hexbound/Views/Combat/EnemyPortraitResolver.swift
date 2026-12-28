@@ -65,7 +65,7 @@ enum EnemyPortraitResolver {
                 return boss
             }
         }
-        return WorldBeast.boss(named: name)
+        return WorldBeast.boss(named: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.info : nil)
     }
 
     /// The dungeon whose roster holds this boss — picks its lair backdrop.
@@ -73,7 +73,7 @@ enum EnemyPortraitResolver {
         let lowered = BossNames.current(name).lowercased()
         return dungeonSources(cache).first { dungeon in
             dungeon.bosses.contains { BossNames.current($0.name).lowercased() == lowered }
-        }?.id ?? WorldBeast.hall(forBossName: name)
+        }?.id ?? WorldBeast.hall(forBossName: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.hall : nil)
     }
 
     /// The opponent id a dungeon boss fight is started with
@@ -86,6 +86,7 @@ enum EnemyPortraitResolver {
     /// paint the boss on its first frame, before `/match/start` answers.
     static func bossInfo(forOpponentId id: String, cache: GameDataCache) -> BossInfo? {
         if let beast = WorldBeast.bosses[id] { return beast }
+        if id == KnotBoss.id { return KnotBoss.info }
         guard id.hasPrefix("boss_") else { return nil }
         for dungeon in dungeonSources(cache) {
             if let boss = dungeon.bosses.first(where: { opponentId(for: $0) == id }) {

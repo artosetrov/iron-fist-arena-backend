@@ -49,6 +49,12 @@ describe('a free rematch at the stamina gate', () => {
     expect((await start({ rematch_of: 'm1' })).status).toBe(500) // past the gate
   })
 
+  it('does not ask how much HP the hero has: a duel starts at full HP', async () => {
+    const hero = await prismaMock.character.findUnique()
+    prismaMock.character.findUnique.mockResolvedValue({ ...hero, currentHp: 1 })
+    expect((await start({ rematch_of: 'm1' })).status).toBe(500) // past the gate
+  })
+
   it('is refused, not charged for, once today\u2019s is spent or the rival is another', async () => {
     expect((await start({ rematch_of: 'm1', opponent_id: 'npc_2' })).status).toBe(409)
     prismaMock.pvpMatch.findFirst.mockResolvedValue({ id: 'm0' })

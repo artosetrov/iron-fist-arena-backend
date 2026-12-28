@@ -221,13 +221,12 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private func currencyBar(_ vm: ShopViewModel) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(spacing: 0) {
             // The screen's wallet: a purchase's coins leave it, and it answers
             // when the hero can't pay.
-            CurrencyDisplay(gold: vm.gold, gems: vm.gems)
-                .wallet()
+            HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true, opensShop: true)
 
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             Button {
                 appState.mainPath.append(AppRoute.currencyPurchase())
@@ -411,7 +410,8 @@ struct ShopDetailView: View {
                 .font(DarkFantasyTheme.caption.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                // "Medium Stamina Potion" was cut at 0.85.
+                .minimumScaleFactor(0.7)
                 .accessibilityHidden(true)
             if let line = Self.statLine(item) {
                 Text(line)
@@ -481,6 +481,7 @@ struct ShopDetailView: View {
                 playerLevel: vm.gearLevel,
                 currentMaxHp: appState.currentCharacter?.maxHp,
                 heroStamina: appState.currentCharacter.map { (current: $0.currentStamina, max: $0.maxStamina) },
+                staminaPotionsToday: appState.currentCharacter?.staminaPotionsToday,
                 heroHealth: appState.currentCharacter.map { (current: $0.currentHp, max: $0.maxHp) }
             )
             .transition(.opacity)

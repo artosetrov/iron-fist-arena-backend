@@ -80,7 +80,9 @@ struct TalentsTabView: View {
     // MARK: - Tree area
 
     private func cardMaxHeight(_ size: CGSize) -> CGFloat {
-        max(320, size.height - 156)
+        // At 156 a small phone cut the line that says what the rank does
+        // (QA 2026-12-28); one row of the tree still shows above the card.
+        max(320, size.height - 112)
     }
 
     @ViewBuilder
@@ -91,7 +93,7 @@ struct TalentsTabView: View {
             if let layout {
                 tree(layout: layout, size: size, bottomInset: bottomInset)
             } else if vm.isLoading || vm.nodes.isEmpty && vm.errorMessage == nil {
-                HexPulseLoader(.compact)
+                HexPulseLoader(.standard, message: "Reading the talents")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 loadFailed

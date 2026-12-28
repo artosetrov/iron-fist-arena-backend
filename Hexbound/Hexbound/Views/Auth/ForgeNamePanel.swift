@@ -133,8 +133,8 @@ struct ForgeNamePanel: View {
             Text(vm.characterName.isEmpty ? "3–16 letters or digits. Tap the die for a name worthy of song." : "3–16 letters or digits.")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .transition(.opacity)
         }
     }

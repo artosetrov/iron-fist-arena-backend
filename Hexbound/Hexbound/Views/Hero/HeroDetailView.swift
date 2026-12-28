@@ -51,6 +51,7 @@ struct HeroDetailView: View {
     @State var showUnsavedPoints = false
     @State var pendingTab: HeroTab?
     @State var pendingLeave = false
+    static let bagAnchor = "hero-bag"
     /// The slot whose things the bag shows (Art, 2026-12-27); nil = the whole bag.
     @State var pickedSlot: String?
     @State var stageScroll = HeroStageScroll()
@@ -63,6 +64,11 @@ struct HeroDetailView: View {
     @State var chestVM: StashViewModel?
     @State var openSet: BroodSet?
     @State var showsHunts = false
+
+    /// He came to place his points: no advice about the bag over them.
+    private var isSpending: Bool {
+        selectedTab == .stats && (appState.currentCharacter?.statPoints ?? 0) > 0
+    }
 
     /// The pictures of the preview walk: no sage over the bag.
     private var isPhotographed: Bool {
@@ -119,6 +125,7 @@ struct HeroDetailView: View {
                             : nil,
                         currentMaxHp: char.maxHp,
                         heroStamina: (current: char.currentStamina, max: char.maxStamina),
+                        staminaPotionsToday: char.staminaPotionsToday,
                         heroHealth: (current: char.currentHp, max: char.maxHp),
                         upgradeOutcome: vm.upgradeOutcome,
                         isUpgrading: vm.isUpgrading,
@@ -177,6 +184,10 @@ struct HeroDetailView: View {
             ]
         )
         .onAppear {
+            if let tab = appState.heroTabToOpen {
+                appState.heroTabToOpen = nil
+                selectedTab = tab
+            }
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
             if chestVM == nil { chestVM = StashViewModel(appState: appState) }
@@ -193,6 +204,18 @@ struct HeroDetailView: View {
             updateHeroHint()
             await SetBookStore.shared.load(appState)
         }
+        .task {
+            // Talents took seconds to appear when they were asked for only on
+            // their own tab (QA 2026-12-28).
+            guard talentVM == nil, let id = appState.currentCharacter?.id else { return }
+            let vm = PassiveTreeViewModel(
+                service: PassiveTreeService(appState: appState),
+                appState: appState,
+                characterId: id
+            )
+            talentVM = vm
+            await vm.load()
+        }
         .onChange(of: inventoryVM?.items.count) { _, _ in updateHeroHint() }
         .onChange(of: HeroPotion.count(in: appState.cachedInventory)) { _, _ in
             // A potion drunk from the widget leaves the bag too.
@@ -200,7 +223,7 @@ struct HeroDetailView: View {
         }
         .onChange(of: selectedTab) { _, _ in pickedSlot = nil }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(isCovered || isPhotographed ? nil : heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed || isSpending ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {
@@ -439,6 +462,7 @@ struct HeroDetailView: View {
                 talentsTab(char)
                     .transition(.identity)
             } else {
+                ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: LayoutConstants.spaceMD) {
                         // ── Tab-specific content ──
@@ -496,6 +520,7 @@ struct HeroDetailView: View {
                             // so a fresh purchase looked lost (QA 2026-12-16).
                             if let vm = inventoryVM {
                                 inventoryInlineContent(vm)
+                                    .id(Self.bagAnchor)
                             }
 
                             // ── Dice widget (dice combat replaced the stance pick) ──
@@ -530,6 +555,16 @@ struct HeroDetailView: View {
                 }
                 .animation(.none, value: selectedTab)
                 .transition(.identity)
+                // On a small phone the bag starts under the lower edge: a slot was
+                // picked and nothing seemed to happen (QA 2026-12-28). No anchor:
+                // it moves only as far as the bag needs, the hero stays in view.
+                .onChange(of: pickedSlot) { _, slot in
+                    guard slot != nil else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(Self.bagAnchor)
+                    }
+                }
+                }
             }
         }
     }

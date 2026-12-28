@@ -108,13 +108,15 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Shell Game | `ShellGameDetailView.swift` | betting, playing, result | 3-cup guessing game |
 | Dungeon Rush — The Descent | `DescentDetailView.swift` | intro, depth card, fork, combat, spoils, chest, event, camp, merchant, relic, depth cleared, result; map + bag sheets | Fork-and-choice descent, 3 depths (v2, 2026-10-17; v1 `DungeonRushDetailView` unrouted) |
 | Tavern | `TavernDetailView.swift` | default | Tavern activity hub |
+| Tavern cellar | `FaceDoorCellarView.swift` | well, nest (`KnotNestView`) | Quest "The door with a face": the forty-second well, the Knot, its nest by torch |
+| The door | `FaceDoorView.swift` | no jaw, jaw in hand, open | Stands in for the Descent's intro until the quest is done |
 | Fortune Wheel | `FortuneWheelDetailView.swift` | betting, spinning, result | Fortune wheel minigame |
 
 ## Quests & Progression
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Daily Quests | `DailyQuestsDetailView.swift` | loading, list, all-complete | Quest list + completion |
+| Library with Daily Quests | `DailyQuestsDetailView.swift` | room, book at "Today", paid board | The Library as a screen; the day's quests are a sheet of the quest book (`QuestTodayPage.swift`) |
 | Daily Login | `DailyLoginDetailView.swift` | default, claiming | Streak reward calendar |
 | Daily Login Popup | `DailyLoginPopupView.swift` | default, claiming, claimed | Auto-popup on login with streak animation |
 | Achievements | `AchievementsDetailView.swift` | loading, list | Achievement list + claim |
@@ -162,7 +164,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `ActiveQuestBanner` | `ActiveQuestBanner.swift` | Quest type indicators in Hub |
 | `AvatarImageView` | `AvatarImageView.swift` | Character avatar with async loading + caching |
 | `BattleResultCardView` | `BattleResultCardView.swift` | Combat result summary card (win/loss/rewards) |
-| `CurrencyDisplay` | `CurrencyDisplay.swift` | Gold/gems amount display with icon |
+| `CurrencyDisplay` | `CurrencyDisplay.swift` | Gold/gems price or reward with icon |
 | `GuestGateView` | `GuestGateView.swift` | Full-screen guest upgrade prompt |
 | `GuestNudgeBanner` | `GuestNudgeBanner.swift` | Inline banner prompting guest → full account |
 | `HPBarView` / `ForgedHPBar` | `HPBarView.swift` | Painted forged HP bars (hero / foe / boss / compact) with fight effects and `HPStatusBadges` |
@@ -176,7 +178,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `TabSwitcher` | `TabSwitcher.swift` | Multi-tab segment selector |
 | `ToastOverlayView` | `ToastOverlayView.swift` | Holds the notification ribbon at the root (`HeraldRibbonView`, drops from under the header; 8 `ToastType`s) |
 | `CurrencyFlightOverlay` | `CurrencyFlightOverlay.swift` | Coins flying to and from the wallet, "+75", "NEED 320 MORE" (root overlay) |
-| `WalletCounter` | `WalletCounter.swift` | A counter of the screen's wallet (`CurrencyDisplay(...).wallet()`) |
+| `HeroPurse`, `MedallionCounter` | `WalletCounter.swift` | What the hero has: the header's gold and gems counters on screens without the header |
 | `VictoryParticlesView` | `VictoryParticlesView.swift` | Particle confetti for victory screens |
 
 ### Theme-Level Components (`Theme/CardStyles.swift`)

@@ -226,6 +226,8 @@ struct ForgedTag: View {
     var icon: String? = nil
     var ink: Color = DarkFantasyTheme.textSecondary
     var height: CGFloat = 26
+    /// For art with air of its own round it (the hourglass): a bigger square, the same tag.
+    var iconSide: CGFloat = 18
     /// A gem set before the word, in this colour (a look's rarity).
     var dot: Color? = nil
 
@@ -248,13 +250,14 @@ struct ForgedTag: View {
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: 18, height: 18)
+                    .frame(width: iconSide, height: iconSide)
             }
             Text(text)
                 .font(DarkFantasyTheme.itemSlotTab)
                 .tracking(1)
                 .foregroundStyle(ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
         }
         .padding(.horizontal, 12)
@@ -290,6 +293,28 @@ extension View {
             .fixedSize(horizontal: false, vertical: true)
             .alignmentGuide(VerticalAlignment.bottom) { $0[VerticalAlignment.lastTextBaseline] }
             .frame(height: capHeight, alignment: .bottom)
+    }
+}
+
+/// A kit button's label of two lines: what it does, and what that costs
+/// ("Rematch" / "Free, once a day"). The plate is made for one line; as two
+/// line boxes the lower one stood on its rim (Art, 2026-12-28). Both are set by
+/// their ink, so the pair stands in the middle of the plate's face.
+struct PlateTwoLines: View {
+    let title: String
+    let caption: String
+
+    var body: some View {
+        VStack(spacing: 7) {
+            Text(title)
+                .font(DarkFantasyTheme.buttonLabelCompact)
+                .inkLine(DarkFantasyTheme.buttonLabelCompactSize * DarkFantasyTheme.displayCapHeight)
+            Text(caption)
+                .font(DarkFantasyTheme.uiLabel)
+                .tracking(0)
+                .opacity(0.8)
+                .inkLine(14 * DarkFantasyTheme.bodyCapHeight)
+        }
     }
 }
 

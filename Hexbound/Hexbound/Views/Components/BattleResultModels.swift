@@ -30,6 +30,8 @@ struct BattleResultConfig {
     let xpReward: Int?
     let ratingChange: Int?
     let firstWinBonus: Bool
+    /// The rating stood still because today's rated fights with this rival are over.
+    var ratingRests: Bool = false
 
     // XP hero counter data
     var xpBefore: Int? = nil  // XP before this fight

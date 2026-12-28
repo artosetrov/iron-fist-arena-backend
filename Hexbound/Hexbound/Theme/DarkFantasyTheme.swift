@@ -528,6 +528,7 @@ enum DarkFantasyTheme {
     static let forgeTintSkeleton = Color(hex: 0x57C785)
     static let forgeTintDemon = Color(hex: 0xE0561C)
     static let forgeTintDogfolk = Color(hex: 0xC9A24A)
+    static let forgeTileShade = Color(white: 0.72)         // multiplied over the races and classes not chosen
     static let forgeDust = Color(hex: 0xFFECC8)
     static let forgeFirefly = Color(hex: 0xDCFF78)
     static let forgeNeedle = Color(hex: 0x283C28)
@@ -746,6 +747,8 @@ enum DarkFantasyTheme {
     /// it, not by the line box: see `View.inkLine`.
     static let displayCapHeight: CGFloat = 0.793
     static let numeralCapHeight: CGFloat = 0.81
+    /// Inter's, the reading face (`body`, `uiLabel`, `caption`).
+    static let bodyCapHeight: CGFloat = 0.727
     /// Ruslan Display's, the Russian lettering.
     static let cyrillicCapHeight: CGFloat = 0.5
     // Oswald — numerals and tabular figures (see `displayFace` for words)
@@ -782,6 +785,9 @@ enum DarkFantasyTheme {
     static let loreItalicCyrillic = Font.custom("OldStandardTT-Italic", size: 18)
     static let loreInitial = Font.custom(displayFace, size: 44)
     static let loreInitialCyrillic = Font.custom("RuslanDisplay", size: 36)
+    /// The name of an act on its title card.
+    static let questAct = Font.custom(displayFace, size: 66)
+    static let questActCyrillic = Font.custom("RuslanDisplay", size: 46)
     static let loreSpine = Font.custom(displayFace, size: 18)
     static let loreSpineCyrillic = Font.custom("RuslanDisplay", size: 16)
     static let loreRow = Font.custom(displayFace, size: 22)

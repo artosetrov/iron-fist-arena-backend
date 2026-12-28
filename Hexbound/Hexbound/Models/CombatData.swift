@@ -210,6 +210,8 @@ struct CombatResultInfo: Codable {
     /// Lost by a hair, and today's free rematch is still there: the same rival
     /// again at no cost (`InteractiveMatchStartRequest.rematchOf`).
     var freeRematch: Bool? = nil
+    /// Today's rated fights with this rival are over: the fight paid, the rating stood.
+    var ratingRests: Bool? = nil
 
     // No custom CodingKeys — .convertFromSnakeCase handles it:
     // is_win → isWin, winner_id → winnerId, etc.

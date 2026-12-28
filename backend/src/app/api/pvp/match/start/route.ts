@@ -36,6 +36,7 @@ import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
+import { knotEnemy, knotRefusal, loadFaceDoor } from '@/lib/game/face-door'
 import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import {
@@ -43,8 +44,8 @@ import {
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
 } from '@/lib/game/dungeon-rush'
 
-type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent' | 'world_beast'
-const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent', 'world_beast']
+type OpponentType = 'pvp' | 'bot' | 'dungeon_boss' | 'dungeon_rush' | 'descent' | 'world_beast' | 'quest_boss'
+const VALID_OPPONENT_TYPES: readonly OpponentType[] = ['pvp', 'bot', 'dungeon_boss', 'dungeon_rush', 'descent', 'world_beast', 'quest_boss']
 function isOpponentType(v: unknown): v is OpponentType {
   return typeof v === 'string' && (VALID_OPPONENT_TYPES as readonly string[]).includes(v)
 }
@@ -448,6 +449,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // The boss of a quest (lib/game/face-door.ts): fought when the quest has come
+    // to it, once, and at no cost but the health it takes to stand up to it.
+    const isQuestBoss = opponentType === 'quest_boss'
+    if (isQuestBoss) {
+      const refusal = knotRefusal(opponent_id, await loadFaceDoor(prisma, attacker.id))
+      if (refusal) return NextResponse.json({ error: refusal }, { status: 409 })
+    }
+    const questEnemy = isQuestBoss ? knotEnemy() : null
+
     // Pre-check HP + stamina (authoritative re-check happens inside transaction).
     // On the first lap dungeon bosses skip the stamina gate: entry has paid for
     // all ten. From the second lap on each boss costs stamina of his own, or ten
@@ -456,7 +466,10 @@ export async function POST(req: NextRequest) {
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && !isDescent && !isFriendly && !isDeed && preHp < minHp) {
+    // Nor does it to a duel with another hero: that one starts at full HP (Art,
+    // 2026-12-28), and gear that raised max HP after a fight could shut the arena.
+    const needsRestHp = opponentType !== 'pvp' && opponentType !== 'bot' && !isRush && !isDescent && !isFriendly && !isDeed
+    if (needsRestHp && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
@@ -469,7 +482,7 @@ export async function POST(req: NextRequest) {
     // A challenge is free for the one who accepts it: the challenger paid on send.
     // A deed's fight was paid for when its go was opened.
     const isLapBoss = lapStamina > 0
-    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly || isDeed || rematchOf !== null
+    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly || isDeed || isQuestBoss || rematchOf !== null
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -546,6 +559,8 @@ export async function POST(req: NextRequest) {
           ? dungeonEnemyToCharacterStats(dungeonBoss)
           : beast
           ? dungeonEnemyToCharacterStats(beastEnemy(beast))
+          : questEnemy
+          ? dungeonEnemyToCharacterStats(questEnemy)
           : isRush && rushEnemy
             ? dungeonEnemyToCharacterStats(rushEnemy)
             : generateBotCombatStats(opponent_id, attackerStats, attacker.pvpWins + attacker.pvpLosses)
@@ -587,7 +602,7 @@ export async function POST(req: NextRequest) {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
         atk: loadoutP.atk, grd: loadoutP.grd, set: gearP?.set, trait: gearP?.trait, gear: gearP?.gear,
-        ward: opponentType === 'dungeon_boss' || isBeast || isRush ? monsterWard(attacker.class, attackerMaxHp, DICE_CFG) : 0,
+        ward: opponentType === 'dungeon_boss' || isBeast || isQuestBoss || isRush ? monsterWard(attacker.class, attackerMaxHp, DICE_CFG) : 0,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
@@ -598,7 +613,7 @@ export async function POST(req: NextRequest) {
         // its class's trait and the hero's own slot effects.
         trait: opponentType === 'bot' ? botTrait(defenderStats.class, gearP?.trait ?? null) : playerGearO?.trait,
         gear: opponentType === 'bot' ? gearP?.gear : playerGearO?.gear,
-        boss: opponentType === 'dungeon_boss' || isBeast || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
+        boss: opponentType === 'dungeon_boss' || isBeast || isQuestBoss || (isRush && rushRoom?.type === 'miniboss') || (descentFoe?.boss ?? false),
       },
       DICE_CFG,
     )
@@ -627,7 +642,7 @@ export async function POST(req: NextRequest) {
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
       const lockedMinHp = minFightHp(locked.max_hp)
-      if (!isRush && !isDescent && !isFriendly && !isDeed && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      if (needsRestHp && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,
@@ -717,7 +732,7 @@ export async function POST(req: NextRequest) {
       const matchTypeForDb =
         opponentType === 'bot'
           ? 'bot'
-          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent' || isBeast
+          : opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent' || isBeast || isQuestBoss
             ? opponentType
             : matchKind
 
@@ -747,7 +762,7 @@ export async function POST(req: NextRequest) {
           opponentSnapshot: opponentSnapshot as unknown as Prisma.InputJsonValue,
           botKey: opponentType === 'bot' ? opponent_id : null,
           dungeonRunId: opponentType === 'dungeon_boss' || isRush || isDescent ? (dungeon_run_id as string) : null,
-          bossKey: opponentType === 'dungeon_boss' || isBeast ? defenderStats.id : null,
+          bossKey: opponentType === 'dungeon_boss' || isBeast || isQuestBoss ? defenderStats.id : null,
         },
       })
 

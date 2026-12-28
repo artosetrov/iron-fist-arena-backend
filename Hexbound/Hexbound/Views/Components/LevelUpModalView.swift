@@ -48,10 +48,14 @@ struct LevelUpModalView: View {
     /// Buildings unlocked at this exact level (e.g. Lv3 → Dungeon, Lv5 → Gold Mine)
     private var unlocks: [UnlockRow] {
         BuildingUnlockConfig.levels
-            .filter { $0.value == newLevel }
+            // The Descent is opened by a quest (`questRow`).
+            .filter { $0.value == newLevel && $0.key != "dungeon" }
             .map { UnlockRow(id: $0.key, label: buildingDisplayName($0.key)) }
             .sorted { $0.label < $1.label }
     }
+
+    /// This level brings the quest of the door with a face.
+    private var bringsQuest: Bool { BuildingUnlockConfig.levels["dungeon"] == newLevel }
 
     private func buildingDisplayName(_ id: String) -> String {
         switch id {
@@ -108,7 +112,7 @@ struct LevelUpModalView: View {
                     artRatio: artRatio,
                     header: { cardHeader },
                     content: { cardContent },
-                    actions: { continueButton }
+                    actions: { actionButtons }
                 )
             }
             .opacity(showRays ? 1 : 0)
@@ -174,6 +178,11 @@ struct LevelUpModalView: View {
                 .opacity(showRewards ? 1 : 0)
                 .offset(y: showRewards ? 0 : 10)
 
+            if bringsQuest {
+                questRow
+                    .opacity(showUnlocks ? 1 : 0)
+            }
+
             if unlocks.count == 1, let nextGoal, let ahead = nextGoal.places.first {
                 // One thing open and the first of those ahead stand side by side: under each
                 // other the second fell off the card on a small phone.
@@ -194,18 +203,58 @@ struct LevelUpModalView: View {
         }
     }
 
-    private var continueButton: some View {
-        Button {
-            HapticManager.medium()
-            appState.dismissLevelUpModal()
-        } label: {
-            Text("Continue")
-                .font(DarkFantasyTheme.buttonLabel)
-                .frame(maxWidth: .infinity)
+    /// Points to place, and a place to go from: the card of a fight just ended, or
+    /// the city. In a dungeon or a fight the way to the hero would leave it.
+    private var canSpend: Bool {
+        statPoints > 0 && (appState.mainPath.isEmpty || (appState.combatResult != nil && !appState.combatSettling))
+    }
+
+    /// The way on, and beside it the way to the points (2026-12-28): the card said
+    /// "+3 Stat Points" and left a newcomer to find where they go.
+    private var actionButtons: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if canSpend {
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                } label: {
+                    Text("Later")
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+                // The narrow one: in equal halves "Spend Points" stood on its rim.
+                .frame(width: 88)
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                    appState.openHero(from: appState.mainPath.isEmpty ? .city : .fight, tab: .stats)
+                } label: {
+                    Text("Spend Points")
+                        .font(DarkFantasyTheme.buttonLabelCompact)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+                .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
+                .shimmer(color: DarkFantasyTheme.gold, duration: 3)
+            } else {
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                } label: {
+                    Text("Continue")
+                        .font(DarkFantasyTheme.buttonLabel)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+                .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
+                .shimmer(color: DarkFantasyTheme.gold, duration: 3)
+            }
         }
-        .buttonStyle(.primary)
-        .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
-        .shimmer(color: DarkFantasyTheme.gold, duration: 3)
         .opacity(showButton ? 1 : 0)
         .offset(y: showButton ? 0 : 15)
         .allowsHitTesting(showButton)
@@ -300,6 +349,27 @@ struct LevelUpModalView: View {
         }
     }
 
+    /// Whoever waits for the hero at this level, under the quest's own seal.
+    private var questRow: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            QuestSeal(side: LayoutConstants.icon2XL)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Gretta has a quest for you")
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text("She is waiting in the tavern")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceMS)
+        .forgedPanel(small: true)
+        .accessibilityElement(children: .combine)
+    }
+
     /// What to play on for (2026-12-28): the next place, still shut, and the
     /// level that opens it. Level 2 used to open the achievements and say
     /// nothing of the eight fights to the next thing.
@@ -314,7 +384,7 @@ struct LevelUpModalView: View {
                     .frame(width: side, height: side)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("Next at level \(level)")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -333,7 +403,8 @@ struct LevelUpModalView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        // Three lines stood on the panel's rim at 8 pt (Art, 2026-12-28).
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedPanel(small: true)
         .accessibilityElement(children: .combine)
     }

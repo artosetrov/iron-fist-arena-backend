@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { repairCost as computeRepairCost } from '@/lib/game/item-balance'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 import { walletNote } from '@/lib/wallet-ledger'
+import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
+import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -74,6 +76,14 @@ export async function POST(req: NextRequest) {
 
       return { updatedUser, updatedItem, repairCost: cost }
     })
+
+    // Gold spent on repairs is gold spent: Big Spender and the weekly
+    // Spendthrift stood still while the anvil took hundreds (QA 2026-12-28).
+    // The gold is already gone, so a quest hiccup must not read as a failed repair.
+    await Promise.all([
+      updateDailyQuestProgress(prisma, character_id, 'gold_spent', repairCost),
+      updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', repairCost),
+    ]).catch((err) => console.error('repair quest progress error:', err))
 
     return NextResponse.json({
       inventoryItem: updatedItem,

@@ -129,4 +129,12 @@ describe('withFreshDailyPvp (audit 2026-12-23, M1)', () => {
       freePvpToday: 3, firstWinToday: false,
     });
   });
+
+  it("counts today's stamina potions only when the row carries them", () => {
+    const yesterday = new Date('2026-12-23T23:55:00.000Z');
+    const today = new Date('2026-12-24T00:01:00.000Z');
+    expect(withFreshDailyPvp({ ...row, staminaPotionsToday: 2, staminaPotionsDate: yesterday }, now).staminaPotionsToday).toBe(0);
+    expect(withFreshDailyPvp({ ...row, staminaPotionsToday: 2, staminaPotionsDate: today }, now).staminaPotionsToday).toBe(2);
+    expect(withFreshDailyPvp(row, now)).not.toHaveProperty('staminaPotionsToday');
+  });
 });

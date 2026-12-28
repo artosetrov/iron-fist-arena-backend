@@ -145,7 +145,7 @@ struct RankUpCeremonyView: View {
                 // Never below the 16 pt floor: 18 × 0.9, 22 × 0.75.
                 .minimumScaleFactor(isOld ? 0.9 : 0.75)
         }
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .padding(.horizontal, LayoutConstants.spaceMD)
         .frame(minWidth: isOld ? 88 : 112)
         .forgedWell(tint: isOld ? nil : rankColor(for: newRank))

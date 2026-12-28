@@ -10,6 +10,16 @@ struct DescentDetailView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var vm: DescentViewModel?
     @State private var isVisible = false
+    /// The quest of the door has been asked about.
+    @State private var isDoorKnown = false
+    /// It has just opened: it stays on the screen until the hero goes down.
+    @State private var isDoorHeld = false
+
+    /// Until the quest is done the way in is the door with a face.
+    private var isDoorShut: Bool {
+        guard let stage = FaceDoorStore.shared.stage(of: appState.currentCharacter) else { return false }
+        return stage != .open
+    }
 
     var body: some View {
         ZStack {
@@ -23,6 +33,10 @@ struct DescentDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             isVisible = true
+            Task {
+                await FaceDoorStore.shared.load(for: appState.currentCharacter)
+                isDoorKnown = true
+            }
             if let vm {
                 Task { await vm.load() }
             } else {
@@ -55,8 +69,19 @@ struct DescentDetailView: View {
                 }
             }
         case .intro:
-            DescentIntroView(vm: vm, isActive: isVisible) {
-                leave()
+            if !isDoorKnown {
+                HexPulseLoader(.standard)
+            } else if isDoorShut || isDoorHeld {
+                FaceDoorView(isActive: isVisible, isStarting: vm.isStarting, onOpened: { isDoorHeld = true }) {
+                    Task {
+                        await vm.start()
+                        isDoorHeld = false
+                    }
+                }
+            } else {
+                DescentIntroView(vm: vm, isActive: isVisible) {
+                    leave()
+                }
             }
         case .playing:
             if let snapshot = vm.snapshot {
@@ -116,7 +141,9 @@ private struct DescentIntroView: View {
 
     private var stamina: Int { appState.currentCharacter?.currentStamina ?? 0 }
     private var maxStamina: Int { appState.currentCharacter?.maxStamina ?? 0 }
-    private var canAfford: Bool { stamina >= vm.staminaCost }
+    /// The quest's free descent is still to be made.
+    private var isFree: Bool { FaceDoorStore.shared.quest(of: appState.currentCharacter)?.freeDescent == true }
+    private var canAfford: Bool { isFree || stamina >= vm.staminaCost }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -254,17 +281,19 @@ private struct DescentIntroView: View {
                 Task { await vm.start() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Descend")
-                    Image("icon-stamina")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                    Text("\(vm.staminaCost)")
+                    Text(isFree ? "Descend for free" : "Descend")
+                    if !isFree {
+                        Image("icon-stamina")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                        Text("\(vm.staminaCost)")
+                    }
                 }
             }
             .buttonStyle(.primary)
             .disabled(vm.isStarting)
-            .accessibilityLabel("Descend, costs \(vm.staminaCost) stamina")
+            .accessibilityLabel(isFree ? "Descend, this time for free" : "Descend, costs \(vm.staminaCost) stamina")
 
             HStack {
                 Text("Stamina \(stamina) / \(maxStamina)")

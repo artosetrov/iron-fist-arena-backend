@@ -117,9 +117,11 @@ struct DiceDieView: View {
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: size * 0.38, height: size * 0.42)
-                    .shadow(color: (runeColor ?? DarkFantasyTheme.goldBright).opacity(pulseOn ? 1 : 0.9),
-                            radius: size * (pulseOn ? 0.12 : 0.05))
+                    .frame(width: size * DiceRuneSign.stoneShare, height: size * DiceRuneSign.stoneShare, alignment: .bottomTrailing)
+                    // A dark edge parts it from the veins, its own light comes when it fires.
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.95), radius: size * 0.02)
+                    .shadow(color: pulseOn ? runeColor ?? DarkFantasyTheme.goldBright : DarkFantasyTheme.bgAbyss.opacity(0.7),
+                            radius: size * (pulseOn ? 0.12 : 0.04))
                     .rotationEffect(.degrees(pulseOn ? -10 : 0))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(size * 0.01)

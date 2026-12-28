@@ -2,7 +2,33 @@ import SwiftUI
 
 // The circles down the right edge, the same in the city and over the open world
 // (Art, 2026-12-27; canvas board "OneHud"): the other place first, then the
-// Tribute, quests, letters and Settings.
+// Tribute, the Library (with the day's quests in it), letters and Settings.
+
+/// The one sign of "something waits here" on the circles, in the Library and on the quest
+/// keeper: the kit's red stud, top right, one size (Art, 2026-12-28: "the notifications are
+/// different everywhere"). No orange embers, no green capsules, no counts on ribbons.
+/// Whoever shows it says the count aloud in its own label.
+struct CountStud: View {
+    private let text: String
+
+    init(_ count: Int) { text = count > 9 ? "9+" : "\(count)" }
+    /// For what is not counted: "!".
+    init(mark: String) { text = mark }
+
+    var body: some View {
+        Text(text)
+            .font(DarkFantasyTheme.badge)
+            .monospacedDigit()
+            .foregroundStyle(DarkFantasyTheme.badgeStudInk)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 0, y: 1)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: LayoutConstants.hudCircleStud, height: LayoutConstants.hudCircleStud)
+            .background(Image(decorative: "fk-stud").resizable())
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
 
 /// One circle: a painted thing on the kit's round plate, with a red count.
 struct HudCircle: View {
@@ -34,18 +60,7 @@ struct HudCircle: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             } else if count > 0 {
-                Text(count > 9 ? "9+" : "\(count)")
-                    .font(DarkFantasyTheme.badge)
-                    .monospacedDigit()
-                    .foregroundStyle(DarkFantasyTheme.badgeStudInk)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 0, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: LayoutConstants.hudCircleStud, height: LayoutConstants.hudCircleStud)
-                    .background(Image(decorative: "fk-stud").resizable())
-                    .offset(x: 4, y: -3)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                CountStud(count).offset(x: 4, y: -3)
             }
         }
         .accessibilityLabel(label)
@@ -73,12 +88,17 @@ private struct HudCircleStyle: ButtonStyle {
     }
 }
 
-/// Tribute, quests, letters, Settings: what both places share.
+/// Tribute, the Library, letters, Settings: what both places share.
 struct HudCommonCircles: View {
     /// The tour of the city lights the Tribute.
     var isTourStop = false
+    /// Which of the two places the circles stand in.
+    var place = HeroPlace.city
 
     @Environment(AppState.self) private var appState
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+
+    private var hero: Character? { appState.currentCharacter }
 
     var body: some View {
         HudCircle(
@@ -93,14 +113,25 @@ struct HudCommonCircles: View {
         }
         .modifier(TourStop(isOn: isTourStop))
 
-        // Only what can be taken now: a count that never goes out says nothing.
+        // The Library took the place of Daily Quests (Art, 2026-12-28): the day's quests are a
+        // sheet of the quest book on its table. One number for both: rewards to take and pages
+        // not read. With a reward waiting the book opens at that sheet at once.
         HudCircle(
-            icon: "hud-circle-quests", label: "Daily Quests",
-            count: appState.cachedTypedQuests?.filter(\.canClaim).count ?? 0
+            icon: "lore-book", label: "Library",
+            count: appState.dayRewards + LibraryNews.shared.pages,
+            iconSide: LayoutConstants.hudCircleBook
         ) {
             tap()
-            appState.mainPath.append(AppRoute.dailyQuests)
+            if appState.dayRewards > 0 {
+                appState.openQuests(from: place)
+            } else {
+                appState.openLibrary(from: place)
+            }
         }
+        .task(id: "\(hero?.id ?? "")-\(hero?.level ?? 0)") {
+            await LibraryNews.shared.load(for: hero, language: language)
+        }
+        .onChange(of: StoryStore.shared.story(of: hero)) { LibraryNews.shared.count(for: hero) }
 
         HudCircle(icon: "hud-circle-letters", label: "Letters", count: appState.unreadMailCount) {
             tap()

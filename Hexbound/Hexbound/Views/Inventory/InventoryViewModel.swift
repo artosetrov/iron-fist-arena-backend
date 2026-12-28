@@ -390,6 +390,29 @@ final class InventoryViewModel {
     func useItem(_ item: Item) async {
         showItemDetail = false
 
+        // Today's stamina potions are drunk as far as we know: the server decides
+        // first. Drawn ahead, the bar jumped up and fell back (QA 2026-12-28).
+        // Still asked, because its day may have turned since our count.
+        if item.consumableType?.contains("stamina_potion") == true,
+           (appState.currentCharacter?.staminaPotionsToday ?? 0) >= AppConstants.staminaPotionsPerDay {
+            guard await service.useItem(inventoryId: item.id, consumableType: item.consumableType) else { return }
+            if let qty = items.first(where: { $0.id == item.id })?.quantity, qty > 1 {
+                items = items.map { existing in
+                    guard existing.id == item.id else { return existing }
+                    var updated = existing
+                    updated.quantity = qty - 1
+                    return updated
+                }
+            } else {
+                items.removeAll { $0.id == item.id }
+            }
+            appState.cachedInventory = items
+            appState.invalidateCache("quests")
+            HapticManager.success()
+            appState.showToast("Used \(item.displayName)", type: .reward)
+            return
+        }
+
         // Optimistic UI — update inventory instantly
         let previousItems = items
         if let qty = item.quantity, qty > 1 {

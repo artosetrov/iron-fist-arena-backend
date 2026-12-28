@@ -223,9 +223,8 @@ final class BattlePassViewModel {
                 // Silent refresh to sync tier data
                 await loadBattlePass()
             } else {
-                // Revert on failure
+                // Revert on failure; the service has said why.
                 data?.hasPremium = false
-                appState.showToast("Purchase failed", subtitle: "Try again", type: .error)
             }
         }
     }

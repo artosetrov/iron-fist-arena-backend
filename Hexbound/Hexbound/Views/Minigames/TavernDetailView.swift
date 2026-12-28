@@ -42,6 +42,8 @@ struct TavernDetailView: View {
     /// Today's vial and find, as the server says; nil while unknown or from an older server.
     @State private var gifts: TavernGiftState?
     @State private var isTaking = false
+    /// The seal of a quest just taken.
+    @State private var isStamping = false
 
     private var level: Int { appState.currentCharacter?.level ?? 1 }
 
@@ -54,7 +56,8 @@ struct TavernDetailView: View {
     private var hero: TavernTalk.Hero {
         TavernTalk.Hero(level: level, hasChest: ChestStore.shared.isOwned, hasThumb: slain.contains(TavernKeeper.all.count - 1),
                         vial: gifts?.vial.ready, find: gifts?.find.ready,
-                        nextGift: gifts.map { TavernGifts.wait(until: $0.vial.ready ? $0.find.nextAt : $0.vial.nextAt, in: language) } ?? "")
+                        nextGift: gifts.map { TavernGifts.wait(until: $0.vial.ready ? $0.find.nextAt : $0.vial.nextAt, in: language) } ?? "",
+                        door: FaceDoorStore.shared.stage(of: appState.currentCharacter))
     }
 
     private var room: TavernRoom { TavernRoom.of(ChestStore.shared.tier) }
@@ -97,6 +100,15 @@ struct TavernDetailView: View {
 
             if let card { cardView(card) }
 
+            if isStamping {
+                QuestTakenStamp(quest: language("The Door with a Face", "Дверь с лицом"), art: "door-face-shut") {
+                    withAnimation(.easeOut(duration: MotionConstants.fast)) { isStamping = false }
+                    // She goes on from where the quest stands now.
+                    open(TavernTalk.host("gretta", hero: hero))
+                }
+                .transition(.opacity)
+            }
+
             if isChestShopOpen {
                 ChestShop(waiting: nil,
                           onBought: { goUp() },
@@ -105,13 +117,13 @@ struct TavernDetailView: View {
             }
         }
         .overlay(alignment: .top) { topScrim }
-        .overlay(alignment: .top) { purse }
+        .overlay(alignment: .top) { purse.opacity(isStamping ? 0 : 1) }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HubLogoButton(action: { back() })
-                    .steppedAside(card != nil || isChestShopOpen)
+                    .steppedAside(card != nil || isChestShopOpen || isStamping)
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
@@ -123,9 +135,11 @@ struct TavernDetailView: View {
                         .font(language.sectionFont)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .subtleShadow()
                 }
                 .buttonStyle(.plain)
+                .steppedAside(isStamping)
                 .accessibilityHint(place == .hall ? language("About the tavern", "Про таверну") : "")
             }
         }
@@ -283,6 +297,12 @@ struct TavernDetailView: View {
                 NPCNamePlate(name: language.city(TavernTalk.tab(host.id)))
                     .scaleEffect(0.72)
                     .position(x: host.tab.x * scale, y: host.tab.y * scale)
+                if host.id == "gretta", hasQuest {
+                    QuestSeal(side: 52)
+                        // In a talk the bubble wears it: two at once would point at two things.
+                        .opacity(talk == nil ? 1 : 0)
+                        .position(x: host.tab.x * scale, y: host.tab.y * scale - 42)
+                }
             }
             NPCNamePlate(name: language("Rooms", "Комнаты"))
                 .scaleEffect(0.72)
@@ -291,6 +311,9 @@ struct TavernDetailView: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+
+    /// Gretta is where the quest of the door goes on.
+    private var hasQuest: Bool { !FaceDoorTalk.topics(at: hero.door).isEmpty }
 
     /// For VoiceOver: every person and thing as a button where it stands.
     private func accessibleSpots(_ scale: CGFloat) -> some View {
@@ -301,6 +324,7 @@ struct TavernDetailView: View {
                     .offset(x: host.box.minX * scale, y: host.box.minY * scale)
                     .accessibilityElement()
                     .accessibilityLabel(language.city(TavernTalk.tab(host.id)))
+                    .accessibilityHint(host.id == "gretta" && hasQuest ? language("Has a quest for you", "У неё есть задание") : "")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { tapped(host.id) }
             }
@@ -322,6 +346,7 @@ struct TavernDetailView: View {
         if id == "door" { return goUp() }
         if TavernTalk.hostIds.contains(id) {
             open(TavernTalk.host(id, hero: hero))
+            if id == "groth" { Task { await StoryStore.shared.hear(.grotmund, for: appState.currentCharacter) } }
         } else if let who = TavernTalk.thing(id, hero: hero) {
             open(who)
         }
@@ -353,7 +378,7 @@ struct TavernDetailView: View {
                          topics: talk.who.topics,
                          bottomInset: LayoutConstants.safeAreaBottom,
                          onBook: { bookLink = LoreLink(id: $0) },
-                         heroLevel: level, isThing: talk.who.isThing,
+                         heroLevel: level, isThing: talk.who.isThing, isQuest: talk.who.isQuest,
                          onDeed: { perform($0) })
                 .id(talk.id)
                 .ignoresSafeArea(edges: .bottom)
@@ -380,6 +405,14 @@ struct TavernDetailView: View {
         case .descent:
             endTalk()
             appState.mainPath.append(AppRoute.dungeonRush)
+        case .takeDoor:
+            takeDoor()
+        case .cellar:
+            endTalk()
+            appState.mainPath.append(AppRoute.tavernCellar)
+        case .door:
+            endTalk()
+            appState.mainPath.append(AppRoute.dungeonRush)
         case .mine:
             endTalk()
             appState.mainPath.append(AppRoute.goldMine)
@@ -388,6 +421,22 @@ struct TavernDetailView: View {
             open(TavernTalk.host(deed.rawValue, hero: hero))
         case .vial, .find:
             take(deed)
+        }
+    }
+
+    /// The quest of the door: the server writes it down, the seal comes down.
+    private func takeDoor() {
+        guard !isTaking else { return }
+        isTaking = true
+        Task { @MainActor in
+            defer { isTaking = false }
+            guard await FaceDoorStore.shared.act(.take, for: appState.currentCharacter) != nil else {
+                appState.showToast(language("She did not hear you", "Она не расслышала"),
+                                   subtitle: language("No connection. Try again.", "Нет связи. Попробуй ещё раз."), type: .error)
+                return
+            }
+            endTalk()
+            isStamping = true
         }
     }
 
@@ -477,7 +526,7 @@ struct TavernDetailView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(Double.random(in: 8...13)))
                 guard !Task.isCancelled else { return }
-                guard place == .hall, talk == nil, card == nil, !isChestShopOpen else { continue }
+                guard place == .hall, talk == nil, card == nil, !isChestShopOpen, !isStamping else { continue }
                 let seen = TavernScene.hosts.filter { host in
                     let x = host.mouth.x * camera.scale - camera.x
                     return x > 90 && x < camera.width - 90
@@ -516,19 +565,14 @@ struct TavernDetailView: View {
 
     /// The account's wallet: every hero carries the same one.
     private var purse: some View {
-        CurrencyDisplay(
+        HeroPurse(
             gold: appState.currentCharacter?.gold ?? 0,
             gems: appState.currentCharacter?.gems ?? 0,
-            size: .compact,
-            animated: false
+            staminaOf: appState.currentCharacter,
+            opensShop: true
         )
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(Capsule().fill(DarkFantasyTheme.bgSecondary))
-        .overlay(Capsule().stroke(DarkFantasyTheme.borderMedium.opacity(DarkFantasyTheme.opacityHeavy), lineWidth: 1))
-        .depthShadow(.panel)
         .padding(.top, LayoutConstants.spaceXS)
-        .allowsHitTesting(false)
+        .allowsHitTesting(talk == nil && card == nil && !isChestShopOpen)
         .opacity(card == nil && !isChestShopOpen ? 1 : 0)
     }
 
@@ -537,6 +581,7 @@ struct TavernDetailView: View {
     /// The chest decides the room; the trials slain decide the trophies. A failure keeps what was
     /// known and says nothing: the room and the wall show what they last knew.
     private func load() async {
+        await FaceDoorStore.shared.load(for: appState.currentCharacter)
         gifts = await TavernGifts.load()
         _ = await StashService(appState: appState).loadStash()
         if let snapshot = await DungeonService(appState: appState).getProgress() {

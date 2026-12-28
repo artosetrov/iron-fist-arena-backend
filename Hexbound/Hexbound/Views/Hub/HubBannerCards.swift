@@ -29,10 +29,11 @@ struct FirstWinBonusCard: View {
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text("Win an arena duel today")
+                    Text("Win a duel today")
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
                 ForgedTag(text: "×2", icon: "icon-gold", ink: DarkFantasyTheme.goldBright, height: 26)
@@ -43,7 +44,7 @@ struct FirstWinBonusCard: View {
             }
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: DarkFantasyTheme.gold)
             .glowPulse(color: DarkFantasyTheme.gold, intensity: 0.25)
             .accessibilityElement(children: .combine)
@@ -104,6 +105,7 @@ struct BattleInviteBanner: View {
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 
                 Spacer(minLength: LayoutConstants.spaceXS)
@@ -407,7 +409,7 @@ struct QuestRewardWidget: View {
         Button {
             SFXManager.shared.play(.uiTap)
             HapticManager.medium()
-            appState.mainPath.append(AppRoute.dailyQuests)
+            appState.openQuests()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
                 questStud
@@ -507,7 +509,7 @@ struct ForgedBannerStrip: ViewModifier {
         content
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: tint)
     }
 }

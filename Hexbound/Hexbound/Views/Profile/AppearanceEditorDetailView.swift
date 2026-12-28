@@ -425,8 +425,7 @@ struct AppearanceEditorDetailView: View {
     private func bottomBar(vm: AppearanceEditorViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             if let character = appState.currentCharacter {
-                CurrencyDisplay(gold: character.gold, gems: character.gems ?? 0, size: .widget)
-                    .wallet()
+                HeroPurse(gold: character.gold, gems: character.gems ?? 0, isWallet: true, opensShop: true)
             }
 
             if tab == .looks, !vm.errorMessage.isEmpty {
@@ -507,7 +506,9 @@ struct AppearanceEditorDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         case .locked(let how):
+            // A sentence, not a word: a step smaller, or it runs onto the rivets.
             Text(how)
+                .font(DarkFantasyTheme.buttonLabelCompact)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, LayoutConstants.spaceMD)

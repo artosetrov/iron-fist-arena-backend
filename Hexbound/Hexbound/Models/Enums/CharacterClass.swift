@@ -61,10 +61,10 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
 
     var iconAsset: String {
         switch self {
-        case .warrior: "icon-fights"
-        case .rogue: "icon-rogue"
-        case .mage: "icon-mage"
-        case .tank: "icon-tank"
+        case .warrior: "class-arms-warrior"
+        case .rogue: "class-arms-rogue"
+        case .mage: "class-arms-mage"
+        case .tank: "class-arms-tank"
         }
     }
 

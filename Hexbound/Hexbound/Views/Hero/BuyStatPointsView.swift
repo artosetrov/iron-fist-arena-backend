@@ -112,21 +112,7 @@ struct BuyStatPointsView: View {
         let gems = appState.currentCharacter?.gems ?? 0
 
         HStack {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image("icon-gems")
-                    .resizable()
-                    .frame(width: 28, height: 28)
-
-                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text("Gems")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                    Text("\(gems)")
-                        .font(DarkFantasyTheme.numeralLarge)
-                        .foregroundStyle(DarkFantasyTheme.cyan)
-                }
-            }
+            HeroPurse(gold: appState.currentCharacter?.gold ?? 0, gems: gems, opensShop: true)
 
             Spacer()
 
@@ -428,6 +414,7 @@ private struct StatPointConfirmCard: View {
                 .font(DarkFantasyTheme.itemSlotTab)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity)
     }

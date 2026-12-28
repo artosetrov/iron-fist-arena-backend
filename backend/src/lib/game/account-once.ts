@@ -24,6 +24,8 @@ export const ACCOUNT_ONCE = {
   bindGift: -1004,
   // This player has been counted as somebody's friend (REFERRAL_BONUS).
   countedAsFriend: -1005,
+  // The thing to wear in the second day's chest (day-two-gift.ts).
+  dayTwoGift: -1006,
   // Starter quests (TUTORIAL_QUESTS ids).
   'quest:equip_gear': -1101,
   'quest:win_3_pvp': -1102,
@@ -32,6 +34,9 @@ export const ACCOUNT_ONCE = {
   'quest:try_tavern': -1105,
   'quest:explore_endgame': -1106,
   'quest:join_guild': -1107,
+  // The purses in the Knot's nest (face-door.ts).
+  'faceDoor:purse1': -1201,
+  'faceDoor:purse2': -1202,
 } as const
 
 export type AccountOnceKey = keyof typeof ACCOUNT_ONCE

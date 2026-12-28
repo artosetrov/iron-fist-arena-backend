@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { calculateCurrentHp } from '@/lib/game/hp-regen'
 import { canClaimDailyLogin, loadTribute } from '@/lib/game/daily-login'
+import { giftAhead } from '@/lib/game/day-two-gift'
 import {
   getStaminaConfig,
   getHpRegenConfig,
@@ -35,6 +36,7 @@ import {
   REPAIR_GOLD_PER_POINT,
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
+import { WIN_STREAK_BONUSES } from '@/lib/game/balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
 import { guestBindFor } from '@/lib/game/guest-bind'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
@@ -108,6 +110,7 @@ export async function GET(req: NextRequest) {
           pvpRating: true, pvpWins: true, pvpLosses: true, pvpWinStreak: true, pvpLossStreak: true,
           pvpCalibrationGames: true, highestPvpRank: true,
           freePvpToday: true, freePvpDate: true, firstWinToday: true, firstWinDate: true,
+          staminaPotionsToday: true, staminaPotionsDate: true,
           combatStance: true, inventorySlots: true, goldMineSlots: true,
           createdAt: true, lastPlayed: true,
         },
@@ -147,7 +150,9 @@ export async function GET(req: NextRequest) {
           rewardGems: true,
         },
       }),
-      loadTribute(prisma, user.id),
+      loadTribute(prisma, user.id).then(async (tribute) => ({
+        ...tribute, dayTwoGift: await giftAhead(prisma, user.id, tribute),
+      })),
       prisma.achievement.count({
         where: { characterId },
       }),
@@ -356,6 +361,9 @@ export async function GET(req: NextRequest) {
       // would have paid, so it has to be the live figure, not a client constant.
       firstWinGoldMult: firstWinBonusConfig.GOLD_MULT,
       firstWinXpMult: firstWinBonusConfig.XP_MULT,
+      // What a run of wins adds to a win's gold, by its length: the numbers
+      // `streakGoldMultiplier` pays by. The app says what the next win brings.
+      winStreakBonuses: WIN_STREAK_BONUSES,
       critMultiplier: combatConfig.CRIT_MULTIPLIER,
       maxCritChance: combatConfig.MAX_CRIT_CHANCE,
       maxDodgeChance: combatConfig.MAX_DODGE_CHANCE,

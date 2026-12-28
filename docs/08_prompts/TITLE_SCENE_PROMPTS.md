@@ -17,3 +17,15 @@ Model `nano_banana_3` (Higgsfield). Full prompts are stored with their jobs. Ass
 | the other nine | `Bosses/boss-*-full` of the game | 400 px |
 
 Style reference: the premium avatars (`human_m_alchemist`, `orc_m_berserker`, `skeleton_m_gravedigger`, `demon_m_abyss_warden`), media `37a76682-040a-4cf4-a26e-7ec1118aba3d`. The formula: "ink and watercolor, grotesque caricature, bulging bloodshot eyes, rotten teeth, warts".
+
+## His roar (2026-12-28)
+
+Art: "he roars when I tap the screen, but it is not heard". It was `creature_growl`, the small beasts' growl, with no lift, under the theme. Now `titan_roar` + `_2`, 2.9 s, mixed by `scripts/sfx/titan_roar.py` from three takes in `scripts/sfx/src`. Model `mirelo_text_to_sfx_2`, 4 s, four variants a job.
+
+| Source | Job | Variant |
+|---|---|---|
+| `titan-roar-bellow` | `048152af-c206-4c1c-8c74-8a50ede89041` | 0 |
+| `titan-roar-bellow-2` | the same | 3 |
+| `titan-roar-shriek` | `e0974d62-66aa-4f47-a151-3de3594aaab8` | 0 |
+
+In the app: `SFX.gain` 4, and the theme ducked for `.roar` up to the echo.

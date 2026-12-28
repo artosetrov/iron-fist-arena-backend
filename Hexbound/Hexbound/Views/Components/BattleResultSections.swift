@@ -41,8 +41,17 @@ extension BattleResultCardView {
                     .opacity(ratingItemVisible ? 1 : 0)
             }
         } else {
-            RewardCells(items: rewardCellItems, tag: tag)
+            VStack(spacing: LayoutConstants.spaceSM) {
+                RewardCells(items: rewardCellItems, tag: tag)
+                if config.ratingRests { ratingRestsTag }
+            }
         }
+    }
+
+    /// Why no rating is shown: the line used to vanish without a word (QA 2026-12-28).
+    var ratingRestsTag: some View {
+        ForgedTag(text: "Rating rests with this rival today", ink: DarkFantasyTheme.textSecondary, height: 28)
+            .accessibilityLabel("No more rating from this rival today")
     }
 
     /// The gold and XP, counted by this card's own tick-up. No balance line:
@@ -486,12 +495,14 @@ extension BattleResultCardView {
             if entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
             if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
             if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
+            // It landed and did nothing: "Hit −0" read as a mistake.
+            if entry.damage == 0 { return ("No harm", "fx-block-silvershield", DarkFantasyTheme.textTertiary) }
             return ("Hit", "fx-physical-slash", mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
         }()
         let number: String = {
             if entry.isMiss || entry.isDodge { return "—" }
             if entry.heal > 0 { return "+\(entry.heal)" }
-            return "−\(entry.damage)"
+            return entry.damage == 0 ? "0" : "−\(entry.damage)"
         }()
         let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
@@ -526,7 +537,7 @@ extension BattleResultCardView {
                 .monospacedDigit()
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: side)
         // Your blows lean in from the left, theirs from the right.
         .padding(.leading, mine ? 0 : LayoutConstants.spaceLG)
@@ -579,13 +590,7 @@ extension BattleResultCardView {
             button.action()
         } label: {
             if let caption = button.caption {
-                VStack(spacing: 0) {
-                    Text(button.title)
-                    Text(caption)
-                        .font(DarkFantasyTheme.body)
-                        .tracking(0)
-                        .opacity(0.8)
-                }
+                PlateTwoLines(title: button.title, caption: caption)
             } else if let asset = button.assetIcon {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     Image(asset)
@@ -627,17 +632,32 @@ extension BattleResultCardView {
         let m = RewardCardFrameMetrics.of(config.cardFamily, config.resolvedCardTier)
         let windowW = width * (1 - m.insetL - m.insetR)
         let artH = (windowW * artRatio).rounded()
-        return Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: ArenaSpoilsLayout.headerHeight)
-            .overlay(alignment: .bottom) {
-                BountyNotice(
-                    info: spoils,
-                    height: ArenaSpoilsLayout.noticeHeight(artHeight: artH),
-                    hung: showTitle,
-                    struck: showCross
-                )
+        let noticeH = ArenaSpoilsLayout.noticeHeight(artHeight: artH)
+        return VStack(spacing: LayoutConstants.spaceXS) {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: ArenaSpoilsLayout.headerHeight)
+                .overlay(alignment: .bottom) {
+                    BountyNotice(
+                        info: spoils,
+                        height: noticeH,
+                        hung: showTitle,
+                        struck: showCross
+                    )
+                }
+            // A win with loot on a small phone leaves the paper no room for the
+            // name: it stands under the notice instead (QA 2026-12-28).
+            if noticeH < ArenaSpoilsLayout.roomForName {
+                Text(spoils.rivalName)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .opacity(showTitle ? 1 : 0)
+                    // The notice speaks it already.
+                    .accessibilityHidden(true)
             }
+        }
     }
 
     @ViewBuilder
@@ -652,6 +672,8 @@ extension BattleResultCardView {
                         SpoilsRatingMedallion(before: after - change, change: change, shown: ratingDisplay)
                             .opacity(ratingPulseOpacity)
                             .opacity(ratingItemVisible ? 1 : 0)
+                    } else if config.ratingRests {
+                        ratingRestsTag
                     }
                     if spoilsGold != nil || spoilsXp != nil {
                         SpoilsPanel(
@@ -670,6 +692,13 @@ extension BattleResultCardView {
                 }
                 .opacity(showRewards ? 1 : 0)
                 .offset(y: showRewards ? 0 : 10)
+            }
+
+            if let streak = spoils.streak {
+                WinStreakLine(hook: streak)
+                    .opacity(showButtons && spoils.isStreakKnown ? 1 : 0)
+                    .animation(MotionConstants.smooth, value: spoils.isStreakKnown)
+                    .accessibilityHidden(!spoils.isStreakKnown)
             }
 
             if !config.lootItems.isEmpty {
@@ -762,6 +791,7 @@ extension BattleResultCardView {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

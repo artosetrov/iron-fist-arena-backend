@@ -84,15 +84,11 @@ struct LivingLoot: View {
     private var wallet: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             if let hero = appState.currentCharacter {
-                CurrencyDisplay(
+                HeroPurse(
                     gold: max(0, hero.gold - waitingGold),
                     gems: max(0, (hero.gems ?? 0) - waitingGems),
-                    size: .widget
+                    isWallet: true
                 )
-                .wallet()
-                .padding(.horizontal, LayoutConstants.spaceMD)
-                .padding(.vertical, LayoutConstants.spaceSM)
-                .background(ForgedPanel(small: true))
             }
             if hidden > 0 {
                 Text("Hidden here: \(hidden)")

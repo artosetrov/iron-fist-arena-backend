@@ -48,6 +48,6 @@ describe('Ward against monsters', () => {
     expect(monsterWard('mage', 955, { MAGE_WARD: 0, ROGUE_WARD: 0 })).toBe(0)
     const route = readFileSync(join(__dirname, '../../src/app/api/pvp/match/start/route.ts'), 'utf8')
     expect(route.match(/monsterWard\(/g)).toHaveLength(1)
-    expect(route).toContain("ward: opponentType === 'dungeon_boss' || isBeast || isRush ? monsterWard(attacker.class")
+    expect(route).toContain("ward: opponentType === 'dungeon_boss' || isBeast || isQuestBoss || isRush ? monsterWard(attacker.class")
   })
 })

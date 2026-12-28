@@ -37,10 +37,10 @@ export function dateTime(value: Date | string | null | undefined): string {
 }
 
 export const CLASS_RU: Record<string, { name: string; icon: string }> = {
-  warrior: { name: 'Воин', icon: 'icon-fights' },
-  rogue: { name: 'Разбойник', icon: 'icon-rogue' },
-  mage: { name: 'Маг', icon: 'icon-mage' },
-  tank: { name: 'Танк', icon: 'icon-tank' },
+  warrior: { name: 'Воин', icon: 'class-arms-warrior' },
+  rogue: { name: 'Разбойник', icon: 'class-arms-rogue' },
+  mage: { name: 'Маг', icon: 'class-arms-mage' },
+  tank: { name: 'Танк', icon: 'class-arms-tank' },
 }
 export const ORIGIN_RU: Record<string, string> = { human: 'человек', orc: 'орк', skeleton: 'скелет', demon: 'демон', dogfolk: 'псолюд' }
 export const RARITY_RU: Record<string, { name: string; color: string }> = {

@@ -105,10 +105,10 @@ describe('POST /api/pvp/match/start with a go of the Crossroads', () => {
     expect((await response.json()).detail).toBe('PAST_THE_GATES')
   })
 
-  it('without a go the same hero is turned away at the health gate', async () => {
+  it('without a go the arena does not turn the same hero away for his health either', async () => {
     const response = await open({ deed_session_id: undefined })
-    expect(response.status).toBe(400)
-    expect((await response.json()).error).toMatch(/health/i)
+    // Past the gate (Art, 2026-12-28: a duel starts at full HP).
+    expect((await response.json()).error).not.toMatch(/health/i)
   })
 
   it('refuses a go against anybody but the hero it named', async () => {
