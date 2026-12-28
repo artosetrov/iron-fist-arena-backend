@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { markTable } from '../helpers/account-marks'
 import { makeNextRequest } from '../helpers/next-request'
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     character: { findUnique: vi.fn() },
-    minigameSession: { findMany: vi.fn() },
+    milestoneClaim: { findMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
@@ -15,17 +16,19 @@ vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
 import { GET } from '@/app/api/tavern/route'
 import { POST as vial } from '@/app/api/tavern/vial/route'
 import { POST as find } from '@/app/api/tavern/find/route'
-import { giftMark, nextGiftAt, pickFind, TAVERN_FINDS } from '@/lib/game/tavern'
+import { GIFT_MARKS, giftRowId, nextGiftAt, pickFind, TAVERN_FINDS } from '@/lib/game/tavern'
 
-function setup(o: { owner?: string; taken?: boolean } = {}) {
+/** `row`: today's row is still there. `marks`: what the account remembers, the hero who took it may be gone. */
+function setup(o: { owner?: string; row?: boolean; marks?: ReturnType<typeof markTable> } = {}) {
   prismaMock.character.findUnique.mockResolvedValue({ id: 'hero-1', userId: o.owner ?? 'user-1' })
   const tx = {
     minigameSession: {
       create: vi.fn(async () => {
-        if (o.taken) throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
+        if (o.row) throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
         return {}
       }),
     },
+    milestoneClaim: o.marks ?? markTable(),
     user: { update: vi.fn(async () => ({ gold: 1150 })) },
     consumableInventory: { upsert: vi.fn(async () => ({ quantity: 3 })) },
   }
@@ -39,9 +42,9 @@ const ask = (route: typeof vial, body: unknown = { character_id: 'hero-1' }) =>
 describe('the tavern’s daily gifts', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('marks a gift per account and per UTC day', () => {
+  it('writes a gift down per account and per UTC day', () => {
     const now = new Date('2026-12-28T23:59:00Z')
-    expect(giftMark('vial', 'user-1', now)).toBe('tavern_vial:user-1:2026-12-28')
+    expect(giftRowId('vial', 'user-1', now)).toBe('tavern_vial:user-1:2026-12-28')
     expect(nextGiftAt(now).toISOString()).toBe('2026-12-29T00:00:00.000Z')
   })
 
@@ -50,7 +53,10 @@ describe('the tavern’s daily gifts', () => {
   })
 
   it('says what is still to be had today', async () => {
-    prismaMock.minigameSession.findMany.mockResolvedValue([{ id: giftMark('vial', 'user-1', new Date()) }])
+    prismaMock.milestoneClaim.findMany.mockImplementation(markTable([
+      { userId: 'user-1', milestoneLevel: GIFT_MARKS.vial, claimedAt: new Date() },
+      { userId: 'user-1', milestoneLevel: GIFT_MARKS.find, claimedAt: new Date(Date.now() - 86_400_000) },
+    ]).findMany)
     const body = await (await GET(makeNextRequest('http://localhost/api/tavern'))).json()
     expect(body.vial.ready).toBe(false)
     expect(body.find.ready).toBe(true)
@@ -77,7 +83,11 @@ describe('the tavern’s daily gifts', () => {
   })
 
   it.each([
-    ['a second gift the same day', { taken: true }, {}, 409],
+    ['a second gift the same day', { row: true }, {}, 409],
+    [
+      'a second gift the same day to a new hero, the first one deleted',
+      { marks: markTable([{ userId: 'user-1', milestoneLevel: GIFT_MARKS.vial, claimedAt: new Date() }]) }, {}, 409,
+    ],
     ['another player’s hero', { owner: 'user-2' }, {}, 403],
     ['no hero named', {}, { character_id: null }, 400],
   ])('refuses: %s', async (_name, o, body, status) => {

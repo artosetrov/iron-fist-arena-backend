@@ -3,6 +3,7 @@
  * place, and /pvp/match/complete settling that go (lib/game/deed-duel.ts).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { markTable } from '../helpers/account-marks'
 import { makeNextRequest } from '../helpers/next-request'
 
 const { state, prismaMock, tx, open, grant } = vi.hoisted(() => {
@@ -10,16 +11,16 @@ const { state, prismaMock, tx, open, grant } = vi.hoisted(() => {
     go: Record<string, unknown> | null
     match: Record<string, unknown> | null
     hero: Record<string, unknown>
-    paidToday: string[]
     closes: number
-  } = { go: null, match: null, hero: {}, paidToday: [], closes: 1 }
+  } = { go: null, match: null, hero: {}, closes: 1 }
   const tx = {
     $queryRawUnsafe: vi.fn(async () => [{ id: 'row' }]),
     minigameSession: {
       findFirst: vi.fn(async () => state.go),
-      findMany: vi.fn(async () => state.paidToday.map((deed) => ({ secretData: { deed, pays: true, level: 30, stamina: 0 } }))),
+      findMany: vi.fn(async () => []),
       update: vi.fn(async () => ({})),
     },
+    milestoneClaim: {} as ReturnType<typeof markTable>,
     pvpMatch: { updateMany: vi.fn(async () => ({ count: state.closes })) },
     character: { update: vi.fn(async () => ({})) },
   }
@@ -60,6 +61,7 @@ vi.mock('@/lib/game/combat-loader', () => ({
 
 import { POST as start } from '@/app/api/pvp/match/start/route'
 import { POST as complete } from '@/app/api/pvp/match/complete/route'
+import { deedPaidMark } from '@/lib/game/account-day'
 import { deedPay, worldDeed } from '@/lib/game/world-deeds'
 
 const crossroads = worldDeed('cross')!
@@ -77,7 +79,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   open.mockResolvedValue(true)
   grant.mockResolvedValue({ levelUpResult: null })
-  state.paidToday = []
+  tx.milestoneClaim = markTable()
   state.closes = 1
   state.go = goRow()
   state.match = null
@@ -197,7 +199,7 @@ describe('POST /api/pvp/match/complete for the Crossroads', () => {
   })
 
   it('pays once a day: a second win at the place is for nothing', async () => {
-    state.paidToday = ['cross']
+    tx.milestoneClaim = markTable([{ userId: 'me', milestoneLevel: deedPaidMark(worldDeed('cross')!.mark), claimedAt: new Date() }])
     const body = await (await fought(true)).json()
     expect(body.result).toMatchObject({ is_win: true, gold_reward: 0, xp_reward: 0 })
     expect(grant).not.toHaveBeenCalled()

@@ -21,7 +21,7 @@
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | /characters | Yes | Create character |
+| POST | /characters | Yes | Create character. 400 with five alive; 429 `HEROES_TODAY` after ten made in a UTC day (ECONOMY_RULES R6.7) |
 | GET | /characters/[id] | Yes | Get character |
 | PUT | /characters/[id] | Yes | Update character |
 | POST | /characters/check-name | Yes | Check name availability |
@@ -302,8 +302,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /daily-login | Yes | Login state |
-| POST | /daily-login/claim | Yes | Claim reward |
+| GET | /daily-login | Yes | The tribute as the account stands, whichever hero asks: `{currentDay, streak, totalClaims, lastClaimDate, canClaim}` |
+| POST | /daily-login/claim | Yes | Take today's tribute for the account (ECONOMY_RULES R6.7); a potion goes to the hero named. 400 when it was taken less than 20 h ago |
 | GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 

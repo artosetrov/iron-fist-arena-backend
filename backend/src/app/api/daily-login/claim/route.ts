@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ConsumableType } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { canClaimDailyLogin, shouldResetStreak, getDailyReward } from '@/lib/game/daily-login'
+import { getDailyReward, takeTribute } from '@/lib/game/daily-login'
 import { getDailyLoginRewardsConfig } from '@/lib/game/live-config'
 import { rateLimit } from '@/lib/rate-limit'
 import {
@@ -13,13 +13,6 @@ import {
 } from '@/lib/game/premium'
 import { track as trackAnalytics } from '@/lib/analytics'
 import { walletNote } from '@/lib/wallet-ledger'
-
-type LockedDailyLoginRow = {
-  currentDay: number
-  lastClaimDate: Date | null
-  streak: number
-  totalClaims: number
-}
 
 type LockedUserRow = {
   id: string
@@ -64,50 +57,12 @@ export async function POST(req: NextRequest) {
     // the database while the row is locked (CLAUDE.md: tx queries only inside).
     await getDailyLoginRewardsConfig()
 
-    // Atomic claim in interactive transaction with row lock
+    // One transaction: the account's tribute is taken and paid, or neither.
     const result = await prisma.$transaction(async (tx) => {
-      // Lock the daily login row with FOR UPDATE
-      const rows = await tx.$queryRawUnsafe<LockedDailyLoginRow[]>(
-        `SELECT id, current_day AS "currentDay", last_claim_date AS "lastClaimDate",
-                streak, total_claims AS "totalClaims"
-         FROM daily_login_rewards
-         WHERE character_id = $1
-         FOR UPDATE`,
-        character_id
-      )
+      const taken = await takeTribute(tx, user.id, new Date())
+      if (!taken) throw new Error('ALREADY_CLAIMED')
 
-      let loginReward: LockedDailyLoginRow = rows[0]
-
-      if (!loginReward) {
-        // Create initial record inside the transaction
-        const createdLoginReward = await tx.dailyLoginReward.create({
-          data: {
-            characterId: character_id,
-            currentDay: 1,
-            streak: 0,
-            totalClaims: 0,
-          },
-        })
-        loginReward = {
-          currentDay: createdLoginReward.currentDay,
-          lastClaimDate: createdLoginReward.lastClaimDate,
-          streak: createdLoginReward.streak,
-          totalClaims: createdLoginReward.totalClaims,
-        }
-      }
-
-      // Check eligibility with locked data
-      if (!canClaimDailyLogin(loginReward.lastClaimDate)) {
-        throw new Error('ALREADY_CLAIMED')
-      }
-
-      // Determine if streak resets
-      const resetStreak = shouldResetStreak(loginReward.lastClaimDate)
-      const newDay = resetStreak ? 1 : loginReward.currentDay
-      const newStreak = resetStreak ? 1 : loginReward.streak + 1
-
-      // Get the reward for the current day
-      const reward = await getDailyReward(newDay)
+      const reward = await getDailyReward(taken.day)
 
       // Apply reward
       if (reward.type === 'gold') {
@@ -139,19 +94,6 @@ export async function POST(req: NextRequest) {
           },
         })
       }
-
-      // Wrap day back to 1 after day 7 (7-day cycle)
-      const nextDay = (newDay % 7) + 1
-
-      const updatedLogin = await tx.dailyLoginReward.update({
-        where: { characterId: character_id },
-        data: {
-          currentDay: nextDay,
-          lastClaimDate: new Date(),
-          streak: newStreak,
-          totalClaims: { increment: 1 },
-        },
-      })
 
       // W3.D5 — Premium Forever: +25 bonus gems per UTC day, additive to the
       // base daily reward. Applied inside the same transaction so premium
@@ -197,16 +139,16 @@ export async function POST(req: NextRequest) {
         gems += PREMIUM_DAILY_GEMS
       }
 
-      return { reward, updatedLogin, premiumGemsAwarded, gold, gems, newStreak, resetStreak, newDay }
+      return { reward, taken, premiumGemsAwarded, gold, gems }
     })
 
     trackAnalytics({
       name: 'daily_login',
       userId: user.id,
       characterId: character_id,
-      day: result.newDay,
-      streak: result.newStreak,
-      resetStreak: result.resetStreak,
+      day: result.taken.day,
+      streak: result.taken.after.streak,
+      resetStreak: result.taken.resetStreak,
     })
 
     return NextResponse.json({
@@ -217,10 +159,7 @@ export async function POST(req: NextRequest) {
         displayName: result.reward.displayName,
         displayIcon: result.reward.displayIcon,
       },
-      currentDay: result.updatedLogin.currentDay,
-      streak: result.updatedLogin.streak,
-      totalClaims: result.updatedLogin.totalClaims,
-      lastClaimDate: result.updatedLogin.lastClaimDate,
+      ...result.taken.after,
       canClaim: false,
       gold: result.gold,
       gems: result.gems,
