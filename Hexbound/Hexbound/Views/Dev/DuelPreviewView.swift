@@ -19,6 +19,7 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
+/// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -40,6 +41,7 @@ struct DuelPreviewView: View {
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
+    @State private var bindScreen: String?
 
     var body: some View {
         ZStack {
@@ -57,6 +59,12 @@ struct DuelPreviewView: View {
             }
             if let asks = statPoints {
                 NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
+            }
+            if let bindScreen {
+                NavigationStack {
+                    if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
+                }
+                .id(bindScreen)
             }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -84,6 +92,42 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bind") {
+                appState.isGuest = true
+                appState.currentCharacter?.level = 3
+                let gift = GuestBindOffer(closed: false, wallLevel: 5, inviteLevel: 3, giftGold: 1500, giftGems: 50, giftEndsAt: nil)
+                var lastDays = gift
+                lastDays.wallLevel = nil
+                lastDays.giftEndsAt = "2027-01-17T00:00:00.000Z"
+                var wall = gift
+                wall.closed = true
+                for (name, offer) in [("bind gift", gift), ("bind last days", lastDays), ("bind wall", wall)] {
+                    appState.guestBind = offer
+                    appState.enqueueModal(.bindHero)
+                    await Self.lateScreen(name)
+                    appState.dismissActiveModal()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+                for (name, offer) in [("bind email gift", gift), ("bind email wall", wall)] {
+                    appState.guestBind = offer
+                    bindScreen = name
+                    await Self.lateScreen(name)
+                }
+                bindScreen = nil
+                appState.claimRewardConfig = ClaimRewardConfig(
+                    title: "HE KEEPS HIS WORD", subtitle: "Your hero is bound to your account",
+                    goldReward: 1500, gemsReward: 50, xpReward: 0, lootItems: [],
+                    art: .object("bind-gift", fill: 0.92), showsBalance: true
+                )
+                try? await Task.sleep(for: .seconds(6))
+                await Self.lateScreen(appState.activeModal == nil ? "bind reward, no card" : "bind reward")
+                appState.claimRewardConfig = nil
+                appState.guestBind = gift
+                bindScreen = "bind hero strip"
+                try? await Task.sleep(for: .seconds(12))
+                await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
@@ -149,6 +193,22 @@ struct DuelPreviewView: View {
             select(five[3].id)
             await picture("roster long name")
             write("[tour] end")
+        }
+    }
+
+    /// A picture of a screen the runner may take a minute to draw: a long hold, then the
+    /// walk waits until it is really taken (`TOUR_ACK` of `living_tour.py`).
+    private static func lateScreen(_ name: String) async {
+        let path = ProcessInfo.processInfo.environment["TOUR_ACK"]
+        func taken() -> Int {
+            guard let path, let text = try? String(contentsOfFile: path, encoding: .utf8) else { return 0 }
+            return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+        }
+        try? await Task.sleep(for: .seconds(path == nil ? 4 : 25))
+        let before = taken()
+        write("[tour] \(name)")
+        for _ in 0..<120 where path != nil && taken() == before {
+            try? await Task.sleep(for: .milliseconds(500))
         }
     }
 

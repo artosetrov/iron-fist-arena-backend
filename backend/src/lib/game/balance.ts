@@ -808,6 +808,22 @@ export const GEM_COSTS = {
   UPGRADE_PROTECTION: 40,       // v3: 50 → 40. With downgrade-on-fail at +9/+10 (UPGRADE_DOWNGRADE_LEVELS) the scroll has higher utility, so the price drop keeps the EV positive for the player.
 } as const;
 
+// --- Binding a guest's hero to an account (Art, 2026-12-27; rules in guest-bind.ts) ---
+export const GUEST_BIND = {
+  /** About ten arena wins: a hero of level 3 dresses in five uncommon pieces. */
+  GIFT_GOLD: 1500,
+  /** The day's first full stamina refill, or a second slot in the mine. */
+  GIFT_GEMS: 50,
+  /** The game offers the gift by itself from this level. */
+  INVITE_LEVEL: 3,
+  /** From this level a guest goes no further, and there is no gift. */
+  WALL_LEVEL: 5,
+  /** YYYYMMDD the wall stands from; 0 = no wall. Set once the app that shows it is out. */
+  WALL_FROM_DAY: 0,
+  /** Days the guests from before the wall keep the gift and the road. */
+  GRACE_DAYS: 7,
+} as const;
+
 // --- Stat Point Purchase (escalating daily cost) ---
 export const STAT_PURCHASE = {
   ESCALATION: [15, 20, 30, 45, 65] as readonly number[],

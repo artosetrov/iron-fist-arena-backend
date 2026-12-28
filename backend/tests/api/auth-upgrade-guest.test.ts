@@ -27,6 +27,9 @@ const {
         findUnique: vi.fn(),
         update: vi.fn(),
       },
+      character: { aggregate: vi.fn(async () => ({ _max: { level: 3 } })) },
+      milestoneClaim: { createMany: vi.fn(async () => ({ count: 1 })) },
+      $transaction: vi.fn(),
     },
     supabaseClientMock,
     randomUUIDMock: vi.fn(() => 'revert-password-seed'),
@@ -51,6 +54,12 @@ vi.mock('@/lib/prisma', () => ({
   prisma: prismaMock,
 }))
 
+vi.mock('@/lib/game/live-config', () => ({
+  getGuestBindConfig: vi.fn(async () => ({
+    GIFT_GOLD: 1500, GIFT_GEMS: 50, INVITE_LEVEL: 3, WALL_LEVEL: 5, WALL_FROM_DAY: 0, GRACE_DAYS: 7,
+  })),
+}))
+
 vi.mock('@/lib/rate-limit', () => ({
   rateLimit: mockRateLimit,
 }))
@@ -64,8 +73,9 @@ describe('POST /api/auth/upgrade-guest', () => {
     vi.clearAllMocks()
     mockGetAuthUser.mockResolvedValue({ id: 'guest-user', role: 'authenticated' })
     mockRateLimit.mockResolvedValue(true)
+    prismaMock.$transaction.mockImplementation(async (run: (tx: typeof prismaMock) => Promise<unknown>) => run(prismaMock))
     prismaMock.user.findUnique
-      .mockResolvedValueOnce({ authProvider: 'anonymous', email: 'guest_legacy@guest.ironfist.local' })
+      .mockResolvedValueOnce({ authProvider: 'anonymous', email: 'guest_legacy@guest.ironfist.local', createdAt: new Date('2026-12-01') })
       .mockResolvedValueOnce(null)
     supabaseClientMock.auth.admin.updateUserById.mockResolvedValue({ error: null })
     supabaseClientMock.auth.signInWithPassword.mockResolvedValue({
@@ -129,5 +139,21 @@ describe('POST /api/auth/upgrade-guest', () => {
       },
     )
     expect(supabaseClientMock.auth.signInWithPassword).not.toHaveBeenCalled()
+  })
+
+  it('pays the gift with the bind and says so', async () => {
+    prismaMock.user.update.mockResolvedValue({})
+    const response = await POST(
+      makeNextRequest('http://localhost/api/auth/upgrade-guest', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'p@example.com', password: 'secret1', username: 'p' }),
+      }),
+    )
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({ bind_gift: { gold: 1500, gems: 50 } })
+    expect(prismaMock.user.update).toHaveBeenLastCalledWith({
+      where: { id: 'guest-user' },
+      data: expect.objectContaining({ gold: { increment: 1500 }, gems: { increment: 50 }, walletReason: 'bind_gift' }),
+    })
   })
 })

@@ -30,6 +30,7 @@ export const WALLET_REASON_RU: Record<string, string> = {
   tutorial: 'Обучение',
   referral: 'Приглашения',
   mail: 'Почта',
+  bind_gift: 'Подарок за привязку',
   mine_cart: 'Шахта, тележки',
   mine_ride: 'Шахта, заезд',
   mine_minigame: 'Шахта, старая мини-игра',

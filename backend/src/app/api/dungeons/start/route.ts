@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { getStaminaConfig } from '@/lib/game/live-config'
 import { generateDungeonFloorFromDB, getDungeonBossCountFromDB } from '@/lib/game/dungeon'
@@ -16,6 +17,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const STAMINA = await getStaminaConfig()
     const STAMINA_COST: Record<string, number> = {
       easy: STAMINA.DUNGEON_EASY,

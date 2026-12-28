@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1D4E70A2C5F48A9930B7E12 /* BindHeroModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D4E70A2C5F48A9930B7E11 /* BindHeroModal.swift */; };
 		44F17B09B02960A1A77A4FE6 /* BroodSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B91BD13840DDC413ED9DCE /* BroodSet.swift */; };
 		E12BB8CF05A055D94F3F0B93 /* ChestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */; };
 		60FD2E4097531FFF59C77798 /* ItemCardWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */; };
@@ -805,6 +806,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B1D4E70A2C5F48A9930B7E11 /* BindHeroModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BindHeroModal.swift; sourceTree = "<group>"; };
 		03B91BD13840DDC413ED9DCE /* BroodSet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroodSet.swift; sourceTree = "<group>"; };
 		E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChestStore.swift; sourceTree = "<group>"; };
 		7B61AC0110F805D03E3A02B6 /* ItemCardWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCardWidgets.swift; sourceTree = "<group>"; };
@@ -1990,6 +1992,7 @@
 				C413E383C1949E4D72157CC2 /* OnboardingDetailView.swift */,
 				2664891309A585651CF5E2CD /* OnboardingViewModel.swift */,
 				2213FD96DD8374E3C8F83A20 /* RegisterViewModel.swift */,
+				B1D4E70A2C5F48A9930B7E11 /* BindHeroModal.swift */,
 				C3F4A5B6C7D8E9F0A1B2C3D5 /* UpgradeGuestView.swift */,
 			);
 			path = Auth;
@@ -3259,6 +3262,7 @@
 				D037EB2DCF2730146FD38E8B /* GlassStatPill.swift in Sources */,
 				1319D12813B623F2F4645229 /* StatGroupHeader.swift in Sources */,
 				B087DB96B48D7A164C4DBCD2 /* GuestGateCTA.swift in Sources */,
+				B1D4E70A2C5F48A9930B7E12 /* BindHeroModal.swift in Sources */,
 				A2E3F4A5B6C7D8E9F0A1B2C4 /* UpgradeGuestView.swift in Sources */,
 				PUSH002BLD0000000000000C /* AppDelegate.swift in Sources */,
 				23E21DC16DC8C3627EF3E8AE /* AppRouter.swift in Sources */,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { minFightHp } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
@@ -41,6 +42,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const [STAMINA, COMBAT] = await Promise.all([
       getStaminaConfig(),
       getCombatConfig(),

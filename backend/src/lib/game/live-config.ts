@@ -9,7 +9,7 @@ import { resolveTierRanges, ladderContract, type PvPLadderContract } from './tie
 import {
   STAMINA, HP_REGEN, GOLD_REWARDS, XP_REWARDS, FIRST_WIN_BONUS,
   COMBAT, ELO, PRESTIGE, BATTLE_PASS, SKILLS, PASSIVES,
-  GEM_COSTS, INVENTORY, EXTRA_PVP, DROP_CHANCES, RARITY_DISTRIBUTION,
+  GEM_COSTS, GUEST_BIND, INVENTORY, EXTRA_PVP, DROP_CHANCES, RARITY_DISTRIBUTION,
   UPGRADE_CHANCES, WIN_STREAK_BONUSES, DAILY_LOGIN_REWARDS, PVP_RANKS,
   STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
   type DailyLoginRewardDef,
@@ -357,6 +357,15 @@ export async function getGemCostsConfig() {
 export async function getGoldMineConfig() {
   const configs = await getGameConfigs({ 'gold_mine.rides_per_day': RIDES_PER_DAY })
   return { RIDES_PER_DAY: configs['gold_mine.rides_per_day'] as number }
+}
+
+// --- Binding a guest's hero ---
+export async function getGuestBindConfig(): Promise<{ -readonly [K in keyof typeof GUEST_BIND]: number }> {
+  const keys = Object.keys(GUEST_BIND) as (keyof typeof GUEST_BIND)[]
+  const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`guest_bind.${k.toLowerCase()}`, GUEST_BIND[k]])))
+  return Object.fromEntries(
+    keys.map((k) => [k, configs[`guest_bind.${k.toLowerCase()}`]]),
+  ) as { -readonly [K in keyof typeof GUEST_BIND]: number }
 }
 
 // --- Inventory ---

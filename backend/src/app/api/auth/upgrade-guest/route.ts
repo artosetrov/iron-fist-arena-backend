@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
+import { giftForBinding, payBindGift, type BindGift } from '@/lib/game/guest-bind'
 import { rateLimit } from '@/lib/rate-limit'
 import crypto from 'crypto'
 
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
     // Verify this user IS a guest
     const dbUser = await prisma.user.findUnique({
       where: { id: user.id },
-      select: { authProvider: true, email: true },
+      select: { authProvider: true, email: true, createdAt: true },
     })
 
     if (!dbUser) {
@@ -80,6 +81,8 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       )
     }
+
+    const gift = await giftForBinding({ id: user.id, createdAt: dbUser.createdAt })
 
     const supabase = createAdminClient()
     const displayName = username ?? email.split('@')[0]
@@ -114,16 +117,20 @@ export async function POST(req: NextRequest) {
     // failure; if both attempts fail, revert Supabase to guest state
     // so the accounts don't diverge.
     let prismaUpdated = false
+    let bindGift: BindGift | null = null
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        await prisma.user.update({
-          where: { id: user.id },
-          data: {
-            email,
-            username: displayName,
-            authProvider: 'email',
-            lastLogin: new Date(),
-          },
+        bindGift = await prisma.$transaction(async (tx) => {
+          await tx.user.update({
+            where: { id: user.id },
+            data: {
+              email,
+              username: displayName,
+              authProvider: 'email',
+              lastLogin: new Date(),
+            },
+          })
+          return payBindGift(tx, user.id, gift)
         })
         prismaUpdated = true
         break
@@ -176,6 +183,7 @@ export async function POST(req: NextRequest) {
       access_token: signInData.session.access_token,
       refresh_token: signInData.session.refresh_token,
       expires_in: signInData.session.expires_in,
+      bind_gift: bindGift,
       user: {
         id: user.id,
         email,
