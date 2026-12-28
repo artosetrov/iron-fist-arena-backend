@@ -535,7 +535,7 @@ private struct RewardTile: View {
             valueText
             labelText
         }
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)

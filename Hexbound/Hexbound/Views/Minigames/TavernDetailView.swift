@@ -135,6 +135,7 @@ struct TavernDetailView: View {
                         .font(language.sectionFont)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .subtleShadow()
                 }
                 .buttonStyle(.plain)

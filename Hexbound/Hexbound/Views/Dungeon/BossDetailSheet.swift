@@ -226,7 +226,8 @@ struct BossDetailSheet: View {
     }
 
     private func statTile(value: String, label: String, color: Color, icon: String? = nil) -> some View {
-        VStack(spacing: 0) {
+        // By their ink: as line boxes the label stood on the panel's rim.
+        VStack(spacing: LayoutConstants.spaceSM) {
             HStack(spacing: LayoutConstants.spaceXS) {
                 if let icon {
                     Image(icon)
@@ -238,13 +239,14 @@ struct BossDetailSheet: View {
                     .font(DarkFantasyTheme.numeralLarge)
                     .foregroundStyle(color)
                     .monospacedDigit()
-                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .inkLine(26 * DarkFantasyTheme.numeralCapHeight)
             }
             Text(label)
                 .font(DarkFantasyTheme.diceRibbon)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+                .inkLine(16 * DarkFantasyTheme.numeralCapHeight)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)

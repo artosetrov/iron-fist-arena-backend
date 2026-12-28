@@ -255,6 +255,7 @@ struct ForgedTag: View {
                 .tracking(1)
                 .foregroundStyle(ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
         }
         .padding(.horizontal, 12)

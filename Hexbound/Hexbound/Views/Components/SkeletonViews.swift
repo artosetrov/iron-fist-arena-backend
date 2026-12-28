@@ -209,7 +209,7 @@ struct SkeletonConversationCard: View {
                 SkeletonRect(height: 12)
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell()
     }
 }
