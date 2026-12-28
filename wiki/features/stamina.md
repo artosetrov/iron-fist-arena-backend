@@ -25,8 +25,8 @@ Stamina gates combat activities (PvP fight, dungeon run, training). Regenerates 
 - `POST /api/stamina/refill`   — `backend/src/app/api/stamina/refill/route.ts` — gem-cost refill (diminishing returns enforced)
 
 Consuming routes (call internal stamina lib, not the HTTP route):
-- `/api/pvp/fight` — spends `STAMINA.PVP_COST`
-- `/api/dungeons/start` — spends `STAMINA.DUNGEON_EASY|NORMAL|HARD` based on tier
+- `/api/pvp/match/start` — spends `STAMINA.PVP_COST` past the free fights
+- `/api/dungeons/start` — spends `STAMINA.DUNGEON_NORMAL` (one difficulty since 2026-12-28)
 - `/api/minigames/training/*` — spends `STAMINA.TRAINING`
 
 ### Business logic

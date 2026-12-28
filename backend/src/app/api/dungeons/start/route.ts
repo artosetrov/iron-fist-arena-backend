@@ -4,9 +4,13 @@ import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { getStaminaConfig } from '@/lib/game/live-config'
 import { generateDungeonFloorFromDB, getDungeonBossCountFromDB } from '@/lib/game/dungeon'
+import { dungeonGate } from '@/lib/game/dungeon-access'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { rateLimit } from '@/lib/rate-limit'
 import { SLAIN_SELECT, isAsleep, isFreeLap, isSlain, nextAlive } from '@/lib/game/dungeon-laps'
+
+/** The game has one difficulty: price, bosses and pay are counted for it. What the body says is not read. */
+const DIFFICULTY = 'normal'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -20,28 +24,13 @@ export async function POST(req: NextRequest) {
     const walled = await refuseWalledGuest(user.id)
     if (walled) return walled
 
-    const STAMINA = await getStaminaConfig()
-    const STAMINA_COST: Record<string, number> = {
-      easy: STAMINA.DUNGEON_EASY,
-      normal: STAMINA.DUNGEON_NORMAL,
-      hard: STAMINA.DUNGEON_HARD,
-    }
+    const { DUNGEON_NORMAL: cost } = await getStaminaConfig()
 
     const body = await req.json()
-    const { character_id, difficulty, dungeon_id, floor: wanted } = body
+    const { character_id, dungeon_id, floor: wanted } = body
 
-    if (!character_id || !difficulty) {
-      return NextResponse.json(
-        { error: 'character_id and difficulty are required' },
-        { status: 400 },
-      )
-    }
-
-    if (!['easy', 'normal', 'hard'].includes(difficulty)) {
-      return NextResponse.json(
-        { error: 'difficulty must be easy, normal, or hard' },
-        { status: 400 },
-      )
+    if (!character_id) {
+      return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
     }
 
     // On a repeated lap the hero picks the boss; on the first one it is ignored.
@@ -49,8 +38,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'floor must be a boss of this dungeon' }, { status: 400 })
     }
 
-    const dungeonId = dungeon_id || 'training_camp'
-    const cost = STAMINA_COST[difficulty]
+    const dungeonId = typeof dungeon_id === 'string' && dungeon_id ? dungeon_id : 'training_camp'
+    const gate = await dungeonGate(prisma, character_id, dungeonId)
+    if (gate === 'unknown') return NextResponse.json({ error: 'There is no such dungeon' }, { status: 404 })
+    if (gate === 'locked') {
+      return NextResponse.json({ error: 'Clear the dungeon before it first', code: 'DUNGEON_LOCKED' }, { status: 403 })
+    }
 
     // The floor's content is read before the hero's row is locked: these helpers
     // use the global client, and waiting for a second connection while holding
@@ -65,7 +58,7 @@ export async function POST(req: NextRequest) {
     const floorAfter = (progress: Parameters<typeof nextAlive>[0]) =>
       wanted && isFreeLap(progress) ? Math.min(wanted, bossCount) : nextAlive(progress, bossCount) ?? bossCount
     const expectedFloor = floorAfter(progressBefore)
-    const preparedFloor = await generateDungeonFloorFromDB(expectedFloor, difficulty, dungeonId)
+    const preparedFloor = await generateDungeonFloorFromDB(expectedFloor, DIFFICULTY, dungeonId)
 
     // Use transaction with row-level lock to prevent TOCTOU stamina exploit
     const result = await prisma.$transaction(async (tx) => {
@@ -94,7 +87,7 @@ export async function POST(req: NextRequest) {
       // Another boss on the same free lap: the open run turns to him, its price
       // is paid. /pvp/match/complete pays only for the boss the match began with.
       if (activeRun) {
-        const isTurn = wanted && isFreeLap(progress) && activeRun.dungeonId === dungeonId && activeRun.difficulty === difficulty
+        const isTurn = wanted && isFreeLap(progress) && activeRun.dungeonId === dungeonId && activeRun.difficulty === DIFFICULTY
         if (!isTurn) throw new Error('ACTIVE_RUN_EXISTS')
         const nextFloor = floorAfter(progress)
         if (isSlain(progress, nextFloor)) throw new Error('BOSS_SLAIN')
@@ -102,7 +95,7 @@ export async function POST(req: NextRequest) {
         if (activeRun.currentFloor === nextFloor && old.enemies?.length) {
           return { run: activeRun, startFloor: nextFloor, floor: { enemies: old.enemies, isBoss: true } }
         }
-        const floor = nextFloor === expectedFloor ? preparedFloor : await generateDungeonFloorFromDB(nextFloor, difficulty, dungeonId)
+        const floor = nextFloor === expectedFloor ? preparedFloor : await generateDungeonFloorFromDB(nextFloor, DIFFICULTY, dungeonId)
         await tx.dungeonRun.update({
           where: { id: activeRun.id },
           data: {
@@ -142,14 +135,14 @@ export async function POST(req: NextRequest) {
       const seed = Math.floor(Math.random() * 2147483647)
       const floor = startFloor === expectedFloor
         ? preparedFloor
-        : await generateDungeonFloorFromDB(startFloor, difficulty, dungeonId)
+        : await generateDungeonFloorFromDB(startFloor, DIFFICULTY, dungeonId)
 
       // Create the dungeon run
       const run = await tx.dungeonRun.create({
         data: {
           characterId: character_id,
           dungeonId,
-          difficulty,
+          difficulty: DIFFICULTY,
           currentFloor: startFloor,
           seed,
           state: JSON.parse(JSON.stringify({

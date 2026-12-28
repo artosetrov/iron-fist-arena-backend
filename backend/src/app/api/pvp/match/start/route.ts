@@ -25,7 +25,8 @@ import { randomUUID } from 'crypto'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
-import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY, isBlockedPair } from '@/lib/game/friendly-duel'
+import { isBlockedPair } from '@/lib/game/blocks'
+import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY } from '@/lib/game/friendly-duel'
 import { normalizeReferralCode } from '@/lib/game/tutorial'
 import { freeRematchSpentToday, isFreeRematchOf, REMATCH_SELECT, spendFreeRematch } from '@/lib/game/free-rematch'
 import { checkDuelGo } from '@/lib/game/deed-duel'
@@ -84,12 +85,14 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * POST /api/pvp/match/start — Interactive Combat v1 (FEATURE-FLAGGED)
  *
  * Creates an in-progress pvp_matches row. Reserves stamina / free-pvp slot
- * inside the same transaction as /pvp/fight does. Does NOT run combat —
+ * inside the same transaction. Does NOT run combat —
  * dice combat (DICE_RUNES_DESIGN.md) runs round-by-round via
  * /pvp/dice/act + /pvp/dice/resolve, then is finalized via
  * /pvp/match/complete (ELO + rewards). Round 1 is rolled here.
  *
- * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
+ * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off, and only then: the app
+ * reads a 404 as "no dice combat here" and goes to the old fights
+ * (lib/game/old-fights.ts) till it is restarted. Whatever is missing is a 409.
  *
  * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
  *         revenge_id?, challenge_id?, friend_code?, deed_session_id?, rematch_of? }
@@ -251,10 +254,10 @@ export async function POST(req: NextRequest) {
         ? prisma.character.findUnique({ where: { id: opponent_id }, select })
         : Promise.resolve(null),
     ])
-    if (!attacker) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
+    if (!attacker) return NextResponse.json({ error: 'Character not found' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     if (opponentType === 'pvp' && !defender) {
-      return NextResponse.json({ error: 'Opponent not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Opponent not found' }, { status: 409 })
     }
     if (defender && sameOwner(attacker, defender)) {
       console.warn(`[pvp] self-farm blocked on match start: user ${user.id}, ${character_id} vs ${opponent_id}`)
@@ -271,7 +274,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'This duel link is not valid' }, { status: 400 })
       }
       const [blocked, today] = await Promise.all([
-        isBlockedPair(prisma, attacker.id, defender.id),
+        isBlockedPair(prisma, attacker, defender),
         friendlyDuelsToday(prisma, attacker.id, new Date()),
       ])
       if (blocked) return NextResponse.json({ error: 'This opponent is not available.' }, { status: 403 })
@@ -337,7 +340,7 @@ export async function POST(req: NextRequest) {
           })
         : null
     if (opponentType === 'dungeon_boss' && !dungeonRun) {
-      return NextResponse.json({ error: 'No active dungeon run found' }, { status: 404 })
+      return NextResponse.json({ error: 'No active dungeon run found' }, { status: 409 })
     }
 
     // Pull the first boss enemy from the current floor's state. Matches the
@@ -369,7 +372,7 @@ export async function POST(req: NextRequest) {
     const rushRoom = rushState?.rooms?.[rushState.currentRoomIndex] ?? null
     if (opponentType === 'dungeon_rush') {
       if (!rushRun || !rushState || !Array.isArray(rushState.rooms)) {
-        return NextResponse.json({ error: 'No active dungeon rush found' }, { status: 404 })
+        return NextResponse.json({ error: 'No active dungeon rush found' }, { status: 409 })
       }
       if (!rushRoom || !isCombatRoom(rushRoom.type) || rushRoom.resolved) {
         return NextResponse.json({ error: 'Current rush room is not an open combat room' }, { status: 409 })
@@ -391,7 +394,7 @@ export async function POST(req: NextRequest) {
         where: { id: dungeon_run_id as string, characterId: attacker.id, difficulty: 'rush', dungeonId: DESCENT_DUNGEON_ID },
       })
       if (!run || !isDescentState(run.state)) {
-        return NextResponse.json({ error: 'No active descent found' }, { status: 404 })
+        return NextResponse.json({ error: 'No active descent found' }, { status: 409 })
       }
       descentState = run.state as unknown as DescentState
       if (descentState.screen !== 'combat' || !descentState.combat) {
@@ -429,7 +432,7 @@ export async function POST(req: NextRequest) {
     const isBeast = opponentType === 'world_beast'
     const beast = isBeast ? worldBeast(opponent_id) : undefined
     if (isBeast) {
-      if (!beast) return NextResponse.json({ error: 'Nothing hides there' }, { status: 404 })
+      if (!beast) return NextResponse.json({ error: 'Nothing hides there' }, { status: 409 })
       if (attacker.level < beastUnlockLevel(beast)) {
         return NextResponse.json({ error: `${beast.name} shows itself at level ${beastUnlockLevel(beast)}` }, { status: 403 })
       }

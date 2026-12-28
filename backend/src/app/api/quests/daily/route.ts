@@ -193,10 +193,14 @@ export async function GET(req: NextRequest) {
         rewardGems: quest.rewardGems,
         day: today,
       }))
-      await prisma.dailyQuest.createMany({ data: createData })
-      quests = await prisma.dailyQuest.findMany({
-        where: { characterId, day: today },
-        orderBy: { createdAt: 'asc' },
+      // Dealt once: two first looks at once must not leave two hands on the table.
+      quests = await prisma.$transaction(async (tx) => {
+        await tx.$queryRawUnsafe(`SELECT id FROM characters WHERE id = $1 FOR UPDATE`, characterId)
+        const dealt = { where: { characterId, day: today }, orderBy: { createdAt: 'asc' } } as const
+        const already = await tx.dailyQuest.findMany(dealt)
+        if (already.length > 0) return already
+        await tx.dailyQuest.createMany({ data: createData })
+        return tx.dailyQuest.findMany(dealt)
       })
     }
 

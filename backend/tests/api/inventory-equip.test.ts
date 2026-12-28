@@ -55,6 +55,7 @@ function makeTx() {
     },
     $queryRawUnsafe: vi
       .fn()
+      .mockResolvedValueOnce([{ id: 'char-1' }]) // the hero's row, locked before his slots are looked at
       .mockResolvedValueOnce([
         {
           id: 'inv-1',
@@ -148,6 +149,7 @@ describe('POST /api/inventory/equip — class matrix and prestige gear level (20
     tx.character.findUnique = vi.fn(async () => ({ userId: 'user-1', ...character }))
     tx.$queryRawUnsafe = vi
       .fn()
+      .mockResolvedValueOnce([{ id: 'char-1' }])
       .mockResolvedValueOnce([
         { id: 'inv-1', characterId: 'char-1', isEquipped: false, equippedSlot: null, durability: 100, itemType: 'weapon', catalogId: 'wpn_x', ...item },
       ])

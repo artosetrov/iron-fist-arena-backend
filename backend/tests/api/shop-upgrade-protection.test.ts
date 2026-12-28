@@ -43,10 +43,14 @@ const inventoryItem = {
   item: { catalogId: 'wpn_soulreaver', baseStats: { str: 50 } },
 }
 
-function makeTx(opts: { gems: number; scrolls: number | null }) {
+function makeTx(opts: { gems: number; scrolls: number | null; heldLevel?: number | null }) {
   const tx = {
     $queryRawUnsafe: vi.fn(async (sql: string) => {
       if (sql.includes('FROM users')) return [{ id: 'user-1', gold: 50_000, gems: opts.gems }]
+      if (sql.includes('FROM equipment_inventory')) {
+        const read = await prismaMock.equipmentInventory.findUnique()
+        return opts.heldLevel === null ? [] : [{ character_id: 'char-1', upgrade_level: opts.heldLevel ?? read.upgradeLevel }]
+      }
       if (sql.includes('consumable_inventory')) return opts.scrolls === null ? [] : [{ quantity: opts.scrolls }]
       throw new Error(`unexpected raw query: ${sql}`)
     }),
@@ -138,5 +142,15 @@ describe('POST /api/shop/upgrade — protection source', () => {
     await expect(response.json()).resolves.toMatchObject({ protection_used: false, level_lost: false })
     expect(tx.consumableInventory.update).not.toHaveBeenCalled()
     expect(tx.user.update).toHaveBeenCalledTimes(1) // gold only
+  })
+
+  it('takes nothing when the item has moved on since it was read', async () => {
+    const tx = makeTx({ gems: 100, scrolls: 2, heldLevel: 9 })
+    expect((await upgrade(false)).status).toBe(409)
+    expect(tx.user.update).not.toHaveBeenCalled()
+    expect(tx.equipmentInventory.update).not.toHaveBeenCalled()
+    const sold = makeTx({ gems: 100, scrolls: 2, heldLevel: null })
+    expect((await upgrade(false)).status).toBe(404)
+    expect(sold.user.update).not.toHaveBeenCalled()
   })
 })

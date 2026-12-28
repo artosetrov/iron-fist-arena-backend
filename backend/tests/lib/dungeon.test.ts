@@ -48,7 +48,7 @@ describe('dungeon.ts', () => {
     const floor = await generateDungeonFloorFromDB(2, 'hard', 'volcanic_forge')
 
     expect(prismaMock.dungeon.findFirst).toHaveBeenCalledWith({
-      where: { slug: 'volcanic_forge', isActive: true },
+      where: { slug: 'volcanic_forge' },
       select: { id: true },
     })
     expect(prismaMock.dungeonBoss.findFirst).toHaveBeenCalledWith({

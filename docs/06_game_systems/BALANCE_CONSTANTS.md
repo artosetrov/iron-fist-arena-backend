@@ -716,7 +716,7 @@ Max Stamina: 180 (regenerates 1 pt every 8 min)
 
 ## Guild Weekly Challenges
 
-Server-wide cooperative goals. All players contribute to a shared target.
+Server-wide cooperative goals. All players contribute to a shared target. None has run yet, and the claim is closed (410) until there is one that knows who took part.
 
 | Challenge | Goal Type | Target | Gold Reward | Gem Reward |
 |-----------|-----------|--------|-------------|------------|

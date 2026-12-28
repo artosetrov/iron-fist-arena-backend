@@ -342,6 +342,8 @@ describe('POST /api/pvp/resolve', () => {
   })
 
   beforeEach(() => {
+    // The old fights answer only while dice combat is off (old-fights.ts).
+    vi.stubEnv('INTERACTIVE_COMBAT_V1', 'false')
     vi.clearAllMocks()
 
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })

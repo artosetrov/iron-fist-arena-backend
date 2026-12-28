@@ -88,7 +88,7 @@ New players go through a scripted tutorial: NPC hints → equip an item → scri
 ## Notable gotchas
 
 - **4-state ladder.** `tutorialStep`: 0 = new, 1 = equipped, 2 = first_fight, 3 = completed. Always advance via `/step` endpoint; never write directly from client.
-- **Scripted fight ≠ real PvP.** Uses `/api/tutorial/scripted-fight/*`, NOT `/api/pvp/fight`. Opponent is fixed; result is scripted win. Does NOT count towards PvP stats or ELO.
+- **Scripted fight ≠ real PvP.** Uses `/api/tutorial/scripted-fight/*`, NOT `/api/pvp/match/*`. Opponent is fixed; result is scripted win. Does NOT count towards PvP stats or ELO.
 - **Skip bundle.** `/api/tutorial/skip` grants a starter bundle + flags `tutorialSkipped = true`. Gate this rewards path on server; client should not be able to skip and still unlock tutorial quests.
 - **Tutorial quests separate.** `TutorialQuest` ≠ `DailyQuest` — separate table, separate endpoints. Do NOT conflate with [[quests]].
 - **Building unlock cadence has a mirrored client table.** Backend `BUILDING_UNLOCK_LEVELS` in `backend/src/lib/game/tutorial.ts` is the live authority; iOS `BuildingUnlockConfig` mirrors it for hub lock overlays and local unlock ceremonies. Keep both schedules aligned or the City hub and level-up unlock pills drift out of sync.

@@ -1,7 +1,8 @@
-import type { ConsumableType, PrismaClient } from '@prisma/client'
+import type { ConsumableType, Prisma, PrismaClient } from '@prisma/client'
 import { logTutorialEvent } from './tutorial-analytics'
 import { GAMBLING_MINIGAMES_ENABLED, GAMBLING_TUTORIAL_QUEST_IDS } from './gambling'
 import { walletNote } from '@/lib/wallet-ledger'
+import { claimAccountOnce, friendMark } from './account-once'
 
 /**
  * Tutorial & Onboarding — constants, quest definitions, and helper functions.
@@ -35,7 +36,7 @@ export const REFERRAL_BONUS = {
   referrerGold: 500,
   /** Referrer gets this many gems */
   referrerGems: 10,
-  /** Max referrals per character */
+  /** How many friends an account is paid for, whichever of its heroes brought them */
   maxReferrals: 20,
   /** Invitee level threshold for referrer reward */
   inviteeLevelThreshold: 5,
@@ -133,50 +134,9 @@ export interface TutorialQuestDef {
   rewards: TutorialQuestRewards
 }
 
-type ReferralQualificationCharacterReader = {
-  findUnique(args: {
-    where: { id: string }
-    select: {
-      referredBy: true
-    }
-  }): Promise<{ referredBy: string | null } | null>
-  findFirst(args: {
-    where: {
-      OR: Array<{ id?: string; referralCode?: string }>
-    }
-    select: {
-      id: true
-      userId: true
-      referralCode: true
-    }
-  }): Promise<{ id: string; userId: string; referralCode: string | null } | null>
-}
-
-type ReferralQualificationUserWriter = {
-  update(args: {
-    where: { id: string }
-    data: {
-      gold?: { increment: number }
-      gems?: { increment: number }
-    }
-  }): Promise<unknown>
-}
-
-type ReferralQualificationClaimWriter = {
-  create(args: {
-    data: {
-      referrerCharacterId: string
-      inviteeCharacterId: string
-    }
-  }): Promise<unknown>
-  count(args: { where: { referrerCharacterId: string } }): Promise<number>
-}
-
-export type ReferralQualificationExecutor = {
-  character: ReferralQualificationCharacterReader
-  user: ReferralQualificationUserWriter
-  referralRewardClaim: ReferralQualificationClaimWriter
-}
+export type ReferralQualificationExecutor = Pick<
+  Prisma.TransactionClient, 'character' | 'user' | 'referralRewardClaim' | 'milestoneClaim'
+>
 
 // Player-facing copy is English (the game is English-only). The iOS client
 // keeps the same lines locally because they carry NPC voice-over — change
@@ -380,7 +340,7 @@ export async function awardReferralQualificationIfEligible(
 
   const invitee = await tx.character.findUnique({
     where: { id: inviteeCharacterId },
-    select: { referredBy: true },
+    select: { referredBy: true, userId: true },
   })
 
   if (!invitee?.referredBy) {
@@ -402,19 +362,30 @@ export async function awardReferralQualificationIfEligible(
     },
   })
 
-  if (!referrer || referrer.id === inviteeCharacterId) {
+  if (!referrer || referrer.userId === invitee.userId) {
     return null
   }
 
-  // `maxReferrals` was declared with the bonus and read by nothing: every
-  // fresh account that reached L5 paid its referrer 500 gold + 10 gems,
-  // without limit (2026-10-16 balance audit). Count before the claim row so
-  // the cap holds; the unique index on (referrer, invitee) still blocks
-  // double pay for one invitee.
-  const paidReferrals = await tx.referralRewardClaim.count({
-    where: { referrerCharacterId: referrer.id },
+  // A friend is a person: he counts once, whichever of his heroes gets there.
+  // From the second level on this is where it ends. No step here may fail on a
+  // unique index: that would break the caller's transaction, and with it
+  // whatever has just raised the hero.
+  if (!(await claimAccountOnce(tx, invitee.userId, 'countedAsFriend', inviteeCharacterId))) {
+    return null
+  }
+
+  // And the account is paid for so many friends, not each of its heroes.
+  const paid = await tx.milestoneClaim.count({
+    where: {
+      userId: referrer.userId,
+      milestoneLevel: { gte: friendMark(REFERRAL_BONUS.maxReferrals), lte: friendMark(1) },
+    },
   })
-  if (paidReferrals >= REFERRAL_BONUS.maxReferrals) {
+  let isPaid = false
+  for (let n = paid + 1; n <= REFERRAL_BONUS.maxReferrals && !isPaid; n++) {
+    isPaid = await claimAccountOnce(tx, referrer.userId, friendMark(n), referrer.id)
+  }
+  if (!isPaid) {
     logTutorialEvent({
       event: 'referral_cap_reached',
       characterId: inviteeCharacterId,
@@ -427,20 +398,11 @@ export async function awardReferralQualificationIfEligible(
     return null
   }
 
-  try {
-    await tx.referralRewardClaim.create({
-      data: {
-        referrerCharacterId: referrer.id,
-        inviteeCharacterId,
-      },
-    })
-  } catch (error) {
-    const duplicateCode = (error as { code?: string } | null)?.code
-    if (duplicateCode === 'P2002') {
-      return null
-    }
-    throw error
-  }
+  // For the admin's list.
+  await tx.referralRewardClaim.createMany({
+    data: [{ referrerCharacterId: referrer.id, inviteeCharacterId }],
+    skipDuplicates: true,
+  })
 
   const currencyUpdate: {
     gold?: { increment: number }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame } from '@/lib/game/portrait-frames'
 import { grantDungeonClearHall } from '@/lib/game/hero-halls'
 import { getAuthUser } from '@/lib/auth'
+import { refuseOldFight } from '@/lib/game/old-fights'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { isRepeatLap } from '@/lib/game/dungeon-laps'
@@ -70,6 +71,9 @@ function enemyToCharacterStats(enemy: Enemy): CharacterStats {
 }
 
 export async function POST(req: NextRequest) {
+  const old = refuseOldFight()
+  if (old) return old
+
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

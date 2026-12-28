@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -174,7 +174,8 @@ Gold and gems live on the account, so whatever pays them once or a few times a U
 - the daily tribute: one a day whichever hero opens the chest, one ladder of seven days and one streak for all of them (it used to be one for each hero);
 - the tavern's vial and find (R22);
 - a deed's pay and its notches (R20);
-- the rides of the Runaway Cart (R13).
+- the rides of the Runaway Cart (R13);
+- what lies about beyond the wall, and its gem of the week (R23).
 
 A new hero comes with a full bar of stamina, quests of his own and the Scavenger's first crate for nothing, so an account makes at most **10 heroes a UTC day** (`HEROES_A_DAY`), five at once as before.
 
@@ -262,6 +263,7 @@ Consequences to know:
 - **They stay in the shop (decided 2026-12-19).** Taking them off the shelf is not a server-only change. The Hero screen sends a player under 50% HP to the shop for one, and the Alchemist quests would be left with stamina potions alone, which are capped at 2 a day. Sales are small: the client logged 14 consumable purchases between 2026-10-15 and 2026-12-17, all HP potions, 16 of them, about 4,150 gold at list price, all before the HP floor. The fix belongs to a client release: either a potion gets a job in a dice fight, or potions, the low-HP prompts and the Alchemist quests leave together.
 - The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold). The simulator carries its own HP-potion sink for the three archetypes (0.2 / 0.8 / 1.8 small potions a day, 38 / 152 / 342 gold), which the HP floor makes too high. Without it the 30-day sink ratio goes from 0.68 / 0.69 / 0.62 to 0.64 / 0.65 / 0.59 (casual / active / whale), above the floors of 0.48 / 0.45 / 0.50; the simulator is left as it is until sales after the floor can be measured.
 - Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight; now only the attacker's stamina limits it (21 fights a day, 51 gold and 51 XP each to the defender). So the defender share got its daily cap the same day: the first **5** completed defenses of a UTC day pay (`GOLD_REWARDS.DEFENDER_PAID_PER_DAY`, live key `gold_rewards.defender_paid_per_day`, `lib/game/defender-reward.ts`), later ones move rating and record only. At most 255 gold a day from being attacked, whatever the number of attackers. This closes the 2026-10-16 audit item.
+- A challenge duel pays both sides, so it has a cap of its own (2026-12-28): each hero is paid for the first **10** of his UTC day, sent and accepted together, as many as he may send (`CHALLENGES_PAID_PER_DAY`, `lib/game/pvp-match-kind.ts`). Past it he fights for the record. Defenses and challenges belong to the day they were settled on.
 - Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
 
 ---
@@ -450,7 +452,12 @@ Until this date only the first two existed for players: nothing created the late
 - **Gift:** 1,500 gold + 50 gems, once per account (`ACCOUNT_ONCE.bindGift`), for a guest who binds to Apple, Google or an email. The app offers it from level 3, where the first uncommon gear can be worn: five pieces cost 1,330 in the catalog. 50 gems are one full stamina refill. It stays under the Starter Bundle in both currencies (test: `tests/lib/guest-bind.test.ts`).
 - **Wall:** from level 5 a guest starts nothing new (arena, dungeons, Descent, mine, shell game, deeds) until the hero is bound, and there is no gift any more. What is under way is finished. The server refuses with 403 `GUEST_BIND_REQUIRED`; purchases, settings, support and deleting the account stay open.
 - **Switch:** `guest_bind.wall_from_day` (YYYYMMDD, UTC) is 0, no wall. Set it only when the app that shows the wall is out. Guests from before that day keep the gift and the road for `guest_bind.grace_days` (7), whatever their level.
+- **His purse:** the first guest brings all he has to the account. A later one leaves behind what both were paid once (the welcome gold, the starter quests, milestones, crystals), unless he has bought something; and an account takes in one guest a UTC day (`lib/game/account-transfer.ts`).
 - All six numbers are in the admin panel under Rewards. Code: `lib/game/guest-bind.ts`, `BindHeroModal.swift`.
+
+### R15.2. A friend who comes by a code
+
+500 gold and 10 gems to the one who invited him when he reaches level 5, 250 gold to himself at the start (`REFERRAL_BONUS`). A friend is a person: he counts once, whatever heroes he makes, and an account is paid for **20** friends, whichever of its heroes brought them (2026-12-28; it used to be 20 for each hero).
 
 ---
 
@@ -560,7 +567,7 @@ Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. 
 - **One gem a week at most** per account (UTC, from Monday): the first nest or block of ice of the week holds it instead of gold; the next ones hold gold. About 4 a month against the R9.2 budget of 250–320.
 - The listening mushrooms pay nothing: they tell a rumour.
 
-Wallet reason `world_find`. The claim is a `minigame_sessions` row whose id is `world_find_<id>:<user>:<day>`, so the primary key is the guard. Guard: `tests/economy/world-finds-share.test.ts`.
+Wallet reason `world_find`. What was taken is remembered by the account, a mark for every place and one for the gem of the week (R6.7). Guard: `tests/economy/world-finds-share.test.ts`.
 
 ---
 
@@ -579,7 +586,7 @@ Quick reference for code reviewers:
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |
-| R8 | `STAMINA`, `STAMINA_REFILL_DR`, `staminaRefillGemCost()`, `GEM_COSTS.STAMINA_REFILL` |
+| R8 | `STAMINA`, `STAMINA_REFILL_DR`, `staminaRefillGemCost()`, `GEM_COSTS.STAMINA_REFILL`, `CHALLENGES_PAID_PER_DAY` (`pvp-match-kind.ts`) |
 | R10 | `IAP_PRODUCTS` |
 | R11 | `premium.ts` (PREMIUM_GOLD_MULTIPLIER, PREMIUM_DAILY_GEMS) |
 | R12 | `BATTLE_PASS`, `BP_WEEKLY`, `bpXpForLevel()` |
@@ -589,7 +596,7 @@ Quick reference for code reviewers:
 | R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
-| R6.1, R15 | `tutorial.ts`, `daily-login.ts` |
+| R6.1, R15 | `tutorial.ts` (`REFERRAL_BONUS`), `daily-login.ts` |
 
 ---
 

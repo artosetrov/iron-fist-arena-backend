@@ -18,7 +18,7 @@
 - **`ignoreBuildErrors` is REMOVED.** TS errors block Vercel deploy. Fix properly.
 - **`prisma generate` before `tsc`/`next build`.** Locally: `cd backend && npx prisma generate`.
 - **No files with spaces or " 2" in name.** Delete macOS duplicates.
-- **Game lib signatures:** `applyLevelUp(prisma, charId)`, `updateDailyQuestProgress(prisma, charId, questType, increment)`, `degradeEquipment(prisma, charId)`, `getKFactor(calibrationGames)` (async). When unsure, copy from `pvp/fight/route.ts`.
+- **Game lib signatures:** `applyLevelUp(prisma, charId)`, `updateDailyQuestProgress(prisma, charId, questType, increment)`, `degradeEquipment(prisma, charId)`, `getKFactor(calibrationGames)` (async). When unsure, copy from `pvp/match/complete/route.ts`.
 - **Character deletion:** PvpMatch FKs have no cascade. Nullify winnerId/loserId, deleteMany matches, THEN delete character.
 
 ## Admin Panel
