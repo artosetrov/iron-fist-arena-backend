@@ -80,7 +80,7 @@ export async function sendReward(input: { characterId: string; gold: number; gem
   return { ok: true }
 }
 
-/** Our own and test accounts stay out of every figure. Nothing changes for them in the game. */
+/** Our own and test accounts stay out of every figure. In the game one thing changes: their sandbox purchases are always credited. */
 export async function markOwnAccount(userId: string, own: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = await getAdminUser()
   if (!admin) return { ok: false, error: 'Сессия закончилась, войди заново.' }

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { IAP_PRODUCTS } from '@/lib/game/balance'
 import { verifyAppleTransaction, internalProductIdFromApple } from '@/lib/apple-iap'
+import { sandboxPurchaseCounts } from '@/lib/iap-sandbox'
 import { track as trackAnalytics } from '@/lib/analytics'
 import { startOrExtendGemCard } from '@/lib/game/gem-card'
 import { hasPurchased } from '@/lib/game/iap-offers'
@@ -117,6 +118,16 @@ export async function POST(req: NextRequest) {
       console.warn('[iap] appAccountToken mismatch', { user: user.id, transactionId })
       return NextResponse.json(
         { error: 'This purchase belongs to a different account', code: 'ACCOUNT_MISMATCH' },
+        { status: 403 }
+      )
+    }
+
+    // A test purchase: Apple's word is good, but nobody paid. RECEIPT_REJECTED,
+    // so the app closes it instead of sending it again on every launch.
+    if (appleResult.transactionInfo?.environment === 'Sandbox' && !(await sandboxPurchaseCounts(user.id))) {
+      console.warn(`[IAP] Sandbox purchase refused, the switch is closed: ${transactionId} (user ${user.id})`)
+      return NextResponse.json(
+        { error: 'Test purchases are closed.', code: 'RECEIPT_REJECTED' },
         { status: 403 }
       )
     }

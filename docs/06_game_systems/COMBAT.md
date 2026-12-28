@@ -366,6 +366,20 @@ Where `actual = 1` for win, `0` for loss.
 - Expected Loser = 1 / (1 + 10^((1600-1400)/400)) = 1 / (1 + 3.981) = 0.201
 - New Loser = 1400 + 32 × (0 - 0.201) = 1400 - 6.4 = **1393.6 → 1394**
 
+### Rated Fights a Day with One Rival
+
+Since 2026-12-28 (`backend/src/lib/game/rated-fights.ts`). Of the fights one person opens against another in a UTC day
+the first **3** move the rating (`ELO.RATED_PER_RIVAL_PER_DAY`, live key `elo.rated_per_rival_per_day`, in the admin:
+Баланс → Рейтинг и подбор). The rest pay gold and XP, count as wins and losses, carry streaks and quests; both ratings
+and the calibration stay where they are.
+
+- A rival is a person: all the heroes of one account are one rival, and your own heroes share the count.
+- Each side has its own three: attacks, revenges and accepted challenges count for whoever opened the fight.
+- The arena's bots (`npc_…`) are one rival between them, for each hero.
+- A fight takes its place in the day when it is opened, so the order the fights are settled in changes nothing. Leaving
+  a fight counts the same way.
+- The arena offers a rival whose three are over after the fresh ones of the hero's level range (`/pvp/opponents`).
+
 ### PvP Rank Tiers (W3.D5 — BAL-05 ladder)
 
 8-tier × 3-division ladder, resolved **server-side** in `backend/src/lib/game/tier.ts`

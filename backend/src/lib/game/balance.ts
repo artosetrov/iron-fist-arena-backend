@@ -409,6 +409,7 @@ export const ELO = {
   K_DEFAULT: 32,
   CALIBRATION_GAMES: 10,
   MIN_RATING: 0,
+  RATED_PER_RIVAL_PER_DAY: 3,   // past these a fight with the same rival pays, but the rating rests (rated-fights.ts)
 } as const;
 
 // --- PvP Rank Thresholds (W3.D5 — Variant A ladder rewrite) ---
