@@ -23,6 +23,8 @@ final class WorldCanvas: UIView {
 
     /// Asked right before each frame.
     var frameState: (() -> (camera: WorldCamera, time: Double, veils: [SIMD4<Float>], sky: CitySky))?
+    /// Whoever walks the land, as this camera sees him (`WorldFolk`), and the lamps that are out.
+    var folk: ((_ camera: WorldCamera, _ view: CGSize, _ veils: [SIMD4<Float>]) -> (sprites: [FolkSprite], darkFires: Set<Int>))?
     /// Lightning has just struck somewhere on the screen. `isOmen`: it showed him (`Omen`).
     var onStrike: ((_ isOmen: Bool) -> Void)?
 
@@ -68,7 +70,7 @@ final class WorldCanvas: UIView {
         let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
         renderer.draw(in: metalLayer, view: bounds.size, camera: state.camera, time: state.time, veils: state.veils,
-                      sky: state.sky)
+                      sky: state.sky, folk: folk?(state.camera, bounds.size, state.veils))
         if renderer.hasStruck { onStrike?(renderer.isOmen) }
     }
 }
@@ -103,6 +105,8 @@ final class WorldRenderer {
     private let grain: MTLTexture
     /// The shadow of He Who Remembers (`Omen`): white where it lies.
     private let shadow: MTLTexture
+    /// Without its page the land is as it was before anybody walked it.
+    private let folk: (pipeline: MTLRenderPipelineState, page: MTLTexture)?
     private var life = WorldLife()
     private var lastTime: Double?
     /// The clouds' own clock: the wind winds it faster or slower.
@@ -130,6 +134,12 @@ final class WorldRenderer {
         self.relief = relief
         self.grain = grain
         self.shadow = shadow
+        if let walkers = Self.pipeline(device, library, "worldFolkVertex", "worldFolkFragment", blends: true),
+           let page = Self.texture(device, "world-folk", mipmapped: true, holes: true) {
+            folk = (walkers, page)
+        } else {
+            folk = nil
+        }
     }
 
     static func pipeline(_ device: MTLDevice, _ library: MTLLibrary,
@@ -156,7 +166,9 @@ final class WorldRenderer {
     /// private storage fills a texture by a GPU command of its own and cannot say
     /// that the command was dropped (the app left the screen, the GPU was busy or
     /// out of memory): the texture is there, but empty.
-    static func texture(_ device: MTLDevice, _ name: String, mipmapped: Bool) -> MTLTexture? {
+    ///
+    /// `holes`: the picture has them. Its colours come already multiplied by the alpha.
+    static func texture(_ device: MTLDevice, _ name: String, mipmapped: Bool, holes: Bool = false) -> MTLTexture? {
         guard let data = NSDataAsset(name: name)?.data,
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
@@ -168,7 +180,7 @@ final class WorldRenderer {
         let rgb = image.colorSpace.flatMap { $0.model == .rgb ? $0 : nil } ?? CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: rgb,
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+                                      bitmapInfo: (holes ? CGImageAlphaInfo.premultipliedLast : .noneSkipLast).rawValue),
               let pixels = context.data
         else { return nil }
         context.interpolationQuality = .none
@@ -224,7 +236,7 @@ final class WorldRenderer {
     }
 
     func draw(in layer: CAMetalLayer, view: CGSize, camera: WorldCamera, time: Double, veils: [SIMD4<Float>],
-              sky: CitySky) {
+              sky: CitySky, folk walkers: (sprites: [FolkSprite], darkFires: Set<Int>)? = nil) {
         hasStruck = false
         isOmen = false
         guard let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }
@@ -266,6 +278,19 @@ final class WorldRenderer {
         }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
+        if let folk, let sprites = walkers?.sprites, !sprites.isEmpty,
+           let buffer = queue.device.makeBuffer(bytes: sprites, length: MemoryLayout<FolkSprite>.stride * sprites.count,
+                                                options: .storageModeShared) {
+            var page = WorldFolkArt.page
+            encoder.setRenderPipelineState(folk.pipeline)
+            encoder.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 0)
+            encoder.setVertexBuffer(buffer, offset: 0, index: 1)
+            encoder.setVertexBytes(&page, length: MemoryLayout<SIMD2<Float>>.stride, index: 2)
+            encoder.setFragmentTexture(folk.page, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: sprites.count)
+        }
+
+        life.darkFires = walkers?.darkFires ?? []
         let instances = life.sprites(time: clock, step: step, camera: camera, view: view, sky: sky)
         if !instances.isEmpty,
            let buffer = queue.device.makeBuffer(bytes: instances,
@@ -341,6 +366,9 @@ struct WorldLife {
         let count: Int
         let seed: Double
     }
+
+    /// Lamps a finger has put out (`WorldFolk`): places in `fires`.
+    var darkFires: Set<Int> = []
 
     /// Torches, lanterns, campfires, the crater: x, y, radius.
     private static let fires: [(Double, Double, Double)] = [
@@ -573,7 +601,7 @@ struct WorldLife {
                                       strength: min(1, strength), minRadius: minRadius))
         }
 
-        for (index, fire) in Self.fires.enumerated() {
+        for (index, fire) in Self.fires.enumerated() where !darkFires.contains(index) {
             let i = Double(index)
             let flicker: Double = sin(t * 7 + i * 2.1) * sin(t * 3.3 + i)
             light(WorldSprite.glow, fire.0, fire.1, fire.2 * 1.6, SIMD3(1, 0.55, 0.2), 0.25 + 0.12 * flicker)

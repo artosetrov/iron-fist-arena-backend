@@ -27,6 +27,7 @@ export const WALLET_REASON_RU: Record<string, string> = {
   battle_pass: 'Battle Pass',
   guild_challenge: 'Задание гильдии',
   world_deed: 'Дела на карте мира',
+  world_find: 'Находка на карте мира',
   tutorial: 'Обучение',
   referral: 'Приглашения',
   mail: 'Почта',

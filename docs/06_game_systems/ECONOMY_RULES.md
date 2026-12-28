@@ -535,6 +535,17 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 
 Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
+### R23. What lies about beyond the wall
+
+Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. **Shipped shut behind the `world_finds` flag** (`world-finds.ts`). Small finds on the open world, and three walkers with a coin on them. A treat for looking closer, not an income:
+
+- **Eight finds a day** out of 26 places, dealt by the server from the account and the UTC day, no kind twice. Each pays **0.05 of an arena win** of gold at the hero's level; each of the three walkers 0.03. Once per **account** per UTC day, whichever hero.
+- **The richest day stays within 3% of an Active player's gold** (level 30: about 160). It stands beside the deeds' round (R20) and needs no stamina.
+- **One gem a week at most** per account (UTC, from Monday): the first nest or block of ice of the week holds it instead of gold; the next ones hold gold. About 4 a month against the R9.2 budget of 250–320.
+- The listening mushrooms pay nothing: they tell a rumour.
+
+Wallet reason `world_find`. The claim is a `minigame_sessions` row whose id is `world_find_<id>:<user>:<day>`, so the primary key is the guard. Guard: `tests/economy/world-finds-share.test.ts`.
+
 ---
 
 ## Appendix — rule → constant map
