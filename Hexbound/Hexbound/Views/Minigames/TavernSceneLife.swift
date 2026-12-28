@@ -1,934 +1,444 @@
 import SwiftUI
 
-// MARK: - Living Tavern (v2)
-//
-// Everything that moves in the tavern scene. The art is one illustration
-// (`bg-tavern`) with the hosts painted in; this file drives the layers on top:
-//   • candle light: an additive light pass split into five zones, each with its own flicker
-//   • blinks for the four hosts with faces (opacity swap of a closed-eyes patch)
-//   • the Trickster's coin, the game's own Wheel of Fortune behind Fortuna,
-//     the crystal ball's swirl, candle flames and gold glints
-//   • hands cut from the painting: the Trickster throws the coin, the Veteran beats
-//     his fist over the map, Fortuna weaves over the ball, the barkeep polishes a tankard
-//   • a draught now and then: the hanging props swing, the flames bend, smoke lifts
-//   • a spider that drops from the cobweb (tap it and it runs back up)
-//   • a reaction per host when the player taps them
-// Coordinates are background pixels (1536 × 2752). Art pipeline, job ids and the
-// web prototype: project doc TAVERN_LIVING_SCENE_2026-11-15.
-//
-// Motion rules (Hexbound/CLAUDE.md): no scaleEffect animation — parts move by
-// offset, rotation and opacity; the coin flip is a rotation3DEffect. The scene
-// clock is paused while the view is off screen, and Reduce Motion freezes idle life.
+// MARK: - The hall
 
-// MARK: - Art placement
+/// The tavern is one painted hall (`tavern-hall`, 4672 × 3504) swiped sideways like the hub:
+/// Mort on the stairs, the Thief on his sacks, Grotmund behind the bar, Gretta with her lantern,
+/// Thorgul at his table, Sir Osric by the fire. All coordinates are hall pixels.
+enum TavernScene {
+    struct Host: Identifiable {
+        let id: String
+        let box: CGRect
+        /// Where his name hangs, and where his remarks are said.
+        let tab: CGPoint
+        let mouth: CGPoint
+    }
 
-enum TavernLightZoneID: String, CaseIterable {
-    case chandelier, wallCandle, table, ball, floor
-}
+    static let hosts: [Host] = [
+        Host(id: "mort", box: box(100, 2200, 545, 2745), tab: CGPoint(x: 330, y: 2170), mouth: CGPoint(x: 330, y: 2130)),
+        Host(id: "thief", box: box(900, 2110, 1330, 2780), tab: CGPoint(x: 1150, y: 2070), mouth: CGPoint(x: 1150, y: 2030)),
+        Host(id: "groth", box: box(1640, 1530, 2010, 2060), tab: CGPoint(x: 1830, y: 1478), mouth: CGPoint(x: 1830, y: 1440)),
+        Host(id: "gretta", box: box(2250, 1930, 2720, 2700), tab: CGPoint(x: 2480, y: 1890), mouth: CGPoint(x: 2480, y: 1850)),
+        Host(id: "thorgul", box: box(2960, 1790, 3600, 2620), tab: CGPoint(x: 3300, y: 1712), mouth: CGPoint(x: 3300, y: 1672)),
+        Host(id: "osric", box: box(3690, 1960, 4560, 3300), tab: CGPoint(x: 4190, y: 1890), mouth: CGPoint(x: 4190, y: 1850)),
+    ]
 
-enum TavernBlinker: String, CaseIterable {
-    case trickster, veteran, miner, fortuna
-}
+    struct Thing: Identifiable {
+        let id: String
+        let box: CGRect
+        /// The small gold stud that says it can be touched.
+        let stud: CGPoint?
+    }
 
-enum TavernGlintGroup: CaseIterable {
-    case ore, shield, helmet, tankard, coins, tokens
-}
+    static let things: [Thing] = [
+        Thing(id: "rat", box: box(770, 1950, 990, 2115), stud: nil),
+        Thing(id: "box", box: box(55, 2750, 265, 2925), stud: CGPoint(x: 160, y: 2770)),
+        Thing(id: "helm", box: box(615, 2255, 840, 2420), stud: CGPoint(x: 725, y: 2275)),
+        Thing(id: "portrait", box: box(585, 215, 965, 765), stud: CGPoint(x: 775, y: 240)),
+        Thing(id: "tapestry", box: box(55, 165, 390, 1030), stud: CGPoint(x: 220, y: 200)),
+        Thing(id: "handmap", box: box(1435, 465, 1760, 910), stud: CGPoint(x: 1600, y: 490)),
+        Thing(id: "mug", box: box(1360, 1305, 1545, 1460), stud: CGPoint(x: 1452, y: 1338)),
+        Thing(id: "ledger", box: box(1385, 1985, 1725, 2180), stud: CGPoint(x: 1560, y: 2010)),
+        Thing(id: "basin", box: box(2035, 1385, 2325, 1775), stud: CGPoint(x: 2180, y: 1415)),
+        Thing(id: "barrels", box: box(2330, 1505, 2935, 2020), stud: CGPoint(x: 2640, y: 1530)),
+        Thing(id: "vials", box: box(2085, 1912, 2375, 2078), stud: CGPoint(x: 2240, y: 1925)),
+        Thing(id: "slab", box: box(2060, 2610, 3560, 3150), stud: CGPoint(x: 2810, y: 2700)),
+        Thing(id: "shards", box: box(2375, 2415, 2875, 2600), stud: CGPoint(x: 2600, y: 2440)),
+        Thing(id: "gold", box: box(2965, 2325, 3335, 2495), stud: CGPoint(x: 3150, y: 2350)),
+        Thing(id: "door2", box: box(2085, 725, 2355, 1255), stud: CGPoint(x: 2240, y: 1000)),
+    ]
 
-/// Who a tap belongs to. The keeper behind the bar has no section of his own.
-enum TavernTapTarget: Equatable {
-    case chest, shell, wheel, rush, mine, keeper
-}
+    /// The door up to the rented rooms, and its plate.
+    static let door = box(1000, 455, 1405, 1165)
+    static let doorTab = CGPoint(x: 1205, y: 400)
+    /// The hall opens on the bar.
+    static let start: CGFloat = 2180
 
-/// A piece cut out of the painting that turns about a pivot. The painting under each
-/// piece is a clean plate, so a turned piece never shows a double.
-enum TavernPart: String, CaseIterable {
-    // hanging props, swung by the draught (drawn first: they hang behind everyone)
-    case medal, pennant, hookChain, chandelier, morningStar
-    // hands
-    case trickHand, veteranHand, fortunaLeftHand, fortunaRightHand, keeperHand
+    /// Hosts first: their boxes overlap the things they sit by.
+    static func target(at p: CGPoint) -> String? {
+        if let host = hosts.first(where: { $0.box.contains(p) }) { return host.id }
+        if let thing = things.first(where: { $0.box.contains(p) }) { return thing.id }
+        return door.contains(p) ? "door" : nil
+    }
 
-    static let props: [TavernPart] = [.medal, .pennant, .hookChain, .chandelier, .morningStar]
-    static let hands: [TavernPart] = [.trickHand, .veteranHand, .fortunaLeftHand, .fortunaRightHand, .keeperHand]
-}
+    static let lighting = TavernLighting(
+        ambient: (96, 104, 138),
+        lights: [
+            TavernLight(id: "chandelier", x: 3200, y: 800, r: 1700, color: (255, 214, 160), alpha: 0.7, falloff: 1.3, amp: 0.05, hz: (1.1, 2.7, 6.1)),
+            TavernLight(id: "fire", x: 3930, y: 1980, r: 1900, color: (255, 172, 96), alpha: 1, falloff: 1.4, amp: 0.16, hz: (1.7, 3.9, 8.3), gust: true),
+            TavernLight(id: "lantern", x: 2795, y: 2290, r: 900, color: (255, 200, 120), alpha: 0.85, falloff: 1.5, amp: 0.09, hz: (1.3, 3.1, 7.7)),
+            TavernLight(id: "helmet", x: 3272, y: 1840, r: 650, color: (255, 205, 140), alpha: 0.7, falloff: 1.5, amp: 0.12, hz: (1.9, 4.6, 9.4)),
+            TavernLight(id: "bar", x: 2066, y: 1981, r: 1350, color: (255, 200, 130), alpha: 0.85, falloff: 1.5, amp: 0.11, hz: (1.5, 4.2, 8.9)),
+            TavernLight(id: "fill", x: 1120, y: 2330, r: 950, color: (235, 190, 140), alpha: 0.5, falloff: 1.3),
+            TavernLight(id: "fill2", x: 380, y: 2520, r: 820, color: (235, 190, 140), alpha: 0.45, falloff: 1.3),
+            TavernLight(id: "fill3", x: 560, y: 600, r: 900, color: (225, 195, 160), alpha: 0.42, falloff: 1.2),
+            TavernLight(id: "fill4", x: 1600, y: 690, r: 520, color: (225, 195, 160), alpha: 0.35, falloff: 1.2),
+        ],
+        blooms: [
+            TavernBloom(x: 3930, y: 1960, r: 620, color: (255, 150, 60), alpha: 0.34, follow: "fire"),
+            TavernBloom(x: 3200, y: 750, r: 520, color: (255, 200, 120), alpha: 0.16, follow: "chandelier"),
+            TavernBloom(x: 2795, y: 2262, r: 210, color: (255, 190, 100), alpha: 0.42, follow: "lantern"),
+            TavernBloom(x: 3272, y: 1826, r: 150, color: (255, 200, 120), alpha: 0.42, follow: "helmet"),
+            TavernBloom(x: 2066, y: 1972, r: 150, color: (255, 200, 120), alpha: 0.48, follow: "bar"),
+        ]
+    )
 
-struct TavernPartArt {
-    let asset: String
-    /// Where the piece sits at rest, in background pixels.
-    let frame: CGRect
-    /// Wrist, elbow or hanging point, in background pixels.
-    let pivot: CGPoint
-
-    /// The pivot as an anchor inside `frame`, for `rotationEffect(_:anchor:)`.
-    var anchor: UnitPoint {
-        UnitPoint(x: (pivot.x - frame.minX) / frame.width, y: (pivot.y - frame.minY) / frame.height)
+    static func box(_ x0: CGFloat, _ y0: CGFloat, _ x1: CGFloat, _ y1: CGFloat) -> CGRect {
+        CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
     }
 }
 
-/// Turn and nudge for one part in one frame (radians, background pixels).
-struct TavernPose {
-    var angle: Double = 0
-    var dx: CGFloat = 0
-    var dy: CGFloat = 0
+// MARK: - The rented rooms
 
-    static let rest = TavernPose()
+/// The room grows with the chest (Art, 2026-12-27: "растёт вместе с сундуком"): one painted
+/// room per chest size, the mannequin in its corner dressed in the set of the hero's level.
+/// Room pixels (1530 × 2720).
+struct TavernRoom {
+    let tier: Int
+    let name: String
+    let chest: CGRect
+    let bed: CGRect
+    /// The trophy board, from the large room up.
+    let board: CGRect?
+    let lighting: TavernLighting
 
-    /// Where a point that rides on the part (the coin on the Trickster's fist) ends up.
-    func carry(_ p: CGPoint, about pivot: CGPoint) -> CGPoint {
-        let c = CGFloat(cos(angle)), s = CGFloat(sin(angle))
-        let vx = p.x - pivot.x, vy = p.y - pivot.y
-        return CGPoint(x: pivot.x + vx * c - vy * s + dx, y: pivot.y + vx * s + vy * c + dy)
-    }
-}
+    var picture: String { "tavern-room-\(tier)" }
+    var mannequin: CGRect { TavernArt.mannequin[tier] ?? .zero }
+    var patch: CGRect { TavernArt.mannequinPatch[tier] ?? .zero }
 
-enum TavernSceneArt {
-    static let size = CGSize(width: 1536, height: 2752)
-
-    /// Additive candle light (`max(lit − base, 0)`), stored at half resolution: it is soft enough
-    /// that nobody can tell, and it keeps the five layers at ~8 MB decoded instead of ~33 MB.
-    static let lightZones: [TavernLightZoneID: CGRect] = [
-        .chandelier: CGRect(x: 71, y: 0, width: 1395, height: 1256),
-        .wallCandle: CGRect(x: 70, y: 0, width: 1068, height: 1579),
-        .table: CGRect(x: 71, y: 591, width: 1394, height: 2115),
-        .ball: CGRect(x: 864, y: 1020, width: 529, height: 594),
-        .floor: CGRect(x: 71, y: 1680, width: 1394, height: 1072),
-    ]
-
-    static func lightAsset(_ zone: TavernLightZoneID) -> String {
-        switch zone {
-        case .chandelier: return "tavern-light-chandelier"
-        case .wallCandle: return "tavern-light-wallcandle"
-        case .table: return "tavern-light-table"
-        case .ball: return "tavern-light-ball"
-        case .floor: return "tavern-light-floor"
-        }
+    static func of(_ tier: Int) -> TavernRoom {
+        all[max(1, min(4, tier)) - 1]
     }
 
-    static let blinks: [TavernBlinker: CGRect] = [
-        .trickster: CGRect(x: 384, y: 1625, width: 89, height: 59),
-        .veteran: CGRect(x: 810, y: 1618, width: 59, height: 49),
-        .miner: CGRect(x: 1120, y: 1630, width: 105, height: 57),
-        .fortuna: CGRect(x: 1100, y: 1076, width: 93, height: 53),
-    ]
-
-    static func blinkAsset(_ host: TavernBlinker) -> String { "tavern-blink-\(host.rawValue)" }
-
-    /// The wall behind Fortuna is painted empty; the minigame's own wheel hangs there in code.
-    static let wheelCenter = CGPoint(x: 1232, y: 935)
-    static let wheelRadius: CGFloat = 150
-    static let pointerSize = CGSize(width: 23, height: 62)
-    /// Fortuna's head and shoulders, cut from the same painting, drawn in front of the wheel.
-    static let fortunaFront = CGRect(x: 1040, y: 880, width: 420, height: 295)
-
-    /// Where the coin rests on the Trickster's fist when the hand is at rest.
-    static let coinRest = CGPoint(x: 540, y: 1686)
-    static let coinSize: CGFloat = 32
-
-    static func part(_ part: TavernPart) -> TavernPartArt {
-        switch part {
-        case .medal:
-            return TavernPartArt(asset: "tavern-part-medal", frame: CGRect(x: 172, y: 936, width: 74, height: 146), pivot: CGPoint(x: 208, y: 938))
-        case .pennant:
-            return TavernPartArt(asset: "tavern-part-pennant", frame: CGRect(x: 260, y: 895, width: 97, height: 206), pivot: CGPoint(x: 316, y: 900))
-        case .hookChain:
-            return TavernPartArt(asset: "tavern-part-hook-chain", frame: CGRect(x: 484, y: 247, width: 52, height: 326), pivot: CGPoint(x: 510, y: 252))
-        case .chandelier:
-            return TavernPartArt(asset: "tavern-part-chandelier", frame: CGRect(x: 595, y: 295, width: 380, height: 280), pivot: CGPoint(x: 791, y: 300))
-        case .morningStar:
-            return TavernPartArt(asset: "tavern-part-morning-star", frame: CGRect(x: 1020, y: 247, width: 165, height: 406), pivot: CGPoint(x: 1100, y: 256))
-        case .trickHand:
-            return TavernPartArt(asset: "tavern-part-hand-trickster", frame: CGRect(x: 502, y: 1676, width: 88, height: 183), pivot: CGPoint(x: 527, y: 1840))
-        case .veteranHand:
-            return TavernPartArt(asset: "tavern-part-hand-veteran", frame: CGRect(x: 870, y: 1704, width: 85, height: 130), pivot: CGPoint(x: 887, y: 1820))
-        case .fortunaLeftHand:
-            return TavernPartArt(asset: "tavern-part-hand-fortuna-left", frame: CGRect(x: 993, y: 1221, width: 100, height: 74), pivot: CGPoint(x: 1077, y: 1275))
-        case .fortunaRightHand:
-            return TavernPartArt(asset: "tavern-part-hand-fortuna-right", frame: CGRect(x: 1116, y: 1256, width: 138, height: 64), pivot: CGPoint(x: 1240, y: 1280))
-        case .keeperHand:
-            return TavernPartArt(asset: "tavern-part-hand-keeper", frame: CGRect(x: 492, y: 921, width: 109, height: 114), pivot: CGPoint(x: 502, y: 967))
-        }
+    private static func candle(_ id: String, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat, alpha: Double = 0.95,
+                               color: (Double, Double, Double) = (255, 196, 128), amp: Double = 0.11, gust: Bool = false) -> TavernLight {
+        TavernLight(id: id, x: x, y: y, r: r, color: color, alpha: alpha, falloff: 1.45, amp: amp,
+                    hz: (1.4 + Double(id.count % 5) * 0.21, 3.7, 8.6), gust: gust)
     }
 
-    /// The spider hangs from the top-left cobweb, along the thread painted there.
-    static let spiderAnchor = CGPoint(x: 391, y: 336)
-    static let spiderSize = CGSize(width: 56, height: 63)
-    /// Its thread meets the sprite this far below the sprite's top edge.
-    static let spiderThreadInset: CGFloat = 4
+    private static func moon(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> TavernLight {
+        TavernLight(id: "moon", x: x, y: y, r: r, color: (150, 172, 225), alpha: 0.45, falloff: 1.6)
+    }
 
-    static let ballCenter = CGPoint(x: 1112, y: 1347)
-    static let ballRadius: CGFloat = 27
+    private static let ambient: (Double, Double, Double) = (92, 100, 136)
 
-    /// Painted flames on the chandelier and the wall candle; code adds a living wobble on top.
-    /// The first `chandelierFlameCount` sit on the chandelier and swing with it.
-    static let chandelierFlameCount = 7
-    static let flames: [CGPoint] = [
-        CGPoint(x: 620, y: 452), CGPoint(x: 683, y: 428), CGPoint(x: 789, y: 431), CGPoint(x: 894, y: 431),
-        CGPoint(x: 959, y: 452), CGPoint(x: 717, y: 476), CGPoint(x: 858, y: 476), CGPoint(x: 377, y: 728),
-    ]
-
-    static let glintPoints: [TavernGlintGroup: [CGPoint]] = [
-        .ore: [CGPoint(x: 1060, y: 2030), CGPoint(x: 1120, y: 2008), CGPoint(x: 1190, y: 2042), CGPoint(x: 1150, y: 2050)],
-        .shield: [CGPoint(x: 226, y: 780), CGPoint(x: 190, y: 830)],
-        .helmet: [CGPoint(x: 329, y: 1421)],
-        .tankard: [CGPoint(x: 600, y: 962)],
-        .coins: [CGPoint(x: 495, y: 1995), CGPoint(x: 470, y: 2010)],
-        .tokens: [CGPoint(x: 601, y: 2037), CGPoint(x: 696, y: 2048)],
-    ]
-
-    /// Centre of the warm press-glow for each target.
-    static let pressGlow: [TavernTapTarget: (center: CGPoint, radius: CGFloat)] = [
-        .chest: (CGPoint(x: 260, y: 1150), 300),
-        .shell: (CGPoint(x: 390, y: 1800), 260),
-        .wheel: (CGPoint(x: 1200, y: 1100), 300),
-        .rush: (CGPoint(x: 790, y: 1780), 230),
-        .mine: (CGPoint(x: 1210, y: 1800), 260),
-        .keeper: (CGPoint(x: 590, y: 880), 170),
+    static let all: [TavernRoom] = [
+        TavernRoom(tier: 1, name: TavernTalk.t("The garret", "Каморка"),
+                   chest: TavernScene.box(855, 2115, 1335, 2550), bed: TavernScene.box(640, 1280, 1530, 2000), board: nil,
+                   lighting: TavernLighting(ambient: ambient,
+                                            lights: [candle("c", 600, 1530, 1150), moon(585, 885, 760)],
+                                            blooms: [TavernBloom(x: 600, y: 1538, r: 120, color: (255, 196, 110), alpha: 0.5, follow: "c")])),
+        TavernRoom(tier: 2, name: TavernTalk.t("The room", "Комната"),
+                   chest: TavernScene.box(1035, 1935, 1530, 2340), bed: TavernScene.box(760, 1320, 1450, 1900), board: nil,
+                   lighting: TavernLighting(ambient: ambient,
+                                            lights: [candle("c", 1194, 1536, 1100), moon(810, 870, 700)],
+                                            blooms: [TavernBloom(x: 1194, y: 1530, r: 110, color: (255, 196, 110), alpha: 0.5, follow: "c")])),
+        TavernRoom(tier: 3, name: TavernTalk.t("The large room", "Большая комната"),
+                   chest: TavernScene.box(945, 1800, 1530, 2280), bed: TavernScene.box(800, 1400, 1530, 1780),
+                   board: TavernScene.box(730, 1200, 1190, 1380),
+                   lighting: TavernLighting(ambient: ambient,
+                                            lights: [candle("c", 1254, 1335, 1250), moon(555, 870, 700)],
+                                            blooms: [TavernBloom(x: 1254, y: 1320, r: 160, color: (255, 196, 110), alpha: 0.45, follow: "c")])),
+        TavernRoom(tier: 4, name: TavernTalk.t("The upper chambers", "Верхние покои"),
+                   chest: TavernScene.box(1020, 1755, 1500, 2235), bed: TavernScene.box(960, 1000, 1530, 1650),
+                   board: TavernScene.box(370, 900, 770, 1140),
+                   lighting: TavernLighting(ambient: ambient,
+                                            lights: [candle("fire", 486, 1790, 1500, alpha: 1, color: (255, 168, 92), amp: 0.16, gust: true),
+                                                     candle("sconce", 632, 1222, 700, alpha: 0.8),
+                                                     candle("bed", 1155, 1500, 650, alpha: 0.8),
+                                                     moon(924, 1140, 600)],
+                                            blooms: [TavernBloom(x: 486, y: 1780, r: 380, color: (255, 150, 60), alpha: 0.32, follow: "fire"),
+                                                     TavernBloom(x: 632, y: 1218, r: 110, color: (255, 196, 110), alpha: 0.45, follow: "sconce"),
+                                                     TavernBloom(x: 1155, y: 1495, r: 110, color: (255, 196, 110), alpha: 0.45, follow: "bed")])),
     ]
 }
 
-// MARK: - Timing
+/// The mannequin's clothes: what the hero wore by his level.
+struct TavernSet {
+    let key: String
+    let minLevel: Int
+    /// Sets of the Book speak through their page; the first two have their own words.
+    let name: String?
+    let line: String?
+    let book: String
 
-/// Effect parameters for the scene clock (seconds and background pixels).
-/// These are scene-simulation values, not UI transitions, so they live here
-/// rather than in MotionConstants.
-enum TavernLifeTiming {
-    static let frameInterval: Double = 1.0 / 30.0
+    var portrait: String { "tavern-set-\(key)" }
+    func patch(tier: Int) -> String { "tavern-mannequin-\(max(1, min(4, tier)))-\(key)" }
 
-    static let blinkRamp: Double = 0.045
-    static let blinkHold: Double = 0.13
-    static let winkHold: Double = 0.45
-    static let blinkGap: ClosedRange<Double> = 3.5...8
-    static let doubleBlinkChance: Double = 0.15
-    static let doubleBlinkGap: Double = 0.32
+    static let all: [TavernSet] = [
+        TavernSet(key: "sand", minLevel: 1, name: TavernTalk.t("Sand rags", "Тряпьё с песка"),
+                  line: TavernTalk.t("What you first walked onto the sand in. It will not shake out: the sand there is blue a palm deep.",
+                                     "В этом ты вышел на песок. Вытряхнуть его не выйдет: песок там синий на ладонь вглубь."),
+                  book: "arena"),
+        TavernSet(key: "city", minLevel: 10, name: TavernTalk.t("City steel", "Городская сталь"),
+                  line: TavernTalk.t("Iron and leather from the shop. Snirk sells what the previous owners left. They have not complained.",
+                                     "Железо и кожа из лавки. Снирк торгует тем, что осталось от прежних хозяев. Жалоб от них не поступало."),
+                  book: "shop"),
+        TavernSet(key: "rot", minLevel: 30, name: nil, line: nil, book: "the-rot-sets"),
+        TavernSet(key: "frost", minLevel: 40, name: nil, line: nil, book: "the-frost-sets"),
+        TavernSet(key: "eclipse", minLevel: 50, name: nil, line: nil, book: "the-eclipse-sets"),
+    ]
 
-    static let coinGap: ClosedRange<Double> = 4...8
-    static let coinFlip: (duration: Double, height: CGFloat, turns: Double) = (0.78, 85, 3)
-    static let coinToss: (duration: Double, height: CGFloat, turns: Double) = (1.05, 150, 4)
-    /// A toss: the fist cocks back, flicks (the coin leaves), and dips when it catches the coin.
-    static let tossWindUp: Double = 0.2
-    static let tossFlick: Double = 0.12
-    static let tossCatch: Double = 0.3
-
-    // Hands (degrees, background pixels, seconds)
-    static let veteranBeatFirst: ClosedRange<Double> = 3...6
-    static let veteranBeatGap: ClosedRange<Double> = 5...9
-    static let veteranBeat: Double = 0.4
-    static let fortunaWeaveSpeed: Double = 2.25
-    static let keeperWipeFirst: ClosedRange<Double> = 1.5...4
-    static let keeperWipeGap: ClosedRange<Double> = 3.5...7
-    static let keeperWipe: Double = 1.8
-    static let keeperWipeRate: Double = 2.6
-
-    // Draught
-    static let gustFirst: ClosedRange<Double> = 5...9
-    static let gustGap: ClosedRange<Double> = 12...22
-    /// How long the flames duck and lean while the gust passes.
-    static let gustBreath: Double = 1.2
-    static let gustFlameLean: CGFloat = 7
-    static let smokeDelay: Double = 0.35
-    static let smokeLife: Double = 2.4
-
-    /// Per prop: idle sway (amplitude °, period s) and the gust's push
-    /// (delay s, amplitude °, period s, decay s). Negative = the bottom swings right, with the wind.
-    static func swing(_ part: TavernPart) -> (idle: (amp: Double, period: Double), gust: (delay: Double, amp: Double, period: Double, decay: Double)) {
-        switch part {
-        case .medal: return ((0.5, 2.3), (0.00, -6.0, 1.0, 1.3))
-        case .pennant: return ((0.6, 2.7), (0.08, -5.0, 1.3, 1.6))
-        case .hookChain: return ((0.4, 3.3), (0.25, -3.5, 1.9, 2.5))
-        case .chandelier: return ((0.25, 5.3), (0.35, -1.8, 2.8, 3.2))
-        case .morningStar: return ((0.5, 3.9), (0.55, -3.5, 2.3, 2.8))
-        default: return ((0, 1), (0, 0, 1, 1))
-        }
+    static func of(level: Int) -> TavernSet {
+        all.last { level >= $0.minLevel } ?? all[0]
     }
-
-    // Spider
-    static let spiderFirst: ClosedRange<Double> = 6...11
-    static let spiderGap: ClosedRange<Double> = 15...30
-    static let spiderDrop: Double = 1.8
-    static let spiderDepth: ClosedRange<CGFloat> = 105...150
-    static let spiderHang: ClosedRange<Double> = 2.2...3.6
-    static let spiderClimb: Double = 2.2
-    static let spiderFlee: Double = 0.55
-    /// Taps within this radius of the spider's body scare it off.
-    static let spiderTouchRadius: CGFloat = 60
-
-    static let wheelNudgeGap: ClosedRange<Double> = 6...11
-    static let wheelNudge: Double = 1.4
-    static let wheelSpin: Double = 3.2
-
-    static let glintGap: ClosedRange<Double> = 2.2...4.5
-    static let glintLife: ClosedRange<Double> = 0.5...0.8
-    static let ballFlare: Double = 1.6
-
-    /// A tap shows the host's reaction for this long before the section opens.
-    static let reactionLead: Double = 0.4
-
-    static let steadyLight: Double = 0.85
 }
 
-// MARK: - Frame snapshot
+/// The keepers of the eleven trials, in the order of the trials: each one slain hangs his
+/// trophy on the hero's wall (Art: "трофеи = Хранители").
+struct TavernKeeper {
+    let id: String
+    let dungeon: String
+    let trophy: String
+    let line: String
 
-struct TavernGlint {
-    let point: CGPoint
-    let size: CGFloat
-    let alpha: Double
+    var index: Int { TavernKeeper.all.firstIndex { $0.id == id } ?? 0 }
+    var trophyArt: String { "tavern-trophy-\(index + 1)" }
+
+    static let all: [TavernKeeper] = [
+        TavernKeeper(id: "bragg-bonebreaker", dungeon: "training_camp", trophy: TavernTalk.t("Bragg's knuckle-duster", "Кастет Брагга"),
+                     line: TavernTalk.t("Bragg explained the rules with this. Painfully. Now you do.", "Брагг объяснял правила этим. Больно. Теперь объясняешь ты.")),
+        TavernKeeper(id: "lich-king-verath", dungeon: "desecrated_catacombs", trophy: TavernTalk.t("Verath's bone crown", "Костяная корона Верата"),
+                     line: TavernTalk.t("Verath lay under the Remembering's feet and waited for thanks. He got you.", "Верат лёг под ноги Помнящему и ждал благодарности. Дождался тебя.")),
+        TavernKeeper(id: "pyrox-the-eternal", dungeon: "volcanic_forge", trophy: TavernTalk.t("Pyrox's unfinished bone", "Недорезанная кость Пирокса"),
+                     line: TavernTalk.t("Forty years Pyrox carved a bone with the Hand face. The Hand never came out.", "Сорок лет Пирокс резал кость с гранью Руки. Рука так и не вышла.")),
+        TavernKeeper(id: "mycora-the-overgrowth", dungeon: "fungal_grotto", trophy: TavernTalk.t("A piece of Mycora", "Кусок Микоры"),
+                     line: TavernTalk.t("Mycora is not a body but a place. You took a piece of the place. It is still growing.", "Микора не тело, а место. Ты унёс кусок места. Он всё ещё растёт.")),
+        TavernKeeper(id: "magroth-the-molten-king", dungeon: "scorched_mines", trophy: TavernTalk.t("Magroth's helmet", "Каска Магрота"),
+                     line: TavernTalk.t("Magroth stepped into the melt and never signed off. The helmet gave up first.", "Магрот шагнул в расплав и не сдал смену. Каска сдалась раньше.")),
+        TavernKeeper(id: "iskarn-the-eternal", dungeon: "frozen_abyss", trophy: TavernTalk.t("Iskarn's ice", "Лёд Искарна"),
+                     line: TavernTalk.t("Iskarn kept those who refused to bleed. There is someone in this piece of ice.", "Искарн хранил тех, кто отказался течь. В этом куске льда кто-то есть.")),
+        TavernKeeper(id: "gyrrax-the-grand-engine", dungeon: "clockwork_citadel", trophy: TavernTalk.t("Gyrrax's cog", "Шестерня Гирракса"),
+                     line: TavernTalk.t("Every turn of Gyrrax was one more day on the sand. This cog turns no more.", "Каждый оборот Гирракса был ещё одним днём на песке. Эта шестерня больше не крутится.")),
+        TavernKeeper(id: "lumenar-the-heart-of-the-ray", dungeon: "realm_of_light", trophy: TavernTalk.t("Lumenar's lens", "Линза Люменара"),
+                     line: TavernTalk.t("In Lumenar's light the past looks as it was. The lens cracked. The past did not.", "В свете Люменара прошлое видно таким, каким было. Линза треснула. Прошлое нет.")),
+        TavernKeeper(id: "ulghara-the-devourer", dungeon: "abyssal_depths", trophy: TavernTalk.t("Ulghara's fang", "Клык Ульгары"),
+                     line: TavernTalk.t("Ulghara is not taking revenge, she is training. Training is over.", "Ульгара не мстит, она тренируется. Тренировка окончена.")),
+        TavernKeeper(id: "nyxul-the-whispering-dark", dungeon: "shadow_realm", trophy: TavernTalk.t("Nyxul's whisper", "Шёпот Никзула"),
+                     line: TavernTalk.t("Nyxul is a scream that learned to whisper. Better leave the cork in.", "Никзул: крик, который научился шептать. Пробку лучше не вынимать.")),
+        TavernKeeper(id: "archfiend-malachar", dungeon: "infernal_throne", trophy: TavernTalk.t("Malachar's goblet", "Кубок Малахара"),
+                     line: TavernTalk.t("Malachar held this goblet with the Remembering's thumb. He gave it up only with his hand.",
+                                        "Малахар держал этот кубок большим пальцем Помнящего. Отдал только вместе с рукой.")),
+    ]
 }
 
-struct TavernSmokePuff {
+// MARK: - Light
+
+/// A warm source screened into the cool dark that lies over the painting.
+struct TavernLight: Identifiable {
+    let id: String
     let center: CGPoint
     let radius: CGFloat
+    let color: (Double, Double, Double)
     let alpha: Double
+    /// How fast it fades out: the stops are (1 − d)^falloff.
+    let falloff: Double
+    /// How much it flickers, and at which three rates.
+    let amp: Double
+    let hz: (Double, Double, Double)
+    /// The fire bows when a draught comes.
+    let gust: Bool
+
+    init(id: String, x: CGFloat, y: CGFloat, r: CGFloat, color: (Double, Double, Double), alpha: Double, falloff: Double,
+         amp: Double = 0, hz: (Double, Double, Double) = (1, 1, 1), gust: Bool = false) {
+        self.id = id
+        center = CGPoint(x: x, y: y)
+        radius = r
+        self.color = color
+        self.alpha = alpha
+        self.falloff = falloff
+        self.amp = amp
+        self.hz = hz
+        self.gust = gust
+    }
 }
 
-struct TavernSpiderState {
-    /// Where the thread meets the spider, in background pixels.
-    let hang: CGPoint
-    let angle: Double
+/// A small glow at a flame, screened over everything.
+struct TavernBloom {
+    let center: CGPoint
+    let radius: CGFloat
+    let color: (Double, Double, Double)
     let alpha: Double
+    /// The light whose flicker it follows.
+    let follow: String
+
+    init(x: CGFloat, y: CGFloat, r: CGFloat, color: (Double, Double, Double), alpha: Double, follow: String) {
+        center = CGPoint(x: x, y: y)
+        radius = r
+        self.color = color
+        self.alpha = alpha
+        self.follow = follow
+    }
 }
 
-/// Everything the view needs for one frame, computed by `TavernLife` from the scene clock.
-struct TavernLifeFrame {
-    var time: Double = 0
-    var light: [TavernLightZoneID: Double] = [:]
-    var blink: [TavernBlinker: Double] = [:]
-    var parts: [TavernPart: TavernPose] = [:]
-    /// The coin's centre, riding on the Trickster's fist while it rests.
-    var coinCenter: CGPoint = TavernSceneArt.coinRest
-    var coinTurnDegrees: Double = 0
-    /// Downwind lean of the flames while a gust passes, chandelier and wall candle.
-    var chandelierLean: CGFloat = 0
-    var wallCandleLean: CGFloat = 0
-    var smoke: [TavernSmokePuff] = []
-    var spider: TavernSpiderState?
-    var wheelAngle: Double = 0
-    var pointerTilt: Double = 0
-    var ballFlare: Double = 0
-    var ballSwirl: Double = 0
-    var flamesLit: Bool = true
-    var flamesMove: Bool = true
-    var glints: [TavernGlint] = []
+struct TavernLighting {
+    let ambient: (Double, Double, Double)
+    let lights: [TavernLight]
+    let blooms: [TavernBloom]
 }
 
-// MARK: - Scene clock
+/// The light of a painted place: a cool dark multiplied over it with the warm sources screened
+/// into that dark, then small glows at the flames. Drawn at a quarter of the picture's size and
+/// stretched (light has no edges), so a flicker costs little.
+struct TavernLightLayer: View {
+    let lighting: TavernLighting
+    /// The painting's own size in pixels, and how many points a pixel is.
+    let artSize: CGSize
+    let scale: CGFloat
+    /// Light id → how bright it is now (1 = steady).
+    let strength: [String: Double]
 
-/// Plain reference type, not observable: TimelineView drives redraws, and the
-/// schedules below are advanced while a frame is computed (no view invalidation).
-/// Owned by the view's @State and only touched from the view, so it is not actor-isolated.
+    private static let shrink: CGFloat = 0.25
+
+    var body: some View {
+        let k = scale * Self.shrink
+        ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                tint(lighting.ambient)
+                ForEach(lighting.lights) { light in
+                    glow(light.color, falloff: light.falloff, radius: light.radius * k)
+                        .frame(width: light.radius * 2 * k, height: light.radius * 2 * k)
+                        .position(x: light.center.x * k, y: light.center.y * k)
+                        .opacity(min(1, light.alpha * (strength[light.id] ?? 1)))
+                        .blendMode(.screen)
+                }
+            }
+            .frame(width: artSize.width * k, height: artSize.height * k, alignment: .topLeading)
+            .drawingGroup()
+            .scaleEffect(1 / Self.shrink, anchor: .topLeading)
+            .frame(width: artSize.width * scale, height: artSize.height * scale, alignment: .topLeading)
+            .blendMode(.multiply)
+
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                ForEach(lighting.blooms.indices, id: \.self) { index in
+                    let bloom = lighting.blooms[index]
+                    glow(bloom.color, falloff: 1.6, radius: bloom.radius * k)
+                        .frame(width: bloom.radius * 2 * k, height: bloom.radius * 2 * k)
+                        .position(x: bloom.center.x * k, y: bloom.center.y * k)
+                        .opacity(min(1, bloom.alpha * (strength[bloom.follow] ?? 1)))
+                }
+            }
+            .frame(width: artSize.width * k, height: artSize.height * k, alignment: .topLeading)
+            .drawingGroup()
+            .scaleEffect(1 / Self.shrink, anchor: .topLeading)
+            .frame(width: artSize.width * scale, height: artSize.height * scale, alignment: .topLeading)
+            .blendMode(.screen)
+        }
+        .frame(width: artSize.width * scale, height: artSize.height * scale, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func tint(_ c: (Double, Double, Double)) -> Color {
+        Color(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255)
+    }
+
+    private func glow(_ c: (Double, Double, Double), falloff: Double, radius: CGFloat) -> some View {
+        let stops: [Gradient.Stop] = [0, 0.2, 0.4, 0.6, 0.8, 1].map { d in
+            Gradient.Stop(color: tint(c).opacity(pow(1 - d, falloff)), location: d)
+        }
+        return Circle().fill(RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: radius))
+    }
+}
+
+// MARK: - Life
+
+/// One moment of the hall's life: who has his eyes shut, how far Grotmund's rag and Osric's mug
+/// have gone, how bright each flame is.
+struct TavernFrame {
+    var blinks: [String: Bool] = [:]
+    var groth: Double = 0
+    var osric: Double = 0
+    var light: [String: Double] = [:]
+}
+
+/// The clock of the hall and the room. A reference, so the schedules survive redraws; it is read
+/// only from the timeline (prototype v3, 2026-12-27).
 final class TavernLife {
     let epoch = Date.timeIntervalSinceReferenceDate
+    private var nextBlink: [String: Double] = [:]
+    private var blinkUntil: [String: Double] = [:]
+    private var wipeAt = Double.random(in: 1.5...3)
+    private var wipeStart = -1.0
+    private var sipAt = Double.random(in: 3...6)
+    private var sipStart = -1.0
+    private var gustStart = -10.0
+    private var gustAt = Double.random(in: 3...8)
+    private var phases: [String: (Double, Double, Double)] = [:]
 
     func now() -> Double { Date.timeIntervalSinceReferenceDate - epoch }
 
-    // Blinks
-    private struct Blink { var next: Double; var start: Double = -1; var hold: Double = TavernLifeTiming.blinkHold; var wink = false }
-    private var blinks: [TavernBlinker: Blink] = Dictionary(uniqueKeysWithValues: TavernBlinker.allCases.map {
-        ($0, Blink(next: Double.random(in: 1...5)))
-    })
+    func frame(at t: Double, lighting: TavernLighting, still: Bool) -> TavernFrame {
+        var f = TavernFrame()
+        // A draught now and then: the fire bows and comes back.
+        if t >= gustAt {
+            gustStart = t
+            gustAt = t + Double.random(in: 4...9)
+        }
+        let gust = max(0, 1 - (t - gustStart) / 0.9)
+        for light in lighting.lights {
+            guard !still, light.amp > 0 else {
+                f.light[light.id] = 1
+                continue
+            }
+            let p = phase(light.id)
+            var v = 1 + light.amp * (0.55 * sin(t * light.hz.0 * 2 * .pi + p.0)
+                                     + 0.3 * sin(t * light.hz.1 * 2 * .pi + p.1)
+                                     + 0.15 * sin(t * light.hz.2 * 2 * .pi + p.2))
+            if light.gust { v -= gust * 0.18 }
+            f.light[light.id] = v
+        }
+        guard !still else { return f }
 
-    // Coin
-    private var coinNext = Double.random(in: 2.5...5)
-    private var coinStart: Double = -1
-    private var coinMove = TavernLifeTiming.coinFlip
+        for id in TavernArt.blinks.keys {
+            let next = nextBlink[id] ?? (t + Double.random(in: 1...4))
+            if nextBlink[id] == nil { nextBlink[id] = next }
+            if t >= next {
+                blinkUntil[id] = t + 0.13
+                nextBlink[id] = t + (Double.random(in: 0...1) < 0.18 ? 0.3 : Double.random(in: 2.4...6.2))
+            }
+            f.blinks[id] = t < (blinkUntil[id] ?? 0)
+        }
 
-    // Wheel
-    private let sector = Double.pi * 2 / 12
-    private var wheelAngle = Double.random(in: 0..<(Double.pi * 2))
-    private var wheelFrom = 0.0
-    private var wheelTo = 0.0
-    private var wheelStart: Double = -1
-    private var wheelDuration = TavernLifeTiming.wheelNudge
-    private var wheelNext = Double.random(in: 4...8)
+        // Grotmund wipes the bar.
+        if wipeStart < 0, t > wipeAt { wipeStart = t }
+        if wipeStart >= 0 {
+            let u = t - wipeStart
+            if u < 1.9 {
+                f.groth = -3.2 * sin(u / 1.9 * .pi * 3) * sin(u / 1.9 * .pi)
+            } else {
+                wipeStart = -1
+                wipeAt = t + Double.random(in: 2.5...5.5)
+            }
+        }
 
-    // Light
-    private struct Draught { var next: Double; var until: Double = 0; var depth: Double = 0 }
-    private var chandelierDraught = Draught(next: Double.random(in: 3...8))
-    private var wallDraught = Draught(next: Double.random(in: 2...6))
-    private var ballFlareStart: Double = -10
-
-    // Glints
-    private struct Glint { let point: CGPoint; let start: Double; let life: Double; let size: CGFloat }
-    private var glints: [Glint] = []
-    private var glintNext = Double.random(in: 2...4)
-
-    // Hands
-    private var veteranBeatStart: Double = -1
-    private var veteranBeats = 3
-    private var veteranBeatNext = Double.random(in: TavernLifeTiming.veteranBeatFirst)
-    private var fortunaPhase = Double.random(in: 0...6)
-    private var fortunaLast: Double = 0
-    private var wipeStart: Double = -1
-    private var wipeNext = Double.random(in: TavernLifeTiming.keeperWipeFirst)
-
-    // Draught
-    private var gustStart: Double = -100
-    private var gustNext = Double.random(in: TavernLifeTiming.gustFirst)
-    private struct Smoke { let flame: Int; let start: Double }
-    private var smokes: [Smoke] = []
-
-    // Spider
-    private var spiderStart: Double = -1
-    private var spiderNext = Double.random(in: TavernLifeTiming.spiderFirst)
-    private var spiderDepth: CGFloat = 130
-    private var spiderHangTime: Double = 3
-    private var spiderClimbTime = TavernLifeTiming.spiderClimb
-    private var spiderFleeing = false
-    private var lastSpider: TavernSpiderState?
-
-    // MARK: Frame
-
-    func frame(at t: Double, reduceMotion: Bool, lightOn: Bool = true) -> TavernLifeFrame {
-        var f = TavernLifeFrame()
-        f.time = t
-        gustTick(t, reduceMotion: reduceMotion)
-        f.light = lightLevels(t, reduceMotion: reduceMotion)
-        for host in TavernBlinker.allCases { f.blink[host] = blinkAlpha(host, t, reduceMotion: reduceMotion) }
-
-        let wheel = wheelState(t, reduceMotion: reduceMotion)
-        f.wheelAngle = wheel.angle; f.pointerTilt = wheel.tilt
-
-        f.ballFlare = max(0, 1 - (t - ballFlareStart) / TavernLifeTiming.ballFlare)
-        f.ballSwirl = reduceMotion ? 0 : t * (0.6 + f.ballFlare * 4)
-        f.flamesLit = lightOn
-        f.flamesMove = !reduceMotion
-
-        for part in TavernPart.props { f.parts[part] = TavernPose(angle: propAngle(part, t, reduceMotion: reduceMotion)) }
-        f.chandelierLean = TavernLifeTiming.gustFlameLean * CGFloat(gustBreath(t, delay: 0.3))
-        f.wallCandleLean = TavernLifeTiming.gustFlameLean * CGFloat(gustBreath(t, delay: 0))
-        f.smoke = smokePuffs(t, chandelier: f.parts[.chandelier] ?? .rest)
-
-        if !reduceMotion && coinStart < 0 && t >= coinNext { toss(at: t, move: TavernLifeTiming.coinFlip) }
-        let trick = trickPose(t, reduceMotion: reduceMotion)
-        f.parts[.trickHand] = trick
-        let coin = coinState(t, hand: trick)
-        f.coinCenter = coin.center; f.coinTurnDegrees = coin.turn
-        f.parts[.veteranHand] = veteranPose(t, reduceMotion: reduceMotion)
-        let fortuna = fortunaPoses(t, flare: f.ballFlare, reduceMotion: reduceMotion)
-        f.parts[.fortunaLeftHand] = fortuna.left
-        f.parts[.fortunaRightHand] = fortuna.right
-        f.parts[.keeperHand] = keeperPose(t, reduceMotion: reduceMotion)
-
-        f.spider = spiderState(t, reduceMotion: reduceMotion)
-        lastSpider = f.spider
-
-        if !reduceMotion && t >= glintNext { idleGlint(t) }
-        f.glints = liveGlints(t)
+        // Osric lifts his mug, holds it trembling, puts it down.
+        if sipStart < 0, t > sipAt { sipStart = t }
+        if sipStart >= 0 {
+            let u = t - sipStart, up = 0.55, hold = 1.5, down = 0.7
+            if u < up {
+                f.osric = 6.5 * ease(u / up)
+            } else if u < up + hold {
+                f.osric = 6.5 + 0.7 * sin((u - up) * 22) * (1 - (u - up) / hold)
+            } else if u < up + hold + down {
+                f.osric = 6.5 * (1 - ease((u - up - hold) / down))
+            } else {
+                sipStart = -1
+                sipAt = t + Double.random(in: 5...10)
+            }
+        }
         return f
     }
 
-    // MARK: Reactions
-
-    /// What the host does when tapped. The view handles sound and navigation.
-    func react(to target: TavernTapTarget, at t: Double) {
-        switch target {
-        case .shell:
-            wink(.trickster, at: t)
-            toss(at: t, move: TavernLifeTiming.coinToss)
-            glint(.coins, at: t, stagger: 0.12)
-        case .rush:
-            wink(.veteran, at: t)
-            veteranBeatStart = t
-            veteranBeats = 3
-            glint(.tokens, at: t, stagger: 0.15)
-        case .mine:
-            blinks[.miner]?.next = t
-            glint(.ore, at: t, stagger: 0.1)
-        case .wheel:
-            blinks[.fortuna]?.next = t
-            ballFlareStart = t
-            spinWheel(at: t, full: true)
-        case .chest:
-            glint(.shield, at: t, stagger: 0.12)
-            glint(.helmet, at: t + 0.2, stagger: 0)
-        case .keeper:
-            wipeStart = t
-            glint(.tankard, at: t, stagger: 0)
-        }
+    private func phase(_ id: String) -> (Double, Double, Double) {
+        if let p = phases[id] { return p }
+        let p = (Double.random(in: 0...6), Double.random(in: 0...6), Double.random(in: 0...6))
+        phases[id] = p
+        return p
     }
 
-    /// Sends the spider back up the thread if the tap (background pixels) landed on it.
-    /// Returns whether it did, so the tap goes no further.
-    func scareSpider(at p: CGPoint, time t: Double) -> Bool {
-        guard spiderStart >= 0, !spiderFleeing, let s = lastSpider else { return false }
-        let body = CGPoint(x: s.hang.x, y: s.hang.y + TavernSceneArt.spiderSize.height / 2)
-        guard hypot(p.x - body.x, p.y - body.y) < TavernLifeTiming.spiderTouchRadius else { return false }
-        spiderFleeing = true
-        spiderDepth = max(0, s.hang.y - TavernSceneArt.spiderAnchor.y)
-        spiderHangTime = 0
-        spiderClimbTime = TavernLifeTiming.spiderFlee
-        spiderStart = t - TavernLifeTiming.spiderDrop     // straight to the climb, from where it hangs now
-        return true
-    }
-
-    // MARK: Light
-
-    private func candle(_ t: Double, seed: Double, speed: Double) -> Double {
-        sin(t * 1.7 * speed + seed) * 0.09
-            + sin(t * 4.3 * speed + seed * 2.1) * 0.06
-            + sin(t * 9.1 * speed + seed * 3.7) * 0.035
-            + sin(t * 17.3 * speed + seed * 1.3) * 0.015
-    }
-
-    /// A rare draught: the flame ducks for a fraction of a second.
-    private func draught(_ d: inout Draught, _ t: Double) -> Double {
-        if t > d.next {
-            d.until = t + Double.random(in: 0.12...0.35)
-            d.depth = Double.random(in: 0.08...0.2)
-            d.next = t + Double.random(in: 3...9)
-        }
-        guard t < d.until else { return 0 }
-        let k = 1 - abs((d.until - t) / 0.35 - 0.5) * 2
-        return d.depth * max(0, k)
-    }
-
-    private func lightLevels(_ t: Double, reduceMotion: Bool) -> [TavernLightZoneID: Double] {
-        let flare = max(0, 1 - (t - ballFlareStart) / TavernLifeTiming.ballFlare)
-        if reduceMotion {
-            let s = TavernLifeTiming.steadyLight
-            return [.chandelier: s, .wallCandle: s, .table: s, .ball: max(s, flare), .floor: s]
-        }
-        let duck = draught(&chandelierDraught, t)
-        let chandelier = 0.84 + candle(t, seed: 0.7, speed: 1) - duck - 0.22 * gustBreath(t, delay: 0.3)
-        let table = 0.84 + candle(t - 0.06, seed: 0.7, speed: 1) * 0.8 - duck * 0.8 - 0.18 * gustBreath(t, delay: 0.34)
-        let floor = 0.82 + candle(t - 0.1, seed: 0.7, speed: 1) * 0.7 - duck * 0.6 - 0.12 * gustBreath(t, delay: 0.38)
-        let wall = 0.82 + candle(t, seed: 4.1, speed: 1.35) * 1.3 - draught(&wallDraught, t) - 0.2 * gustBreath(t, delay: 0)
-        let ball = 0.62 + 0.28 * (0.5 + 0.5 * sin(t * 1.25)) + 0.04 * sin(t * 6.1)
-        return [
-            .chandelier: clamp(chandelier), .wallCandle: clamp(wall), .table: clamp(table),
-            .ball: clamp(max(ball, flare)), .floor: clamp(floor),
-        ]
-    }
-
-    private func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
-
-    // MARK: Blinks
-
-    private func wink(_ host: TavernBlinker, at t: Double) {
-        blinks[host]?.wink = true
-        blinks[host]?.start = -1
-        blinks[host]?.next = t
-    }
-
-    private func blinkAlpha(_ host: TavernBlinker, _ t: Double, reduceMotion: Bool) -> Double {
-        guard var b = blinks[host] else { return 0 }
-        defer { blinks[host] = b }
-        if reduceMotion && !b.wink { return 0 }
-        if b.start < 0 && t >= b.next {
-            b.start = t
-            b.hold = b.wink ? TavernLifeTiming.winkHold : TavernLifeTiming.blinkHold
-        }
-        guard b.start >= 0 else { return 0 }
-        let ramp = TavernLifeTiming.blinkRamp
-        let e = t - b.start
-        if e > ramp * 2 + b.hold {
-            b.start = -1
-            b.wink = false
-            b.next = t + (Double.random(in: 0...1) < TavernLifeTiming.doubleBlinkChance
-                ? TavernLifeTiming.doubleBlinkGap
-                : Double.random(in: TavernLifeTiming.blinkGap))
-            return 0
-        }
-        if e < ramp { return e / ramp }
-        if e > ramp + b.hold { return 1 - (e - ramp - b.hold) / ramp }
-        return 1
-    }
-
-    // MARK: Coin
-
-    private func toss(at t: Double, move: (duration: Double, height: CGFloat, turns: Double)) {
-        coinStart = t
-        coinMove = move
-    }
-
-    /// The coin rests on the fist and leaves it at the end of the wind-up.
-    private func coinState(_ t: Double, hand: TavernPose) -> (center: CGPoint, turn: Double) {
-        let rest = hand.carry(TavernSceneArt.coinRest, about: TavernSceneArt.part(.trickHand).pivot)
-        guard coinStart >= 0 else { return (rest, 0) }
-        let e = t - coinStart, windUp = TavernLifeTiming.tossWindUp
-        if e >= windUp + coinMove.duration + TavernLifeTiming.tossCatch {
-            coinStart = -1
-            coinNext = t + Double.random(in: TavernLifeTiming.coinGap)
-            return (rest, 0)
-        }
-        let p = (e - windUp) / coinMove.duration
-        guard p > 0, p < 1 else { return (rest, 0) }
-        let lift = CGFloat(4 * p * (1 - p)) * coinMove.height
-        let drift = CGFloat(sin(p * .pi)) * 6
-        return (CGPoint(x: rest.x + drift, y: rest.y - lift), p * coinMove.turns * 360)
-    }
-
-    // MARK: Hands
-
-    private func radians(_ degrees: Double) -> Double { degrees * .pi / 180 }
-
-    private func smooth(_ p: Double) -> Double {
-        let q = min(1, max(0, p))
-        return q * q * (3 - 2 * q)
-    }
-
-    /// Trickster: an idle fiddle; for a toss the fist cocks back, flicks, then dips on the catch.
-    private func trickPose(_ t: Double, reduceMotion: Bool) -> TavernPose {
-        let idleAmp = reduceMotion ? 0.0 : 1.0
-        let idle = idleAmp * (1.1 * sin(t * 1.85) + 0.4 * sin(t * 4.7))
-        guard coinStart >= 0 else {
-            return TavernPose(angle: radians(idle), dy: CGFloat(idleAmp * 0.6 * sin(t * 1.85 + 1)))
-        }
-        let e = t - coinStart
-        let windUp = TavernLifeTiming.tossWindUp, flick = TavernLifeTiming.tossFlick, catchTime = TavernLifeTiming.tossCatch
-        let land = windUp + coinMove.duration
-        var deg = 0.0, dy = 0.0
-        if e < windUp {
-            let k = smooth(e / windUp); deg = -5 * k; dy = 4 * k
-        } else if e < windUp + flick {
-            let k = smooth((e - windUp) / flick); deg = -5 + 9 * k; dy = 4 - 7 * k
-        } else if e < land {
-            let k = smooth((e - windUp - flick) / 0.35); deg = 4 * (1 - k); dy = -3 * (1 - k)
-        } else if e < land + catchTime {
-            let k = sin((e - land) / catchTime * .pi); deg = 3 * k; dy = 3 * k
-        }
-        return TavernPose(angle: radians(idle * 0.3 + deg), dy: CGFloat(dy))
-    }
-
-    /// Veteran: two or three emphatic fist beats while he tells the story over the map.
-    private func veteranPose(_ t: Double, reduceMotion: Bool) -> TavernPose {
-        if !reduceMotion && veteranBeatStart < 0 && t >= veteranBeatNext {
-            veteranBeatStart = t
-            veteranBeats = Bool.random() ? 2 : 3
-        }
-        var deg = reduceMotion ? 0 : 0.8 * sin(t * 1.5)
-        var dy = 0.0
-        if veteranBeatStart >= 0 {
-            let e = t - veteranBeatStart, beat = TavernLifeTiming.veteranBeat
-            if e >= Double(veteranBeats) * beat {
-                veteranBeatStart = -1
-                veteranBeatNext = t + Double.random(in: TavernLifeTiming.veteranBeatGap)
-            } else {
-                let k = sin(e.truncatingRemainder(dividingBy: beat) / beat * .pi)
-                deg += -6 * k
-                dy = 3 * k
-            }
-        }
-        return TavernPose(angle: radians(deg), dy: CGFloat(dy))
-    }
-
-    /// Fortuna: both hands weave over the ball, wider and faster (and lifted) while it flares.
-    private func fortunaPoses(_ t: Double, flare: Double, reduceMotion: Bool) -> (left: TavernPose, right: TavernPose) {
-        guard !reduceMotion else { return (.rest, .rest) }
-        let dt = min(0.1, max(0, t - fortunaLast))
-        fortunaLast = t
-        fortunaPhase += dt * TavernLifeTiming.fortunaWeaveSpeed * (1 + flare * 1.2)
-        let a = fortunaPhase, amp = 1 + flare * 1.3, lift = -5 * sin(min(1, flare) * .pi / 2)
-        let left = TavernPose(
-            angle: radians(2.5 * amp * sin(a)),
-            dx: CGFloat(2.2 * amp * sin(a + 1)),
-            dy: CGFloat(1.6 * sin(a * 1.3) + lift)
-        )
-        let right = TavernPose(
-            angle: radians(-2.5 * amp * sin(a + 1.9)),
-            dx: CGFloat(-2.2 * amp * sin(a + 2.9)),
-            dy: CGFloat(1.6 * sin(a * 1.3 + 2) + lift)
-        )
-        return (left, right)
-    }
-
-    /// Barkeep: polishes the tankard in short bursts.
-    private func keeperPose(_ t: Double, reduceMotion: Bool) -> TavernPose {
-        if !reduceMotion && wipeStart < 0 && t >= wipeNext { wipeStart = t }
-        var deg = reduceMotion ? 0 : 0.5 * sin(t * 0.9)
-        var dy = 0.0
-        if wipeStart >= 0 {
-            let e = t - wipeStart, length = TavernLifeTiming.keeperWipe
-            if e >= length {
-                wipeStart = -1
-                wipeNext = t + Double.random(in: TavernLifeTiming.keeperWipeGap)
-            } else {
-                let envelope = sin(e / length * .pi), w = e * .pi * 2 * TavernLifeTiming.keeperWipeRate
-                deg += 4 * envelope * sin(w)
-                dy = 2.5 * envelope * cos(w)
-            }
-        }
-        return TavernPose(angle: radians(deg), dy: CGFloat(dy))
-    }
-
-    // MARK: Draught
-
-    /// A gust from the door: props swing left to right, flames duck and lean, two candles smoke.
-    private func gustTick(_ t: Double, reduceMotion: Bool) {
-        guard !reduceMotion, t >= gustNext else { return }
-        gustStart = t
-        gustNext = t + Double.random(in: TavernLifeTiming.gustGap)
-        let candles = Array(0..<TavernSceneArt.chandelierFlameCount).shuffled().prefix(2)
-        for (j, i) in candles.enumerated() {
-            smokes.append(Smoke(flame: i, start: t + TavernLifeTiming.smokeDelay + Double(j) * 0.25))
-        }
-    }
-
-    /// 0 → 1 → 0 while the gust passes a spot `delay` seconds downwind.
-    private func gustBreath(_ t: Double, delay: Double) -> Double {
-        let e = t - gustStart - delay, length = TavernLifeTiming.gustBreath
-        return e < 0 || e > length ? 0 : sin(e / length * .pi)
-    }
-
-    /// Idle sway plus a damped swing after each gust.
-    private func propAngle(_ part: TavernPart, _ t: Double, reduceMotion: Bool) -> Double {
-        guard !reduceMotion else { return 0 }
-        let s = TavernLifeTiming.swing(part)
-        var deg = s.idle.amp * sin(t * .pi * 2 / s.idle.period + s.idle.period)
-        let e = t - gustStart - s.gust.delay
-        if e > 0 && e < s.gust.decay * 5 {
-            deg += s.gust.amp * exp(-e / s.gust.decay) * sin(e * .pi * 2 / s.gust.period)
-        }
-        return radians(deg)
-    }
-
-    /// One-shot wisps from the candles the gust caught; they rise and drift with the wind.
-    private func smokePuffs(_ t: Double, chandelier: TavernPose) -> [TavernSmokePuff] {
-        smokes.removeAll { t - $0.start >= TavernLifeTiming.smokeLife }
-        let pivot = TavernSceneArt.part(.chandelier).pivot
-        var puffs: [TavernSmokePuff] = []
-        for s in smokes {
-            let p = (t - s.start) / TavernLifeTiming.smokeLife
-            guard p >= 0, s.flame < TavernSceneArt.flames.count else { continue }
-            let flame = TavernSceneArt.flames[s.flame]
-            let origin = chandelier.carry(CGPoint(x: flame.x, y: flame.y - 10), about: pivot)
-            for b in 0..<4 {
-                let q = p - Double(b) * 0.07
-                guard q > 0 else { continue }
-                puffs.append(TavernSmokePuff(
-                    center: CGPoint(x: origin.x + CGFloat(22 * q + 4 * sin(q * 9 + Double(b))), y: origin.y - CGFloat(75 * q)),
-                    radius: CGFloat(4 + 15 * q),
-                    alpha: 0.28 * (1 - q) * min(1, q * 8)
-                ))
-            }
-        }
-        return puffs
-    }
-
-    // MARK: Spider
-
-    /// Drops along its thread, dangles with a little sway, climbs back into the web.
-    private func spiderState(_ t: Double, reduceMotion: Bool) -> TavernSpiderState? {
-        if !reduceMotion && spiderStart < 0 && t >= spiderNext {
-            spiderStart = t
-            spiderDepth = CGFloat.random(in: TavernLifeTiming.spiderDepth)
-            spiderHangTime = Double.random(in: TavernLifeTiming.spiderHang)
-            spiderClimbTime = TavernLifeTiming.spiderClimb
-            spiderFleeing = false
-        }
-        guard spiderStart >= 0 else { return nil }
-        let drop = TavernLifeTiming.spiderDrop
-        let e = t - spiderStart
-        if e >= drop + spiderHangTime + spiderClimbTime {
-            spiderStart = -1
-            spiderNext = t + Double.random(in: TavernLifeTiming.spiderGap)
-            return nil
-        }
-        var length: CGFloat
-        var sway = 0.0
-        if e < drop {
-            length = spiderDepth * CGFloat(1 - pow(1 - e / drop, 3))
-        } else if e < drop + spiderHangTime {
-            let h = e - drop
-            length = spiderDepth + CGFloat(2 * sin(h * 5))
-            sway = 2.5 * sin(h * 2.4) * exp(-h / 3)
-        } else {
-            let k = (e - drop - spiderHangTime) / spiderClimbTime
-            length = spiderDepth * CGFloat(1 - k * k)
-        }
-        let r = radians(sway), anchor = TavernSceneArt.spiderAnchor
-        return TavernSpiderState(
-            hang: CGPoint(x: anchor.x + length * CGFloat(sin(r)), y: anchor.y + length * CGFloat(cos(r))),
-            angle: -r,
-            alpha: Double(min(1, length / 25))
-        )
-    }
-
-    // MARK: Wheel
-
-    private func spinWheel(at t: Double, full: Bool) {
-        wheelFrom = wheelAngle
-        wheelStart = t
-        if full {
-            let turns = Double(Int.random(in: 2...3))
-            wheelTo = wheelAngle + .pi * 2 * turns + sector * Double(Int.random(in: 0..<12))
-            wheelDuration = TavernLifeTiming.wheelSpin
-        } else {
-            wheelTo = wheelAngle + sector * Double(Int.random(in: 1...3))
-            wheelDuration = TavernLifeTiming.wheelNudge
-        }
-    }
-
-    private func wheelState(_ t: Double, reduceMotion: Bool) -> (angle: Double, tilt: Double) {
-        if !reduceMotion && wheelStart < 0 && t >= wheelNext { spinWheel(at: t, full: false) }
-        var speed = 0.0
-        if wheelStart >= 0 {
-            let p = (t - wheelStart) / wheelDuration
-            if p >= 1 {
-                wheelAngle = wheelTo
-                wheelStart = -1
-                wheelNext = t + Double.random(in: TavernLifeTiming.wheelNudgeGap)
-            } else {
-                let eased = 1 - pow(1 - p, 3)
-                wheelAngle = wheelFrom + (wheelTo - wheelFrom) * eased
-                speed = 3 * pow(1 - p, 2) * (wheelTo - wheelFrom) / wheelDuration
-            }
-        }
-        // The pointer lifts against each peg as a sector edge passes, harder when the wheel is fast.
-        let phase = (wheelAngle.truncatingRemainder(dividingBy: sector) + sector)
-            .truncatingRemainder(dividingBy: sector) / sector
-        let tilt = min(1, abs(speed) / 4) * max(0, sin(phase * .pi)) * 0.35
-        return (wheelAngle, -tilt)
-    }
-
-    // MARK: Glints
-
-    private func glint(_ group: TavernGlintGroup, at t: Double, stagger: Double) {
-        for (i, p) in (TavernSceneArt.glintPoints[group] ?? []).enumerated() {
-            glints.append(Glint(
-                point: CGPoint(x: p.x + .random(in: -4...4), y: p.y + .random(in: -4...4)),
-                start: t + Double(i) * stagger,
-                life: .random(in: TavernLifeTiming.glintLife),
-                size: .random(in: 14...22)
-            ))
-        }
-    }
-
-    private func idleGlint(_ t: Double) {
-        let group = TavernGlintGroup.allCases.randomElement() ?? .ore
-        if let p = TavernSceneArt.glintPoints[group]?.randomElement() {
-            glints.append(Glint(point: p, start: t, life: .random(in: 0.55...0.8), size: .random(in: 12...18)))
-        }
-        glintNext = t + .random(in: TavernLifeTiming.glintGap)
-    }
-
-    private func liveGlints(_ t: Double) -> [TavernGlint] {
-        glints.removeAll { t - $0.start > $0.life }
-        return glints.compactMap { g in
-            let p = (t - g.start) / g.life
-            guard p >= 0 else { return nil }
-            let k = sin(p * .pi)
-            return TavernGlint(point: g.point, size: g.size * CGFloat(0.4 + 0.6 * k), alpha: k)
-        }
-    }
-}
-
-// MARK: - Effects canvas
-
-/// Crystal-ball swirl, flame wobble, candle smoke, the spider's silk, gold glints and the
-/// tap-only warm glow, drawn additively in background-pixel coordinates (the smoke and silk
-/// read as candlelit haze and thread).
-struct TavernEffectsCanvas: View {
-    let frame: TavernLifeFrame
-    let scale: CGFloat
-    let pressed: TavernTapTarget?
-
-    var body: some View {
-        Canvas { ctx, _ in
-            ctx.scaleBy(x: scale, y: scale)
-            ctx.blendMode = .plusLighter
-            drawBall(&ctx)
-            if frame.flamesLit { drawFlames(&ctx) }
-            for puff in frame.smoke { drawSmoke(&ctx, puff) }
-            if let spider = frame.spider { drawSilk(&ctx, spider) }
-            for g in frame.glints { drawGlint(&ctx, g) }
-            if let pressed, let glow = TavernSceneArt.pressGlow[pressed] { drawPressGlow(&ctx, glow.center, glow.radius) }
-        }
-    }
-
-    private func drawSmoke(_ ctx: inout GraphicsContext, _ puff: TavernSmokePuff) {
-        let c = puff.center, r = puff.radius
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-            with: .radialGradient(
-                Gradient(colors: [DarkFantasyTheme.textSecondary.opacity(puff.alpha), DarkFantasyTheme.textSecondary.opacity(0)]),
-                center: c, startRadius: 0, endRadius: r
-            )
-        )
-    }
-
-    private func drawSilk(_ ctx: inout GraphicsContext, _ spider: TavernSpiderState) {
-        var thread = Path()
-        thread.move(to: TavernSceneArt.spiderAnchor)
-        thread.addLine(to: spider.hang)
-        ctx.stroke(thread, with: .color(DarkFantasyTheme.textPrimary.opacity(0.55 * spider.alpha)), lineWidth: 1.3)
-    }
-
-    private func drawBall(_ ctx: inout GraphicsContext) {
-        let c = TavernSceneArt.ballCenter, r = TavernSceneArt.ballRadius
-        let rect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
-        let strength = 0.22 + frame.ballFlare * 0.5
-        let blobs: [(phase: Double, color: Color)] = [
-            (0, DarkFantasyTheme.purple), (2.1, DarkFantasyTheme.cyan), (4.2, DarkFantasyTheme.purple),
-        ]
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(ellipseIn: rect))
-            for blob in blobs {
-                let a = frame.ballSwirl + blob.phase
-                let center = CGPoint(x: c.x + CGFloat(cos(a)) * r * 0.45, y: c.y + CGFloat(sin(a * 1.3)) * r * 0.35)
-                layer.fill(
-                    Path(rect),
-                    with: .radialGradient(
-                        Gradient(colors: [blob.color.opacity(strength), blob.color.opacity(0)]),
-                        center: center, startRadius: 0, endRadius: r * 0.75
-                    )
-                )
-            }
-        }
-    }
-
-    private func drawFlames(_ ctx: inout GraphicsContext) {
-        let t = frame.time
-        let chandelier = frame.parts[.chandelier] ?? .rest
-        let pivot = TavernSceneArt.part(.chandelier).pivot
-        for (i, painted) in TavernSceneArt.flames.enumerated() {
-            let fi = Double(i)
-            let onChandelier = i < TavernSceneArt.chandelierFlameCount
-            // chandelier flames swing with it; every flame leans downwind while a gust passes
-            let p = onChandelier ? chandelier.carry(painted, about: pivot) : painted
-            let lean = onChandelier ? frame.chandelierLean : frame.wallCandleLean
-            let wobble = frame.flamesMove ? sin(t * 11 + fi * 1.7) * 1.4 + sin(t * 23 + fi) * 0.7 : 0
-            let a = frame.flamesMove ? 0.45 + 0.25 * (0.5 + 0.5 * sin(t * 9 + fi * 2.3)) : 0.55
-            let center = CGPoint(x: p.x + CGFloat(wobble) + lean, y: p.y - 2)
-            ctx.fill(
-                Path(ellipseIn: CGRect(x: center.x - 16, y: center.y - 16, width: 32, height: 32)),
-                with: .radialGradient(
-                    Gradient(stops: [
-                        .init(color: DarkFantasyTheme.goldBright.opacity(a), location: 0),
-                        .init(color: DarkFantasyTheme.gold.opacity(a * 0.45), location: 0.4),
-                        .init(color: DarkFantasyTheme.gold.opacity(0), location: 1),
-                    ]),
-                    center: center, startRadius: 0, endRadius: 16
-                )
-            )
-        }
-    }
-
-    private func drawGlint(_ ctx: inout GraphicsContext, _ g: TavernGlint) {
-        let p = g.point, s = g.size
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: p.x - s * 0.6, y: p.y - s * 0.6, width: s * 1.2, height: s * 1.2)),
-            with: .radialGradient(
-                Gradient(colors: [DarkFantasyTheme.goldBright.opacity(0.9 * g.alpha), DarkFantasyTheme.goldBright.opacity(0)]),
-                center: p, startRadius: 0, endRadius: s * 0.6
-            )
-        )
-        var star = Path()
-        for (w, h) in [(s * 0.09, s), (s, s * 0.09)] {
-            star.move(to: CGPoint(x: p.x - w, y: p.y))
-            star.addLine(to: CGPoint(x: p.x, y: p.y - h))
-            star.addLine(to: CGPoint(x: p.x + w, y: p.y))
-            star.addLine(to: CGPoint(x: p.x, y: p.y + h))
-            star.closeSubpath()
-        }
-        ctx.fill(star, with: .color(DarkFantasyTheme.textPrimary.opacity(g.alpha)))
-    }
-
-    private func drawPressGlow(_ ctx: inout GraphicsContext, _ center: CGPoint, _ radius: CGFloat) {
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)),
-            with: .radialGradient(
-                Gradient(colors: [DarkFantasyTheme.goldBright.opacity(DarkFantasyTheme.opacityMedium), DarkFantasyTheme.goldBright.opacity(0)]),
-                center: center, startRadius: 0, endRadius: radius
-            )
-        )
+    private func ease(_ x: Double) -> Double {
+        x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2
     }
 }
