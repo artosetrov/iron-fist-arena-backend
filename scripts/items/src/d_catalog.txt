@@ -156,9 +156,9 @@ E: In the twenty-second year four of them opened the door and came out again. Ha
 Р: На двадцать второй год четверо открыли дверь и вышли обратно. Последним бил Халвард, и всё, что дракон выпил за эти годы, ушло в тех, кто стоял рядом. Домой он шёл и светился. Попросил воды и засмеялся, когда принесли. Утром на постели лежали пуговицы и меч.
 @wpn_ascendant_bulwark|door|forty|four|killing-it-is-not-enough,skargaths-hide|wpn_ascendant_blade,chest_ascendant_plate
 L: Half hammer, half wall. The wall half is melted from inside.
-E: Brenn the Gate held the dragon's jaw open with it while the others worked. A tank bleeds slowly, and so he burned slowly: he had two days. He spent them going from house to house to say that it was over, that nobody had to fight tomorrow. On the third, people went to thank him.
+E: Brenn the Gate held the dragon's jaw open with it while the others worked. A guardian bleeds slowly, and so he burned slowly: he had two days. He spent them going from house to house to say that it was over, that nobody had to fight tomorrow. On the third, people went to thank him.
 Л: Половина молот, половина стена. Стена оплавлена изнутри.
-Р: Этим Бренн Ворота держал дракону пасть, пока остальные работали. Танк течёт медленно, вот и горел он медленно: у него было два дня. Он ходил по домам и говорил, что всё кончено и завтра драться не надо. На третий день к нему пошли с благодарностью.
+Р: Этим Бренн Ворота держал дракону пасть, пока остальные работали. Страж течёт медленно, вот и горел он медленно: у него было два дня. Он ходил по домам и говорил, что всё кончено и завтра драться не надо. На третий день к нему пошли с благодарностью.
 @wpn_ascendant_edge|door|forty|four|rogue,the-four|glove_ascendant_grips,wpn_quiet_pair
 L: He never smelled her. That is how it began.
 E: Sil was the one the dragon could not find. She struck first, from under the tongue. She hid what she had taken as well as she hid everything, and lived longest: nine days. On the ninth she wrote on the tavern wall where to look for a hide that would hold it. The wall was painted that week, by order.

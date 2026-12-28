@@ -257,9 +257,9 @@
   },
   "wpn_arcane_wand": {
    "line": "A temple candle-lighter. It lights other things now.",
-   "tale": "Before a Harvest the acolytes lit forty lamps with it, one for every place a champion could be hit. It learned the order. In a mage's hand it still points at the first lamp: the head.",
+   "tale": "Before a Harvest the acolytes lit forty lamps with it, one for every place a champion could be hit. It learned the order. In a warlock's hand it still points at the first lamp: the head.",
    "lineRu": "Храмовая зажигалка для ламп. Теперь зажигает другое.",
-   "taleRu": "Перед Жатвой послушники зажигали ею сорок ламп, по одной на каждое место, куда можно ударить бойца. Она выучила порядок. В руке мага она по-прежнему тянется к первой: к голове.",
+   "taleRu": "Перед Жатвой послушники зажигали ею сорок ламп, по одной на каждое место, куда можно ударить бойца. Она выучила порядок. В руке варлока она по-прежнему тянется к первой: к голове.",
    "origin": "temple",
    "era": "harvest",
    "thread": "witness",
@@ -806,9 +806,9 @@
   },
   "chest_battle_robe": {
    "line": "Quilted by someone who expected to be hit.",
-   "tale": "She was a tank until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Mages complained that she would not fall down in the proper way.",
+   "tale": "She was a guardian until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Warlocks complained that she would not fall down in the proper way.",
    "lineRu": "Простёгана тем, кто ждал удара.",
-   "taleRu": "Она была танком, пока не сдали колени. Потом из вредности выучила заклинания и простегала сорок слоёв между собой и публикой. Каззар ставил её в список дважды в день. Маги жаловались, что она падает не по правилам.",
+   "taleRu": "Она была стражем, пока не сдали колени. Потом из вредности выучила заклинания и простегала сорок слоёв между собой и публикой. Каззар ставил её в список дважды в день. Варлоки жаловались, что она падает не по правилам.",
    "origin": "arena",
    "era": "forty",
    "thread": "tower",
@@ -1044,9 +1044,9 @@
   },
   "wpn_nightmare_staff": {
    "line": "A piece of driftwood from under the Cracked Shore.",
-   "tale": "The scream went through the shore and through every tree on it. The wood floats still, and it hums. Sleep beside it and you will hear the note he screamed on. Mages pay for that. Three choirs have been dismissed for singing it by accident.",
+   "tale": "The scream went through the shore and through every tree on it. The wood floats still, and it hums. Sleep beside it and you will hear the note he screamed on. Warlocks pay for that. Three choirs have been dismissed for singing it by accident.",
    "lineRu": "Обломок дерева из-под Обрыва Крика.",
-   "taleRu": "Крик прошёл через берег и через каждое дерево на нём. Дерево плавает до сих пор и гудит. Ляг рядом спать и услышишь ноту, на которой он кричал. Маги за это платят. Три хора распустили за то, что спели её случайно.",
+   "taleRu": "Крик прошёл через берег и через каждое дерево на нём. Дерево плавает до сих пор и гудит. Ляг рядом спать и услышишь ноту, на которой он кричал. Варлоки за это платят. Три хора распустили за то, что спели её случайно.",
    "origin": "quiet",
    "era": "night",
    "thread": "scream",
@@ -2248,9 +2248,9 @@
   },
   "wpn_ascendant_bulwark": {
    "line": "Half hammer, half wall. The wall half is melted from inside.",
-   "tale": "Brenn the Gate held the dragon's jaw open with it while the others worked. A tank bleeds slowly, and so he burned slowly: he had two days. He spent them going from house to house to say that it was over, that nobody had to fight tomorrow. On the third, people went to thank him.",
+   "tale": "Brenn the Gate held the dragon's jaw open with it while the others worked. A guardian bleeds slowly, and so he burned slowly: he had two days. He spent them going from house to house to say that it was over, that nobody had to fight tomorrow. On the third, people went to thank him.",
    "lineRu": "Половина молот, половина стена. Стена оплавлена изнутри.",
-   "taleRu": "Этим Бренн Ворота держал дракону пасть, пока остальные работали. Танк течёт медленно, вот и горел он медленно: у него было два дня. Он ходил по домам и говорил, что всё кончено и завтра драться не надо. На третий день к нему пошли с благодарностью.",
+   "taleRu": "Этим Бренн Ворота держал дракону пасть, пока остальные работали. Страж течёт медленно, вот и горел он медленно: у него было два дня. Он ходил по домам и говорил, что всё кончено и завтра драться не надо. На третий день к нему пошли с благодарностью.",
    "origin": "door",
    "era": "forty",
    "thread": "four",
@@ -5117,8 +5117,8 @@
   },
   "brood_forgotten_name_boots": {
    "line": "They know the way. They forgot whose.",
-   "tale": "Left alone, they go to the guild hall, stop in front of the notice about the mage, and stand there.",
-   "taleRu": "Если их оставить, они идут в зал гильдии, встают перед объявлением про мага и стоят.",
+   "tale": "Left alone, they go to the guild hall, stop in front of the notice about the warlock, and stand there.",
+   "taleRu": "Если их оставить, они идут в зал гильдии, встают перед объявлением про варлока и стоят.",
    "origin": "brood",
    "era": "forty",
    "thread": "hunters",
@@ -5398,8 +5398,8 @@
    "taleRu": "Она встала в горле норы, чтобы трое успели уйти. Они не ушли. Она тоже: на второй день пустила корни, и тварь развесила на ней сушиться остальной гардероб."
   },
   "spore_whisper": {
-   "owner": "Quill, the mage who took notes",
-   "ownerRu": "Квилл, маг с тетрадью",
+   "owner": "Quill, the warlock who took notes",
+   "ownerRu": "Квилл, варлок с тетрадью",
    "tier": "rot",
    "book": [
     "mage",
@@ -5494,16 +5494,16 @@
    "taleRu": "К тому времени ушли двенадцать, он был двенадцатый. Получил удар, после которого ложатся, и не лёг. Сказал: «Вот», и сел сам, спиной ни к чему. То, на что он опёрся, до сих пор не упало."
   },
   "forgotten_name": {
-   "owner": "The mage of the third four",
-   "ownerRu": "Маг третьей четвёрки",
+   "owner": "The warlock of the third four",
+   "ownerRu": "Варлок третьей четвёрки",
    "tier": "eclipse",
    "book": [
     "guild",
     "the-drowned-yard"
    ],
    "kin": "spore_whisper",
-   "tale": "There was one. There must have been: nobody is let through without a mage. On the guild's board there is a notice, “Mage wanted, not superstitious”. It has been up for four years. The party left four years ago. Nobody in the hall has put the two things together, and it gives them a headache when you try to explain.",
-   "taleRu": "Маг был. Не мог не быть: без мага никого не пускают. На доске гильдии висит объявление «Нужен маг, не суеверный». Висит четыре года. Четвёрка ушла четыре года назад. В зале эти две вещи никто не сопоставил, а если объяснять, у них начинает болеть голова."
+   "tale": "There was one. There must have been: nobody is let through without a warlock. On the guild's board there is a notice, “Warlock wanted, not superstitious”. It has been up for four years. The party left four years ago. Nobody in the hall has put the two things together, and it gives them a headache when you try to explain.",
+   "taleRu": "Варлок был. Не мог не быть: без варлока никого не пускают. На доске гильдии висит объявление «Нужен варлок, не суеверный». Висит четыре года. Четвёрка ушла четыре года назад. В зале эти две вещи никто не сопоставил, а если объяснять, у них начинает болеть голова."
   },
   "nobody": {
    "owner": "No record",
@@ -5742,8 +5742,8 @@
    "level": 45
   },
   "mage": {
-   "title": "Mage",
-   "titleRu": "Маг",
+   "title": "Warlock",
+   "titleRu": "Варлок",
    "level": 1
   },
   "magroth-the-molten-king": {
@@ -5792,8 +5792,8 @@
    "level": 45
   },
   "rogue": {
-   "title": "Rogue",
-   "titleRu": "Разбойник",
+   "title": "Assassin",
+   "titleRu": "Ассасин",
    "level": 1
   },
   "root-burrow": {
@@ -5877,8 +5877,8 @@
    "level": 4
   },
   "tank": {
-   "title": "Tank",
-   "titleRu": "Танк",
+   "title": "Guardian",
+   "titleRu": "Страж",
    "level": 1
   },
   "tavern": {

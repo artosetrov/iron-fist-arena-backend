@@ -71,9 +71,9 @@ struct LoreVolume: Identifiable {
     /// The lower shelf: a book for each class, open at the page of that craft.
     static let crafts: [LoreVolume] = [
         craft(8, "warrior", 128, 0.726, ("Warrior", "Воин")),
-        craft(9, "rogue", 118, 0.744, ("Rogue", "Разбойник")),
-        craft(10, "mage", 132, 0.731, ("Mage", "Маг")),
-        craft(11, "tank", 122, 0.779, ("Tank", "Танк")),
+        craft(9, "rogue", 118, 0.744, ("Assassin", "Ассасин")),
+        craft(10, "mage", 132, 0.731, ("Warlock", "Варлок")),
+        craft(11, "tank", 122, 0.779, ("Guardian", "Страж")),
     ]
 
     static let all = volumes + crafts

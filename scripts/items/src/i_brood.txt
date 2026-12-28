@@ -62,7 +62,7 @@ forgotten_name_weapon|It says a name, over and over, and very clearly. You will 
 forgotten_name_helmet|There is a grey hair in it. Dominik's sister has the same grey. She says that she was an only child, apart from Dominik, and stops.|Внутри седой волос. У сестры Доминика седина та же. Она говорит, что росла одна, не считая Доминика, и замолкает.
 forgotten_name_chest|A clerk at the guild sewed the name in, so that the laundry should not lose it. He remembers sewing.|Имя вшил писарь гильдии, чтобы не потеряли в прачечной. Как шил, он помнит.
 forgotten_name_gloves|The first thing they touched was a hand held out to be shaken.|Первым, до чего они дотронулись, была рука, протянутая для рукопожатия.
-forgotten_name_boots|Left alone, they go to the guild hall, stop in front of the notice about the mage, and stand there.|Если их оставить, они идут в зал гильдии, встают перед объявлением про мага и стоят.
+forgotten_name_boots|Left alone, they go to the guild hall, stop in front of the notice about the warlock, and stand there.|Если их оставить, они идут в зал гильдии, встают перед объявлением про варлока и стоят.
 forgotten_name_belt|The plate was scratched clean from the inside of the metal.|Табличку стёрли изнутри металла.
 nobody_weapon|The Drowned has never been able to say whom it took them from, and it has asked everyone.|У кого утопленник их отобрал, он сказать не может, хотя спрашивал у всех.
 nobody_helmet|The face is yours if you are quick. Otherwise it is the face of whoever signed for the gate key.|Если быстро, лицо твоё. Если нет, того, кто расписался за ключ от ворот.
