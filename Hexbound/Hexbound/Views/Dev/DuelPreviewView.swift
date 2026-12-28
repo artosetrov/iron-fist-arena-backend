@@ -20,6 +20,7 @@ import SwiftUI
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -42,6 +43,7 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var title: TitlePose?
 
     var body: some View {
         ZStack {
@@ -66,6 +68,7 @@ struct DuelPreviewView: View {
                 }
                 .id(bindScreen)
             }
+            if let title { titleScreen(title).id(title.name) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
@@ -130,6 +133,13 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("title") {
+                for pose in Self.titlePoses {
+                    title = pose
+                    await Self.lateScreen("title \(pose.name)")
+                }
+                return Self.write("[tour] end")
+            }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
             if Self.scenes.contains("roster") {
                 Self.gateRoster = Self.rosterPieces(3)
@@ -139,6 +149,64 @@ struct DuelPreviewView: View {
             guard Self.scenes.contains("gate") else { return stop("end") }
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
+        }
+    }
+
+    // MARK: The title screen
+
+    struct TitlePose {
+        enum What {
+            case screen(face: TitleSignIn.Face?, wait: TitleSignIn.Wait? = nil, isNew: Bool = false, correction: String? = nil,
+                        last: LastHero? = nil, boot: BootStage? = nil)
+            case bind(UpgradeGuestViewModel.Pose)
+        }
+
+        let name: String
+        let what: What
+    }
+
+    private static let guest = LastHero(name: "Varga", level: 4, kind: "Human Warrior", figurine: "figurine-human-warrior", isGuest: true)
+    private static let returning = LastHero(name: "Mogra Bonecaller", level: 17, kind: "Orc Warlock", figurine: "figurine-orc-mage", isGuest: false)
+
+    private static let titlePoses: [TitlePose] = [
+        TitlePose(name: "launch", what: .screen(face: nil, boot: .openingGate)),
+        TitlePose(name: "first", what: .screen(face: nil)),
+        TitlePose(name: "guest back", what: .screen(face: nil, last: guest)),
+        TitlePose(name: "account back", what: .screen(face: nil, last: returning)),
+        TitlePose(name: "play busy", what: .screen(face: nil, wait: .play)),
+        TitlePose(name: "ways", what: .screen(face: .ways)),
+        TitlePose(name: "waiting", what: .screen(face: .ways, wait: .way(.google))),
+        TitlePose(name: "email wrong", what: .screen(
+            face: .email, correction: "Wrong email or password. If you came with Apple or Google the first time, use that button.")),
+        TitlePose(name: "email new", what: .screen(face: .email, isNew: true)),
+        TitlePose(name: "lost", what: .screen(face: .lost)),
+        TitlePose(name: "sent", what: .screen(face: .sent)),
+        TitlePose(name: "offline", what: .screen(face: .notice(.offline))),
+        TitlePose(name: "server", what: .screen(face: .notice(.server))),
+        TitlePose(name: "limit", what: .screen(face: .notice(.limit(until: .now.addingTimeInterval(3000))))),
+        TitlePose(name: "signed out", what: .screen(face: .notice(.signedOut), last: returning)),
+        TitlePose(name: "banned", what: .screen(face: .notice(.banned))),
+        TitlePose(name: "refused", what: .screen(face: .notice(.refused(.apple)))),
+        TitlePose(name: "taken", what: .screen(face: .notice(.taken))),
+        TitlePose(name: "no hero", what: .screen(face: .notice(.noHero))),
+        TitlePose(name: "bind conflict", what: .bind(.conflict)),
+        TitlePose(name: "bind failed", what: .bind(.failed)),
+        TitlePose(name: "bind done", what: .bind(.bound)),
+    ]
+
+    @ViewBuilder
+    private func titleScreen(_ pose: TitlePose) -> some View {
+        switch pose.what {
+        case .screen(let face, let wait, let isNew, let correction, let last, let boot):
+            NavigationStack {
+                WelcomeView(
+                    model: .posed(face, wait: wait, isNew: isNew, email: "varga@mail.com", password: "123456", correction: correction),
+                    last: last
+                )
+            }
+            .environment(\.bootStage, boot)
+        case .bind(let face):
+            BindHeroModal(pose: face)
         }
     }
 

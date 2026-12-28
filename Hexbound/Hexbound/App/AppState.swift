@@ -59,6 +59,12 @@ final class AppState {
     /// The gift for binding this guest's hero, or the wall (`BindHeroModal.swift`).
     var guestBind: GuestBindOffer?
     var pendingConfirmationEmail: String?
+    /// What the title screen has to say when it comes up (`WelcomeView`).
+    var signInNotice: SignInNotice?
+    /// The title screen opens its sheet at once: an account's session has ended.
+    var opensSignIn = false
+    /// The launch once more, after "No connection". Set by `HexboundApp`.
+    @ObservationIgnored var retryLaunch: (() async -> Void)?
     var currentUser: CurrentUserSnapshot?
 
     /// True if the logged-in user has admin role (used to show dev tools)
@@ -826,6 +832,8 @@ final class AppState {
         withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
             showSessionExpiredModal = false
         }
+        // A guest comes back by "Continue"; an account has to sign in.
+        opensSignIn = !isGuest
         logout()
     }
 
@@ -856,6 +864,9 @@ final class AppState {
     }
 
     func logout() {
+        if let hero = currentCharacter ?? userCharacters.max(by: { $0.level < $1.level }) {
+            LastHero.remember(hero, isGuest: isGuest)
+        }
         ChestStore.shared.forget()
         currentScreen = .auth
         isGuest = false

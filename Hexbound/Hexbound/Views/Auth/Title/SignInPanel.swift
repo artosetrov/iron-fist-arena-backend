@@ -1,0 +1,369 @@
+import SafariServices
+import SwiftUI
+
+/// The sheet over the title scene: every page of `TitleSignIn.Face`.
+struct SignInPanel: View {
+    @Bindable var model: TitleSignIn
+    /// The first page's cross; nil when the page has its own way back.
+    var onClose: (() -> Void)?
+    /// A guest making an account keeps his heroes: the words and the buttons say so.
+    var binds = false
+    var onApple: () -> Void
+    var onGoogle: () -> Void
+    var onEmail: () -> Void
+
+    /// "Next" on the email's keyboard.
+    @State private var wantsPassword = false
+
+    var body: some View {
+        page
+            .modalOverlay()
+            .frame(maxWidth: 380)
+            .padding(.horizontal, LayoutConstants.spaceMS)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .onChange(of: model.face) { _, _ in Self.putKeyboardAway() }
+    }
+
+    private static func putKeyboardAway() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    /// What the picture of the open page needs above the card.
+    var room: CGFloat {
+        switch model.face {
+        case .notice(let notice): NoticePicture.room(for: notice.art)
+        case .sent, .lost: NoticePicture.room(for: .medal(""))
+        default: 0
+        }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch model.face {
+        case .ways: ways
+        case .email: emailPage
+        case .lost: lost
+        case .sent: sent
+        case .notice(let notice): card(notice)
+        case nil: EmptyView()
+        }
+    }
+
+    // MARK: Apple, Google, email
+
+    private var ways: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            head(binds ? "Bind your hero" : "He remembers everyone") {
+                if let onClose { Button("Close", action: onClose).buttonStyle(.closeButton) }
+            }
+            words(waysWords)
+            SocialSignInButtons(purpose: binds ? .continue : .signIn, onApple: onApple, onGoogle: onGoogle)
+                .opacity(model.isWaiting ? 0.45 : 1)
+            Button("Use my email") { model.open(.email, isNew: binds) }
+                .buttonStyle(.secondary)
+            if let correction = model.correction { correctionLine(correction) }
+            if !binds {
+                link("Can't get in?") { model.open(.lost) }
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .disabled(model.isWaiting)
+    }
+
+    private var waysWords: String {
+        if case .way(let way) = model.wait { return "Waiting for \(way.name)…" }
+        return binds
+            ? "He lives only in this phone. Bind him, and he follows you to any device."
+            : "Remind him who you are. Sign in the way you saved your hero."
+    }
+
+    // MARK: Email and password
+
+    private var emailPage: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            head(model.isNew ? "Sign the book" : "Log in by email") {
+                Button("Back") { model.open(.ways) }.buttonStyle(.signInBack)
+            }
+            words(model.isNew
+                ? "An email and a password. Your hero follows them to any device."
+                : "The email and the password you saved your hero with.")
+            StyledTextField(
+                placeholder: "Email", text: $model.email, assetIcon: "hud-inbox",
+                keyboardType: .emailAddress, autocapitalization: .never
+            )
+            .textContentType(.username)
+            .submitLabel(.next)
+            .onSubmit { wantsPassword = true }
+            .accessibilityLabel("Email address")
+            StyledSecureField(
+                placeholder: model.isNew ? "Password, 6 or more" : "Password",
+                text: $model.password, assetIcon: "icon-padlock", takesFocus: $wantsPassword
+            )
+            .textContentType(model.isNew ? .newPassword : .password)
+            .submitLabel(.go)
+            .onSubmit(send)
+            .accessibilityLabel(model.isNew ? "Password, six characters or more" : "Password")
+            if let correction = model.correction { correctionLine(correction) }
+            Button(model.isNew ? "Make an account" : "Log in", action: send)
+                .buttonStyle(.primary)
+                .buttonLoading(model.isWaiting)
+            HStack(spacing: LayoutConstants.spaceSM) {
+                link(model.isNew ? "I have an account" : "I'm new here") { model.open(.email, isNew: !model.isNew) }
+                Spacer(minLength: 0)
+                if !model.isNew { link("Forgot password?") { model.open(.lost) } }
+            }
+        }
+        .disabled(model.isWaiting)
+    }
+
+    private func send() {
+        Self.putKeyboardAway()
+        onEmail()
+    }
+
+    // MARK: Can't get in
+
+    private var lost: some View {
+        VStack(spacing: LayoutConstants.spaceMS) {
+            NoticePicture(art: .medal("dialog-medal-key"))
+            title("Can't get in?")
+            words("Type your email, and we'll send a link to set a new password.", centred: true)
+            StyledTextField(
+                placeholder: "Email", text: $model.email, assetIcon: "hud-inbox",
+                keyboardType: .emailAddress, autocapitalization: .never
+            )
+            .textContentType(.username)
+            .submitLabel(.send)
+            .onSubmit(sendLink)
+            .accessibilityLabel("Email address")
+            if let correction = model.correction { correctionLine(correction) }
+            Button("Send the link", action: sendLink)
+                .buttonStyle(.primary)
+                .buttonLoading(model.wait == .link)
+            Button("Try Apple or Google") { model.open(.ways) }
+                .buttonStyle(.ghost)
+            support("Lost the email too?")
+        }
+        .disabled(model.isWaiting)
+    }
+
+    private func sendLink() {
+        Self.putKeyboardAway()
+        Task { await model.sendLink() }
+    }
+
+    private var sent: some View {
+        NoticeCard(
+            art: .medal("dialog-medal-scroll"), title: "Look in your mail",
+            words: "If \(model.email.trimmingCharacters(in: .whitespaces)) has a hero, the link is on its way. Set a new password there and come back. Nothing came? Look in spam."
+        ) {
+            Button("Log in") { model.open(.email, isNew: false) }
+                .buttonStyle(.primary)
+            support("Still nothing?")
+        }
+    }
+
+    // MARK: What went wrong
+
+    private func card(_ notice: SignInNotice) -> some View {
+        NoticeCard(art: notice.art, title: notice.title, words: notice.words) {
+            switch notice {
+            case .offline, .server:
+                Button("Try again") { model.tryAgain() }.buttonStyle(.primary)
+                Button("Back") { model.close() }.buttonStyle(.ghost)
+            case .limit(let until):
+                TryAgainLater(until: until) { model.tryAgain() }
+                Button("Back") { model.close() }.buttonStyle(.ghost)
+            case .signedOut:
+                Button("Sign in") { model.open(.ways) }.buttonStyle(.primary)
+                Button("Back") { model.close() }.buttonStyle(.ghost)
+            case .banned:
+                SupportPlate()
+                Button("Back") { model.close() }.buttonStyle(.ghost)
+            case .refused:
+                Button("Try again") { model.tryAgain() }.buttonStyle(.primary)
+                Button("Sign in another way") { model.open(.ways) }.buttonStyle(.ghost)
+            case .taken:
+                Button("Log in") { model.open(.email, isNew: false) }.buttonStyle(.primary)
+                Button("Sign in another way") { model.open(.ways) }.buttonStyle(.ghost)
+            case .noHero:
+                Button("Forge a hero") { model.forgeHero() }.buttonStyle(.primary)
+                Button("Sign in another way") { model.leaveEmptyAccount() }.buttonStyle(.ghost)
+            }
+            if notice.offersSupport { support("Still stuck?") }
+        }
+    }
+
+    // MARK: Pieces
+
+    private func head(_ text: String, @ViewBuilder corner: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+            title(text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            corner()
+                .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
+                .contentShape(Rectangle())
+                .padding(.top, -LayoutConstants.spaceSM)
+                .padding(.trailing, -LayoutConstants.spaceSM)
+        }
+    }
+
+    private func title(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.section)
+            .foregroundStyle(DarkFantasyTheme.goldBright)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func words(_ text: String, centred: Bool = false) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(DarkFantasyTheme.textSecondary)
+            .multilineTextAlignment(centred ? .center : .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func correctionLine(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(DarkFantasyTheme.textDanger)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func link(_ text: String, action: @escaping () -> Void) -> some View {
+        Button {
+            SFXManager.shared.play(.uiTap)
+            action()
+        } label: {
+            Text(text)
+                .font(DarkFantasyTheme.body)
+                .underline()
+                .foregroundStyle(DarkFantasyTheme.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(minHeight: LayoutConstants.touchMin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func support(_ question: String) -> some View {
+        SupportLine(question: question)
+    }
+}
+
+// MARK: - Support
+
+/// "Still stuck? Write to support"
+struct SupportLine: View {
+    let question: String
+
+    var body: some View {
+        Text(LocalizedStringKey("\(question) [Write to support](\(AppConstants.supportURL))"))
+            .font(DarkFantasyTheme.body)
+            .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
+            .tint(DarkFantasyTheme.gold)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, LayoutConstants.spaceXS)
+    }
+}
+
+private struct SupportPlate: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button("Write to support") {
+            if let url = URL(string: AppConstants.supportURL) { openURL(url) }
+        }
+        .buttonStyle(.primary)
+    }
+}
+
+/// Counts down to when the server listens again.
+private struct TryAgainLater: View {
+    let until: Date
+    let action: () -> Void
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            let left = max(0, Int(until.timeIntervalSince(timeline.date).rounded(.up)))
+            Button(left > 0 ? "Try again in \(left / 60):\(String(format: "%02d", left % 60))" : "Try again", action: action)
+                .buttonStyle(.primary(enabled: left == 0))
+                .disabled(left > 0)
+        }
+    }
+}
+
+// MARK: - The way back
+
+/// The round plate of the kit with a chevron: one page back inside a sheet.
+struct SignInBackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .opacity(0)
+            .frame(width: 32, height: 32)
+            .background(
+                ForgedIconPlate(kind: .round, state: pressed ? .pressed : .normal)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 2, y: 1)
+            )
+            .overlay(
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 14, weight: .black))
+                    .foregroundStyle(DarkFantasyTheme.gold)
+                    .offset(y: pressed ? 1 : 0)
+                    .accessibilityHidden(true)
+            )
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed { SFXManager.shared.play(.uiBack) }
+            }
+    }
+}
+
+extension ButtonStyle where Self == SignInBackButtonStyle {
+    static var signInBack: SignInBackButtonStyle { SignInBackButtonStyle() }
+}
+
+// MARK: - Pages of the site, inside the game
+
+/// Terms, privacy and support open over the game: the player is not thrown out to Safari.
+private struct SitePage: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+private struct SafariPage: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let page = SFSafariViewController(url: url)
+        page.preferredControlTintColor = UIColor(DarkFantasyTheme.gold)
+        page.preferredBarTintColor = UIColor(DarkFantasyTheme.bgPrimary)
+        return page
+    }
+
+    func updateUIViewController(_ page: SFSafariViewController, context: Context) {}
+}
+
+private struct OpensSiteInside: ViewModifier {
+    @State private var page: SitePage?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.openURL, OpenURLAction { url in
+                guard url.scheme == "https" else { return .systemAction }
+                page = SitePage(url: url)
+                return .handled
+            })
+            .sheet(item: $page) { SafariPage(url: $0.url).ignoresSafeArea() }
+    }
+}
+
+extension View {
+    /// Links under this view open over the game.
+    func opensSiteInside() -> some View { modifier(OpensSiteInside()) }
+}

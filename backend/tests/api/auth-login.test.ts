@@ -5,6 +5,7 @@ const {
   mockCreateAdminClient,
   mockRateLimit,
   prismaMock,
+  supabaseClientMock,
 } = vi.hoisted(() => {
   const supabaseClientMock = {
     auth: {
@@ -352,5 +353,25 @@ describe('POST /api/auth/login', () => {
         }),
       }),
     )
+  })
+
+  it('says that the account is banned instead of letting it in', async () => {
+    mockRateLimit.mockResolvedValue(true)
+    supabaseClientMock.auth.signInWithPassword.mockResolvedValue({
+      data: { session: { access_token: 'a', refresh_token: 'r', expires_in: 1 }, user: { id: 'user-1', email: 'a@b.co' } },
+      error: null,
+    })
+    prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', isBanned: true })
+
+    const response = await POST(
+      makeNextRequest('http://localhost/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'a@b.co', password: 'test123' }),
+      }),
+    )
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toMatchObject({ code: 'ACCOUNT_BANNED' })
+    expect(prismaMock.user.update).not.toHaveBeenCalled()
   })
 })

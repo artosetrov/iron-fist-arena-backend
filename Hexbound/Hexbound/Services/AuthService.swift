@@ -37,7 +37,6 @@ struct AuthSessionEnvelope: Decodable {
     let refreshToken: String
     let expiresIn: Int?
     let restored: Bool?
-    let needsConfirmation: Bool?
     let user: AuthUserEnvelope?
     /// Paid for binding a guest's hero, once per account.
     var bindGift: BindGift? = nil
@@ -60,17 +59,15 @@ final class AuthService {
 
     // MARK: - Login
 
-    func login(email: String, password: String) async -> Result<Void, APIError> {
+    /// Only asks; `enterAccount` goes in.
+    func login(email: String, password: String) async -> Result<AuthSessionEnvelope, APIError> {
         do {
             let body = EmailAuthRequest(email: email, password: password)
             let result: AuthSessionEnvelope = try await APIClient.shared.post(
                 APIEndpoints.authLogin,
                 body: body
             )
-
-            await enterAccount(with: result)
-
-            return .success(())
+            return .success(result)
         } catch let error as APIError {
             return .failure(error)
         } catch {
@@ -84,7 +81,9 @@ final class AuthService {
     /// player back in as the guest.
     /// Fresh login always goes to character selection
     /// (auto-login on app restart handles the "skip to hub" path).
-    func enterAccount(with session: AuthSessionEnvelope) async {
+    /// False: the account has no hero, and the player stays where he is to say
+    /// whether it is the right one.
+    func enterAccount(with session: AuthSessionEnvelope) async -> Bool {
         await adoptAccountTokens(session)
 
         // Nothing of the guest who was here may reach the account. The purchase
@@ -94,8 +93,10 @@ final class AuthService {
         StoreKitService.shared.appAccountToken = nil
         StoreKitService.shared.onCredited = nil
 
-        _ = await loadCharacters()
+        let found = await loadCharacters()
+        if found == .noCharacter, !heroesUnknown { return false }
         appState.enterGateAfterSignIn()
+        return true
     }
 
     private func adoptAccountTokens(_ session: AuthSessionEnvelope) async {
@@ -124,7 +125,8 @@ final class AuthService {
 
     // MARK: - Register
 
-    func register(email: String, password: String, username: String) async -> Result<Bool, APIError> {
+    /// Only asks; `enterAccount` goes in.
+    func register(email: String, password: String, username: String) async -> Result<AuthSessionEnvelope, APIError> {
         do {
             let body = RegisterRequest(email: email, password: password, username: username)
             let result: AuthSessionEnvelope = try await APIClient.shared.post(
@@ -132,18 +134,7 @@ final class AuthService {
                 body: body
             )
 
-            let needsConfirmation = result.needsConfirmation ?? false
-
-            if !needsConfirmation {
-                // Auto-login after register
-                await adoptAccountTokens(result)
-
-                // Do NOT set isAuthenticated here — new account has no character.
-                // RegisterViewModel will append .onboarding, and OnboardingViewModel
-                // sets isAuthenticated = true after character creation.
-            }
-
-            return .success(needsConfirmation)
+            return .success(result)
         } catch let error as APIError {
             return .failure(error)
         } catch {
@@ -280,11 +271,13 @@ final class AuthService {
                 } catch {
                     guard Self.isSessionRejected(error) else { return .noTokens }
                     // Token invalid
+                    if !appState.isGuest { appState.signInNotice = .signedOut }
                     KeychainManager.shared.clearAll()
                     appState.isGuest = false
                     return .noTokens
                 }
             }
+            if !appState.isGuest { appState.signInNotice = .signedOut }
             KeychainManager.shared.clearAll()
             appState.isGuest = false
             return .noTokens
@@ -358,15 +351,20 @@ final class AuthService {
     /// stack multiple reauth attempts.
     @MainActor private static var guestReauthInFlight = false
 
+    /// The last list of heroes did not come: "none" means nothing then.
+    private var heroesUnknown = false
+
     /// Load all characters for the user and determine navigation result.
     /// If exactly 1 character, auto-selects it on appState.
     /// If 2+, stores them on appState.userCharacters for selection screen.
     private func loadCharacters() async -> AutoLoginResult {
+        heroesUnknown = false
         do {
             let result: CharactersListResponse = try await APIClient.shared.get(APIEndpoints.characters)
             let decoded = result.characters.sorted { $0.level > $1.level }
 
             appState.userCharacters = decoded
+            if let first = decoded.first { LastHero.remember(first, isGuest: appState.isGuest) }
 
             switch decoded.count {
             case 0:
@@ -383,6 +381,7 @@ final class AuthService {
             #if DEBUG
             print("[AuthService] loadCharacters failed: \(error)")
             #endif
+            heroesUnknown = true
             return .noCharacter
         }
     }
