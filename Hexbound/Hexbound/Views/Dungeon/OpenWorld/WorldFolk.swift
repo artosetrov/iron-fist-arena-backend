@@ -92,6 +92,8 @@ final class WorldFolk {
         var walked: Double
         var wait: Double = 0
         var isMoving = false
+        /// 0 = stands, 1 = in full stride: the sway of a step comes and goes, never cuts in.
+        var stir: Double = 0
         var isLeftward = false
         var act: Act?
         /// Where he heads, a little late: a bend in the road turns him once.
@@ -147,8 +149,8 @@ final class WorldFolk {
     var darkFires: Set<Int> { Set(darkLamps.keys) }
 
     private static let packs: Set<String> = ["dog", "shaving"]
-    /// Go one behind another; how many steps of the leader lie between two of them.
-    private static let files: [String: Int] = ["miner": 40, "pilgrim": 30]
+    /// Go one behind another; how far apart, world units.
+    private static let files: [String: Double] = ["miner": 34, "pilgrim": 25]
     /// Front and back strips of these hold a plain walk, a frame for so many units; a trick (an
     /// open mouth, a block of ice) is painted from the side only.
     private static let plainStep: [String: Double] = [
@@ -294,6 +296,8 @@ final class WorldFolk {
     private func walk(_ index: Int, _ dt: Double) {
         walkers[index].time += dt
         walkers[index].bowed -= dt
+        let stir: Double = walkers[index].isMoving ? 1 : 0
+        walkers[index].stir += (stir - walkers[index].stir) * min(1, dt * 8)
         guard tend(index, dt) else { return }
         let kind = walkers[index].kind
         if kind.id == "deep" { return surface(index) }
@@ -312,12 +316,22 @@ final class WorldFolk {
             walkers[index].isMoving = false
             return
         }
-        let walker = walkers[index]
+        advance(index, dt)
+    }
+
+    /// One step along his road. `isLate`: the second try within a frame, after a bend.
+    private func advance(_ index: Int, _ dt: Double, isLate: Bool = false) {
+        let walker = walkers[index], kind = walker.kind
         let goal = target(of: walker)
         let gapX: Double = goal.x - walker.x, gapY: Double = goal.y - walker.y
         let distance: Double = (gapX * gapX + gapY * gapY).squareRoot()
         var speed: Double = kind.speed * walker.pace * walker.hurry * (walker.act?.run ?? 1)
-        if distance < max(2, speed * dt) { return arrive(index) }
+        if distance < max(2, speed * dt) {
+            arrive(index)
+            // Nothing to wait for: on he goes in the same frame, or he would stall at every bend.
+            if walkers[index].wait <= 0, !isLate { advance(index, dt, isLate: true) }
+            return
+        }
         if kind.id == "leg" {
             // It hops: stands, flies, lands.
             let beat: Double = (walker.time * 1.5).truncatingRemainder(dividingBy: 1)
@@ -345,20 +359,33 @@ final class WorldFolk {
         return SIMD2(Double(point.x), Double(point.y)) + walker.strays
     }
 
-    /// In the footsteps of whoever leads.
-    private func follow(_ index: Int, _ gap: Int, _ dt: Double) {
+    /// In the footsteps of whoever leads, so far behind him along his trail. Between two steps of
+    /// the trail too: from step to step he stood every other frame and twitched.
+    private func follow(_ index: Int, _ gap: Double, _ dt: Double) {
         guard let leader = first(walkers[index].kind.id), !leader.trail.isEmpty else { return }
-        let step = leader.trail[max(0, leader.trail.count - 1 - walkers[index].index * gap)]
-        let gapX: Double = step.x - walkers[index].x, gapY: Double = step.y - walkers[index].y
+        var left: Double = Double(walkers[index].index) * gap
+        var place = SIMD2<Double>(leader.x, leader.y)
+        for step in leader.trail.reversed() {
+            let span: Double = simd_distance(place, step)
+            if span >= left {
+                if span > 0 { place += (step - place) * (left / span) }
+                break
+            }
+            left -= span
+            place = step
+        }
+        let gapX: Double = place.x - walkers[index].x, gapY: Double = place.y - walkers[index].y
         let distance: Double = (gapX * gapX + gapY * gapY).squareRoot()
-        walkers[index].isMoving = distance > 0.02
-        if distance > 0.02 {
+        // They stop with him, not whenever a frame brings them nowhere.
+        walkers[index].isMoving = leader.isMoving
+        if distance > 0.001 {
             turn(index, gapX, gapY, dt)
-            if abs(gapX) > 0.03 { walkers[index].isLeftward = gapX < 0 }
+            let across: Double = walkers[index].heading.x
+            if abs(across) > 0.15 { walkers[index].isLeftward = across < 0 }
             walkers[index].walked += distance
         }
-        walkers[index].x = step.x
-        walkers[index].y = step.y
+        walkers[index].x = place.x
+        walkers[index].y = place.y
     }
 
     /// Which side of him is seen: down the road his front, up the road his back. A few degrees
@@ -370,6 +397,8 @@ final class WorldFolk {
         let before = walkers[index].heading
         walkers[index].heading = before + (SIMD2<Double>(dx / length, dy / length) - before) * ease
         let heading = walkers[index].heading, was = walkers[index].side
+        // Turning right round he passes through nowhere: no side to show there.
+        guard simd_length(heading) > 0.55 else { return }
         let isDown = heading.y > 0
         let angle: Double = atan2(abs(heading.y), abs(heading.x)) * 180 / .pi
         let side: Side
@@ -670,6 +699,15 @@ final class WorldFolk {
         return list
     }
 
+    /// How far a frame moves for the body to stay where it was (`WorldFolkArt.anchors`), world units.
+    private func shift(_ strip: String, _ frame: Int, height: Double, isLeftward: Bool) -> SIMD2<Double> {
+        guard let cell = WorldFolkArt.strips[strip], let anchors = WorldFolkArt.anchors[strip],
+              anchors.indices.contains(frame) else { return .zero }
+        let unit: Double = height / Double(cell.w)
+        let across: Double = Double(anchors[frame].x) * unit
+        return SIMD2(isLeftward ? -across : across, Double(anchors[frame].y) * unit)
+    }
+
     /// A frame on its feet at `x`, `y`; `share`: how much of it, from the top, is out of the water.
     private func figure(_ strip: String, _ frame: Int, x: Double, y: Double, height: Double, strength: Double,
                         isLeftward: Bool = false, angle: Double = 0, stretch: Double = 1, share: Double = 1) -> FolkSprite? {
@@ -678,8 +716,9 @@ final class WorldFolk {
         let wide: Double = height * Double(cell.z / cell.w) / stretch.squareRoot()
         let across: Float = cell.x + Float(frame) * (cell.z + WorldFolkArt.gap)
         let source = SIMD4<Float>(across, cell.y, isLeftward ? -cell.z : cell.z, cell.w * Float(share))
+        let moved = shift(strip, frame, height: height, isLeftward: isLeftward)
         // Leans about his feet.
-        let middleX: Double = x + sin(angle) * tall / 2, middleY: Double = y - cos(angle) * tall / 2
+        let middleX: Double = x + moved.x + sin(angle) * tall / 2, middleY: Double = y + moved.y - cos(angle) * tall / 2
         return FolkSprite(FolkSprite.picture, x: middleX, y: middleY, width: wide, height: tall, strength: strength,
                           source: source, angle: angle)
     }
@@ -761,18 +800,21 @@ final class WorldFolk {
             if id == "leg", walker.isMoving {
                 let beat: Double = (walker.time * 1.5).truncatingRemainder(dividingBy: 1)
                 if beat > 0.3, beat < 0.85 { y -= max(0, sin((beat - 0.3) / 0.55 * .pi)) * 9 }
-            } else if walker.isMoving, id != "dog", id != "shaving", id != "cart" {
-                y -= abs(sin(walker.walked / 5 * .pi / 2)) * 1.1
-            } else if !walker.isMoving {
-                stretch = 1 + sin(walker.time * 2.4) * 0.012
+            } else if id != "leg", id != "dog", id != "shaving", id != "cart" {
+                // Down with each foot, in time with the frames.
+                y -= abs(sin(walker.walked / (Self.plainStep[id] ?? 5) * .pi / 2)) * 1.1 * walker.stir
             }
+            stretch = 1 + sin(walker.time * 2.4) * 0.012 * (1 - walker.stir)
             if id == "cart", walker.isMoving { angle = sin(walker.time * 5) * 0.008 }
             if let act = walker.act, act.frame != nil, act.age < 0.3 { stretch *= 1 + sin(act.age / 0.3 * .pi) * 0.14 }
             let turning: Double = walker.time - walker.turnedAt
             if turning < 0.22 { stretch *= 1 - sin(turning / 0.22 * .pi) * 0.05 }
         }
+        var isLeftward = walker.isLeftward && !side.isStraight
+        // Standing, the outline is painted with the axe in the other hand: turned, it keeps it.
+        if id == "shadow", side == .profile, pose == 3 { isLeftward = walker.side.isStraight || !walker.isLeftward }
         guard let body = figure(id + side.rawValue, pose, x: x, y: y, height: height, strength: strength,
-                                isLeftward: walker.isLeftward && !side.isStraight, angle: angle, stretch: stretch) else { return }
+                                isLeftward: isLeftward, angle: angle, stretch: stretch) else { return }
         let width = Double(body.half.x) * 2
         if id == "shadow" {
             let flicker: Double = 0.3 + 0.1 * sin(walker.time * 5)
@@ -798,7 +840,8 @@ final class WorldFolk {
             up = isBowed ? 0.5 : 0.82
         }
         let flicker: Double = 0.5 + 0.12 * sin(walker.time * 9 + Double(walker.index))
-        return FolkSprite(FolkSprite.glow, x: x + across * height, y: y - up * height, width: 22, height: 22,
+        let moved = shift(walker.kind.id + side.rawValue, frame, height: height, isLeftward: walker.isLeftward && !side.isStraight)
+        return FolkSprite(FolkSprite.glow, x: x + moved.x + across * height, y: y + moved.y - up * height, width: 22, height: 22,
                           color: SIMD3(1, 0.62, 0.28), strength: strength * flicker)
     }
 
