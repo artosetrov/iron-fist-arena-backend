@@ -203,7 +203,7 @@ struct WelcomeView: View {
                 .frame(width: 221 * unit, height: 221 * unit)
                 .position(x: size.width / 2, y: top + 110 * unit)
                 .accessibilityElement()
-                .accessibilityLabel("Hexbound. Forge your fate.")
+                .accessibilityLabel("Skargath. Forge your fate.")
                 .accessibilityAddTraits(.isHeader)
         }
         .frame(width: size.width, height: size.height)

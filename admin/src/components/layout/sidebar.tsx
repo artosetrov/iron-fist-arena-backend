@@ -40,7 +40,7 @@ function Brand() {
     <Link href="/" className="flex items-center gap-2.5 px-5 py-4">
       <Sprite name="crest-gem" size={38} />
       <span>
-        <span className="hx-n block text-[1.375rem] font-semibold leading-tight">Hexbound</span>
+        <span className="hx-n block text-[1.375rem] font-semibold leading-tight">Skargath</span>
         <span className="block text-[0.8125rem] text-muted-foreground">Зал управления</span>
       </span>
     </Link>

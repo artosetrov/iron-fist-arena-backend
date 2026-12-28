@@ -14,6 +14,7 @@ Since 2026-12-19 the crest stays alive after it lands (Art: "make something real
 - Then the `ART_STYLE_GUIDE.md` template verbatim, with the fixed light sentence. The class tail is *"a separate layer of a game logo kit, big clear shapes,"*. The prompt ends with the flat-key sentence.
 - Key colour: magenta `#FF00FF`, except the gem, which is purple and so uses green `#00FF00` (guide §5).
 - Ingest: `scripts/ingest_generated_sprite.py <raw> <name> --pt <pt> --key <key> --out Hexbound/Hexbound/Resources/Assets.xcassets/Crest`.
+- **Renamed 2026-12-28 (Art): Hexbound → Skargath.** `crest-wordmark` now carries SKARGATH: `nano_banana_3`, job `16f10b4d-8840-46d9-8fc7-24caba149db2`, the old wordmark as the reference, keyed off magenta, fitted to the same 340 × 122 pt box, so the layout did not move. The row below is the old word. The flat emblem of the films (`Resources/SKARGATH.png`): job `1400e794-4b0d-4a05-8700-c13c45b7bd2c`, only the word taken from it.
 - **Brand-lettering exception.** The wordmark is the one layer that carries letters. It is the logo itself, not UI text. Its negative clause reads "no other words, letters or logos" instead of "no text, letters or logos". The spelling was checked at 100%.
 - Everything else follows "AI paints, code rules":
   - the forge glow on the letters, the gem's violet light, the warm pool, the storm-light sheen, the embers and the soul's light and cracks are drawn in code;
