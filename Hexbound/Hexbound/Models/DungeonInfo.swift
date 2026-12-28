@@ -449,6 +449,26 @@ struct DungeonInfo: Identifiable {
     )
 }
 
+// MARK: - What a boss can do
+
+/// The powers the dice duel really gives a boss (backend/src/lib/game/dice.ts,
+/// `rollRound`). Every dungeon boss has these two and no others: say no more
+/// than the fight does.
+struct BossPower: Identifiable {
+    let name: (en: String, ru: String)
+    let text: (en: String, ru: String)
+    var id: String { name.en }
+
+    static let all: [BossPower] = [
+        BossPower(name: ("Shown Hand", "Открытый замах"),
+                  text: ("His next attack die glows a round early. Guard that spot.",
+                         "Его следующий кубик атаки светится за раунд. Прикрой это место.")),
+        BossPower(name: ("Second Strike", "Второй удар"),
+                  text: ("At half health he rolls a second attack die. It hits weaker.",
+                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее.")),
+    ]
+}
+
 // MARK: - Loot from the server
 
 /// One dungeon's drops as `/api/dungeons/list` sends them: the same table the
