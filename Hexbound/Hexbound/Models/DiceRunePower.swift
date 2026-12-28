@@ -48,6 +48,8 @@ enum DiceRunePower: String, CaseIterable, Sendable {
 struct DiceRuneSign: Hashable, Sendable {
     let power: DiceRunePower
     var isGreat = false
+    /// The stone's box as a share of the face (0.4 till 2026-12-28; Art: "the rune gets lost, very dark").
+    static let stoneShare: CGFloat = 0.52
     /// Lesser 0.85, path 1, great 1.2.
     var strength: CGFloat = 1
 

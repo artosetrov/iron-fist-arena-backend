@@ -628,7 +628,7 @@ def _(pg): pg.evaluate("""mat(330);const c=(n,x,y)=>{for(let k=0;k<n;k++)AN.pic(
   box(20,164,362,2,'background:#ffcf5a55');c(4,34,246);AN.arrow([134,246],[176,246]);const h=140,y=246;body(236,y,h);const z=zone('head');put('chalk',236,zy(y,h,'head'),86,'height:44px');AN.hand([240,zy(y,h,'head')],6,2);AN.arrow([284,246],[312,246]);die(350,246,'head',0,1,64);AN.num([22,200],2,28)""")
 
 # A face with its rune in the corner, lit like the one on the hero's Dice tab.
-RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ff2a30) drop-shadow(0 0 4px #ff2a30)':'');if(g)put('veins',x,y,w,'filter:none');put('warrior'+z,x,y,w*.66,g?'filter:drop-shadow(0 0 4px #ff2a30)':'filter:none');if(r)put(r,x+w*.33,y+w*.3,w*.32)};"
+RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ff2a30) drop-shadow(0 0 4px #ff2a30)':'');if(g)put('veins',x,y,w,'filter:none');put('warrior'+z,x,y,w*.66,g?'filter:drop-shadow(0 0 4px #ff2a30)':'filter:none');if(r)put(r,x+w*.27,y+w*.24,w*.44)};"
 
 @native('duel-5', 300)
 def _(pg): pg.evaluate(RUNED + """mat(300);
