@@ -97,7 +97,9 @@ private struct BoardLayout {
         scale = max(0.1, min(size.width * 1.018 / Self.boardWidth, room / tall))
         // What is left over goes above and below the words.
         let spare = max(0, room - tall * scale)
-        wordsTop = headerBottom + spare / 3
+        // On the smallest phone there is nothing over: the words come up beside the medallion's
+        // plate, or their second line would stand on the board's beam.
+        wordsTop = headerBottom + spare / 3 - max(0, LayoutConstants.spaceSM - spare / 3)
         origin = CGPoint(x: size.width / 2 - 382.5 * scale,
                          y: haulTop - LayoutConstants.spaceXS - spare / 3 - Self.bottom * scale)
     }
@@ -129,8 +131,10 @@ struct QuestBoardDone: View {
     let plays: Bool
     /// The last seal is down, or the player has left before it.
     var onOver: () -> Void = {}
-    /// Pictures only: the notice that is up close from the start.
-    var preview: Quest?
+    /// Pictures only: what is already open.
+    var preview: Preview?
+
+    enum Preview: Equatable { case notice(Quest), chest }
 
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -269,6 +273,7 @@ struct QuestBoardDone: View {
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .accessibilityAddTraits(.isHeader)
             Text(QuestDay.words(notices: quests.count))
                 .font(DarkFantasyTheme.machineNoteFace)
@@ -301,7 +306,7 @@ struct QuestBoardDone: View {
 
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 ForgedTag(text: "New notices in \(QuestDay.untilReset(from: timeline.date))",
-                          icon: "icon-hourglass", ink: DarkFantasyTheme.goldBright, height: 32)
+                          icon: "icon-hourglass", ink: DarkFantasyTheme.goldBright, height: 32, iconSide: 28)
             }
             .position(layout.at(382.5, 469))
 
@@ -369,7 +374,9 @@ struct QuestBoardDone: View {
 
     /// Glyph over number: three rewards stand in one row, and every notice has a tab of one height.
     private func rewards(of quest: Quest, _ layout: BoardLayout) -> some View {
+        // As wide as its number: equal thirds pressed "1,100" against its neighbour on an iPhone SE.
         HStack(spacing: 0) {
+            Spacer(minLength: 0)
             ForEach(spoils(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems ?? 0)) { spoil in
                 VStack(spacing: 5) {
                     Image(decorative: spoil.icon)
@@ -377,17 +384,17 @@ struct QuestBoardDone: View {
                         .interpolation(.high)
                         .scaledToFit()
                         .frame(width: 18, height: 18)
-                    Text("\(spoil.amount)")
+                    Text(spoil.text)
                         .font(DarkFantasyTheme.itemSlotTab)
                         .foregroundStyle(spoil.ink)
                         .minimumScaleFactor(0.75)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
                         .inkLine(16 * DarkFantasyTheme.numeralCapHeight)
                 }
-                .frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
             }
         }
-        .padding(.horizontal, LayoutConstants.spaceXS + LayoutConstants.space2XS)
+        .padding(.horizontal, LayoutConstants.spaceXS)
         .frame(width: layout.points(184))
         .frame(height: 50)
         .background { IronTab() }
@@ -449,14 +456,16 @@ struct QuestBoardDone: View {
                             .interpolation(.high)
                             .scaledToFit()
                             .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                        Text(spoil.amount.formatted(.number.locale(Locale(identifier: "en_US"))))
+                        Text(spoil.text)
                             .font(DarkFantasyTheme.numeral)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .foregroundStyle(spoil.ink)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
-                    .fixedSize()
+                    // The numbers take their room first, the title shrinks.
+                    .layoutPriority(1)
                 }
             }
             .padding(.horizontal, LayoutConstants.spaceMD)
@@ -500,7 +509,7 @@ struct QuestBoardDone: View {
                     .rotationEffect(.degrees(-1))
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(spoils(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems ?? 0)) { spoil in
-                        ForgedTag(text: "\(spoil.amount)", icon: spoil.icon, ink: spoil.ink, height: 32)
+                        ForgedTag(text: spoil.text, icon: spoil.icon, ink: spoil.ink, height: 32)
                     }
                 }
                 .accessibilityElement(children: .ignore)
@@ -543,6 +552,7 @@ struct QuestBoardDone: View {
         let amount: Int
         let ink: Color
         var id: String { icon }
+        var text: String { amount.formatted(.number.locale(Locale(identifier: "en_US"))) }
     }
 
     /// `all`: a zero that is still counting up keeps its place.
@@ -581,7 +591,11 @@ struct QuestBoardDone: View {
         guard plays, !reduceMotion else {
             if plays { payOut() }
             finish()
-            near = preview
+            switch preview {
+            case .notice(let quest): near = quest
+            case .chest: tip = true
+            case nil: break
+            }
             return
         }
         SFXManager.shared.preload([.stampSlam, .waxStamp, .chestOpen, .chestClose, .coinDrop, .coinsJingle])
@@ -724,7 +738,6 @@ private struct NoticePaper: View {
                     .font(Font.custom(DarkFantasyTheme.displayFace, size: titleSize))
                     .foregroundStyle(DarkFantasyTheme.parchmentInk)
                     .lineLimit(isWhole ? 1 : 2)
-                    .lineSpacing(-titleSize * 0.2)
                     .minimumScaleFactor(0.75)
                 if isWhole {
                     Text(quest.description)
@@ -739,7 +752,8 @@ private struct NoticePaper: View {
             }
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.85)
-            .frame(width: width * 0.84, height: height * 0.27)
+            // Up close the lines are long: clear of the torn edge and the turned corner.
+            .frame(width: width * (isWhole ? 0.76 : 0.84), height: height * 0.27)
             .position(x: width / 2, y: height * 0.81)
         }
         .frame(width: width, height: height)

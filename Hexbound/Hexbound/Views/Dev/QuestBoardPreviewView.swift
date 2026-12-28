@@ -16,10 +16,14 @@ struct QuestBoardPreviewView: View {
         let name: String
         let quests: [Quest]
         var plays = false
-        var near: Quest?
+        var open: QuestBoardDone.Preview?
         var earnsXp = true
         /// Seconds from the screen's first moment to the picture.
         var wait: Double = 5
+        /// Seconds after the picture: a ceremony is read from the film (`film_frames.py`).
+        var film: Double = 0
+        /// The screen of the stop before, some time later.
+        var isLater = false
     }
 
     @Environment(AppState.self) private var appState
@@ -44,10 +48,11 @@ struct QuestBoardPreviewView: View {
 
     private static let walk = [
         Stop(name: "found done", quests: three),
-        Stop(name: "two seals down", quests: three, plays: true, wait: 1.5),
-        Stop(name: "the chest pays", quests: three, plays: true, wait: 3.4),
-        Stop(name: "played to the end", quests: three, plays: true, wait: 8),
-        Stop(name: "a notice up close", quests: three, near: mine),
+        Stop(name: "the board plays", quests: three, plays: true, wait: 0, film: 9),
+        Stop(name: "played to its last seal", quests: three, wait: 1, isLater: true),
+        Stop(name: "a notice up close", quests: three, open: .notice(mine)),
+        Stop(name: "the longest words up close", quests: others, open: .notice(others[1])),
+        Stop(name: "the chest is poked", quests: three, open: .chest),
         Stop(name: "the other quests", quests: others),
         Stop(name: "two quests at the level cap", quests: Array(others.prefix(2)), earnsXp: false)
     ]
@@ -57,7 +62,7 @@ struct QuestBoardPreviewView: View {
             DarkFantasyTheme.bgAbyss.ignoresSafeArea()
             if let stop {
                 QuestBoardDone(quests: stop.quests, bonus: DailyBonusReward(gold: 500, xp: 300, gems: 3),
-                               earnsXp: stop.earnsXp, plays: stop.plays, preview: stop.near)
+                               earnsXp: stop.earnsXp, plays: stop.plays, preview: stop.open)
                     .id(stop.name)
             }
         }
@@ -74,10 +79,12 @@ struct QuestBoardPreviewView: View {
                 appState.currencyFlights.withhold(.gold, 500)
                 appState.currencyFlights.withhold(.gems, 3)
             }
-            stop = next
+            if !next.isLater { stop = next }
             try? await Task.sleep(for: .seconds(next.wait))
             say(next.name)
+            let started = Date.now
             await photographed(index + 1)
+            try? await Task.sleep(for: .seconds(max(0, next.film - Date.now.timeIntervalSince(started))))
         }
         say("end")
     }
