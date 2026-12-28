@@ -219,6 +219,7 @@ struct LevelUpModalView: View {
                     appState.dismissLevelUpModal()
                 } label: {
                     Text("Later")
+                        .font(DarkFantasyTheme.buttonLabelCompact)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
@@ -232,6 +233,7 @@ struct LevelUpModalView: View {
                     appState.openHero(from: appState.mainPath.isEmpty ? .city : .fight, tab: .stats)
                 } label: {
                     Text("Spend Points")
+                        .font(DarkFantasyTheme.buttonLabelCompact)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
