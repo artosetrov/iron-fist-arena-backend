@@ -90,6 +90,8 @@
 		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
 		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
 		D5E1B1A57100000000000003 /* victory_horn.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000002 /* victory_horn.caf */; };
+		D5E1B1A57100000000000103 /* titan_roar.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000102 /* titan_roar.caf */; };
+		D5E1B1A57100000000000105 /* titan_roar_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000104 /* titan_roar_2.caf */; };
 		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
 		D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000000 /* VictoryEmblem.swift */; };
 		7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E13A5F21003693406B79FF /* DuelStands.swift */; };
@@ -919,6 +921,8 @@
 		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
 		D5E1B1A57100000000000002 /* victory_horn.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = victory_horn.caf; sourceTree = "<group>"; };
+		D5E1B1A57100000000000102 /* titan_roar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = titan_roar.caf; sourceTree = "<group>"; };
+		D5E1B1A57100000000000104 /* titan_roar_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = titan_roar_2.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
 		D5E1B1A57100000000000000 /* VictoryEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VictoryEmblem.swift; sourceTree = "<group>"; };
 		F4E13A5F21003693406B79FF /* DuelStands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStands.swift; sourceTree = "<group>"; };
@@ -1983,6 +1987,8 @@
 				D5E1B1A5700000000000005E /* crowd_boo.caf */,
 				D5E1B1A5700000000000005C /* crowd_cheer.caf */,
 				D5E1B1A57100000000000002 /* victory_horn.caf */,
+				D5E1B1A57100000000000102 /* titan_roar.caf */,
+				D5E1B1A57100000000000104 /* titan_roar_2.caf */,
 				FC15BB8FDFD7CC2BEE0A2F98 /* crowd_roar_2.caf */,
 				B698D5CED6FEC43EB2AD372F /* door_creak.caf */,
 				2030DE65D1FAA604E54302E1 /* door_creak_2.caf */,
@@ -3055,6 +3061,8 @@
 				D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */,
 				D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */,
 				D5E1B1A57100000000000003 /* victory_horn.caf in Resources */,
+				D5E1B1A57100000000000103 /* titan_roar.caf in Resources */,
+				D5E1B1A57100000000000105 /* titan_roar_2.caf in Resources */,
 				9B07E5487D407789565B29C8 /* crowd_roar_2.caf in Resources */,
 				9F6F7144900A120991842BF7 /* door_creak.caf in Resources */,
 				AFFACC4C6E727EEE5445B08C /* door_creak_2.caf in Resources */,
