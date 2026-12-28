@@ -560,7 +560,7 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
 ### R23. What lies about beyond the wall
 
@@ -598,6 +598,7 @@ Quick reference for code reviewers:
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
+| R6.7 | `ACCOUNT_DAY`, `ACCOUNT_USES` (`account-day.ts`), `HERO_SLOTS`, `HEROES_A_DAY` (`hero-slots.ts`) |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |
