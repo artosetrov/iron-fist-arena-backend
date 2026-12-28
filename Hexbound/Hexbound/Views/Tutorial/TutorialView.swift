@@ -535,7 +535,7 @@ private struct RewardTile: View {
             valueText
             labelText
         }
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
         .forgedPanel(small: true, glow: tint.opacity(0.22))
         .accessibilityElement(children: .combine)
@@ -562,6 +562,7 @@ private struct RewardTile: View {
             .font(DarkFantasyTheme.body.weight(.semibold))
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }
 

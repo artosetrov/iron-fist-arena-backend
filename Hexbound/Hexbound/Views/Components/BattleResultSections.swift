@@ -526,7 +526,7 @@ extension BattleResultCardView {
                 .monospacedDigit()
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: side)
         // Your blows lean in from the left, theirs from the right.
         .padding(.leading, mine ? 0 : LayoutConstants.spaceLG)
@@ -756,6 +756,7 @@ extension BattleResultCardView {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

@@ -541,7 +541,7 @@ struct DungeonRoomDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM + 2)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .background(ForgedPanel(small: true))
             .accessibilityElement(children: .combine)
         }
@@ -667,5 +667,6 @@ struct DungeonBarTitle: View {
             .foregroundStyle(color)
             .tracking(0.5)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }

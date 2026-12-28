@@ -45,6 +45,7 @@ Read and verify against:
 - No one-off styles that should be components?
 - Icons consistent in style and size?
 - Spacing consistent with LayoutConstants?
+- Words clear of their frame, prototypes too (`Hexbound/CLAUDE.md` → *Spacing in new interface*)?
 
 ## Output Format
 ```

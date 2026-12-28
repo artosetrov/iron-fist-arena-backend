@@ -146,9 +146,12 @@ struct MedallionCounter: View {
             ForgedPlate(family: .smoke)
                 .overlay {
                     if isLow {
+                        // Only the opacity is animated. An endless `.animation(_:value:)` caught the
+                        // plate's place too, and it swung beside the counter (2026-12-28).
                         ForgedPlate(family: .crimson)
-                            .opacity(blinks || reduceMotion ? 1 : 0)
-                            .animation(blinks ? MotionConstants.lowBlink : nil, value: blinks)
+                            .animation(blinks ? MotionConstants.lowBlink : nil) { plate in
+                                plate.opacity(blinks || reduceMotion ? 1 : 0)
+                            }
                     }
                 }
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)

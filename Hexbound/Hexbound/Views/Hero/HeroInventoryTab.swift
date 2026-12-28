@@ -121,6 +121,7 @@ extension HeroDetailView {
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(canAfford ? "Fix before a fight" : "Not enough gold")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(canAfford ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textDanger)

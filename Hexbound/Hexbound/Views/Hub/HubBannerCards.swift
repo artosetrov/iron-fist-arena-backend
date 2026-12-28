@@ -44,7 +44,7 @@ struct FirstWinBonusCard: View {
             }
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: DarkFantasyTheme.gold)
             .glowPulse(color: DarkFantasyTheme.gold, intensity: 0.25)
             .accessibilityElement(children: .combine)
@@ -105,6 +105,7 @@ struct BattleInviteBanner: View {
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 
                 Spacer(minLength: LayoutConstants.spaceXS)
@@ -508,7 +509,7 @@ struct ForgedBannerStrip: ViewModifier {
         content
             .padding(.leading, LayoutConstants.spaceSM)
             .padding(.trailing, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: tint)
     }
 }

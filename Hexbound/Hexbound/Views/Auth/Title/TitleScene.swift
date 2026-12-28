@@ -21,8 +21,8 @@ struct TitleScene {
     var roaredAt: Double = -99
     /// A screen shorter than the stage: the door and the five stand higher by this much.
     var lift: Double = 0
-    /// Something stands in front of the five, the last hero's plate: they come up to be
-    /// seen over it. The door stays.
+    /// A plate stands in front of the five, up to their heads: they come up to be seen
+    /// over it. The door stays.
     var rise: Double = 0
     /// Reduce Motion: one drawn moment.
     var isStill = false

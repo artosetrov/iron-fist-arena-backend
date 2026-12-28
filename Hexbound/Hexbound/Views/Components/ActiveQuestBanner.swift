@@ -216,7 +216,7 @@ struct ActiveQuestBanner: View {
         // the safe-area gap.
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         // A forged strip like the hub's First Win Bonus (Art, 2026-12-22).
         .forgedWell(tint: DarkFantasyTheme.gold)
     }

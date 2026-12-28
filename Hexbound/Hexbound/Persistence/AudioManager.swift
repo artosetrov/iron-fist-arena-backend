@@ -69,6 +69,8 @@ final class AudioManager {
         case sting
         /// A strike in the duel: the track steps back so the blow is heard.
         case blow
+        /// He Who Remembers roars on the title: the theme gets out of his way.
+        case roar
 
         var fraction: Float {
             switch self {
@@ -78,6 +80,7 @@ final class AudioManager {
             case .ceremony: 0.06
             case .sting: 0.15
             case .blow: 0.35
+            case .roar: 0.12
             }
         }
     }
@@ -144,7 +147,7 @@ final class AudioManager {
     /// No scene of a fight or a dungeon is on screen any more: a duck one of them
     /// forgot must not keep the music down for good.
     func releaseSceneDucks() {
-        for reason in [BGMDuckReason.world, .finale, .blow] { restoreBGM(for: reason) }
+        for reason in [BGMDuckReason.world, .finale, .blow, .roar] { restoreBGM(for: reason) }
     }
 
     // MARK: - Audio Session
