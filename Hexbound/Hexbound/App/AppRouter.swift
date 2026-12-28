@@ -110,6 +110,8 @@ enum AppRoute: Hashable, Codable {
     // Quests & Achievements
     case dailyLogin
     case dailyQuests
+    /// The Library from its circle; `dailyQuests` is the same room with the quest book open.
+    case library
     case achievements
 
     // Leaderboard
@@ -298,13 +300,14 @@ struct MainRouterView: View {
         // Quests & Achievements
         case .dailyLogin: DailyLoginDetailView() // BUG-53: route is legacy — modal is now a root overlay driven by appState.showDailyLoginPopup. Keep the case for the dev screen catalog.
         case .dailyQuests: DailyQuestsDetailView()
+        case .library: DailyQuestsDetailView(opensToday: false)
         case .achievements: AchievementsDetailView().keeperTalk("chronicle")
         
         // Leaderboard
-        case .leaderboard: LeaderboardDetailView().keeperTalk("umber")
+        case .leaderboard: LeaderboardDetailView().keeperTalk("umber").storyHears(.names)
         
         // Battle Pass
-        case .battlePass: BattlePassDetailView().keeperTalk("herald")
+        case .battlePass: BattlePassDetailView().keeperTalk("herald").storyHears(.season)
         
         // Session Summary
         case .sessionSummary(let characterId):

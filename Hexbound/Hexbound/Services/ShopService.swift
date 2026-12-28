@@ -171,9 +171,10 @@ final class ShopService {
             refreshInventoryInBackground()
             return true
         } catch let error as APIError {
-            if case .clientError(_, let message, _) = error {
+            switch error {
+            case .clientError(_, let message, _), .rateLimited(let message):
                 appState.showToast(message, type: .error)
-            } else {
+            default:
                 appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
             }
             return false
@@ -264,6 +265,8 @@ final class ShopService {
             )
             let (gold, gems) = resolvedCurrency(fromGold: response.gold, gems: response.gems, nested: response.character)
             if updatesWallet { applyCharacterCurrency(gold: gold, gems: gems) }
+            // The server counts repairs toward Big Spender.
+            appState.invalidateCache("quests")
             return RepairResult(
                 repairCost: response.repairCost, gold: gold, gems: gems,
                 newDurability: response.inventoryItem.durability,

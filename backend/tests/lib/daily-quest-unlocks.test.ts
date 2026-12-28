@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { QuestType } from '@prisma/client'
 import {
   DAILY_QUEST_COUNT,
+  FIGHT_QUEST_BELOW_LEVEL,
   isDailyQuestOpenAt,
   pickDailyQuests,
 } from '@/lib/game/daily-quest-unlocks'
@@ -94,7 +95,27 @@ describe('pickDailyQuests', () => {
     expect(atMine).toEqual(new Set(typesOf(STORE_POOL)))
   })
 
-  it('draws every open quest about equally often', () => {
+  it('always gives a newcomer a quest about won fights', () => {
+    for (let level = 1; level < FIGHT_QUEST_BELOW_LEVEL; level++) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const types = typesOf(pickDailyQuests(STORE_POOL, level, seededRandom(seed)))
+        expect(types).toContain('pvp_wins')
+        expect(new Set(types).size).toBe(DAILY_QUEST_COUNT)
+      }
+    }
+    const later = Array.from({ length: 300 }, (_, seed) =>
+      typesOf(pickDailyQuests(STORE_POOL, FIGHT_QUEST_BELOW_LEVEL, seededRandom(seed + 1))))
+    expect(later.some((types) => !types.includes('pvp_wins'))).toBe(true)
+  })
+
+  it('gives a newcomer no fight quest when the admin took it out of the pool', () => {
+    const pool = STORE_POOL.filter((quest) => quest.questType !== 'pvp_wins')
+    const types = typesOf(pickDailyQuests(pool, 1, seededRandom(1)))
+    expect(types).toHaveLength(DAILY_QUEST_COUNT)
+    expect(types).not.toContain('pvp_wins')
+  })
+
+  it('draws the other open quests about equally often', () => {
     const counts = new Map<QuestType, number>()
     const draws = 6000
     const random = seededRandom(20261219)
@@ -103,10 +124,11 @@ describe('pickDailyQuests', () => {
         counts.set(questType, (counts.get(questType) ?? 0) + 1)
       }
     }
-    // Three of four quests a day: each is drawn on 75% of days.
-    for (const questType of FROM_LEVEL_ONE) {
-      expect((counts.get(questType) ?? 0) / draws).toBeGreaterThan(0.72)
-      expect((counts.get(questType) ?? 0) / draws).toBeLessThan(0.78)
+    // The fight quest every day, two of the other three beside it.
+    expect(counts.get('pvp_wins')).toBe(draws)
+    for (const questType of FROM_LEVEL_ONE.filter((type) => type !== 'pvp_wins')) {
+      expect((counts.get(questType) ?? 0) / draws).toBeGreaterThan(0.64)
+      expect((counts.get(questType) ?? 0) / draws).toBeLessThan(0.7)
     }
   })
 

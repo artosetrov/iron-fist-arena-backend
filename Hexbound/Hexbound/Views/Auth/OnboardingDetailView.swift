@@ -417,21 +417,23 @@ struct ForgeChoiceTile: View {
     let height: CGFloat
     let action: () -> Void
 
+    /// The art's square against the plate's height, and the plate's bottom rim
+    /// it stands on: about 9 pt climb over the top, inside the row's own gap.
+    private static let artScale: CGFloat = 1.06
+    private static let artFoot: CGFloat = 5
+
     var body: some View {
         Button(action: action) {
             // The kit's small forged panel; the chosen one wears the slot's gold
             // corners and the accent's light (2026-12-19, Art: "более кастомно").
             // Icon in the forged tile, the name under it on the open table:
             // inside, five tiles left ~50 pt and "Human" ran into the rim
-            // (Art, 2026-12-21: "не влезают названия"). The chosen one is lit by
-            // its gold corners only; the rest sink into shade.
+            // (Art, 2026-12-21: "не влезают названия"). The face or the weapon
+            // fills the plate and climbs over its top rim (Art, 2026-12-28:
+            // "мелкие и не читабельные"); the chosen one steps forward in full
+            // light, the rest stand a little back in the shade, still readable.
             VStack(spacing: LayoutConstants.spaceXS) {
-                Image(asset)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: height * 0.62, height: height * 0.62)
-                    .opacity(isSelected ? 1 : 0.6)
-                    .saturation(isSelected ? 1 : 0.5)
+                Color.clear
                     .frame(maxWidth: .infinity)
                     .frame(height: height)
                     .forgedPanel(small: true)
@@ -443,6 +445,20 @@ struct ForgeChoiceTile: View {
                             .allowsHitTesting(false)
                         }
                     }
+                    .overlay(alignment: .bottom) {
+                        Image(decorative: asset)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: height * Self.artScale, height: height * Self.artScale)
+                            .saturation(isSelected ? 1 : 0.8)
+                            .colorMultiply(isSelected ? .white : DarkFantasyTheme.forgeTileShade)
+                            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 2, y: 2)
+                            .scaleEffect(isSelected ? 1 : 0.88, anchor: .bottom)
+                            .padding(.bottom, Self.artFoot)
+                            .allowsHitTesting(false)
+                    }
+                    .contentShape(Rectangle())
                 Text(title)
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(isSelected ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)

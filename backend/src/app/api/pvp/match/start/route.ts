@@ -466,7 +466,10 @@ export async function POST(req: NextRequest) {
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && !isDescent && !isFriendly && !isDeed && preHp < minHp) {
+    // Nor does it to a duel with another hero: that one starts at full HP (Art,
+    // 2026-12-28), and gear that raised max HP after a fight could shut the arena.
+    const needsRestHp = opponentType !== 'pvp' && opponentType !== 'bot' && !isRush && !isDescent && !isFriendly && !isDeed
+    if (needsRestHp && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
@@ -639,7 +642,7 @@ export async function POST(req: NextRequest) {
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
       const lockedMinHp = minFightHp(locked.max_hp)
-      if (!isRush && !isDescent && !isFriendly && !isDeed && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      if (needsRestHp && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,

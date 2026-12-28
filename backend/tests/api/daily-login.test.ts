@@ -14,6 +14,11 @@ const { prismaMock } = vi.hoisted(() => ({
     $transaction: vi.fn(),
   },
 }))
+// The enum by hand: it is missing where the client was not generated.
+vi.mock('@prisma/client', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  ConsumableType: { stamina_potion_small: 'stamina_potion_small' },
+}))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'me' })) }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
@@ -32,12 +37,13 @@ const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000)
 const row = (over: Partial<Tribute> = {}): Tribute => ({ currentDay: 1, streak: 0, totalClaims: 0, lastClaimDate: null, ...over })
 
 /** An account: its heroes' rows and its marks, kept from one claim to the next. */
-function account(rows: Record<string, Tribute>, marks = markTable()) {
+function account(rows: Record<string, Tribute>, marks = markTable(), slots = 20) {
   const heroes = Object.keys(rows)
+  const bag: string[] = []
   const user = { update: vi.fn(async () => ({})), findUnique: vi.fn(async () => null) }
   const tx = {
     $queryRawUnsafe: vi.fn(async () => [{ id: 'me', gold: 700, gems: 9 }]),
-    character: { findMany: vi.fn(async () => heroes.map((id) => ({ id }))) },
+    character: { findMany: vi.fn(async () => heroes.map((id) => ({ id }))), update: vi.fn(async () => ({})) },
     dailyLoginReward: {
       createMany: vi.fn(async ({ data }: { data: Array<{ characterId: string }> }) => {
         for (const d of data) rows[d.characterId] ??= row()
@@ -50,6 +56,16 @@ function account(rows: Record<string, Tribute>, marks = markTable()) {
     milestoneClaim: marks,
     user,
     consumableInventory: { upsert: vi.fn(async () => ({})) },
+    $queryRaw: vi.fn(async () => [{ inventory_slots: slots }]),
+    item: { findUnique: vi.fn(async ({ where }: { where: { catalogId: string } }) => ({
+      id: where.catalogId, itemName: 'Silver Ring', itemType: 'ring', rarity: 'uncommon', itemLevel: 3,
+      baseStats: { luk: 3, agi: 2 }, imageKey: where.catalogId, imageUrl: null, sellPrice: 63,
+    })) },
+    equipmentInventory: {
+      count: vi.fn(async () => bag.length),
+      create: vi.fn(async ({ data }: { data: { itemId: string } }) => { bag.push(data.itemId); return { id: 'new' } }),
+    },
+    bag,
   }
   prismaMock.character.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) => (
     where.id in rows ? { id: where.id, userId: 'me' } : null))
@@ -58,6 +74,7 @@ function account(rows: Record<string, Tribute>, marks = markTable()) {
   prismaMock.$transaction.mockImplementation(async (run: (t: typeof tx) => unknown) => run(tx))
   return tx
 }
+const ring = { name: 'Silver Ring', rarity: 'uncommon', imageKey: 'ring_silver', isShard: false }
 const take = (hero: string) =>
   claim(makeNextRequest('http://localhost/api', { method: 'POST', body: JSON.stringify({ character_id: hero }) }))
 const ask = async (hero: string) => (await status(makeNextRequest(`http://localhost/api?character_id=${hero}`))).json()
@@ -67,7 +84,7 @@ beforeEach(() => vi.clearAllMocks())
 describe('the daily tribute', () => {
   it('pays the account once, whichever of its heroes opens the chest', async () => {
     const tx = account({ a: row(), b: row() })
-    expect(await ask('b')).toEqual({ currentDay: 1, streak: 0, totalClaims: 0, lastClaimDate: null, canClaim: true })
+    expect(await ask('b')).toEqual({ currentDay: 1, streak: 0, totalClaims: 0, lastClaimDate: null, canClaim: true, dayTwoGift: ring })
     const first = await take('a')
     expect(first.status).toBe(200)
     expect(await first.json()).toMatchObject({ reward: { type: 'gold', amount: 150 }, currentDay: 2, streak: 1, totalClaims: 1, canClaim: false })
@@ -97,6 +114,52 @@ describe('the daily tribute', () => {
     marks.rows[0].claimedAt = ago(21)
     expect(await (await take('fresh')).json()).toMatchObject({ reward: { amount: 150 }, streak: 1 })
     expect(marks.rows).toEqual([{ userId: 'me', milestoneLevel: ACCOUNT_DAY.tribute, claimedAt: expect.any(Date) }])
+  })
+})
+
+describe("the second day's gift", () => {
+  const dayTwo = (over: Partial<Tribute> = {}) => row({ currentDay: 2, streak: 1, totalClaims: 1, lastClaimDate: ago(24), ...over })
+
+  it('is promised on the first day and lies beside the potion on the second', async () => {
+    const tx = account({ a: row() })
+    expect(await (await take('a')).json()).toMatchObject({ gift: null, dayTwoGift: ring })
+    expect(tx.bag).toEqual([])
+
+    const next = account({ a: dayTwo() })
+    expect(await (await take('a')).json()).toMatchObject({
+      reward: { type: 'consumable', itemId: 'stamina_potion_small' }, gift: ring, dayTwoGift: null, currentDay: 3,
+    })
+    expect(next.bag).toEqual(['ring_silver'])
+    expect(await ask('a')).toMatchObject({ dayTwoGift: null })
+  })
+
+  it('comes once to an account, however often he starts the week again', async () => {
+    const marks = markTable()
+    account({ a: dayTwo() }, marks)
+    await take('a')
+    marks.rows.find((r) => r.milestoneLevel === ACCOUNT_DAY.tribute)!.claimedAt = ago(24)
+    const again = account({ a: dayTwo({ totalClaims: 3 }) }, marks)
+    const body = await (await take('a')).json()
+    expect(body).toMatchObject({ reward: { type: 'consumable' }, gift: null })
+    expect(again.bag).toEqual([])
+  })
+
+  it('is for newcomers: an old account gets the potion alone', async () => {
+    const tx = account({ a: dayTwo({ totalClaims: 40 }) })
+    expect(await ask('a')).toMatchObject({ dayTwoGift: null })
+    expect(await (await take('a')).json()).toMatchObject({ gift: null })
+    expect(tx.bag).toEqual([])
+  })
+
+  it('gives whoever is promised it: the last count that sees it can still take it', async () => {
+    account({ a: dayTwo({ totalClaims: 6 }) })
+    expect(await ask('a')).toMatchObject({ dayTwoGift: ring })
+    expect(await (await take('a')).json()).toMatchObject({ gift: ring })
+  })
+
+  it('turns into a shard when the bag is full, and says so', async () => {
+    account({ a: dayTwo() }, markTable(), 0)
+    expect(await (await take('a')).json()).toMatchObject({ gift: { name: 'Common Shard', isShard: true } })
   })
 })
 

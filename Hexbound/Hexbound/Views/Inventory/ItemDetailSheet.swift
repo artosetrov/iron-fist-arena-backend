@@ -40,6 +40,8 @@ struct ItemDetailSheet: View {
     var onWithdraw: (() -> Void)? = nil
     /// The hero's stamina and its cap — a stamina potion shows what it restores.
     var heroStamina: (current: Int, max: Int)? = nil
+    /// Stamina potions the hero has drunk today; nil when not known.
+    var staminaPotionsToday: Int? = nil
     /// The hero's health and its cap — a health potion shows what it restores.
     var heroHealth: (current: Int, max: Int)? = nil
     /// The blacksmith's verdict, shown on the card. The card stays open while
@@ -185,8 +187,9 @@ struct ItemDetailSheet: View {
         return dur < maxDur
     }
     /// Worn far enough that repairing is the next thing to do.
+    static let wornFraction = 0.3
     var isWorn: Bool {
-        hasDurability && !isBroken && durabilityFraction <= 0.3
+        hasDurability && !isBroken && durabilityFraction <= Self.wornFraction
     }
     var repairCost: Int { item.repairCost ?? 0 }
     var durabilityFraction: Double {

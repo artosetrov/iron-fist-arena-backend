@@ -266,12 +266,13 @@ struct CurrencyPurchaseView: View {
             }
             if case .premium = offer.kind {
                 if store.isPremium { return (offer, HoardTagText(main: .word("Active"))) }
-                return (offer, HoardTagText(main: priceTag(offer), note: "a month"))
+                return (offer, HoardTagText(main: priceTag(offer), note: "Premium, monthly"))
             }
             if case .gemCard = offer.kind, offers.gemCard.active {
                 let days = offers.gemCard.daysRemaining
                 return (offer, HoardTagText(main: priceTag(offer), note: days == 1 ? "1 day left" : "\(days) days left"))
             }
+            if case .gemCard = offer.kind { return (offer, HoardTagText(main: priceTag(offer), note: "Gem Card")) }
             return (offer, HoardTagText(main: priceTag(offer)))
         }
     }

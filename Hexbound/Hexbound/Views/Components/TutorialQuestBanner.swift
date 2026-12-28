@@ -178,7 +178,7 @@ struct QuestMedallionIcon: View {
         return min(CGFloat(progress) / CGFloat(target), 1)
     }
 
-    private var ringColor: Color { isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.goldBright }
+    private let ringColor = DarkFantasyTheme.goldBright
 
     var body: some View {
         Button {
@@ -210,15 +210,20 @@ struct QuestMedallionIcon: View {
                         .animation(MotionConstants.smooth, value: fraction)
                 }
 
-                Text(isCompleted ? "!" : "\(progress)/\(target)")
-                    .font(DarkFantasyTheme.badge)
-                    .monospacedDigit()
-                    .foregroundStyle(isCompleted ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.goldBright)
-                    .padding(.horizontal, LayoutConstants.spaceXS)
-                    .padding(.vertical, LayoutConstants.space2XS)
-                    .background(Capsule().fill(isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.bgAbyss.opacity(0.9)))
-                    .overlay(Capsule().stroke(ringColor.opacity(0.7), lineWidth: 1))
-                    .offset(x: LayoutConstants.spaceXS, y: -LayoutConstants.space2XS)
+                // The stud means "take it": a quest under way shows only how far it is.
+                if isCompleted {
+                    CountStud(mark: "!")
+                } else {
+                    Text("\(progress)/\(target)")
+                        .font(DarkFantasyTheme.badge)
+                        .monospacedDigit()
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .padding(.horizontal, LayoutConstants.spaceXS)
+                        .padding(.vertical, LayoutConstants.space2XS)
+                        .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(0.9)))
+                        .overlay(Capsule().stroke(ringColor.opacity(0.7), lineWidth: 1))
+                        .offset(x: LayoutConstants.spaceXS, y: -LayoutConstants.space2XS)
+                }
             }
             .frame(width: size + LayoutConstants.spaceSM, height: size + LayoutConstants.spaceSM)
             .contentShape(Circle())

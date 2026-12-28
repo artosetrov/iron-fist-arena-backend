@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "quest-thing-rat.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "quest-thing-rat@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "quest-thing-rat@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

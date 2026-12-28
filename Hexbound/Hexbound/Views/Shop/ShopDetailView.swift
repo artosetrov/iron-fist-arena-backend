@@ -481,6 +481,7 @@ struct ShopDetailView: View {
                 playerLevel: vm.gearLevel,
                 currentMaxHp: appState.currentCharacter?.maxHp,
                 heroStamina: appState.currentCharacter.map { (current: $0.currentStamina, max: $0.maxStamina) },
+                staminaPotionsToday: appState.currentCharacter?.staminaPotionsToday,
                 heroHealth: appState.currentCharacter.map { (current: $0.currentHp, max: $0.maxHp) }
             )
             .transition(.opacity)

@@ -102,6 +102,8 @@ enum AppConstants {
 
     // DEPRECATED: use cache.gameConfig.maxStamina — unused fallback, pending W4 removal
     static let maxStamina = 180
+    /// Stamina potions of any size a hero may drink per UTC day (`STAMINA_POTION_DR.DAILY_CAP`).
+    static let staminaPotionsPerDay = 2
     // DEPRECATED: use cache.gameConfig.freePvpPerDay — migrated 2026-04-09 (W1.D3), kept as fallback
     static let freePvpPerDay = 3
     // DEPRECATED: use cache.gameConfig.pvpStaminaCost — pending full migration in W4
@@ -109,6 +111,8 @@ enum AppConstants {
     // Fallback for cache.gameConfig.firstWinGoldMult / firstWinXpMult — mirrors FIRST_WIN_BONUS
     // (used before the first /game/init, and with a server that does not send them yet)
     static let firstWinMultiplier: Double = 2
+    // Fallback for cache.gameConfig.winStreakBonuses — mirrors WIN_STREAK_BONUSES
+    static let winStreakBonuses: [Double] = [0, 0, 0, 0.15, 0.15, 0.3, 0.3, 0.3, 0.5, 0.5, 0.5]
     // Fallback for cache.gameConfig.staminaRegenMinutes — mirrors STAMINA.REGEN_INTERVAL_MINUTES
     static let staminaRegenMinutes = 8
 

@@ -216,6 +216,10 @@ enum RewardCardLayout {
     /// won duel with a drop must show the drop (QA 2026-12-24).
     static let scrollingArtRatio: CGFloat = 0.30
 
+    /// A hero smaller than this under the crest is not drawn at all: the title
+    /// covers all of it but the hair.
+    static let minimalHero: CGFloat = 56
+
     /// Loot: 72 pt tiles, three to a row, each in an 80 pt column with its name
     /// under it — three columns fit the narrowest card's content (about 259 pt).
     static let lootTile: CGFloat = 72

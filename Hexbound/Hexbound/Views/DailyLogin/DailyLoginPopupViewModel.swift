@@ -92,6 +92,8 @@ final class DailyLoginPopupViewModel {
         // snapshot survives the server pushing `loginData.currentDay` forward.
         justClaimedDay = currentDay
 
+        let expectedGift = currentDay == 2 ? data.dayTwoGift : nil
+
         // Optimistic status: the streak grows (or restarts) on the tap, the
         // way the server will write it (daily-login/claim: reset → 1, else +1).
         loginData = DailyLoginData(
@@ -99,7 +101,8 @@ final class DailyLoginPopupViewModel {
             streak: Self.streakResets(data) ? 1 : data.streak + 1,
             totalClaims: data.totalClaims + 1,
             lastClaimDate: ISO8601DateFormatter().string(from: Date()),
-            canClaim: false
+            canClaim: false,
+            dayTwoGift: expectedGift == nil ? data.dayTwoGift : nil
         )
 
         // Optimistic UI: show claimed state INSTANTLY
@@ -123,7 +126,7 @@ final class DailyLoginPopupViewModel {
             )
         } ?? .none
         let optimisticConfig: ClaimRewardConfig? = expectedDef.map {
-            buildClaimRewardConfig(def: $0, premiumGems: 0, claimedDay: currentDay)
+            buildClaimRewardConfig(def: $0, premiumGems: 0, claimedDay: currentDay, gift: expectedGift)
         }
         if let optimisticConfig {
             revealAfterChestOpens(optimisticConfig)
@@ -142,15 +145,17 @@ final class DailyLoginPopupViewModel {
                 let sameReward = expectedDef.map {
                     $0.type == grantedDef.type && $0.amount == grantedDef.amount && $0.itemId == grantedDef.itemId
                 } ?? false
-                if !sameReward {
-                    // Server claimed a different day (streak reset) — show
+                if !sameReward || claimResponse.gift != expectedGift {
+                    // Server claimed a different day (streak reset), or the bag was
+                    // full and the gift came as a shard — show
                     // what was actually granted.
                     let grantedDay = claimResponse.currentDay == 1 ? 7 : claimResponse.currentDay - 1
                     justClaimedDay = grantedDay
                     replaceRewardConfig(buildClaimRewardConfig(
                         def: grantedDef,
                         premiumGems: claimResponse.premiumGemsAwarded,
-                        claimedDay: grantedDay
+                        claimedDay: grantedDay,
+                        gift: claimResponse.gift
                     ))
                 } else if claimResponse.premiumGemsAwarded > 0 {
                     appState.showToast(
@@ -266,6 +271,13 @@ final class DailyLoginPopupViewModel {
         hasClaimed ? displayDay : max(0, displayDay - 1)
     }
 
+    /// The gift while it is still under a lid: tomorrow's, or today's unopened.
+    var giftAhead: (gift: TributeGift, isToday: Bool)? {
+        guard let gift = loginData?.dayTwoGift else { return nil }
+        if displayDay == 2, !hasClaimed { return (gift, true) }
+        return tomorrowDay == 2 ? (gift, false) : nil
+    }
+
     var nextDayReward: DailyReward? {
         DailyReward.rewards(from: cache).first(where: { $0.day == tomorrowDay })
     }
@@ -277,7 +289,8 @@ final class DailyLoginPopupViewModel {
     private func buildClaimRewardConfig(
         def reward: DailyLoginRewardDef,
         premiumGems: Int,
-        claimedDay: Int
+        claimedDay: Int,
+        gift: TributeGift? = nil
     ) -> ClaimRewardConfig {
         var goldReward = 0
         var gemsReward = premiumGems
@@ -302,6 +315,19 @@ final class DailyLoginPopupViewModel {
             ]
         default:
             break
+        }
+
+        if let gift {
+            // The ring before the potion: it is what he came back for.
+            lootItems.insert(ClaimLootItem(
+                id: "daily-login-gift",
+                name: gift.name,
+                quantity: 1,
+                imageKey: gift.imageKey,
+                fallbackIcon: gift.isShard ? GameIcon.shard : "shippingbox",
+                rarity: gift.itemRarity,
+                rarityColor: DarkFantasyTheme.rarityColor(for: gift.itemRarity)
+            ), at: 0)
         }
 
         return ClaimRewardConfig(

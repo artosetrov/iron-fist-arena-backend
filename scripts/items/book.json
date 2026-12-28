@@ -175,18 +175,18 @@
 "level": 1
 },
 "tank": {
-"title": "Tank",
-"titleRu": "Танк",
+"title": "Guardian",
+"titleRu": "Страж",
 "level": 1
 },
 "mage": {
-"title": "Mage",
-"titleRu": "Маг",
+"title": "Warlock",
+"titleRu": "Варлок",
 "level": 1
 },
 "rogue": {
-"title": "Rogue",
-"titleRu": "Разбойник",
+"title": "Assassin",
+"titleRu": "Ассасин",
 "level": 1
 },
 "rothgars-castle": {

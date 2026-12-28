@@ -36,7 +36,10 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { email, password, username } = body
+    const { password, username } = body
+    // Supabase keeps addresses in lower case; the same here, or "Ann@x.com" and
+    // "ann@x.com" look like two free addresses.
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
 
     if (!email || !password) {
       return NextResponse.json(

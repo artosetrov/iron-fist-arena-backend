@@ -23,6 +23,8 @@ import SwiftUI
 /// boss's own page and on a rival's.
 /// `finger-drop`, the same way: a finger of the hand out of a boss, the fifth one, his page.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `hooks`, the same way: won duels with the streak's line, the session, levels with "Spend Points",
+/// the hero on his Status tab, the tribute with the second day's gift.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
@@ -56,6 +58,7 @@ struct DuelPreviewView: View {
     @State private var asked: Int?
     @State private var bindScreen: String?
     @State private var lossScreen: String?
+    @State private var hook: String?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
@@ -99,6 +102,7 @@ struct DuelPreviewView: View {
                     NavigationStack { CombatResultDetailView() }.id(lossScreen)
                 }
             }
+            if let hook { hookScreen(hook).id(hook) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -265,6 +269,36 @@ struct DuelPreviewView: View {
                 }
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("hooks") {
+                appState.levelUpStatPoints = 3
+                appState.levelUpPassivePoints = 1
+                appState.currentCharacter?.statPoints = 3
+                for (name, run) in [("hooks win one", 1), ("hooks win two", 2)] {
+                    appState.currentCharacter?.pvpWinStreak = run
+                    appState.combatResult = Self.wonDuel(isFirst: run == 1)
+                    hook = name
+                    await Self.lateScreen(name)
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                appState.combatResult = nil
+                for name in ["hooks session", "hooks level 2", "hooks level 4", "hooks level 6", "hooks hero", "hooks tribute one", "hooks tribute eve", "hooks tribute two"] {
+                    if name.hasPrefix("hooks level") { appState.levelUpNewLevel = Int(name.suffix(1)) ?? 2 }
+                    if name == "hooks hero" { appState.heroTabToOpen = .stats; appState.heroPlace = .fight }
+                    if name.hasPrefix("hooks tribute") {
+                        let isTwo = name.hasSuffix("two"), isEve = name.hasSuffix("eve")
+                        appState.cachedDailyLogin = DailyLoginData(
+                            currentDay: isTwo || isEve ? 2 : 1, streak: isTwo || isEve ? 1 : 0, totalClaims: isTwo || isEve ? 1 : 0,
+                            lastClaimDate: isTwo ? ISO8601DateFormatter().string(from: Date().addingTimeInterval(-86_400))
+                                : isEve ? ISO8601DateFormatter().string(from: Date()) : nil,
+                            canClaim: !isEve,
+                            dayTwoGift: TributeGift(name: "Silver Ring", rarity: "uncommon", imageKey: "ring_silver", isShard: false))
+                    }
+                    hook = name
+                    await Self.lateScreen(name)
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                return Self.write("[tour] end")
+            }
             if Self.scenes.contains("title") || Self.scenes.contains("title-scene") {
                 for pose in Self.titleMoments + (Self.scenes.contains("title") ? Self.titlePoses : []) {
                     title = nil
@@ -285,6 +319,37 @@ struct DuelPreviewView: View {
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
         }
+    }
+
+    @ViewBuilder
+    private func hookScreen(_ name: String) -> some View {
+        if name.hasPrefix("hooks win") {
+            NavigationStack { CombatResultDetailView() }
+        } else if name.hasPrefix("hooks level") {
+            LevelUpModalView()
+        } else if name == "hooks hero" {
+            NavigationStack { HeroDetailView() }
+        } else if name == "hooks session" {
+            SessionSummaryView(characterId: "p", shown: SessionSummaryData(
+                matchesPlayed: 2, wins: 2, losses: 0, goldEarned: 1312, xpEarned: 624, ratingChange: 41, itemsGained: 0,
+                questsCompleted: 0, questsTotal: 3, results: ["W", "W"],
+                rating: SessionRating(current: 1041, tierKey: "bronze", division: "II", label: "Bronze II",
+                                      nextLabel: "Bronze I", pointsToNext: 59, progress: 0.41),
+                quests: nil, loot: nil)) {}
+        } else {
+            DailyLoginDetailView()
+        }
+    }
+
+    /// A won duel with an arena bot, the day's first or not.
+    private static func wonDuel(isFirst: Bool) -> CombatData {
+        let lost = lostDuel(isFree: false)
+        let result = CombatResultInfo(
+            isWin: true, winnerId: lost.player.id, goldReward: isFirst ? 416 : 208, xpReward: isFirst ? 208 : 104, turnsTaken: 14,
+            ratingChange: 20, ratingBefore: 1000, ratingAfter: 1020, tierChange: nil, firstWinBonus: isFirst,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil, freeRematch: nil)
+        return CombatData(player: lost.player, enemy: lost.enemy, combatLog: lost.combatLog, result: result,
+                          source: "bot", matchId: isFirst ? "preview-3" : "preview-4")
     }
 
     /// A duel lost with the rival on his last 4 HP.

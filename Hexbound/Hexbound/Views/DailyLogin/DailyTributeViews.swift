@@ -78,6 +78,52 @@ struct TributeRewardIcon: View {
     }
 }
 
+// MARK: - The second day's gift
+
+/// A thing under tomorrow's lid: its outline, not its name. Day two paid one
+/// potion, and nobody comes back for a potion (2026-12-28).
+struct TributeGiftLine: View {
+    let gift: TributeGift
+    let isToday: Bool
+    let chest: TributeChest
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            outline
+                .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(isToday ? "Today: something to wear" : "Tomorrow: something to wear")
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text("\(gift.itemRarity.rawValue.capitalized) · in the \(chest.phrase)")
+                    .foregroundStyle(DarkFantasyTheme.rarityColor(for: gift.itemRarity))
+            }
+            .font(DarkFantasyTheme.body)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Black against a glow of its rarity.
+    @ViewBuilder
+    private var outline: some View {
+        if let key = gift.imageKey, UIImage(named: key) != nil {
+            Image(decorative: key)
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .foregroundStyle(DarkFantasyTheme.bgAbyss)
+                .shadow(color: DarkFantasyTheme.rarityColor(for: gift.itemRarity), radius: 1)
+                .shadow(color: DarkFantasyTheme.rarityColor(for: gift.itemRarity).opacity(0.9), radius: 5)
+        } else {
+            Image(decorative: "hud-gift")
+                .resizable()
+                .scaledToFit()
+        }
+    }
+}
+
 // MARK: - Streak pill
 
 /// "3-day streak · keep it lit" under the day title.

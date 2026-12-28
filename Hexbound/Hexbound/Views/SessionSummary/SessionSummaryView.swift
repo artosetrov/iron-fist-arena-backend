@@ -8,9 +8,12 @@ import SwiftUI
 /// itself only after a series of fights (`AppState.leaveCombatToHub`).
 struct SessionSummaryView: View {
     let characterId: String
+    /// For the pictures (`DuelPreviewView`): this one, and no server asked.
+    var shown: SessionSummaryData? = nil
     let onDismiss: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm: SessionSummaryViewModel?
     @State private var showLoot = false
 
@@ -27,9 +30,9 @@ struct SessionSummaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(backdrop)
         .task {
-            let newVM = SessionSummaryViewModel(characterId: characterId)
+            let newVM = SessionSummaryViewModel(characterId: characterId, summary: shown)
             vm = newVM
-            await newVM.load()
+            if shown == nil { await newVM.load() }
         }
     }
 
@@ -219,6 +222,12 @@ struct SessionSummaryView: View {
 
     // MARK: - Actions
 
+    /// The run is still going: what leaving now leaves on the table.
+    private var streak: WinStreakHook? {
+        guard let run = appState.currentCharacter?.pvpWinStreak, run > 0 else { return nil }
+        return WinStreakHook(run: run, bonuses: cache.gameConfig?.winStreakBonuses ?? AppConstants.winStreakBonuses)
+    }
+
     private var actions: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button {
@@ -228,8 +237,14 @@ struct SessionSummaryView: View {
                     appState.mainPath.append(AppRoute.arena)
                 }
             } label: {
-                Text("Fight Again")
-                    .frame(maxWidth: .infinity)
+                // On the button itself: in the panel over it the line was scrolled away.
+                if let streak {
+                    PlateTwoLines(title: "Fight Again", caption: "\(streak.run) in a row. \(streak.text)")
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("Fight Again")
+                        .frame(maxWidth: .infinity)
+                }
             }
             .buttonStyle(.primary)
 
@@ -248,44 +263,69 @@ struct SessionSummaryView: View {
 
     // MARK: - Loot sheet
 
+    /// The same chronicle as the combat log: a forged title over the arena, a
+    /// forged row for each thing (it was a flat system sheet, QA 2026-12-28).
     private func lootSheet(_ loot: [SessionLoot]) -> some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+        VStack(spacing: LayoutConstants.spaceSM) {
             Text("Loot This Session")
-                .font(DarkFantasyTheme.cardTitle)
-                .tracking(0.5)
-                .foregroundStyle(DarkFantasyTheme.gold)
+                .font(DarkFantasyTheme.title)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .padding(.top, LayoutConstants.spaceLG)
-
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .accessibilityAddTraits(.isHeader)
+            ForgedDivider(railHeight: 7)
+                .frame(height: 14)
+                .padding(.horizontal, LayoutConstants.spaceXL)
             ScrollView {
                 VStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(Array(loot.enumerated()), id: \.offset) { _, item in
-                        HStack(spacing: LayoutConstants.spaceMS) {
-                            ItemImageView(imageKey: item.imageKey, imageUrl: nil)
-                                .frame(width: 44, height: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                                        .stroke(item.rarityColor.opacity(0.7), lineWidth: 1.5)
-                                )
-                            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                                Text(item.name)
-                                    .font(DarkFantasyTheme.body)
-                                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                Text(item.rarity.capitalized)
-                                    .font(DarkFantasyTheme.body)
-                                    .foregroundStyle(item.rarityColor)
-                            }
-                            Spacer()
-                        }
+                        lootRow(item)
                     }
                 }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.bottom, LayoutConstants.spaceLG)
             }
         }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(DarkFantasyTheme.bgSecondary.ignoresSafeArea())
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .presentationDragIndicator(.visible)
+        .presentationBackground {
+            ZStack {
+                DarkFantasyTheme.bgAbyss
+                Image("bg-arena")
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.22)
+                LinearGradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0.2), DarkFantasyTheme.bgAbyss.opacity(0.9)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+        }
+    }
+
+    private func lootRow(_ item: SessionLoot) -> some View {
+        HStack(spacing: LayoutConstants.spaceMS) {
+            ItemImageView(imageKey: item.imageKey, imageUrl: nil)
+                .frame(width: 48, height: 48)
+                .shadow(color: item.rarityColor.opacity(0.6), radius: 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.name)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(item.rarity.capitalized)
+                    .font(DarkFantasyTheme.uiLabel)
+                    .foregroundStyle(item.rarityColor)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedWell(tint: item.rarityColor)
+        .accessibilityElement(children: .combine)
     }
 }

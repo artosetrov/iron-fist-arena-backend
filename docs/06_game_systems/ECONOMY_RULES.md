@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -119,6 +119,8 @@ This is the daily login hook **inside** the gameplay loop, not a separate UI ele
 ### R6.2 — Streak caps
 Win streak gold bonus caps at **+50%** (`WIN_STREAK_BONUSES`). No exceptions. Streaks are emotional, not economic — don't let farming them outpace fresh daily clears.
 
+**Shown (2026-12-28).** The bonus starts with the third win in a row (+15%), grows at the fifth (+30%) and the eighth (+50%), and no screen ever said so. The victory card of an arena fight and the session summary now name the next one ("Win again: +15% gold"). The numbers did not change; `/game/init` sends them as `winStreakBonuses`.
+
 ### R6.3 — Loss recovery
 Loss streak grants gold bonus on the next win, capped at **+50%** (`LOSS_STREAK_BONUSES`). Mirrors win streak cap intentionally — recovery is real but not exploitable.
 
@@ -141,6 +143,8 @@ The very first boss (Straw Dummy) always gives his trophy, Practice Wraps, until
 The three quests of a day are drawn from the quests whose building the hero has opened (`pickDailyQuests` in `lib/game/daily-quest-unlocks.ts`, levels from `BUILDING_UNLOCK_LEVELS`): the dungeon quest from level 4, the mine quest from level 6. Arena, Shop and Hero quests (PvP wins, gold spent, item upgrades, consumables) are open from level 1.
 
 **Shipped (2026-12-19).** The draw used to ignore level. With six quest types on offer, four new heroes in five got a dungeon or a mine quest while the hub still showed that building locked, and the daily bonus (500 gold, 300 XP, 3 gems) needs all three quests of the day. In the 60 days before, players completed 12 of 102 daily quests: 6 of 21 PvP quests, 0 of 14 dungeon quests, 1 of 16 mine quests. Targets and rewards did not change; a level 1–3 hero's average quest pays about 163 gold instead of 167.
+
+**A fight for the newcomer (2026-12-28).** Below level 5 (`FIGHT_QUEST_BELOW_LEVEL`) one of the three is always the PvP quest. It used to be missing one day in four, from the only thing a newcomer does. It takes a place in the draw; the other two are drawn as before, and targets and rewards did not change.
 
 ### R6.6 — A cleared dungeon can be walked again
 A cleared dungeon sleeps. It wakes by itself on the next UTC day, or at once for **8 arena wins of gold at the hero's level or 40 gems**, once a UTC day per dungeon (`DUNGEON_LAPS`, live as `dungeon_laps.*`; `lib/game/dungeon-laps.ts`). On the first lap the entry (20) pays for all ten bosses; from the second lap on **every boss costs 10 stamina more** (`REPEAT_STAMINA`), like an arena fight. Entry alone made a lap pay 5–6× the arena per stamina; now it pays the same (`scripts/simulate-dungeon-loot.ts`, checked by `tests/lib/item-lore.test.ts`). The auto-combat routes refuse a repeated lap, since they take no stamina.
@@ -180,6 +184,12 @@ Gold and gems live on the account, so whatever pays them once or a few times a U
 A new hero comes with a full bar of stamina, quests of his own and the Scavenger's first crate for nothing, so an account makes at most **10 heroes a UTC day** (`HEROES_A_DAY`), five at once as before.
 
 Anything new that pays by the day takes a mark there; a row that belongs to a hero is not a memory.
+
+### R6.8 — The second day has something to wear
+Day two of the tribute paid one small stamina potion, the weakest reward of the week, on the day a newcomer decides whether to come back. The first time an account opens the second day's chest a **Silver Ring** (uncommon, level 3, 250 gold in the shop, 63 when sold) lies beside the potion (`day-two-gift.ts`, 2026-12-28). The app shows its outline the day before.
+
+- Once per account (`ACCOUNT_ONCE.dayTwoGift`), and only while it has opened fewer than 7 chests: for an old hero the ring is scrap.
+- The table of the seven days (`DAILY_LOGIN_REWARDS`, admin) is untouched; the ring comes on top. A full bag turns it into a shard, as with any drop.
 
 ---
 
@@ -254,7 +264,7 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 
 ### R8.1 — Health between fights
 
-Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`).
+Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`). Arena duels do not ask for it (Art, 2026-12-28): the 30% is left for boss fights.
 
 **Shipped (2026-12-18):** a fight never leaves the hero under that 30% (`restHpAfterFight`), and an attack does not change the defender's HP. Before, the HP saved after a fight was the real leftover: 0 after a loss, and under the gate after 4 of the 23 wins in the first store cohort (6 of 25 fights in all). The next fight then needed a potion (300–350 gold after a loss, about two PvP wins at that level) or 150 minutes of regen, and that is where sessions ended, with 121–180 of 180 stamina unspent.
 

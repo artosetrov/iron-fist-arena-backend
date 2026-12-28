@@ -79,11 +79,18 @@ export function withFreshDailyPvp<
     freePvpDate?: Date | null;
     firstWinToday: boolean;
     firstWinDate?: Date | null;
+    /** Present only where the route selected it. */
+    staminaPotionsToday?: number;
+    staminaPotionsDate?: Date | null;
   },
 >(row: T, now: Date = new Date()): T {
   return {
     ...row,
     freePvpToday: currentDailyValue(row.freePvpToday, row.freePvpDate, now),
     firstWinToday: isDifferentUtcDay(row.firstWinDate, now) ? false : row.firstWinToday,
+    // The potion card tells the player when today's potions are drunk.
+    ...(row.staminaPotionsToday !== undefined && {
+      staminaPotionsToday: currentDailyValue(row.staminaPotionsToday, row.staminaPotionsDate, now),
+    }),
   };
 }
