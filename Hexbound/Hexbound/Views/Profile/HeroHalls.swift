@@ -3,15 +3,25 @@ import SwiftUI
 // MARK: - Catalog (mirrors backend/src/lib/game/hero-halls.ts)
 
 /// The painted room a hero stands in on his card — the hero page, his profile
-/// as other players see it, his card on the arena (Art, 2026-12-19). One opens
-/// every ten levels; more are bought as decoration, like portrait frames.
+/// as other players see it, his card on the arena (Art, 2026-12-19) — and the hall
+/// behind his side of the dice table with its nests for the dice (`DuelHalls`,
+/// 2026-12-27). One opens every ten levels, a dungeon gives its own, some are earned,
+/// the rest are bought: for gold, gems or money.
 enum HeroHall {
     /// Level halls, lowest first: (key, level).
     static let levelHalls: [(key: String, level: Int)] = [
         ("cell", 1), ("barracks", 10), ("war-chamber", 20), ("throne", 30), ("hoard", 40),
     ]
 
-    static func asset(_ key: String) -> String { "hall-\(key)" }
+    /// A dungeon's hall: his room is the boss's pit.
+    private static let lairs: Set = [
+        "training-camp", "desecrated-catacombs", "volcanic-forge", "fungal-grotto", "frozen-abyss", "scorched-mines",
+        "realm-of-light", "shadow-realm", "clockwork-citadel", "abyssal-depths", "infernal-throne",
+    ]
+
+    static func asset(_ key: String) -> String {
+        lairs.contains(key) ? "bg-pit-\(key)" : "hall-\(key)"
+    }
 
     /// The highest level hall this level has reached.
     static func forLevel(_ level: Int) -> String {
@@ -40,10 +50,12 @@ enum HeroHall {
 
 struct HeroHallEntry: Decodable, Identifiable, Equatable {
     struct Source: Decodable, Equatable {
-        let kind: String            // "level" | "shop"
+        let kind: String            // "level" | "shop" | "iap" | "dungeon" | "feat"
         let level: Int?
         let currency: String?       // shop: "gold" | "gems"
         let price: Int?
+        var productId: String?      // iap: the backend's product key
+        var how: String?            // dungeon, feat: what opens it
     }
 
     let key: String
@@ -80,7 +92,10 @@ enum HeroHallStatus: Equatable {
     case owned
     case gold(Int)
     case gems(Int)
+    /// Real money: the App Store's price; nil until StoreKit answers.
+    case money(String?)
     case level(Int)     // reach this level
+    case earned(String) // what opens it
 
     var spokenText: String {
         switch self {
@@ -88,7 +103,49 @@ enum HeroHallStatus: Equatable {
         case .owned: "Owned"
         case .gold(let p): "\(p) gold"
         case .gems(let p): "\(p) gems"
+        case .money(let p): p ?? "For sale"
         case .level(let l): "Opens at level \(l)"
+        case .earned(let how): how
+        }
+    }
+}
+
+/// The border this hall lays round a die on the duel board, beside its name.
+struct HallNestPreview: View {
+    let key: String
+    @State private var nest: UIImage?
+
+    var body: some View {
+        ZStack {
+            if let nest {
+                Image(uiImage: nest)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 60, height: 60)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 6, y: 3)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: key) {
+            let key = key
+            nest = await Task.detached { DuelHallArt.nest(key) }.value
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A hall a fight opened, as the server names it.
+struct HallWon: Codable, Equatable, Sendable {
+    let key: String
+    let name: String
+}
+
+extension AppState {
+    /// "New hall" for each one won.
+    func announceHalls(_ halls: [HallWon]?) {
+        for hall in halls ?? [] {
+            showToast("New hall: \(hall.name)", subtitle: "Hang it in Appearance, Halls", type: .reward)
         }
     }
 }
@@ -111,6 +168,10 @@ final class HeroHallsViewModel {
     private(set) var hasPicked = false
     /// The question before the hall on the stage is bought (`AppearancePurchaseCard`).
     var isAsking = false
+    /// The App Store has the word.
+    private(set) var isBuying = false
+    /// StoreKit has answered: the money halls can say what they cost.
+    private var hasPrices = !StoreKitService.shared.products.isEmpty
 
     static let stageAnchor = "hero-hall-stage"
 
@@ -134,8 +195,17 @@ final class HeroHallsViewModel {
             return level >= need ? .owned : .level(need)
         }
         if entry.owned { return .owned }
+        switch entry.source.kind {
+        case "iap": return .money(!hasPrices ? nil : Self.product(of: entry).flatMap { StoreKitService.shared.product(for: $0)?.displayPrice })
+        case "dungeon", "feat": return .earned(entry.source.how ?? "Not found yet")
+        default: break
+        }
         let price = entry.source.price ?? 0
         return entry.source.currency == "gems" ? .gems(price) : .gold(price)
+    }
+
+    private static func product(of entry: HeroHallEntry) -> IAPProduct? {
+        entry.source.productId.flatMap { IAPProduct(rawValue: "com.hexbound.\($0)") }
     }
 
     var autoStatus: HeroHallStatus { wornKey == nil ? .worn : .owned }
@@ -174,20 +244,29 @@ final class HeroHallsViewModel {
         )
         let rest: [AppearanceItem] = visibleHalls.map { entry in
             let price = entry.source.price ?? 0
-            let shop = entry.source.kind != "level"
             let offer: AppearanceOffer = switch status(of: entry) {
             case .worn: .worn
             case .owned: .owned
             case .gold(let p): .gold(p)
             case .gems(let p): .gems(p)
+            case .money(let p): .money(p)
             case .level(let l): .locked("Opens at Level \(l)")
+            case .earned(let how): .locked(how)
             }
-            return AppearanceItem(
-                id: entry.key, name: entry.name, art: .hall(entry.key),
-                rarity: shop ? .forPrice(price, gems: entry.source.currency == "gems") : .common,
-                tag: shop ? "SHOP" : "LEVEL \(entry.source.level ?? 1)",
-                offer: offer
-            )
+            let rarity: ItemRarity = switch entry.source.kind {
+            case "level": .common
+            case "iap": .legendary
+            case "dungeon": .rare
+            case "feat": .epic
+            default: .forPrice(price, gems: entry.source.currency == "gems")
+            }
+            let tag: String = switch entry.source.kind {
+            case "level": "LEVEL \(entry.source.level ?? 1)"
+            case "dungeon": "DUNGEON"
+            case "feat": "TROPHY"
+            default: "SHOP"
+            }
+            return AppearanceItem(id: entry.key, name: entry.name, art: .hall(entry.key), rarity: rarity, tag: tag, offer: offer)
         }
         return [classRoom] + rest
     }
@@ -209,10 +288,13 @@ final class HeroHallsViewModel {
     }
 
     func actOnPreview() {
+        guard !isBuying else { return }
         let key = hasPicked ? pickedKey : wornKey
         switch previewStatus {
-        case .worn, .level:
+        case .worn, .level, .earned:
             return
+        case .money:
+            isAsking = true
         case .owned:
             wear(key, price: nil)
         case .gold(let p), .gems(let p):
@@ -240,8 +322,74 @@ final class HeroHallsViewModel {
         switch previewStatus {
         case .gold(let p): wear(key, price: (.gold, p))
         case .gems(let p): wear(key, price: (.gems, p))
+        case .money: if let entry = previewEntry { buy(entry) }
         case .owned: wear(key, price: nil)
-        case .worn, .level: break
+        case .worn, .level, .earned: break
+        }
+    }
+
+    // MARK: For money
+
+    private func buy(_ entry: HeroHallEntry) {
+        guard !isBuying, let product = Self.product(of: entry) else { return }
+        isBuying = true
+        Task {
+            defer { isBuying = false }
+            do {
+                _ = try await StoreKitService.shared.purchase(productId: product.rawValue)
+                delivered(entry)
+            } catch {
+                purchaseFailed(error, entry)
+            }
+        }
+    }
+
+    private func delivered(_ entry: HeroHallEntry) {
+        markOwned(entry.key, true)
+        SFXManager.shared.play(.uiPurchase)
+        HapticManager.success()
+        appState.showToast("\(entry.name) unlocked", subtitle: "Your hero stands and fights in it now", type: .reward)
+        wear(entry.key, price: nil)
+    }
+
+    /// Once Apple has charged, "Retry" must never start a new purchase
+    /// (`CurrencyPurchaseView.handlePurchaseFailure`).
+    private func purchaseFailed(_ error: Error, _ entry: HeroHallEntry) {
+        switch error as? StoreKitError {
+        case .purchaseCancelled?:
+            return
+        case .pending?:
+            appState.showToast("Waiting for approval", subtitle: "The hall arrives as soon as it's approved.", type: .info)
+        case .deliveryDeferred?:
+            appState.showToast("Payment received — delivery delayed",
+                               subtitle: "It will arrive automatically. Retry to deliver it now.",
+                               type: .error, actionLabel: "Retry") { [weak self] in
+                self?.redeliver(entry)
+            }
+        case .unknownProduct?, .verificationFailed?:
+            // Charged but undeliverable. No Retry on purpose: buying again would charge again.
+            appState.showToast("Purchase couldn't be delivered",
+                               subtitle: "Your receipt is saved. Please contact support.", type: .error)
+        case .productNotFound?, .purchaseFailed?, nil:
+            appState.showToast("Purchase failed", subtitle: "Check your connection and try again.",
+                               type: .error, actionLabel: "Retry") { [weak self] in
+                self?.buy(entry)
+            }
+        }
+    }
+
+    private func redeliver(_ entry: HeroHallEntry) {
+        guard !isBuying else { return }
+        isBuying = true
+        Task {
+            defer { isBuying = false }
+            _ = await StoreKitService.shared.redeemUnfinished()
+            await load()
+            if halls.first(where: { $0.key == entry.key })?.owned == true {
+                delivered(entry)
+            } else {
+                purchaseFailed(StoreKitError.deliveryDeferred, entry)
+            }
         }
     }
 
@@ -254,6 +402,10 @@ final class HeroHallsViewModel {
             halls = res.halls
             Self.cachedHalls = res.halls
             appState.currentCharacter?.heroHall = res.equipped
+            if !hasPrices, halls.contains(where: { $0.source.kind == "iap" && !$0.owned }) {
+                if StoreKitService.shared.products.isEmpty { await StoreKitService.shared.loadProducts() }
+                hasPrices = !StoreKitService.shared.products.isEmpty
+            }
         } catch {
             if halls.isEmpty {
                 appState.showToast("Halls didn't load", subtitle: "Check your connection", type: .error,

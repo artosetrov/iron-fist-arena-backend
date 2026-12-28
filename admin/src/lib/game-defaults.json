@@ -560,6 +560,60 @@
           "durationDays": 30,
           "monthlyGems": 300
         }
+      },
+      "hall_weavers_lair": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 1.99,
+        "oneTime": true,
+        "hall": "spider"
+      },
+      "hall_burnt_library": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 1.99,
+        "oneTime": true,
+        "hall": "library"
+      },
+      "hall_sand_kings_tomb": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 2.99,
+        "oneTime": true,
+        "hall": "tomb"
+      },
+      "hall_crimson_baths": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 2.99,
+        "oneTime": true,
+        "hall": "baths"
+      },
+      "hall_storm_spire": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "oneTime": true,
+        "hall": "storm"
+      },
+      "hall_black_mirrors": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "oneTime": true,
+        "hall": "mirrors"
       }
     },
     "milestones": [
@@ -718,6 +772,51 @@
         }
       },
       {
+        "key": "sewers",
+        "name": "Rat Sewers",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1500
+        }
+      },
+      {
+        "key": "butcher",
+        "name": "Butcher's Cellar",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2500
+        }
+      },
+      {
+        "key": "plague",
+        "name": "Plague Ward",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 3500
+        }
+      },
+      {
+        "key": "tavern",
+        "name": "Smoked Tavern",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 4000
+        }
+      },
+      {
+        "key": "witch",
+        "name": "Witch's Hut",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 4500
+        }
+      },
+      {
         "key": "inferno",
         "name": "Infernal Forge",
         "source": {
@@ -733,6 +832,207 @@
           "kind": "shop",
           "currency": "gems",
           "price": 500
+        }
+      },
+      {
+        "key": "thorns",
+        "name": "Thorn Garden",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 350
+        }
+      },
+      {
+        "key": "spider",
+        "name": "Weaver's Lair",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_weavers_lair"
+        }
+      },
+      {
+        "key": "library",
+        "name": "Burnt Library",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_burnt_library"
+        }
+      },
+      {
+        "key": "tomb",
+        "name": "Sand King's Tomb",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_sand_kings_tomb"
+        }
+      },
+      {
+        "key": "baths",
+        "name": "Crimson Baths",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_crimson_baths"
+        }
+      },
+      {
+        "key": "storm",
+        "name": "Storm Spire",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_storm_spire"
+        }
+      },
+      {
+        "key": "mirrors",
+        "name": "Hall of Black Mirrors",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_black_mirrors"
+        }
+      },
+      {
+        "key": "training-camp",
+        "name": "Training Camp",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "training_camp",
+          "dungeonName": "Training Camp"
+        }
+      },
+      {
+        "key": "desecrated-catacombs",
+        "name": "Desecrated Catacombs",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs"
+        }
+      },
+      {
+        "key": "volcanic-forge",
+        "name": "Volcanic Forge",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge"
+        }
+      },
+      {
+        "key": "fungal-grotto",
+        "name": "Fungal Grotto",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "fungal_grotto",
+          "dungeonName": "Fungal Grotto"
+        }
+      },
+      {
+        "key": "scorched-mines",
+        "name": "Scorched Mines",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "scorched_mines",
+          "dungeonName": "Scorched Mines"
+        }
+      },
+      {
+        "key": "frozen-abyss",
+        "name": "Frozen Abyss",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "frozen_abyss",
+          "dungeonName": "Frozen Abyss"
+        }
+      },
+      {
+        "key": "clockwork-citadel",
+        "name": "Clockwork Citadel",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "clockwork_citadel",
+          "dungeonName": "Clockwork Citadel"
+        }
+      },
+      {
+        "key": "realm-of-light",
+        "name": "Realm of Light",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "realm_of_light",
+          "dungeonName": "Realm of Light"
+        }
+      },
+      {
+        "key": "abyssal-depths",
+        "name": "Abyssal Depths",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "abyssal_depths",
+          "dungeonName": "Abyssal Depths"
+        }
+      },
+      {
+        "key": "shadow-realm",
+        "name": "Shadow Realm",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "shadow_realm",
+          "dungeonName": "Shadow Realm"
+        }
+      },
+      {
+        "key": "infernal-throne",
+        "name": "Infernal Throne",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "infernal_throne",
+          "dungeonName": "Infernal Throne"
+        }
+      },
+      {
+        "key": "ribs",
+        "name": "Ribs of a First One",
+        "source": {
+          "kind": "feat",
+          "feat": "rush",
+          "how": "Clear every depth of Dungeon Rush"
+        }
+      },
+      {
+        "key": "eyes",
+        "name": "Court of Eyes",
+        "source": {
+          "kind": "feat",
+          "feat": "all-deeds",
+          "how": "Win at every place of the open world"
+        }
+      },
+      {
+        "key": "dragon",
+        "name": "Dragon's Coil",
+        "source": {
+          "kind": "feat",
+          "feat": "all-dungeons",
+          "how": "Clear every dungeon"
+        }
+      },
+      {
+        "key": "hides",
+        "name": "Hall of Hides",
+        "source": {
+          "kind": "feat",
+          "feat": "beast",
+          "how": "Dropped by the beasts beyond the wall"
+        }
+      },
+      {
+        "key": "blood-moon",
+        "name": "Blood Moon Roof",
+        "source": {
+          "kind": "feat",
+          "feat": "blood-moon",
+          "how": "Win in the arena under the Blood Moon"
         }
       }
     ],

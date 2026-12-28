@@ -24,6 +24,8 @@ struct AppearanceEditorDetailView: View {
         case look(String)
         case frame(PortraitFrameEntry)
         case hall(HeroHallEntry)
+        /// The HALLS strip, the first one tried on; nothing asked.
+        case shelf([HeroHallEntry])
     }
 
     private let asksFor: Question?
@@ -194,6 +196,10 @@ struct AppearanceEditorDetailView: View {
             hallsVM?.halls = [entry]
             hallsVM?.pick(entry.key)
             hallsVM?.isAsking = true
+        case .shelf(let entries):
+            tabIndex = Tab.halls.rawValue
+            hallsVM?.halls = entries
+            hallsVM?.pick(entries.first?.key)
         }
     }
 
@@ -340,6 +346,11 @@ struct AppearanceEditorDetailView: View {
             .opacity(tab == .looks ? 1 : 0)
             .disabled(tab != .looks)
             .accessibilityHidden(tab != .looks)
+            .overlay {
+                if tab == .halls {
+                    HallNestPreview(key: hallsVM?.stageHall ?? DuelHall.room(of: heroClass))
+                }
+            }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .frame(height: LayoutConstants.appearancePlate, alignment: .bottom)
@@ -390,7 +401,7 @@ struct AppearanceEditorDetailView: View {
     @ViewBuilder
     private func actionButton(vm: AppearanceEditorViewModel) -> some View {
         let offer = selectedItem?.offer ?? .worn
-        let saving = tab == .looks && vm.isSaving
+        let saving = (tab == .looks && vm.isSaving) || (tab == .halls && hallsVM?.isBuying == true)
         let live = isLive(offer) && !saving
         if case .gems = offer {
             Button(action: act) { actionLabel(offer) }
@@ -408,7 +419,7 @@ struct AppearanceEditorDetailView: View {
     private func isLive(_ offer: AppearanceOffer) -> Bool {
         switch offer {
         case .worn, .locked: false
-        case .owned, .gold, .gems: true
+        case .owned, .gold, .gems, .money: true
         }
     }
 
@@ -443,8 +454,12 @@ struct AppearanceEditorDetailView: View {
             Text("Equip")
         case .worn:
             Text("Equipped")
+        case .money(let price):
+            Text(price.map { "Buy for \($0)" } ?? "Buy")
         case .locked(let how):
             Text(how)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
     }
 }
@@ -489,6 +504,13 @@ private struct AppearancePurchaseCard: View {
 
     private var rarityColor: Color { DarkFantasyTheme.rarityColor(for: item.rarity) }
 
+    private var note: String {
+        if case .hall = item.art {
+            return "Your room, your side of the duel and your dice nests. Stats don't change."
+        }
+        return "Only for show. Stats don't change."
+    }
+
     /// A look has a rarity of its own; a frame's and a hall's is only read off the
     /// price, so they are named for what they are.
     private var kind: String {
@@ -510,7 +532,7 @@ private struct AppearancePurchaseCard: View {
                     Text(item.name)
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                    Text("Only for show. Stats don't change.")
+                    Text(note)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -572,7 +594,7 @@ private struct AppearancePurchaseCard: View {
             balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
         case .gold(let price):
             balanceRow("Gold left", value: gold - price, color: DarkFantasyTheme.goldBright)
-        case .worn, .owned, .locked:
+        case .money, .worn, .owned, .locked:
             EmptyView()
         }
     }
@@ -603,6 +625,9 @@ private struct AppearancePurchaseCard: View {
             Button(action: onBuy) { buyLabel("icon-gold", price) }
                 .buttonStyle(.primary)
                 .accessibilityLabel("Buy and equip for \(price) gold")
+        case .money(let price):
+            Button(action: onBuy) { Text(price.map { "Buy for \($0)" } ?? "Buy & Equip") }
+                .buttonStyle(.primary)
         case .worn, .owned, .locked:
             EmptyView()
         }

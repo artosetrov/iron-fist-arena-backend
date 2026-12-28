@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { HERO_HALLS, heroHallByKey, ownedHalls, shownHall, type HeroHallDef } from '@/lib/game/hero-halls'
+import { HERO_HALLS, heroHallByKey, shownHall, syncEarnedHalls, type HeroHallDef } from '@/lib/game/hero-halls'
 import { walletNote } from '@/lib/wallet-ledger'
 
 /**
@@ -12,7 +12,8 @@ import { walletNote } from '@/lib/wallet-ledger'
  *         opened, what he wears and what his card shows.
  * PATCH { hall: key | null } → wear a hall (null = by level). A shop hall the
  *         account doesn't own yet is bought in the same call, under the user
- *         row lock; a level hall needs the level.
+ *         row lock; a level hall needs the level; a real-money, dungeon or feat
+ *         hall must already be the account's.
  */
 
 function hallPayload(def: HeroHallDef, owned: Set<string>, level: number) {
@@ -26,6 +27,8 @@ function hallPayload(def: HeroHallDef, owned: Set<string>, level: number) {
       level: s.kind === 'level' ? s.level : null,
       currency: s.kind === 'shop' ? s.currency : null,
       price: s.kind === 'shop' ? s.price : null,
+      productId: s.kind === 'iap' ? s.productId : null,
+      how: s.kind === 'dungeon' ? `Clear ${s.dungeonName}` : s.kind === 'feat' ? s.how : null,
     },
   }
 }
@@ -48,7 +51,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const found = await loadOwnedHero(user.id, id)
     if ('error' in found) return found.error
     const [owned, wallet] = await Promise.all([
-      ownedHalls(prisma, user.id),
+      // Catches up on halls earned on a path without a hook.
+      syncEarnedHalls(prisma, user.id),
       prisma.user.findUnique({ where: { id: user.id }, select: { gold: true, gems: true } }),
     ])
     const { level, heroHall } = found.hero
@@ -92,12 +96,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         let gems = userRow.gems
         let purchased: string | null = null
 
-        if (def && def.source.kind === 'shop') {
+        if (def && def.source.kind !== 'level') {
           const owned = await tx.cosmetic.findFirst({
             where: { userId: user.id, type: 'hall', refId: def.key },
             select: { id: true },
           })
-          if (!owned) {
+          if (!owned && def.source.kind !== 'shop') throw new Error('HALL_NOT_OWNED')
+          if (!owned && def.source.kind === 'shop') {
             const { currency, price } = def.source
             if (currency === 'gold' && gold < price) throw new Error('NOT_ENOUGH_GOLD')
             if (currency === 'gems' && gems < price) throw new Error('NOT_ENOUGH_GEMS')
@@ -127,6 +132,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === 'NOT_ENOUGH_GOLD') return NextResponse.json({ error: 'Not enough gold' }, { status: 400 })
+      if (error.message === 'HALL_NOT_OWNED') return NextResponse.json({ error: 'This hall is not yours yet' }, { status: 403 })
       if (error.message === 'NOT_ENOUGH_GEMS') return NextResponse.json({ error: 'Not enough gems' }, { status: 400 })
     }
     console.error('hero hall change error:', error)

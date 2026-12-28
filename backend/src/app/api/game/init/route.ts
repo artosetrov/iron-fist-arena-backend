@@ -25,6 +25,7 @@ import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } f
 import { resolveAllFlags } from '@/lib/game/feature-flags'
 import { grantDailyGemCard } from '@/lib/game/gem-card'
 import { syncEarnedFrames } from '@/lib/game/portrait-frames'
+import { syncEarnedHalls } from '@/lib/game/hero-halls'
 import { QuestType } from '@prisma/client'
 import {
   getUpgradeStatBonus,
@@ -314,6 +315,8 @@ export async function GET(req: NextRequest) {
       getPvpLadderRanges()
         .then((ranges) => syncEarnedFrames(prisma, user.id, ranges))
         .catch((err: unknown) => console.error('portrait frame sync error:', err)),
+      // And the halls, the same way.
+      syncEarnedHalls(prisma, user.id).catch((err: unknown) => console.error('hero hall sync error:', err)),
     ])
 
     // The gift for binding, or the wall. Best-effort: never fails the hub load.

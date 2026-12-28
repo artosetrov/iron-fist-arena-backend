@@ -131,6 +131,17 @@ async function revokeOneTimePurchase(transactionId: string): Promise<boolean> {
                expires_at = expires_at - INTERVAL '30 days'
          WHERE user_id = ${row.userId}`
     }
+    // A refunded hall goes back; a hero who stood in it returns to his class's room.
+    // Kept while another receipt for it still stands.
+    if (product?.hall) {
+      const paid = await dbTx.iapTransaction.count({
+        where: { userId: row.userId, productId: row.productId, status: 'verified' },
+      })
+      if (paid === 0) {
+        await dbTx.cosmetic.deleteMany({ where: { userId: row.userId, type: 'hall', refId: product.hall } })
+        await dbTx.character.updateMany({ where: { userId: row.userId, heroHall: product.hall }, data: { heroHall: null } })
+      }
+    }
     return { takeGems, takeGold }
   })
 

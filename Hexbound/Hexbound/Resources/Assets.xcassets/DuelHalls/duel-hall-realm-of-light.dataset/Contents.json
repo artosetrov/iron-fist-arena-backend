@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "filename": "duel-hall-realm-of-light.webp",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "on-demand-resource-tags": [
+      "duel-hall-realm-of-light"
+    ]
+  }
+}
