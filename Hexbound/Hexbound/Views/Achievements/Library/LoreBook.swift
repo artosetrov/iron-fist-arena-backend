@@ -21,6 +21,7 @@ extension GameLanguage {
     var initialFont: Font { self == .en ? DarkFantasyTheme.loreInitial : DarkFantasyTheme.loreInitialCyrillic }
     var spineFont: Font { self == .en ? DarkFantasyTheme.loreSpine : DarkFantasyTheme.loreSpineCyrillic }
     var rowFont: Font { self == .en ? DarkFantasyTheme.loreRow : DarkFantasyTheme.loreRowCyrillic }
+    var questActFont: Font { self == .en ? DarkFantasyTheme.questAct : DarkFantasyTheme.questActCyrillic }
 }
 
 struct LoreBook: Decodable {

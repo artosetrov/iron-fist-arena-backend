@@ -343,6 +343,7 @@ struct TavernDetailView: View {
         if id == "door" { return goUp() }
         if TavernTalk.hostIds.contains(id) {
             open(TavernTalk.host(id, hero: hero))
+            if id == "groth" { Task { await StoryStore.shared.hear(.grotmund, for: appState.currentCharacter) } }
         } else if let who = TavernTalk.thing(id, hero: hero) {
             open(who)
         }

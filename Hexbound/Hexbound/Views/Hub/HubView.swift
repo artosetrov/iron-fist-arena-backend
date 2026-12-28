@@ -476,6 +476,7 @@ struct HubView: View {
             }
             // The door with a face: its medal hangs on the sign where the next step is
             Task { await FaceDoorStore.shared.load(for: appState.currentCharacter) }
+            Task { await StoryStore.shared.load(for: appState.currentCharacter) }
             // Fetch tutorial quest state for NPC quest banner + building indicators
             if let charId = appState.currentCharacter?.id {
                 Task {

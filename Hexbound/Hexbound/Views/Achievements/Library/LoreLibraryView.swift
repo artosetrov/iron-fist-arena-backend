@@ -84,18 +84,25 @@ struct LoreLibraryView: View {
     @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.18))) private var pull: CGFloat = 0
     /// Where a sheet that was let go flies; 0 = no sheet in the air.
     @State private var thrown: CGFloat = 0
+    @State private var quests: QuestBookModel
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
     init(opening: String? = nil, openingRule: Int? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
-         model: LoreLibraryModel? = nil) {
+         model: LoreLibraryModel? = nil, quests: QuestBookModel? = nil) {
         _opening = State(initialValue: opening)
         _openingRule = State(initialValue: openingRule)
         _openingThing = State(initialValue: openingThing)
         _opensThings = State(initialValue: opensThings)
         _model = State(initialValue: model ?? LoreLibraryModel())
+        _quests = State(initialValue: quests ?? QuestBookModel())
         self.isOnWorldMap = isOnWorldMap
     }
+
+    /// Something from the room is before the reader's eyes.
+    private var isReading: Bool { model.taken != nil || quests.isTaken }
+    private var story: StoryProgress? { StoryStore.shared.story(of: appState.currentCharacter) }
+    private var door: FaceDoorQuest.Stage? { FaceDoorStore.shared.stage(of: appState.currentCharacter) }
 
     private var heroLevel: Int { appState.currentCharacter?.level ?? 1 }
 
@@ -109,32 +116,28 @@ struct LoreLibraryView: View {
             ZStack(alignment: .topLeading) {
                 room(stage)
                 shelves(stage)
-                    .allowsHitTesting(model.taken == nil)
-                    .accessibilityHidden(model.taken != nil)
+                    .allowsHitTesting(!isReading)
+                    .accessibilityHidden(isReading)
                 if !reduceMotion {
-                    LoreLife(scale: stage.scale, left: stage.left, isPaused: model.isOpen)
+                    LoreLife(scale: stage.scale, left: stage.left, isPaused: model.isOpen || quests.isOpen)
                 }
                 DarkFantasyTheme.loreNight
-                    .opacity(model.taken == nil ? 0 : 0.5)
-                    .animation(.easeOut(duration: MotionConstants.normal), value: model.taken == nil)
+                    .opacity(isReading ? 0.5 : 0)
+                    .animation(.easeOut(duration: MotionConstants.normal), value: isReading)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 if let taken = model.taken { table(taken, stage) }
+                if quests.isTaken { QuestBookView(book: quests, stage: stage, language: language, onTravel: { travel(to: $0) }) }
                 // It lights the shelves only: over a page it covered the words (2026-12-27, Art).
                 candle(stage)
-                    .opacity(model.taken == nil ? 1 : 0)
-                    .animation(.easeOut(duration: MotionConstants.normal), value: model.taken == nil)
-                    .allowsHitTesting(model.taken == nil)
-                    .accessibilityHidden(model.taken != nil)
+                    .opacity(isReading ? 0 : 1)
+                    .animation(.easeOut(duration: MotionConstants.normal), value: isReading)
+                    .allowsHitTesting(!isReading)
+                    .accessibilityHidden(isReading)
                 header(stage)
-                if model.isOpen {
-                    if model.hasContentsBehind {
-                        plate(stage)
-                    } else if let page = model.pageBehind {
-                        markPlate(page, stage)
-                    }
-                }
-                if !model.isLoaded, model.taken == nil { notice(stage) }
+                footPlate(stage)
+                if !model.isLoaded, !isReading { notice(stage) }
+                scenes(stage)
             }
             .frame(width: stage.size.width, height: stage.size.height, alignment: .topLeading)
             .clipped()
@@ -142,8 +145,16 @@ struct LoreLibraryView: View {
         }
         .background(DarkFantasyTheme.loreNight.ignoresSafeArea())
         .task { await load() }
+        .task {
+            quests.take(story: story, door: door, hero: appState.currentCharacter)
+            await FaceDoorStore.shared.load(for: appState.currentCharacter)
+            await StoryStore.shared.load(for: appState.currentCharacter)
+        }
+        .onChange(of: story) { quests.take(story: story, door: door, hero: appState.currentCharacter) }
+        .onChange(of: door) { quests.take(story: story, door: door, hero: appState.currentCharacter) }
         .onAppear {
             model.isStill = reduceMotion
+            quests.isStill = reduceMotion
             zoneBefore = AmbientManager.shared.currentZone
             AmbientManager.shared.setZone(.library)
             SFXManager.shared.preload([.scrollUnfurl, .waxStamp, .clothRustle])
@@ -152,9 +163,14 @@ struct LoreLibraryView: View {
             // Gone to another place already: that one has set its own sound.
             if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore ?? .hub) }
         }
-        .onChange(of: reduceMotion) { _, still in model.isStill = still }
+        .onChange(of: reduceMotion) { _, still in
+            model.isStill = still
+            quests.isStill = still
+        }
         .onChange(of: model.taken) { flame = nil }
-        .accessibilityAction(.escape) { model.isOpen ? model.goBack() : dismiss() }
+        .accessibilityAction(.escape) {
+            if quests.isOpen { quests.close() } else if model.isOpen { model.goBack() } else { dismiss() }
+        }
     }
 
     private func load() async {
@@ -199,8 +215,16 @@ struct LoreLibraryView: View {
             label(language("THE FOUR CRAFTS", "ЧЕТЫРЕ РЕМЕСЛА"), at: stage.rect(58, 374, 160, 24))
             ForEach(LoreVolume.crafts) { spine($0, stage) }
             rack(stage)
-            die("lore-die-1", at: stage.rect(296, 716, 50, 52), lean: -8)
-            die("lore-die-2", at: stage.rect(338, 748, 42, 43), lean: 14)
+            // The quest book and the things about it lie where the dice lay (Art, 2026-12-28).
+            if quests.story != nil {
+                QuestTable(stage: stage, book: quests, language: language) {
+                    HapticManager.light()
+                    quests.open()
+                }
+            } else {
+                die("lore-die-1", at: stage.rect(296, 716, 50, 52), lean: -8)
+                die("lore-die-2", at: stage.rect(338, 748, 42, 43), lean: 14)
+            }
         }
     }
 
@@ -256,7 +280,7 @@ struct LoreLibraryView: View {
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(volume.id == 5 ? 0 : 0.9), radius: 1, y: 1)
             .frame(width: rect.width, height: rect.height)
             .overlay(alignment: .top) {
-                if news > 0 { newInk(news).offset(y: -12) }
+                if news > 0 { LoreNewInk(count: news).offset(y: -12) }
             }
             .contentShape(Rectangle())
         }
@@ -270,26 +294,6 @@ struct LoreLibraryView: View {
         let number = volume.numeral.map { language("Volume \($0), ", "Том \($0), ") } ?? ""
         let fresh = news > 0 ? language(", new pages: \(news)", ", новых страниц: \(news)") : ""
         return number + volume.title(in: language) + fresh
-    }
-
-    /// Pages that opened since the reader last looked: a red bookmark hangs over the spine
-    /// with their count. 2026-12-26, Art: the plain ember was easy to miss.
-    private func newInk(_ count: Int) -> some View {
-        Image("lore-bookmark")
-            .resizable()
-            .frame(width: 34, height: 54)
-            .overlay(alignment: .top) {
-                Text("\(count)")
-                    .font(DarkFantasyTheme.loreLabel)
-                    .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: 26, height: 26)
-                    .padding(.top, 13)
-            }
-            .shadow(color: DarkFantasyTheme.loreCandle.opacity(0.9), radius: 8)
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
     }
 
     private func rack(_ stage: LoreStage) -> some View {
@@ -505,7 +509,7 @@ struct LoreLibraryView: View {
                 .padding(.horizontal, 64)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                if model.isOpen {
+                if model.isOpen || quests.isOpen {
                     Button { back() } label: { ForgedBackArrow() }
                         .buttonStyle(.forgedBack)
                         .accessibilityLabel(backWord)
@@ -526,6 +530,7 @@ struct LoreLibraryView: View {
     }
 
     private var headline: String {
+        if quests.isTaken { return language("The Path", "Путь") }
         switch model.taken {
         case .volume(let id):
             if model.page == .contents { return language("The Book", "Книга") }
@@ -537,6 +542,7 @@ struct LoreLibraryView: View {
     }
 
     private var backWord: String {
+        if quests.isTaken { return language("Put the book down", "Положить книгу") }
         if model.pageBehind != nil { return language("Back to the page", "Назад к странице") }
         if model.isFromDeeds { return language("Back to the list", "Назад к списку") }
         return model.taken == .scrolls ? language("Roll it up", "Свернуть") : language("Back on the shelf", "На полку")
@@ -544,7 +550,31 @@ struct LoreLibraryView: View {
 
     private func back() {
         HapticManager.light()
-        model.goBack()
+        if quests.isOpen { quests.close() } else { model.goBack() }
+    }
+
+    @ViewBuilder
+    private func footPlate(_ stage: LoreStage) -> some View {
+        if quests.isOpen {
+            questPlate(stage)
+        } else if model.isOpen {
+            if model.hasContentsBehind {
+                plate(stage)
+            } else if let page = model.pageBehind {
+                markPlate(page, stage)
+            }
+        }
+    }
+
+    /// What the quest book shows over everything: the well and the title cards.
+    @ViewBuilder
+    private func scenes(_ stage: LoreStage) -> some View {
+        if let said = quests.turnLines { QuestTurn(said: said, stage: stage, language: language).transition(.opacity) }
+        if let act = quests.card {
+            QuestActCard(act: act, language: language) { quests.dismissCard() }
+                .id(act.act)
+                .transition(.opacity)
+        }
     }
 
     /// The one button of a page: its volume's contents, with the page's number on it.
@@ -563,6 +593,27 @@ struct LoreLibraryView: View {
         }
         .buttonStyle(.secondary)
         .accessibilityLabel(number.map { language("\(word), page \($0.place) of \($0.count)", "\(word), страница \($0.place) из \($0.count)") } ?? word)
+        .frame(width: 236 * min(1, stage.size.width / 390))
+        .frame(width: stage.size.width)
+        .offset(y: stage.plateY)
+        .transition(.opacity)
+    }
+
+    /// The one button of the quest book: its contents, and from there the quest to do now.
+    private func questPlate(_ stage: LoreStage) -> some View {
+        let isContents = quests.sheet == .contents
+        let place = quests.sheets.firstIndex(of: quests.sheet) ?? 0
+        let word = isContents ? language("To the Quest", "К заданию") : language("Contents", "Оглавление")
+        return Button {
+            HapticManager.light()
+            quests.turn(to: isContents ? quests.now : .contents, width: stage.page.width)
+        } label: {
+            Text.plate(isContents ? word : "\(word)  \(place) / \(quests.sheets.count - 1)")
+                .font(language.rowFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .buttonStyle(.secondary)
         .frame(width: 236 * min(1, stage.size.width / 390))
         .frame(width: stage.size.width)
         .offset(y: stage.plateY)
@@ -611,5 +662,29 @@ struct LoreLibraryView: View {
         .padding(.horizontal, LayoutConstants.spaceLG)
         .frame(width: stage.size.width)
         .offset(y: 600 * stage.scale)
+    }
+}
+
+/// Pages that opened since the reader last looked: a red bookmark hangs over the spine
+/// with their count. 2026-12-26, Art: the plain ember was easy to miss.
+struct LoreNewInk: View {
+    let count: Int
+
+    var body: some View {
+        Image("lore-bookmark")
+            .resizable()
+            .frame(width: 34, height: 54)
+            .overlay(alignment: .top) {
+                Text("\(count)")
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1, y: 1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 26, height: 26)
+                    .padding(.top, 13)
+            }
+            .shadow(color: DarkFantasyTheme.loreCandle.opacity(0.9), radius: 8)
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 2)
     }
 }
