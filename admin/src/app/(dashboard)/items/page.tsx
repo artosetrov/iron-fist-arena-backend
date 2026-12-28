@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { resolveImagesForItems } from '@/lib/item-image-resolver'
 import { ItemsClient } from './items-client'
+import { requireAdmin } from '@/lib/auth'
 
 async function getItems() {
   const raw = await prisma.item.findMany({
@@ -16,6 +17,7 @@ async function getItems() {
 }
 
 export default async function ItemsPage() {
+  await requireAdmin()
   const items = await getItems()
 
   return (

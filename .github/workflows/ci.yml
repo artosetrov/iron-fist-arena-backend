@@ -71,6 +71,8 @@ jobs:
           cache: npm
           cache-dependency-path: admin/package-lock.json
 
+      # Each page, route and action checks the session itself.
+      - run: python3 ../scripts/check_admin_guards.py
       - run: npm ci
       - run: npx prisma generate
       - run: npx next build

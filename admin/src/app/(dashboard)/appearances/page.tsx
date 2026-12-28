@@ -1,7 +1,9 @@
 import { getAppearances } from '@/actions/appearances'
 import { AppearancesClient } from './appearances-client'
+import { requireAdmin } from '@/lib/auth'
 
 export default async function AppearancesPage() {
+  await requireAdmin()
   const skins = await getAppearances()
 
   return (

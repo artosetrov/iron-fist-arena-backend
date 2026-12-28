@@ -3,6 +3,7 @@ import { getBuildings, getFightDays, getHealth, getPulse, getJourney } from '@/l
 import { count, fmt, plural } from '@/lib/ru'
 import { Block, Figures } from '@/components/hx/page'
 import { Sprite } from '@/components/hx/sprite'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Город' }
 
@@ -23,6 +24,7 @@ const CITY: { id: string; title: string; x: number; y: number; w: number; href: 
 const DAY = 86_400_000
 
 export default async function CityPage() {
+  await requireAdmin()
   const [pulse, days, visits, health, journey] = await Promise.all([
     getPulse(), getFightDays(14), getBuildings(Object.fromEntries(CITY.map((b) => [b.id, b.screens]))), getHealth(), getJourney(30),
   ])

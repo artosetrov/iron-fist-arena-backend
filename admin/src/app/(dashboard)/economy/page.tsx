@@ -7,6 +7,7 @@ import { WALLET_REASON_RU } from '@/lib/wallet-reasons'
 import { Bars, Block, Figures } from '@/components/hx/page'
 import { Banner } from '@/components/hx/banner'
 import { Sprite } from '@/components/hx/sprite'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Экономика' }
 
@@ -29,6 +30,7 @@ const POTIONS: [string, string, string][] = [
 ]
 
 export default async function EconomyPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  await requireAdmin()
   const { days: asked } = await searchParams
   const days = PERIODS.find((d) => String(d) === asked) ?? 7
   const [{ totals, holders, items }, flow, { values }] = await Promise.all([getEconomy(), getWalletFlow(days), getBalanceState()])
