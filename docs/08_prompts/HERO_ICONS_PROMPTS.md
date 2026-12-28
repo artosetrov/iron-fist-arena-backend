@@ -12,21 +12,26 @@ Model `nano_banana_3`, 1K, 1:1, `background: transparent` (no key). Full prompts
 
 | Asset | What | Higgsfield job |
 |---|---|---|
-| `race-face-human` | sellsword: broken nose, scar, gold tooth, one tooth missing | `3e3d7636-4aed-414e-ac24-b301e071156b` |
+| `race-face-human` | tavern brawler: ginger, bandaged, one eye swollen shut, rotten grin | `a8b8d0a6-7988-4c3e-9d1a-7aae4b24d3bb` |
 | `race-face-orc` | green, underbite, two tusks, topknot | `5c5941d4-dfe0-4844-b806-cf98da4b6a36` |
 | `race-face-skeleton` | grinning skull, one eyeball, a nail in the crown | `8bd3afe2-9365-405c-8f41-4c28c1ceabcc` |
-| `race-face-demon` | red, ram horns, wide grin | `db68f9d0-cfc1-45f0-8580-f78be25fd8a0` (edit of `ac1d9867-b745-4c5f-96a0-9ad0e2dd335b`: no neck, horns pulled in) |
+| `race-face-demon` | broad red mug, grin across the whole face, ram horns coiled at the temples | `3f369764-0b0c-482b-adfb-70d533a92569` (edit of `eb8924c7-e7b1-4237-8989-e6f61a5faf5a`: horns coiled in) |
 | `race-face-dogfolk` | grey wolf, torn ear, tongue out | `cbe33610-62fa-4480-b458-55da3a87ad29` |
-| `class-arms-warrior` | double axe in blood | `a2074023-f110-4bac-bfc0-9e44aadfc5b5` |
+| `class-arms-warrior` | double axe in blood, dull iron | `0b8e7ebc-3636-480f-a95d-c9348e5ecc21` (edit of `a2074023-f110-4bac-bfc0-9e44aadfc5b5`: darker steel) |
 | `class-arms-rogue` | curved dagger dripping green poison | `952ded54-b23c-4b47-b855-793537f0df6a` (edit of `75c9e156-942b-4fd7-bc81-4d4ce987a8c1`: a fatter blade) |
 | `class-arms-mage` | wooden claw holding a violet crystal with an eye | `1dd48fc6-9af3-4ee8-aae7-f8643d7fd852` (edit of `9e233b89-edfd-46ff-b0ac-0fa2f5b0d6f6`: the staff ends inside the picture) |
-| `class-arms-tank` | cobalt heater shield with a scowling face | `368b5839-7950-426a-a00b-a7fbe16c615a` |
+| `class-arms-tank` | bright blue heater shield, steel rim, a big scowling face | `1a468a46-ca91-4df8-b291-0fba6667bbcd` (edit of `368b5839-7950-426a-a00b-a7fbe16c615a`: brighter field, bigger face) |
 
-Style anchors: the merchant `7f4cda43-1682-48ee-8194-b710fdbf0f95` and `icon-helmet` `da7cacb1-95a8-43f6-bc09-376a55738353` for the faces; `icon-sword` `fe306996-1e6e-44c6-bba1-d424c654131a` and `icon-helmet` for the weapons.
+Style anchors: the merchant `7f4cda43-1682-48ee-8194-b710fdbf0f95` and `icon-helmet` `da7cacb1-95a8-43f6-bc09-376a55738353` for the faces; the human and the demon also carry the premium avatars `37a76682-040a-4cf4-a26e-7ec1118aba3d`; `icon-sword` `fe306996-1e6e-44c6-bba1-d424c654131a` and `icon-helmet` for the weapons.
 
 Subject line on top of the style bible: "HEAD ONLY, no shoulders, no body, no clothes, the neck ends right under the jaw", "exaggerated caricature features, few big clear shapes that read at a tiny 20 pixel icon size, a very thick black outer contour".
 
-Not used: a square iron slab with a face for the Guardian (`3ad02371-e13f-4fd8-ad68-17581f24afd8`, at 18 pt a grey blot, not a shield); a hand with violet fire (`11cef36d-1e3f-416d-9efd-8518bbe8e582`) and a horned skull lantern (`9a5de3cf-9768-4881-90c6-78e8616359e5`, next to the Skeleton race it reads as a race) for the Warlock.
+Second pass, the same day. Art: "топор очень выделяется, а щит не заметен", "человек не в нашем стиле игры и демон маленький".
+- **A face needs the avatars as its style reference**, with "grotesque ugly-funny caricature, bulging bloodshot eyes, rotten teeth, warts, NOT handsome, not a comic-book hero". With the merchant and the helmet alone the human came out a handsome western-comic hero.
+- **Horns and ears count into the square.** Wide ones shrink the face: coil them at the temples.
+- **The set is weighed side by side.** The axe went to dull iron, the shield to a bright field; `FILL` and `LIGHT` in the script finish the balance.
+
+Not used: a human with brown hair and a stitched cheek (`bcf03099-96e8-4f8f-859d-f39943cf5ddb`, in style, a spare); a lion shield in steel and gold (`ed4426ea-0acb-4f8c-b0b3-2a996869b27b`, grey at 18 pt); a square iron slab with a face for the Guardian (`3ad02371-e13f-4fd8-ad68-17581f24afd8`, at 18 pt a grey blot, not a shield); a hand with violet fire (`11cef36d-1e3f-416d-9efd-8518bbe8e582`) and a horned skull lantern (`9a5de3cf-9768-4881-90c6-78e8616359e5`, next to the Skeleton race it reads as a race) for the Warlock.
 
 ## In the tile (`ForgeChoiceTile`)
 The art is 1.06 of the plate's height and stands on its bottom rim, so about 9 pt climb over the top, inside the row's own gap. Chosen: full light, gold corners. Not chosen: 0.88 of the size, `forgeTileShade`, still readable (before: 60% opacity and half the colour).

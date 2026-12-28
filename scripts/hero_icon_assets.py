@@ -23,17 +23,22 @@ NAMES |= {f"class-arms-{c}": f"class-{c}" for c in "warrior rogue mage tank".spl
 
 POINTS = 120        # the largest it is drawn is about 90 pt
 MARGIN = 0.015      # of the square, each side
+# Four weapons side by side must weigh the same (Art, 2026-12-28: the axe stood
+# out, the shield was lost). A shield covers twice the square a dagger does.
+FILL = {"class-arms-tank": 0.92}
+LIGHT = {"class-arms-warrior": 1.2}
 
 
-def cut(path, side):
+def cut(path, side, fill=1.0, light=1.0):
     image = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32)
     image[image[..., 3] < 10] = 0                 # stray dust far from the drawing
     solid = np.argwhere(image[..., 3] > 40)
     (top, left), (bottom, right) = solid.min(0), solid.max(0) + 1
     if min(top, left) == 0 or bottom == image.shape[0] or right == image.shape[1]:
         sys.exit(f"{path}: the drawing is cut by the edge of the master")
+    image[..., :3] = np.minimum(image[..., :3] * light, 255)
     image[..., :3] *= image[..., 3:] / 255        # no light fringe when it shrinks
-    half = max(bottom - top, right - left) / 2 / (1 - 2 * MARGIN)
+    half = max(bottom - top, right - left) / 2 / (1 - 2 * MARGIN) / fill
     pad = int(half) + 2                           # room for the square past the master's edge
     image = np.pad(image, ((pad, pad), (pad, pad), (0, 0)))
     x, y = (left + right) / 2 + pad, (top + bottom) / 2 + pad
@@ -61,7 +66,8 @@ def main(masters):
         images = []
         for scale in (1, 2, 3):
             file = name + ("" if scale == 1 else f"@{scale}x") + ".png"
-            art = cut(os.path.join(masters, master + ".png"), POINTS * scale)
+            art = cut(os.path.join(masters, master + ".png"), POINTS * scale,
+                      FILL.get(name, 1.0), LIGHT.get(name, 1.0))
             art = imagequant.quantize_pil_image(art, dithering_level=0.8, max_colors=256, min_quality=70, max_quality=98)
             art.save(os.path.join(folder, file), optimize=True)
             images.append({"filename": file, "idiom": "universal", "scale": f"{scale}x"})
