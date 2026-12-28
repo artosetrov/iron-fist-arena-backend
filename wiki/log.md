@@ -1,5 +1,11 @@
 # Hexbound Wiki — Log
 
+## [2026-12-28] feature | A race is a face, a class is one weapon
+
+Art: "мне не нравятся значки расы и класса, они мелкие и не читабельные". The crests are gone: nine new icons, drawn over the forged tile's top rim on hero creation, and everywhere `CharacterOrigin.iconAsset` / `CharacterClass.iconAsset` stand.
+- **New:** `Assets.xcassets/HeroIcons` (9), `scripts/hero_icon_assets.py`, `docs/08_prompts/HERO_ICONS_PROMPTS.md`, token `forgeTileShade`.
+- **Removed:** `race-icon-*`, `icon-mage`, `icon-tank`. `icon-fights` and `icon-rogue` stay: other screens use them as signs of a fight and of a skin.
+
 ## [2026-12-25] feature | A figurine for every race and class
 
 Art: "Хочу статуэтку под каждый класс и расу свою". The pawn on the open world map, on the Descent's map and on the "back to your hero" button is now a wooden figurine of the player's own race and class; before, everyone was the same red hood.

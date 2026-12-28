@@ -1,6 +1,6 @@
 # Hexbound — Промпты для Nano Banana Pro: Гербы классов (экран выбора класса)
 
-> **Status**: `canonical` — Active prompt collection. Indexed at `docs/08_prompts/ASSET_PROMPTS_INDEX.md`
+> **Status**: `superseded` (2026-12-28) by `HERO_ICONS_PROMPTS.md`: these crests were unreadable at tile size and are no longer in the app. Kept as a record.
 
 ## Общие правила для ВСЕХ гербов классов
 

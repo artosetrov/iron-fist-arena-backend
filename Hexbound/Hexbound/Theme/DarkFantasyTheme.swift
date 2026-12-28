@@ -528,6 +528,7 @@ enum DarkFantasyTheme {
     static let forgeTintSkeleton = Color(hex: 0x57C785)
     static let forgeTintDemon = Color(hex: 0xE0561C)
     static let forgeTintDogfolk = Color(hex: 0xC9A24A)
+    static let forgeTileShade = Color(white: 0.72)         // multiplied over the races and classes not chosen
     static let forgeDust = Color(hex: 0xFFECC8)
     static let forgeFirefly = Color(hex: 0xDCFF78)
     static let forgeNeedle = Color(hex: 0x283C28)

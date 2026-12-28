@@ -639,7 +639,7 @@ Known mappings (add to this list when new ones are found):
 - `cart.fill`, `bag.fill` → `Image("icon-shop")`
 - `trophy.fill` → `Image("icon-pvp-rating")` or `Image("icon-leaderboard")` (pick by context); `GameGlyph("trophy.fill")` falls back to the `icon-wins` cup
 - `flag.fill`, `scroll.fill` → `Image("hud-quests")` / `Image("hud-daily-quests")`
-- `person.fill`, `person.2.fill` → use the class crest `CharacterClass.iconAsset` (`icon-mage`/`icon-rogue`/`icon-tank`; warrior → `icon-fights`, there is no `icon-warrior`) or race icon (`race-icon-*`)
+- `person.fill`, `person.2.fill` → use the class weapon `CharacterClass.iconAsset` (`class-arms-*`) or the race face `CharacterOrigin.iconAsset` (`race-face-*`), always through `iconAsset`; `icon-fights` means a fight, not the Warrior
 - `sparkles`, `star.fill` (XP) → `Image("icon-xp")`; anywhere else `sparkles` means magic or a special effect and `GameGlyph` draws `icon-magic`
 - `chart.line.uptrend.xyaxis` (rating) → `Image("icon-pvp-rating")`; rating up/down → `reward-rating-up` / `reward-rating-down`
 - victory → `Image("icon-wins")`; `xmark.shield.fill` (defeat) → `Image("icon-losses")`

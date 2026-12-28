@@ -1,0 +1,34 @@
+# Race faces and class weapons (2026-12-28)
+
+> **Status**: `canonical`. Replaces the crests of `RACE_ICONS_PROMPTS.md` and `CLASS_ICONS_PROMPTS.md`.
+
+Art, 2026-12-28, with screenshots of the Origin and Class steps: "мне не нравятся значки расы и класса, они мелкие и не читабельные, нужно что-то понятное и прикольное". The old ones were coats of arms: a shield, two crossed weapons, a ribbon, chains and an emblem inside, all of it in 36 pt. The race files had 128 px, a third of what the screen needs.
+
+**The rule: a race is a face, a class is one weapon.** One subject per icon, no shield behind, no crossed pairs, its own colour. The same split the wooden figurines use (`FIGURINES_PROMPTS.md`).
+
+Assets: `Assets.xcassets/HeroIcons/race-face-<origin>` and `class-arms-<class>` (enum raw values), 120 pt at 1x/2x/3x, picked by `CharacterOrigin.iconAsset` and `CharacterClass.iconAsset`. Cut with `python3 scripts/hero_icon_assets.py <masters>`; masters are the raw PNGs named `race-<origin>.png` and `class-<class>.png`.
+
+Model `nano_banana_3`, 1K, 1:1, `background: transparent` (no key). Full prompts are stored with their jobs.
+
+| Asset | What | Higgsfield job |
+|---|---|---|
+| `race-face-human` | sellsword: broken nose, scar, gold tooth, one tooth missing | `3e3d7636-4aed-414e-ac24-b301e071156b` |
+| `race-face-orc` | green, underbite, two tusks, topknot | `5c5941d4-dfe0-4844-b806-cf98da4b6a36` |
+| `race-face-skeleton` | grinning skull, one eyeball, a nail in the crown | `8bd3afe2-9365-405c-8f41-4c28c1ceabcc` |
+| `race-face-demon` | red, ram horns, wide grin | `db68f9d0-cfc1-45f0-8580-f78be25fd8a0` (edit of `ac1d9867-b745-4c5f-96a0-9ad0e2dd335b`: no neck, horns pulled in) |
+| `race-face-dogfolk` | grey wolf, torn ear, tongue out | `cbe33610-62fa-4480-b458-55da3a87ad29` |
+| `class-arms-warrior` | double axe in blood | `a2074023-f110-4bac-bfc0-9e44aadfc5b5` |
+| `class-arms-rogue` | curved dagger dripping green poison | `952ded54-b23c-4b47-b855-793537f0df6a` (edit of `75c9e156-942b-4fd7-bc81-4d4ce987a8c1`: a fatter blade) |
+| `class-arms-mage` | wooden claw holding a violet crystal with an eye | `1dd48fc6-9af3-4ee8-aae7-f8643d7fd852` (edit of `9e233b89-edfd-46ff-b0ac-0fa2f5b0d6f6`: the staff ends inside the picture) |
+| `class-arms-tank` | cobalt heater shield with a scowling face | `368b5839-7950-426a-a00b-a7fbe16c615a` |
+
+Style anchors: the merchant `7f4cda43-1682-48ee-8194-b710fdbf0f95` and `icon-helmet` `da7cacb1-95a8-43f6-bc09-376a55738353` for the faces; `icon-sword` `fe306996-1e6e-44c6-bba1-d424c654131a` and `icon-helmet` for the weapons.
+
+Subject line on top of the style bible: "HEAD ONLY, no shoulders, no body, no clothes, the neck ends right under the jaw", "exaggerated caricature features, few big clear shapes that read at a tiny 20 pixel icon size, a very thick black outer contour".
+
+Not used: a square iron slab with a face for the Guardian (`3ad02371-e13f-4fd8-ad68-17581f24afd8`, at 18 pt a grey blot, not a shield); a hand with violet fire (`11cef36d-1e3f-416d-9efd-8518bbe8e582`) and a horned skull lantern (`9a5de3cf-9768-4881-90c6-78e8616359e5`, next to the Skeleton race it reads as a race) for the Warlock.
+
+## In the tile (`ForgeChoiceTile`)
+The art is 1.06 of the plate's height and stands on its bottom rim, so about 9 pt climb over the top, inside the row's own gap. Chosen: full light, gold corners. Not chosen: 0.88 of the size, `forgeTileShade`, still readable (before: 60% opacity and half the colour).
+
+Check a new one at 18, 24 and 66 pt before it goes in: it also stands in the hero card's stud, the arena list and the guild's wax seal.
