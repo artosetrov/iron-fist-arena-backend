@@ -7,28 +7,6 @@ import SwiftUI
 // ("Find the ball — win 200"), the rules and odds sit behind one link, the
 // balance lives in the toolbar. Used by the Fortune Wheel and the Shell Game.
 
-/// Gold balance for the toolbar's trailing slot.
-struct MinigameGoldPill: View {
-    let gold: Int
-
-    var body: some View {
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image("icon-gold")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-            NumberTickUpText(value: gold, color: DarkFantasyTheme.goldBright, font: DarkFantasyTheme.cardTitle)
-        }
-        .padding(.leading, LayoutConstants.spaceXS)
-        .padding(.trailing, LayoutConstants.spaceMS)
-        .frame(height: 36)
-        .background(Capsule().fill(DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityDense)))
-        .overlay(Capsule().stroke(DarkFantasyTheme.borderMedium, lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(gold) gold")
-    }
-}
-
 /// A capsule on the stage (Fortune's Table entry, the Treasury, the payout line).
 struct MinigameStagePill<Content: View>: View {
     var accent: Color = DarkFantasyTheme.gold

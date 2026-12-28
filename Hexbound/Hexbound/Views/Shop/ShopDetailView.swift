@@ -221,13 +221,12 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private func currencyBar(_ vm: ShopViewModel) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        HStack(spacing: 0) {
             // The screen's wallet: a purchase's coins leave it, and it answers
             // when the hero can't pay.
-            CurrencyDisplay(gold: vm.gold, gems: vm.gems)
-                .wallet()
+            HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true, opensShop: true)
 
-            Spacer()
+            Spacer(minLength: LayoutConstants.spaceXS)
 
             Button {
                 appState.mainPath.append(AppRoute.currencyPurchase())

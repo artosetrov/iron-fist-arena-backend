@@ -516,19 +516,14 @@ struct TavernDetailView: View {
 
     /// The account's wallet: every hero carries the same one.
     private var purse: some View {
-        CurrencyDisplay(
+        HeroPurse(
             gold: appState.currentCharacter?.gold ?? 0,
             gems: appState.currentCharacter?.gems ?? 0,
-            size: .compact,
-            animated: false
+            staminaOf: appState.currentCharacter,
+            opensShop: true
         )
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(Capsule().fill(DarkFantasyTheme.bgSecondary))
-        .overlay(Capsule().stroke(DarkFantasyTheme.borderMedium.opacity(DarkFantasyTheme.opacityHeavy), lineWidth: 1))
-        .depthShadow(.panel)
         .padding(.top, LayoutConstants.spaceXS)
-        .allowsHitTesting(false)
+        .allowsHitTesting(talk == nil && card == nil && !isChestShopOpen)
         .opacity(card == nil && !isChestShopOpen ? 1 : 0)
     }
 

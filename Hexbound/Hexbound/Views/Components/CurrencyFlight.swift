@@ -12,7 +12,7 @@ import UIKit
 // red and says how much is missing.
 //
 // This file is the model. `CurrencyFlightOverlay` draws the coins at the app's
-// root; `WalletCounter` (inside a `CurrencyDisplay` marked `.wallet()`) is where
+// root; `MedallionCounter` (the hero's header or a `HeroPurse` marked `isWallet`) is where
 // they land.
 
 /// What flies.

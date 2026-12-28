@@ -27,6 +27,7 @@ import SwiftUI
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
+/// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -57,6 +58,7 @@ struct DuelPreviewView: View {
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
+    @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
         ZStack {
@@ -96,6 +98,7 @@ struct DuelPreviewView: View {
                     NavigationStack { CombatResultDetailView() }.id(lossScreen)
                 }
             }
+            if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -132,6 +135,25 @@ struct DuelPreviewView: View {
                 cacheRivals()
                 rival = "r-horns"
                 await Self.lateScreen("nest of a rival")
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("purse") {
+                for (size, gold, gems) in [("small", 5_859, 2), ("full", 128_712, 12_540)] {
+                    appState.currentCharacter?.gold = gold
+                    appState.currentCharacter?.gems = gems
+                    // A small purse comes with stamina running out: its plate blinks.
+                    appState.currentCharacter?.currentStamina = size == "small" ? 9 : 180
+                    appState.currentCharacter?.maxStamina = 180
+                    // The mine needs its tunnels: `MINE_PREVIEW=1`.
+                    let screens: [(String, AppRoute)] = [
+                        ("tavern", .tavern), ("shop", .shop), ("hoard", .currencyPurchase()),
+                        ("black market", .blackMarket), ("appearance", .appearanceEditor),
+                    ]
+                    for (name, route) in screens {
+                        purse = ("purse \(name) \(size)", route)
+                        await Self.lateScreen("purse \(name) \(size)")
+                    }
+                }
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("stat-points") {

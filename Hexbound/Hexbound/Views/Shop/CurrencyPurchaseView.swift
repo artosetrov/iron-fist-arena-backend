@@ -134,10 +134,8 @@ struct CurrencyPurchaseView: View {
                 .subtleShadow()
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            wallet(.gold, icon: "icon-gold", value: appState.currentCharacter?.gold ?? 0,
-                   color: DarkFantasyTheme.goldBright, label: "Gold")
-            wallet(.gems, icon: "icon-gems", value: appState.currentCharacter?.gems ?? 0,
-                   color: DarkFantasyTheme.cyan, label: "Gems")
+            HeroPurse(gold: appState.currentCharacter?.gold ?? 0, gems: appState.currentCharacter?.gems ?? 0, isWallet: true)
+                .layoutPriority(1)
         }
         .frame(height: HoardLayout.headerHeight)
         .padding(.horizontal, LayoutConstants.spaceMS)
@@ -150,14 +148,6 @@ struct CurrencyPurchaseView: View {
                 .frame(height: layout.headerBottom + 14)
                 .allowsHitTesting(false)
         }
-    }
-
-    private func wallet(_ currency: FlightCurrency, icon: String, value: Int, color: Color, label: String) -> some View {
-        WalletCounter(currency: currency, icon: icon, value: value, color: color,
-                      iconSize: 26, font: DarkFantasyTheme.numeral,
-                      spacing: LayoutConstants.spaceXS, label: label)
-            .subtleShadow()
-            .layoutPriority(1)
     }
 
     // MARK: - The shop

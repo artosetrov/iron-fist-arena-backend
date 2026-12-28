@@ -35,6 +35,8 @@ enum MotionConstants {
     static let breathing = Animation.easeInOut(duration: 2.5).repeatForever(autoreverses: true)
     /// Pulse loop for attention CTAs (FIGHT button, claimable badge)
     static let pulse = Animation.easeInOut(duration: 1.8).repeatForever(autoreverses: true)
+    /// A counter running out (stamina): quick enough to read as a blink.
+    static let lowBlink = Animation.easeInOut(duration: 0.7).repeatForever(autoreverses: true)
     /// Slow glow for rarity ambient effects
     static let glowLoop = Animation.easeInOut(duration: 3.0).repeatForever(autoreverses: true)
 
