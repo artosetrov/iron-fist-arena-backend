@@ -34,10 +34,11 @@ export async function defenseIsPaid(
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const defensesToday = await prisma.pvpMatch.count({
     // A friendly duel pays nobody, and the one who waited at the Crossroads is
-    // never told: neither must use up a paid defense.
+    // never told: neither must use up a paid defense. `updatedAt`: a defense
+    // belongs to the day it was settled on, whenever the fight was opened.
     where: {
       player2Id: defenderId, status: 'completed',
-      matchType: { notIn: [FRIENDLY_MATCH_TYPE, DEED_MATCH_TYPE] }, playedAt: { gte: dayStart },
+      matchType: { notIn: [FRIENDLY_MATCH_TYPE, DEED_MATCH_TYPE] }, updatedAt: { gte: dayStart },
     },
   })
   return defensesToday < paidPerDay

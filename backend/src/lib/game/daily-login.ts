@@ -1,7 +1,15 @@
 // =============================================================================
 // daily-login.ts — Daily login reward logic
 // =============================================================================
+//
+// The tribute is the ACCOUNT's (2026-12-28, ECONOMY_RULES R6.7): one a day,
+// whichever hero opens the chest, and one ladder of seven days for them all.
+// Every claim writes the ladder into the rows of all the account's heroes, so
+// it stays when one of them goes; when the last one has gone, the account's
+// mark still says when the tribute was taken (account-day.ts).
 
+import type { Prisma, PrismaClient } from '@prisma/client';
+import { ACCOUNT_DAY, claimAccountAgain } from './account-day';
 import { getDailyLoginRewardsConfig } from './live-config';
 import { type DailyLoginRewardDef } from './balance';
 
@@ -74,4 +82,80 @@ export async function getDailyReward(day: number): Promise<DailyLoginRewardDef> 
   const safeDay = Number.isFinite(day) && day >= 1 ? Math.floor(day) : 1;
   const index = ((safeDay - 1) % rewards.length);
   return rewards[index];
+}
+
+type Reader = PrismaClient | Prisma.TransactionClient;
+
+/** Where the account stands on the ladder. `currentDay` is the next day to claim. */
+export interface Tribute {
+  currentDay: number;
+  streak: number;
+  totalClaims: number;
+  lastClaimDate: Date | null;
+}
+
+/**
+ * One ladder out of the heroes' rows and the account's mark. The rows only
+ * differ from before the tribute was the account's, or after two accounts were
+ * joined: then the longest streak still running is kept, and the latest claim
+ * counts whoever made it.
+ */
+export function joinTribute(rows: readonly Tribute[], markedAt: Date | null): Tribute {
+  const claimed = rows.filter((r) => r.lastClaimDate !== null);
+  const running = claimed.filter((r) => !shouldResetStreak(r.lastClaimDate));
+  const best = running.length > 0
+    ? running.reduce((a, b) => (b.streak > a.streak ? b : a))
+    : claimed.reduce<Tribute | null>((a, b) => (a === null || b.lastClaimDate! > a.lastClaimDate! ? b : a), null);
+  const dates = [...claimed.map((r) => r.lastClaimDate!), ...(markedAt ? [markedAt] : [])];
+  return {
+    currentDay: best?.currentDay ?? 1,
+    streak: best?.streak ?? 0,
+    totalClaims: Math.max(0, ...rows.map((r) => r.totalClaims)),
+    lastClaimDate: dates.length > 0 ? new Date(Math.max(...dates.map((d) => d.getTime()))) : null,
+  };
+}
+
+/** The account's tribute as it stands, for whichever hero asks. */
+export async function loadTribute(db: Reader, userId: string): Promise<Tribute> {
+  const [rows, mark] = await Promise.all([
+    db.dailyLoginReward.findMany({
+      where: { character: { userId } },
+      select: { currentDay: true, streak: true, totalClaims: true, lastClaimDate: true },
+    }),
+    db.milestoneClaim.findUnique({
+      where: { userId_milestoneLevel: { userId, milestoneLevel: ACCOUNT_DAY.tribute } },
+      select: { claimedAt: true },
+    }),
+  ]);
+  return joinTribute(rows, mark?.claimedAt ?? null);
+}
+
+/**
+ * Takes today's tribute for the account and moves every hero's ladder on. Null
+ * when it was taken less than a claim's cooldown ago. The reward itself is paid
+ * by the caller, in the same transaction.
+ */
+export async function takeTribute(
+  tx: Prisma.TransactionClient, userId: string, now: Date,
+): Promise<{ day: number; resetStreak: boolean; after: Tribute } | null> {
+  // The heroes' rows, then the wallet's: the order every payout locks them in.
+  const heroes = await tx.character.findMany({ where: { userId }, select: { id: true }, orderBy: { id: 'asc' } });
+  await tx.dailyLoginReward.createMany({ data: heroes.map((h) => ({ characterId: h.id })), skipDuplicates: true });
+  await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, userId);
+
+  const before = await loadTribute(tx, userId);
+  if (!canClaimDailyLogin(before.lastClaimDate)) return null;
+  if (!(await claimAccountAgain(tx, userId, ACCOUNT_DAY.tribute, now, new Date(now.getTime() - CLAIM_COOLDOWN_MS)))) return null;
+
+  const resetStreak = shouldResetStreak(before.lastClaimDate);
+  const day = resetStreak ? 1 : before.currentDay;
+  const after: Tribute = {
+    // Seven days, then the first again.
+    currentDay: (day % 7) + 1,
+    streak: resetStreak ? 1 : before.streak + 1,
+    totalClaims: before.totalClaims + 1,
+    lastClaimDate: now,
+  };
+  await tx.dailyLoginReward.updateMany({ where: { characterId: { in: heroes.map((h) => h.id) } }, data: after });
+  return { day, resetStreak, after };
 }

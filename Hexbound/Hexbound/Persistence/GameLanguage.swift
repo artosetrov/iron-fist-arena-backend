@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The language of the game, chosen in Settings; until then it follows the phone.
-/// Russian is partial: the Book and the talk of the city, words and voices. The rest is in English.
+/// Russian is partial: the Book, the talk of the city (words and voices) and the lands of the world's map. The rest is in English.
 enum GameLanguage: String, CaseIterable, Identifiable {
     case en, ru
 
@@ -22,6 +22,13 @@ enum GameLanguage: String, CaseIterable, Identifiable {
     var sectionFont: Font { self == .en ? DarkFantasyTheme.section : DarkFantasyTheme.sectionCyrillic }
     var worldNameFont: Font { self == .en ? DarkFantasyTheme.worldName : DarkFantasyTheme.worldNameCyrillic }
 
+    var worldPlateFont: Font { self == .en ? DarkFantasyTheme.worldPlate : DarkFantasyTheme.worldPlateCyrillic }
+    /// The height of its capitals, for `inkLine`.
+    var worldPlateCap: CGFloat {
+        self == .en ? DarkFantasyTheme.worldPlateSize * DarkFantasyTheme.displayCapHeight
+            : DarkFantasyTheme.worldPlateCyrillicSize * DarkFantasyTheme.cyrillicCapHeight
+    }
+
     /// The words of a screen.
     func callAsFunction(_ english: String, _ russian: String) -> String {
         self == .en ? english : russian
@@ -29,6 +36,6 @@ enum GameLanguage: String, CaseIterable, Identifiable {
 
     /// A line or a name from the city.
     func city(_ english: String) -> String {
-        self == .en ? english : CityTalk.russian[english] ?? english
+        self == .en ? english : CityTalk.russian[english] ?? TavernTalk.russian[english] ?? TavernLore.russian[english] ?? english
     }
 }

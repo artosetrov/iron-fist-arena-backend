@@ -65,11 +65,16 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     /// Under the text: the panel, the window, the sill.
     private var stageBack: some View {
         ZStack(alignment: .top) {
-            Ellipse()
-                .fill(RadialGradient(colors: [tint.opacity(0.5), tint.opacity(0)],
-                                     center: .center, startRadius: 0, endRadius: 170))
-                .frame(width: 340, height: 260)
-                .offset(x: shape == .boss ? 40 : shape == .object ? -50 : 0, y: -110)
+            // Fades out inside its own frame on every side. A round gradient in a flat
+            // ellipse was cut at the top and drew a rim (Art, 2026-12-27).
+            EllipticalGradient(stops: [
+                .init(color: tint.opacity(0.5), location: 0),
+                .init(color: tint.opacity(0.3), location: 0.35),
+                .init(color: tint.opacity(0.09), location: 0.7),
+                .init(color: tint.opacity(0), location: 1),
+            ], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                .frame(width: 360, height: 340)
+                .offset(x: shape == .boss ? 40 : shape == .object ? -50 : 0, y: -150)
                 .allowsHitTesting(false)
             ForgedPanel()
             window
@@ -199,6 +204,9 @@ struct WorldBookLink: View {
     let volume: Int
     /// Beside a place's name instead of a row of its own.
     var isCompact = false
+    var title = "In the Book"
+    /// The letters `title` is written in: Russian only where the card it hangs on is.
+    var language = GameLanguage.en
     let action: () -> Void
 
     static let height: CGFloat = 58
@@ -208,14 +216,20 @@ struct WorldBookLink: View {
     private static let overhang: CGFloat = 12
     /// The Places volume has the pale ribbon: written in ink, not in gilt.
     private var isPale: Bool { volume == 5 }
+    private var face: Font {
+        if language == .ru { return isCompact ? DarkFantasyTheme.loreSpineCyrillic : DarkFantasyTheme.sectionCyrillic }
+        return isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle
+    }
 
     var body: some View {
         Button(action: action) {
-            Text("In the Book")
-                .font(isCompact ? DarkFantasyTheme.worldMarker : DarkFantasyTheme.cardTitle)
+            Text(title)
+                .font(face)
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
                 .lineLimit(1)
+                // Ruslan sits high in its line.
+                .padding(.top, language == .en ? 0 : LayoutConstants.spaceXS)
                 .padding(.leading, side - Self.overhang + (isCompact ? LayoutConstants.spaceXS : LayoutConstants.spaceSM))
                 // The ribbon's torn end.
                 .padding(.trailing, isCompact ? LayoutConstants.spaceMD : LayoutConstants.spaceXL)

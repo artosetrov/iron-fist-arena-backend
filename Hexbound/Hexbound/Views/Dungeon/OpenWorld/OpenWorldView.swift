@@ -51,6 +51,10 @@ struct OpenWorldView: View {
     @State private var notches: [String: Int] = [:]
     /// What the server paid at the deed that has just closed, on its way to the hero's header.
     @State private var haul: WorldDeedPay?
+    /// Whoever was poked on the land last, and what is said about him (`WorldFolk`).
+    @State private var meeting: WorldMeeting?
+    @State private var isJournalOpen = false
+    @State private var met = WorldFolkMet.all
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -171,6 +175,12 @@ struct OpenWorldView: View {
         if WorldPreviewView.mode != nil {
             WorldPreviewView.stage = stage
             WorldPreviewView.atlas = atlas
+            WorldPreviewView.poke = meet
+            WorldPreviewView.openJournal = { isJournalOpen = true }
+            WorldPreviewView.closeJournal = {
+                isJournalOpen = false
+                endMeeting()
+            }
         }
         #endif
         stage.isStill = reduceMotion
@@ -202,9 +212,12 @@ struct OpenWorldView: View {
         let next = model.nextDungeonId
         async let beasts: Void = model.loadBeasts()
         async let deeds: Void = model.loadDeeds()
+        async let finds: Void = model.loadFinds()
         await model.loadProgress()
         await beasts
         await deeds
+        await finds
+        stage.folk.lay(model.finds)
         guard !Task.isCancelled else { return }
         LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
         refreshMist(model)
@@ -301,6 +314,7 @@ struct OpenWorldView: View {
             stage.showsPins = true
         }
         closeCard()
+        endMeeting()
     }
 
     private func updateDungeonHint() {
@@ -453,7 +467,12 @@ struct OpenWorldView: View {
                 }
                 select(.spot(spot))
             },
-            onGround: { opening == nil ? closeCard() : finishCeremony() },
+            onGround: {
+                guard opening == nil else { return finishCeremony() }
+                closeCard()
+                endMeeting()
+            },
+            onFolk: meet,
             onGate: enterCity
         ))
         .frame(width: layout.size.width, height: layout.size.height)
@@ -464,8 +483,8 @@ struct OpenWorldView: View {
             tapSound()
             if let id = vm.nextDungeonId { select(.dungeon(id)) }
         }
-        .opacity(selection == nil && opening == nil && hasArrived ? 1 : 0)
-        .allowsHitTesting(selection == nil)
+        .opacity(selection == nil && meeting == nil && opening == nil && hasArrived ? 1 : 0)
+        .allowsHitTesting(selection == nil && meeting == nil)
 
         WorldAtlasView(atlas: atlas, here: .map) {
             var cut = Transaction()
@@ -490,6 +509,32 @@ struct OpenWorldView: View {
             // Not `.disabled`: the plate would flash grey on the way in.
             .allowsHitTesting(selection != nil && darkness == nil && !atlas.isOpen)
             .accessibilityHidden(selection == nil || atlas.isOpen)
+        }
+
+        if let meeting, !atlas.isOpen {
+            WorldFolkCard(
+                meeting: meeting, metCount: met.count, bottomInset: layout.cardBottom,
+                onBook: { page in
+                    tapSound()
+                    LoreKnown.learn(page)
+                    bookLink = LoreLink(id: page)
+                },
+                onJournal: {
+                    SFXManager.shared.play(.scrollUnfurl)
+                    HapticManager.selection()
+                    isJournalOpen = true
+                },
+                onClose: endMeeting
+            )
+            .id(meeting.id)
+            .frame(height: layout.size.height, alignment: .bottom)
+            .transition(.opacity)
+        }
+
+        if isJournalOpen {
+            WorldFolkJournal(met: met, lying: Set(stage.folk.finds.filter { !$0.isOpen }.map(\.kind.id)), size: layout.size,
+                             top: layout.heroBottom, onPick: find, onClose: { isJournalOpen = false })
+                .transition(.opacity)
         }
     }
 
@@ -530,6 +575,12 @@ struct OpenWorldView: View {
             .padding(.top, layout.headerTop)
     }
 
+    /// So many circles do not fit over the card that is up.
+    private func isCrowded(circles: Int, layout: WorldLayout) -> Bool {
+        if let selection { return !layout.fits(circles: circles, over: layout.cardHeight(shape(of: selection))) }
+        return meeting != nil && !layout.fits(circles: circles, over: WorldFolkCard.height)
+    }
+
     /// The map of the world, then what the city has too. Seen from afar, the way back
     /// to the hero comes after the map. A card that comes up to them on a short phone
     /// sends the common ones away until it is down.
@@ -539,12 +590,12 @@ struct OpenWorldView: View {
                       isOpen: atlas.isOpen, action: toggleAtlas)
             if stage.isFar, !atlas.isOpen {
                 HudCircle(icon: figurine, label: "Back to your hero") { backToHero(vm) }
-                    .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 2, over: shape(of: $0)) } ?? false))
+                    .modifier(StepsAway(isAway: isCrowded(circles: 2, layout: layout)))
             }
             VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
                 .modifier(StepsAway(isAway: atlas.land != nil
                     ? atlas.layout.cardMeetsRail
-                    : atlas.isOpen ? false : selection.map { !layout.fits(circles: stage.isFar ? 6 : 5, over: shape(of: $0)) } ?? false))
+                    : atlas.isOpen ? false : isCrowded(circles: stage.isFar ? 6 : 5, layout: layout)))
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
         .padding(.top, layout.navTop)
@@ -724,6 +775,21 @@ struct OpenWorldView: View {
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .accessibilityLabel("Drops: \(beast.dropTitle)")
+                if let held = beast.finger {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        HandFingerImage(finger: held.finger, side: 38)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("\(held.finger.title) of the hand")
+                                .font(DarkFantasyTheme.worldLevel)
+                                .foregroundStyle(DarkFantasyTheme.worldInk)
+                            Text(held.terms)
+                                .font(DarkFantasyTheme.worldLevel)
+                                .foregroundStyle(DarkFantasyTheme.worldLine)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 if beast.beatenToday {
                     Text("It crawls back tomorrow")
                         .font(DarkFantasyTheme.worldLevel)
@@ -841,15 +907,15 @@ struct OpenWorldView: View {
             if let boss, EnemyPortraitResolver.fullBodyAsset(boss) != nil {
                 if isClosed {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
-                        .shadow(color: tint.opacity(0.8), radius: 2)
+                        .shadow(color: tint.opacity(0.6), radius: 10)
                 } else if shown < defeated {
                     BossArtImage(boss: boss, style: .defeated)
                 } else if shown == defeated {
                     BossArtImage(boss: boss)
                 } else {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldUnmet)
-                        .shadow(color: tint, radius: 2)
-                        .shadow(color: tint.opacity(0.7), radius: 6)
+                        // A soft light, not a line around him.
+                        .shadow(color: tint.opacity(0.8), radius: 10)
                 }
             }
         } window: {
@@ -933,7 +999,7 @@ struct OpenWorldView: View {
             if let boss, let asset = EnemyPortraitResolver.bossAsset(named: boss.asset) {
                 Image(asset).resizable().interpolation(.high).scaledToFit()
                     .colorMultiply(DarkFantasyTheme.worldChained)
-                    .shadow(color: tint.opacity(0.8), radius: 2)
+                    .shadow(color: tint.opacity(0.6), radius: 10)
             }
         } window: {
             WorldHallWindow(asset: WorldMap.windowAsset(for: id))
@@ -1115,6 +1181,7 @@ struct OpenWorldView: View {
             case .go(let go):
                 var opened = deed
                 opened.go = go
+                opened.day = vm.deeds.map { WorldDeedDay(offers: $0, here: offer) }
                 self.deed = opened
             case .outOfStamina:
                 CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
@@ -1203,6 +1270,79 @@ struct OpenWorldView: View {
         }
     }
 
+    // MARK: - Whoever walks there
+
+    /// A finger on the land: somebody may be under it (`WorldFolk.touch`).
+    private func meet(at point: CGPoint) -> Bool {
+        guard opening == nil, darkness == nil,
+              let answer = stage.folk.touch(at: point, zoom: Double(stage.pointsPerUnit)) else { return false }
+        if !hasArrived {
+            arrival?.cancel()
+            hasArrived = true
+        }
+        HapticManager.light()
+        switch answer {
+        case .lamp:
+            SFXManager.shared.play(.uiTap)
+        case .thing(let thing):
+            SFXManager.shared.play(thing.sound)
+            begin(WorldMeeting(name: thing.name, line: thing.line), at: point)
+        case .folk(let kind, let line, let claim):
+            SFXManager.shared.play(kind.sound)
+            WorldFolkMet.meet(kind.id)
+            met = WorldFolkMet.all
+            let next = WorldMeeting(kind: kind, name: kind.name, line: kind.lines[line % kind.lines.count])
+            begin(next, at: point)
+            if let claim { take(claim, for: next) }
+        }
+        return true
+    }
+
+    private func begin(_ next: WorldMeeting, at point: CGPoint) {
+        closeCard()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { meeting = next }
+        guard let measured else { return }
+        stage.keep(point, above: WorldFolkCard.height + measured.cardBottom, below: measured.heroBottom + LayoutConstants.spaceXL)
+    }
+
+    private func endMeeting() {
+        guard meeting != nil else { return }
+        stage.cardClosed()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { meeting = nil }
+    }
+
+    /// It has opened under his finger; what it held is the server's to say, and flies to his purse.
+    private func take(_ id: String, for asked: WorldMeeting) {
+        guard let vm, !vm.findsAreForShow else { return }
+        Task { @MainActor in
+            switch await vm.takeFind(id) {
+            case .paid(let pay):
+                let isUp = meeting?.id == asked.id
+                if isUp { withAnimation(MotionConstants.sheetSpring) { meeting?.pay = pay } }
+                let source = isUp ? WorldFolkCard.figureAnchor : Self.deedGround
+                appState.applyAuthoritativeRewardState(gold: pay.gold, gems: pay.gems)
+                appState.currencyFlights.gain(.gold, amount: pay.findGold, from: source)
+                appState.currencyFlights.gain(.gems, amount: pay.findGems, from: source)
+            case .gone:
+                // Another day, or another hero of his: look again what lies about.
+                await vm.loadFinds()
+                stage.folk.lay(vm.finds)
+            case .failed:
+                if WorldFolkKind.named(id) == nil { stage.folk.shut(id) } else { stage.folk.coinIsBack(with: id) }
+                appState.showToast("It would not let go", subtitle: "No connection. Try again", type: .error)
+            }
+        }
+    }
+
+    /// The journal leads to him: close enough to poke.
+    private func find(_ kind: WorldFolkKind) {
+        tapSound()
+        isJournalOpen = false
+        endMeeting()
+        guard let point = stage.folk.whereabouts(of: kind) else { return }
+        stage.fly(.init(center: point, zoom: 1.9, duration: WorldStage.seconds.ride, cardHeight: 0))
+    }
+
     private func tapSound() {
         SFXManager.shared.play(.uiTap)
         HapticManager.selection()
@@ -1257,6 +1397,7 @@ struct OpenWorldView: View {
     private func select(_ next: Selection, flies: Bool = true) {
         shownCard = next
         shownBoss = nil
+        meeting = nil
         cardTurn += 1
         withAnimation(MotionConstants.sheetSpring) { selection = next }
         if flies { look(at: next, seconds: WorldStage.seconds.glance) }
@@ -1327,6 +1468,7 @@ struct OpenWorldView: View {
         hasArrived = true
         stage.showsPins = true
         closeCard()
+        endMeeting()
         atlas.open(from: .map)
     }
 
@@ -1506,11 +1648,11 @@ private struct WorldLayout: Equatable {
     var navTop: CGFloat { heroBottom + Self.heroGap }
     var headerBottom: CGFloat { heroBottom }
 
-    /// So many circles down the side end above a card of this shape, clear of the
+    /// So many circles down the side end above a card of this height, clear of the
     /// cross at its corner.
-    func fits(circles: Int, over shape: WorldFigureShape) -> Bool {
+    func fits(circles: Int, over card: CGFloat) -> Bool {
         let column = CGFloat(circles) * LayoutConstants.hudCircle + CGFloat(circles - 1) * LayoutConstants.spaceSM
-        return navTop + column + LayoutConstants.spaceLG <= size.height - cardBottom - cardHeight(shape)
+        return navTop + column + LayoutConstants.spaceLG <= size.height - cardBottom - card
     }
 
     /// Where the signpost may stand: under the header, clear of the side

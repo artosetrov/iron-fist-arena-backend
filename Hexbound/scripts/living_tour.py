@@ -72,7 +72,8 @@ def watch_film() -> None:
             rolling.set()
 
 
-threading.Thread(target=watch_film, daemon=True).start()
+watcher = threading.Thread(target=watch_film, daemon=True)
+watcher.start()
 # On the smallest phone the film began 17 s after the app's first stop and missed
 # what it was made for: the app waits for the camera now.
 if not rolling.wait(90):
@@ -110,6 +111,8 @@ try:
 except subprocess.TimeoutExpired:
     film.kill()
     print("the film was not finished", flush=True)
+# Still printing the film's last line when the script ends, it takes the whole job down.
+watcher.join(timeout=10)
 (OUT / "marks.json").write_text(json.dumps(clock))
 if number and name in ("end", "broken"):
     pass

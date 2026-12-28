@@ -142,6 +142,8 @@ function mockTransaction(tx: SocialChallengesTx) {
 
 describe('POST /api/social/challenges accept', () => {
   beforeEach(() => {
+    // The old fights answer only while dice combat is off (old-fights.ts).
+    vi.stubEnv('INTERACTIVE_COMBAT_V1', 'false')
     vi.clearAllMocks()
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
     prismaMock.challenge.updateMany.mockResolvedValue({ count: 0 })

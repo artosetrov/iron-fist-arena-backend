@@ -147,6 +147,8 @@ const botCombatStats = {
 
 describe('POST /api/pvp/prepare bot tickets', () => {
   beforeEach(() => {
+    // The old fights answer only while dice combat is off (old-fights.ts).
+    vi.stubEnv('INTERACTIVE_COMBAT_V1', 'false')
     vi.clearAllMocks()
     delete process.env.BOT_TICKET_SECRET
 

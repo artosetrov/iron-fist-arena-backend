@@ -7,6 +7,7 @@ import SwiftUI
 /// the pictures of `.github/workflows/city-pictures.yml`:
 ///
 ///     CITY_PREVIEW=1       the walk; `[tour] <name>` marks a picture
+///     CITY_PREVIEW=quest   only Grotmund's quest and a closed boss's card, a short walk
 ///     CITY_PREVIEW=hand    only the city, to tap it by hand
 ///
 /// No hub lies over it and no server answers: a door leads nowhere.
@@ -29,6 +30,9 @@ struct CityPreviewView: View {
     /// A building's keeper, over the city as he is over his own house.
     @State private var keeper: CityTalk.Keeper?
     @State private var isAsking = false
+    /// Grotmund's quest over the city: 1 under way, 2 done.
+    @State private var quest = 0
+    @State private var isQuestOpen = false
     /// The same bubble elsewhere: hosts in their scenes, a coach, the gate.
     @State private var gallery = 0
 
@@ -45,12 +49,22 @@ struct CityPreviewView: View {
                     .keeperTalkCover(isPresented: $isAsking, keeper: keeper)
                     .id(keeper.id)
             }
+            Color.clear
+                .allowsHitTesting(false)
+                .fullScreenCover(isPresented: $isQuestOpen) { questTalk.presentationBackground(.clear) }
             if gallery > 0 { page }
         }
         .task {
             MockData.injectIntoAppState(appState)
             isReady = true
             if Self.mode == "1" { await walk() }
+            if Self.mode == "quest" {
+                try? await Task.sleep(for: .seconds(8))
+                await questStops()
+                gallery = 5
+                await stop("a closed boss's card")
+                say("end")
+            }
         }
     }
 
@@ -91,11 +105,58 @@ struct CityPreviewView: View {
             withTransaction(.keeperTalk) { isAsking = false }
             try? await Task.sleep(for: .seconds(1))
         }
-        for number in 1...4 {
+        await questStops()
+        for number in 1...5 {
             gallery = number
             await stop("bubbles \(number)")
         }
         say("end")
+    }
+
+    @MainActor private func questStops() async {
+        for number in 1...2 {
+            quest = number
+            withTransaction(.keeperTalk) { isQuestOpen = true }
+            // Typed to the end.
+            try? await Task.sleep(for: .seconds(4))
+            await stop(number == 1 ? "a quest under way" : "a quest done")
+            withTransaction(.keeperTalk) { isQuestOpen = false }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    private var questTalk: some View {
+        let isDone = quest == 2
+        return QuestTalk(message: isDone ? "Well done. Your reward is waiting: claim it below."
+                                         : "Dungeons lurk beneath the city. Defeat the first floor boss.") {
+            TutorialQuestBanner(questId: "first_dungeon", title: "Into the Depths", goal: "Clear floor 1 of a dungeon",
+                                npcMessage: "", destination: "Dungeon", rewardGold: isDone ? 300 : 0,
+                                progress: isDone ? 1 : 0, target: 1, isCompleted: isDone, rewardClaimed: false,
+                                onTap: {}, onClaim: {})
+        }
+    }
+
+    /// The last boss behind his chains: the light behind him must not show an edge.
+    private var closedBoss: some View {
+        let tint = DarkFantasyTheme.worldTint("infernal_throne")
+        return WorldPointCard(metrics: WorldCardMetrics(screenHeight: UIScreen.main.bounds.height), shape: .boss, tint: tint,
+                              turn: "closed", isUp: true, onClose: {}, isChained: true) {
+            if let boss = DungeonInfo.fallback.last?.bosses.last {
+                BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
+                    .shadow(color: tint.opacity(0.6), radius: 10)
+            }
+        } window: {
+            WorldHallWindow(asset: WorldMap.windowAsset(for: "infernal_throne"))
+        } aside: {
+            EmptyView()
+        } content: {
+            Text("Infernal Throne")
+                .font(DarkFantasyTheme.cardTitle)
+                .foregroundStyle(DarkFantasyTheme.worldLine)
+                .frame(height: 180, alignment: .top)
+        }
+        .padding(.horizontal, WorldCardMetrics.margin)
+        .frame(maxHeight: .infinity, alignment: .bottom)
     }
 
     @ViewBuilder private var page: some View {
@@ -119,6 +180,8 @@ struct CityPreviewView: View {
                                    plainMessage: NPCHint.arena.message, ctaLabel: "Fight", onCTA: {},
                                    steps: NPCFrameSteps(index: 0, count: 3))
                 }
+            case 5:
+                closedBoss
             default:
                 TutorialView()
             }
@@ -133,10 +196,29 @@ struct CityPreviewView: View {
     @MainActor private func stop(_ name: String) async {
         try? await Task.sleep(for: .seconds(3))
         say(name)
-        try? await Task.sleep(for: .seconds(Self.hold))
+        await photographed()
+    }
+
+    /// The photographer's note of the last picture it took (`scripts/living_tour.py`).
+    private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
+    /// How many pictures the walk has asked for.
+    private static var pictures = 0
+
+    /// Waits until this stop's picture is taken; without a photographer, a moment to look.
+    @MainActor private func photographed() async {
+        guard let path = Self.ackPath else {
+            try? await Task.sleep(for: .seconds(Self.hold))
+            return
+        }
+        for _ in 0..<600 {
+            try? await Task.sleep(for: .milliseconds(500))
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func say(_ name: String) {
+        Self.pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }

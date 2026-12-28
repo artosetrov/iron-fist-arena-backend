@@ -13,6 +13,8 @@ struct DungeonInfoSheet: View {
     var slainPlaces: Set<Int>? = nil
     /// Optional enter callback. When non-nil the sticky "ENTER DUNGEON" CTA is shown.
     var onEnter: (() -> Void)? = nil
+    /// The boss (1…10) whose lair is open from the start (`DuelPreviewView`).
+    var opensLair: Int? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
@@ -69,6 +71,7 @@ struct DungeonInfoSheet: View {
         }
         // A seal in the Book has taken the hero elsewhere: no page over the new place.
         .onChange(of: appState.loreTravels) { dismiss() }
+        .onAppear { if let opensLair { openLair = dungeon.bosses.first { $0.id == opensLair } } }
         // The bosses' rooms are in the dungeon's pack.
         .task { LivingPacks.shared.fetch(dungeon.id, isUrgent: true) }
         // The verdicts compare with what the hero wears.
@@ -317,6 +320,8 @@ struct DungeonInfoSheet: View {
     private func spoils(of boss: BossInfo) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             ForEach(boss.trophies) { trophyRow($0) }
+            if let nest = boss.nest { nestRow(nest) }
+            if let held = boss.finger { fingerRow(held) }
             HStack(spacing: LayoutConstants.spaceSM) {
                 payout(icon: "icon-gold", text: LootPreview.bossGold(floor: boss.id), spoken: "gold")
                 Spacer(minLength: 0)
@@ -392,6 +397,54 @@ struct DungeonInfoSheet: View {
             .compactMap { $0 }.joined(separator: ", ")))
         .accessibilityHint("Shows the item")
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// The nest for the dice he leaves once: whose death it remembers and the chance of it.
+    private func nestRow(_ nest: BossNest) -> some View {
+        HStack(spacing: LayoutConstants.spaceMD) {
+            DiceNestImage(key: nest.key, side: Self.tileSide)
+                .shadow(color: nest.itemRarity.color.opacity(0.45), radius: Self.tileSide / 8)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text(nest.name)
+                    .font(DarkFantasyTheme.itemCardNameLong)
+                    .foregroundStyle(DarkFantasyTheme.itemCardTint(for: nest.itemRarity))
+                Text("Dice nest, drops once")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text(nest.lore)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text("\(nest.chance)%")
+                .font(DarkFantasyTheme.itemCardName)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The finger of the Right Hand he holds: what it is for and how surely it comes.
+    private func fingerRow(_ held: FingerHolder) -> some View {
+        HStack(spacing: LayoutConstants.spaceMD) {
+            HandFingerImage(finger: held.finger, side: Self.tileSide)
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                Text(held.finger.title)
+                    .font(DarkFantasyTheme.itemCardNameLong)
+                    .foregroundStyle(DarkFantasyTheme.itemCardTint(for: .legendary))
+                Text("Five open the Dragon's Lair")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                Text(held.terms)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Enter CTA (sticky bottom)

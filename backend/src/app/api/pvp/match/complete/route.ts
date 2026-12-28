@@ -2,14 +2,17 @@ import { isFirstWinOfDay, rollBeastDrop } from '@/lib/game/world-beasts'
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
 import { HIDES_CHANCE, foughtUnderBloodMoon, grantDungeonClearHall, grantFeatHall, type WonHall } from '@/lib/game/hero-halls'
+import { rollBossNest } from '@/lib/game/dice-nests'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
+import { freeRematchSpentToday, isCloseLoss, isRematchKind } from '@/lib/game/free-rematch'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
+import { rollFinger, type Slain } from '@/lib/game/skargath/fingers'
 import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
 import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
@@ -47,7 +50,7 @@ import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { Prisma } from '@prisma/client'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
-import { challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
+import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
 import { findDuelGo } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
@@ -98,12 +101,12 @@ function dungeonFloorXpReward(floor: number, difficulty: string): number {
  * POST /api/pvp/match/complete — Interactive Combat v1 (FEATURE-FLAGGED)
  *
  * Finalizes an in_progress pvp_matches row: reads interactive_choices, computes
- * ELO, awards gold/xp/loot/achievements — identical side effects to /pvp/fight.
+ * ELO, awards gold/xp/loot/achievements.
  *
  * Idempotent: second call returns 409 (status !== 'in_progress').
  *
  * Body: { match_id }
- * Returns: same shape as /pvp/fight — CombatData-compatible.
+ * Returns: CombatData for the app's result screen. 404 only while dice combat is off (see /pvp/match/start).
  */
 
 interface StoredRound {
@@ -173,20 +176,34 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 
+  const body = await req.json().catch(() => null)
+  const match_id = body?.match_id
+  if (typeof match_id !== 'string') {
+    return NextResponse.json({ error: 'match_id required' }, { status: 400 })
+  }
+
+  for (let tries = 0; tries < 3; tries++) {
+    const settled = await settleMatch(user, match_id)
+    if (settled) return settled
+  }
+  return NextResponse.json({ error: 'Another fight is being settled. Try again.' }, { status: 409 })
+}
+
+/**
+ * Settles a finished match. The pay is counted before the heroes are locked, so
+ * the day's limits it leans on (the first win, the paid defenses and challenges)
+ * are looked at again under the lock. Null: another fight took one of them in
+ * between, nothing has been written, and the pay has to be counted anew.
+ */
+async function settleMatch(user: { id: string }, match_id: string): Promise<NextResponse | null> {
   try {
     const [GOLD_REWARDS, XP_REWARDS, FIRST_WIN_BONUS, BATTLE_PASS] = await Promise.all([
       getGoldRewardsConfig(), getXpRewardsConfig(),
       getFirstWinBonusConfig(), getBattlePassConfig(),
     ])
 
-    const body = await req.json()
-    const { match_id } = body ?? {}
-    if (typeof match_id !== 'string') {
-      return NextResponse.json({ error: 'match_id required' }, { status: 400 })
-    }
-
     const match = await prisma.pvpMatch.findUnique({ where: { id: match_id } })
-    if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 404 })
+    if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 409 })
     if (match.status !== 'in_progress') {
       return NextResponse.json({ error: 'Match is not in progress' }, { status: 409 })
     }
@@ -269,11 +286,11 @@ export async function POST(req: NextRequest) {
         ? prisma.character.findUnique({ where: { id: match.player2Id }, select })
         : Promise.resolve(null),
     ])
-    if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 404 })
+    if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
     if (isPvp && !defender) {
-      return NextResponse.json({ error: 'Characters missing' }, { status: 404 })
+      return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     }
     // match/start refuses same-owner matches now, but rows already sitting at
     // status `in_progress` from before that guard can still be completed here
@@ -555,7 +572,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Rewards — formula diverges by mode.
-    //   PvP/bot  — `/pvp/fight`-compatible formula (PVP_WIN/LOSS_BASE).
+    //   PvP/bot  — PVP_WIN/LOSS_BASE by level.
     //   dungeon_boss — `/dungeons/run/:id/fight`-compatible (floor * difficulty).
     let goldReward: number
     let xpReward: number
@@ -645,11 +662,14 @@ export async function POST(req: NextRequest) {
           levelScaledReward,
           chaGoldBonus,
         )
-      const mine = pay(attacker, attackerWon)
-      const theirs = pay(defender, !attackerWon)
+      // Both have their own day: past its paid challenges a side fights for nothing.
+      const [minePaid, theirsPaid] = await Promise.all([
+        challengeIsPaid(prisma, attacker.id, new Date()), challengeIsPaid(prisma, defender.id, new Date()),
+      ])
+      const mine = minePaid ? pay(attacker, attackerWon) : { gold: 0, xp: 0 }
+      challengeDefenderPay = theirsPaid ? pay(defender, !attackerWon) : { gold: 0, xp: 0 }
       goldReward = mine.gold
       xpReward = mine.xp
-      challengeDefenderPay = theirs
     } else {
       goldReward = attackerWon
         ? revengeWinGold(levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, attacker.level), matchKind, GOLD_REWARDS.REVENGE_MULTIPLIER)
@@ -799,6 +819,11 @@ export async function POST(req: NextRequest) {
 
     // Transactional finalize: idempotent via updateMany(status='in_progress')
     const finalizeResult = await prisma.$transaction(async (tx) => {
+      // Both heroes' rows first, in one order whoever attacked whom. NO KEY: the
+      // match row below points at them, and a stronger lock would wait for that.
+      const locked = await tx.$queryRaw<Array<{ id: string; first_win_date: Date | null }>>`
+        SELECT id, first_win_date FROM characters
+         WHERE id IN (${attacker.id}, ${defender?.id ?? attacker.id}) ORDER BY id FOR NO KEY UPDATE`
       const res = await tx.pvpMatch.updateMany({
         where: { id: match_id, status: 'in_progress' },
         data: {
@@ -816,6 +841,18 @@ export async function POST(req: NextRequest) {
         },
       })
       if (res.count === 0) return null  // raced to completion
+
+      // The day's limits once more, now that nobody else can use them up: this
+      // match is among today's already, hence `alreadyIn`.
+      const alreadyIn = 1
+      if (
+        (firstWin && !isNewUtcDay(locked.find((row) => row.id === attacker.id)?.first_win_date ?? null)) ||
+        (defender && defenderShare > 0 && !(await defenseIsPaid(tx, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY + alreadyIn))) ||
+        (defender && isChallengeMatch && goldReward > 0 && !(await challengeIsPaid(tx, attacker.id, now, alreadyIn))) ||
+        (defender && isChallengeMatch && defenderPay.gold > 0 && !(await challengeIsPaid(tx, defender.id, now, alreadyIn)))
+      ) {
+        throw new Error('COUNT_ANEW')
+      }
 
       await tx.character.update({ where: { id: attacker.id }, data: baseAttackerUpdate })
       if (goldReward > 0) {
@@ -967,6 +1004,18 @@ export async function POST(req: NextRequest) {
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
 
+    // The boss's dice nest. After the trophy, never beside it: both write one note.
+    const nestWon = attackerWon && isDungeonBoss && dungeonRun
+      ? await afterCommit('boss nest', rollBossNest(prisma, attacker, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
+      : null
+
+    // A bone of the hand that opens Skargath's lair, if this one holds it.
+    const slain: Slain | null = !attackerWon ? null
+      : isDungeonBoss && dungeonRun ? { dungeonId: dungeonRun.dungeonId, floor: dungeonRun.currentFloor }
+      : isBeast && match.bossKey ? { beastId: match.bossKey }
+      : null
+    const boneWon = slain ? await afterCommit('finger', rollFinger(prisma, attacker, slain, now), null) : null
+
     // Halls that hang on luck or on the sky (hero-halls.ts). Best-effort, like the drops.
     if (attackerWon && isBeast && Math.random() * 100 < HIDES_CHANCE) {
       hallsWon.push(...await afterCommit('hall of hides',
@@ -1096,6 +1145,11 @@ export async function POST(req: NextRequest) {
         : Promise.resolve([] as string[]),
     ]))
 
+    // Lost by a hair in the arena: today's free rematch, if it is still there.
+    const freeRematch = !attackerWon && isRematchKind(match) && isCloseLoss(match.interactiveActives)
+      ? !(await afterCommit('free rematch', freeRematchSpentToday(prisma, attacker.id, new Date()), true))
+      : false
+
     const loot: LootResponseItem[] = []
     if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
@@ -1141,6 +1195,8 @@ export async function POST(req: NextRequest) {
         new_level: levelUpResult?.newLevel,
         stat_points_awarded: levelUpResult?.statPointsAwarded,
         passive_points_awarded: levelUpResult?.passivePointsAwarded,
+        // The same rival again at no cost: /pvp/match/start with rematch_of.
+        free_rematch: freeRematch,
       },
       // The app copies `player` into the hero and checks the next boss fight
       // against it, so it is the saved value, not the fight's last number.
@@ -1150,6 +1206,10 @@ export async function POST(req: NextRequest) {
       loot,
       // Halls this win brought: [{ key, name }].
       halls_won: hallsWon,
+      // The nest that fell out of the boss, or null.
+      nest_won: nestWon,
+      // The finger he held: { finger, boss, bones[5] }, or null.
+      bone_won: boneWon,
       source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
       match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,
@@ -1185,6 +1245,7 @@ export async function POST(req: NextRequest) {
       durability_changes: durabilityResult.degraded,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'COUNT_ANEW') return null
     console.error('pvp match/complete error:', error)
     return NextResponse.json({ error: 'Failed to complete match' }, { status: 500 })
   }

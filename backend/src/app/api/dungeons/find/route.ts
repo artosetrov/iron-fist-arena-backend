@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getDungeonLapsConfig, getGoldRewardsConfig } from '@/lib/game/live-config'
 import { claimAccountOnce, findMark } from '@/lib/game/account-once'
+import { dungeonGate } from '@/lib/game/dungeon-access'
 import { SLAIN_SELECT, isSlain, nextAlive } from '@/lib/game/dungeon-laps'
 import { FIND_SELECT, findAt, findGold, findPage, findsLeft, isFound, markFound } from '@/lib/game/dungeon-finds'
 import { walletNote } from '@/lib/wallet-ledger'
@@ -35,7 +36,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Config reads stay outside the transaction (P2028).
-    const [laps, goldRewards] = await Promise.all([getDungeonLapsConfig(), getGoldRewardsConfig()])
+    const [laps, goldRewards, gate] = await Promise.all([
+      getDungeonLapsConfig(), getGoldRewardsConfig(), dungeonGate(prisma, character_id, dungeon_id),
+    ])
+    if (gate !== 'open') return NextResponse.json({ error: 'You have not come that far' }, { status: 400 })
 
     const result = await prisma.$transaction(async (tx) => {
       // Always the account first, then the hero: the order of /dungeons/wake.

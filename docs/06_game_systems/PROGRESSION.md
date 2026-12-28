@@ -320,6 +320,7 @@ Repeats weekly; streak resets on 2-day gap:
 
 **Total per week:** 950 gold + 3 small + 1 large potion + 25 gems
 (`DAILY_LOGIN_REWARDS`, Economy v2; the claim window is 20 h, `daily-login.ts`)
+One a day per account, its heroes share the ladder and the streak (2026-12-28, ECONOMY_RULES R6.7).
 
 ### Streak Mechanics
 

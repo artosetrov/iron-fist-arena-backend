@@ -354,7 +354,7 @@
   // Nothing is sold inside the page: no hint for gold, no second try for stamina or gems, no ransom.
   const SRV = HX.SRV = window.HX_EMBED ? (window.HX_EMBED.server || { pays: false, closed: true }) : null;
   const UNPAID = () => ({ t: SRV && SRV.closed ? 'Здесь пока не платят. Это было для души.' : 'Сегодня здесь уже платили. Это было для души.' });
-  // A win is answered by the app with what the server paid: HX.reward({ gold, xp }), or { failed: true } when no word came back.
+  // A win is answered by the app with what the server paid: HX.reward({ gold, xp, notch, purse, hero }), or { failed: true } when no word came back.
   // climbs: a win of this go opens the next notch of the place (js/notches.js), whether or not the place still pays.
   let paidWord = null, onPaid = null;
   HX.reward = (r) => { paidWord = r || {}; if (onPaid) { const f = onPaid; onPaid = null; f(paidWord); } };
@@ -364,7 +364,7 @@
       const loot = [], next = r.notch ? [{ img: 't-stone', t: String(r.notch), l: 'зарубка открыта', cls: 'new' }] : [];
       if (r.gold) loot.push({ img: 'icon-gold', t: '+' + r.gold, l: 'золото' });
       if (r.xp) loot.push({ img: 'icon-xp', t: '+' + r.xp, l: 'опыт' });
-      then({ loot: loot.concat(next, loot.length ? [] : [UNPAID()]), paid: loot.length > 0 });
+      then({ loot: loot.concat(next, loot.length ? [] : [UNPAID()]), paid: loot.length > 0, word: r });
     };
     if (!SRV.pays && !SRV.climbs) return then({ loot: [UNPAID()], paid: false });
     if (paidWord) return read(paidWord);
@@ -430,14 +430,24 @@
       // Head, chest or legs: the same three plates wherever a zone is chosen.
       zones(fn) { this.clear(); return ZONES.map((z) => this.btn(ZBTN[z], 'iron', (b) => fn(z, b), { icon: 'dice-emblem-warrior-' + z, snd: 'ui_tap' })); },
       hintBtn(fn) { const price = 150; const b = this.btn('Подсказка', 'smoke', (b) => { if (S.gold < price) { sfx('ui_error', 0.5); return toast('Золота не хватает.'); } S.gold -= price; save(); hud(); sfx('enchant_glow', 0.5); fn(b); }, { img: 'icon-gold', n: price, snd: 'coin_drop' }); if (SRV) b.remove(); return b; },
-      win(o) { if (this.over) return; this.over = true; o = o || {}; delete fell[step]; sfx(o.sfx || 'ui_quest_complete', 0.7); if (this.fx) this.fx.burst();
-        const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait, t0 = performance.now();
-        const card = (r) => modal({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
-          loot: r.loot, btns: [{ t: r.paid ? 'Забрать' : 'Дальше', snd: r.paid ? 'coins_jingle|coins_jingle_3' : null, fn: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) }],
-          fine: r.paid && !SRV ? 'Числа для примера. Счёт идёт в победах на арене: здесь одна победа это ' + D.AW + ' золота.' : null });
+      win(o) { if (this.over) return; this.over = true; o = o || {}; delete fell[step]; sfx(o.sfx || 'ui_quest_complete', 0.5); if (this.fx) this.fx.burst();
+        const mult = o.mult == null ? 1 : o.mult, wait = o.wait == null ? 500 : o.wait;
+        // The win is celebrated at once (js/win.js); the server's word on the pay joins it when it comes.
+        let feast = null, came = null;
+        const pay = (r) => {
+          if (!feast) { came = r; return; }
+          const w = r.word || {}, take = (n) => r.loot.find((l) => l.img === n), of = (l) => l ? +l.t.slice(1) : 0;
+          feast.pay({ paid: r.paid, word: w, gold: of(take('icon-gold')), xp: of(take('icon-xp')), notch: w.notch || 0,
+            more: r.loot.filter((l) => l.img && !['icon-gold', 'icon-xp'].includes(l.img) && !(SRV && l.img === 't-stone')), note: r.loot.filter((l) => !l.img).map((l) => l.t).join(' ') });
+        };
+        this.after(() => {
+          feast = HX.victory({ art: o.art || (hunt ? 'reward-art-gold-heap' : g.big ? 'mine-chest-open' : 'reward-art-gold-purse'), title: o.title || (hunt ? 'Лёг' : 'Сошлось'), text: o.text,
+            onTake: () => scrollCheck(() => { closeStage(); o.then && o.then(); }) });
+          if (came) pay(came);
+        }, wait);
         // In the game the card shows what the server paid and nothing else: the prototype's own finds stay in the prototype.
-        if (SRV) { save(); HX.host({ type: 'result', spot: s.id, mode, win: true, mult }); return serverLoot((r) => this.after(() => card(r), Math.max(0, wait - (performance.now() - t0)))); }
-        const r = grant(s, mode, mult, o.loot); this.after(() => card(r), wait); },
+        if (SRV) { save(); HX.host({ type: 'result', spot: s.id, mode, win: true, mult }); return serverLoot(pay); }
+        pay(grant(s, mode, mult, o.loot)); },
       lose(o) { if (this.over) return; this.over = true; o = o || {}; fell[step] = (fell[step] || 0) + 1; sfx(o.sfx || 'ui_upgrade_fail', 0.6); st.classList.add('hurt'); setTimeout(() => st.classList.remove('hurt'), 650);
         const n = S.tries[key] = (S.tries[key] || 0) + 1, btns = []; HX.host({ type: 'result', spot: s.id, mode, win: false });
         if (SRV) { if (!SRV.pays && !SRV.climbs) btns.push({ t: 'Снова', cap: 'без награды', fn: () => play(s, mode) }); }

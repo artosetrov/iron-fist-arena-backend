@@ -1,6 +1,8 @@
 import { DesignSystemClient } from './design-system-client'
+import { requireAdmin } from '@/lib/auth'
 
-export default function DesignSystemPage() {
+export default async function DesignSystemPage() {
+  await requireAdmin()
   return (
     <div className="space-y-6">
       <div>

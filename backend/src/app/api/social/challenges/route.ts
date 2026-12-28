@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseOldFight } from '@/lib/game/old-fights'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
@@ -25,6 +26,8 @@ import { goldBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game
 import { CHALLENGE_GOLD_MULTIPLIER } from '@/lib/game/pvp-match-kind'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
+import { isBlockedPair } from '@/lib/game/blocks'
+import { containsBlockedWords } from '@/lib/moderation'
 import { afterResponse } from '@/lib/after-response'
 import { walletNote } from '@/lib/wallet-ledger'
 
@@ -328,6 +331,13 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
     console.warn(`[challenge] self-farm blocked: user ${character.userId}, ${character.id} vs ${target_id}`)
     return selfFarmResponse()
   }
+  if (await isBlockedPair(prisma, character, target)) {
+    return NextResponse.json({ error: 'This opponent is not available.' }, { status: 403 })
+  }
+  // The word sent along is read by the other player: the same filter as in messages.
+  if (typeof message === 'string' && containsBlockedWords(message)) {
+    return NextResponse.json({ error: 'Your message contains words that are not allowed.' }, { status: 400 })
+  }
 
   const now = new Date()
   const todayStart = new Date()
@@ -439,6 +449,10 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
 }
 
 async function handleAccept(character: ChallengeActor, body: ChallengeDecisionBody) {
+  // A challenge is accepted by opening its duel: /pvp/match/start { challenge_id }.
+  const old = refuseOldFight()
+  if (old) return old
+
   const { challenge_id } = body
   if (!challenge_id) {
     return NextResponse.json({ error: 'challenge_id is required' }, { status: 400 })

@@ -36,5 +36,6 @@ describe('GET /api/dungeons/list', () => {
     expect(camp).toMatchObject({ gear_chance: 30, final_gear_chance: 75 })
     expect(camp.drops).toHaveLength(1)
     expect(camp.drops[0]).toMatchObject({ floor: 10, chance: 8, name: "Warden's Blade" })
+    expect(body.nests).toContainEqual(expect.objectContaining({ dungeon_id: 'training_camp', floor: 3, key: 'n-spider', chance: 10 }))
   })
 })

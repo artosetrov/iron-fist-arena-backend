@@ -224,18 +224,18 @@
     const P = HX.tune(ctx, 'lock'), s = S(), code = P.dice === 4 ? s.code : s.code.concat(s.codeFive = s.codeFive || HX.pick(ZONES)), n = code.filter((z) => z === 'head').length;
     lock(ctx, { code, faces: ZONES, tries: P.tries, known: s.codeKnown, who: 'Edric the Proud', face: 'c-edric',
       line: (!P.clue ? 'Remember it yourself. Forty years I have been telling it, and nobody wrote it down.' : n ? 'I hit him in the head ' + ['', 'once', 'twice', 'three times', 'four times', 'five times'][n] + '. Write that down. The others will tell you it was them.' : 'I never struck him in the head. Up there it was all settled anyway.') + (s.codeKnown ? ' I see the pool has already blabbed the start to you.' : ''),
-      winTitle: 'The chest is open', winText: 'Inside is the little finger. Warm. Edric goes on telling how he tore its owner apart.',
+      winTitle: 'The chest is open', winText: 'Empty inside. The bottom is warm. One of the crew took the little finger: he stands in the Drowned Yard now. Edric goes on telling how he tore its owner apart.',
       loseText: 'Edric says locks were more honest in his day. The sea will give the trail back at the next low tide.',
       // Opened: it is shut again with another order, and the pool is asked anew.
-      loot: () => { s.fingers.pinky = 1; s.code = HX.newCode(s.code); s.codeKnown = 0; s.codeFive = null; return [{ img: 'crest-hand-base', t: 'the little finger', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
+      loot: () => { s.code = HX.newCode(s.code); s.codeKnown = 0; s.codeFive = null; return [{ img: 'loot-arcane-scroll', t: 'the receipt' }]; } });
   };
   HX.games.lock2 = function (ctx) {
     const P = HX.tune(ctx, 'lock2'), s = S(), own = s.codes2 = s.codes2 || {};
     const code = P.dice === 5 ? s.code2 : (own[P.dice] = own[P.dice] || HX.nightCode(P.dice)), k = code.indexOf('hand') + 1;
     lock(ctx, { code, faces: ['head', 'chest', 'legs', 'hand'], tries: P.tries, known: 0, open: 'dungeon_door_open', who: 'The night shift', face: 'npc-mine-face',
       line: 'Knocking comes from behind the door. Steady, as by the quota.', note: P.note && '"The quota is met. The Hand stands ' + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][k] + '. Do not knock. Do not open. Gormag."',
-      winTitle: 'The gallery is open', winText: 'The shift is in place. Working. The finger lies on a crate, the ring is gone from it already. So is Gormag.',
+      winTitle: 'The gallery is open', winText: 'The shift is in place. It is working. The finger is gone from its box: it went up with the quota. Magroth signed for it.',
       loseText: 'The knocking behind the door stopped. Then it began again. The shift does not like its count broken.',
-      loot: () => { s.fingers.ring = 1; if (P.dice === 5) s.code2 = HX.newCode2(s.code2); else delete own[P.dice]; return [{ img: 'crest-hand-base', t: 'the ring finger', cls: 'new' }]; } });
+      loot: () => { if (P.dice === 5) s.code2 = HX.newCode2(s.code2); else delete own[P.dice]; return []; } });
   };
 })();

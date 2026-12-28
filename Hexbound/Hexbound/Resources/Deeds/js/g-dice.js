@@ -224,18 +224,18 @@
     const P = HX.tune(ctx, 'lock'), s = S(), code = P.dice === 4 ? s.code : s.code.concat(s.codeFive = s.codeFive || HX.pick(ZONES)), n = code.filter((z) => z === 'head').length;
     lock(ctx, { code, faces: ZONES, tries: P.tries, known: s.codeKnown, who: 'Эдрик Гордый', face: 'c-edric',
       line: (!P.clue ? 'Вспоминай сам. Сорок лет я это рассказываю, и хоть бы кто записал.' : n ? 'В голову я ему попал ' + ['', 'раз', 'дважды', 'трижды', 'четыре раза', 'пять раз'][n] + '. Запиши. Остальные тебе скажут, что это они.' : 'В голову я не бил ни разу. Там и так всё было решено.') + (s.codeKnown ? ' Вижу, омут уже наболтал тебе начало.' : ''),
-      winTitle: 'Сундук открыт', winText: 'Внутри мизинец. Тёплый. Эдрик продолжает рассказывать, как порвал его хозяина.',
+      winTitle: 'Сундук открыт', winText: 'Внутри пусто. Дно тёплое. Мизинец унёс один из команды, он теперь стоит на Затопленном погосте. Эдрик продолжает рассказывать, как порвал его хозяина.',
       loseText: 'Эдрик говорит, что в его время замки были честнее. Море вернёт тропу к следующему отливу.',
       // Opened: it is shut again with another order, and the pool is asked anew.
-      loot: () => { s.fingers.pinky = 1; s.code = HX.newCode(s.code); s.codeKnown = 0; s.codeFive = null; return [{ img: 'crest-hand-base', t: 'мизинец', cls: 'new' }, { img: 'loot-arcane-scroll', t: 'расписка' }]; } });
+      loot: () => { s.code = HX.newCode(s.code); s.codeKnown = 0; s.codeFive = null; return [{ img: 'loot-arcane-scroll', t: 'расписка' }]; } });
   };
   HX.games.lock2 = function (ctx) {
     const P = HX.tune(ctx, 'lock2'), s = S(), own = s.codes2 = s.codes2 || {};
     const code = P.dice === 5 ? s.code2 : (own[P.dice] = own[P.dice] || HX.nightCode(P.dice)), k = code.indexOf('hand') + 1;
     lock(ctx, { code, faces: ['head', 'chest', 'legs', 'hand'], tries: P.tries, known: 0, open: 'dungeon_door_open', who: 'Ночная смена', face: 'npc-mine-face',
       line: 'Из-за двери стучат. Ровно, как по норме.', note: P.note && '«Норма сдана. Рука стоит ' + ['', 'первой', 'второй', 'третьей', 'четвёртой', 'пятой', 'шестой'][k] + '. Не стучать. Не открывать. Гормаг».',
-      winTitle: 'Галерея открыта', winText: 'Смена на месте. Работает. Палец лежит на ящике, кольца на нём уже нет. Гормага тоже.',
+      winTitle: 'Галерея открыта', winText: 'Смена на месте. Работает. Пальца на ящике уже нет: уехал наверх вместе с нормой. Расписался Магрот.',
       loseText: 'За дверью перестали стучать. Потом начали снова. Смена не любит, когда сбивают счёт.',
-      loot: () => { s.fingers.ring = 1; if (P.dice === 5) s.code2 = HX.newCode2(s.code2); else delete own[P.dice]; return [{ img: 'crest-hand-base', t: 'безымянный палец', cls: 'new' }]; } });
+      loot: () => { if (P.dice === 5) s.code2 = HX.newCode2(s.code2); else delete own[P.dice]; return []; } });
   };
 })();

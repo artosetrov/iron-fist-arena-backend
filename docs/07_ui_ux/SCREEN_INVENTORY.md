@@ -17,9 +17,8 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 
 | Screen | View File | States | Purpose |
 |--------|-----------|--------|---------|
-| Welcome | `WelcomeView.swift` | launch (intro + loader), default, loading | Entry point: login/register/guest. Also the cold-launch screen — there is no separate splash (`BootStage`, 2026-10-16) |
-| Login | `LoginView.swift` | default, loading, error | Email/password authentication |
-| Register | `RegisterDetailView.swift` | default, loading, error | Account creation |
+| Welcome | `WelcomeView.swift`, `Views/Auth/Title/` | launch (intro + loader), first visit, guest back, account back, PLAY busy; sheet: ways, waiting for Apple / Google, email log in / new account, lost password, link sent; notices: offline, server, limit, signed out, banned, refused, taken, no hero | Title screen on the Metal scene (`TitleScene`), 2026-12-27. Also the cold-launch screen — there is no separate splash (`BootStage`, 2026-10-16) |
+| Way in as a page | `AuthView.swift` | the title's sheet over the scene; a guest binds here, conflict with another hero | Opened from the gate and Settings. `LoginView.swift` holds only the kit's fields |
 | Opening film | `IntroFilmView.swift` | playing, sound off (captions), skipped, failed to load (goes on) | "The Throw", 55 s, once before the first hero, sound switch and Skip (2026-12-23); replaced the comic `OnboardingCinematicView` |
 | Character Creation | `OnboardingDetailView.swift` | name, class, origin, gender, appearance | New character setup (multi-step: NameStepView → ClassSelectionStepView → AppearanceStepView) |
 | Email Confirmation | `EmailConfirmationView.swift` | waiting, confirmed, error | Email verification |
@@ -93,6 +92,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 |--------|-----------|--------|---------|
 | Open World | `OpenWorldView.swift` | arrival, dungeon card (open / closed / cleared), spot card, dragon card, whole world, mist lifting, error | Pick a dungeon on one painted land you drag in every direction; the dragon's cave in the corner opens his lair; City button |
 | The Dragon's Lair | `DragonLairView.swift` | waking, fight loop, lore panel, Reduce Motion (still) | The last boss, coming soon: a picture and his lore, nothing to play |
+| Skargath's lair (the raid) | `SkargathRaidView.swift` | curtain, grate, lock, circle, fight, spoils, burning hand, no word from the server | The raid with three shades, a page in `Resources/SkargathRaid`. Debug builds; the store build shows the row above |
 | Dungeon Info | `DungeonInfoSheet.swift` | default | Dungeon details sheet (facts, boss lairs, loot; the lore opens in the Library) |
 | Dungeon Room | `DungeonRoomDetailView.swift` | room, boss, loot | Room-by-room progression |
 | Boss Detail | `BossDetailSheet.swift` | default | Boss stats, abilities, lore |

@@ -133,7 +133,7 @@ export function checkDuelGo(
   const go = row && row.gameType === DEED_GAME_TYPE ? parseDeedGo(row.secretData) : null
   const deed = go ? worldDeed(go.deed) : undefined
   if (!row || row.characterId !== characterId || !go || !deed || deed.duel !== true) {
-    return { ok: false, status: 404, error: 'Nobody waits for this hero' }
+    return { ok: false, status: 409, error: 'Nobody waits for this hero' } // never a 404: see pvp-match-kind.ts
   }
   if (row.status !== 'pending' || (row.expiresAt !== null && row.expiresAt < now)) {
     return { ok: false, status: 409, error: 'He did not wait. Come to the place again.' }

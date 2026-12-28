@@ -32,10 +32,10 @@
 |--------|------|---------|
 | `GET` | `/api/dungeons` | Список подземелий |
 | `GET` | `/api/dungeons/list` | Детальный список с прогрессом |
-| `POST` | `/api/dungeons/start` | Начать забег |
-| `POST` | `/api/dungeons/fight` | Бой в комнате |
+| `POST` | `/api/dungeons/start` | Начать забег (открыто то, перед чем пройдено предыдущее) |
+| `POST` | `/api/dungeons/fight` | Старый бой: только пока кости выключены |
 | `POST` | `/api/dungeons/abandon` | Сдаться |
-| `POST` | `/api/dungeon-rush/start` | Rush: начать |
+| `POST` | `/api/dungeon-rush/start` | Закрыт (410), начинает `/v2/start` |
 | `POST` | `/api/dungeon-rush/fight` | Rush: бой |
 | `POST` | `/api/dungeon-rush/resolve` | Rush: финализировать |
 | `POST` | `/api/dungeon-rush/shop-buy` | Rush: внутренний магазин |

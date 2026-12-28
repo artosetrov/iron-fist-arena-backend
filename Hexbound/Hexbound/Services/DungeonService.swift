@@ -186,6 +186,8 @@ private struct DungeonRushFightRequest: Encodable {
 private struct DungeonListResponse: Decodable {
     let dungeons: [DungeonCatalogEntry]
     let lootTables: [DungeonLootTable]?
+    let nests: [BossNest]?
+    let fingers: [FingerHolder]?
 }
 
 private struct DungeonCatalogEntry: Decodable {
@@ -306,7 +308,11 @@ final class DungeonService {
         ), !result.dungeons.isEmpty else { return nil }
         let tables = result.lootTables ?? []
         return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })
-            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }) }
+            .map { dungeon in
+                dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id })
+                    .withNests(result.nests ?? [])
+                    .withFingers(result.fingers ?? [])
+            }
     }
 
     // MARK: - World Beasts
@@ -381,6 +387,43 @@ final class DungeonService {
         return nil
     }
 
+    // MARK: - World Finds
+
+    /// What lies about on the open world for this account today. nil while the server keeps
+    /// the finds shut, or is older than they are.
+    func worldFinds() async -> [WorldFind]? {
+        let result: WorldFindsResponse? = try? await APIClient.shared.get(APIEndpoints.worldFinds, params: [:])
+        guard let result, result.open else { return nil }
+        return result.finds
+    }
+
+    enum FindTake {
+        case paid(WorldFindPay)
+        /// Nothing there any more: taken by another hero of the account, or the day has turned.
+        case gone
+        case failed
+    }
+
+    /// Asks the server for what a find holds. The server pays each once a day.
+    func takeFind(_ id: String) async -> FindTake {
+        guard let charId = appState.currentCharacter?.id else { return .failed }
+        do {
+            let pay: WorldFindPay = try await APIClient.shared.post(
+                APIEndpoints.worldFindsTake, body: FindTakeBody(characterId: charId, findId: id)
+            )
+            return .paid(pay)
+        } catch APIError.clientError {
+            return .gone
+        } catch {
+            return .failed
+        }
+    }
+
+    private struct FindTakeBody: Encodable {
+        let characterId: String
+        let findId: String
+    }
+
     private struct DeedStartBody: Encodable {
         let characterId: String
         let deedId: String
@@ -392,6 +435,62 @@ final class DungeonService {
         let sessionId: String
         let win: Bool
         let share: Double
+    }
+
+    // MARK: - Skargath's Lair
+
+    /// What the lair's lock shows this hero. nil when the server is older than
+    /// the lair or did not answer: then the page plays by itself.
+    func skargathLair() async -> SkargathLair? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return try? await APIClient.shared.get(APIEndpoints.skargathLair, params: ["character_id": charId])
+    }
+
+    enum SkargathReply {
+        case word(SkargathAnswer)
+        case refused(String)
+        case silence
+    }
+
+    /// Asks the raid's server. An action goes twice before it is given up: the
+    /// server answers a repeated step with what it brought the first time.
+    func askSkargath(_ question: SkargathQuestion) async -> SkargathReply {
+        guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
+        let endpoint: String
+        var body = SkargathBody(characterId: charId)
+        var isSafeToRepeat = false
+        switch question {
+        case .hand:
+            endpoint = APIEndpoints.skargathHand
+        case .start:
+            endpoint = APIEndpoints.skargathStart
+            isSafeToRepeat = true
+        case .act(let raid, let step, let action):
+            endpoint = APIEndpoints.skargathAct
+            body.raidId = raid
+            body.step = step
+            body.action = action
+            isSafeToRepeat = true
+        }
+        for wait in isSafeToRepeat ? [0.0, 1.0] : [0.0] {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            do {
+                let word: SkargathAnswer = try await APIClient.shared.post(endpoint, body: body)
+                return .word(word)
+            } catch let error as APIError {
+                if case .clientError = error { return .refused(error.userMessage) }
+            } catch {
+                continue
+            }
+        }
+        return .silence
+    }
+
+    private struct SkargathBody: Encodable {
+        let characterId: String
+        var raidId: String?
+        var step: Int?
+        var action: SkargathAction?
     }
 
     // MARK: - Dungeon Progress

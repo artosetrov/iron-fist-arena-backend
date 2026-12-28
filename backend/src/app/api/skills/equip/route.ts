@@ -23,6 +23,8 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      // One change of the slots at a time: an empty one has no row to wait on.
+      await tx.$queryRawUnsafe(`SELECT id FROM characters WHERE id = $1 FOR UPDATE`, character_id)
       const character = await tx.character.findUnique({
         where: { id: character_id },
         select: { userId: true },

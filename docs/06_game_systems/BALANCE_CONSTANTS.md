@@ -393,6 +393,17 @@ A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 g
 
 ---
 
+## Finds Beyond the Wall (2026-12-28)
+
+Shut until the `world_finds` feature flag opens it. Constants: `world-finds.ts`. Rules: ECONOMY_RULES R23.
+
+| Property | Value | Details |
+|----------|-------|---------|
+| Finds a day | 8 (`FINDS_A_DAY`) of 26 places | per account, dealt from the account and the UTC day |
+| A find | 0.05 arena wins of gold (`FIND_GOLD`) | 8 at level 1, 16 at level 30, 22 at level 50 |
+| A walker's coin | 0.03 (`WALKER_GOLD`) | the snag, the beetle, the crows: once a day each |
+| Gem | 1 a week per account | the week's first nest or block of ice, instead of gold |
+
 ## Deeds Beyond the Wall (2026-12-26)
 
 The mini-game every spot of the open world has (`WORLD_DEEDS_PROTOTYPE.md`). Shut until the `world_deeds` feature flag opens it; debug builds of the app only. Constants: `world-deeds.ts`. Rules: ECONOMY_RULES R20. Guard: `tests/economy/world-deeds-share.test.ts`.
@@ -528,6 +539,8 @@ Bundle extras now route to the user's most-recently updated character.
 | 7 | Gems | 25 | Premium currency |
 
 **Weekly Total:** 950 gold + 250 stamina + 25 gems
+
+One tribute a day per **account** (2026-12-28, ECONOMY_RULES R6.7): its heroes share the ladder and the streak. A potion goes to the hero who opened the chest.
 
 ### Streak System
 
@@ -703,7 +716,7 @@ Max Stamina: 180 (regenerates 1 pt every 8 min)
 
 ## Guild Weekly Challenges
 
-Server-wide cooperative goals. All players contribute to a shared target.
+Server-wide cooperative goals. All players contribute to a shared target. None has run yet, and the claim is closed (410) until there is one that knows who took part.
 
 | Challenge | Goal Type | Target | Gold Reward | Gem Reward |
 |-----------|-----------|--------|-------------|------------|

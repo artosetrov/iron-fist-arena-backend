@@ -79,10 +79,10 @@ for x in re.findall(r'pitch: "([^"]+)"', open(f"{SRC}/Views/Shop/Hoard/HoardOffe
 hf = open(f"{SRC}/Views/Auth/HeroForgeOverlayView.swift").read()
 for x in re.findall(r'case \.\w+: "([^"]+)"', block(hf, "var greeting: String", "\n    }\n")): add("Tavern Keeper", x, "forge:greeting")
 
-# 12. The talk of the city (walkers and the keepers' "Ask" sheet), in English and Russian
+# 12. The talk of the city (walkers and the keepers' "Ask" sheet) and of the tavern, in English and Russian
 import city_lines
-RUSSIAN = city_lines.russian()
-CITY = [(speaker, text) for speaker, text in city_lines.spoken()]
+RUSSIAN = city_lines.tavern_russian() | city_lines.russian()  # the city's words go first, as in `GameLanguage.city`
+CITY = city_lines.spoken() + city_lines.tavern()
 
 SPEAKER = {"Tavern Keeper":"tavern","Guide":"tavern","Arena Master":"arena","Merchant":"merchant","Sage":"sage","Healer":"healer",
   "Field Medic":"medic","Blacksmith":"smith","Dungeon Guide":"dungeon","Dungeon Keeper":"dungeon","Mine Foreman":"mine",

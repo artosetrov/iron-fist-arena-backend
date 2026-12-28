@@ -56,7 +56,6 @@ describe('fight routes', () => {
   // own resource between rooms.
   const SAVES_HP_AFTER_A_FIGHT = [
     'pvp/match/complete/route.ts',
-    'pvp/fight/route.ts',
     'pvp/resolve/route.ts',
     'pvp/revenge/[id]/route.ts',
     'dungeons/fight/route.ts',
@@ -73,14 +72,13 @@ describe('fight routes', () => {
 
   it.each([
     'pvp/match/complete/route.ts',
-    'pvp/fight/route.ts',
     'pvp/resolve/route.ts',
     'pvp/revenge/[id]/route.ts',
   ])('%s leaves the defender\'s HP alone', (route) => {
     expect(source(route)).not.toMatch(/currentHp:\s*defenderFinalHp/)
   })
 
-  it.each(['pvp/match/start/route.ts', 'pvp/fight/route.ts', 'pvp/prepare/route.ts'])(
+  it.each(['pvp/match/start/route.ts', 'pvp/prepare/route.ts'])(
     '%s checks the gate with the shared number',
     (route) => {
       const text = source(route)

@@ -12,7 +12,8 @@
 | POST | /auth/guest | No | Guest account |
 | POST | /auth/guest-login | No | Resume guest |
 | POST | /auth/upgrade-guest | Yes | Convert guest to real |
-| POST | /auth/link-account | Yes | Legacy local profile-link sync compatibility route |
+| POST | /auth/upgrade-guest-oauth | Yes | Bind a guest to his Apple or Google account and move what is his there. 409 `ACCOUNT_HAS_HERO` with the hero's name; 409 when the account has taken in a guest today already. The first guest brings his whole purse, a later one leaves behind what both were paid once (`lib/game/account-transfer.ts`) |
+| POST | /auth/link-account | Yes | Legacy local profile-link sync compatibility route. 400 for a guest who has bound nothing |
 | POST | /auth/forgot-password | No | Password reset email (redirects to `/reset-password`) |
 | POST | /auth/sync-user | Yes | Sync user data |
 | GET  | /me | Yes | Current account snapshot + missing-local-row bootstrap recovery |
@@ -39,11 +40,11 @@
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | POST | /pvp/find-match | Yes | Search opponents |
-| POST | /pvp/prepare | Yes | Generate battle ticket |
-| POST | /pvp/fight | Yes | Start battle (classic, fully resolved server-side) |
-| POST | /pvp/resolve | Yes | Finalize battle (server verifies) |
+| POST | /pvp/prepare | Yes | Old fights: battle ticket (see *Old fights*) |
+| POST | /pvp/resolve | Yes | Old fights: finalize the ticket's battle |
+| POST | /pvp/fight | Yes | Closed: 410 `GONE` |
 | POST | /pvp/opponents | Yes | Recent opponents list |
-| POST | /pvp/revenge/[id] | Yes | Revenge battle |
+| POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
 | GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
@@ -52,18 +53,26 @@
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
 
-Interactive Combat splits a single PvP match into round-by-round exchanges. The server is authoritative for all HP state; the client only sends its own zone/active choices per round. If the feature flag is off, `/pvp/match/*` and `/pvp/strike` return 404.
+Interactive Combat splits a single PvP match into round-by-round exchanges. The server is authoritative for all HP state; the client only sends its own zone/active choices per round. If the feature flag is off, `/pvp/match/*` and `/pvp/strike` return 404, and only then: the app takes a 404 from `/pvp/match/start` or `/pvp/match/complete` for "no dice combat here" and uses the old fights till it is restarted. Whatever is missing (a hero, a run, a revenge entry) is a 409.
+
+#### Old fights
+
+The battles that the server fought in one request (`/pvp/prepare` + `/pvp/resolve`, `/pvp/revenge/[id]`, `/dungeons/fight`, `/dungeons/run/[id]/fight`, `accept` in `/social/challenges`) stand in for dice combat while its flag is off. While it is on they answer `410 OLD_FIGHT` (`lib/game/old-fights.ts`).
 
 #### `POST /pvp/match/start`
+
+- `rematch_of` (2026-12-28): the id of the match just lost by a hair to this same arena rival. Opens today's free rematch (`lib/game/free-rematch.ts`, ECONOMY_RULES R6.3); 409 `REMATCH_UNAVAILABLE` when there is none, never a charge. `/pvp/match/complete` says whether it is there in `result.free_rematch`.
 
 Creates a new live match row (`pvp_matches` with `status = in_progress`) and returns the starting snapshot. Called after `/pvp/prepare` ticketing.
 
 - **Body**: `{ opponent_id: string, ticket_id: string }`
 - **Response**: `{ match_id, attacker_hp, defender_hp, max_rounds, actives: InteractiveActiveSlotSnapshot[], opponent_actives: InteractiveActiveSlotSnapshot[] }`
-- **Revenge and challenges (2026-12-20)**: optional `revenge_id` or `challenge_id` (player opponents only; not both) open an arena revenge or accept a guild-hall challenge as a dice duel. Revenge: the entry must be the caller's, open and against `opponent_id`; it is spent in the start transaction, costs stamina and never a free fight. Challenge: the caller must be the challenged player and `opponent_id` the challenger; it is accepted here (free for the accepter), closed by `/pvp/match/complete` (or by a forfeit). Errors: the entry checks (`404 / 403 / 400`, an expired challenge `410`), `409 Revenge is no longer available` / `409 Challenge is no longer pending` when the entry went in a race. The response carries `match_kind: ranked | revenge | challenge` (null for non-player opponents). Rules: `backend/src/lib/game/pvp-match-kind.ts`.
-- **A place's fight (2026-12-26)**: optional `deed_session_id`, a go opened by `/world/deeds/start` at a place that is a fight (see *Open World*). The go must be the caller's, open, not fought yet, and `opponent_id` the hero it named: `404 / 409 / 400`, `409 He did not wait` when it went in a race. No stamina, no free fight and no HP gate: the go has paid. `match_kind: deed`; `/pvp/match/complete` answers with `source: "deed"`, `rating_change: 0` and the place's pay as `gold_reward` / `xp_reward`. Rules: `backend/src/lib/game/deed-duel.ts`.
+- **Revenge and challenges (2026-12-20)**: optional `revenge_id` or `challenge_id` (player opponents only; not both) open an arena revenge or accept a guild-hall challenge as a dice duel. Revenge: the entry must be the caller's, open and against `opponent_id`; it is spent in the start transaction, costs stamina and never a free fight. Challenge: the caller must be the challenged player and `opponent_id` the challenger; it is accepted here (free for the accepter), closed by `/pvp/match/complete` (or by a forfeit). Errors: the entry checks (`409 / 403 / 400`, an expired challenge `410`), `409 Revenge is no longer available` / `409 Challenge is no longer pending` when the entry went in a race. The response carries `match_kind: ranked | revenge | challenge` (null for non-player opponents). Rules: `backend/src/lib/game/pvp-match-kind.ts`.
+- **A challenge pays** both sides for the first ten of each one's UTC day, sent and accepted together (`CHALLENGES_PAID_PER_DAY`); past that a side fights for the record.
+- **A place's fight (2026-12-26)**: optional `deed_session_id`, a go opened by `/world/deeds/start` at a place that is a fight (see *Open World*). The go must be the caller's, open, not fought yet, and `opponent_id` the hero it named: `409 / 400`, `409 He did not wait` when it went in a race. No stamina, no free fight and no HP gate: the go has paid. `match_kind: deed`; `/pvp/match/complete` answers with `source: "deed"`, `rating_change: 0` and the place's pay as `gold_reward` / `xp_reward`. Rules: `backend/src/lib/game/deed-duel.ts`.
 - **`attacker.hero_hall` / `defender.hero_hall`** (2026-12-24): the hall behind the fighter in the duel. Each one's worn hall, null = his class's room (bots and bosses too); it also picks his side of the duel screen and his dice nests (2026-12-27).
 - **Halls won** (2026-12-27): `/pvp/match/complete` and `/dungeon-rush/v2/act` answer `halls_won: [{key, name}]` with the halls this fight opened (a cleared dungeon's own, the feats of `hero-halls.ts`). `GET /characters/:id/hall` lists every hall with `source.kind` `level | shop | iap | dungeon | feat`; `iap` carries `productId`, `dungeon` and `feat` carry `how`. PATCH with a hall that is neither owned nor sold for gold or gems: `403 HALL_NOT_OWNED`.
+- **Dice nests** (2026-12-28): `GET /characters/:id/nest` lists the nests on sale, the bosses' and those of the halls that are his (`rarity`, `lore`, `source.kind` `shop | boss | hall`). `PATCH { nest: key | null }` lays one down, buying it on the way if it is sold; null = his hall's. `/pvp/match/start` sends `dice_nest` for both fighters, `/pvp/match/complete` answers `nest_won` when one falls out of a dungeon boss. `/dungeons/list` sends `nests` (which boss leaves which, with the chance) for the boss's card, `/characters/:id/profile` sends `diceNestName`.
 - **Focus potion** (dungeon boss fights): `dice.focus_potion: { price, used } | null`; `POST /api/pvp/dice/focus-potion` `{ match_id, round }` → `{ gold, dice }`, 409 `potion_unavailable | potion_used | focus_full | not_enough_gold`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6], d2: chip[6] | null }` for the round's choice modal: the player's strike per attack face, the opponent's strike per player guard face, the enraged boss's second strike per player guard face (`preview.o2` is that strike on the current faces, `null` with one die); `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
 
@@ -138,21 +147,21 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /dungeons/list | Yes | Available dungeons |
+| GET | /dungeons/list | Yes | Available dungeons. `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
 | GET | /dungeons | Yes | Dungeon metadata |
-| POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps) |
+| POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps; 403 `DUNGEON_LOCKED` until the dungeon before it is cleared; 404 for a name the game does not know). There is one difficulty |
 | GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
 | POST | /dungeons/wake | Yes | Wake it: `pay` = free, gold or gems |
-| POST | /dungeons/find | Yes | Pick up the small thing hidden at a place (1…10) |
-| POST | /dungeons/fight | Yes | Combat |
-| POST | /dungeons/run/[id]/fight | Yes | Floor fight |
+| POST | /dungeons/find | Yes | Pick up the small thing hidden at a place (1…10) of a dungeon that is open to the hero |
+| POST | /dungeons/fight | Yes | Old fights: combat |
+| POST | /dungeons/run/[id]/fight | Yes | Old fights: floor fight |
 | POST | /dungeons/abandon | Yes | Abandon run |
 
 ## Open World
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero |
+| GET | /world/beasts | Yes | The beasts hiding at the map's points, for this hero; `finger`: the bone of the hand this one holds, or null |
 | GET | /sets | Yes | The Brood sets of this hero's class: pieces, bonuses, who drops them |
 | GET | /stash | Yes | The shared chest: items, `chestTier` (0 = none), `maxSlots`, `chests` with prices |
 | POST | /stash/buy | Yes | `{ tier }`: buy the chest, or a bigger one for the difference |
@@ -161,8 +170,16 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 | GET | /world/deeds | Yes | What each spot's own mini-game costs and pays this hero today; a place closed by level shows the pay of the level it opens at. `{ open: false, deeds: [] }` while the `world_deeds` flag is shut. The ten notches of difficulty: `notch_open` (the highest open one, 0 where a place has none), `notch_today` (a win on it opens the next), `notch_gold` (a clean win on each of the ten) |
 | POST | /world/deeds/start | Yes | Open a go: `{ character_id, deed_id, notch? }`. `notch` is any open one (409 when it is not, 400 for nonsense); without it the go is paid as the first and opens nothing. Answers `notch` and `climbs` (a win opens the next). Takes the place's stamina while it still pays today; a place that has paid opens for nothing. 400 `Not enough stamina`, 403 too low a level or `DEEDS_CLOSED`. At a place that is a fight the answer also names who waits: `rival: { id, character_name, class, origin, level, avatar, max_hp }`; 409 `Nobody waits there today` when there is nobody else in the game |
 | POST | /world/deeds/finish | Yes | Settle a go: `{ character_id, session_id, win, share? }`. Pays gold and XP once per place per UTC day per account. `notch_opened`: the notch this win has opened, or null; `/pvp/match/complete` says the same in `result` for a place that is a fight. Repeatable: a settled go answers with the same payout. 409 when the go ran out (30 min); 409 `DEED_DUEL` for a place that is a fight (its fight settles it) |
+| GET | /world/skargath | Yes | What the lair's lock shows this hero: `{ open, level, unlocked, bones[5], wins_left, owned, throne_open }`; `{ open: false }` alone while the `skargath_raid` flag is shut |
+| POST | /world/skargath/hand | Yes | `{ character_id }`: the five bones become a hand good for six wins. 409 `NO_BONES`, `HAND_WHOLE` |
+| POST | /world/skargath/start | Yes | `{ character_id }`: four sit down (the hero and three shades), the fight runs to his first throw. `{ raid_id, seat, step, throws, wins_left }`. Costs nothing. 409 `NO_HAND`, `BAG_FULL` |
+| POST | /world/skargath/act | Yes | `{ character_id, raid_id, step, action }`: throw, reroll, set a face, strike. `{ step, throws, hp, circle, over, wins_left?, piece?, loot? }`. The step before the current one answers again with what it brought |
+| GET | /world/finds | Yes | What lies about on the open world for this account today: `{ open, finds: [{ id, taken }] }`, `<kind>-<place>` for the day's eight finds, then `stump`, `beetle`, `crow` (walkers with a coin). `{ open: false, finds: [] }` while the `world_finds` flag is shut (ECONOMY_RULES R23) |
+| POST | /world/finds/take | Yes | `{ character_id, find_id }`: pays it once per account per UTC day. Answers `{ find_id, find_gold, find_gems, rumour, gold, gems }`; 404 `NOT_HERE` (not dealt today), 409 `ALREADY_TAKEN`, 403 `FINDS_CLOSED` |
 
 Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result, so the day's sum is the guard, not the single answer.
+
+**The raid on Skargath** (2026-12-27): `lib/game/skargath/`, ECONOMY_RULES R22. The server throws every die, plays the shades and Skargath, and sends only the throws (0 to 59) up to the player's next choice; the app draws the same fight from them. `skargath_raid` opens the lair; `skargath_test_bones`, aimed at a tester, makes the five bones always there.
 
 **A place that is a fight** (2026-12-26, the Crossroads, `duel: true` in the table; Art: "every fight in the game is the arena's dice fight"): `lib/game/deed-duel.ts`. `/world/deeds/start` opens the go and names the hero who waits (somebody else's, near the level); the app then opens the dice duel against him with `/pvp/match/start { opponent_type: "pvp", opponent_id: rival.id, deed_session_id }`, and `/pvp/match/complete` settles the go with what the server saw: a win pays the place's gold and XP, once a day. One go is one fight. Nothing of the arena moves (no rating, record, streak, revenge, quests, loot), the fight costs no HP and has no HP gate, the one who waited is never told (no mail, not in his history or head-to-head, no paid defense used), and walking out loses the go and nothing more. While the `world_deeds` flag is shut such a place can still be fought, for nothing.
 
@@ -170,7 +187,7 @@ Deeds: `lib/game/world-deeds.ts`, ECONOMY_RULES R20. The app reports the result,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | /dungeon-rush/start | Yes | Begin rush |
+| POST | /dungeon-rush/start | Yes | Closed: 410 `GONE`. A new run is the Descent's, below; the rest of this table settles runs begun before |
 | POST | /dungeon-rush/fight | Yes | Rush combat |
 | POST | /dungeon-rush/resolve | Yes | Finalize |
 | POST | /dungeon-rush/abandon | Yes | Exit rush |
@@ -210,11 +227,11 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 |--------|------|------|---------|
 | GET | /shop/items | Yes | Item catalog |
 | GET | /shop/offers | Yes | Active offers |
-| POST | /shop/buy | Yes | Purchase item |
+| POST | /shop/buy | Yes | Purchase an item that is for sale; potions go through `/shop/buy-consumable` |
 | POST | /shop/buy-gems | Yes | Buy gems (IAP) |
 | POST | /shop/buy-gold | Yes | Exchange gems for gold |
 | POST | /shop/buy-consumable | Yes | Buy potion |
-| POST | /shop/upgrade | Yes | Upgrade equipment |
+| POST | /shop/upgrade | Yes | Upgrade equipment one level. 409 when the item has another level by now, 404 when it is no longer his |
 | POST | /shop/repair | Yes | Restore durability |
 
 ## Skills
@@ -258,8 +275,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /minigames/gold-mine/minigame-bonus | Yes | Finalize aggregate bonus minigame |
 | POST | /minigames/gold-mine/ride/start | Yes | Open the Runaway Cart for a cart (once per cart, 3 per account a day; reopening keeps the tunnel; 409 when the day is used up) |
 | POST | /minigames/gold-mine/ride/finish | Yes | Settle a ride: gold, gem, secret chest. Repeatable: a paid ride answers with the same payout |
-| POST | /minigames/gold-mine/slot-minigame/start | Yes | Legacy (app up to 1.0.6): open the falling-coins round |
-| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Legacy (app up to 1.0.6): finalize the falling-coins round |
+| POST | /minigames/gold-mine/slot-minigame/start | Yes | Closed: 410 `GONE` (the falling coins gave way to the Runaway Cart) |
+| POST | /minigames/gold-mine/slot-minigame/submit | Yes | Closed: 410 `GONE` |
 
 ## Shell Game
 
@@ -284,6 +301,14 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /minigames/fortune-table/join | Yes | `{character_id, tier, stake}` — stake gold, open a round (or resume the open one). Errors: `BAD_STAKE`, `TIER_LOCKED`, `NOT_ENOUGH_GOLD`, `DAILY_LIMIT` (429) |
 | POST | /minigames/fortune-table/topup | Yes | `{character_id, round_id, amount}` — add to your seat. Errors: `LOCKED`, `BELOW_MIN`, `OVER_MAX`, `NOT_OPEN`, `NOT_ENOUGH_GOLD` |
 | GET | /minigames/fortune-table/state | Yes | `?character_id&round_id` — seats so far; after the lobby the first call draws + pays; `seed` revealed once settled |
+
+## Tavern
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}}`, once per account per UTC day (ECONOMY_RULES R22) |
+| POST | /tavern/vial | Yes | `{character_id}` — Grotmund's vial: +1 `health_potion_small`. Answers `{gift, consumable_type, quantity, next_at}`; 409 `ALREADY_TAKEN` |
+| POST | /tavern/find | Yes | `{character_id}` — the Thief's find: 150 gold (`tavern_find`) or one small health or stamina potion. Answers `{gift, gold?, consumable_type?, quantity?, next_at}`; 409 `ALREADY_TAKEN` |
 
 ## Daily Systems
 
@@ -380,12 +405,12 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /social/friends | Yes | Friend list with status |
-| POST | /social/friends | Yes | Send/accept/decline/remove/block friend |
+| POST | /social/friends | Yes | Send/accept/decline/remove/block friend. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
-| POST | /social/challenges | Yes | Send/accept/decline duel challenge |
+| POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
 | GET | /social/messages | Yes | Conversation list |
-| POST | /social/messages | Yes | Send direct message |
+| POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |
 | POST | /social/status | Yes | Get friendship status between two characters |
 
@@ -401,7 +426,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /guild-challenge | Yes | Weekly guild challenge progress |
-| POST | /guild-challenge | Yes | Claim community reward |
+| POST | /guild-challenge | Yes | Closed: 410 `GONE` (no community challenge is running) |
 
 ## Session Summary
 

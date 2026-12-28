@@ -32,7 +32,7 @@ Players add friends, send direct messages, issue PvP challenges, and participate
 
 #### Challenges
 - `GET/POST /api/social/challenges`        — `backend/src/app/api/social/challenges/route.ts` — issue / list PvP challenges
-- `GET/POST /api/guild-challenge`          — `backend/src/app/api/guild-challenge/route.ts` — guild-scoped challenges
+- `GET/POST /api/guild-challenge`          — `backend/src/app/api/guild-challenge/route.ts` — guild-scoped challenges (the claim is closed, 410: none is running)
 
 #### Direct messaging
 - `GET/POST /api/social/messages`          — `backend/src/app/api/social/messages/route.ts` — player-to-player DMs (see also [[mail]] for system mail)

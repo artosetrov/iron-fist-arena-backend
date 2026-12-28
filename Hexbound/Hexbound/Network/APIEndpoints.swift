@@ -27,6 +27,7 @@ enum APIEndpoints {
     static func characterFrame(_ id: String) -> String { "/api/characters/\(id)/frame" }
     /// GET the hero hall catalog + ownership; PATCH { hall } to wear / buy one.
     static func characterHall(_ id: String) -> String { "/api/characters/\(id)/hall" }
+    static func characterNest(_ id: String) -> String { "/api/characters/\(id)/nest" }
 
     // MARK: - Combat
     static let combatStatus = "/api/combat/status"
@@ -69,6 +70,10 @@ enum APIEndpoints {
     static let stashDeposit = "/api/stash/deposit"
     static let stashWithdraw = "/api/stash/withdraw"
     static let stashBuy = "/api/stash/buy"
+    /// The tavern's daily gifts: Grotmund's vial, the Thief's find (once per account per UTC day).
+    static let tavern = "/api/tavern"
+    static let tavernVial = "/api/tavern/vial"
+    static let tavernFind = "/api/tavern/find"
     /// The Brood sets of the hero's class: pieces, bonuses, who drops them.
     static let sets = "/api/sets"
 
@@ -103,6 +108,12 @@ enum APIEndpoints {
     static let worldDeeds = "/api/world/deeds"
     static let worldDeedsStart = "/api/world/deeds/start"
     static let worldDeedsFinish = "/api/world/deeds/finish"
+    static let skargathLair = "/api/world/skargath"
+    static let skargathHand = "/api/world/skargath/hand"
+    static let skargathStart = "/api/world/skargath/start"
+    static let skargathAct = "/api/world/skargath/act"
+    static let worldFinds = "/api/world/finds"
+    static let worldFindsTake = "/api/world/finds/take"
     static let dungeonsStart = "/api/dungeons/start"
     static let dungeonsFight = "/api/dungeons/fight"
     static let dungeonsAbandon = "/api/dungeons/abandon"

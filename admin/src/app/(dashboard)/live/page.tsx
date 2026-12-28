@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { getAdminUser, canModifyConfig } from '@/lib/auth'
+import { requireAdmin, canModifyConfig } from '@/lib/auth'
 import { getKillSwitches } from '@/actions/kill-switch'
 import { getDailyRewards } from '@/actions/daily-login'
 import { dailyRewardRu } from '@/lib/daily-login'
@@ -16,10 +16,11 @@ export const metadata = { title: 'Сезон и задания' }
 const ART: Record<string, [string, string]> = { gold: ['icon-gold', ''], gems: ['icon-gems', ''], xp: ['icon-xp', ''], stamina: ['icon-stamina', ''], item: ['icon-chest', 'вещь'], chest: ['icon-chest', 'вещь'] }
 
 export default async function LivePage() {
+  const admin = await requireAdmin()
   const now = new Date()
   const real = { character: { userId: { in: await getRealPlayerIds() } } }
-  const [admin, switches, week, season, quests] = await Promise.all([
-    getAdminUser(), getKillSwitches(), getDailyRewards(),
+  const [switches, week, season, quests] = await Promise.all([
+    getKillSwitches(), getDailyRewards(),
     prisma.season.findFirst({ where: { startAt: { lte: now }, endAt: { gte: now } }, orderBy: { startAt: 'desc' }, include: { battlePassRewards: { orderBy: [{ bpLevel: 'asc' }] }, _count: { select: { battlePasses: { where: real } } } } }),
     prisma.questDefinition.findMany({ orderBy: { questType: 'asc' } }),
   ])
@@ -47,7 +48,7 @@ export default async function LivePage() {
         <Link href="/seasons" className="hx-btn self-start">{next ? 'Открыть сезоны' : 'Создать сезон'}</Link>
       </Banner>
 
-      <Block title="Рубильники" className="scroll-mt-20" note="Здесь только то, что игра действительно слушает. У всех сработает за пять минут."><div id="switches"><Switches items={switches.map((s) => ({ key: s.key, title: s.title, building: s.building, closes: s.closes, open: s.open }))} canEdit={!!admin && canModifyConfig(admin.role)} /></div></Block>
+      <Block title="Рубильники" className="scroll-mt-20" note="Здесь только то, что игра действительно слушает. У всех сработает за пять минут."><div id="switches"><Switches items={switches.map((s) => ({ key: s.key, title: s.title, building: s.building, closes: s.closes, open: s.open }))} canEdit={canModifyConfig(admin.role)} /></div></Block>
 
       {levels.length > 0 && (
         <Block title={`Battle Pass, ${count(levels.length, 'уровень', 'уровня', 'уровней')}`} action={<Link href="/battle-pass" className="hx-btn">Менять награды</Link>}>

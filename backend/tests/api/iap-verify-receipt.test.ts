@@ -456,4 +456,22 @@ describe('POST /api/iap/verify-receipt', () => {
     expect(mockVerifyAppleTransaction).not.toHaveBeenCalled()
     expect(prismaMock.$transaction).not.toHaveBeenCalled()
   })
+
+  it('credits one purchase once, however the request spells its id', async () => {
+    appleConfirms('com.hexbound.gems_small', '2000001')
+    prismaMock.iapTransaction.findUnique.mockImplementation(async ({ where }: { where: { transactionId: string } }) => (
+      where.transactionId === '2000001' ? { id: 'iap-row-1' } : null))
+
+    expect((await redeem('gems_small', '02000001')).status).toBe(409)
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('writes the purchase down under the id Apple gives it', async () => {
+    appleConfirms('com.hexbound.gems_small', '2000002')
+
+    expect((await redeem('gems_small', '02000002')).status).toBe(200)
+    expect(prismaMock.iapTransaction.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ transactionId: '2000002' }),
+    })
+  })
 })

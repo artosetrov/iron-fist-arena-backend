@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getActiveGuildChallenge, createWeeklyChallenge } from '@/lib/game/guild-challenge'
-import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * GET /api/guild-challenge
@@ -59,89 +58,12 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * POST /api/guild-challenge
- * Body: { action: "claim", challengeId: string }
- * Claims the reward for a completed guild challenge.
+ * POST /api/guild-challenge: RETIRED 2026-12-28.
+ *
+ * Paid a finished challenge to the one who asked for it. Nothing here knows who
+ * took part, so when the guild challenges come to the app they need a claim of
+ * their own: a share for each who did, once per account.
  */
-export async function POST(req: NextRequest) {
-  try {
-    const user = await getAuthUser(req)
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-    const body = await req.json()
-    const { action, challengeId } = body
-
-    if (action !== 'claim') {
-      return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
-    }
-
-    if (!challengeId) {
-      return NextResponse.json({ error: 'Missing challengeId' }, { status: 400 })
-    }
-
-    // Get the player's character
-    const character = await prisma.character.findFirst({
-      where: { userId: user.id },
-    })
-    if (!character) {
-      return NextResponse.json({ error: 'No character found' }, { status: 404 })
-    }
-
-    // Claim reward inside transaction with row lock
-    const result = await prisma.$transaction(async (tx) => {
-      // Lock the challenge row
-      const challenges = await tx.$queryRawUnsafe<Array<{
-        id: string; completed: boolean; claimed: boolean;
-        gold_reward: number; gem_reward: number;
-      }>>(
-        `SELECT id, completed, claimed, gold_reward, gem_reward FROM guild_challenges WHERE id = $1 FOR UPDATE`,
-        challengeId,
-      )
-
-      if (challenges.length === 0) {
-        throw new Error('Challenge not found')
-      }
-
-      const ch = challenges[0]
-
-      if (!ch.completed) {
-        throw new Error('Challenge not completed yet')
-      }
-
-      if (ch.claimed) {
-        throw new Error('Already claimed')
-      }
-
-      // Mark as claimed
-      await tx.$executeRawUnsafe(
-        `UPDATE guild_challenges SET claimed = true WHERE id = $1`,
-        challengeId,
-      )
-
-      // Award gold and gems to user
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          ...walletNote('guild_challenge', character.id),
-          gold: { increment: ch.gold_reward },
-          gems: { increment: ch.gem_reward },
-        },
-      })
-
-      return { goldReward: ch.gold_reward, gemReward: ch.gem_reward }
-    })
-
-    return NextResponse.json({
-      success: true,
-      goldReward: result.goldReward,
-      gemReward: result.gemReward,
-    })
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Internal error'
-    if (['Challenge not found', 'Challenge not completed yet', 'Already claimed'].includes(message)) {
-      return NextResponse.json({ error: message }, { status: 400 })
-    }
-    console.error('guild-challenge POST error:', error)
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
-  }
+export async function POST() {
+  return NextResponse.json({ error: 'Guild challenges are not open yet.', code: 'GONE' }, { status: 410 })
 }

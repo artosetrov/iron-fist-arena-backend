@@ -201,20 +201,6 @@ function generateVarietyRoom(floor: number): DungeonRoom | null {
   }
 }
 
-// Fallback boss names for unknown dungeon IDs
-const FALLBACK_BOSS_NAMES = [
-  'Goblin Chieftain',
-  'Bone Dragon',
-  'Shadow Lord',
-  'Infernal Golem',
-  'The Lich King',
-  'Abyssal Serpent',
-  'Demon Overlord',
-  'Elder Void Walker',
-  'The Crimson Reaper',
-  'Titan of the Deep',
-];
-
 // --- Helpers ---
 
 function generateId(): string {
@@ -223,7 +209,9 @@ function generateId(): string {
 
 /**
  * Generate a boss enemy for a specific dungeon and floor (boss index).
- * Uses the exact boss data matching the iOS client.
+ * Uses the exact boss data matching the iOS client. Only the dungeons that live
+ * in the code: any other is what the database says, and a made-up boss for it
+ * would be no match for its trophies.
  */
 function generateBossForDungeon(
   dungeonId: string,
@@ -231,47 +219,33 @@ function generateBossForDungeon(
   difficultyMult: number,
   hpMult: number = difficultyMult,
 ): Enemy {
-  const bosses = DUNGEON_BOSSES[dungeonId];
+  const boss = Object.hasOwn(DUNGEON_BOSSES, dungeonId) ? DUNGEON_BOSSES[dungeonId][bossIndex] : undefined;
+  if (!boss) throw new Error(`No boss ${bossIndex + 1} in dungeon "${dungeonId}"`);
 
-  if (bosses && bossIndex < bosses.length) {
-    const boss = bosses[bossIndex];
-    const abilities = BOSS_ABILITIES[dungeonId]?.[bossIndex] ?? [];
-    // BUG-44/45/46: passive targets get zeroed offensive stats as a belt-and-
-    // suspenders guard — `runCombat` already skips their attack turn, but if a
-    // future refactor routes damage through a different path, a 0-str dummy
-    // still can't meaningfully hurt the player.
-    const isPassive = boss.isPassive === true;
-    return {
-      id: generateId(),
-      name: boss.name,
-      level: boss.level,
-      maxHp: Math.round(boss.hp * hpMult),
-      str: isPassive ? 0 : Math.round((10 + boss.level * 2.5) * (boss.dmg ?? 1) * difficultyMult),
-      agi: isPassive ? 0 : Math.round((8 + boss.level * 1.8) * difficultyMult),
-      armor: Math.round((6 + boss.level * 2) * difficultyMult),
-      magicResist: Math.round((6 + boss.level * 2) * BOSS_MAGIC_RESIST_FACTOR * difficultyMult),
-      isBoss: true,
-      abilities: abilities.length > 0 ? abilities : undefined,
-      isPassive: isPassive || undefined,
-    };
-  }
-
-  // Fallback for unknown dungeons — scale by bossIndex
-  const level = Math.max(1, (bossIndex + 1) * 3);
-  const name = FALLBACK_BOSS_NAMES[bossIndex % FALLBACK_BOSS_NAMES.length];
-
+  const abilities = BOSS_ABILITIES[dungeonId]?.[bossIndex] ?? [];
+  // BUG-44/45/46: passive targets get zeroed offensive stats as a belt-and-
+  // suspenders guard — `runCombat` already skips their attack turn, but if a
+  // future refactor routes damage through a different path, a 0-str dummy
+  // still can't meaningfully hurt the player.
+  const isPassive = boss.isPassive === true;
   return {
     id: generateId(),
-    name,
-    level: Math.round(level * difficultyMult),
-    maxHp: Math.round((200 + level * 50) * hpMult),
-    str: Math.round((15 + level * 3) * difficultyMult),
-    agi: Math.round((10 + level * 2) * difficultyMult),
-    armor: Math.round((10 + level * 2.5) * difficultyMult),
-    magicResist: Math.round((8 + level * 2) * difficultyMult),
+    name: boss.name,
+    level: boss.level,
+    maxHp: Math.round(boss.hp * hpMult),
+    str: isPassive ? 0 : Math.round((10 + boss.level * 2.5) * (boss.dmg ?? 1) * difficultyMult),
+    agi: isPassive ? 0 : Math.round((8 + boss.level * 1.8) * difficultyMult),
+    armor: Math.round((6 + boss.level * 2) * difficultyMult),
+    magicResist: Math.round((6 + boss.level * 2) * BOSS_MAGIC_RESIST_FACTOR * difficultyMult),
     isBoss: true,
+    abilities: abilities.length > 0 ? abilities : undefined,
+    isPassive: isPassive || undefined,
   };
 }
+
+/** The dungeons that live in the code: the first three of the game, by the level of their first boss. */
+export const BUILT_IN_DUNGEONS: ReadonlyArray<{ slug: string; level: number; bosses: number }> =
+  Object.entries(DUNGEON_BOSSES).map(([slug, bosses]) => ({ slug, level: bosses[0].level, bosses: bosses.length }));
 
 // --- Public API ---
 
@@ -321,8 +295,10 @@ export function getDungeonBossCount(dungeonId: string): number {
 import { prisma } from '@/lib/prisma';
 
 /**
- * Try to load boss data from the database for a dungeon slug.
- * Falls back to hardcoded DUNGEON_BOSSES if DB has no bosses for this dungeon.
+ * Try to load boss data from the database for a dungeon slug. One taken off the
+ * map (`is_active`) keeps its bosses for the runs already begun in it; whether
+ * a run may begin is dungeon-access.ts. Falls back to the hardcoded
+ * DUNGEON_BOSSES, which only the first three dungeons have.
  */
 export async function generateDungeonFloorFromDB(
   floor: number,
@@ -347,7 +323,7 @@ export async function generateDungeonFloorFromDB(
   // Try DB first: find dungeon by slug, get boss at floor_number
   try {
     const dungeon = await prisma.dungeon.findFirst({
-      where: { slug: dungeonSlug, isActive: true },
+      where: { slug: dungeonSlug },
       select: { id: true },
     });
 

@@ -17,6 +17,10 @@ struct WorldPreviewView: View {
     static weak var stage: WorldStage?
     /// Set by `OpenWorldView` and `HubView`.
     static weak var atlas: AtlasStage?
+    /// A finger's stead on the map, set by `OpenWorldView`: a point of the land, the journal.
+    static var poke: ((CGPoint) -> Bool)?
+    static var openJournal: (() -> Void)?
+    static var closeJournal: (() -> Void)?
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
@@ -98,6 +102,19 @@ struct WorldPreviewView: View {
             stage.fly(.init(center: place.foot, zoom: 2, duration: 0, cardHeight: 0))
             await stop("plate close up")
         }
+        // Whoever walks there: met at the everyday zoom, and the finds a pinch closer. A finger
+        // on each opens its card.
+        for (id, zoom) in [("cart", 1.0), ("dog", 1.6), ("stump", 2.0), ("deep", 1.4), ("nest", 2.2), ("ice", 2.2), ("pilgrim", 1.8), ("shadow", 1.6)] {
+            guard let kind = WorldFolkKind.named(id), let point = stage.folk.whereabouts(of: kind) else { continue }
+            stage.fly(.init(center: point, zoom: zoom, duration: 0, cardHeight: 0))
+            await stop("folk \(id)")
+            guard let now = stage.folk.whereabouts(of: kind) else { continue }
+            _ = Self.poke?(now)
+            await stop("folk \(id) met")
+        }
+        Self.openJournal?()
+        await stop("folk journal")
+        Self.closeJournal?()
         stage.showAll(duration: 0)
         await stop("the whole land")
         await atlasStops(from: .map)
@@ -125,12 +142,17 @@ struct WorldPreviewView: View {
     /// The map of the whole world: all of it, a closed land's card, the hand.
     private func atlasStops(from place: HeroPlace) async {
         guard let atlas = Self.atlas else { return say("broken") }
+        let store = UserDefaults.standard
+        defer { store.removeObject(forKey: GameLanguage.storageKey) }
         atlas.open(from: place)
         for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
+        // English over the open world, Russian over the city: every closed land at least once.
+        let language: GameLanguage = place == .map ? .en : .ru
+        store.set(language.rawValue, forKey: GameLanguage.storageKey)
         await stop("atlas over the \(place.spokenName)")
-        for land in place == .map ? [AtlasLand.dry, .spine, .hand] : [.wood] {
+        for land in place == .map ? [AtlasLand.dry, .scream, .hand] : [.wood, .spine, .sky, .scream] {
             atlas.approach(land)
-            await stop("atlas \(land.name)")
+            await stop("atlas \(land.name) \(language.rawValue)")
             atlas.stepBack()
             for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
         }

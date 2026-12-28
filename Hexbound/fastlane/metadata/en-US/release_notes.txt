@@ -1,47 +1,49 @@
 • Duels open behind a rotten curtain cut for your rival's race, then both heroes take their places
 • Duel halls: 42 rooms to fight in, yours on your side and your rival's on his. Earn them or buy them
+• Dice nests: a frame for your dice on the board, from the shop or from a boss. Your rival sees it
+• The living tavern: one long hall of people with tales, and a room of your own that grows with your chest
+• A new title screen: a living scene at the city gate
+• Lost a duel by a hair? Fight again for free, once a day
+• Creatures walk the open world: come closer and tap them
 • Every dungeon is now a living world: its own land, light, music and creatures, and a room for each boss
 • Hunt six beasts hidden on the world map for class sets with their own weapons and powers
 • Every won fight ends under a coat of arms, and the arena shows your spoils and your road to the next rank
 • The Gold Mine is alive: one cut through the mountain, with finds in the dark for your torch
 • The Library: the lore of Hexbound to read or to listen to, and how every game is played, in pictures
 • The people of the city speak out loud, each in his own voice
-• Now partly in Russian: the Library and the talk of the city. Choose it in Settings
+• Now partly in Russian: the Library, the big map, the city and the tavern. Choose it in Settings
 • Every item has its tale, and the Collection keeps what you have found
-• Your hero walks the maps as a carved figurine of his race and class
-• An open world: every dungeon stands on its own land, on one big painted map under the city's own weather, with a dragon's lair in the far corner
+• Your hero walks the maps as a carved figurine
+• An open world: every dungeon on its own land, on one big painted map, with a dragon's lair in the far corner
 • Tasks at 23 places of that map: riddles, dice and a steady hand, for gold and XP once a day
-• The city is alive: one painted panorama, changing weather, and people to question
+• The city is alive: one panorama, changing weather, people to question
 • Choose where to strike and what to guard right on the fighter's body
 • The winner's class tears the loser's card apart, while townsfolk beside the table cheer or throw tomatoes
 • The Arena stands over a living pit, and new bosses break out of their seals
 • Duel a friend: send a link or a code and fight on even stats, nothing at stake
 • Runaway Cart: ride the Gold Mine rails and look for secret chests
 • Dungeon bosses drop what their cards show, with trophies you can't buy anywhere
-• Break open a slain boss's grave with your own hands, then walk cleared dungeons again and choose whom to fight
+• Break open a slain boss's grave, then walk cleared dungeons again and choose whom to fight
 • The Hoard: the goblin's shop is now a real counter, with every offer on his shelves
 • A new opening film, The Throw: how a dead god's bones became dice
-• Create your hero a new way: the Fate Dragon storms in over the city, deals a deck of fates and reveals yours in his fire
-• Pick your hero before the city gate: press Enter, the portcullis goes up and he walks in
-• Daily Tribute: seven chests, one a day. A living shopkeeper, a rebuilt Dice tab and Achievements
-• Every screen and pop-up redone in the game's own forged style
-• Settings rebuilt as an alchemist's machine
+• Create your hero a new way: the Fate Dragon deals a deck of fates and reveals yours in his fire
+• Pick your hero before the city gate and watch him walk in
+• Daily Tribute: seven chests, one a day. A rebuilt Dice tab and Achievements
+• Every screen redone in the game's own forged style
 • Tap a dungeon on the map for its own page: every boss in his lair, his drops and your progress
-• Rival profiles: their hall, gear and stats, compared with yours line by line
-• Talents rebuilt in forged pieces, and item cards tell you when a find is better, worse or a sidegrade
+• Rival profiles: hall, gear and stats next to yours
+• Talents rebuilt, and item cards tell you when a find is better, worse or a sidegrade
 • The Mage is now the Warlock, with a shield against monsters
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
 • Gate of Trials: break three seals, now voiced by Grotmund the tavern keeper
-• Descent: each depth now draws its guardian from a pool of ten, with a cinematic entrance before the fight
+• Descent: each depth draws its guardian from a pool of ten
 • Descent: the first depth is alive, with doors to light, an altar, a sleeping troll and a hungry guardian
 • Boss fights: every boss now shatters, and the next one rises from its pit
 • Dungeon bosses and talents rebalanced: an even climb, and four classes that stand level
 • Hall of Champions leaderboard and 40 new hero looks
-• Arena: 80 named rival fighters
+• 80 named rivals in the Arena
 • Every rare or better item now has a real effect in battle: poison, burns, blocks that bite back
-• New weapons and armour
 • The raven post: letters, tags and duel cards in your inbox
 • Playing as a guest? Save your hero to an account and get gold and gems
-• Every class has its own painted scene behind the hero
 • Duels have their own battle music, heavier blows, and boards that keep the scars
 • Fixed: signing in with Apple or Google, the next Arena fight after a win, a stop in the Descent, and many smaller things

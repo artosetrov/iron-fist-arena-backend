@@ -31,6 +31,21 @@ function isDuplicateTransactionError(error: unknown): boolean {
   return false
 }
 
+/** This purchase has been credited before. */
+async function isPaid(userId: string, transactionId: string): Promise<boolean> {
+  const row = await prisma.iapTransaction.findUnique({ where: { transactionId } })
+  if (row) return true
+  // A Premium Pass renewal the Apple webhook paid before it started writing
+  // iap_transactions rows: the subscription row remembers it.
+  const paidByWebhook = await prisma.premiumSubscription.findFirst({
+    where: { userId, renewalGemsTxId: transactionId },
+    select: { id: true },
+  })
+  return paidByWebhook !== null
+}
+
+const alreadyProcessed = () => NextResponse.json({ error: 'Transaction already processed' }, { status: 409 })
+
 /**
  * Error contract for the client.
  *
@@ -72,30 +87,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Check for duplicate transaction
-    const existingTx = await prisma.iapTransaction.findUnique({
-      where: { transactionId: transaction_id },
-    })
-
-    if (existingTx) {
-      return NextResponse.json(
-        { error: 'Transaction already processed' },
-        { status: 409 }
-      )
-    }
-
-    // A Premium Pass renewal the Apple webhook paid before it started writing
-    // iap_transactions rows: the subscription row remembers it.
-    const paidByWebhook = await prisma.premiumSubscription.findFirst({
-      where: { userId: user.id, renewalGemsTxId: transaction_id },
-      select: { id: true },
-    })
-    if (paidByWebhook) {
-      return NextResponse.json(
-        { error: 'Transaction already processed' },
-        { status: 409 }
-      )
-    }
+    if (await isPaid(user.id, transaction_id)) return alreadyProcessed()
 
     // Verify the transaction with Apple's App Store Server API v2
     const appleResult = await verifyAppleTransaction(transaction_id)
@@ -112,12 +104,17 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // One purchase, one row: from here on it goes by the id Apple gives it, not
+    // by the way the request spelled it.
+    const transactionId = appleResult.transactionInfo?.transactionId ?? transaction_id
+    if (transactionId !== transaction_id && (await isPaid(user.id, transactionId))) return alreadyProcessed()
+
     // Bind the receipt to the buying account. Without this, anyone who learns
     // a transaction id first could redeem a purchase made on another Apple ID
     // (AUDIT-2026-10-13 H8). Older builds send no token — allowed, logged.
     const boundToken = appleResult.transactionInfo?.appAccountToken
     if (boundToken && boundToken.toLowerCase() !== user.id.toLowerCase()) {
-      console.warn('[iap] appAccountToken mismatch', { user: user.id, transaction_id })
+      console.warn('[iap] appAccountToken mismatch', { user: user.id, transactionId })
       return NextResponse.json(
         { error: 'This purchase belongs to a different account', code: 'ACCOUNT_MISMATCH' },
         { status: 403 }
@@ -139,7 +136,7 @@ export async function POST(req: NextRequest) {
       // A refunded or Apple-revoked transaction must not grant anything, and a
       // family-shared copy is not a purchase by this account.
       if (info.revocationDate) {
-        console.warn(`[IAP] Revoked transaction rejected: ${transaction_id} (user ${user.id})`)
+        console.warn(`[IAP] Revoked transaction rejected: ${transactionId} (user ${user.id})`)
         return NextResponse.json(
           { error: 'This purchase was refunded and cannot be redeemed.', code: 'RECEIPT_REJECTED' },
           { status: 403 }
@@ -203,7 +200,7 @@ export async function POST(req: NextRequest) {
     // from an old build or a race — Apple has already charged by now, so it is
     // granted rather than refused, and logged.
     if (product.oneTime && (await hasPurchased(user.id, resolvedProductId))) {
-      console.warn(`[IAP] one-time product ${resolvedProductId} bought again by user ${user.id} (tx ${transaction_id})`)
+      console.warn(`[IAP] one-time product ${resolvedProductId} bought again by user ${user.id} (tx ${transactionId})`)
     }
 
     const now = new Date()
@@ -242,7 +239,7 @@ export async function POST(req: NextRequest) {
         ?? startMs + product.subscription.durationDays * 24 * 60 * 60 * 1000
       subscriptionStartedAt = new Date(startMs)
       subscriptionExpiresAt = new Date(expiresMs)
-      subscriptionOriginalTxId = appleTx?.originalTransactionId ?? transaction_id
+      subscriptionOriginalTxId = appleTx?.originalTransactionId ?? transactionId
       // Grant the monthly gem allotment on purchase (renewals handled by webhook).
       if (product.subscription.monthlyGems > 0) {
         userUpdate.gems = userUpdate.gems
@@ -256,7 +253,7 @@ export async function POST(req: NextRequest) {
       data: {
         userId: user.id,
         productId: resolvedProductId,
-        transactionId: transaction_id,
+        transactionId,
         receiptData: receipt_data,
         // Everything this receipt credited, so a refund can claw back exactly
         // that (subscription allotment included).
@@ -353,7 +350,7 @@ export async function POST(req: NextRequest) {
             userId: user.id,
             productId: resolvedProductId,
             originalTransactionId: subscriptionOriginalTxId,
-            latestTransactionId: transaction_id,
+            latestTransactionId: transactionId,
             startedAt: subscriptionStartedAt,
             expiresAt: subscriptionExpiresAt,
             autoRenew: true,
@@ -363,7 +360,7 @@ export async function POST(req: NextRequest) {
           update: {
             productId: resolvedProductId,
             originalTransactionId: subscriptionOriginalTxId,
-            latestTransactionId: transaction_id,
+            latestTransactionId: transactionId,
             startedAt: subscriptionStartedAt,
             expiresAt: subscriptionExpiresAt,
             autoRenew: true,
@@ -386,7 +383,7 @@ export async function POST(req: NextRequest) {
       name: 'iap_purchase',
       userId: user.id,
       productId: resolvedProductId,
-      transactionId: transaction_id,
+      transactionId,
       gemsAwarded: product.gems ?? 0,
       goldAwarded: product.gold ?? 0,
     })
@@ -410,12 +407,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(response)
   } catch (error) {
-    if (isDuplicateTransactionError(error)) {
-      return NextResponse.json(
-        { error: 'Transaction already processed' },
-        { status: 409 }
-      )
-    }
+    if (isDuplicateTransactionError(error)) return alreadyProcessed()
 
     console.error('iap verify-receipt error:', error)
     return NextResponse.json(

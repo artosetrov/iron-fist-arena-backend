@@ -18,6 +18,24 @@ final class DiceTabViewModel {
     /// Face the player tapped — drives the rune picker sheet.
     var picking: (kind: DiceKind, face: Int)?
     var savingFace: (kind: DiceKind, face: Int)?
+    /// The stone on its way down to a face; the face shows it when it has landed.
+    private(set) var falling: Drop?
+    /// The last stone that landed: its face flashes once for every new one.
+    private(set) var landed: Drop?
+    /// What the server is being asked for, shown before it answers.
+    private(set) var pending: Drop?
+
+    /// A rune coming down on a face. `id` tells two drops on one face apart.
+    struct Drop: Equatable {
+        let id = UUID()
+        let kind: DiceKind
+        let face: Int
+        let rune: DiceRuneEntry
+
+        func isOn(_ kind: DiceKind, _ face: Int) -> Bool { self.kind == kind && self.face == face }
+    }
+
+    static let fallSeconds: Double = 0.26
 
     private let appState: AppState
     let characterId: String
@@ -46,6 +64,11 @@ final class DiceTabViewModel {
 
     func runeKey(_ kind: DiceKind, face: Int) -> String? {
         guard let die = data?.loadout(kind), die.runes.indices.contains(face) else { return nil }
+        if let pending, pending.kind == kind {
+            if pending.face == face { return pending.rune.key }
+            // Moved: it has left its old face already.
+            if die.runes[face] == pending.rune.key { return nil }
+        }
         return die.runes[face]
     }
 
@@ -58,6 +81,34 @@ final class DiceTabViewModel {
         guard let d = data else { return false }
         return (d.dice.atk.used < d.dice.atk.sockets && idleRunes(.attack) > 0)
             || (d.dice.grd.used < d.dice.grd.sockets && idleRunes(.guardDie) > 0)
+    }
+
+    /// Whether the server will take it: a free socket, a swap or a move, and one Great rune a die.
+    private func fits(_ rune: DiceRuneEntry, kind: DiceKind, face: Int, in data: DiceLoadoutResponse) -> Bool {
+        let die = data.loadout(kind)
+        guard die.runes.indices.contains(face) else { return false }
+        let others = die.runes.enumerated().compactMap { index, key in
+            index == face || key == rune.key ? nil : key
+        }
+        guard others.count < die.sockets else { return false }
+        return rune.tier != "great" || !others.contains { data.rune($0)?.tier == "great" }
+    }
+
+    /// The stone falls on the face and strikes it: seen at once that it is set.
+    func drop(_ rune: DiceRuneEntry, kind: DiceKind, face: Int) {
+        let stone = Drop(kind: kind, face: face, rune: rune)
+        falling = stone
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.fallSeconds))
+            guard let self, self.falling == stone else { return }
+            self.falling = nil
+            self.landed = stone
+            HapticManager.medium()
+            SFXManager.shared.play(.uiEquip)
+            // Forgotten once seen: a face drawn again must not flash again.
+            try? await Task.sleep(for: .seconds(1))
+            if self.landed == stone { self.landed = nil }
+        }
     }
 
     // MARK: - Actions
@@ -76,9 +127,17 @@ final class DiceTabViewModel {
             return
         }
         savingFace = (kind, face)
+        let early: Drop? = rune.flatMap {
+            fits($0, kind: kind, face: face, in: current) ? Drop(kind: kind, face: face, rune: $0) : nil
+        }
+        pending = early
+        if let early { drop(early.rune, kind: kind, face: face) }
         Task { [weak self] in
             guard let self else { return }
-            defer { self.savingFace = nil }
+            defer {
+                self.savingFace = nil
+                if self.pending == early { self.pending = nil }
+            }
             do {
                 let updated: DiceLoadoutResponse = try await APIClient.shared.post(
                     APIEndpoints.diceSocket,
@@ -86,12 +145,15 @@ final class DiceTabViewModel {
                                             faceIndex: face, runeKey: rune?.key)
                 )
                 self.data = updated
-                HapticManager.success()
-                SFXManager.shared.play(rune == nil ? .uiUnequip : .uiEquip)
                 if let rune {
+                    if early == nil { self.drop(rune, kind: kind, face: face) }
                     self.appState.showToast("\(rune.name) socketed", subtitle: "\(kind.title) · \(DiceZone.of(face: face).label)", type: .success)
+                } else {
+                    HapticManager.success()
+                    SFXManager.shared.play(.uiUnequip)
                 }
             } catch {
+                self.falling = nil
                 HapticManager.error()
                 let msg = (error as? APIError)?.errorDescription ?? "Couldn't change the rune"
                 self.appState.showToast("Rune not socketed", subtitle: msg, type: .error,

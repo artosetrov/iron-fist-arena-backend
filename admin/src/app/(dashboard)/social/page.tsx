@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Users, Swords, MessageSquare, ShieldAlert } from 'lucide-react'
 import Link from 'next/link'
+import { requireAdmin } from '@/lib/auth'
 
 async function getSocialStats() {
   const now = new Date()
@@ -122,6 +123,7 @@ function PlayerLink({ name, userId }: { name: string; userId?: string }) {
 }
 
 export default async function SocialPage() {
+  await requireAdmin()
   const [stats, messages, challenges, friendships] = await Promise.all([
     getSocialStats(),
     getRecentMessages(),

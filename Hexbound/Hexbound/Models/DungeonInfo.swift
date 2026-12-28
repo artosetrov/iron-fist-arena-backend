@@ -24,6 +24,10 @@ struct BossInfo: Identifiable, Hashable {
     /// Keep short (≤110 chars); `BossDetailSheet` uses `description`/`lore`
     /// for longer text.
     var tagline: String? = nil
+    /// The dice nest he may leave (`DungeonInfo.withNests`).
+    var nest: BossNest? = nil
+    /// The finger of the Right Hand he holds (`DungeonInfo.withFingers`).
+    var finger: FingerHolder? = nil
 
     /// Extended lore text for boss detail sheet.
     /// Uses server description if long enough, otherwise generates client-side lore.
@@ -537,6 +541,34 @@ extension DungeonInfo {
             loot += [LootPreview.randomGear(chance: gear), pay[1]]
             boss.loot = loot
             return boss
+        }
+        return copy
+    }
+}
+
+/// The dice nest one boss leaves, once (backend/src/lib/game/dice-nests.ts).
+struct BossNest: Decodable, Hashable {
+    let dungeonId: String
+    let floor: Int
+    let key: String
+    let name: String
+    let rarity: String
+    let lore: String
+    let chance: Int
+
+    var itemRarity: ItemRarity { ItemRarity(rawValue: rarity) ?? .rare }
+}
+
+extension DungeonInfo {
+    /// Puts the server's nests on the bosses that keep them, if this build can draw them.
+    func withNests(_ nests: [BossNest]) -> DungeonInfo {
+        let own = nests.filter { $0.dungeonId == id && DiceNest.canDraw($0.key) }
+        guard !own.isEmpty else { return self }
+        var copy = self
+        copy.bosses = bosses.map { boss in
+            var keeper = boss
+            keeper.nest = own.first { $0.floor == boss.id }
+            return keeper
         }
         return copy
     }

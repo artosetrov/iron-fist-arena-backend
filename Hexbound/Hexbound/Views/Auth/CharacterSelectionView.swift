@@ -1480,7 +1480,7 @@ struct GateArrival: Equatable {
 /// Root-owned (HexboundApp): the hero select → hub switch happens under it.
 ///
 /// Seconds from `GateRift.flash` (1.88 s after the gate starts to open):
-///  −0.1  the veil closes under the flash: the avenue past the gate
+///  −0.1  the veil closes under the flash: the square past the gate
 ///        (`GateArrivalBackdrop`)
 ///  0–0.6  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
 ///  0     the clock stops on the flash until the hub is mounted and the main
@@ -1580,7 +1580,7 @@ struct GateArrivalOverlay: View {
 
         ZStack {
             // The veil: the hub switches in behind it while the hero stands
-            // on the dais in front of the coliseum.
+            // on the dais in front of the arena.
             if f == nil || veil > 0 {
                 ZStack {
                     GateArrivalBackdrop(s: max(s, T.veil), veilStart: T.veil, land: T.land, size: size, accent: arrival.accent)

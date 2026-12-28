@@ -33,6 +33,9 @@ struct CombatResultDetailView: View {
     /// The hero has come back from the server since this fight: only then does
     /// "Next fight" say what it costs (the free fights used are the server's count).
     @State private var heroIsServers = false
+    /// "Rematch" was tapped while the server was still settling the lost duel:
+    /// it opens as soon as that is done.
+    @State private var rematchWaits = false
 
     /// Where this fight's reward went, for the reward cells: the gold balance
     /// and the level bar the XP fills. Read once, right after the reward is on
@@ -130,7 +133,10 @@ struct CombatResultDetailView: View {
         }
         .onChange(of: appState.combatSettling) { _, settling in
             // Settled — not left: leaving clears the result.
-            if !settling, combatData != nil { settleRewards() }
+            if !settling, combatData != nil {
+                settleRewards()
+                if rematchWaits { rematch() }
+            }
         }
     }
 
@@ -233,7 +239,19 @@ struct CombatResultDetailView: View {
 
         var buttons: [ResultButton] = []
 
-        if source == "arena" || source == "pvp" || source == "challenge" {
+        if canRematch {
+            // Lost: the same rival again is the first thing offered (2026-12-28).
+            // Every newcomer who stayed used to stop at his first defeat, and
+            // after a bot the card had nothing but a way out to the city.
+            buttons.append(ResultButton(
+                title: "Rematch",
+                caption: res.freeRematch == true ? "Free, once a day" : nextFightNote,
+                style: .primary,
+                action: { rematch() }
+            ))
+            buttons.append(ResultButton(title: "Arena", style: .ghost, action: { backToArena() }))
+            buttons.append(ResultButton(title: "Castle", style: .ghost, action: { appState.leaveCombatToHub() }))
+        } else if source == "arena" || source == "pvp" || source == "challenge" {
             // "Back to Arena" for arena/pvp, "Guild Hall" for challenges
             if source == "challenge" {
                 buttons.append(ResultButton(title: "Guild Hall", icon: "building.columns.fill", style: .primary, action: {
@@ -245,14 +263,10 @@ struct CombatResultDetailView: View {
                         appState.mainPath.append(AppRoute.guildHall)
                     }
                 }))
-            } else if isWin {
+            } else {
                 // A win asks for the next one, and says what it costs: the
                 // same way back to the opponents (the spoils card, 2026-12-26).
                 buttons.append(ResultButton(title: "Next fight", caption: nextFightNote, style: .primary, action: {
-                    goBack()
-                }))
-            } else {
-                buttons.append(ResultButton(title: "Back to Arena", icon: GameIcon.battle, style: .primary, action: {
                     goBack()
                 }))
             }
@@ -742,19 +756,78 @@ struct CombatResultDetailView: View {
         }
     }
 
+    /// A lost arena duel, against a player or one of the arena's bots.
+    private var canRematch: Bool {
+        !isWin && (source == "arena" || source == "pvp" || source == "bot")
+    }
+
+    /// The same rival again: free when the server said so, else an arena fight
+    /// like any other. It waits for the lost duel to be settled first.
+    private func rematch() {
+        guard let data = combatData, canRematch else { return }
+        guard !appState.combatSettling else {
+            rematchWaits = true
+            return
+        }
+        rematchWaits = false
+        let isFree = data.result.freeRematch == true
+        if !cache.isKillSwitchOn("pvp_enabled") {
+            appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
+            return
+        }
+        guard let hero = appState.currentCharacter else { return backToArena() }
+        // The free fights are the server's count: until the hero is back from it, it decides.
+        let hasFreeFight = (hero.freePvpToday ?? 0) < (cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay)
+        if !isFree, heroIsServers, !hasFreeFight,
+           hero.currentStamina < (cache.gameConfig?.pvpStaminaCost ?? AppConstants.pvpStaminaCost) {
+            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            return
+        }
+
+        let rival = data.enemy
+        let isBot = rival.id.hasPrefix("npc_")
+        AnalyticsService.shared.track(.pvpFightStart, ["bot": .bool(isBot), "rematch": .string(isFree ? "free" : "paid")])
+        appState.invalidateCache("quests")
+        // The duel takes this card's place; whatever the first one opened from
+        // (the arena) stays under it.
+        if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+        appState.mainPath.append(AppRoute.interactiveBattle(
+            characterId: hero.id,
+            opponentId: rival.id,
+            attackerMaxHp: hero.maxHp,
+            defenderMaxHp: rival.maxHp,
+            opponentType: isBot ? .bot : .pvp,
+            rematchOf: isFree ? data.matchId : nil,
+            rival: DuelRivalHint(name: rival.characterName, level: rival.level,
+                                 characterClass: rival.characterClass, avatar: rival.avatar)
+        ))
+        // Cleared once the card is gone, or it would flash its error on the way out (B14).
+        let lostMatch = data.matchId
+        let state = appState
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            guard state.combatResult?.matchId == lostMatch else { return }
+            state.combatData = nil
+            state.combatResult = nil
+        }
+    }
+
+    /// To the arena's opponents, under this card.
+    private func backToArena() {
+        appState.combatData = nil
+        appState.combatResult = nil
+        appState.invalidateCache("quests")
+        let removals = appState.mainPath.count - 1
+        if removals > 0 { appState.mainPath.removeLast(removals) }
+    }
+
     private func goBack() {
         let currentSource = source
+        if currentSource == "arena" || currentSource == "pvp" { return backToArena() }
         appState.combatData = nil
         appState.combatResult = nil
         appState.invalidateCache("quests")
 
-        if currentSource == "arena" || currentSource == "pvp" {
-            let keepCount = min(1, appState.mainPath.count)
-            let removals = appState.mainPath.count - keepCount
-            if removals > 0 {
-                appState.mainPath.removeLast(removals)
-            }
-        } else if currentSource == "dungeon" || currentSource == "dungeon_rush" {
+        if currentSource == "dungeon" || currentSource == "dungeon_rush" {
             // Pop back to DungeonRoomDetailView (remove combatResult screen only)
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         } else {
