@@ -337,6 +337,7 @@
 		558F8F3C3614A51F648F9622 /* CachedAssetImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF70965657F120803C752C /* CachedAssetImage.swift */; };
 		55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */; };
 		1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */; };
+		6A7E11FE0000000000000B02 /* GateLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7E11FE0000000000000A01 /* GateLife.swift */; };
 		381C6B0B877F3C7E647D9821 /* FateDeckScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */; };
 		BD46ABBF8F991393508FED2B /* FateStorm.swift in Sources */ = {isa = PBXBuildFile; fileRef = D97E9B27447B9CB8427C0142 /* FateStorm.swift */; };
 		58AF097A92E935733D474AEE /* FateDragonFilm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BE67EA9E5BD30D70B0A510 /* FateDragonFilm.swift */; };
@@ -1535,6 +1536,7 @@
 		F88E05D11E0E6EBFE2A7FFBE /* amb_thunder_distant.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amb_thunder_distant.caf; sourceTree = "<group>"; };
 		F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSelectionView.swift; sourceTree = "<group>"; };
 		AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateArrivalBackdrop.swift; sourceTree = "<group>"; };
+		6A7E11FE0000000000000A01 /* GateLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateLife.swift; sourceTree = "<group>"; };
 		D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FateDeckScene.swift; sourceTree = "<group>"; };
 		D97E9B27447B9CB8427C0142 /* FateStorm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FateStorm.swift; sourceTree = "<group>"; };
 		74BE67EA9E5BD30D70B0A510 /* FateDragonFilm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FateDragonFilm.swift; sourceTree = "<group>"; };
@@ -1970,6 +1972,7 @@
 				4E1229239D447F7D8DC2DB37 /* AuthView.swift */,
 				F8DD0E2272E1A6BBCFFAE766 /* CharacterSelectionView.swift */,
 				AD6D017AA1CA934FB1992B75 /* GateArrivalBackdrop.swift */,
+				6A7E11FE0000000000000A01 /* GateLife.swift */,
 				D5873D56E7F424D0BE8272FA /* FateDeckScene.swift */,
 				D97E9B27447B9CB8427C0142 /* FateStorm.swift */,
 				74BE67EA9E5BD30D70B0A510 /* FateDragonFilm.swift */,
@@ -3313,6 +3316,7 @@
 				d76bd676315957bf3aa6ad1d /* Challenge.swift in Sources */,
 				55ED2F4293172AA050CFC300 /* CharacterSelectionView.swift in Sources */,
 				1F5F45134FD1B77D8BC41DD5 /* GateArrivalBackdrop.swift in Sources */,
+				6A7E11FE0000000000000B02 /* GateLife.swift in Sources */,
 				381C6B0B877F3C7E647D9821 /* FateDeckScene.swift in Sources */,
 				BD46ABBF8F991393508FED2B /* FateStorm.swift in Sources */,
 				58AF097A92E935733D474AEE /* FateDragonFilm.swift in Sources */,
