@@ -51,6 +51,7 @@ struct HeroDetailView: View {
     @State var showUnsavedPoints = false
     @State var pendingTab: HeroTab?
     @State var pendingLeave = false
+    static let bagAnchor = "hero-bag"
     /// The slot whose things the bag shows (Art, 2026-12-27); nil = the whole bag.
     @State var pickedSlot: String?
     @State var stageScroll = HeroStageScroll()
@@ -440,6 +441,7 @@ struct HeroDetailView: View {
                 talentsTab(char)
                     .transition(.identity)
             } else {
+                ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: LayoutConstants.spaceMD) {
                         // ── Tab-specific content ──
@@ -497,6 +499,7 @@ struct HeroDetailView: View {
                             // so a fresh purchase looked lost (QA 2026-12-16).
                             if let vm = inventoryVM {
                                 inventoryInlineContent(vm)
+                                    .id(Self.bagAnchor)
                             }
 
                             // ── Dice widget (dice combat replaced the stance pick) ──
@@ -531,6 +534,16 @@ struct HeroDetailView: View {
                 }
                 .animation(.none, value: selectedTab)
                 .transition(.identity)
+                // On a small phone the bag starts under the lower edge: a slot was
+                // picked and nothing seemed to happen (QA 2026-12-28). No anchor:
+                // it moves only as far as the bag needs, the hero stays in view.
+                .onChange(of: pickedSlot) { _, slot in
+                    guard slot != nil else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(Self.bagAnchor)
+                    }
+                }
+                }
             }
         }
     }
