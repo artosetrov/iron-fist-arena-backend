@@ -289,7 +289,8 @@ private struct TalkChoice: View {
                     .lineLimit(2)
                     .multilineTextAlignment(isCentred ? .center : .leading)
                     .frame(maxWidth: isCentred && isQuest ? nil : .infinity, alignment: isCentred ? .center : .leading)
-                if hasTale || kind == .book {
+                // The crimson plate has rivets where the book would lie, and a mark of its own.
+                if (hasTale && !isQuest) || kind == .book {
                     Image("lore-book")
                         .resizable()
                         .scaledToFit()
