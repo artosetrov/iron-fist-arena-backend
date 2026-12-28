@@ -28,6 +28,7 @@ enum LoreMarks {
         switch page {
         case .entry(let id): "entry/" + id
         case .thing(let id): "thing/" + id
+        case .deeds: "page/deeds"
         case .contents, .scrolls: nil
         }
     }
@@ -38,6 +39,7 @@ enum LoreMarks {
         switch parts[0] {
         case "entry": return .entry(parts[1])
         case "thing": return .thing(parts[1])
+        case "page": return parts[1] == "deeds" ? .deeds : nil
         default: return nil
         }
     }

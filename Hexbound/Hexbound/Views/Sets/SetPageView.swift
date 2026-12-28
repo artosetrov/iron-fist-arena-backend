@@ -160,6 +160,7 @@ struct SetPageView: View {
             .foregroundStyle(have.isFull ? DarkFantasyTheme.textSuccess
                              : set.unlocked ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3)
     }
 
@@ -298,7 +299,7 @@ struct BeastRow: View {
         }
         .padding(.leading, LayoutConstants.spaceMS)
         .padding(.trailing, LayoutConstants.spaceMD + 2)
-        .padding(.vertical, LayoutConstants.spaceXS + 2)
+        .padding(.vertical, LayoutConstants.spaceSM + 2)
         .forgedWell()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(chance.map { "\(name) at \(place), \(holds), \($0) percent" } ?? "\(name). \(place)")

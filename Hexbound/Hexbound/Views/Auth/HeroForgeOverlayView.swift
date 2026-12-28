@@ -331,7 +331,7 @@ private struct ForgeFinalePanel: View {
                 }
             }
             .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: accent)
             .modifier(FinaleReveal(shown: shown, delay: 0.2, rise: 12))
 

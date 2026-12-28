@@ -91,6 +91,7 @@ struct HangingSign<Accessory: View>: View {
                     .foregroundStyle(locked ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 0, y: 1)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 accessory()
             }
             .padding(.leading, Self.cap + 4)
