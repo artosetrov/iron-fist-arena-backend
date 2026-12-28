@@ -107,8 +107,16 @@ export function bossDrops(dungeonId: string, floor: number): BossDrop[] {
 export type TrophyMisses = Record<string, number>
 export const HAD = -1
 
+/**
+ * The first boss a hero ever fells always gives his trophy, until the hero has
+ * had it: a first chest that opened on nothing in every second game taught that
+ * chests are empty. A common-level pair of gloves, no weight in the economy.
+ */
+export const SURE_FIRST_TROPHY = 'fallen_practice_wraps'
+
 /** The chance now: the printed one, plus `pity` points for every lap without it. */
 export function trophyChance(drop: BossDrop, misses: TrophyMisses, pity: number): number {
+  if (drop.catalogId === SURE_FIRST_TROPHY && misses[drop.catalogId] !== HAD) return 100
   return Math.min(100, drop.chance + Math.max(0, misses[drop.catalogId] ?? 0) * pity)
 }
 

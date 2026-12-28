@@ -37,6 +37,9 @@ struct LoreHowTo: Decodable {
     let win: Words
     let lose: Words
 
+    /// Where the duel's rules come to the runes (`scripts/check_howto.py` holds it to `duel-5`).
+    static let runesStep = 5
+
     /// Where its pictures lie; not in the file.
     private(set) var folder = ""
 

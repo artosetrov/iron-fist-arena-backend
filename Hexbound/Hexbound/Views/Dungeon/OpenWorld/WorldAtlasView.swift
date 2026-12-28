@@ -262,7 +262,7 @@ private struct AtlasCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let page = land.page {
-                WorldBookLink(volume: page.volume, language: language) { onBook(page.id) }
+                WorldBookLink(volume: page.volume, title: language("In the Book", "В Книге"), language: language) { onBook(page.id) }
                     .accessibilityHint("Opens this land in the Book")
             }
             // The hand is no land: nobody would look for a road to it.

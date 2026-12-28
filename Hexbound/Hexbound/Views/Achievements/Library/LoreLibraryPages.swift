@@ -182,7 +182,14 @@ struct LoreEntryPage: View {
             model.turn(to: id)
             return .handled
         })
-        .task { howTo = await LoreHowTo.of(entryId) }
+        .task {
+            howTo = await LoreHowTo.of(entryId)
+            guard howTo != nil, model.page == .entry(entryId), let step = model.waitingRule else { return }
+            model.waitingRule = nil
+            // The rules have to stand on the page before it can be carried down to them.
+            try? await Task.sleep(for: .milliseconds(350))
+            model.howToStep = step
+        }
         .task { await voice.find(for: entry, in: language) }
         .onDisappear { voice.stop() }
     }

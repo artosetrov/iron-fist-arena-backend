@@ -56,6 +56,8 @@ Interactive Combat splits a single PvP match into round-by-round exchanges. The 
 
 #### `POST /pvp/match/start`
 
+- `rematch_of` (2026-12-28): the id of the match just lost by a hair to this same arena rival. Opens today's free rematch (`lib/game/free-rematch.ts`, ECONOMY_RULES R6.3); 409 `REMATCH_UNAVAILABLE` when there is none, never a charge. `/pvp/match/complete` says whether it is there in `result.free_rematch`.
+
 Creates a new live match row (`pvp_matches` with `status = in_progress`) and returns the starting snapshot. Called after `/pvp/prepare` ticketing.
 
 - **Body**: `{ opponent_id: string, ticket_id: string }`

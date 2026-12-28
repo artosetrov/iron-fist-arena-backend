@@ -204,7 +204,8 @@ struct WorldBookLink: View {
     let volume: Int
     /// Beside a place's name instead of a row of its own.
     var isCompact = false
-    /// Russian only where the card it hangs on is.
+    var title = "In the Book"
+    /// The letters `title` is written in: Russian only where the card it hangs on is.
     var language = GameLanguage.en
     let action: () -> Void
 
@@ -222,7 +223,7 @@ struct WorldBookLink: View {
 
     var body: some View {
         Button(action: action) {
-            Text(language("In the Book", "В Книге"))
+            Text(title)
                 .font(face)
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)

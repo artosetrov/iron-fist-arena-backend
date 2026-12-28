@@ -540,8 +540,18 @@ extension BattleResultCardView {
     @ViewBuilder
     var buttonsSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(Array(config.buttons.enumerated()), id: \.offset) { index, button in
+            // Three choices: the main one, and the two ways out share a row, or
+            // the card's reward would scroll away on a small phone.
+            let isShared = config.buttons.count == 3
+            ForEach(Array(config.buttons.prefix(isShared ? 1 : config.buttons.count).enumerated()), id: \.offset) { index, button in
                 resultButton(button, index: index)
+            }
+            if isShared {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    ForEach(1..<3, id: \.self) { index in
+                        resultButton(config.buttons[index], index: index)
+                    }
+                }
             }
         }
     }
