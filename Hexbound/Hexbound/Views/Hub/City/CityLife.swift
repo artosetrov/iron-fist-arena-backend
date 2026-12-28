@@ -64,6 +64,11 @@ struct CityTalk {
         var tale: [String] = []
         /// The Book's entry this tale is about: heard once, it is written down.
         var book: String?
+        /// A secret: shut until this level.
+        var level: Int?
+        /// Where the answer leads. It stands in the question's place once the answer is given,
+        /// or at once if there is none to give.
+        var door: Door?
     }
 
     /// Rumours heard on this device.
@@ -460,10 +465,8 @@ struct CityWalker {
         return [doctor, thief, rat, knight, digger, butcher, cultist]
     }()
 
-    #if DEBUG
-    /// A resident by name, for the pictures' walk (`CityPreviewView`).
+    /// A resident by name: some of them sit in the tavern (`TavernTalk`).
     static func named(_ id: String) -> CityWalker? { everyone.first { $0.id == id } }
-    #endif
 }
 
 // MARK: - The view

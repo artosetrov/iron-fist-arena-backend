@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "tavern-dress-frost.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "tavern-dress-frost@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "tavern-dress-frost@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

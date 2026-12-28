@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "tavern-thing-mug.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "tavern-thing-mug@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "tavern-thing-mug@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

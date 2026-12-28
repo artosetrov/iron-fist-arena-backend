@@ -49,19 +49,25 @@ struct ScreenBackdrop: View {
         case open
     }
 
-    let image: String
+    var image: String?
+    /// A painting the catalog keeps as data; until it is unpacked the room is dark.
+    var picture: UIImage?
     var scrim: Scrim = .standard
+
+    private var painting: Image? { picture.map { Image(uiImage: $0) } ?? image.map { Image($0) } }
 
     var body: some View {
         ZStack {
             DarkFantasyTheme.bgPrimary
             GeometryReader { geo in
-                Image(image)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
+                if let painting {
+                    painting
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
             }
             LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
             DescentVignette(strength: 0.6)

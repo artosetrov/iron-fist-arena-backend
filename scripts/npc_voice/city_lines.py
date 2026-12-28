@@ -1,4 +1,4 @@
-"""The talk of the city, read out of the app: who says which line, in English and Russian.
+"""The talk of the city and its tavern, read out of the app: who says which line, in English and Russian.
 
 `python3 scripts/npc_voice/city_lines.py` checks that every line has its Russian
 (`CityTalkRussian.swift`) and a recording in both languages, and exits 1 if not.
@@ -7,25 +7,25 @@ import json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Hexbound/Hexbound")
 CITY = os.path.join(ROOT, "Views/Hub/City")
+TAVERN = os.path.join(ROOT, "Views/Minigames/Tavern")
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
 # Who speaks as whom: the voices of the buildings' keepers are the ones they already have.
 KEEPERS = {"arena": "arena", "shop": "merchant", "market": "scavenger", "tavern": "tavern", "mine": "mine",
-           "chronicle": "chronicler", "herald": "herald", "finch": "finch", "fortuna": "fortuna", "umber": "sage"}
+           "chronicle": "chronicler", "herald": "herald", "finch": "finch", "fortuna": "fortuna", "umber": "sage",
+           # The narrator answers for the things in the tavern.
+           "thing": "narrator"}
 # What the narrator says of them before anything is asked. These keepers say it themselves.
 OWN_WORDS = {"shop", "market", "finch"}
 
 
-def read(name):
-    return open(os.path.join(CITY, name), encoding="utf-8").read()
+def read(name, folder=CITY):
+    return open(os.path.join(folder, name), encoding="utf-8").read()
 
 
-def spoken():
-    """[(speaker, line)], in the order of the file, without repeats."""
-    source = read("CityLife.swift")
+def topics(source):
+    """[(speaker, line)] of every `Topic(...)`: the answers, then the tale."""
     out = []
-    for who, line in re.findall(r'Keeper\(id: "(\w+)".*?line: ' + STRING, source):
-        out.append((KEEPERS[who] if who in OWN_WORDS else "narrator", line))
     for topic in re.split(r"\bTopic\(", source)[1:]:
         who = re.match(r'id: "(\w+)\.', topic)
         if not who:
@@ -35,6 +35,16 @@ def spoken():
             block = re.search(field + r":\s*\[(.*?)\](?=[,)])", topic, re.S)
             if block:
                 out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
+    return out
+
+
+def spoken():
+    """[(speaker, line)], in the order of the files, without repeats."""
+    source = read("CityLife.swift")
+    out = []
+    for who, line in re.findall(r'Keeper\(id: "(\w+)".*?line: ' + STRING, source):
+        out.append((KEEPERS[who] if who in OWN_WORDS else "narrator", line))
+    out += topics(source)
     for line in re.findall(r'CityWalker\("\w+".*?line: ' + STRING, source, re.S):
         out.append(("narrator", line))
     # The painted things and the skies: the narrator too.
@@ -42,6 +52,10 @@ def spoken():
     weather = read("CityWeather.swift")
     skies = weather[weather.index("var line"):weather.index("var next")]
     out += [("narrator", line) for line in re.findall(r"case \.\w+: return " + STRING, skies)]
+    tavern = read("TavernTalk.swift", TAVERN)
+    out += [("narrator", line) for line in re.findall(r"\btooEarly = " + STRING, tavern)]
+    out += [("narrator", line) for line in re.findall(r"\bline: " + STRING, tavern)]
+    out += topics(tavern)
     return list(dict.fromkeys(out))
 
 
@@ -54,6 +68,14 @@ def shown():
     out += re.findall(r"\bname: " + STRING, spots) + re.findall(r"\bline: " + STRING, spots)
     weather = read("CityWeather.swift")
     out += re.findall(r"case \.\w+: return " + STRING, weather[:weather.index("var next")])
+    tavern = read("TavernTalk.swift", TAVERN)
+    out += re.findall(r"\b(?:question|name|title): " + STRING, tavern)
+    # Dropped to nobody and never voiced; the short names on the plates.
+    for part in ("func remarks(", "func plate("):
+        body = tavern[tavern.index(part):]
+        out += re.findall(STRING, body[:body.index("\n    }\n")])
+    out += re.findall(r"\bname: " + STRING, read("TavernMap.swift", TAVERN))
+    out += ["Your Room", "Rooms"]
     return list(dict.fromkeys(out))
 
 

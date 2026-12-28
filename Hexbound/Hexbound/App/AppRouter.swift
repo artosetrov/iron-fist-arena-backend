@@ -270,14 +270,15 @@ struct MainRouterView: View {
             CharacterProfileView(characterId: characterId, characterName: characterName, openedFromThread: fromThread)
 
         // Minigames
-        case .tavern: TavernDetailView().keeperTalk("tavern")
+        // Its keeper stands behind his bar: no button for him.
+        case .tavern: TavernDetailView()
         case .stash: StashDetailView()
         // Not reachable from the store build (AppConstants.gamblingMinigamesEnabled);
         // a stray route lands in the tavern instead.
         case .shellGame:
-            if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView().keeperTalk("finch") } else { TavernDetailView().keeperTalk("tavern") }
+            if AppConstants.gamblingMinigamesEnabled { ShellGameDetailView().keeperTalk("finch") } else { TavernDetailView() }
         case .fortuneWheel:
-            if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView().keeperTalk("fortuna") } else { TavernDetailView().keeperTalk("tavern") }
+            if AppConstants.gamblingMinigamesEnabled { FortuneWheelDetailView().keeperTalk("fortuna") } else { TavernDetailView() }
         case .fortuneTable:
             if AppConstants.gamblingMinigamesEnabled { FortuneTableDetailView() } else { TavernDetailView() }
         case .goldMine: GoldMineDetailView()
