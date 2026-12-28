@@ -111,6 +111,7 @@
 		D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */; };
 		51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */; };
 		D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000A02 /* DiceLook.swift */; };
+		D1CE100C0DE0000000000F01 /* DiceRunePower.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000F02 /* DiceRunePower.swift */; };
 		D1CE100C0DE0000000000B01 /* DicePanelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000B02 /* DicePanelArt.swift */; };
 		D0B13ED737DB69465E16B8CB /* DiceCube.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91571D5F570A9F313A38F8D7 /* DiceCube.swift */; };
 		7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44F422778A9158187EA78453 /* DiceThrowLibrary.swift */; };
@@ -272,6 +273,9 @@
 		913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */; };
 		1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B9D87EF09A44C7431947A2 /* WorldStage.swift */; };
 		F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D4F /* WorldPins.swift */; };
+		F01CF01C0000000000000002 /* WorldFolk.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000001 /* WorldFolk.swift */; };
+		F01CF01C0000000000000004 /* WorldFolkKinds.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000003 /* WorldFolkKinds.swift */; };
+		F01CF01C0000000000000006 /* WorldFolkCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000005 /* WorldFolkCard.swift */; };
 		DEED00000000000000000002 /* WorldDeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000001 /* WorldDeeds.swift */; };
 		CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4D00000000000000000001 /* WorldPlaceCard.swift */; };
 		F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D50 /* WorldPointCard.swift */; };
@@ -926,6 +930,7 @@
 		350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStrikeFX.swift; sourceTree = "<group>"; };
 		5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceImpactFX.swift; sourceTree = "<group>"; };
 		D1CE100C0DE0000000000A02 /* DiceLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceLook.swift; sourceTree = "<group>"; };
+		D1CE100C0DE0000000000F02 /* DiceRunePower.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceRunePower.swift; sourceTree = "<group>"; };
 		D1CE100C0DE0000000000B02 /* DicePanelArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DicePanelArt.swift; sourceTree = "<group>"; };
 		91571D5F570A9F313A38F8D7 /* DiceCube.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceCube.swift; sourceTree = "<group>"; };
 		44F422778A9158187EA78453 /* DiceThrowLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceThrowLibrary.swift; sourceTree = "<group>"; };
@@ -1089,6 +1094,9 @@
 		C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldMap.swift; sourceTree = "<group>"; };
 		B5B9D87EF09A44C7431947A2 /* WorldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldStage.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D4F /* WorldPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPins.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000001 /* WorldFolk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolk.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000003 /* WorldFolkKinds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolkKinds.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000005 /* WorldFolkCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolkCard.swift; sourceTree = "<group>"; };
 		DEED00000000000000000001 /* WorldDeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldDeeds.swift; sourceTree = "<group>"; };
 		CA4D00000000000000000001 /* WorldPlaceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPlaceCard.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D50 /* WorldPointCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPointCard.swift; sourceTree = "<group>"; };
@@ -2653,6 +2661,7 @@
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
 				791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */,
 				D1CE100C0DE0000000000A02 /* DiceLook.swift */,
+				D1CE100C0DE0000000000F02 /* DiceRunePower.swift */,
 				00010FCAE2BA5A78E7D1F780 /* InteractiveStanceBonuses.swift */,
 				A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */,
 				218B22634BDF8DD52EFCB0D6 /* Item.swift */,
@@ -2741,6 +2750,9 @@
 				C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */,
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
 				B94155929F5A6B6784683D4F /* WorldPins.swift */,
+				F01CF01C0000000000000001 /* WorldFolk.swift */,
+				F01CF01C0000000000000003 /* WorldFolkKinds.swift */,
+				F01CF01C0000000000000005 /* WorldFolkCard.swift */,
 				DEED00000000000000000001 /* WorldDeeds.swift */,
 				CA4D00000000000000000001 /* WorldPlaceCard.swift */,
 				B94155929F5A6B6784683D50 /* WorldPointCard.swift */,
@@ -3427,6 +3439,7 @@
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,
+				D1CE100C0DE0000000000F01 /* DiceRunePower.swift in Sources */,
 				D1CE100C0DE0000000000B01 /* DicePanelArt.swift in Sources */,
 				D0B13ED737DB69465E16B8CB /* DiceCube.swift in Sources */,
 				7CC904F646B779E40E2DCA80 /* DiceThrowLibrary.swift in Sources */,
@@ -3525,6 +3538,9 @@
 				913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */,
 				1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */,
 				F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */,
+				F01CF01C0000000000000002 /* WorldFolk.swift in Sources */,
+				F01CF01C0000000000000004 /* WorldFolkKinds.swift in Sources */,
+				F01CF01C0000000000000006 /* WorldFolkCard.swift in Sources */,
 				DEED00000000000000000002 /* WorldDeeds.swift in Sources */,
 				CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */,
 				F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */,

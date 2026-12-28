@@ -1166,6 +1166,7 @@ struct InteractiveBattleRouteView: View {
     var challengeId: String? = nil
     var friendCode: String? = nil
     var deedSessionId: String? = nil
+    var rematchOf: String? = nil
     var rival: DuelRivalHint? = nil
     var attackerHp: Int? = nil
     var defenderHp: Int? = nil
@@ -1201,6 +1202,7 @@ struct InteractiveBattleRouteView: View {
                     challengeId: challengeId,
                     friendCode: friendCode,
                     deedSessionId: deedSessionId,
+                    rematchOf: rematchOf,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1313,9 +1315,9 @@ struct InteractiveBattleRouteView: View {
             appState.interactiveCombatLocallyDisabled = true
             let oppId = opponentId
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
-            // A revenge, a challenge or a place's fight must not fall back to a
+            // A revenge, a challenge, a free rematch or a place's fight must not fall back to a
             // plain ranked fight against the same player: say so, the next tap goes classic.
-            if revengeId != nil || challengeId != nil || friendCode != nil || deedSessionId != nil {
+            if revengeId != nil || challengeId != nil || friendCode != nil || deedSessionId != nil || rematchOf != nil {
                 appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
                 return
             }

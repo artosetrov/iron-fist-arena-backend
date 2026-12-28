@@ -52,6 +52,30 @@
      "ru": "Трать фокус. Два кристалла (1): кость бросят снова. Четыре (2): ткни в нужное место на теле и выбери сам. Одна замена за раунд. Потом жми FIGHT."
     },
     "ratio": 1.218
+   },
+   {
+    "pic": "duel-5",
+    "head": {
+     "en": "Runes on the faces",
+     "ru": "Руны на гранях"
+    },
+    "text": {
+     "en": "Hero, then Dice: tap a face (1) and pick a rune (2). The stone sits in the corner and the face stays lit (3). When that face comes up in a fight, its rune works.",
+     "ru": "Hero, потом Dice: ткни в грань (1) и выбери руну (2). Камень встанет в угол, и грань останется подсвеченной (3). Выпала эта грань в бою, сработала её руна."
+    },
+    "ratio": 1.34
+   },
+   {
+    "pic": "duel-6",
+    "head": {
+     "en": "Where runes come from",
+     "ru": "Откуда руны"
+    },
+    "text": {
+     "en": "You learn them in Talents (1). The first socket on the attack die opens at level 2, on the guard die at level 4, up to three on each. Moving a rune to another face is free (2), any time out of a fight.",
+     "ru": "Их учат в Talents (1). Первое гнездо на кости атаки откроется на уровне 2, на кости защиты на уровне 4, всего до трёх на каждой. Переставить руну на другую грань можно даром (2), когда ты не в бою."
+    },
+    "ratio": 1.34
    }
   ],
   "tips": [

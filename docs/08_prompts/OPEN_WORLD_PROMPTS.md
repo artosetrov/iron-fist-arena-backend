@@ -36,6 +36,30 @@ Cut with `python3 scripts/world_point_assets.py <masters>`; masters are the raw 
 - Every thing has two sets: `spot-<art>` for the card, `spot-icon-<art>` for the marker. The wreck uses the Descent's chest.
 - `spot-pin` is the kit's `fk-seal-frame` with a dark bed; `world-window-<dungeon>` are cut from `bg-pit-<dungeon>`; `open-world-blur` is the painting out of focus. All made by the script.
 
+## Whoever walks there, and what lies about (2026-12-28)
+
+Prototype: https://claude.ai/artifact/XqsLaneG6qzM4tvqBcqNCq. Approved by Art 2026-12-28. Model `nano_banana_3`, 2K, reference `577e305f-2b6d-4b39-981d-0384f57b588f`. Full prompts are stored with their jobs.
+Cut into strips, then packed by `python3 scripts/world_folk_assets.py <strips> <portraits>`: `world-folk` (every frame, 3 px per world unit) and `Folk/folk-<id>` (portraits at 3x, data sets).
+
+| Who | From the side | Front and back |
+|---|---|---|
+| `dog` | `26236304-29e4-419d-b4ce-be49e6f46736` | `9d6f5f23-2d3d-42cf-9c9a-15e376e3fc15` |
+| `leg` | `2cbd52b4-c5da-47b3-93ee-b40be6741db1` | `b9d8d308-7170-41d5-9679-b425913b4ffd` |
+| `dead` | `b2b0e1e5-5570-4434-8366-7fcafaa0fcd4` | `8f117f74-4b60-4c74-861f-7b9bdd539785` |
+| `stump` | `f095cf59-35ba-4729-881a-f467f95c31f6` | `cc4f803b-82e5-479e-bbad-d07b9718c2c0` |
+| `miner` | `e808af5d-e20d-4838-bbf2-831dcedbd57d` | `11fc7323-3074-46e9-85cd-28fbc7bcb875` |
+| `pilgrim` | `aace8438-2d06-49b6-8426-ff714f374459` | `b987ad9b-ac78-4c68-90c2-0a707a728997` |
+| `beetle` | `83826644-261a-404c-b8c9-ccc82ac36377` | `2a07d3ca-22f1-43b1-8eca-4221b1ad83da` |
+| `thawed` | `c55cdc2a-47fc-4d14-bddb-12ac5824b663` | `8fb0116e-b1b2-40ec-b046-a78757e70d79` |
+| `crab` | `5c8773e7-c3bb-4db7-bb49-0dbe803a2892` | `a8fb8bba-1727-4d88-8155-4469859b1a9b` |
+| `shadow` | `7aed04a3-fa9e-40d5-868b-aded37973040` | `b01f0997-2c18-4e37-aca1-b5f4e5431800` |
+| `cart` | `97674319-7708-4b83-8aed-141e24691b52` | `987deb3a-0e47-45c7-b5b8-da4f2f01c0e5`, diagonals `07ef7c39-432e-4970-9f01-f5c87d85a654` |
+| `shaving` | `c352f08b-1fd4-4077-8407-4e98ab53f116` | `8b727768-37b1-47ea-a95e-7bd97ee62514` |
+| `crow` | the game's `arrival-crow-1…4` | `c6e014b1-140f-4ed6-b6cc-df79d43a390a` |
+| `deep` | `cbd284c1-811e-47ab-a340-b780bd90cdeb` | does not walk |
+| finds: hand, husk, bag, jar, nest | `99652b5e-e9e6-4e8b-960c-15a863488401` | |
+| finds: ice, slag, box, ears, clam | `cc536abb-a545-4b14-bf5c-b17218213789` | |
+
 ## The omen's shadow (2026-12-26)
 
 `open-world-shadow`: the shadow He Who Remembers throws over the land when a storm's lightning shows him (`Omen`). A stencil, black on white, 9:16, 2K, `nano_banana_3`. Not a painted asset: the game never shows it, the shader only keeps the lightning's light out of it, so the style bible and the fixed light sentence do not ride on these calls.

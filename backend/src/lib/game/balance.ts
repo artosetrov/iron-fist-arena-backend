@@ -203,6 +203,14 @@ export const XP_REWARDS = {
   TRAINING_LOSS_XP: 20,
 } as const;
 
+// --- A duel lost by a hair is fought again for free (free-rematch.ts, R6.3) ---
+// Once a UTC day, within the window, when the rival had less than this share
+// of his health left. The app's "So close!" line uses the same 10%.
+export const FREE_REMATCH = {
+  HP_FRACTION: 0.1,
+  WINDOW_MS: 10 * 60_000,
+} as const;
+
 // --- First win of the day bonus ---
 export const FIRST_WIN_BONUS = {
   GOLD_MULT: 2,

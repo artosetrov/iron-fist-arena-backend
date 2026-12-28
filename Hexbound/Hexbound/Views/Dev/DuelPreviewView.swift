@@ -22,6 +22,9 @@ import SwiftUI
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
 /// boss's own page and on a rival's.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
+/// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
+/// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -48,6 +51,9 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var lossScreen: String?
+    @State private var diceTab: DiceTabViewModel?
+    @State private var diceRules = false
     @State private var title: TitlePose?
 
     var body: some View {
@@ -69,11 +75,23 @@ struct DuelPreviewView: View {
             if let asks = statPoints {
                 NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
             }
+            if diceRules {
+                LoreLibraryView(opening: "arena", openingRule: LoreHowTo.runesStep)
+            } else if let diceTab {
+                ScrollView { DiceTabView(vm: diceTab).padding(.vertical, LayoutConstants.spaceMD) }
+            }
             if let bindScreen {
                 NavigationStack {
                     if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
                 }
                 .id(bindScreen)
+            }
+            if let lossScreen {
+                if lossScreen.hasPrefix("level") {
+                    LevelUpModalView().id(lossScreen)
+                } else {
+                    NavigationStack { CombatResultDetailView() }.id(lossScreen)
+                }
             }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -119,6 +137,22 @@ struct DuelPreviewView: View {
                 }
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("dice"), let character = appState.currentCharacter {
+                let tab = DiceTabViewModel(appState: appState, characterId: character.id)
+                tab.data = Self.diceLoadout(head: nil)
+                diceTab = tab
+                await Self.lateScreen("dice tab")
+                tab.data = Self.diceLoadout(head: "blade")
+                if let rune = tab.data?.rune("blade") { tab.drop(rune, kind: .attack, face: 0) }
+                try? await Task.sleep(for: .milliseconds(400))
+                Self.write("[tour] dice rune lands")
+                await Self.lateScreen("dice rune set")
+                diceRules = true
+                await Self.lateScreen("dice rules in the Book")
+                if Self.scenes == ["dice"] { return Self.write("[tour] end") }
+                diceTab = nil
+                diceRules = false
+            }
             if Self.scenes.contains("bind") {
                 appState.isGuest = true
                 appState.currentCharacter?.level = 3
@@ -155,6 +189,24 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("loss") {
+                for (name, isFree) in [("loss warm-up", true), ("loss free rematch", true), ("loss rematch", false)] {
+                    appState.combatResult = Self.lostDuel(isFree: isFree)
+                    lossScreen = name
+                    await Self.lateScreen(name)
+                    // The camera is a screen behind on a slow runner.
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                appState.levelUpStatPoints = 3
+                appState.levelUpPassivePoints = 1
+                for level in [2, 4, 5, 6, 11] {
+                    appState.levelUpNewLevel = level
+                    lossScreen = "level \(level)"
+                    await Self.lateScreen("level \(level)")
+                    try? await Task.sleep(for: .seconds(25))
+                }
+                return Self.write("[tour] end")
+            }
             if Self.scenes.contains("title") || Self.scenes.contains("title-scene") {
                 for pose in Self.titleMoments + (Self.scenes.contains("title") ? Self.titlePoses : []) {
                     title = nil
@@ -165,7 +217,7 @@ struct DuelPreviewView: View {
                 }
                 return Self.write("[tour] end")
             }
-            for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
+            for name in Self.scenes where !["gate", "roster", "dice"].contains(name) { await play(name) }
             if Self.scenes.contains("roster") {
                 Self.gateRoster = Self.rosterPieces(3)
                 appState.currentScreen = .characterSelect
@@ -175,6 +227,25 @@ struct DuelPreviewView: View {
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
         }
+    }
+
+    /// A duel lost with the rival on his last 4 HP.
+    private static func lostDuel(isFree: Bool) -> CombatData {
+        let me = CombatFighter(id: "p", characterName: "Bloodtooth", characterClass: .warrior, origin: .orc,
+                               level: 2, maxHp: 211, currentHp: 0, avatar: nil)
+        let rival = CombatFighter(id: "npc_preview", characterName: "Bloodheart", characterClass: .warrior, origin: nil,
+                                  level: 2, maxHp: 199, currentHp: 4, avatar: nil)
+        func blow(_ id: String, _ damage: Int) -> CombatLog {
+            CombatLog(attackerId: id, action: "attack", targetZone: nil, defendZone: nil, damage: damage,
+                      isCrit: false, isMiss: false, isDodge: false, isBlocked: false,
+                      statusApplied: nil, heal: nil, damageType: nil, skillUsed: nil)
+        }
+        let result = CombatResultInfo(
+            isWin: false, winnerId: rival.id, goldReward: 65, xpReward: 52, turnsTaken: 14, ratingChange: -24,
+            ratingBefore: 1023, ratingAfter: 999, tierChange: nil, firstWinBonus: nil,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil, freeRematch: isFree)
+        return CombatData(player: me, enemy: rival, combatLog: [blow("p", 195), blow(rival.id, 211)], result: result,
+                          source: "bot", matchId: isFree ? "preview-1" : "preview-2")
     }
 
     // MARK: The title screen
@@ -346,6 +417,21 @@ struct DuelPreviewView: View {
         }
     }
 
+    /// A warrior's dice at level 14: two sockets each, `head` on the first face of the attack die.
+    private static func diceLoadout(head: String?) -> DiceLoadoutResponse? {
+        let blade = head.map { "\"\($0)\"" } ?? "null"
+        let used = head == nil ? 1 : 2
+        let json = """
+        {"characterId":"mock","level":14,"class":"warrior","inMatch":false,
+         "faces":["head","head","chest","chest","legs","legs"],
+         "dice":{"atk":{"runes":[\(blade),null,"wrath",null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":20,"used":\(used),"landChance":\(Double(used) / 6)},
+                 "grd":{"runes":[null,null,null,null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":25,"used":0,"landChance":0}},
+         "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"nodeKey":"a"},
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"}]}
+        """
+        return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
+    }
+
     /// Two bundled looks at made-up prices.
     private static let looks: [AppearanceSkin] = [
         AppearanceSkin(
@@ -508,6 +594,11 @@ struct DuelPreviewView: View {
             stop("open throw")
             await wait(2.5)
         }
+        if name.hasPrefix("runes") {
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+        }
         model.table?.throwNow()
         var waited = 0.0
         while !model.choosing, !model.phase.isDeciding, waited < 12 { await wait(0.05); waited += 0.05 }
@@ -518,13 +609,22 @@ struct DuelPreviewView: View {
             await wait(0.4)
             stop("empty news")
             await wait(3)
+        } else if name == "runes" || name == "runes-great" {
+            model.clockPaused = true
+            await wait(3)
+            await hold("\(name) table")
         } else if name == "crowd" {
             await wait(0.6)
             await crowd(model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
-            await hold("\(name) window", model)
+            if name == "runes-window" {
+                model.clockPaused = true
+                await hold("runes window")
+            } else {
+                await hold("\(name) window", model)
+            }
             if name == "open" {
                 model.choose(.attack, face: 0)
                 await wait(0.8)
@@ -732,15 +832,23 @@ struct DuelPreviewView: View {
         #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
     }
 
-    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, opened: Bool, boss: Bool = false) -> String {
-        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":[null,null,null,null,null,null],"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false) -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
     }
 
     private static func match(_ name: String) -> DiceMatchView? {
         let bare = "[null,null,null,null,null,null]"
         let isBoss = name == "boss", isOpen = name == "open", isBroken = name == "broken"
-        let focus = isOpen ? 5 : isBoss ? 4 : isBroken ? 3 : 1
-        // Faces: 0-1 head, 2-3 body, 4-5 legs.
+        let focus = isOpen ? 5 : isBoss ? 4 : isBroken || name == "runes-window" ? 3 : 1
+        // Faces: 0-1 head, 2-3 body, 4-5 legs. The rolls below show faces 4, 4 and 4, 2.
+        let runes: [String]? = [
+            "runes": [#"[null,"mage.spark",null,null,"mage.flame",null]"#, #"[null,null,"mage.barrier",null,"mage.frost",null]"#,
+                      #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
+            "runes-window": [#"[null,"mage.spark",null,null,"mage.flame",null]"#, #"[null,null,"mage.barrier",null,"mage.frost",null]"#,
+                             #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
+            "runes-great": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"mage.time",null]"#,
+                            #"[null,null,null,null,"tank.earthshatter",null]"#, #"[null,null,"tank.bastion",null,null,null]"#],
+        ][name]
         let roll = isOpen ? #"{"p":{"a":2,"d":0},"o":{"a":4,"d":3,"a2":null}}"#
             : isBoss ? #"{"p":{"a":0,"d":2},"o":{"a":2,"d":4,"a2":4}}"#
             : #"{"p":{"a":4,"d":4},"o":{"a":4,"d":2,"a2":null}}"#
@@ -754,8 +862,8 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : bare, opened: isBroken || name == "empty" || name == "crowd")),
-         "o":\(side("o", hp: 190, max: 210, focus: 3, atk: bare, opened: isBroken, boss: isBoss)),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd")),
+         "o":\(side("o", hp: 190, max: 210, focus: 3, atk: runes?[2] ?? bare, grd: runes?[3], opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),

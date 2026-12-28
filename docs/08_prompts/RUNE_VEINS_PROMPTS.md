@@ -1,0 +1,10 @@
+# Rune veins: masks for the light of a rune on its die face (2026-12-28)
+
+Art: "the die with a rune should look cooler, the face could glow, depending on the rune". One sheet, nine white patterns on black; the ink becomes the alpha, colour and light are code (`Hexbound/Hexbound/Models/DiceRunePower.swift`).
+
+- Model: Higgsfield `nano_banana_3`, 4K, 1:1. Job `5bc6e148-ddb4-4d03-8b16-f8b3878c5ac5`, first roll. No reference picture: the sheet is a mask, not an object.
+- Cut: `python3 scripts/rune_veins_assets.py <sheet.png>` writes `Assets.xcassets/RuneVeins/rune-veins-<power>` (384 px).
+
+```
+Pen and ink illustration, a sheet of nine separate square engraving patterns in a strict 3 by 3 grid, every pattern pure white ink on solid pure black, wide plain black gutters between the squares, no frames, no borders, no labels, no text, no letters. Each pattern is what a magic stone set in the LOWER RIGHT corner of a square metal plate does to the plate: it starts thick and dense at the lower right corner and grows from there along the bottom edge and up the right edge, thinner and sparser as it goes, its last thin ends reaching the lower left corner and the upper right corner. The middle and the upper left of every square stay empty black. Row 1: (1) EMBERS, jagged cracks in burning coal with small licking flame tongues; (2) BLOOD, thick wet veins with drips and clotted drops; (3) VENOM, dripping slime strands with round bubbles of different sizes. Row 2: (4) SHADOW, curling wisps of smoke like claws; (5) ARCANE, spiral arcs and broken concentric rings with tiny four-pointed stars; (6) FROST, sharp branching ice needles and snow crystals. Row 3: (7) STONE, straight angular chiselled grooves meeting at right angles like a cracked fortress wall; (8) LIFE, thorny living roots with small buds; (9) STORM, forked lightning bolts with sharp zigzags. Bold hand-inked strokes, crisp sharp edges, flat pure white only, comic book lineart style, fantasy RPG rulebook illustration, not a painting, not a 3D render, no grey, no blur, no glow, no fog.
+```

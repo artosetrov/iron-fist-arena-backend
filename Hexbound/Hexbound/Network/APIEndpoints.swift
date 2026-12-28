@@ -108,6 +108,8 @@ enum APIEndpoints {
     static let worldDeeds = "/api/world/deeds"
     static let worldDeedsStart = "/api/world/deeds/start"
     static let worldDeedsFinish = "/api/world/deeds/finish"
+    static let worldFinds = "/api/world/finds"
+    static let worldFindsTake = "/api/world/finds/take"
     static let dungeonsStart = "/api/dungeons/start"
     static let dungeonsFight = "/api/dungeons/fight"
     static let dungeonsAbandon = "/api/dungeons/abandon"

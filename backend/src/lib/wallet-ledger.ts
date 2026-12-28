@@ -24,7 +24,7 @@ export const WALLET_REASONS = [
   'descent', 'descent_shop',
   // Tasks and gifts
   'daily_quest', 'daily_quest_bonus', 'daily_login', 'premium_daily', 'gem_card',
-  'achievement', 'milestone', 'battle_pass', 'guild_challenge', 'world_deed',
+  'achievement', 'milestone', 'battle_pass', 'guild_challenge', 'world_deed', 'world_find',
   'tutorial', 'referral', 'mail', 'bind_gift',
   // Mine and tavern
   'mine_cart', 'mine_ride', 'mine_minigame', 'mine_chest', 'mine_boost', 'mine_slot',
