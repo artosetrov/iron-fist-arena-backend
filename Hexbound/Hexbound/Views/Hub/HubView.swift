@@ -320,7 +320,7 @@ struct HubView: View {
             .accessibilityLabel("Go to Adventures")
             .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
             .frame(maxHeight: .infinity, alignment: .bottom)
-            .modifier(GivesWayToGuide(away: city.isTalking || atlas.isOpen))
+            .modifier(GivesWayToGuide(away: isTalking || atlas.isOpen))
 
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)
