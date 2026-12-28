@@ -20,7 +20,7 @@ import SwiftUI
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
-/// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 5 and 11.
+/// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -140,17 +140,20 @@ struct DuelPreviewView: View {
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("loss") {
-                for (name, isFree) in [("loss free rematch", true), ("loss rematch", false)] {
+                for (name, isFree) in [("loss warm-up", true), ("loss free rematch", true), ("loss rematch", false)] {
                     appState.combatResult = Self.lostDuel(isFree: isFree)
                     lossScreen = name
                     await Self.lateScreen(name)
+                    // The camera is a screen behind on a slow runner.
+                    try? await Task.sleep(for: .seconds(25))
                 }
                 appState.levelUpStatPoints = 3
                 appState.levelUpPassivePoints = 1
-                for level in [2, 5, 11] {
+                for level in [2, 4, 5, 6, 11] {
                     appState.levelUpNewLevel = level
                     lossScreen = "level \(level)"
                     await Self.lateScreen("level \(level)")
+                    try? await Task.sleep(for: .seconds(25))
                 }
                 return Self.write("[tour] end")
             }

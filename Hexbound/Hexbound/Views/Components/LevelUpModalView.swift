@@ -174,12 +174,20 @@ struct LevelUpModalView: View {
                 .opacity(showRewards ? 1 : 0)
                 .offset(y: showRewards ? 0 : 10)
 
-            if !unlocks.isEmpty {
+            if unlocks.count == 1, let nextGoal, let ahead = nextGoal.places.first {
+                // One thing open and the first of those ahead stand side by side: under each
+                // other the second fell off the card on a small phone.
+                HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
+                    pillColumn("Open now", entry: unlocks[0], isShut: false)
+                    pillColumn("At level \(nextGoal.level)", entry: ahead, isShut: true)
+                }
+                .opacity(showUnlocks ? 1 : 0)
+            } else if !unlocks.isEmpty {
                 unlockSection
                     .opacity(showUnlocks ? 1 : 0)
             }
 
-            if let nextGoal {
+            if let nextGoal, unlocks.count != 1 {
                 nextGoalRow(level: nextGoal.level, places: nextGoal.places)
                     .opacity(showUnlocks ? 1 : 0)
             }
@@ -296,13 +304,14 @@ struct LevelUpModalView: View {
     /// level that opens it. Level 2 used to open the achievements and say
     /// nothing of the eight fights to the next thing.
     private func nextGoalRow(level: Int, places: [UnlockRow]) -> some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
+        let side = places.count > 1 ? LayoutConstants.iconXL : LayoutConstants.icon2XL
+        return HStack(spacing: LayoutConstants.spaceSM) {
             ForEach(places) { place in
                 Image("building-\(place.id)-locked")
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
+                    .frame(width: side, height: side)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -310,12 +319,17 @@ struct LevelUpModalView: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
-                Text(places.map(\.label).joined(separator: ", "))
-                    .font(DarkFantasyTheme.body.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .lineLimit(2)
                     .minimumScaleFactor(0.8)
+                // A line each: two names on one were cut short.
+                ForEach(places) { place in
+                    Text(place.label)
+                        .font(DarkFantasyTheme.body.weight(.semibold))
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
@@ -324,10 +338,24 @@ struct LevelUpModalView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private func pillColumn(_ title: String, entry: UnlockRow, isShut: Bool) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            Text(title)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(isShut ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            unlockPill(entry: entry, isShut: isShut)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
     /// Vertical card: building asset on top, label below. Falls back to the
     /// catalog SF-Symbol if no PNG asset is shipped for the building id.
-    private func unlockPill(entry: UnlockRow) -> some View {
-        let assetName = "building-\(entry.id)"
+    /// `isShut`: a place still ahead, in its locked painting, with no glow.
+    private func unlockPill(entry: UnlockRow, isShut: Bool = false) -> some View {
+        let assetName = isShut ? "building-\(entry.id)-locked" : "building-\(entry.id)"
         let hasAsset = UIImage(named: assetName) != nil
         let catalogEntry = BuildingUnlockCatalog.entry(for: entry.id, fallbackLabel: entry.label)
 
@@ -348,6 +376,7 @@ struct LevelUpModalView: View {
                         )
                     )
                     .frame(width: 72, height: 72)
+                    .opacity(isShut ? 0 : 1)
 
                 if hasAsset {
                     Image(assetName)
