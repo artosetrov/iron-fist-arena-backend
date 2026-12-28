@@ -22,7 +22,7 @@ enum TavernTalk {
 
     /// What the talk can do for the tavern (`CityTalk.Topic.deed`).
     enum Deed: String {
-        case lock, fingers, room, chests, descent, mine, groth, mort, gretta, thorgul
+        case lock, fingers, room, chests, descent, mine, groth, mort, gretta, thorgul, vial, find
     }
 
     /// What the talk needs to know of the hero.
@@ -31,6 +31,11 @@ enum TavernTalk {
         var hasChest: Bool
         /// The archfiend is dead: the thumb hangs on the hero's wall.
         var hasThumb: Bool
+        /// Today's vial and find: true = to be had, false = taken (with the wait), nil = the server
+        /// gives none.
+        var vial: Bool? = nil
+        var find: Bool? = nil
+        var nextGift = ""
     }
 
     // MARK: Russian
@@ -76,7 +81,7 @@ enum TavernTalk {
     static func host(_ id: String, hero: Hero) -> Who {
         switch id {
         case "mort": mort(hero)
-        case "thief": thief()
+        case "thief": thief(hero)
         case "groth": groth(hero)
         case "gretta": gretta()
         case "thorgul": thorgul()
@@ -120,12 +125,12 @@ enum TavernTalk {
         }
     }
 
-    private static func thief() -> Who {
+    private static func thief(_ hero: Hero) -> Who {
         Who(id: "thief", portrait: "npc-city-thief",
             name: t("The Thief", "Вор"),
             greeting: t("He drops the bag: buttons, teeth and your own glove. He swears he found it.",
                         "Он роняет мешок: пуговицы, зубы и твоя перчатка. Клянётся, что нашёл.")) {
-            [
+            let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.thief.bag",
                     question: t("What is in the bag?", "Что в мешке?"),
@@ -145,6 +150,7 @@ enum TavernTalk {
                            t("I took a spoon from one. I put it back. I do not put things back.", "У одного я взял ложку. И вернул. А я ничего не возвращаю.")],
                     book: "the-dry-cities"),
             ]
+            return findTopic(hero) + rest
         }
     }
 
@@ -152,8 +158,7 @@ enum TavernTalk {
         Who(id: "groth", portrait: "npc-tavern",
             name: t("Grotmund", "Гротмунд"),
             greeting: t("He pours exactly and counts in his head.", "Наливает ровно, считает в уме.")) {
-            [
-                hero.hasChest
+            let room: CityTalk.Topic = hero.hasChest
                     ? CityTalk.Topic(
                         id: "tavern.groth.room",
                         question: t("Do you rent rooms?", "Сдаёшь комнаты?"),
@@ -165,7 +170,8 @@ enum TavernTalk {
                         question: t("Do you rent rooms?", "Сдаёшь комнаты?"),
                         answers: [t("To those who have something to keep. Buy a chest and the key is yours. Upstairs, on the left.",
                                     "Тем, у кого есть что хранить. Купишь сундук, дам ключ. Наверх и налево.")],
-                        deed: Deed.chests.rawValue, deedTitle: t("Choose a chest", "Выбрать сундук")),
+                        deed: Deed.chests.rawValue, deedTitle: t("Choose a chest", "Выбрать сундук"))
+            let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.served",
                     question: "Did you really serve him?",
@@ -185,6 +191,39 @@ enum TavernTalk {
                                 "Ошибся. Сорок Жатв смотрел, считал и ждал года, когда выйдут пятеро. Потом ошибся.")],
                     book: "who-stole-the-bone", level: 45),
             ]
+            return vialTopic(hero) + [room] + rest
+        }
+    }
+
+    /// Grotmund's vial for the day, when the server pours one.
+    private static func vialTopic(_ hero: Hero) -> [CityTalk.Topic] {
+        switch hero.vial {
+        case true?:
+            [CityTalk.Topic(id: "tavern.groth.vial", question: t("A vial for the day", "Склянку на день"),
+                            answers: [t("One. On the house. What is in it, ask Snirk.", "Одна. За счёт дома. Что в ней, знает Снирк.")],
+                            deed: Deed.vial.rawValue, isDeed: true)]
+        case false?:
+            [CityTalk.Topic(id: "tavern.groth.vial-wait",
+                            question: t("Next vial in \(hero.nextGift)", "Склянка будет через \(hero.nextGift)"),
+                            answers: [t("You drank yours today. Tomorrow I pour again.", "Своё ты сегодня выпил. Завтра налью.")])]
+        case nil:
+            []
+        }
+    }
+
+    /// What the Thief "found" of yours today, when the server lets him.
+    private static func findTopic(_ hero: Hero) -> [CityTalk.Topic] {
+        switch hero.find {
+        case true?:
+            [CityTalk.Topic(id: "tavern.thief.find", question: t("Found anything of mine?", "Ничего моего не находил?"),
+                            answers: [t("I did. Purely by chance. Take it before I change my mind.", "Нашёл. Совершенно случайно. Держи, пока я не передумал.")],
+                            deed: Deed.find.rawValue, isDeed: true)]
+        case false?:
+            [CityTalk.Topic(id: "tavern.thief.find-wait",
+                            question: t("He looks again in \(hero.nextGift)", "Поищет ещё через \(hero.nextGift)"),
+                            answers: [t("Nothing today. I will look tomorrow. On you.", "Сегодня ничего. Завтра поищу. У тебя.")])]
+        case nil:
+            []
         }
     }
 

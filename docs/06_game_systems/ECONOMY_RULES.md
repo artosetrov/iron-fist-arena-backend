@@ -526,6 +526,15 @@ A notch is opened by a win on the highest open one that is worth at least half o
 
 One per account, four sizes: 1 500 / 6 000 / 18 000 / 45 000 gold for 20 / 40 / 70 / 100 places (Art, 2026-12-27). A bigger one costs the difference, so buying step by step is never dearer. Never sold for gems. Things in the chest are never lost: a chest only grows. Accounts that kept things in the old free chest were given the smallest one that holds them (migration `20261227_bought_chest`).
 
+### R22. The tavern's two daily gifts
+
+Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each once per **account** per UTC day, whichever hero asks (five heroes do not mean five gifts):
+
+- **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
+- **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
+
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+
 ---
 
 ## Appendix — rule → constant map
@@ -549,6 +558,7 @@ Quick reference for code reviewers:
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
+| R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |

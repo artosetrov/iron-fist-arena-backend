@@ -98,6 +98,53 @@ struct TavernFinger {
     ]
 }
 
+// MARK: - The daily gifts
+
+/// Grotmund's vial and the Thief's find: once per account per UTC day, given by the server
+/// (`/api/tavern`, ECONOMY_RULES R22). An older server has no tavern: nothing is offered then.
+struct TavernGiftState: Decodable {
+    struct Gift: Decodable {
+        let ready: Bool
+        let nextAt: String
+    }
+
+    var vial: Gift
+    var find: Gift
+}
+
+struct TavernGiftAnswer: Decodable {
+    let gold: Int?
+    let consumableType: String?
+    let quantity: Int?
+    let nextAt: String
+}
+
+private struct TavernGiftRequest: Encodable {
+    let characterId: String
+}
+
+@MainActor
+enum TavernGifts {
+    static func load() async -> TavernGiftState? {
+        try? await APIClient.shared.get(APIEndpoints.tavern)
+    }
+
+    /// nil when the gift could not be taken (already taken today, no connection).
+    static func take(_ gift: TavernTalk.Deed, characterId: String) async -> TavernGiftAnswer? {
+        let path = gift == .vial ? APIEndpoints.tavernVial : APIEndpoints.tavernFind
+        return try? await APIClient.shared.post(path, body: TavernGiftRequest(characterId: characterId))
+    }
+
+    /// "5h 12m" / "5 ч 12 мин" until the next gift.
+    static func wait(until iso: String, in language: GameLanguage) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = formatter.date(from: iso) ?? ISO8601DateFormatter().date(from: iso) ?? Date().addingTimeInterval(3600)
+        let minutes = max(1, Int(date.timeIntervalSinceNow / 60))
+        return language("\(minutes / 60)h \(minutes % 60)m", "\(minutes / 60) ч \(minutes % 60) мин")
+    }
+}
+
 // MARK: - The cards
 
 /// A card over the tavern: nothing behind it can be touched while it is up, the cross is the

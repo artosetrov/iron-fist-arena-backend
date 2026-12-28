@@ -39,6 +39,9 @@ struct TavernDetailView: View {
     @State private var camera = TavernCamera()
     @State private var isDark = false
     @State private var turn = 0
+    /// Today's vial and find, as the server says; nil while unknown or from an older server.
+    @State private var gifts: TavernGiftState?
+    @State private var isTaking = false
 
     private var level: Int { appState.currentCharacter?.level ?? 1 }
 
@@ -49,7 +52,9 @@ struct TavernDetailView: View {
     }
 
     private var hero: TavernTalk.Hero {
-        TavernTalk.Hero(level: level, hasChest: ChestStore.shared.isOwned, hasThumb: slain.contains(TavernKeeper.all.count - 1))
+        TavernTalk.Hero(level: level, hasChest: ChestStore.shared.isOwned, hasThumb: slain.contains(TavernKeeper.all.count - 1),
+                        vial: gifts?.vial.ready, find: gifts?.find.ready,
+                        nextGift: gifts.map { TavernGifts.wait(until: $0.vial.ready ? $0.find.nextAt : $0.vial.nextAt, in: language) } ?? "")
     }
 
     private var room: TavernRoom { TavernRoom.of(ChestStore.shared.tier) }
@@ -381,6 +386,36 @@ struct TavernDetailView: View {
         case .groth, .mort, .gretta, .thorgul:
             if place != .hall { place = .hall }
             open(TavernTalk.host(deed.rawValue, hero: hero))
+        case .vial, .find:
+            take(deed)
+        }
+    }
+
+    /// The vial or the find: the server gives it, the ribbon says what it was, and the talk goes on
+    /// with the wait till tomorrow in its place.
+    private func take(_ gift: TavernTalk.Deed) {
+        guard !isTaking, let characterId = appState.currentCharacter?.id else { return }
+        isTaking = true
+        Task { @MainActor in
+            defer { isTaking = false }
+            guard let answer = await TavernGifts.take(gift, characterId: characterId) else {
+                gifts = await TavernGifts.load() ?? gifts
+                appState.showToast(language("Not today", "Сегодня нет"), type: .info)
+                return
+            }
+            if gift == .vial { gifts?.vial = .init(ready: false, nextAt: answer.nextAt) } else { gifts?.find = .init(ready: false, nextAt: answer.nextAt) }
+            HapticManager.success()
+            SFXManager.shared.play(.uiRewardClaim)
+            if let gold = answer.gold {
+                let before = appState.currentCharacter?.gold ?? gold
+                appState.currentCharacter?.gold = gold
+                appState.showToast(language("+\(max(0, gold - before)) gold", "+\(max(0, gold - before)) золота"), type: .reward)
+            } else {
+                let isStamina = answer.consumableType == "stamina_potion_small"
+                appState.showToast(isStamina ? language("+1 Small Stamina Potion", "+1 Малое зелье выносливости")
+                                             : language("+1 Small Health Potion", "+1 Малое зелье здоровья"),
+                                   type: .reward)
+            }
         }
     }
 
@@ -502,6 +537,7 @@ struct TavernDetailView: View {
     /// The chest decides the room; the trials slain decide the trophies. A failure keeps what was
     /// known and says nothing: the room and the wall show what they last knew.
     private func load() async {
+        gifts = await TavernGifts.load()
         _ = await StashService(appState: appState).loadStash()
         if let snapshot = await DungeonService(appState: appState).getProgress() {
             cache.cacheDungeonProgress(snapshot.progress)
