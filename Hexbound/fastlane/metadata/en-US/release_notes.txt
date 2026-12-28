@@ -9,6 +9,7 @@
 • Every item has its tale, and the Collection keeps what you have found
 • Your hero walks the maps as a carved figurine of his race and class
 • An open world: every dungeon stands on its own land, on one big painted map under the city's own weather, with a dragon's lair in the far corner
+• Tasks at 23 places of that map: riddles, dice and a steady hand, for gold and XP once a day
 • The city is alive: one painted panorama, changing weather, and people to question
 • Choose where to strike and what to guard right on the fighter's body
 • The winner's class tears the loser's card apart, while townsfolk beside the table cheer or throw tomatoes
@@ -40,7 +41,6 @@
 • New weapons and armour
 • The raven post: letters, tags and duel cards in your inbox
 • Playing as a guest? Save your hero to an account and get gold and gems
-• Fixed: signing in with Apple or Google, the next Arena fight after a win, round ribbons over the dice, reward cards on small screens
 • Every class has its own painted scene behind the hero: a war forge, a night alley, a warlock's sanctum, a gatehouse
 • Duels have their own battle music, heavier blows, and boards that keep the scars
-• Fixed: the game could stop in the Descent. Many smaller fixes
+• Fixed: signing in with Apple or Google, the next Arena fight after a win, a stop in the Descent, and many smaller things

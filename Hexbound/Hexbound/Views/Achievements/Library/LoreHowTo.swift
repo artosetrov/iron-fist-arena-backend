@@ -8,8 +8,7 @@ import SwiftUI
 //
 // The words and the pictures lie beside each other in the bundle, keyed by the Book's entry id:
 //   `Resources/HowTo`         the app's own games: the dice duel, the Runaway Cart;
-//   `Resources/Deeds/howto`   the deeds beyond the wall. They are not in the store build
-//                             (Release.xcconfig), so their rules are not there either.
+//   `Resources/Deeds/howto`   the deeds beyond the wall.
 // The pictures are taken from the games by `scripts/howto_pictures.py`, never drawn by hand:
 // a game that changes needs its pictures taken again and its words read again.
 

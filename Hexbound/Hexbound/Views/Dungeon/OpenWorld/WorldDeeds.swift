@@ -6,7 +6,7 @@ import WebKit
 /// bundled in `Resources/Deeds` and opened at that spot, but the purse is the
 /// server's: what a go costs, whether the place still pays today and how much
 /// (`/api/world/deeds`, ECONOMY_RULES R20). The page sells nothing and shows
-/// only what the server paid. Debug builds only.
+/// only what the server paid. In every build since 1.0.6 (Art, 2026-12-27).
 ///
 /// A place that is a fight is not played on the page (Art, 2026-12-26: "a dice
 /// fight, as in the arena; everywhere in the game the fights are only that
@@ -77,13 +77,9 @@ struct WorldDeed: Identifiable, Equatable {
             .flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
-    static var isAvailable: Bool {
-        #if DEBUG
-        return page != nil
-        #else
-        return false
-        #endif
-    }
+    /// The page is in the bundle. Whether the places pay is the server's word
+    /// (`WorldDeedsResponse.open`).
+    static let isAvailable = page != nil
 }
 
 /// What a place costs and pays this hero today (`GET /api/world/deeds`).
@@ -350,7 +346,10 @@ private struct DeedPage: UIViewRepresentable {
         } else {
             server = "{ pays: false, closed: true }"
         }
-        return "window.HX_EMBED = { spot: '\(deed.id)', lang: '\(language.rawValue)', server: \(server) };"
+        // The page has no sound switch of its own here: it goes by the game's.
+        let settings = SettingsManager.shared
+        let isSilent = settings.isMuted || settings.sfxVolume <= 0
+        return "window.HX_EMBED = { spot: '\(deed.id)', lang: '\(language.rawValue)', silent: \(isSilent), server: \(server) };"
     }
 
     func makeUIView(context: Context) -> WKWebView {
