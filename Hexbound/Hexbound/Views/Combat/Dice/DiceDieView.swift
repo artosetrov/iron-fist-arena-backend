@@ -75,6 +75,9 @@ struct DiceDieView: View {
         return runeAsset
     }
 
+    private var sign: DiceRuneSign? { DiceRuneSign(asset: shownRune) }
+    private var runeColor: Color? { sign.map { Color(uiColor: $0.power.color) } }
+
     var body: some View {
         ZStack {
             Image(look.skin.tileAsset(kind))
@@ -87,6 +90,11 @@ struct DiceDieView: View {
                 .interpolation(.high)
                 .frame(width: panelSide, height: panelSide)
 
+            if shownFace != nil, let sign {
+                DiceRuneGlow(sign: sign, side: size, isFlashing: pulseOn)
+                    .mask { Image(look.skin.tileAsset(kind)).resizable().scaledToFit() }
+            }
+
             if let f = shownFace {
                 Image(look.emblemAsset(DiceZone.of(face: f)))
                     .resizable()
@@ -94,6 +102,8 @@ struct DiceDieView: View {
                     .scaledToFit()
                     .frame(width: size * DiceLook.emblemScale, height: size * DiceLook.emblemScale)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 2, x: 1, y: 2)
+                    // Lit from behind by the rune.
+                    .shadow(color: runeColor?.opacity(0.95) ?? .clear, radius: runeColor == nil ? 0 : size * 0.05)
             } else {
                 Image(look.emblemAsset(.head))
                     .resizable()
@@ -108,8 +118,8 @@ struct DiceDieView: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: size * 0.38, height: size * 0.42)
-                    .shadow(color: pulseOn ? DarkFantasyTheme.goldBright.opacity(0.95) : DarkFantasyTheme.bgAbyss.opacity(0.85),
-                            radius: pulseOn ? 10 : 3, y: pulseOn ? 0 : 2)
+                    .shadow(color: (runeColor ?? DarkFantasyTheme.goldBright).opacity(pulseOn ? 1 : 0.9),
+                            radius: size * (pulseOn ? 0.12 : 0.05))
                     .rotationEffect(.degrees(pulseOn ? -10 : 0))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(size * 0.01)
@@ -172,5 +182,46 @@ struct DiceDieView: View {
         if opened { s += ", guard broken" }
         if frozen { s += ", frozen" }
         return s
+    }
+}
+
+/// The rune's veins over a flat face, breathing slowly (`DiceRunePower`).
+private struct DiceRuneGlow: View {
+    let sign: DiceRuneSign
+    let side: CGFloat
+    let isFlashing: Bool
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDim = false
+
+    var body: some View {
+        ZStack {
+            veins(turned: false)
+            if sign.isGreat { veins(turned: true) }
+            Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
+                .resizable()
+                .opacity(isDim ? 0.68 : 1)
+            if isFlashing {
+                Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
+                    .resizable()
+            }
+        }
+        .frame(width: side, height: side)
+        .allowsHitTesting(false)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { isDim = true }
+        }
+        .onDisappear { isDim = false }
+    }
+
+    /// The metal under the veins is dulled, or their colour washes out on it.
+    private func veins(turned: Bool) -> some View {
+        Image(sign.power.veinsAsset)
+            .renderingMode(.template)
+            .resizable()
+            .foregroundStyle(DarkFantasyTheme.bgAbyss)
+            .opacity(0.75)
+            .rotationEffect(.degrees(turned ? 180 : 0))
     }
 }
