@@ -24,7 +24,7 @@ struct TutorialView: View {
 
     private var objectives: [FTUEObjective] { FTUEObjective.allCases }
     private var keeperText: String {
-        finale ? "Three seals, three scars. Hexbound is yours now, Gatebreaker." : shownObjective.gateLine
+        finale ? "Three seals, three scars. Dregmar is yours now, Gatebreaker." : shownObjective.gateLine
     }
     private var keeperWords: NPCLine { NPCLine(keeperText) }
     @State private var keeperTyping = NPCTyping()
@@ -109,7 +109,7 @@ struct TutorialView: View {
             HubLogoButton()
                 .accessibilityLabel("Back to the city")
             Spacer()
-            Text("Gate of Hexbound")
+            Text("Gate of Dregmar")
                 .font(DarkFantasyTheme.section)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)

@@ -23,7 +23,7 @@ const BLOCKED_STEMS = [
 ]
 
 // Separate list for names only: generic words we don't want as a player name.
-const BLOCKED_NAME_STEMS = ['admin', 'moderator', 'hexbound', 'support', 'official', 'gamemaster']
+const BLOCKED_NAME_STEMS = ['admin', 'moderator', 'hexbound', 'skargath', 'support', 'official', 'gamemaster']
 
 /**
  * Ordinary words that contain a blocked stem.

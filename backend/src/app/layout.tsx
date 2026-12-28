@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Hexbound',
+  title: 'Skargath',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

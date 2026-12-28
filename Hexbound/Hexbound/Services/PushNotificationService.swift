@@ -243,7 +243,7 @@ final class PushNotificationService {
 
     private func addReminder(id: String, body: String, after delay: TimeInterval) async {
         let content = UNMutableNotificationContent()
-        content.title = "Hexbound"
+        content.title = "Skargath"
         content.body = body
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)

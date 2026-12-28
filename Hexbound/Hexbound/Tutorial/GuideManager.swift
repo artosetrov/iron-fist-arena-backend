@@ -338,7 +338,7 @@ enum GuideScript {
         GuideStep(
             id: "hub.welcome", screen: GuideAnchorID.hubHero,
             scene: "guide-scene-tavern", advance: .tap,
-            line: { _ in "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die." }
+            line: { _ in "Welcome to Dregmar, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die." }
         ),
         GuideStep(
             id: "hub.hero", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubHero, advance: .tap,

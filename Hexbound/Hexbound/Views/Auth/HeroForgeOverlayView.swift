@@ -351,7 +351,7 @@ private struct ForgeFinalePanel: View {
             .modifier(FinaleReveal(shown: shown, delay: 0.35, rise: 12))
 
             Button(action: onEnterCity) {
-                Text("Enter Hexbound")
+                Text("Enter Dregmar")
             }
             .buttonStyle(.primary)
             .modifier(FinaleReveal(shown: shown, delay: 0.5, rise: 16))

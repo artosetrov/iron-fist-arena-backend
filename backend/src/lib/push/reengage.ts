@@ -31,9 +31,9 @@ export type ReengageKind = 'day_two' | 'mine_ready' | 'stamina_full'
  * message's count for players already pushed.
  */
 export const REENGAGE_MESSAGES: Record<ReengageKind, { title: string; body: string }> = {
-  day_two: { title: 'Hexbound', body: 'Your day 2 tribute is ready. Claim it before it resets.' },
-  mine_ready: { title: 'Hexbound', body: 'Your mine cart is full. Come collect the gold.' },
-  stamina_full: { title: 'Hexbound', body: 'Your stamina is full. The arena is waiting.' },
+  day_two: { title: 'Skargath', body: 'Your day 2 tribute is ready. Claim it before it resets.' },
+  mine_ready: { title: 'Skargath', body: 'Your mine cart is full. Come collect the gold.' },
+  stamina_full: { title: 'Skargath', body: 'Your stamina is full. The arena is waiting.' },
 }
 
 export interface ReengageCandidate {

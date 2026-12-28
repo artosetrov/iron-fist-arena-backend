@@ -3947,7 +3947,7 @@
 				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Hexbound/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hexbound;
+				INFOPLIST_KEY_CFBundleDisplayName = Skargath;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3973,7 +3973,7 @@
 				VERSION_INFO_PREFIX = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Hexbound/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hexbound;
+				INFOPLIST_KEY_CFBundleDisplayName = Skargath;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
