@@ -60,10 +60,11 @@ final class DiceTableScene {
     static let tableHalf = SIMD2<Float>(2.05, 3.05)
     /// The mat's leather sheet sticks out this far past the felt.
     static let lip: Float = 0.025
-    /// Width of the tabletop plane; depth follows the art (1520 × 2688). Keep in
-    /// step with GROUND_W in scripts/dice-tabletops/build.py — the mat's shadow is baked there.
-    static let groundWidth: Float = 7.4
-    static let groundAspect: Float = 1520.0 / 2688.0
+    /// The wooden board under the mat: how far it sticks out, and how thick it is. The
+    /// duel halls (`DuelHalls`) show past it, so nothing else may be drawn there.
+    static let boardRim: Float = 0.09
+    static let boardThickness: Float = 0.24
+    private static let boardTop: Float = -0.045
     static let handHeight: Float = 1.35
     private static let tilt: Float = 0.26
     private static let half = DiceCube.half
@@ -110,10 +111,11 @@ final class DiceTableScene {
     private lazy var root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
     private lazy var camera = PerspectiveCamera()
     private var felt: ModelEntity?
-    private var ground: ModelEntity?
-    private var scenery: DiceTableScenery?
-    private var sceneryLoad: Cancellable?
+    private var stageCue: Cancellable?
     private var dice: [Slot: DieEntity] = [:]
+    /// The light a face with a rune throws on the felt, one under every die.
+    private var pools: [Slot: ModelEntity] = [:]
+    private var breathCount = 0
     private var updateSub: Cancellable?
     private var clock: Double = 0
     private var tweens: [Tween] = []
@@ -121,6 +123,7 @@ final class DiceTableScene {
     private var hold: Hold?
     private var touchStart: (point: CGPoint, time: Double)?
     private var mat: DiceTableMat?
+    private var nests: DuelHallPair?
 
     private var camDistance: Float = 12
     private var camTarget = SIMD3<Float>(0, 0, 0.1)
@@ -183,7 +186,10 @@ final class DiceTableScene {
     func makeView() -> ARView {
         if let arView { return arView }
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
-        view.environment.background = .color(UIColor(DarkFantasyTheme.bgAbyss))
+        // See-through: the duel halls stand behind the board.
+        view.environment.background = .color(.clear)
+        view.isOpaque = false
+        view.backgroundColor = .clear
         view.renderOptions.insert(.disableMotionBlur)
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableCameraGrain)
@@ -278,13 +284,14 @@ final class DiceTableScene {
         sheet.position = [0, -0.022, 0]
         root.addChild(sheet)
 
-        // The table around it — art arrives with setScenery; until then it is the abyss colour.
-        let gw = Self.groundWidth
-        let ground = ModelEntity(mesh: .generatePlane(width: gw, depth: gw / Self.groundAspect),
-                                 materials: [UnlitMaterial(color: UIColor(DarkFantasyTheme.bgAbyss))])
-        ground.position = [0, -0.05, 0]
-        root.addChild(ground)
-        self.ground = ground
+        // A dark wooden board carries the mat; past it are the duel halls.
+        let board = ModelEntity(
+            mesh: .generateBox(size: [(half.x + Self.boardRim) * 2, Self.boardThickness, (half.y + Self.boardRim) * 2], cornerRadius: 0.05),
+            materials: [SimpleMaterial(color: UIColor(red: 0.15, green: 0.095, blue: 0.06, alpha: 1), roughness: 0.7, isMetallic: false)]
+        )
+        board.position = [0, Self.boardTop - Self.boardThickness / 2, 0]
+        root.addChild(board)
+        if let shade = Self.boardShade() { root.addChild(shade) }
 
         // Dice
         for slot in [Slot.pa, .pd, .oa, .od, .oa2] {
@@ -296,6 +303,10 @@ final class DiceTableScene {
             }
             root.addChild(die.entity)
             dice[slot] = die
+            let pool = ModelEntity(mesh: DiceBoardScars.plane, materials: [])
+            pool.isEnabled = false
+            root.addChild(pool)
+            pools[slot] = pool
         }
         placeInTrays()
         placeCamera()
@@ -312,10 +323,12 @@ final class DiceTableScene {
 
     // MARK: - Content
 
-    func setMat(_ newMat: DiceTableMat) {
-        guard newMat != mat, let felt else { return }
+    /// The mat, with each side's dice nests drawn on it.
+    func setMat(_ newMat: DiceTableMat, nests newNests: DuelHallPair) {
+        guard newMat != mat || newNests != nests, let felt else { return }
         mat = newMat
-        guard let texture = Self.feltTexture(newMat) else { return }
+        nests = newNests
+        guard let texture = Self.feltTexture(newMat, newNests) else { return }
         var material = PhysicallyBasedMaterial()
         material.baseColor = .init(tint: UIColor(white: newMat.tint, alpha: 1), texture: .init(texture))
         material.roughness = .init(floatLiteral: 0.92)
@@ -323,26 +336,18 @@ final class DiceTableScene {
         felt.model?.materials = [material]
     }
 
-    /// The tabletop around the mat (unlit: its shadow and edge fades are painted in),
-    /// then the table goes on stage.
+    /// Puts the table in the scene once the engine is ready for it.
     ///
-    /// RealityKit's own loader reads the picture, off the main thread and behind
-    /// the engine's materials, which it is still going through on the first fight.
+    /// RealityKit's own loader reads a picture off the main thread and behind the
+    /// engine's materials, which it is still going through on the first fight.
     /// Meshes shown before it is done make the main thread wait for the rest
-    /// (~540 ms, 2026-12-23), so the picture arriving is the cue to show them.
-    func setScenery(_ newScenery: DiceTableScenery) {
-        guard newScenery != scenery else { stage(); return }
-        scenery = newScenery
-        sceneryLoad = TextureResource.loadAsync(named: newScenery.asset, options: .init(semantic: .color))
-            .sink(receiveCompletion: { [weak self] result in
-                MainActor.assumeIsolated {
-                    guard let self else { return }
-                    if case .failure = result { self.paintGround(Self.sceneryTexture(newScenery)) }
-                    self.stage()
-                }
-            }, receiveValue: { [weak self] texture in
-                MainActor.assumeIsolated { self?.paintGround(texture) }
-            })
+    /// (~540 ms, 2026-12-23), so a picture arriving is the cue to show them.
+    func stageWhenReady(_ mat: DiceTableMat) {
+        guard stageCue == nil else { stage(); return }
+        stageCue = TextureResource.loadAsync(named: mat.asset, options: .init(semantic: .color))
+            .sink(receiveCompletion: { [weak self] _ in
+                MainActor.assumeIsolated { self?.stage() }
+            }, receiveValue: { _ in })
         // A picture that never arrives must not cost the player the table.
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
@@ -350,16 +355,30 @@ final class DiceTableScene {
         }
     }
 
-    private static func sceneryTexture(_ scenery: DiceTableScenery) -> TextureResource? {
-        guard let image = UIImage(named: scenery.asset)?.cgImage else { return nil }
-        return try? TextureResource.generate(from: image, options: .init(semantic: .color))
-    }
-
-    private func paintGround(_ texture: TextureResource?) {
-        guard let texture else { return }
-        var material = UnlitMaterial()
-        material.color = .init(tint: .white, texture: .init(texture))
-        ground?.model?.materials = [material]
+    /// The board's soft shadow on whatever is behind it.
+    private static func boardShade() -> ModelEntity? {
+        let w = (tableHalf.x + boardRim) * 2, d = (tableHalf.y + boardRim) * 2, blur: Float = 0.5
+        let px: CGFloat = 40   // pixels a unit: it is all blur
+        let size = CGSize(width: CGFloat(w + blur * 2) * px, height: CGFloat(d + blur * 2) * px)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        // A grey mask: white is where the shade is.
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            let full = CGRect(origin: .zero, size: size)
+            UIColor.black.setFill()
+            ctx.fill(full)
+            ctx.cgContext.setShadow(offset: .zero, blur: CGFloat(blur) * px * 0.9, color: UIColor.white.cgColor)
+            UIColor.white.setFill()
+            ctx.fill(full.insetBy(dx: CGFloat(blur) * px, dy: CGFloat(blur) * px))
+        }
+        guard let art = image.cgImage,
+              let texture = try? TextureResource.generate(from: art, options: .init(semantic: .raw)) else { return nil }
+        var material = UnlitMaterial(color: .black)
+        material.blending = .transparent(opacity: .init(scale: 0.85, texture: .init(texture)))
+        let plane = ModelEntity(mesh: .generatePlane(width: w + blur * 2, depth: d + blur * 2), materials: [material])
+        plane.position = [0, boardTop - boardThickness - 0.02, 0.1]
+        return plane
     }
 
     /// The table is in the scene; the opening curtain waits for it.
@@ -403,24 +422,24 @@ final class DiceTableScene {
 
     /// The last couple of felt textures, so the next fight on the same mat
     /// skips the 1024 px render and the GPU upload. Kept small: each is ~6 MB.
-    private static var feltTextureCache: [(mat: DiceTableMat, texture: TextureResource)] = []
+    private static var feltTextureCache: [(mat: DiceTableMat, nests: DuelHallPair, texture: TextureResource)] = []
     private static let feltTextureCacheLimit = 2
 
-    private static func feltTexture(_ mat: DiceTableMat) -> TextureResource? {
-        if let i = feltTextureCache.firstIndex(where: { $0.mat == mat }) {
+    private static func feltTexture(_ mat: DiceTableMat, _ nests: DuelHallPair) -> TextureResource? {
+        if let i = feltTextureCache.firstIndex(where: { $0.mat == mat && $0.nests == nests }) {
             let hit = feltTextureCache.remove(at: i)
             feltTextureCache.append(hit)
             return hit.texture
         }
-        guard let image = feltImage(mat).cgImage,
+        guard let image = feltImage(mat, nests).cgImage,
               let texture = try? TextureResource.generate(from: image, options: .init(semantic: .color)) else { return nil }
-        feltTextureCache.append((mat, texture))
+        feltTextureCache.append((mat, nests, texture))
         if feltTextureCache.count > feltTextureCacheLimit { feltTextureCache.removeFirst() }
         return texture
     }
 
-    /// The mat with the four slot marks and a soft vignette baked in.
-    private static func feltImage(_ mat: DiceTableMat) -> UIImage {
+    /// The mat with the four nests and a soft vignette baked in.
+    private static func feltImage(_ mat: DiceTableMat, _ nests: DuelHallPair) -> UIImage {
         let w: CGFloat = 1024
         let h = (w * CGFloat(tableHalf.y / tableHalf.x)).rounded()
         let format = UIGraphicsImageRendererFormat()
@@ -437,20 +456,31 @@ final class DiceTableScene {
                 cg.drawRadialGradient(gradient, startCenter: CGPoint(x: w / 2, y: h / 2), startRadius: h * 0.2,
                                       endCenter: CGPoint(x: w / 2, y: h / 2), endRadius: h * 0.7, options: .drawsAfterEndLocation)
             }
-            let side = CGFloat(DiceCube.edge * 1.22 / (tableHalf.x * 2)) * w
+            // Each side's dice lie in the nests of its hall. The picture's opening is
+            // two thirds of its side, so a die has its border all round.
+            let side = CGFloat(DiceCube.edge * 1.72 / (tableHalf.x * 2)) * w
+            let mineArt = DuelHallArt.nest(nests.mine), foeArt = DuelHallArt.nest(nests.foe)
             for slot in [Slot.pa, .pd, .oa, .od] {
                 let p = slotPosition(slot)
-                let cx = CGFloat((p.x + tableHalf.x) / (tableHalf.x * 2)) * w
-                let cy = CGFloat((p.z + tableHalf.y) / (tableHalf.y * 2)) * h
-                let mark = UIBezierPath(roundedRect: CGRect(x: cx - side / 2, y: cy - side / 2, width: side, height: side),
-                                        cornerRadius: side * 0.14)
-                UIColor.black.withAlphaComponent(0.28).setFill()
-                mark.fill()
+                let c = CGPoint(x: CGFloat((p.x + tableHalf.x) / (tableHalf.x * 2)) * w,
+                                y: CGFloat((p.z + tableHalf.y) / (tableHalf.y * 2)) * h)
                 let mine = slot == .pa || slot == .pd
-                (mine ? UIColor(red: 0.95, green: 0.82, blue: 0.48, alpha: 0.55)
-                      : UIColor(red: 0.9, green: 0.55, blue: 0.47, alpha: 0.45)).setStroke()
-                mark.lineWidth = w / 260
-                mark.stroke()
+                let bed = side * 0.72
+                let hole = UIBezierPath(roundedRect: CGRect(x: c.x - bed / 2, y: c.y - bed / 2, width: bed, height: bed),
+                                        cornerRadius: bed * 0.14)
+                UIColor.black.withAlphaComponent(0.5).setFill()
+                hole.fill()
+                // Gold light in yours, red in theirs.
+                let ink = mine ? UIColor(red: 0.95, green: 0.75, blue: 0.35, alpha: 1) : UIColor(red: 0.85, green: 0.22, blue: 0.16, alpha: 1)
+                let light = [ink.withAlphaComponent(0).cgColor, ink.withAlphaComponent(0.4).cgColor] as CFArray
+                if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: light, locations: [0.45, 1]) {
+                    cg.saveGState()
+                    hole.addClip()
+                    cg.drawRadialGradient(gradient, startCenter: c, startRadius: 0, endCenter: c, endRadius: bed * 0.68,
+                                          options: .drawsAfterEndLocation)
+                    cg.restoreGState()
+                }
+                (mine ? mineArt : foeArt)?.draw(in: CGRect(x: c.x - side / 2, y: c.y - side / 2, width: side, height: side))
             }
         }
     }
@@ -546,6 +576,8 @@ final class DiceTableScene {
         await arrange(roll: roll)
         if let a2 = roll.o.a2 { await dropSecondAttack(face: a2) }
         inSlots = true
+        // The runes that came up flare: seen before anything is read.
+        for slot in dice.keys { flare(slot) }
         overlay.labelsVisible = true
         publishOverlay(force: true)
         roundWaiter?.resume()
@@ -676,10 +708,12 @@ final class DiceTableScene {
         }
         await tween(0.17, ease: Ease.inQuad) { k in die.entity.position = p0 + [0, 0.95 * (1 - k), 0] }
         impactFeedback(4, kind: .felt)
+        flare(slot)
     }
 
     private func settle(_ die: DieEntity, slot: Slot, geo: Int) async {
         await glide(die, to: Self.slotPosition(slot), rotation: DiceCube.upright(geo: geo), duration: 0.34, arc: 0.35)
+        flare(slot)
     }
 
     // MARK: - Clash
@@ -808,11 +842,22 @@ final class DiceTableScene {
             root.addChild(drop)
             drops.append(BloodDrop(entity: drop, velocity: [cos(a) * speed, Float.random(in: 0.6...3.4), sin(a) * speed], size: size))
         }
-        let land = from + dir * (crit ? 0.95 : 0.65)
+        let land = Self.onBoard(from + dir * (crit ? 0.95 : 0.65), inset: crit ? 0.8 : 0.5)
         stain(x: land.x, z: land.z, size: crit ? 2.3 : 1.4, angle: atan2(-dir.z, dir.x), big: true)
     }
 
-    /// One splat on the felt (or on the table past the mat), growing in.
+    /// The nearest point of the board that keeps `inset` to its edge: a stain or a
+    /// scar hanging over it would float in front of the hall.
+    private static func onBoard(_ p: SIMD3<Float>, inset: Float) -> SIMD3<Float> {
+        let x = tableHalf.x - inset, z = tableHalf.y - inset
+        return [max(-x, min(x, p.x)), p.y, max(-z, min(z, p.z))]
+    }
+
+    private static func isOverBoard(_ p: SIMD3<Float>) -> Bool {
+        abs(p.x) < tableHalf.x + boardRim && abs(p.z) < tableHalf.y + boardRim
+    }
+
+    /// One splat on the felt, growing in.
     private func stain(x: Float, z: Float, size: Float, angle: Float, big: Bool) {
         guard let art = (big ? DiceBloodSplat.big : DiceBloodSplat.drops).randomElement() else { return }
         let half = Self.tableHalf
@@ -842,9 +887,18 @@ final class DiceTableScene {
             drops[i].entity.position += drops[i].velocity * dt
             let p = drops[i].entity.position
             guard p.y <= 0.01 else { continue }
+            guard Self.isOverBoard(p) else {
+                // Past the edge it falls out of sight.
+                if p.y < -2 {
+                    drops[i].entity.removeFromParent()
+                    drops.remove(at: i)
+                }
+                continue
+            }
             let v = drops[i].velocity
             let speed = simd_length(SIMD2<Float>(v.x, v.z))
-            stain(x: p.x, z: p.z, size: drops[i].size * Float.random(in: 4.5...7.5) * (1 + speed * 0.07),
+            let spot = Self.onBoard(p, inset: 0.12)
+            stain(x: spot.x, z: spot.z, size: drops[i].size * Float.random(in: 4.5...7.5) * (1 + speed * 0.07),
                   angle: atan2(-v.z, v.x), big: false)
             drops[i].entity.removeFromParent()
             drops.remove(at: i)
@@ -867,10 +921,10 @@ final class DiceTableScene {
 
     // MARK: - What else a blow leaves (Art, 2026-12-21)
 
-    /// The board's surface at a point: the felt, or the table past the mat.
+    /// The board's surface at a point: the felt, or the wood past the mat.
     private func surfaceY(x: Float, z: Float) -> Float {
         let half = Self.tableHalf
-        return abs(x) < half.x && abs(z) < half.y ? 0 : -0.048
+        return abs(x) < half.x && abs(z) < half.y ? 0 : Self.boardTop
     }
 
     /// A blow that went through lands at `target`: wood chips fly off the board
@@ -902,7 +956,7 @@ final class DiceTableScene {
             launch(tooth, from: from, base: base, crit: true, rest: size * 0.425, tooth: true)
         }
         if let kind = DiceBoardScars.Kind(element: element) {
-            let land = from + dir * (crit ? 0.8 : 0.55)
+            let land = Self.onBoard(from + dir * (crit ? 0.8 : 0.55), inset: crit ? 0.7 : 0.5)
             scar(kind, x: land.x, z: land.z, size: crit ? 1.9 : 1.35)
         }
         return teeth
@@ -926,6 +980,13 @@ final class DiceTableScene {
             let e = debris[i].entity
             e.position += debris[i].velocity * dt
             e.orientation = simd_quatf(angle: debris[i].spin * dt, axis: debris[i].spinAxis) * e.orientation
+            guard Self.isOverBoard(e.position) else {
+                if e.position.y < -2 {
+                    e.removeFromParent()
+                    debris.remove(at: i)
+                }
+                continue
+            }
             let floor = surfaceY(x: e.position.x, z: e.position.z) + debris[i].rest
             guard e.position.y <= floor, debris[i].velocity.y < 0 else { continue }
             e.position.y = floor
@@ -1039,6 +1100,74 @@ final class DiceTableScene {
         }
     }
 
+    /// The same flash when a face with a rune has just come up; a bare one stays as it is.
+    private func flare(_ slot: Slot) {
+        guard let die = dice[slot], die.sign(on: DiceCube.landedFace(die.entity.orientation)) != nil else { return }
+        pulse(slot)
+    }
+
+    // MARK: - A rune's light
+
+    /// One soft disc for all, black to white: the material gives it the colour.
+    private static let poolMask: TextureResource? = {
+        let side: CGFloat = 128
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { ctx in
+            UIColor.black.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            let steps: [(CGFloat, CGFloat)] = [(0, 1), (0.42, 0.85), (0.6, 0.38), (0.8, 0.1), (1, 0)]
+            guard let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: steps.map { UIColor(white: $0.1, alpha: 1).cgColor } as CFArray,
+                                        locations: steps.map(\.0)) else { return }
+            let mid = CGPoint(x: side / 2, y: side / 2)
+            ctx.cgContext.drawRadialGradient(fade, startCenter: mid, startRadius: 0, endCenter: mid, endRadius: side / 2, options: [])
+        }
+        return image.cgImage.flatMap { try? TextureResource.generate(from: $0, options: .init(semantic: .raw)) }
+    }()
+
+    private static var poolMaterials: [DiceRunePower: UnlitMaterial] = [:]
+
+    private static func poolMaterial(_ power: DiceRunePower) -> UnlitMaterial? {
+        if let done = poolMaterials[power] { return done }
+        guard let mask = poolMask else { return nil }
+        var material = UnlitMaterial(color: power.color)
+        material.blending = .transparent(opacity: .init(scale: 0.7, texture: .init(mask)))
+        poolMaterials[power] = material
+        return material
+    }
+
+    /// The face on top breathes; its light lies on the felt under the die and goes out
+    /// as the die leaves the table.
+    private func updateRuneLight() {
+        breathCount += 1
+        let isBeat = breathCount % 3 == 0   // materials are swapped 20 times a second, no more
+        for (index, slot) in [Slot.pa, .pd, .oa, .od, .oa2].enumerated() {
+            guard let die = dice[slot], let pool = pools[slot] else { continue }
+            let top = DiceCube.landedFace(die.entity.orientation)
+            let size = die.entity.scale.x
+            let lift = die.entity.position.y - Self.half * size
+            let near = max(0, 1 - max(0, lift) / 0.7)
+            guard die.entity.isEnabled, near > 0.02, let sign = die.sign(on: top) else {
+                pool.isEnabled = false
+                continue
+            }
+            let breath = UIAccessibility.isReduceMotionEnabled ? 0 : sin(Float(clock) * 2.4 + Float(index) * 1.3)
+            if isBeat { die.breathe(top, breath) }
+            if die.poolPower != sign.power || pool.model?.materials.isEmpty != false {
+                guard let material = Self.poolMaterial(sign.power) else { continue }
+                pool.model?.materials = [material]
+                die.poolPower = sign.power
+            }
+            pool.isEnabled = true
+            // Under the scars and the blood.
+            pool.position = [die.entity.position.x, 0.0006 + Float(index) * 0.00008, die.entity.position.z]
+            let wide = (1.5 + 0.35 * Float(sign.strength) + 0.05 * breath + 0.3 * die.extra(top)) * size * near
+            pool.scale = [wide, 1, wide]
+        }
+    }
+
     // MARK: - Touch (from SwiftUI, in the ARView's coordinates)
 
     func touchBegan(_ point: CGPoint) {
@@ -1116,6 +1245,7 @@ final class DiceTableScene {
         runTweens()
         updateBlood(Float(dt))
         updateDebris(Float(dt))
+        updateRuneLight()
         if camShake > 0 {
             camShake = max(0, camShake - Float(dt))
             placeCamera()
@@ -1186,7 +1316,7 @@ final class DiceTableScene {
 
     /// Frames the table (rims included) inside the view. ARView.project uses
     /// the rendered camera, so this converges over a few frames; the view
-    /// stays transparent until it has.
+    /// stays hidden until it has.
     private func fitCameraIfNeeded() {
         guard isStaged, let view = arView else { return }
         let bounds = view.bounds.size
@@ -1426,6 +1556,12 @@ private final class DieEntity {
     private let body: ModelEntity
     private var plates: [ModelEntity] = []
     private var textures: [TextureResource?] = Array(repeating: nil, count: 6)
+    /// The runes' light on each face, and whose it is.
+    private var lights: [TextureResource?] = Array(repeating: nil, count: 6)
+    private var signs: [DiceRuneSign?] = Array(repeating: nil, count: 6)
+    private var breaths: [Float] = Array(repeating: 0, count: 6)
+    /// The colour the pool under this die wears now.
+    var poolPower: DiceRunePower?
     private var glowing: Int?
     /// What each plate wears now, so an unchanged face isn't painted again.
     private var painted = Array(repeating: false, count: 6)
@@ -1467,10 +1603,13 @@ private final class DieEntity {
         }
         for geo in 0..<6 {
             let serverFace = DiceCube.serverFace[geo]
-            let texture = DiceFaceArt.texture(.init(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look))
+            let art = DiceFaceArt.Face(kind: kind, serverFace: serverFace, runeAsset: rune(serverFace), look: look)
+            let texture = DiceFaceArt.texture(art)
             // Asked for before every throw, mostly with nothing changed.
             guard !painted[geo] || glows[geo] != 0 || texture !== textures[geo] else { continue }
             textures[geo] = texture
+            lights[geo] = DiceFaceArt.light(art)
+            signs[geo] = art.sign
             applyMaterial(geo, glow: 0)
         }
     }
@@ -1481,11 +1620,27 @@ private final class DieEntity {
         if let face { applyMaterial(face, glow: amount) }
     }
 
+    func sign(on geo: Int) -> DiceRuneSign? { signs[geo] }
+
+    /// How far the flash of a fired rune has the face now, 0 at rest.
+    func extra(_ geo: Int) -> Float { glows[geo] }
+
+    /// A rune's light rises and falls, −1…1.
+    func breathe(_ geo: Int, _ amount: Float) {
+        breaths[geo] = amount
+        applyMaterial(geo, glow: glows[geo])
+    }
+
     private func applyMaterial(_ geo: Int, glow: Float) {
         var m = PhysicallyBasedMaterial()
         if let tex = textures[geo] {
             m.baseColor = .init(tint: .white, texture: .init(tex))
-            if glow > 0.01 {
+            if let light = lights[geo] {
+                // Always lit, so it is seen in the air and in the hand too.
+                // No colour beside the texture: RealityKit adds the two, white burnt the face out.
+                m.emissiveColor = .init(texture: .init(light))
+                m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
+            } else if glow > 0.01 {
                 m.emissiveColor = .init(color: .white, texture: .init(tex))
                 m.emissiveIntensity = glow
             }

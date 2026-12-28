@@ -158,8 +158,10 @@ def main():
                     if game == 'lantern':
                         pg.click('.acts button')
                         pg.wait_for_timeout(100)
-                        pg.evaluate('HX.reward({gold: 60, xp: 25})')
-                        pg.wait_for_timeout(1400)
+                        pg.evaluate('HX.reward({gold: 60, xp: 25, purse: 5370, hero: {level: 12, had: 900, need: 1800, to: 12, have: 925, toNeed: 1800}})')
+                        pg.wait_for_timeout(700)
+                        pg.click('.vic-mark')  # a tap brings the ceremony to its end
+                        pg.wait_for_timeout(200)
                         look('won')
                     ctx.close()
                 bad += off

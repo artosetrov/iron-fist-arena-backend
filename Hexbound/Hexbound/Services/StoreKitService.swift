@@ -30,6 +30,14 @@ enum IAPProduct: String, CaseIterable {
     case monthlyGemCard = "com.hexbound.monthly_gem_card"           // instant + daily gems, 30 days — $4.99 (terms: MONTHLY_GEM_CARD)
     case premiumPassMonthly = "com.hexbound.premium_pass_monthly"   // 30-day pass — $4.99
 
+    // Halls, once and for good (`HeroHall`); sold on Appearance → HALLS, not in the Shop
+    case hallWeaversLair = "com.hexbound.hall_weavers_lair"  // $1.99
+    case hallBurntLibrary = "com.hexbound.hall_burnt_library"  // $1.99
+    case hallSandKingsTomb = "com.hexbound.hall_sand_kings_tomb"  // $2.99
+    case hallCrimsonBaths = "com.hexbound.hall_crimson_baths"  // $2.99
+    case hallStormSpire = "com.hexbound.hall_storm_spire"  // $4.99
+    case hallBlackMirrors = "com.hexbound.hall_black_mirrors"  // $4.99
+
     /// Backend `IAP_PRODUCTS` key for this SKU.
     var internalId: String {
         switch self {
@@ -44,6 +52,12 @@ enum IAPProduct: String, CaseIterable {
         case .starterBundle: "starter_bundle"
         case .monthlyGemCard: "monthly_gem_card"
         case .premiumPassMonthly: "premium_pass_monthly"
+        case .hallWeaversLair: "hall_weavers_lair"
+        case .hallBurntLibrary: "hall_burnt_library"
+        case .hallSandKingsTomb: "hall_sand_kings_tomb"
+        case .hallCrimsonBaths: "hall_crimson_baths"
+        case .hallStormSpire: "hall_storm_spire"
+        case .hallBlackMirrors: "hall_black_mirrors"
         }
     }
 
@@ -445,4 +459,6 @@ struct IAPVerifyResponse: Decodable {
     let goldAwarded: Int?
     let premiumUntil: String?
     let transactionId: String?
+    /// The hall a hall product gave.
+    var hallAwarded: String?
 }

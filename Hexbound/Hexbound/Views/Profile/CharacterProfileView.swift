@@ -173,9 +173,14 @@ struct CharacterProfileView: View {
         // What he wears, by name: what a player buys has to be seen.
         let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
         let frame = ForgedTag(text: "Frame: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))", ink: DarkFantasyTheme.ladderName, height: 28)
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: LayoutConstants.spaceSM) { hall; frame }
-            VStack(spacing: LayoutConstants.spaceXS) { hall; frame }
+        VStack(spacing: LayoutConstants.spaceXS) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: LayoutConstants.spaceSM) { hall; frame }
+                VStack(spacing: LayoutConstants.spaceXS) { hall; frame }
+            }
+            if let nest = profile.diceNestName {
+                ForgedTag(text: "Dice nest: \(nest)", ink: DarkFantasyTheme.ladderName, height: 28)
+            }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
 

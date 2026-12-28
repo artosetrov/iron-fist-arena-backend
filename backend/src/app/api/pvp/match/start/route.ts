@@ -4,6 +4,7 @@ import type { DiceState } from '@/lib/game/dice'
 import { NextRequest, NextResponse } from 'next/server'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
 import { minFightHp } from '@/lib/game/fight-hp'
@@ -15,7 +16,8 @@ import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/game/live-config'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
-import { shownHall } from '@/lib/game/hero-halls'
+import { wornHall } from '@/lib/game/hero-halls'
+import { wornNest } from '@/lib/game/dice-nests'
 import { isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -25,6 +27,7 @@ import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
 import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY, isBlockedPair } from '@/lib/game/friendly-duel'
 import { normalizeReferralCode } from '@/lib/game/tutorial'
+import { freeRematchSpentToday, isFreeRematchOf, REMATCH_SELECT, spendFreeRematch } from '@/lib/game/free-rematch'
 import { checkDuelGo } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
@@ -89,7 +92,7 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
  *
  * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
- *         revenge_id?, challenge_id?, friend_code?, deed_session_id? }
+ *         revenge_id?, challenge_id?, friend_code?, deed_session_id?, rematch_of? }
  * `revenge_id` / `challenge_id` (player opponents only) open an arena revenge
  * or accept a guild-hall challenge as a dice duel (lib/game/pvp-match-kind.ts):
  * the revenge entry is spent and the challenge accepted with this match.
@@ -98,6 +101,9 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * `deed_session_id` (a go opened by /world/deeds/start at a place that is a
  * fight, against the hero that go named) opens that place's duel: paid for by
  * the go, nothing of the arena moves (lib/game/deed-duel.ts).
+ * `rematch_of` (the match just lost by a hair to this same arena rival) opens
+ * today's free rematch: an ordinary arena fight that costs nothing
+ * (lib/game/free-rematch.ts). Refused with 409 rather than charged for.
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -151,6 +157,7 @@ export async function POST(req: NextRequest) {
       challenge_id,
       friend_code,
       deed_session_id,
+      rematch_of,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -189,6 +196,19 @@ export async function POST(req: NextRequest) {
     // The fight of a place beyond the wall: its go has paid for it.
     const isDeed = matchKind === 'deed'
 
+    // Today's free rematch of a duel lost by a hair: an arena fight, only free.
+    const rematchOf = typeof rematch_of === 'string' && rematch_of.length > 0 ? rematch_of : null
+    if (rematchOf && !(matchKind === 'ranked' && (opponentType === 'pvp' || opponentType === 'bot'))) {
+      return NextResponse.json({ error: 'Only an arena fight has a rematch' }, { status: 400 })
+    }
+
+    // A boss of a run already begun and a deed already paid for are fought out;
+    // the wall stands at their start (/dungeons/start, /world/deeds/start).
+    if ((opponentType === 'pvp' || opponentType === 'bot' || opponentType === 'world_beast') && !isDeed) {
+      const walled = await refuseWalledGuest(user.id)
+      if (walled) return walled
+    }
+
     if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
         { error: `dungeon_run_id required for ${opponentType} opponent_type` },
@@ -198,7 +218,7 @@ export async function POST(req: NextRequest) {
 
     const select = {
       id: true, userId: true, characterName: true, class: true, origin: true,
-      level: true, avatar: true, portraitFrame: true, heroHall: true, maxHp: true, currentHp: true, lastHpUpdate: true,
+      level: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
@@ -291,6 +311,17 @@ export async function POST(req: NextRequest) {
       const row = await prisma.minigameSession.findUnique({ where: { id: deedGoId } })
       const check = checkDuelGo(row, attacker.id, opponent_id, new Date())
       if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
+    }
+
+    // Spent for good in the transaction below, under the hero's row lock.
+    if (rematchOf) {
+      const [lost, spent] = await Promise.all([
+        prisma.pvpMatch.findUnique({ where: { id: rematchOf }, select: REMATCH_SELECT }),
+        freeRematchSpentToday(prisma, attacker.id, new Date()),
+      ])
+      if (spent || !isFreeRematchOf(lost, attacker.id, opponent_id, new Date())) {
+        return NextResponse.json({ error: 'The free rematch is gone. Fight again in the Arena.', code: 'REMATCH_UNAVAILABLE' }, { status: 409 })
+      }
     }
 
     // For dungeon_boss, pre-load the run so we can bail early with a clean
@@ -428,7 +459,7 @@ export async function POST(req: NextRequest) {
     // A challenge is free for the one who accepts it: the challenger paid on send.
     // A deed's fight was paid for when its go was opened.
     const isLapBoss = lapStamina > 0
-    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly || isDeed
+    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly || isDeed || rematchOf !== null
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -618,6 +649,9 @@ export async function POST(req: NextRequest) {
         })
         if (spent.count !== 1) throw new Error('REVENGE_UNAVAILABLE')
       }
+      if (rematchOf && !(await spendFreeRematch(tx, rematchOf, attacker.id, opponent_id, now))) {
+        throw new Error('REMATCH_UNAVAILABLE')
+      }
       // Challenge: accepted here, closed by /match/complete.
       if (challengeId) {
         const taken = await tx.challenge.updateMany({
@@ -733,8 +767,10 @@ export async function POST(req: NextRequest) {
           level: defender.level,
           avatar: defender.avatar,
           frame: wearableFrame(defender.portraitFrame),
-          // The room he stands in, the same one as on his arena card.
-          hero_hall: shownHall(defender.heroHall, defender.level),
+          // The room behind his side of the board. Null = none worn: his class's own.
+          hero_hall: wornHall(defender.heroHall, defender.level),
+          // The nests round his dice: the other player sees them. Null = his hall's.
+          dice_nest: wornNest(defender.diceNest),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -747,6 +783,7 @@ export async function POST(req: NextRequest) {
           avatar: defenderStats.avatar,
           frame: null as string | null, // bots and bosses wear no frame
           hero_hall: null as string | null, // nor a hall
+          dice_nest: null as string | null,
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -766,7 +803,8 @@ export async function POST(req: NextRequest) {
         avatar: attacker.avatar,
         frame: wearableFrame(attacker.portraitFrame),
         // Null = none worn: his own card shows his class's room.
-        hero_hall: attacker.heroHall,
+        hero_hall: wornHall(attacker.heroHall, attacker.level),
+        dice_nest: wornNest(attacker.diceNest),
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },
@@ -793,6 +831,9 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'REVENGE_UNAVAILABLE') {
         return NextResponse.json({ error: 'Revenge is no longer available' }, { status: 409 })
+      }
+      if (error.message === 'REMATCH_UNAVAILABLE') {
+        return NextResponse.json({ error: 'The free rematch is gone. Fight again in the Arena.', code: 'REMATCH_UNAVAILABLE' }, { status: 409 })
       }
       if (error.message === 'CHALLENGE_UNAVAILABLE') {
         return NextResponse.json({ error: 'Challenge is no longer pending' }, { status: 409 })

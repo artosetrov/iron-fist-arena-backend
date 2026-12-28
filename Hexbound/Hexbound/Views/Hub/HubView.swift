@@ -23,8 +23,8 @@ struct HubView: View {
     @State private var onboardingActive = false
     /// Tutorial quest claims in flight (double-tap guard).
     @State private var claimingTutorialQuestIds: Set<String> = []
-    /// Quest card opened from the right-rail medallion.
-    @State private var showQuestSheet = false
+    /// Grotmund's talk opened from the right-rail medallion.
+    @State private var isQuestTalkOpen = false
     private let onboardingSteps = [
         (title: "Welcome, Adventurer!", message: "This is your Hub — the center of your journey."),
         (title: "Explore the City", message: "Visit the SHOP to gear up, the ARENA to fight other players, or the DUNGEON to explore."),
@@ -46,18 +46,21 @@ struct HubView: View {
         TutorialManager.shared.tutorialQuests.first { !$0.rewardClaimed }
     }
 
-    /// Bottom card behind the quest medallion.
+    /// The talk behind the quest medallion.
     @ViewBuilder
-    private var questSheet: some View {
+    private var questTalk: some View {
         if let quest = activeTutorialQuest {
             // A finished quest waits for its CLAIM: the keeper's "win 3 more"
             // over a 3/3 bar read wrong (audit 2026-12-22).
             let line = quest.isCompleted
                 ? "Well done. Your reward is waiting: claim it below."
                 : (questNpcMessage(for: quest.questId) ?? quest.npcMessage ?? "")
-            QuestSheet(npcMessage: line) {
+            QuestTalk(message: line) {
                 tutorialQuestBanner
             }
+        } else {
+            // Nothing left to say: a clear cover must not stay over the hub.
+            Color.clear.onAppear { setQuestTalk(false) }
         }
     }
 
@@ -85,15 +88,20 @@ struct HubView: View {
                 isCompleted: activeQuest.isCompleted,
                 rewardClaimed: activeQuest.rewardClaimed,
                 onTap: {
-                    showQuestSheet = false
+                    setQuestTalk(false)
                     navigateToQuestTarget(activeQuest.questId)
                 },
                 onClaim: {
                     claimQuestReward(activeQuest.questId)
-                    showQuestSheet = false
+                    setQuestTalk(false)
                 }
             )
         }
+    }
+
+    /// The cover itself does not slide: the talk rises inside it.
+    private func setQuestTalk(_ isOpen: Bool) {
+        withTransaction(.keeperTalk) { isQuestTalkOpen = isOpen }
     }
 
     /// The quest's goal in a few words, for the compact banner.
@@ -207,7 +215,8 @@ struct HubView: View {
     /// The guide lights a building: what floats over it would be cut by the light.
     private var guideLightsCity: Bool { GuideManager.shared.hubFocus != nil }
     /// A talk takes the whole screen: nothing of the hub's lies over the NPC or his bubble.
-    private var givesWay: Bool { guideLightsCity || city.isTalking }
+    private var givesWay: Bool { guideLightsCity || isTalking }
+    private var isTalking: Bool { city.isTalking || isQuestTalkOpen }
 
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
@@ -267,7 +276,7 @@ struct HubView: View {
                 // right-rail medallion (2026-12-17: it covered the city).
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
-            .modifier(GivesWayToGuide(away: city.isTalking))
+            .modifier(GivesWayToGuide(away: isTalking))
             .zIndex(ZLayer.hud)
 
             // Floating action icons
@@ -277,7 +286,7 @@ struct HubView: View {
                         progress: quest.progress,
                         target: quest.target,
                         isCompleted: quest.isCompleted
-                    ) { showQuestSheet = true }
+                    ) { setQuestTalk(true) }
                 }
 
                 HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
@@ -291,6 +300,28 @@ struct HubView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .modifier(GivesWayToGuide(away: givesWay))
 
+            // The way out, under the thumb: into the open world. The gate and its
+            // sign do the same. Taken away with the circles and asked back (Art,
+            // 2026-12-28). It is no part of the map of the world.
+            Button(action: leaveCity) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image(decorative: "ui-arrow-down")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                    Text("Adventures")
+                        .font(DarkFantasyTheme.section)
+                }
+                .frame(width: 200)
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .padding(.vertical, LayoutConstants.spaceSM)
+            }
+            .buttonStyle(.compactPrimary)
+            .accessibilityLabel("Go to Adventures")
+            .padding(.bottom, LayoutConstants.safeAreaBottom + LayoutConstants.spaceSM)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .modifier(GivesWayToGuide(away: isTalking || atlas.isOpen))
+
             DarkFantasyTheme.bgAbyss
                 .opacity(isEntering ? 1 : 0)
                 .ignoresSafeArea()
@@ -302,7 +333,7 @@ struct HubView: View {
         .background(DarkFantasyTheme.bgPrimary.ignoresSafeArea())
         .persistentSystemOverlays(.hidden)
         .navigationBarHidden(true)
-        .sheet(isPresented: $showQuestSheet) { questSheet }
+        .fullScreenCover(isPresented: $isQuestTalkOpen) { questTalk.presentationBackground(.clear) }
         .overlay {
             // W2.D4 — Building unlock ceremony queue. Mounts above the hub
             // and consumes `appState.pendingBuildingUnlocks` one at a time.
@@ -386,6 +417,8 @@ struct HubView: View {
             AudioManager.shared.releaseSceneDucks()
             // A ceremony over the city keeps its own hush.
             if appState.activeModal == nil { AudioManager.shared.restoreBGM(for: .ceremony) }
+            // A guest's gift for an account; from the wall's level on, the wall.
+            appState.offerBindingInCity()
             // Background prefetches — deferred until the transition settles.
             scheduleHubPrefetch()
         }

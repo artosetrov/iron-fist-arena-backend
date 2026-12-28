@@ -447,7 +447,7 @@ private struct DragonLorePanel: View {
 
             ForgedDivider(showsBoss: false).padding(.vertical, LayoutConstants.spaceSM)
             heading("When it opens")
-            line("Coming soon. Until then: slay the lord of every dungeon, reach the highest level and fill your dice with runes.")
+            line("Coming soon. The grate opens to the Right Hand alone. Five hold its fingers, and the Book names them.")
 
             Button("Close", action: onClose)
                 .buttonStyle(.secondary)

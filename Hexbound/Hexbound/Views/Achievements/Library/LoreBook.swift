@@ -165,6 +165,35 @@ enum LoreBookSource {
     }
 }
 
+// MARK: - Art the game already has
+
+/// For pages the site has no picture of: the dungeons and the beasts, drawn with the game's own figures.
+enum LoreArt {
+    private static let places: [String: String] = [
+        "dungeons": "building-dungeon",
+        "the-ten-trials": "building-dungeon",
+        "training-camp": "building-dungeon-training-camp",
+        "catacombs": "building-dungeon-catacombs",
+        "volcanic-forge": "building-dungeon-volcanic-forge",
+        "fungal-grotto": "building-dungeon-fungal-grotto",
+        "scorched-mines": "building-dungeon-scorched-mines",
+        "frozen-abyss": "building-dungeon-frozen-abyss",
+        "clockwork-citadel": "building-dungeon-clockwork-citadel",
+        "realm-of-light": "building-dungeon-realm-of-light",
+        "shadow-realm": "building-dungeon-shadow-depths",
+        // The flooded skull cave is painted under the throne's name; it is the sea temple here.
+        "abyssal-depths": "building-dungeon-infernal-throne",
+        "infernal-throne": "boss-the-throne-guardian-full",
+    ]
+
+    static func figure(for entry: LoreEntry) -> String? {
+        guard let id = entry.id else { return nil }
+        let name = entry.cat == "beasts" ? "boss-\(id)-full" : places[id]
+        guard let name, UIImage(named: name) != nil else { return nil }
+        return name
+    }
+}
+
 // MARK: - A picture from the site
 
 struct LorePicture: View {

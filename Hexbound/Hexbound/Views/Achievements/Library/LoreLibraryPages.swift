@@ -182,7 +182,14 @@ struct LoreEntryPage: View {
             model.turn(to: id)
             return .handled
         })
-        .task { howTo = await LoreHowTo.of(entryId) }
+        .task {
+            howTo = await LoreHowTo.of(entryId)
+            guard howTo != nil, model.page == .entry(entryId), let step = model.waitingRule else { return }
+            model.waitingRule = nil
+            // The rules have to stand on the page before it can be carried down to them.
+            try? await Task.sleep(for: .milliseconds(350))
+            model.howToStep = step
+        }
         .task { await voice.find(for: entry, in: language) }
         .onDisappear { voice.stop() }
     }
@@ -204,7 +211,7 @@ struct LoreEntryPage: View {
                 LorePicture(id: entryId)
                     .frame(maxWidth: .infinity)
                     .frame(height: 220)
-            } else if let figure = home?.figureAsset {
+            } else if let figure = home?.figureAsset ?? LoreArt.figure(for: entry) {
                 Image(figure)
                     .resizable()
                     .interpolation(.high)
@@ -236,6 +243,8 @@ struct LoreEntryPage: View {
             }
 
             if let quote = entry.quote, quote.count == 2 { quoted(quote) }
+
+            if entry.cat == "beasts" { LoreBossSection(entryId: entryId, language: language) }
 
             if let howTo { LoreHowToSection(game: howTo, language: language) }
 
@@ -403,6 +412,88 @@ struct LoreEntryPage: View {
                 .font(DarkFantasyTheme.loreLabel)
                 .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
         }
+    }
+}
+
+// MARK: - A boss's powers and drops
+
+/// What the Book says a boss does in the fight and leaves behind, read from the
+/// same list his card is drawn from.
+struct LoreBossSection: View {
+    let entryId: String
+    let language: GameLanguage
+    @Environment(AppState.self) private var appState: AppState?
+    @Environment(GameDataCache.self) private var cache: GameDataCache?
+    /// For a Book opened where the cache is not handed down.
+    @State private var fetched: [DungeonInfo] = []
+
+    private var boss: BossInfo? {
+        let cached = cache?.dungeonList ?? []
+        let served = cached.isEmpty ? fetched : cached
+        return (served.isEmpty ? DungeonInfo.fallback : served)
+            .flatMap(\.bosses)
+            .first { LoreKnown.entryId(title: $0.name) == entryId }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            heading(language("His powers", "Что он умеет"))
+            ForEach(BossPower.all) { power in
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                    Text(language(power.name.en, power.name.ru))
+                        .font(language.italicFont)
+                        .foregroundStyle(DarkFantasyTheme.loreRubric)
+                    Text(language(power.text.en, power.text.ru))
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+
+            let drops = boss.map { $0.trophies + [$0.randomGear].compactMap { $0 } } ?? []
+            if !drops.isEmpty {
+                heading(language("What he drops", "Что с него падает"))
+                ForEach(drops) { loot in row(loot) }
+            }
+        }
+        .task { await fetchDrops() }
+    }
+
+    private func heading(_ words: String) -> some View {
+        Text(words.uppercased())
+            .font(DarkFantasyTheme.loreLabel)
+            .foregroundStyle(DarkFantasyTheme.loreRubric)
+            .padding(.top, LayoutConstants.spaceSM)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func row(_ loot: LootPreview) -> some View {
+        HStack(spacing: LayoutConstants.spaceMS) {
+            if let key = loot.resolvedImageKey, UIImage(named: key) != nil {
+                Image(key)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(loot.name)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(loot.detail)
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func fetchDrops() async {
+        guard let appState, cache?.dungeonList.isEmpty ?? true,
+              let list = await DungeonService(appState: appState).listDungeons(), !list.isEmpty else { return }
+        fetched = list
+        cache?.cacheDungeonList(list)
     }
 }
 

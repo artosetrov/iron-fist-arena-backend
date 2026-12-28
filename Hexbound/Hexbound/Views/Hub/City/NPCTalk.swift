@@ -14,13 +14,18 @@ struct NPCTalkPanel: View {
     let portrait: String
     /// English, as everything the talk of the city is keyed by.
     let name: String
+    /// His own first words, never the narrator's about him; a thing's is the narrator's.
     let greeting: String
-    /// The first line is the narrator's, about him.
-    let isNarrated: Bool
     let topics: () -> [CityTalk.Topic]
     let bottomInset: CGFloat
     /// Opens the Book at an entry.
     let onBook: (String) -> Void
+    /// The hero's level: a question kept for later shows as a secret until then.
+    var heroLevel: Int = .max
+    /// A thing, not a person: the narrator says everything, and its picture is a close-up.
+    var isThing = false
+    /// Does what a question offers (`CityTalk.Topic.deed`).
+    var onDeed: (String) -> Void = { _ in }
 
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var typing = NPCTyping()
@@ -34,6 +39,10 @@ struct NPCTalkPanel: View {
     @State private var topic: CityTalk.Topic?
     /// How many lines of the topic's tale have been told.
     @State private var told = 0
+    /// Questions whose deed is offered now.
+    @State private var ready: Set<String> = []
+    /// The line said now is the narrator's (a secret not yet open).
+    @State private var isAside = false
 
     private var said: String { answer ?? greeting }
     private var line: NPCLine { NPCLine(language.city(said), spoken: [said], language: language, turn: turn) }
@@ -41,13 +50,14 @@ struct NPCTalkPanel: View {
     private var hasMore: Bool { told < tale.count }
     private var isTyping: Bool { typing.isBusy(with: line) }
     /// His own words, not the narrator's.
-    private var isHisWord: Bool { answer != nil || !isNarrated }
+    private var isHisWord: Bool { !isThing && !isAside }
 
     var body: some View {
         GeometryReader { geo in
             let questions = topics()
             VStack(alignment: .leading, spacing: 0) {
                 TalkPortrait(asset: portrait, beat: "\(turn)", height: portraitHeight(in: geo.size.height, questions: questions),
+                             fade: isThing ? 0 : TalkPortrait.waistFade, isAlive: !isThing, isClose: isThing,
                              isSpeaking: isTyping && isHisWord)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: goOn)
@@ -115,11 +125,26 @@ struct NPCTalkPanel: View {
         let isWaiting = isTyping || hasMore
         return VStack(spacing: TalkChoice.gap) {
             ForEach(questions) { question in
-                if written.contains(question.id), let page = question.book {
+                if let level = question.level, heroLevel < level {
+                    TalkChoice(title: language("A secret · opens at level \(level)", "Тайна · откроется на \(level) уровне"),
+                               kind: .asked, hint: language("Not yet", "Пока рано")) {
+                        aside(language("Too early. People come back to this later.", "Рано. Сюда возвращаются позже."))
+                    }
+                } else if written.contains(question.id), let page = question.book {
                     TalkChoice(title: language("In the Book", "В Книге"), kind: .book,
                                hint: language("Opens what was told in the Book", "Открывает рассказ в Книге")) {
                         NPCVoice.shared.stop()
                         onBook(page)
+                    }
+                } else if let deed = question.deed, question.isDeed || ready.contains(question.id) {
+                    TalkChoice(title: language.city(question.isDeed ? question.question : question.deedTitle ?? question.question),
+                               kind: .deed, hint: language("Do it", "Сделать")) {
+                        if question.isDeed, !question.answers.isEmpty {
+                            ask(question)
+                        } else {
+                            NPCVoice.shared.stop()
+                        }
+                        onDeed(deed)
                     }
                 } else {
                     let wasAsked = asked.contains(question.id)
@@ -152,6 +177,7 @@ struct NPCTalkPanel: View {
         guard let words = question.answers.randomElement() else { return }
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
+        isAside = false
         if let rumour = question.gives { CityTalk.hear(rumour) }
         asked.insert(question.id)
         topic = question
@@ -165,6 +191,7 @@ struct NPCTalkPanel: View {
     private func goOn() {
         guard !isTyping else { return typing.finish(line) }
         guard hasMore, let topic else { return }
+        isAside = false
         HapticManager.light()
         SFXManager.shared.play(.uiTap)
         let words = tale[told]
@@ -174,9 +201,21 @@ struct NPCTalkPanel: View {
     }
 
     private func write(_ topic: CityTalk.Topic) {
+        if topic.deed != nil, !topic.isDeed { ready.insert(topic.id) }
         guard let page = topic.book else { return }
         LoreKnown.learn(page)
         written.insert(topic.id)
+    }
+
+    /// The narrator's word between the questions (a secret not open yet).
+    private func aside(_ words: String) {
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        topic = nil
+        told = 0
+        isAside = true
+        answer = words
+        turn += 1
     }
 
     private func say(_ words: String) {
@@ -200,7 +239,7 @@ struct NPCTalkPanel: View {
 
 /// One thing to ask, on the kit's plate. The painted Book at its end: a tale, and a page for it.
 private struct TalkChoice: View {
-    enum Kind { case question, asked, book }
+    enum Kind { case question, asked, book, deed }
 
     static let gap: CGFloat = 5
 
@@ -218,9 +257,11 @@ private struct TalkChoice: View {
         switch kind {
         case .question: DarkFantasyTheme.worldLine
         case .asked: DarkFantasyTheme.worldInkClosed
-        case .book: DarkFantasyTheme.textOnGold
+        case .book, .deed: DarkFantasyTheme.textOnGold
         }
     }
+
+    private var isGold: Bool { kind == .book || kind == .deed }
 
     var body: some View {
         let isLong = Self.isLong(title)
@@ -230,8 +271,8 @@ private struct TalkChoice: View {
                     .font(isLong ? DarkFantasyTheme.worldLevel : DarkFantasyTheme.npcChoice)
                     .foregroundStyle(ink)
                     .lineLimit(2)
-                    .multilineTextAlignment(kind == .book ? .center : .leading)
-                    .frame(maxWidth: .infinity, alignment: kind == .book ? .center : .leading)
+                    .multilineTextAlignment(isGold ? .center : .leading)
+                    .frame(maxWidth: .infinity, alignment: isGold ? .center : .leading)
                 if hasTale || kind == .book {
                     Image("lore-book")
                         .resizable()
@@ -241,10 +282,10 @@ private struct TalkChoice: View {
                 }
             }
             // Clear of the gold plate's rivets.
-            .padding(.horizontal, kind == .book ? 34 : 22)
+            .padding(.horizontal, isGold ? 34 : 22)
             .frame(height: Self.height(of: title))
         }
-        .buttonStyle(TalkChoiceStyle(family: kind == .book ? .gold : .smoke))
+        .buttonStyle(TalkChoiceStyle(family: isGold ? .gold : .smoke))
         .opacity(kind == .asked ? 0.65 : 1)
         .accessibilityHint(hint)
     }

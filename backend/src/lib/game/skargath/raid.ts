@@ -11,9 +11,9 @@
 //   - no daily limit. The bones are the limit.
 //
 // This step: one living player and three shades. The shades take nothing.
-// Shut to everybody until the `skargath_raid` flag opens it. Nothing gives the
-// bones yet, so the `skargath_test_bones` flag, aimed at a tester's account,
-// makes the five always there. ECONOMY_RULES R22.
+// Shut to everybody until the `skargath_raid` flag opens it. Five bosses
+// give the bones (fingers.ts); the `skargath_test_bones` flag, aimed at a
+// tester's account, makes the five always there. ECONOMY_RULES R24.
 //
 // The dice are the server's: it throws them, plays the shades and Skargath and
 // sends the app only the throws up to the player's next choice. The app draws

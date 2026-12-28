@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 225,
-    "withAuth": 164,
+    "total": 228,
+    "withAuth": 165,
     "admin": 34,
     "rateLimited": 112,
-    "transactional": 91,
-    "namespaces": 44
+    "transactional": 92,
+    "namespaces": 45
   },
   "routes": {
     "achievements": [
@@ -647,7 +647,7 @@
         "adminOnly": false,
         "rateLimited": true,
         "idempotencyKey": false,
-        "hasTransaction": false
+        "hasTransaction": true
       }
     ],
     "battle-pass": [
@@ -2654,6 +2654,44 @@
         "rateLimited": false,
         "idempotencyKey": false,
         "hasTransaction": true
+      }
+    ],
+    "tavern": [
+      {
+        "url": "/api/tavern/find",
+        "file": "backend/src/app/api/tavern/find/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/tavern",
+        "file": "backend/src/app/api/tavern/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/tavern/vial",
+        "file": "backend/src/app/api/tavern/vial/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
       }
     ],
     "tutorial": [

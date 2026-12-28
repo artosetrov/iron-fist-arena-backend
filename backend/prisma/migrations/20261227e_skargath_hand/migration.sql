@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS "skargath_hands" (
   "forefinger"   INTEGER NOT NULL DEFAULT 0,
   "thumb"        INTEGER NOT NULL DEFAULT 0,
   "wins_left"    INTEGER NOT NULL DEFAULT 0,
+  "finger_notes" JSONB NOT NULL DEFAULT '{}',
   "created_at"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updated_at"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "skargath_hands_pkey" PRIMARY KEY ("character_id"),

@@ -39,12 +39,13 @@ const CRAFT = {
   warrior: 'Burns it in the strike. Into his cover you still land, at half force, and the cover is gone for the rest of the circle.',
   rogue: 'Does not smell. He never catches your strike. Into his cover it lands as a crit.'
 };
+const HX = window.HX_RAID || { seat: 'warrior', server: null };
 const BONES = [
-  { k: 'pinky', name: 'Little finger', bb: [24, 69, 74, 162], said: 'One. The chain takes the weight.', where: 'Little finger. Edric sailed off with it. The chest on the Wreck still holds it.' },
-  { k: 'ring', name: 'Ring finger', bb: [73, 44, 122, 136], said: 'Two. Behind the grate something turns its head.', where: 'Ring finger. The night shift locked it in the Old Gallery, and then locked themselves in.' },
-  { k: 'middle', name: 'Middle finger', bb: [114, 24, 173, 124], said: 'Three. He smells whose hand this is.', where: 'Middle finger. Rix sold it, bought it back and sold it again. Ask at the Black Market.' },
-  { k: 'index', name: 'Forefinger', bb: [166, 44, 233, 133], said: 'Four. The runes on his hide remember.', where: 'Forefinger. Something at the Beast Bones swallowed it. Cut it out.' },
-  { k: 'thumb', name: 'Thumb', bb: [224, 116, 284, 233], said: 'The hand is whole. So is the bone inside it.', where: 'Thumb. Malachar holds his cup with it, on the Infernal Throne.' }
+  { k: 'pinky', name: 'Little finger', bb: [24, 69, 74, 162], said: 'One. The chain takes the weight.', where: 'Little finger. One of Edric\'s crew walked out of the sea with it. He stands in the Drowned Yard, looking for a name.' },
+  { k: 'ring', name: 'Ring finger', bb: [73, 44, 122, 136], said: 'Two. Behind the grate something turns its head.', where: 'Ring finger. The night shift sent it up with the quota. Magroth has it, in the Scorched Mines.' },
+  { k: 'middle', name: 'Middle finger', bb: [114, 24, 173, 124], said: 'Three. He smells whose hand this is.', where: 'Middle finger. The last man to rent it from Rix went into the Fungal Grotto. Mycora kept them both.' },
+  { k: 'index', name: 'Forefinger', bb: [166, 44, 233, 133], said: 'Four. The runes on his hide remember.', where: 'Forefinger. The Rime Scavenger at the Beast Bones swallowed it. Cut it out.' },
+  { k: 'thumb', name: 'Thumb', bb: [224, 116, 284, 233], said: 'The hand is whole. So is the bone inside it.', where: HX.server && HX.server.throne ? 'Thumb. Malachar holds his goblet with it, on the Infernal Throne.' : 'Thumb. Malachar paid the dark with it. Nyxul has it, at the bottom of the Shadow Realm.' }
 ];
 const HINT0 = 'Five bones of a hand too big for a mortal. Carry each to its place in the stone.';
 // Skargath's Hide, as the catalog has it (backend: brood-sets.ts): five for everybody, then a weapon a class.
@@ -60,7 +61,6 @@ const GEAR = [
   { id: 'weapon_rogue', name: 'The Claws', line: 'A pair. The left one is the polite one.' }];
 const gearOf = (catalogId) => GEAR.findIndex((g) => 'brood_skargaths_hide_' + g.id === catalogId);
 // What the app says of this hero (SkargathRaidView.swift). With no server the page plays by itself, for nothing.
-const HX = window.HX_RAID || { seat: 'warrior', server: null };
 const native = (m) => { const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.raid; return h ? h.postMessage(m) : Promise.resolve(null); };
 const WINS = 6, COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const ASH = ['The little finger went first. It always does.', 'The ring finger. There was no ring. Everybody looked.', 'The middle finger. It burned pointing up.', 'The forefinger. It was pointing at you.', 'The thumb. A hand without one cannot hold, only cover.', 'The palm went last. Blue ash to the wrist.'];

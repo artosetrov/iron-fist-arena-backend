@@ -3,15 +3,17 @@
  *
  * What the lair's lock shows this hero (lib/game/skargath/raid.ts).
  *
- * Response: { open, level, unlocked, bones: [little finger, ring, middle, forefinger, thumb], wins_left, owned }
+ * Response: { open, level, unlocked, bones: [little finger, ring, middle, forefinger, thumb], wins_left, owned, throne_open }
  *           `open: false` alone while the `skargath_raid` flag keeps the lair shut.
  *           `owned`: catalog ids of the Hide he has.
+ *           `throne_open`: false while Nyxul keeps the thumb for Malachar (skargath/fingers.ts).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
+import { isThroneOpen } from '@/lib/game/skargath/fingers'
 import { RAID_FLAG, RAID_LEVEL, TEST_BONES_FLAG, bonesShown, ownedHide } from '@/lib/game/skargath/raid'
 
 export async function GET(req: NextRequest) {
@@ -40,6 +42,7 @@ export async function GET(req: NextRequest) {
       bones: bonesShown(hand, testBones),
       wins_left: hand?.winsLeft ?? 0,
       owned: [...(await ownedHide(prisma, characterId, user.id))],
+      throne_open: await isThroneOpen(prisma),
     })
   } catch (error) {
     console.error('skargath lair error:', error)

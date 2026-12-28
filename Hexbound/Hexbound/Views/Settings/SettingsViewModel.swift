@@ -163,7 +163,7 @@ final class SettingsViewModel {
     /// its own path and its own sign-up.
     func saveProgress(_ appState: AppState) {
         if appState.currentScreen == .game {
-            appState.mainPath.append(AppRoute.upgradeGuest)
+            appState.enqueueModal(.bindHero)
         } else {
             appState.authPath.append(AppRoute.register)
         }
@@ -190,6 +190,7 @@ final class SettingsViewModel {
         do {
             let _: DeleteAccountResponse = try await APIClient.shared.post("/api/user/delete")
             appState.logout()
+            LastHero.forget()
         } catch {
             appState.showToast("Failed to delete account", subtitle: error.localizedDescription, type: .error)
         }

@@ -36,6 +36,7 @@ function world(over: { level?: number; cls?: string; hand?: Partial<Hand> | null
   }
   const owned = () => db.bag.map((i) => ({ item: { catalogId: i.itemId as string } }))
   const tx = {
+    dungeon: { findUnique: vi.fn(async () => ({ isActive: false })) },
     $queryRaw: vi.fn(async () => [{
       user_id: over.owner ?? 'me', level: over.level ?? 50, class: over.cls ?? 'warrior', inventory_slots: over.slots ?? 28,
     }]),

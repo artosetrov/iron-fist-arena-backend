@@ -1,563 +1,520 @@
 import SwiftUI
 
-// MARK: - Tavern Scene Data
-//
-// The tavern is one painted hall (`bg-tavern`, 1536×2752 px) with every host
-// painted into it: the shared table (Trickster, Veteran, Miner), Fortuna's corner
-// with the game's own Wheel of Fortune behind her, the hero's stash corner and
-// the barkeep behind the bar. Everything that moves lives in `TavernSceneLife.swift`.
-// All coordinates are background pixels; `TavernSceneLayout` maps them to the screen.
+// MARK: - The tavern
 
-// MARK: - COMING SOON hosts
-
-/// The store build ships without the wagering games (`AppConstants.gamblingMinigamesEnabled`,
-/// App Review 2.3.6). Their hosts stay in the painting and keep their idle life, but the
-/// corner sits in shadow, a tap gives no reaction and opens nothing, and there is no plate.
-private extension TavernTapTarget {
-    var isComingSoon: Bool {
-        switch self {
-        case .shell, .wheel: !AppConstants.gamblingMinigamesEnabled
-        case .chest, .rush, .mine, .keeper: false
-        }
-    }
-}
-
-/// Shadow over a COMING SOON corner: an ellipse in background pixels.
-private struct TavernComingSoonShade {
-    let center: CGPoint
-    let radii: CGSize
-
-    static let all: [TavernComingSoonShade] = AppConstants.gamblingMinigamesEnabled ? [] : [
-        // The Trickster at the left end of the shared table.
-        TavernComingSoonShade(center: CGPoint(x: 390, y: 1820), radii: CGSize(width: 250, height: 320)),
-        // Fortuna, her table and the wheel behind her.
-        TavernComingSoonShade(center: CGPoint(x: 1205, y: 1100), radii: CGSize(width: 260, height: 420)),
-    ]
-}
-
-private struct TavernHost: Identifiable {
-    let id: TavernTapTarget
-    let title: String
-    let hint: String
-    let accent: Color
-    let route: AppRoute
-    /// Centre of the name plate.
-    let plate: CGPoint
-
-    static let all: [TavernHost] = [
-        TavernHost(
-            id: .chest,
-            title: "Shared Chest",
-            hint: "Opens the chest shared by all your heroes.",
-            accent: DarkFantasyTheme.gold,
-            route: .stash,
-            plate: CGPoint(x: 270, y: 1470)
-        ),
-        TavernHost(
-            id: .shell,
-            title: "Shell Game",
-            hint: "Bet gold, find the ball. Double or nothing.",
-            accent: DarkFantasyTheme.gold,
-            route: .shellGame,
-            plate: CGPoint(x: 345, y: 2150)
-        ),
-        TavernHost(
-            id: .rush,
-            title: "Dungeon Rush",
-            hint: "Endless waves. How far can you go?",
-            accent: DarkFantasyTheme.danger,
-            route: .dungeonRush,
-            plate: CGPoint(x: 765, y: 2098)
-        ),
-        TavernHost(
-            id: .mine,
-            title: "Gold Mine",
-            hint: "Collect your gold. Catch bonus drops.",
-            accent: DarkFantasyTheme.gold,
-            route: .goldMine,
-            plate: CGPoint(x: 1180, y: 2150)
-        ),
-        TavernHost(
-            id: .wheel,
-            title: "Fortune Wheel",
-            hint: "Spin for the Treasury, or take a seat at her table.",
-            accent: DarkFantasyTheme.purple,
-            route: .fortuneWheel,
-            // On Fortuna's tablecloth, under the ball: at y 1600 the plate covered the Miner's helmet.
-            plate: CGPoint(x: 1120, y: 1470)
-        ),
-    ]
-
-    static func with(_ id: TavernTapTarget) -> TavernHost? {
-        all.first { $0.id == id }
-    }
-}
-
-/// Tappable area of the painting: an ellipse in background pixels.
-private struct TavernHitArea {
-    let target: TavernTapTarget
-    let center: CGPoint
-    let radii: CGSize
-
-    func contains(_ p: CGPoint) -> Bool {
-        let dx = (p.x - center.x) / radii.width
-        let dy = (p.y - center.y) / radii.height
-        return dx * dx + dy * dy <= 1
-    }
-
-    /// First match wins: the wheel and the barkeep sit above the people around them.
-    static let all: [TavernHitArea] = [
-        TavernHitArea(target: .wheel, center: CGPoint(x: 1232, y: 935), radii: CGSize(width: 160, height: 160)),
-        TavernHitArea(target: .wheel, center: CGPoint(x: 1180, y: 1260), radii: CGSize(width: 190, height: 230)),
-        TavernHitArea(target: .keeper, center: CGPoint(x: 590, y: 880), radii: CGSize(width: 110, height: 170)),
-        TavernHitArea(target: .chest, center: CGPoint(x: 220, y: 860), radii: CGSize(width: 160, height: 240)),
-        TavernHitArea(target: .chest, center: CGPoint(x: 290, y: 1450), radii: CGSize(width: 210, height: 150)),
-        TavernHitArea(target: .shell, center: CGPoint(x: 390, y: 1820), radii: CGSize(width: 230, height: 290)),
-        TavernHitArea(target: .rush, center: CGPoint(x: 790, y: 1800), radii: CGSize(width: 165, height: 260)),
-        TavernHitArea(target: .mine, center: CGPoint(x: 1210, y: 1820), radii: CGSize(width: 200, height: 290)),
-    ]
-
-    static func target(at p: CGPoint) -> TavernTapTarget? {
-        all.first { $0.contains(p) }?.target
-    }
-}
-
-/// Cover-fits the background into the container (like `scaledToFill`) and maps
-/// background pixels to container points and back.
-private struct TavernSceneLayout {
-    let scale: CGFloat
-    let sceneSize: CGSize
-    let origin: CGPoint
-    let bounds: CGSize
-
-    init(container: CGSize) {
-        let s = max(
-            container.width / TavernSceneArt.size.width,
-            container.height / TavernSceneArt.size.height
-        )
-        scale = s
-        sceneSize = CGSize(width: TavernSceneArt.size.width * s, height: TavernSceneArt.size.height * s)
-        origin = CGPoint(
-            x: (container.width - sceneSize.width) / 2,
-            y: (container.height - sceneSize.height) / 2
-        )
-        bounds = container
-    }
-
-    var isEmpty: Bool { scale <= 0 }
-
-    /// Background pixels → scene-local points.
-    func local(_ p: CGPoint) -> CGPoint {
-        CGPoint(x: p.x * scale, y: p.y * scale)
-    }
-
-    /// Scene-local points → background pixels.
-    func background(_ p: CGPoint) -> CGPoint {
-        guard scale > 0 else { return .zero }
-        return CGPoint(x: p.x / scale, y: p.y / scale)
-    }
-
-    /// Background pixels → container points, with x kept `inset` away from the visible edges.
-    func onScreen(_ p: CGPoint, inset: CGFloat) -> CGPoint {
-        let x = origin.x + p.x * scale
-        let lo = inset
-        let hi = max(lo, bounds.width - inset)
-        return CGPoint(x: min(max(x, lo), hi), y: origin.y + p.y * scale)
-    }
-}
-
-// MARK: - Tavern Detail View
-
+/// The living tavern (prototype "Таверна" v3, Art 2026-12-27): one painted hall swiped sideways
+/// like the hub, flames that flicker, people who blink and move, and everything in it tied to
+/// the Book. The wagering games are gone from here; Grotmund rents a room to whoever owns a chest,
+/// and the room grows with the chest. Who and what is in the hall: `TavernScene`; what they say:
+/// `TavernTalk`; the room and the trophy wall: `TavernRoom.swift`; the bone lock: `TavernQuest`.
 struct TavernDetailView: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
-    /// Scene clock and schedules for blinks, coin, wheel, glints and light.
+    private enum Place { case hall, room, trophies }
+    private enum Card { case lock, fingers }
+
+    private struct Talk: Identifiable {
+        let id: Int
+        let who: TavernTalk.Who
+    }
+
+    private struct Remark: Equatable {
+        let host: String
+        let line: String
+        let turn: Int
+    }
+
+    @State private var place: Place = .hall
     @State private var life = TavernLife()
-    /// The scene only animates while it is on screen (NavigationStack keeps it alive underneath).
     @State private var isOnScreen = false
+    @State private var talk: Talk?
+    @State private var card: Card?
+    @State private var isChestShopOpen = false
+    @State private var bookLink: LoreLink?
+    @State private var remark: Remark?
+    @State private var remarks: Task<Void, Never>?
+    @State private var camera = TavernCamera()
+    @State private var isDark = false
+    @State private var turn = 0
+    /// Today's vial and find, as the server says; nil while unknown or from an older server.
+    @State private var gifts: TavernGiftState?
+    @State private var isTaking = false
 
-    /// Target under the finger. Resets by itself when the touch ends or is cancelled.
-    @GestureState private var touchedTarget: TavernTapTarget?
-    /// Host being opened: stays lit while their reaction plays and the next screen pushes in.
-    @State private var openingHost: TavernTapTarget?
+    private var level: Int { appState.currentCharacter?.level ?? 1 }
 
-    /// Lights up the plate and the warm press glow.
-    private var litTarget: TavernTapTarget? { touchedTarget ?? openingHost }
-
-    /// Barkeep's recorded line (NPC voice manifest, speaker `tavern`). While the store build
-    /// ships without the wagering games he talks about the mine instead (also recorded).
-    private static let keeperLine = AppConstants.gamblingMinigamesEnabled
-        ? "They gamble for gold at the tavern — give it a try!"
-        : "The mine earns gold while you sleep. Start mining."
-
-    /// Which time he is saying it; 0 = he is silent.
-    @State private var keeperTurn = 0
-    @State private var keeperHush: Task<Void, Never>?
-    private static let keeperBubble: CGFloat = 206
-
-    private func keeperSpeaks() {
-        keeperHush?.cancel()
-        withAnimation(.easeOut(duration: MotionConstants.fast)) { keeperTurn += 1 }
-        NPCVoice.shared.speak(Self.keeperLine)
-        keeperHush = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(7))
-            guard !Task.isCancelled else { return }
-            hushKeeper()
-        }
+    /// The keepers this hero has slain, by their place on the wall.
+    private var slain: Set<Int> {
+        let progress = cache.dungeonProgress
+        return Set(TavernKeeper.all.indices.filter { (progress[TavernKeeper.all[$0].dungeon] ?? 0) >= 10 })
     }
 
-    private func hushKeeper() {
-        keeperHush?.cancel()
-        withAnimation(.easeOut(duration: MotionConstants.fast)) { keeperTurn = 0 }
+    private var hero: TavernTalk.Hero {
+        TavernTalk.Hero(level: level, hasChest: ChestStore.shared.isOwned, hasThumb: slain.contains(TavernKeeper.all.count - 1),
+                        vial: gifts?.vial.ready, find: gifts?.find.ready,
+                        nextGift: gifts.map { TavernGifts.wait(until: $0.vial.ready ? $0.find.nextAt : $0.vial.nextAt, in: language) } ?? "")
     }
+
+    private var room: TavernRoom { TavernRoom.of(ChestStore.shared.tier) }
 
     var body: some View {
-        GeometryReader { geo in
-            let layout = TavernSceneLayout(container: geo.size)
-            ZStack {
-                DarkFantasyTheme.bgAbyss
+        ZStack {
+            DarkFantasyTheme.bgAbyss.ignoresSafeArea()
 
-                if !layout.isEmpty {
-                    TimelineView(.animation(minimumInterval: TavernLifeTiming.frameInterval, paused: !isOnScreen)) { timeline in
-                        let t = timeline.date.timeIntervalSinceReferenceDate - life.epoch
-                        let frame = life.frame(at: t, reduceMotion: reduceMotion)
-                        scene(layout, frame: frame)
-                    }
-                    .frame(width: layout.sceneSize.width, height: layout.sceneSize.height)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+            hall
+                .opacity(place == .hall ? 1 : 0)
+                .allowsHitTesting(place == .hall && talk == nil)
 
-                    // One touch surface for the whole room, outside the rasterised scene.
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .frame(width: layout.sceneSize.width, height: layout.sceneSize.height)
-                        .gesture(pressGesture(layout))
-                        .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                        .accessibilityHidden(true)
-
-                    ForEach(TavernHost.all) { host in
-                        plate(host)
-                            .position(layout.onScreen(host.plate, inset: Self.plateEdgeInset))
-                    }
-
-                    if keeperTurn > 0 {
-                        // Beside his head, over the bar.
-                        let mouth = layout.onScreen(CGPoint(x: 700, y: 800), inset: 0)
-                        NPCRemark(name: NPCSpeaker.tavern.name, line: NPCLine(Self.keeperLine, turn: keeperTurn),
-                                  tail: .leading(LayoutConstants.spaceMD)) { hushKeeper() }
-                            .frame(width: Self.keeperBubble)
-                            .position(x: min(mouth.x + LayoutConstants.npcBubbleTailOut, geo.size.width - LayoutConstants.screenPadding - Self.keeperBubble)
-                                        + Self.keeperBubble / 2,
-                                      y: mouth.y)
-                            .transition(.opacity)
-                    }
-                }
+            if place != .hall {
+                TavernRoomView(room: room, set: TavernSet.of(level: level), life: life,
+                               isLive: isOnScreen && place == .room && talk == nil,
+                               onMannequin: { open(TavernTalk.mannequin(TavernSet.of(level: level))) },
+                               onChest: { appState.mainPath.append(AppRoute.stash) },
+                               onBed: {
+                                   CityTalk.hear(TavernQuest.clueDream)
+                                   open(TavernTalk.dream(tier: room.tier))
+                               },
+                               onBoard: { withAnimation(.easeOut(duration: MotionConstants.fast)) { place = .trophies } })
+                    .allowsHitTesting(place == .room && talk == nil)
             }
-            .frame(width: geo.size.width, height: geo.size.height)
-            .clipped()
+
+            if place == .trophies {
+                TavernTrophyWall(slain: slain) { index in
+                    open(TavernTalk.trophy(TavernKeeper.all[index], isSlain: slain.contains(index)))
+                }
+                .transition(.opacity)
+                .allowsHitTesting(talk == nil)
+            }
+
+            DarkFantasyTheme.bgAbyss
+                .ignoresSafeArea()
+                .opacity(isDark ? 1 : 0)
+                .allowsHitTesting(false)
+
+            if let talk { talkView(talk) }
+
+            if let card { cardView(card) }
+
+            if isChestShopOpen {
+                ChestShop(waiting: nil,
+                          onBought: { goUp() },
+                          onClose: { isChestShopOpen = false })
+                    .transition(.opacity)
+            }
         }
-        .ignoresSafeArea()
         .overlay(alignment: .top) { topScrim }
         .overlay(alignment: .top) { purse }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
+                HubLogoButton(action: { back() })
+                    .steppedAside(card != nil || isChestShopOpen)
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Tavern")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .subtleShadow()
+                Button {
+                    guard place == .hall, let who = TavernTalk.thing("tavern", hero: hero) else { return }
+                    open(who)
+                } label: {
+                    Text(title)
+                        .font(language.sectionFont)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .subtleShadow()
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(place == .hall ? language("About the tavern", "Про таверну") : "")
             }
         }
-        .task {
-            await loadStashCount()
+        .fullScreenCover(item: $bookLink) { link in
+            LoreLibraryView(opening: link.id).environment(appState)
         }
+        .task { await load() }
         .onAppear {
-            openingHost = nil
             isOnScreen = true
             AmbientManager.shared.setZone(.tavern)
+            startRemarks()
         }
         .onDisappear {
             isOnScreen = false
-            hushKeeper()
+            remarks?.cancel()
+            NPCVoice.shared.stop()
             AmbientManager.shared.setZone(.hub)
         }
     }
 
-    // MARK: - Scene
-
-    /// Half the widest plate plus the screen padding: keeps a plate whole on the narrowest phones,
-    /// where the background is cropped at the sides.
-    private static let plateEdgeInset: CGFloat = 80
-
-    /// Back to front: painting (hands and hanging props removed) → hanging props and the spider →
-    /// wheel → Fortuna's head in front of it → blinks → hands → coin → candle light (additive,
-    /// so it also falls on everything that moves) → effects.
-    private func scene(_ layout: TavernSceneLayout, frame: TavernLifeFrame) -> some View {
-        ZStack(alignment: .topLeading) {
-            Image("bg-tavern")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: layout.sceneSize.width, height: layout.sceneSize.height)
-
-            ForEach(TavernPart.props, id: \.self) { part in
-                partView(part, pose: frame.parts[part] ?? .rest, layout)
-            }
-
-            if let spider = frame.spider {
-                spiderView(spider, layout)
-            }
-
-            wheel(layout, frame: frame)
-
-            sprite("tavern-fortuna-front", TavernSceneArt.fortunaFront, layout)
-
-            ForEach(TavernBlinker.allCases, id: \.self) { host in
-                if let rect = TavernSceneArt.blinks[host] {
-                    sprite(TavernSceneArt.blinkAsset(host), rect, layout)
-                        .opacity(frame.blink[host] ?? 0)
-                }
-            }
-
-            ForEach(TavernPart.hands, id: \.self) { part in
-                partView(part, pose: frame.parts[part] ?? .rest, layout)
-            }
-
-            coin(layout, frame: frame)
-
-            ForEach(TavernLightZoneID.allCases, id: \.self) { zone in
-                if let rect = TavernSceneArt.lightZones[zone] {
-                    sprite(TavernSceneArt.lightAsset(zone), rect, layout)
-                        .opacity(frame.light[zone] ?? 0)
-                        .blendMode(.plusLighter)
-                }
-            }
-
-            // COMING SOON corners sit in shadow, after the candle light so it cannot lift them.
-            ForEach(TavernComingSoonShade.all.indices, id: \.self) { index in
-                comingSoonShade(TavernComingSoonShade.all[index], layout)
-            }
-
-            TavernEffectsCanvas(frame: frame, scale: layout.scale, pressed: litTarget)
-                .frame(width: layout.sceneSize.width, height: layout.sceneSize.height)
+    private var title: String {
+        switch place {
+        case .hall: language("Tavern", "Таверна")
+        case .room: language.city(room.name)
+        case .trophies: language("Trophy wall", "Стена трофеев")
         }
-        .frame(width: layout.sceneSize.width, height: layout.sceneSize.height, alignment: .topLeading)
-        .drawingGroup()
+    }
+
+    // MARK: - The hall
+
+    private var hall: some View {
+        GeometryReader { geo in
+            let scale = geo.size.height / TavernArt.hallSize.height
+            let width = TavernArt.hallSize.width * scale
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    ZStack(alignment: .topLeading) {
+                        Image("tavern-hall")
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: width, height: geo.size.height)
+                            .accessibilityHidden(true)
+
+                        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isOnScreen || place != .hall)) { timeline in
+                            let t = timeline.date.timeIntervalSinceReferenceDate - life.epoch
+                            let frame = life.frame(at: t, lighting: TavernScene.lighting, still: reduceMotion)
+                            ZStack(alignment: .topLeading) {
+                                pieces(frame, scale)
+                                blinks(frame, scale)
+                                TavernLightLayer(lighting: TavernScene.lighting, artSize: TavernArt.hallSize, scale: scale, strength: frame.light)
+                            }
+                            .frame(width: width, height: geo.size.height, alignment: .topLeading)
+                        }
+                        .allowsHitTesting(false)
+
+                        studs(scale)
+
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .frame(width: width, height: geo.size.height)
+                            .onTapGesture(coordinateSpace: .local) { location in
+                                tapped(at: CGPoint(x: location.x / scale, y: location.y / scale))
+                            }
+                            .accessibilityHidden(true)
+
+                        tabs(scale)
+                        accessibleSpots(scale)
+
+                        if let remark, let host = TavernScene.hosts.first(where: { $0.id == remark.host }) {
+                            NPCRemark(name: nil, line: NPCLine(language.city(remark.line), spoken: [remark.line], language: language, turn: remark.turn),
+                                      tail: .bottom(92)) { hush() }
+                                .frame(width: 210)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(width: 210, height: 1, alignment: .bottom)
+                                .position(x: host.mouth.x * scale, y: host.mouth.y * scale - LayoutConstants.npcBubbleTailOut)
+                                .transition(.opacity)
+                                .id(remark.turn)
+                        }
+
+                        Color.clear
+                            .frame(width: 1, height: 1)
+                            .id("start")
+                            .position(x: TavernScene.start * scale, y: geo.size.height / 2)
+                            .allowsHitTesting(false)
+                    }
+                    .frame(width: width, height: geo.size.height, alignment: .topLeading)
+                    .background {
+                        GeometryReader { content in
+                            Color.clear.preference(key: TavernScrollKey.self, value: content.frame(in: .named("tavern-hall")).minX)
+                        }
+                    }
+                }
+                .coordinateSpace(name: "tavern-hall")
+                .scrollBounceBehavior(.basedOnSize)
+                .onPreferenceChange(TavernScrollKey.self) { minX in
+                    camera.x = -minX
+                    camera.width = geo.size.width
+                    camera.scale = scale
+                }
+                .onAppear {
+                    guard !camera.hasStarted else { return }
+                    camera.hasStarted = true
+                    proxy.scrollTo("start", anchor: .center)
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    /// Grotmund's rag and Osric's mug, turned about their pivots.
+    private func pieces(_ frame: TavernFrame, _ scale: CGFloat) -> some View {
+        ForEach(["groth", "osric"], id: \.self) { id in
+            if let piece = TavernArt.pieces[id] {
+                let angle = id == "groth" ? frame.groth : frame.osric
+                Image("tavern-piece-\(id)")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: piece.frame.width * scale, height: piece.frame.height * scale)
+                    .rotationEffect(.degrees(angle), anchor: UnitPoint(x: (piece.pivot.x - piece.frame.minX) / piece.frame.width,
+                                                                       y: (piece.pivot.y - piece.frame.minY) / piece.frame.height))
+                    .offset(x: piece.frame.minX * scale, y: piece.frame.minY * scale)
+            }
+        }
+    }
+
+    private func blinks(_ frame: TavernFrame, _ scale: CGFloat) -> some View {
+        ForEach(Array(TavernArt.blinks.keys).sorted(), id: \.self) { id in
+            if let box = TavernArt.blinks[id] {
+                Image("tavern-blink-\(id)")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: box.width * scale, height: box.height * scale)
+                    .offset(x: box.minX * scale, y: box.minY * scale)
+                    .opacity(frame.blinks[id] == true ? 1 : 0)
+            }
+        }
+    }
+
+    /// Small gold studs on what can be touched (prototype v3).
+    private func studs(_ scale: CGFloat) -> some View {
+        ForEach(TavernScene.things.filter { $0.stud != nil }) { thing in
+            if let stud = thing.stud {
+                TavernStud()
+                    .position(x: stud.x * scale, y: stud.y * scale)
+            }
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func comingSoonShade(_ shade: TavernComingSoonShade, _ layout: TavernSceneLayout) -> some View {
-        Ellipse()
-            .fill(
-                EllipticalGradient(
-                    colors: [
-                        DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityHeavy),
-                        DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityStrong),
-                        .clear
-                    ],
-                    center: .center
-                )
-            )
-            .frame(width: shade.radii.width * 2 * layout.scale, height: shade.radii.height * 2 * layout.scale)
-            .position(layout.local(shade.center))
-    }
-
-    private func sprite(_ asset: String, _ rect: CGRect, _ layout: TavernSceneLayout) -> some View {
-        Image(asset)
-            .resizable()
-            .interpolation(.high)
-            .frame(width: rect.width * layout.scale, height: rect.height * layout.scale)
-            .position(layout.local(CGPoint(x: rect.midX, y: rect.midY)))
-    }
-
-    /// A piece of the painting turned about its pivot (wrist, elbow or hanging point) and nudged.
-    private func partView(_ part: TavernPart, pose: TavernPose, _ layout: TavernSceneLayout) -> some View {
-        let art = TavernSceneArt.part(part)
-        return Image(art.asset)
-            .resizable()
-            .interpolation(.high)
-            .frame(width: art.frame.width * layout.scale, height: art.frame.height * layout.scale)
-            .rotationEffect(.radians(pose.angle), anchor: art.anchor)
-            .offset(x: pose.dx * layout.scale, y: pose.dy * layout.scale)
-            .position(layout.local(CGPoint(x: art.frame.midX, y: art.frame.midY)))
-    }
-
-    /// The spider on its thread; the silk itself is drawn by the effects canvas.
-    private func spiderView(_ spider: TavernSpiderState, _ layout: TavernSceneLayout) -> some View {
-        let size = TavernSceneArt.spiderSize
-        let inset = TavernSceneArt.spiderThreadInset
-        return Image("tavern-spider")
-            .resizable()
-            .interpolation(.high)
-            .frame(width: size.width * layout.scale, height: size.height * layout.scale)
-            .rotationEffect(.radians(spider.angle), anchor: UnitPoint(x: 0.5, y: inset / size.height))
-            .opacity(spider.alpha)
-            .position(layout.local(CGPoint(x: spider.hang.x, y: spider.hang.y - inset + size.height / 2)))
-    }
-
-    /// The minigame's own wheel face and pointer, hung on the painted wall mount.
-    private func wheel(_ layout: TavernSceneLayout, frame: TavernLifeFrame) -> some View {
-        let r = TavernSceneArt.wheelRadius * layout.scale
-        let center = layout.local(TavernSceneArt.wheelCenter)
-        let pointer = TavernSceneArt.pointerSize
-        return ZStack {
-            Image("fortune-wheel-face")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: r * 2, height: r * 2)
-                .rotationEffect(.radians(frame.wheelAngle))
-                .position(center)
-
-            Image("fortune-pointer")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: pointer.width * layout.scale, height: pointer.height * layout.scale)
-                // pivot near the tip, so the pointer flicks against the pegs
-                .rotationEffect(.radians(frame.pointerTilt), anchor: UnitPoint(x: 0.5, y: 0.68))
-                .position(x: center.x, y: center.y - r + (6 - pointer.height * 0.18) * layout.scale)
+    /// A name over each head, and the way up to the rooms.
+    private func tabs(_ scale: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(TavernScene.hosts) { host in
+                NPCNamePlate(name: language.city(TavernTalk.tab(host.id)))
+                    .scaleEffect(0.72)
+                    .position(x: host.tab.x * scale, y: host.tab.y * scale)
+            }
+            NPCNamePlate(name: language("Rooms", "Комнаты"))
+                .scaleEffect(0.72)
+                .position(x: TavernScene.doorTab.x * scale, y: TavernScene.doorTab.y * scale)
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
-    /// The Trickster's coin: rides on his fist, and his flick throws it up now and then
-    /// (rotation, never scale).
-    private func coin(_ layout: TavernSceneLayout, frame: TavernLifeFrame) -> some View {
-        let size = TavernSceneArt.coinSize * layout.scale
-        return Image("tavern-coin")
-            .resizable()
-            .interpolation(.high)
-            .frame(width: size, height: size)
-            .rotation3DEffect(.degrees(frame.coinTurnDegrees), axis: (x: 1, y: 0, z: 0))
-            .position(layout.local(frame.coinCenter))
+    /// For VoiceOver: every person and thing as a button where it stands.
+    private func accessibleSpots(_ scale: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(TavernScene.hosts) { host in
+                Color.clear
+                    .frame(width: host.box.width * scale, height: host.box.height * scale)
+                    .offset(x: host.box.minX * scale, y: host.box.minY * scale)
+                    .accessibilityElement()
+                    .accessibilityLabel(language.city(TavernTalk.tab(host.id)))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { tapped(host.id) }
+            }
+        }
+        .allowsHitTesting(false)
     }
 
     // MARK: - Touch
 
-    private func pressGesture(_ layout: TavernSceneLayout) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .updating($touchedTarget) { value, state, _ in
-                // A COMING SOON host still catches the touch but never lights up.
-                let target = isTap(value) ? TavernHitArea.target(at: layout.background(value.startLocation)) : nil
-                state = target?.isComingSoon == true ? nil : target
-            }
-            .onEnded { value in
-                guard isTap(value) else { return }
-                // The spider runs back up its thread; the tap goes no further.
-                if life.scareSpider(at: layout.background(value.location), time: life.now()) { return }
-                guard let target = TavernHitArea.target(at: layout.background(value.startLocation)),
-                      TavernHitArea.target(at: layout.background(value.location)) == target else { return }
-                tap(target)
-            }
+    private func tapped(at point: CGPoint) {
+        guard let id = TavernScene.target(at: point) else { return }
+        tapped(id)
     }
 
-    /// A touch that wandered further than this is a slip, not a tap.
-    private func isTap(_ value: DragGesture.Value) -> Bool {
-        hypot(value.translation.width, value.translation.height) <= LayoutConstants.spaceMS
-    }
-
-    /// The host reacts first (wink, coin toss, wheel spin…), then their section opens.
-    private func tap(_ target: TavernTapTarget) {
-        // COMING SOON: no reaction (no coin toss, no wheel spin) and nothing opens.
-        guard !target.isComingSoon else { return }
-        life.react(to: target, at: life.now())
-
-        guard let host = TavernHost.with(target) else {
-            // The barkeep has no section: a glint on his tankard and his line.
-            SFXManager.shared.play(.uiTap)
-            keeperSpeaks()
-            return
-        }
-        guard openingHost == nil else { return }
-        openingHost = host.id
-        SFXManager.shared.play(.uiTap)
+    private func tapped(_ id: String) {
         HapticManager.light()
-
-        let lead = reduceMotion ? 0 : TavernLifeTiming.reactionLead
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(lead))
-            appState.mainPath.append(host.route)
+        SFXManager.shared.play(.uiTap)
+        hush()
+        if id == "door" { return goUp() }
+        if TavernTalk.hostIds.contains(id) {
+            open(TavernTalk.host(id, hero: hero))
+        } else if let who = TavernTalk.thing(id, hero: hero) {
+            open(who)
         }
     }
 
-    // MARK: - Plates
+    // MARK: - Talk
+
+    private func open(_ who: TavernTalk.Who) {
+        turn += 1
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = Talk(id: turn, who: who) }
+    }
+
+    private func endTalk() {
+        guard talk != nil else { return }
+        NPCVoice.shared.stop()
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { talk = nil }
+    }
+
+    private func talkView(_ talk: Talk) -> some View {
+        ZStack {
+            Button(action: endTalk) {
+                Color.clear.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .ignoresSafeArea()
+            .accessibilityLabel(language("End the talk", "Закончить разговор"))
+
+            NPCTalkPanel(portrait: talk.who.portrait, name: talk.who.name, greeting: talk.who.greeting,
+                         topics: talk.who.topics,
+                         bottomInset: LayoutConstants.safeAreaBottom,
+                         onBook: { bookLink = LoreLink(id: $0) },
+                         heroLevel: level, isThing: talk.who.isThing,
+                         onDeed: { perform($0) })
+                .id(talk.id)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+        .accessibilityAction(.escape) { endTalk() }
+    }
+
+    private func perform(_ deed: String) {
+        guard let deed = TavernTalk.Deed(rawValue: deed) else { return }
+        switch deed {
+        case .lock:
+            endTalk()
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { card = .lock }
+        case .fingers:
+            endTalk()
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { card = .fingers }
+        case .room:
+            endTalk()
+            goUp()
+        case .chests:
+            endTalk()
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { isChestShopOpen = true }
+        case .descent:
+            endTalk()
+            appState.mainPath.append(AppRoute.dungeonRush)
+        case .mine:
+            endTalk()
+            appState.mainPath.append(AppRoute.goldMine)
+        case .groth, .mort, .gretta, .thorgul:
+            if place != .hall { place = .hall }
+            open(TavernTalk.host(deed.rawValue, hero: hero))
+        case .vial, .find:
+            take(deed)
+        }
+    }
+
+    /// The vial or the find: the server gives it, the ribbon says what it was, and the talk goes on
+    /// with the wait till tomorrow in its place.
+    private func take(_ gift: TavernTalk.Deed) {
+        guard !isTaking, let characterId = appState.currentCharacter?.id else { return }
+        isTaking = true
+        Task { @MainActor in
+            defer { isTaking = false }
+            guard let answer = await TavernGifts.take(gift, characterId: characterId) else {
+                gifts = await TavernGifts.load() ?? gifts
+                appState.showToast(language("Not today", "Сегодня нет"), type: .info)
+                return
+            }
+            if gift == .vial { gifts?.vial = .init(ready: false, nextAt: answer.nextAt) } else { gifts?.find = .init(ready: false, nextAt: answer.nextAt) }
+            HapticManager.success()
+            SFXManager.shared.play(.uiRewardClaim)
+            if let gold = answer.gold {
+                let before = appState.currentCharacter?.gold ?? gold
+                appState.currentCharacter?.gold = gold
+                appState.showToast(language("+\(max(0, gold - before)) gold", "+\(max(0, gold - before)) золота"), type: .reward)
+            } else {
+                let isStamina = answer.consumableType == "stamina_potion_small"
+                appState.showToast(isStamina ? language("+1 Small Stamina Potion", "+1 Малое зелье выносливости")
+                                             : language("+1 Small Health Potion", "+1 Малое зелье здоровья"),
+                                   type: .reward)
+            }
+        }
+    }
 
     @ViewBuilder
-    private func plate(_ host: TavernHost) -> some View {
-        // A closed host has no plate at all: "Coming Soon" in a store build reads
-        // as unfinished to App Review (audit 2026-12-23, L16).
-        if !host.id.isComingSoon {
-            openPlate(host)
+    private func cardView(_ card: Card) -> some View {
+        switch card {
+        case .lock:
+            TavernLockCard(onClose: closeCard, onReceipt: {
+                withAnimation(.easeOut(duration: MotionConstants.fast)) { self.card = .fingers }
+            })
+        case .fingers:
+            TavernFingersCard(hasThumb: hero.hasThumb, onClose: closeCard, onBook: { bookLink = LoreLink(id: $0) })
         }
     }
 
-    private func openPlate(_ host: TavernHost) -> some View {
-        let isPressed = litTarget == host.id
-        return Button {
-            tap(host.id)
-        } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Text(host.title)
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+    private func closeCard() {
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { card = nil }
+    }
 
-                if host.id == .chest, ChestStore.shared.isOwned {
-                    Text("\(ChestStore.shared.used)/\(ChestStore.shared.slots)")
-                        .font(DarkFantasyTheme.numeral)
-                        .foregroundStyle(DarkFantasyTheme.goldBright)
-                        .monospacedDigit()
+    // MARK: - Up and down the stairs
+
+    /// Up to the room: with no chest there is no room yet, and the chests are offered.
+    private func goUp() {
+        guard ChestStore.shared.isOwned else {
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { isChestShopOpen = true }
+            return
+        }
+        hush()
+        walk(to: .room)
+    }
+
+    private func back() {
+        switch place {
+        case .trophies: withAnimation(.easeOut(duration: MotionConstants.fast)) { place = .room }
+        case .room: walk(to: .hall)
+        case .hall: if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
+        }
+    }
+
+    /// The screen goes dark and the other place is simply there (as a door in the city).
+    private func walk(to next: Place) {
+        guard !reduceMotion else {
+            place = next
+            return
+        }
+        withAnimation(.easeIn(duration: 0.22)) { isDark = true } completion: {
+            place = next
+            withAnimation(.easeOut(duration: 0.26)) { isDark = false }
+        }
+    }
+
+    // MARK: - Remarks
+
+    /// Now and then someone in sight mutters a line, unasked.
+    private func startRemarks() {
+        remarks?.cancel()
+        guard !reduceMotion else { return }
+        remarks = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Double.random(in: 8...13)))
+                guard !Task.isCancelled else { return }
+                guard place == .hall, talk == nil, card == nil, !isChestShopOpen else { continue }
+                let seen = TavernScene.hosts.filter { host in
+                    let x = host.mouth.x * camera.scale - camera.x
+                    return x > 90 && x < camera.width - 90
                 }
+                guard let host = seen.randomElement(), let line = TavernTalk.remarks(host.id).randomElement() else { continue }
+                turn += 1
+                withAnimation(.easeOut(duration: MotionConstants.fast)) { remark = Remark(host: host.id, line: line, turn: turn) }
+                try? await Task.sleep(for: .seconds(3.4))
+                if remark?.turn == turn { hush() }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .fixedSize()
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceXS)
-            .background(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .fill(DarkFantasyTheme.bgSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(host.accent.opacity(isPressed ? 1 : DarkFantasyTheme.opacityHeavy), lineWidth: 1.5)
-            )
-            .dualShadow(
-                glowColor: host.accent.opacity(isPressed ? DarkFantasyTheme.opacityStrong : 0),
-                glowRadius: 6,
-                depth: .panel
-            )
-            // Transparent padding lifts the touch target to the 48pt minimum without a bigger plate.
-            .padding(LayoutConstants.spaceSM)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(host.title.capitalized)
-        .accessibilityHint(host.hint)
     }
 
-    // MARK: - Top HUD
+    private func hush() {
+        guard remark != nil else { return }
+        withAnimation(.easeOut(duration: MotionConstants.fast)) { remark = nil }
+    }
 
-    /// Darkens the ceiling beams behind the title and the purse.
+    // MARK: - Top
+
+    /// Darkens the beams behind the title and the purse.
     private var topScrim: some View {
         LinearGradient(
             colors: [
                 DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityOpaque),
                 DarkFantasyTheme.bgAbyss.opacity(DarkFantasyTheme.opacityStrong),
-                .clear
+                .clear,
             ],
             startPoint: .top,
             endPoint: .bottom
         )
-        .frame(height: 96)
+        .frame(height: 110)
         .ignoresSafeArea(edges: .top)
         .allowsHitTesting(false)
     }
 
-    /// The account's wallet. Every hero carries the same one, so it is read once:
-    /// summing the heroes showed it as many times over (audit 2026-12-23, M14).
+    /// The account's wallet: every hero carries the same one.
     private var purse: some View {
         CurrencyDisplay(
             gold: appState.currentCharacter?.gold ?? 0,
@@ -567,26 +524,51 @@ struct TavernDetailView: View {
         )
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceXS)
-        .background(
-            Capsule().fill(DarkFantasyTheme.bgSecondary)
-        )
-        .overlay(
-            Capsule().stroke(DarkFantasyTheme.borderMedium.opacity(DarkFantasyTheme.opacityHeavy), lineWidth: 1)
-        )
+        .background(Capsule().fill(DarkFantasyTheme.bgSecondary))
+        .overlay(Capsule().stroke(DarkFantasyTheme.borderMedium.opacity(DarkFantasyTheme.opacityHeavy), lineWidth: 1))
         .depthShadow(.panel)
         .padding(.top, LayoutConstants.spaceXS)
         .allowsHitTesting(false)
+        .opacity(card == nil && !isChestShopOpen ? 1 : 0)
     }
 
     // MARK: - Loading
 
-    /// Loads the stash item count for the chest plate. Cheap call —
-    /// reuses the same endpoint StashDetailView hits on its own .task.
-    ///
-    /// A failure leaves the previous count alone and says nothing: the plate
-    /// then shows the title alone, and the stash screen itself reports the
-    /// error properly when the player opens it.
-    private func loadStashCount() async {
+    /// The chest decides the room; the trials slain decide the trophies. A failure keeps what was
+    /// known and says nothing: the room and the wall show what they last knew.
+    private func load() async {
+        gifts = await TavernGifts.load()
         _ = await StashService(appState: appState).loadStash()
+        if let snapshot = await DungeonService(appState: appState).getProgress() {
+            cache.cacheDungeonProgress(snapshot.progress)
+        }
+    }
+}
+
+// MARK: - Where the hall is scrolled to
+
+/// Read by the remarks only, so a scroll redraws nothing.
+final class TavernCamera {
+    var x: CGFloat = 0
+    var width: CGFloat = 0
+    var scale: CGFloat = 0
+    var hasStarted = false
+}
+
+private struct TavernScrollKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+/// A small gold diamond on a thing that can be touched.
+private struct TavernStud: View {
+    var body: some View {
+        Rectangle()
+            .fill(LinearGradient(colors: [DarkFantasyTheme.goldBright.opacity(0.95), DarkFantasyTheme.gold, DarkFantasyTheme.goldDim],
+                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(Rectangle().strokeBorder(DarkFantasyTheme.npcFrameBronze, lineWidth: 1))
+            .frame(width: 9, height: 9)
+            .rotationEffect(.degrees(45))
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 2, y: 1)
     }
 }

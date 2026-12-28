@@ -70,6 +70,8 @@ struct LoreLibraryView: View {
     @State private var model: LoreLibraryModel
     /// The page to open at, by its id; the shelves otherwise. Used once.
     @State private var opening: String?
+    /// The step of that page's rules to go down to. Used once.
+    @State private var openingRule: Int?
     /// A thing to open at, by its catalog id (The Tale of an item). Used once.
     @State private var openingThing: String?
     /// Volume VIII at its contents (The Collection). Used once.
@@ -85,9 +87,10 @@ struct LoreLibraryView: View {
     private let isOnWorldMap: Bool
 
     /// `isOnWorldMap`: opened from the map, so a seal that leads beyond the wall rides there on it.
-    init(opening: String? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
+    init(opening: String? = nil, openingRule: Int? = nil, openingThing: String? = nil, opensThings: Bool = false, isOnWorldMap: Bool = false,
          model: LoreLibraryModel? = nil) {
         _opening = State(initialValue: opening)
+        _openingRule = State(initialValue: openingRule)
         _openingThing = State(initialValue: openingThing)
         _opensThings = State(initialValue: opensThings)
         _model = State(initialValue: model ?? LoreLibraryModel())
@@ -165,8 +168,10 @@ struct LoreLibraryView: View {
         }
         await model.load(language, heroLevel: heroLevel)
         if let opening, model.isLoaded {
+            model.waitingRule = openingRule
             model.open(at: opening)
             self.opening = nil
+            openingRule = nil
         }
     }
 

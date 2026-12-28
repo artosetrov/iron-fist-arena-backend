@@ -44,6 +44,8 @@ struct SkargathLair: Decodable {
     let winsLeft: Int?
     /// Catalog ids of the Hide he has.
     let owned: [String]?
+    /// false while Nyxul keeps the thumb for Malachar.
+    let throneOpen: Bool?
 }
 
 /// Every answer of the raid's routes: each fills its own part.
@@ -214,6 +216,7 @@ private struct SkargathPage: UIViewRepresentable {
                 "bones": lair.bones ?? [0, 0, 0, 0, 0],
                 "wins": lair.winsLeft ?? 0,
                 "owned": lair.owned ?? [],
+                "throne": lair.throneOpen ?? false,
             ] as [String: Any]
         }
         let json = (try? JSONSerialization.data(withJSONObject: hero)).flatMap { String(data: $0, encoding: .utf8) }

@@ -3,7 +3,9 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getStaminaConfig } from '@/lib/game/live-config'
+import { bossNestTable } from '@/lib/game/dice-nests'
 import { dungeonLootTables } from '@/lib/game/dungeon-loot'
+import { fingerTable } from '@/lib/game/skargath/fingers'
 
 /**
  * GET /api/dungeons/list
@@ -24,7 +26,9 @@ export async function GET(req: NextRequest) {
     // difficulty, so this is what a run really costs. The table's own
     // `energy_cost` (10–30) was shown on the buttons and never charged
     // (audit 2026-12-23, H1).
-    const [staminaConfig, lootTables] = await Promise.all([getStaminaConfig(), dungeonLootTables(prisma)])
+    const [staminaConfig, lootTables, fingers] = await Promise.all([
+      getStaminaConfig(), dungeonLootTables(prisma), fingerTable(prisma, user.id),
+    ])
     const runCost = staminaConfig.DUNGEON_NORMAL
 
     const dungeons = await prisma.dungeon.findMany({
@@ -103,7 +107,7 @@ export async function GET(req: NextRequest) {
       })),
     }))
 
-    return NextResponse.json({ dungeons: result, loot_tables: lootTables })
+    return NextResponse.json({ dungeons: result, loot_tables: lootTables, nests: bossNestTable(), fingers })
   } catch (error) {
     console.error('list dungeons error:', error)
     return NextResponse.json(

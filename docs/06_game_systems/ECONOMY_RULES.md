@@ -122,6 +122,8 @@ Win streak gold bonus caps at **+50%** (`WIN_STREAK_BONUSES`). No exceptions. St
 ### R6.3 — Loss recovery
 Loss streak grants gold bonus on the next win, capped at **+50%** (`LOSS_STREAK_BONUSES`). Mirrors win streak cap intentionally — recovery is real but not exploitable.
 
+A duel lost by a hair is fought again for free (`FREE_REMATCH`, 2026-12-28): the rival had under **10%** of his health left, the same rival, within 10 minutes, **once a UTC day** per hero. It takes neither stamina nor a free-fight slot; pay and rating are an ordinary fight's. Arena fights only (players and bots), and never after walking out.
+
 ### R6.4 — Rare-but-visible
 Anything with < 5% drop rate must also have an alternate **deterministic acquisition path**:
 - Legendary items: 1% RNG drop **OR** craft from 5 legendary shards.
@@ -132,6 +134,8 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 **World beasts (2026-12-25):** six beasts hide at points of the open world and hold the Brood Sets, 81 items (`backend/src/lib/game/brood-sets.ts`, `world-beasts.ts`). Rot opens at level 30, Frost at 40, Eclipse at 50. One beast of a tier holds the five armour pieces (40%), the other the weapon (20%); a piece the hero lacks comes first. A hunt costs `STAMINA.DUNGEON_NORMAL`; only the first win of the UTC day over a beast pays (gold and XP of a dungeon's tenth floor, and the roll), so an armour set takes about 12–13 days of wins and a weapon about 5. Never sold in the shop, never in the random pool. Skargath's Hide and its four weapons are in the catalog but nothing drops them until his lair opens.
 
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
+
+The very first boss (Straw Dummy) always gives his trophy, Practice Wraps, until the hero has had it (`SURE_FIRST_TROPHY`, 2026-12-28): a first chest that is empty teaches that chests are empty.
 
 ### R6.5 — A daily quest only where the hero can do it
 The three quests of a day are drawn from the quests whose building the hero has opened (`pickDailyQuests` in `lib/game/daily-quest-unlocks.ts`, levels from `BUILDING_UNLOCK_LEVELS`): the dungeon quest from level 4, the mine quest from level 6. Arena, Shop and Hero quests (PvP wins, gold spent, item upgrades, consumables) are open from level 1.
@@ -230,7 +234,7 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 
 - Max stamina cap: **180** (W4 — was 120). Reasoning: a player checking in twice a day must not lose overnight regen.
 - Regen rate: **1 per 8 minutes** (unchanged). Full 0 → 180 = 24 hours.
-- Free PvP per day: **3** (unchanged).
+- Free PvP per day: **3** (unchanged). Plus the free rematch of a close loss, once a day (R6.3).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
 - First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
@@ -427,6 +431,15 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
+**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Warrior's Gear and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
+
+### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
+
+- **Gift:** 1,500 gold + 50 gems, once per account (`ACCOUNT_ONCE.bindGift`), for a guest who binds to Apple, Google or an email. The app offers it from level 3, where the first uncommon gear can be worn: five pieces cost 1,330 in the catalog. 50 gems are one full stamina refill. It stays under the Starter Bundle in both currencies (test: `tests/lib/guest-bind.test.ts`).
+- **Wall:** from level 5 a guest starts nothing new (arena, dungeons, Descent, mine, shell game, deeds) until the hero is bound, and there is no gift any more. What is under way is finished. The server refuses with 403 `GUEST_BIND_REQUIRED`; purchases, settings, support and deleting the account stay open.
+- **Switch:** `guest_bind.wall_from_day` (YYYYMMDD, UTC) is 0, no wall. Set it only when the app that shows the wall is out. Guests from before that day keep the gift and the road for `guest_bind.grace_days` (7), whatever their level.
+- All six numbers are in the admin panel under Rewards. Code: `lib/game/guest-bind.ts`, `BindHeroModal.swift`.
+
 ---
 
 ## R16 — Live-tuning safety
@@ -517,13 +530,37 @@ A notch is opened by a win on the highest open one that is worth at least half o
 
 One per account, four sizes: 1 500 / 6 000 / 18 000 / 45 000 gold for 20 / 40 / 70 / 100 places (Art, 2026-12-27). A bigger one costs the difference, so buying step by step is never dearer. Never sold for gems. Things in the chest are never lost: a chest only grows. Accounts that kept things in the old free chest were given the smallest one that holds them (migration `20261227_bought_chest`).
 
-### R22. The hand pays for Skargath
+### R22. The tavern's two daily gifts
+
+Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each once per **account** per UTC day, whichever hero asks (five heroes do not mean five gifts):
+
+- **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
+- **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
+
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+
+### R23. What lies about beyond the wall
+
+Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. **Shipped shut behind the `world_finds` flag** (`world-finds.ts`). Small finds on the open world, and three walkers with a coin on them. A treat for looking closer, not an income:
+
+- **Eight finds a day** out of 26 places, dealt by the server from the account and the UTC day, no kind twice. Each pays **0.05 of an arena win** of gold at the hero's level; each of the three walkers 0.03. Once per **account** per UTC day, whichever hero.
+- **The richest day stays within 3% of an Active player's gold** (level 30: about 160). It stands beside the deeds' round (R20) and needs no stamina.
+- **One gem a week at most** per account (UTC, from Monday): the first nest or block of ice of the week holds it instead of gold; the next ones hold gold. About 4 a month against the R9.2 budget of 250–320.
+- The listening mushrooms pay nothing: they tell a rumour.
+
+Wallet reason `world_find`. The claim is a `minigame_sessions` row whose id is `world_find_<id>:<user>:<day>`, so the primary key is the guard. Guard: `tests/economy/world-finds-share.test.ts`.
+
+### R24. The hand pays for Skargath, and five bosses hold the hand
 
 Art, 2026-12-26: a piece of Skargath's Hide on every win, never the same one again; one hand serves several wins; **no daily limit**. The bones are the limit (`skargath/raid.ts`), shut behind the `skargath_raid` flag.
 
 - Five bones make a hand (`HAND_WINS` 6: a whole set for one hero). A win burns one, a defeat burns nothing, a raid costs no stamina.
 - A win gives one piece and nothing else: no gold, no XP. Shades take nothing. With all six pieces he gets one of them again (sells for 3,500 gold).
-- Bones are never sold, for gold or gems. **Nothing gives them yet**: before the flag opens, each of the five needs a source that repeats, and its pace is the pace of these legendaries.
+- Bones are never sold, for gold or gems, and take no room in the bag.
+- **Where they come from** (Art, 2026-12-28: "scatter them over the world, among the bosses"; `skargath/fingers.ts`): Mycora the middle one, Magroth the ring, the Rime Scavenger the forefinger, the Nameless Drowned the little one, Malachar the thumb. While the Infernal Throne is shut (`dungeons.is_active`), Nyxul holds the thumb.
+- **The first is sure:** the first paying win over the holder gives his finger, whenever he was beaten before. After that `FINGER_CHANCE` 25%, `FINGER_PITY` +10 for every paying win without it, and back to 25% once it has dropped.
+- **One win a UTC day** over each holder pays, a woken dungeon included.
+- Pace, at 67% of fights won and five fights a day: the next hand in about 7 days, about six wins, a whole legendary set of one hero. An estimate, not telemetry.
 
 ---
 
@@ -536,7 +573,7 @@ Quick reference for code reviewers:
 | R3 | `levelScaledReward()` (LEVEL_REWARD_SCALE) |
 | R4 | (enforced by economy-simulator) |
 | R6.2 | `WIN_STREAK_BONUSES` |
-| R6.3 | `LOSS_STREAK_BONUSES` |
+| R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
@@ -548,7 +585,8 @@ Quick reference for code reviewers:
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
-| R22 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`) |
+| R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
+| R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |
@@ -556,3 +594,5 @@ Quick reference for code reviewers:
 ---
 
 *End of constitution.*
+
+**Dice nests (2026-12-28).** A cosmetic sink without stats: 500–3,000 gold, 100–250 gems. A gold or gem hall's nest alone costs about a third of the hall, and buying the hall later still brings it. Seven are boss drops (10 % a win, +5 % for each win without it, once per account), never sold. None for real money on its own.

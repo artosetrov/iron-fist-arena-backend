@@ -92,6 +92,12 @@ export const APPLE_TO_INTERNAL_PRODUCT_ID: Record<string, string> = {
   // Starter / subscription
   'com.hexbound.starter_bundle': 'starter_bundle',
   'com.hexbound.monthly_gem_card': 'monthly_gem_card',
+  'com.hexbound.hall_weavers_lair': 'hall_weavers_lair',
+  'com.hexbound.hall_burnt_library': 'hall_burnt_library',
+  'com.hexbound.hall_sand_kings_tomb': 'hall_sand_kings_tomb',
+  'com.hexbound.hall_crimson_baths': 'hall_crimson_baths',
+  'com.hexbound.hall_storm_spire': 'hall_storm_spire',
+  'com.hexbound.hall_black_mirrors': 'hall_black_mirrors',
   'com.hexbound.premium_pass_monthly': 'premium_pass_monthly',
   // Retired SKUs — kept so an in-flight receipt still resolves to the right
   // product and is rejected by the `enabled: false` gate rather than by a

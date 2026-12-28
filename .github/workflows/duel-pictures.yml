@@ -66,6 +66,8 @@ jobs:
 
       - name: Pictures on the smallest phone
         continue-on-error: true
+        # It hangs at times; a run cancelled by hand loses its whole log.
+        timeout-minutes: 20
         env:
           TOUR_MODEL: iPhone SE
           TOUR_SECONDS: 1200

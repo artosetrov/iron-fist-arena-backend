@@ -224,6 +224,7 @@ private struct GuideStage: View {
             speaker: step.speaker,
             line: NPCLine(line, spoken: voice),
             hint: hint,
+            art: step.art,
             missCount: missCount,
             onTap: { GuideManager.shared.tapped(inHole: false) }
         )
@@ -244,7 +245,7 @@ private struct GuideStage: View {
     private var skipButton: some View {
         Button("SKIP TIPS") { GuideManager.shared.skipTips() }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
-            .position(x: size.width - 80, y: safeTop + 28)
+            .position(x: step.keepsAboveClear ? 80 : size.width - 80, y: safeTop + 28)
     }
 }
 
@@ -405,6 +406,7 @@ private struct GuideSpeechBox: View {
     let speaker: NPCSpeaker
     let line: NPCLine
     let hint: String
+    let art: GuideArt?
     let missCount: Int
     let onTap: () -> Void
 
@@ -415,6 +417,7 @@ private struct GuideSpeechBox: View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 NPCSpokenLine(line: line, typing: typing, size: .remark)
+                if let art { GuideArtView(art: art).padding(.top, LayoutConstants.spaceSM) }
                 Spacer(minLength: LayoutConstants.spaceXS)
                 if !hint.isEmpty {
                     Text(hint)
@@ -474,6 +477,92 @@ private struct GuideSpeechBox: View {
                 try? await Task.sleep(for: .milliseconds(340))
                 withAnimation(.easeOut(duration: 0.1)) { shake = 0 }
             }
+        }
+    }
+}
+
+// MARK: - The line, shown
+
+enum GuideArt {
+    /// The two dice, what each is for, and the throw.
+    case dice
+    /// The green and the red number of the item card.
+    case upgrade
+}
+
+private struct GuideArtView: View {
+    let art: GuideArt
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// One hold, shake and flick.
+    private static let throwTime = 2.4
+
+    var body: some View {
+        Group {
+            switch art {
+            case .dice:
+                TimelineView(.animation(paused: reduceMotion)) { context in
+                    dice(at: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+                        .truncatingRemainder(dividingBy: Self.throwTime))
+                }
+            case .upgrade:
+                HStack(spacing: LayoutConstants.spaceLG) {
+                    change(up: true, words: "STRONGER")
+                    change(up: false, words: "WEAKER")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        // The line already says it.
+        .accessibilityHidden(true)
+    }
+
+    /// Still until 0.6 s, shaken until 1.4 s, then up and away.
+    private func dice(at time: Double) -> some View {
+        let shake = (0.6..<1.4).contains(time) ? sin(time * 40) * 5 : 0
+        let flight = max(0, min(1, (time - 1.4) / 0.6))
+        let fade = time < 0.25 ? time / 0.25 : 1 - flight
+        let opacity = reduceMotion ? 1 : fade
+
+        return HStack(alignment: .bottom, spacing: LayoutConstants.spaceMD) {
+            die("dice-face-attack", "STRIKE", DarkFantasyTheme.diceSheetAttackText,
+                x: shake, y: -flight * 26, opacity: opacity)
+            Image("ui-arrow-up")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 28, height: 44)
+                .opacity(reduceMotion || time >= 1.4 ? 1 : 0.3)
+                .padding(.bottom, LayoutConstants.spaceLG)
+            die("dice-face-guard", "GUARD", DarkFantasyTheme.diceSheetGuardText,
+                x: -shake, y: -flight * 26, opacity: opacity)
+        }
+        // Room for the flight, so the dice never cross the words above.
+        .padding(.top, 26)
+    }
+
+    private func die(_ asset: String, _ words: String, _ ink: Color,
+                     x: Double, y: Double, opacity: Double) -> some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            Image(asset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 48, height: 48)
+                .offset(x: x, y: y)
+                .opacity(opacity)
+            Text(words)
+                .font(DarkFantasyTheme.guideHint)
+                .tracking(1.5)
+                .foregroundStyle(ink)
+        }
+    }
+
+    private func change(up: Bool, words: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ItemDelta(delta: up ? 2 : -2)
+            Text(words)
+                .font(DarkFantasyTheme.guideHint)
+                .tracking(1.5)
+                .foregroundStyle(up ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
         }
     }
 }

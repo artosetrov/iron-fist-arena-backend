@@ -20,6 +20,8 @@ export const ACCOUNT_ONCE = {
   welcomeGold: -1001,
   referredBonusGold: -1002,
   scriptedFightGold: -1003,
+  // The gift for binding a guest's hero (guest-bind.ts).
+  bindGift: -1004,
   // Starter quests (TUTORIAL_QUESTS ids).
   'quest:equip_gear': -1101,
   'quest:win_3_pvp': -1102,

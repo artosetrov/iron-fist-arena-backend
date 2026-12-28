@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
@@ -55,6 +56,9 @@ export async function POST(
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const [STAMINA, GOLD_REWARDS, XP_REWARDS, FIRST_WIN_BONUS] = await Promise.all([
       getStaminaConfig(),
       getGoldRewardsConfig(),
