@@ -3,15 +3,15 @@ import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { shouldFaceBots, generateBotOpponentCard, botClassFor, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
+import { shouldFaceBots, generateBotOpponentCard, botClassFor, MIN_OPPONENTS, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
 import { pickBotFighters } from '@/lib/game/bot-roster'
 import type { CharacterClassType } from '@/lib/game/combat'
 import { excludeOwnCharacters } from '@/lib/game/pvp-opponent'
-import { getMatchmakingConfig } from '@/lib/game/live-config'
+import { getEloConfig, getMatchmakingConfig } from '@/lib/game/live-config'
+import { restingRivals } from '@/lib/game/rated-fights'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 
 const MAX_OPPONENTS = 5
-const MIN_OPPONENTS = 3 // sparse-pool floor — if fewer real candidates match, backfill with bots
 // LEVEL_RANGE / GEAR_SCORE_TOLERANCE come from live-config `matchmaking.*`
 // (admin Game Balance → Matchmaking). Hardcoded until AUDIT-2026-10-13 H7.
 const RATING_RANGE = 200 // ±200 ELO for Phase 1 matchmaking
@@ -43,7 +43,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { LEVEL_RANGE, GEAR_SCORE_TOLERANCE } = await getMatchmakingConfig()
+    const [{ LEVEL_RANGE, GEAR_SCORE_TOLERANCE }, { RATED_PER_RIVAL_PER_DAY }] = await Promise.all([
+      getMatchmakingConfig(), getEloConfig(),
+    ])
     const minLevel = Math.max(1, character.level - LEVEL_RANGE)
     const maxLevel = character.level + LEVEL_RANGE
 
@@ -59,6 +61,7 @@ export async function GET(req: NextRequest) {
 
     const selectFields = {
       id: true,
+      userId: true,
       characterName: true,
       class: true,
       origin: true,
@@ -85,7 +88,8 @@ export async function GET(req: NextRequest) {
 
     // Run all 4 matchmaking phases in parallel (was: sequential, each waiting on the previous).
     // Phase 1 (tightest): rating + level + gear. Phase 4 (broadest): any character.
-    const [phase1, phase2, phase3, phase4] = await Promise.all([
+    const [resting, phase1, phase2, phase3, phase4] = await Promise.all([
+      restingRivals(prisma, user.id, new Date(), RATED_PER_RIVAL_PER_DAY),
       // Phase 1: Rating + Level + Gear score (tightest match)
       prisma.character.findMany({
         where: {
@@ -155,6 +159,10 @@ export async function GET(req: NextRequest) {
     // Level is the primary match signal — a Lv7 opponent is a better fight for a
     // Lv18 than a Lv5 with a slightly closer rating. Within the same level (e.g.
     // Phase 1 tight band), rating and gear break the tie.
+    // Before all that: among rivals of his own level range those who can still
+    // move the rating today (lib/game/rated-fights.ts) stand before those who can't.
+    const queue = (opp: { userId: string; levelDiff: number }) =>
+      opp.levelDiff > LEVEL_RANGE ? 2 : resting.has(opp.userId) ? 1 : 0
     const sorted = candidates
       .map((opp) => ({
         ...opp,
@@ -165,8 +173,10 @@ export async function GET(req: NextRequest) {
         levelDiff: Math.abs(opp.level - character.level),
         gearDiff: Math.abs((opp.gearScore ?? 0) - playerGearScore),
       }))
-      .sort((a, b) => a.levelDiff - b.levelDiff || a.ratingDiff - b.ratingDiff || a.gearDiff - b.gearDiff)
+      .sort((a, b) => queue(a) - queue(b) || a.levelDiff - b.levelDiff || a.ratingDiff - b.ratingDiff || a.gearDiff - b.gearDiff)
       .slice(0, MAX_OPPONENTS)
+      // Whose account it is stays on the server: undefined is not sent.
+      .map((opp) => ({ ...opp, userId: undefined }))
 
     // --- NPC Bot injection ---
     // Two independent reasons we mix in bots:

@@ -544,7 +544,8 @@ struct CombatResultDetailView: View {
             rivalSeed: enemy.id,
             rivalClass: enemy.characterClass,
             rivalLevel: enemy.level,
-            onViewRival: {
+            // Nobody to look up or write to behind an `npc_` rival: a bot, the hero's own outline.
+            onViewRival: enemy.id.hasPrefix("npc_") ? nil : {
                 let enemyId = enemy.id
                 let enemyName = enemy.characterName
                 appState.combatData = nil
@@ -560,7 +561,7 @@ struct CombatResultDetailView: View {
                     )
                 }
             },
-            onMessageRival: {
+            onMessageRival: enemy.id.hasPrefix("npc_") ? nil : {
                 let enemyId = enemy.id
                 let enemyName = enemy.characterName
                 let enemyAvatar = enemy.avatar

@@ -26,6 +26,12 @@
 //   - walking out loses the go and nothing more;
 //   - while the `world_deeds` flag is shut the fight is fought for nothing.
 //
+// Your Outline (Art, 2026-12-28; `WorldDeed.walker`) is the other fight: the
+// shade by the Shadow Realm that "will strike where you strike". Nobody else's
+// hero but the caller's own copy: his numbers, gear, runes and dice. He has no
+// row, so his id is OUTLINE_ID, the match keeps him in `opponentSnapshot` and
+// its player2, winner and loser are null where a hero's id would stand.
+//
 // The dragon and the bosses for one or two heroes will get boards of their
 // own (Art: "the next release"); every other fight is this one.
 
@@ -36,10 +42,23 @@ import { DEED_GAME_TYPE, DEED_NOTCHES, parseDeedGo, worldDeed, type DeedGo, type
 /** `pvp_matches.match_type` of a deed's duel, and its kind in the app. */
 export const DEED_MATCH_TYPE = 'deed'
 
+/** Your Outline as an opponent. `npc_`: the app opens no profile of such a one. */
+export const OUTLINE_ID = 'npc_outline'
+export const OUTLINE_NAME = 'Your Outline'
+
+/** The hero's own copy: himself in everything but the id, the name and the owner. */
+export function outlineOf<T extends { id: string; userId: string; characterName: string }>(hero: T): T {
+  return { ...hero, id: OUTLINE_ID, userId: OUTLINE_ID, characterName: OUTLINE_NAME }
+}
+
+/** Whether a stored match was fought against the hero's outline. */
+export const isOutlineMatch = (snapshot: unknown): boolean =>
+  typeof snapshot === 'object' && snapshot !== null && (snapshot as { kind?: unknown }).kind === 'outline'
+
 /** How far from the hero's level the one who waits may stand: near first, then wider. */
 export const DEED_RIVAL_BANDS: readonly number[] = [3, 8]
 
-const RIVAL_SELECT = {
+export const RIVAL_SELECT = {
   id: true, characterName: true, class: true, origin: true, level: true, avatar: true, maxHp: true, pvpRating: true,
 } as const
 

@@ -540,4 +540,48 @@ enum WorldFolkArt {
         "thawed-b": SIMD4(1488, 1257, 79, 162),
         "thawed-f": SIMD4(1128, 1257, 82, 162),
     ]
+
+    /// Where the body stands in each frame: how far the frame moves to the right and down, pixels
+    /// of the page. The frames were cut by the outline, axe and cloak included, and without this
+    /// the body jumps with every step. Printed by `scripts/world_folk_anchors.py`.
+    static let anchors: [String: [SIMD2<Float>]] = [
+        "beetle": [SIMD2(-0.5, 1), SIMD2(-1.5, 2), SIMD2(10.5, 0), SIMD2(-0.5, 0)],
+        "beetle-b": [SIMD2(0.2, 0), SIMD2(1.2, 0), SIMD2(1.2, 0), SIMD2(-0.8, 0)],
+        "beetle-f": [SIMD2(0.2, 0), SIMD2(0.2, 2), SIMD2(0.2, 0), SIMD2(1.2, 0)],
+        "cart": [SIMD2(21.8, 0), SIMD2(21.8, 0), SIMD2(20.8, 0), SIMD2(20.8, 0)],
+        "cart-b": [SIMD2(0.5, 0), SIMD2(0.5, 2), SIMD2(0.5, 0), SIMD2(0.5, 0)],
+        "cart-db": [SIMD2(0.5, 0), SIMD2(0.5, 0), SIMD2(0.5, 0), SIMD2(0.5, 0)],
+        "cart-df": [SIMD2(0.6, 0), SIMD2(0.6, 2), SIMD2(0.6, 0), SIMD2(0.6, 2)],
+        "cart-f": [SIMD2(0.2, 0), SIMD2(0.2, 0), SIMD2(0.2, 0), SIMD2(1.2, 0)],
+        "crab": [SIMD2(3.1, 0), SIMD2(5.1, 1), SIMD2(5.6, 0), SIMD2(-3.9, 2)],
+        "crab-b": [SIMD2(0.3, 0), SIMD2(1.3, 0), SIMD2(0.3, 0), SIMD2(0.3, 0)],
+        "crab-f": [SIMD2(0.0, 0), SIMD2(0.0, 2), SIMD2(0.0, 2), SIMD2(2.0, 1)],
+        "crow": [SIMD2(0.0, 0), SIMD2(-4.0, 0), SIMD2(-3.7, 0), SIMD2(0.7, 0)],
+        "crow-b": [SIMD2(0.5, 0), SIMD2(0.6, 0), SIMD2(0.5, 0), SIMD2(0.4, 0)],
+        "crow-f": [SIMD2(0.5, 0), SIMD2(0.5, 0), SIMD2(0.4, 0), SIMD2(0.4, 0)],
+        "dead": [SIMD2(4.7, 4), SIMD2(3.7, 0), SIMD2(2.7, 2), SIMD2(2.7, 0)],
+        "dead-b": [SIMD2(1.2, 0), SIMD2(0.2, 1), SIMD2(0.2, 0), SIMD2(0.2, 0)],
+        "dead-f": [SIMD2(0.8, 0), SIMD2(-0.2, 1), SIMD2(0.8, 0), SIMD2(0.8, 0)],
+        "dog": [SIMD2(-4.6, 0), SIMD2(-5.2, 0), SIMD2(-7.9, 0), SIMD2(-3.7, 0)],
+        "dog-b": [SIMD2(0.5, 0), SIMD2(0.6, 0), SIMD2(0.5, 0), SIMD2(0.6, 0)],
+        "dog-f": [SIMD2(0.5, 0), SIMD2(0.6, 0), SIMD2(0.6, 0), SIMD2(0.5, 0)],
+        "miner": [SIMD2(-0.1, 2), SIMD2(2.9, 0), SIMD2(1.9, 3), SIMD2(0.9, 0)],
+        "miner-b": [SIMD2(0.5, 0), SIMD2(0.5, 1), SIMD2(0.5, 0), SIMD2(0.5, 1)],
+        "miner-f": [SIMD2(0.8, 1), SIMD2(0.8, 0), SIMD2(-0.2, 0), SIMD2(0.8, 0)],
+        "pilgrim": [SIMD2(3.1, 2), SIMD2(9.1, 0), SIMD2(3.1, 2), SIMD2(5.8, 0)],
+        "pilgrim-b": [SIMD2(0.5, 0), SIMD2(-0.5, 0), SIMD2(1.5, 2), SIMD2(0.5, 0)],
+        "pilgrim-f": [SIMD2(1.2, 0), SIMD2(0.2, 0), SIMD2(1.2, 0), SIMD2(-0.8, 1)],
+        "shadow": [SIMD2(8.7, 6), SIMD2(14.7, 1), SIMD2(6.7, 4), SIMD2(-3.4, 0)],
+        "shadow-b": [SIMD2(-3.5, 15), SIMD2(3.5, 16), SIMD2(-2.5, 15), SIMD2(4.5, 15)],
+        "shadow-f": [SIMD2(0.2, 2), SIMD2(1.2, 0), SIMD2(0.2, 0), SIMD2(0.2, 0)],
+        "shaving": [SIMD2(-1.4, 0), SIMD2(-7.4, 0), SIMD2(-3.3, 0), SIMD2(0.3, 0)],
+        "shaving-b": [SIMD2(0.5, 0), SIMD2(0.5, 0), SIMD2(0.5, 0), SIMD2(0.5, 0)],
+        "shaving-f": [SIMD2(0.5, 0), SIMD2(0.4, 0), SIMD2(0.5, 0), SIMD2(0.5, 0)],
+        "stump": [SIMD2(3.4, 0), SIMD2(2.4, 0), SIMD2(1.4, 0), SIMD2(0.6, 0)],
+        "stump-b": [SIMD2(-1.3, 0), SIMD2(-0.3, 0), SIMD2(1.7, 0), SIMD2(1.7, 0)],
+        "stump-f": [SIMD2(-0.5, 0), SIMD2(0.5, 0), SIMD2(1.5, 0), SIMD2(0.5, 0)],
+        "thawed": [SIMD2(-13.6, 0), SIMD2(6.4, 1), SIMD2(8.4, 0), SIMD2(-3.9, 0)],
+        "thawed-b": [SIMD2(1.5, 1), SIMD2(0.5, 0), SIMD2(-0.5, 1), SIMD2(0.5, 0)],
+        "thawed-f": [SIMD2(0.8, 1), SIMD2(0.8, 1), SIMD2(0.8, 0), SIMD2(-0.2, 0)],
+    ]
 }

@@ -1,6 +1,6 @@
 # Admin Capabilities
 
-*Updated: 2026-12-23 (Admin 2.0)*
+*Updated: 2026-12-28 (Admin 2.0)*
 
 The panel at `admin.hexboundapp.com`. UI language is Russian. The section map lives in
 `admin/src/lib/sections.ts`: the sidebar, the second-level tabs and the search all read it.
@@ -31,7 +31,10 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 2. **No dead knobs.** `admin/src/lib/balance-schema.ts` lists only keys the server reads. Known dead
    keys are named in its header comment. Wire a key in the backend first, then list it.
 3. **Kill switches are active flags with value `false`.** The server treats a missing or inactive
-   flag as open. Only `pvp_enabled` and `iap_enabled` are read (`admin/src/lib/kill-switches.ts`).
+   flag as open. Three are read (`admin/src/lib/kill-switches.ts`): `pvp_enabled`, `iap_enabled` and
+   `iap_sandbox_enabled`, the test purchases of App Review and TestFlight. While that one is closed they
+   are credited to our own accounts only (rule 4), and closed is its everyday state after a release:
+   open it before every review (`docs/10_operations/RELEASE_IOS.md`).
    Changes reach every server instance within five minutes.
 4. **Every figure comes from a query** (`admin/src/lib/stats.ts`). Real players only: arena bots
    (`auth_provider = 'bot'`) and our own accounts are left out. Own = a staff role, or an account marked

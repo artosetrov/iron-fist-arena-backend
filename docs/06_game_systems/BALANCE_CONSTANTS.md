@@ -647,7 +647,9 @@ Matchmaking uses a **4-phase cascade** — each phase widens the search if too f
 **Phase 3:** Level ±10 only (drops gear filter) → merge without duplicates
 **Phase 4 (final fallback):** ANY character (no level/gear/rating filter) → merge without duplicates
 
-Sorting: closest `ratingDiff` first, then closest `levelDiff`, then closest `gearDiff`. Top N returned.
+Sorting (`/pvp/opponents`): within ±10 levels those who can still move the rating today, then those whose rated fights are over (COMBAT.md, *Rated Fights a Day with One Rival*), then everybody else; inside each, closest `levelDiff` first, then `ratingDiff`, then `gearDiff`. Top N returned.
+
+**Bots (`npc_…`)** stand in the list for a hero with fewer than 3 arena fights, and for anybody while fewer than 3 rivals are found. `/pvp/match/start` opens a fight with one only for those (a newcomer's first list stays good for five fights more).
 
 **Why wide range:** Early-stage player pool is small. The 4-phase cascade ensures opponents are always shown, with closest matches ranked first. As player base grows, rating filtering in Phase 1 provides more balanced matchups while fallback phases guarantee selection.
 

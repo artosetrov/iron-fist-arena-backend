@@ -76,7 +76,7 @@ export function PlayerCard({ player, fights, purchases, own, canGrant }: { playe
 
       <div className="flex flex-col gap-6 p-4 sm:p-5">
         {player.isBanned && <p className="rounded-md bg-[#3b1813] px-3 py-2.5 text-danger">Заблокирован: {player.banReason ?? 'причина не записана'}</p>}
-        {own && <p className="rounded-md bg-secondary px-3 py-2.5 text-parchment">Свой или тестовый аккаунт. В цифрах панели его нет, в игре он обычный игрок.</p>}
+        {own && <p className="rounded-md bg-secondary px-3 py-2.5 text-parchment">Свой или тестовый аккаунт. В цифрах панели его нет. В игре он обычный игрок, только тестовые покупки работают у него всегда.</p>}
         <div className="flex flex-wrap gap-2">
           <button type="button" className="hx-btn hx-btn-gold" disabled={!hero || !canGrant} onClick={() => open('grant')}>Выдать награду</button>
           {hero && <Link href={`/mail?to=${hero.id}&name=${encodeURIComponent(hero.characterName)}`} className="hx-btn">Написать</Link>}

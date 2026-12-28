@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -264,6 +264,7 @@ Consequences to know:
 - The forced potion spend was about 70 gold per fight for a new player (24% of fights × ~300 gold). The simulator carries its own HP-potion sink for the three archetypes (0.2 / 0.8 / 1.8 small potions a day, 38 / 152 / 342 gold), which the HP floor makes too high. Without it the 30-day sink ratio goes from 0.68 / 0.69 / 0.62 to 0.64 / 0.65 / 0.59 (casual / active / whale), above the floors of 0.48 / 0.45 / 0.50; the simulator is left as it is until sales after the floor can be measured.
 - Losing on purpose to feed a defender used to cost the attacker a potion or a 150-minute wait per fight; now only the attacker's stamina limits it (21 fights a day, 51 gold and 51 XP each to the defender). So the defender share got its daily cap the same day: the first **5** completed defenses of a UTC day pay (`GOLD_REWARDS.DEFENDER_PAID_PER_DAY`, live key `gold_rewards.defender_paid_per_day`, `lib/game/defender-reward.ts`), later ones move rating and record only. At most 255 gold a day from being attacked, whatever the number of attackers. This closes the 2026-10-16 audit item.
 - A challenge duel pays both sides, so it has a cap of its own (2026-12-28): each hero is paid for the first **10** of his UTC day, sent and accepted together, as many as he may send (`CHALLENGES_PAID_PER_DAY`, `lib/game/pvp-match-kind.ts`). Past it he fights for the record. Defenses and challenges belong to the day they were settled on.
+- The rating has a limit of its own (2026-12-28): of the fights one person opens against another in a UTC day the first **3** move it (`ELO.RATED_PER_RIVAL_PER_DAY`, live key `elo.rated_per_rival_per_day`, `lib/game/rated-fights.ts`). The rest pay as ever, so it costs nobody gold. The whole rule: `COMBAT.md`, *Rated Fights a Day with One Rival*.
 - Dungeon Rush v1 is unchanged: there HP is the run's own resource between rooms.
 
 ---
@@ -329,6 +330,9 @@ Every $9.99+ bundle must include at least:
 3. A vanity/identity hook (cosmetic preview, unique title flag, or "shard of X").
 
 Pure gem packs at $9.99+ are allowed but should be clearly priced AGAINST bundles to make the bundle feel like the better deal.
+
+### R10.5 — Test purchases
+App Review and TestFlight buy in Apple's sandbox: nobody is charged, and what they get is real currency in the one database there is. So a sandbox purchase is credited to everybody only while a build is under review; the rest of the time to our own accounts (switch `iap_sandbox_enabled`, `lib/iap-sandbox.ts`; when to turn it: `docs/10_operations/RELEASE_IOS.md`).
 
 ---
 
@@ -531,9 +535,9 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 **Rules** (guard: `tests/economy/world-deeds-share.test.ts`):
 
 1. A full clean round, every place an Active player's hero can reach, stays **under 25% of that player's daily gold**, by both readings: of the day with the deeds, and of the day without them. Measured at level 30: 1,115 gold for 80 stamina, 17% and 21%.
-2. The whole map is worth **no more than 4.25 arena wins of gold** a day (now 4.2).
+2. The whole map is worth **no more than 4.25 arena wins of gold** a day (now 4.25: full).
 3. A paid place never pays more than **half an arena win per stamina** (now at most 0.05 of a win per point, against 0.1 for a won fight).
-4. The free places together pay **no more than 1.25 arena wins** (now 1.1).
+4. The free places together pay **no more than 1.25 arena wins** (now 1.15).
 5. A full round takes **no more than half the stamina bar** (now 90 of 180).
 6. A full round a day never teaches more than **15% of the hero's current level** (now at most 13.9%, at level 20).
 
@@ -542,6 +546,8 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 A notch is opened by a win on the highest open one that is worth at least half of the place's pay (`DEED_NOTCH_SHARE`), at most one a UTC day at a place, for the whole account; so nobody plays the tenth before the tenth day. Nothing opens a notch but playing: it is not sold.
 
 **The one place that is a fight** (2026-12-26, the Crossroads, `deed-duel.ts`): there the server does see the result. Its go is opened and priced like any other, but it is spent on a dice duel against another player's hero, and only a duel the server saw won pays (`/world/deeds/finish` refuses it). Its pay, its once-a-day and its share in the sums above are unchanged. The fight moves nothing of the arena (no rating, no record, and it uses up no paid defense of the one who waited) and costs no HP or wear: the go's stamina is its whole price.
+
+**Your Outline** (2026-12-28, `shadow`, `WorldDeed.walker`): the shade who walks by the Shadow Realm is fought the same way, from level 15, against the hero's own copy. He is free and pays 0.05 of an arena win of gold and 0.1 of XP, once a day, with no notches: that is all rules 2, 4 and 5 had left. He is no place, so the hall for winning at every place does not ask for him.
 
 **Known and watched:** the deeds add gold and no gold sink. The Active player's simulated sink ratio (R4) goes from 0.69 to 0.56 with a full round every day, and to about 0.45 with the Gold Mine at its own cap as well: the very floor `sink-ratio.test.ts` holds for a day with neither. A Casual hero (level 15) who did the whole round every day would take 26% of his day from it; the rule is written for the Active player, as R13 is. Raise a share only together with a sink.
 
@@ -556,7 +562,7 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
 ### R23. What lies about beyond the wall
 
@@ -594,10 +600,11 @@ Quick reference for code reviewers:
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
+| R6.7 | `ACCOUNT_DAY`, `ACCOUNT_USES` (`account-day.ts`), `HERO_SLOTS`, `HEROES_A_DAY` (`hero-slots.ts`) |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |
-| R8 | `STAMINA`, `STAMINA_REFILL_DR`, `staminaRefillGemCost()`, `GEM_COSTS.STAMINA_REFILL`, `CHALLENGES_PAID_PER_DAY` (`pvp-match-kind.ts`) |
+| R8 | `STAMINA`, `STAMINA_REFILL_DR`, `staminaRefillGemCost()`, `GEM_COSTS.STAMINA_REFILL`, `CHALLENGES_PAID_PER_DAY` (`pvp-match-kind.ts`), `ELO.RATED_PER_RIVAL_PER_DAY` |
 | R10 | `IAP_PRODUCTS` |
 | R11 | `premium.ts` (PREMIUM_GOLD_MULTIPLIER, PREMIUM_DAILY_GEMS) |
 | R12 | `BATTLE_PASS`, `BP_WEEKLY`, `bpXpForLevel()` |

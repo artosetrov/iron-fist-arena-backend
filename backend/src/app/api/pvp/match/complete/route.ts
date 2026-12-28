@@ -10,6 +10,7 @@ import { freeRematchSpentToday, isCloseLoss, isRematchKind } from '@/lib/game/fr
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
+import { ratingMoves } from '@/lib/game/rated-fights'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { rollFinger, type Slain } from '@/lib/game/skargath/fingers'
@@ -23,6 +24,7 @@ import {
   getBattlePassConfig,
   getTrainingXpDRConfig,
   getDungeonLapsConfig,
+  getEloConfig,
   getPvpLadderRanges,
 } from '@/lib/game/live-config'
 import {
@@ -52,7 +54,7 @@ import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
-import { findDuelGo } from '@/lib/game/deed-duel'
+import { findDuelGo, isOutlineMatch, outlineOf } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
 import { DEED_FLAG, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
@@ -238,8 +240,10 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const isFriendlyMatch = matchKind === 'friendly'
     // The fight of a place beyond the wall (lib/game/deed-duel.ts).
     const isDeedMatch = matchKind === 'deed'
+    // Against the hero's own copy, who has no row of his own.
+    const isOutline = isDeedMatch && isOutlineMatch(match.opponentSnapshot)
 
-    if (isPvp && !match.player2Id) {
+    if (isPvp && !match.player2Id && !isOutline) {
       return NextResponse.json(
         { error: 'Player-vs-player opponent missing' },
         { status: 409 },
@@ -280,7 +284,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
     } as const
     // Both fighters in one round trip; the checks below keep their order.
-    const [attacker, defender] = await Promise.all([
+    const [attacker, found] = await Promise.all([
       prisma.character.findUnique({ where: { id: match.player1Id }, select }),
       isPvp && match.player2Id
         ? prisma.character.findUnique({ where: { id: match.player2Id }, select })
@@ -289,6 +293,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
+    const defender = isOutline ? outlineOf(attacker) : found
     if (isPvp && !defender) {
       return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     }
@@ -380,9 +385,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const winnerId = attackerWon ? attacker.id : defenderProxy.id
     const loserId  = attackerWon ? defenderProxy.id : attacker.id
     const winnerCharacterId =
-      attackerWon ? attacker.id : (isPvp && defender ? defender.id : null)
+      attackerWon ? attacker.id : (isPvp && defender && !isOutline ? defender.id : null)
     const loserCharacterId =
-      attackerWon ? (isPvp && defender ? defender.id : null) : attacker.id
+      attackerWon ? (isPvp && defender && !isOutline ? defender.id : null) : attacker.id
 
     // A friendly duel (a friend's link): nothing is at stake, so only the match
     // row closes and both heroes read the result in their mail.
@@ -474,7 +479,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
           const closed = await tx.pvpMatch.updateMany({
             where: { id: match.id, status: 'in_progress' },
             data: {
-              winnerId, loserId,
+              winnerId: winnerCharacterId, loserId: loserCharacterId,
               combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
               turnsTaken: combat_log.length,
               goldReward: result.paid.gold,
@@ -541,6 +546,12 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       })
     }
 
+    // The day's first fights with one rival move the rating; the rest leave both where they are.
+    const rated = !isPve && await ratingMoves(prisma, {
+      id: match.id, playedAt: match.playedAt, player1Id: attacker.id,
+      attackerUserId: attacker.userId, rivalUserId: defender?.userId ?? null,
+    }, (await getEloConfig()).RATED_PER_RIVAL_PER_DAY)
+
     // ELO: for PvP, full K-factor symmetric calc. For bots, use a scaled-down
     // asymmetric change so grinding bots doesn't pump rating (matches the
     // original /pvp/resolve bot path: +30%k on win, -10%k on loss).
@@ -552,6 +563,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       // sitting at the player's own rating — +16 for every training dummy.
       newWinnerRating = attacker.pvpRating
       newLoserRating = attacker.pvpRating
+    } else if (!rated) {
+      newWinnerRating = attackerWon ? attacker.pvpRating : defenderProxy.pvpRating
+      newLoserRating  = attackerWon ? defenderProxy.pvpRating : attacker.pvpRating
     } else if (isBot) {
       const kFactor = await getKFactor(attacker.pvpCalibrationGames)
       const delta = attackerWon
@@ -732,7 +746,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     }
     // Dungeon bosses leave the PvP record alone: rating, calibration, wins,
     // losses, streaks and best rank are arena numbers.
-    if (!isPve) {
+    if (rated) {
       baseAttackerUpdate.pvpRating = attackerNewRating
       baseAttackerUpdate.pvpCalibrationGames = { increment: 1 }
     }
@@ -768,9 +782,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     // The defender's HP is left alone: they did not play this fight, and an
     // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
-      pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderPay.xp },
     }
+    if (rated) defenderUpdate.pvpCalibrationGames = { increment: 1 }
     if (!attackerWon) {
       defenderUpdate.pvpWins = { increment: 1 }
       defenderUpdate.pvpWinStreak = { increment: 1 }
@@ -821,14 +835,15 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const finalizeResult = await prisma.$transaction(async (tx) => {
       // Both heroes' rows first, in one order whoever attacked whom. NO KEY: the
       // match row below points at them, and a stronger lock would wait for that.
-      const locked = await tx.$queryRaw<Array<{ id: string; first_win_date: Date | null }>>`
-        SELECT id, first_win_date FROM characters
+      const locked = await tx.$queryRaw<Array<{ id: string; first_win_date: Date | null; pvp_rating: number }>>`
+        SELECT id, first_win_date, pvp_rating FROM characters
          WHERE id IN (${attacker.id}, ${defender?.id ?? attacker.id}) ORDER BY id FOR NO KEY UPDATE`
+      const me = locked.find((row) => row.id === attacker.id)
       const res = await tx.pvpMatch.updateMany({
         where: { id: match_id, status: 'in_progress' },
         data: {
-          player1RatingAfter: attackerNewRating,
-          player2RatingAfter: defenderNewRating,
+          // A fight that left the ratings alone keeps the ones it was opened with: the history shows no change.
+          ...(rated || isPve ? { player1RatingAfter: attackerNewRating, player2RatingAfter: defenderNewRating } : {}),
           winnerId: winnerCharacterId,
           loserId: loserCharacterId,
           combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
@@ -846,7 +861,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       // match is among today's already, hence `alreadyIn`.
       const alreadyIn = 1
       if (
-        (firstWin && !isNewUtcDay(locked.find((row) => row.id === attacker.id)?.first_win_date ?? null)) ||
+        (firstWin && !isNewUtcDay(me?.first_win_date ?? null)) ||
+        // His rating moved while this fight was being counted: another fight of his, or an attack on him.
+        (rated && me && me.pvp_rating !== attacker.pvpRating) ||
         (defender && defenderShare > 0 && !(await defenseIsPaid(tx, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY + alreadyIn))) ||
         (defender && isChallengeMatch && goldReward > 0 && !(await challengeIsPaid(tx, attacker.id, now, alreadyIn))) ||
         (defender && isChallengeMatch && defenderPay.gold > 0 && !(await challengeIsPaid(tx, defender.id, now, alreadyIn)))
@@ -1190,6 +1207,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         // the iOS view doesn't need to branch on opponent type.
         rating_before: attacker.pvpRating,
         rating_after: attackerNewRating,
+        // True: today's rated fights with this rival are over, so nobody's rating moved.
+        rating_rests: !isPve && !rated,
         first_win_bonus: firstWin,
         leveled_up: levelUpResult?.leveledUp ?? false,
         new_level: levelUpResult?.newLevel,

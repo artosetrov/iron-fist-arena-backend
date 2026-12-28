@@ -20,7 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <a href="#main-content" className="skip-to-content">К содержанию</a>
       <Sidebar badges={badges} />
       <div className="min-w-0 lg:pl-60">
-        <Header name={admin.username || admin.email || 'Админ'} role={admin.role} badges={badges} closed={switches.filter((s) => !s.open).map((s) => s.title)} />
+        <Header name={admin.username || admin.email || 'Админ'} role={admin.role} badges={badges} closed={switches.filter((s) => !s.open && !s.quiet).map((s) => s.title)} />
         <main id="main-content" className="flex flex-col gap-6 px-4 pb-24 pt-1 md:px-7" tabIndex={-1}>
           <SectionTabs />
           {children}

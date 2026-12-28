@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-const { prismaMock, verifierMock, mockGetSignedDataVerifier } = vi.hoisted(() => {
+const { prismaMock, verifierMock, mockGetSignedDataVerifier, mockSandboxCounts } = vi.hoisted(() => {
   // The route must verify Apple's JWS signature before reading anything.
   // In tests the verifier is stubbed to decode the unsigned test payloads,
   // which keeps the fixtures readable while still exercising the real
@@ -34,6 +34,7 @@ const { prismaMock, verifierMock, mockGetSignedDataVerifier } = vi.hoisted(() =>
       $queryRawUnsafe: vi.fn(),
     },
     verifierMock,
+    mockSandboxCounts: vi.fn(async (_userId: string) => true),
     mockGetSignedDataVerifier: vi.fn<() => typeof verifierMock | null>(() => verifierMock),
   }
 })
@@ -53,6 +54,8 @@ vi.mock('@/lib/apple-jws', () => ({
   },
 }))
 
+vi.mock('@/lib/iap-sandbox', () => ({ sandboxPurchaseCounts: mockSandboxCounts }))
+
 import { POST } from '@/app/api/iap/apple-notifications/route'
 
 function makeSignedPayload(payload: unknown): string {
@@ -60,7 +63,7 @@ function makeSignedPayload(payload: unknown): string {
 }
 
 
-function notification(notificationType: string, tx: Record<string, unknown>) {
+function notification(notificationType: string, tx: Record<string, unknown>, environment: 'Production' | 'Sandbox' = 'Production') {
   return POST(
     makeNextRequest('http://localhost/api/iap/apple-notifications', {
       method: 'POST',
@@ -72,7 +75,7 @@ function notification(notificationType: string, tx: Record<string, unknown>) {
           signedDate: Date.parse('2026-04-15T12:00:00.000Z'),
           data: {
             bundleId: 'com.hexbound.app',
-            environment: 'Production',
+            environment,
             signedTransactionInfo: makeSignedPayload({
               purchaseDate: Date.parse('2026-04-15T12:00:00.000Z'),
               ...tx,
@@ -338,5 +341,34 @@ describe('POST /api/iap/apple-notifications', () => {
 
     expect(response.status).toBe(200)
     expect(prismaMock.user.update).not.toHaveBeenCalled()
+  })
+
+  describe('a subscription bought in the sandbox', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      prismaMock.premiumSubscription.findFirst.mockResolvedValue({
+        id: 'sub-1', userId: 'user-1', productId: 'premium_pass_monthly', originalTransactionId: 'orig-sub',
+      })
+      mockSandboxCounts.mockResolvedValue(false)
+    })
+
+    it('is not renewed or paid for once test purchases are closed', async () => {
+      const response = await notification('DID_RENEW', renewalTx, 'Sandbox')
+      expect(response.status).toBe(200)
+      expect(mockSandboxCounts).toHaveBeenCalledWith('user-1')
+      expect(prismaMock.premiumSubscription.update).not.toHaveBeenCalled()
+      expect(prismaMock.user.update).not.toHaveBeenCalled()
+    })
+
+    it('still ends when Apple says so', async () => {
+      await notification('EXPIRED', renewalTx, 'Sandbox')
+      expect(prismaMock.premiumSubscription.update).toHaveBeenCalledWith({ where: { id: 'sub-1' }, data: { status: 'expired' } })
+    })
+
+    it('leaves a real renewal alone', async () => {
+      await notification('DID_RENEW', renewalTx)
+      expect(mockSandboxCounts).not.toHaveBeenCalled()
+      expect(prismaMock.user.update).toHaveBeenCalled()
+    })
   })
 })

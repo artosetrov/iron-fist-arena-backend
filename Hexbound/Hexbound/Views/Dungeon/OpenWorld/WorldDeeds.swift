@@ -27,13 +27,23 @@ struct WorldDeed: Identifiable, Equatable {
         name = spot.name
     }
 
+    private init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+
+    /// Your Outline (Art, 2026-12-28: "how do I interact with him, fight or talk?"): not a
+    /// spot but somebody who walks the land (`WorldFolkKind.shadow`), fought once a day for
+    /// pay against the hero's own copy.
+    static let outline = WorldDeed(id: "shadow", name: "Your Outline")
+
     /// Two spots go by another name in the prototype.
     private static let ids = ["chest": "wreck", "dice": "cross"]
 
     /// The places that are fights: the Crossroads, where another player's hero
     /// waits. The server's table says the same (`WorldDeedOffer.duel`); this is
     /// what the app knows while the server keeps the deeds shut.
-    private static let duels: Set<String> = ["cross"]
+    private static let duels: Set<String> = ["cross", "shadow"]
 
     /// Fought on the arena's dice board, not played on the page.
     func isDuel(_ offer: WorldDeedOffer?) -> Bool {
@@ -58,6 +68,7 @@ struct WorldDeed: Identifiable, Equatable {
         "ice": ("Find Your Own", "Know the faces in the ice."),
         "graves": ("Lay the Slabs", "A full row sinks."),
         "cross": ("The One Who Waits", "Another hero. One duel."),
+        "shadow": ("Yourself", "He strikes where you strike."),
         "mill": ("Millstones", "Grind like with like."),
         "camp": ("One Throw", "Past the guards. Stop in time."),
         "skull": ("The Dig", "The numbers lead to the bones."),
@@ -144,7 +155,8 @@ struct WorldDeedDay: Equatable {
     let nextGold: Int
 
     init(offers: [String: WorldDeedOffer], here: WorldDeedOffer) {
-        let unlocked = offers.values.filter(\.unlocked)
+        // Places only: the outline walks, he is not one of the round.
+        let unlocked = offers.values.filter { $0.unlocked && $0.id != WorldDeed.outline.id }
         let waiting = unlocked.filter { !$0.paidToday }
         func pay(_ offer: WorldDeedOffer) -> Int { offer.gold(at: offer.topNotch) }
         open = unlocked.count

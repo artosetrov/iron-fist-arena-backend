@@ -40,14 +40,14 @@ enum RoundZone {
 /// One side of the figure: your race and class on the left, theirs on the right.
 struct RoundFighterLook: Equatable {
     let asset: String
-    /// A monster has no half of its own yet: a dark figure stands in for it.
+    /// A monster has no half of its own yet: a dark figure stands in for it. The hero's outline is one.
     let isShade: Bool
 
     init(profile: FighterProfile?, isMonster: Bool) {
         let kind = profile?.characterClass ?? .warrior
         let origin = profile?.race ?? .human
         asset = "round-fighter-\((isMonster ? .human : origin).rawValue)-\(kind.rawValue)"
-        isShade = isMonster
+        isShade = isMonster || profile?.isOutline == true
     }
 }
 

@@ -115,7 +115,7 @@ describe('GET /api/world/deeds', () => {
     ]).findMany)
     const body = await (await get()).json()
     expect(body.open).toBe(true)
-    expect(body.deeds).toHaveLength(23)
+    expect(body.deeds).toHaveLength(24)
     expect(body.deeds.find((d: { id: string }) => d.id === 'cross')).toMatchObject({ paid_today: true, stamina_cost: 0, gold: 0, duel: true })
     expect(body.deeds.find((d: { id: string }) => d.id === 'camp')).toMatchObject({
       spot: 'The Bridge Camp', paid_today: false, stamina_cost: 10, gold: deedPay(worldDeed('camp')!, 30).gold, unlocked: true, duel: false,
