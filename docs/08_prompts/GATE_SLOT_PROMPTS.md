@@ -74,3 +74,7 @@ Nothing is lit or shaded in the files: the dark of the hero select, the shade on
 - **Doors, taller (edit of the first):** "Edit the reference image: make this two-leaf door much taller and narrower in proportion. The pair of leaves together must be one rectangle 2.7 times taller than wide, reaching from near the top of the picture to near the bottom, with seven arrow-headed iron straps on each leaf instead of five, evenly spaced. Keep the same vertical oak planks, the same iron frame with corner plates, the same ring handles at mid-height beside the seam, the same colours and ink lines, the same flat magenta background. Change nothing else." + the template. It came out 1 : 2.24, not 1 : 2.7: the leaves are kept in their own proportion and their sides go behind the jambs.
 
 Before these were painted the PR carried stand-ins for half a day: the stub of the raised portcullis repeated down, and the Gate of Trials' doors stretched out of their own planks. They are in git at `b04df6d1`.
+
+## Rats at the gate (2026-12-27)
+
+`gate-rat-1` … `-6` (`CityGate/`, 168×88 @3x): one run cycle, job `dfa1fe8b-ac8a-4403-92c9-0783b1c1db71` (first painted for the new title screen), cut off its green key by `python3 scripts/gate_rat_frames.py <rats.png>`. The onlookers are the townsfolk of the duel's stands (`DuelCrowd`), nothing new painted.
