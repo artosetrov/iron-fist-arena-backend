@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
+import { takenToday } from '@/lib/game/account-day'
 import { FINDS_FLAG, findMark, payingToday } from '@/lib/game/world-finds'
 
 /**
@@ -22,11 +23,9 @@ export async function GET(req: NextRequest) {
   try {
     if (!(await isFeatureOpen(FINDS_FLAG, user.id))) return NextResponse.json({ open: false, finds: [] })
     const now = new Date()
-    const ids = payingToday(user.id, now)
-    const marks = ids.map((id) => findMark(id, user.id, now))
-    const rows = await prisma.minigameSession.findMany({ where: { id: { in: marks } }, select: { id: true } })
-    const taken = new Set(rows.map((row) => row.id))
-    return NextResponse.json({ open: true, finds: ids.map((id, i) => ({ id, taken: taken.has(marks[i]) })) })
+    const lying = payingToday(user.id, now).map((id) => ({ id, mark: findMark(id)! }))
+    const taken = await takenToday(prisma, user.id, lying.map((f) => f.mark), now)
+    return NextResponse.json({ open: true, finds: lying.map(({ id, mark }) => ({ id, taken: taken.has(mark) })) })
   } catch (error) {
     console.error('world finds error:', error)
     return NextResponse.json({ error: 'Failed to load the finds' }, { status: 500 })

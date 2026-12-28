@@ -174,7 +174,8 @@ Gold and gems live on the account, so whatever pays them once or a few times a U
 - the daily tribute: one a day whichever hero opens the chest, one ladder of seven days and one streak for all of them (it used to be one for each hero);
 - the tavern's vial and find (R22);
 - a deed's pay and its notches (R20);
-- the rides of the Runaway Cart (R13).
+- the rides of the Runaway Cart (R13);
+- what lies about beyond the wall, and its gem of the week (R23).
 
 A new hero comes with a full bar of stamina, quests of his own and the Scavenger's first crate for nothing, so an account makes at most **10 heroes a UTC day** (`HEROES_A_DAY`), five at once as before.
 
@@ -560,7 +561,7 @@ Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. 
 - **One gem a week at most** per account (UTC, from Monday): the first nest or block of ice of the week holds it instead of gold; the next ones hold gold. About 4 a month against the R9.2 budget of 250–320.
 - The listening mushrooms pay nothing: they tell a rumour.
 
-Wallet reason `world_find`. The claim is a `minigame_sessions` row whose id is `world_find_<id>:<user>:<day>`, so the primary key is the guard. Guard: `tests/economy/world-finds-share.test.ts`.
+Wallet reason `world_find`. What was taken is remembered by the account, a mark for every place and one for the gem of the week (R6.7). Guard: `tests/economy/world-finds-share.test.ts`.
 
 ---
 
