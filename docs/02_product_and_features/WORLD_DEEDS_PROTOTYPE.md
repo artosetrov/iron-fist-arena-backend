@@ -58,6 +58,20 @@ pictures, everything explained so that it can be seen.
   (`g-*.js`): change a rule there and the step and its scene change with it.
 - While the rules are open over a game that has begun, its clock stands (`ctx.pause`). Games must keep time with `ctx.after` / `ctx.every` / `ctx.frame`, never with a bare `setTimeout`.
 
+## A win (2026-12-28)
+
+Art: "after a mini-game the win is not celebrated as after the arena, nor what you got and what progress". `js/win.js`,
+called by `ctx.win` for every game on the page:
+
+- The emblem comes at once, without waiting for the server: swords cross, the place's thing, pennants, the word is stamped.
+- Then the count, one after another: gold (coins fly in, the purse's total grows), XP (the hero's level bar, running over
+  on a level up), the ten notches (a new one is hammered in), today's round (places that have paid, gold still out there).
+- A tap anywhere brings it all to its end. Reduce Motion shows the end at once. Blows are felt: `{type: "haptic", kind}`.
+- Every number is the server's. The app adds to `server`: `top`, `next` and `day: { open, done, left, here }`
+  (`WorldDeedDay`, summed from the offers), and to `HX.reward`: `purse` and `hero: { level, had, need, to, have, toNeed }`.
+  A part that is missing is left out.
+- No trumpets: the fanfare is for achievements (`scripts/check_fanfare.py`).
+
 ## What a deed costs and pays (2026-12-26)
 
 The server owns it: `backend/src/lib/game/world-deeds.ts`, `/api/world/deeds`, ECONOMY_RULES R20, numbers in

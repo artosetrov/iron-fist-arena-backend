@@ -1210,6 +1210,14 @@ extension DarkFantasyTheme {
     static let talentFlavorFont = Font.custom("Georgia-Italic", size: 16)
 }
 
+// MARK: - The duel board drawn flat (`DiceNestBoard`, 2026-12-27)
+
+extension DarkFantasyTheme {
+    /// The wood of `DiceTableScene`'s board, and its front edge in the light.
+    static let duelBoard = Color(hex: 0x2B1B12)
+    static let duelBoardEdge = Color(hex: 0x4B3120)
+}
+
 // MARK: - Title crest (the living logo, 2026-12-19)
 //
 // The motto ribbon, the slate a hero presses out of, and the embers
