@@ -41,7 +41,7 @@ struct FaceDoorPreviewView: View {
                 case .nothing: EmptyView()
                 case .tavern: TavernDetailView()
                 case .talk(let stage): talk(stage)
-                case .stamp: QuestTakenStamp(quest: "The Door with a Face", onClose: {})
+                case .stamp: QuestTakenStamp(quest: "The Door with a Face", art: "door-face-shut", onClose: {})
                 case .cellar: FaceDoorCellarView()
                 case .shard: FaceDoorShardCard(isFromNest: false, onTake: {})
                 case .nest: KnotNestView(isLive: true, onHalf: {}, onDoor: {})

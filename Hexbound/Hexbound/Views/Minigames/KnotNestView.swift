@@ -53,15 +53,19 @@ struct KnotNestView: View {
                             .scaledToFit()
                             .frame(width: find.width)
                             .rotationEffect(.degrees(find.turn))
-                            .position(x: size.width * find.at.x, y: size.height * find.at.y)
                             .accessibilityLabel(find.purse == nil ? language("Half of the jaw", "Половина челюсти") : language("A purse", "Кошель"))
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction { take(find) }
+                            // Last: VoiceOver's frame is the thing, not the screen it is placed on.
+                            .position(x: size.width * find.at.x, y: size.height * find.at.y)
                     }
                     TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !isLive)) { timeline in
                         let now = timeline.date.timeIntervalSinceReferenceDate
-                        Canvas { context, _ in
-                            torch.draw(in: &context, size: size, now: now, finds: finds, calm: reduceMotion)
+                        ZStack(alignment: .topLeading) {
+                            Canvas { context, _ in
+                                torch.draw(in: &context, size: size, now: now, finds: finds, calm: reduceMotion)
+                            }
+                            flame(at: torch.head, now: reduceMotion ? 0 : now)
                         }
                         .onChange(of: timeline.date) {
                             if let found = torch.step(now: now, size: size, finds: finds) { take(found) }
@@ -102,6 +106,20 @@ struct KnotNestView: View {
             .padding(.bottom, LayoutConstants.spaceMD)
             .transition(.opacity)
         }
+    }
+
+    /// The fire of the braziers at the city gate, on the head of the torch.
+    private func flame(at head: CGPoint, now: Double) -> some View {
+        let fire = CGSize(width: 46, height: 82)
+        return Rectangle()
+            .fill(DarkFantasyTheme.bgAbyss)
+            .frame(width: fire.width, height: fire.height)
+            .colorEffect(ShaderLibrary.brazierFire(
+                // A small clock: the shader counts in single precision.
+                .float2(fire), .float(now.truncatingRemainder(dividingBy: 600)), .float(2.7)
+            ))
+            // The coals lie a little above the bottom edge of the rectangle.
+            .position(x: head.x, y: head.y + 4 - fire.height * (1 / 1.06 - 0.5))
     }
 
     private func take(_ find: NestFind) {
@@ -257,36 +275,18 @@ final class NestTorch {
             }
         }
 
-        drawTorch(in: &context, now: now, calm: calm)
+        drawTorch(in: &context)
     }
 
-    /// The torch itself hangs beside its light, clear of what it shows.
-    private func drawTorch(in context: inout GraphicsContext, now: Double, calm: Bool) {
-        let foot = CGPoint(x: light.x + 35, y: light.y + 40)
+    /// The head of the torch: beside its light, clear of what it shows and of the ring.
+    var head: CGPoint { CGPoint(x: light.x + 58, y: light.y + 56) }
+
+    /// The stick; its fire is a view of its own (`KnotNestView.flame`).
+    private func drawTorch(in context: inout GraphicsContext) {
         // Mirrored: the handle points away from the light, the head is under the flame.
         var stick = context
-        stick.translateBy(x: foot.x + 42, y: foot.y - 10)
+        stick.translateBy(x: head.x + 42, y: head.y - 10)
         stick.scaleBy(x: -1, y: 1)
         stick.draw(stick.resolve(Image("rush2-icon-torch")), in: CGRect(x: 0, y: 0, width: 54, height: 66))
-        let tongues: [(CGFloat, Color)] = [
-            (26, DarkFantasyTheme.btnOrangePrimary), (17, DarkFantasyTheme.btnOrangeBright), (9, DarkFantasyTheme.goldBright),
-        ]
-        for (index, tongue) in tongues.enumerated() {
-            let (q, colour) = tongue
-            let sway: Double = calm ? 0 : sin(now * 1000 / Double(83 + index * 13) + Double(index))
-            let leap: Double = calm ? 0 : sin(now * 18 + Double(index)) * 3
-            let lean = CGFloat(sway) * q * 0.18
-            let tall = q * 1.9 + CGFloat(leap)
-            var flame = Path()
-            flame.move(to: CGPoint(x: foot.x - q * 0.55, y: foot.y))
-            flame.addCurve(to: CGPoint(x: foot.x + lean, y: foot.y - tall),
-                           control1: CGPoint(x: foot.x - q * 0.8, y: foot.y - tall * 0.45),
-                           control2: CGPoint(x: foot.x - q * 0.15, y: foot.y - tall * 0.55))
-            flame.addCurve(to: CGPoint(x: foot.x + q * 0.55, y: foot.y),
-                           control1: CGPoint(x: foot.x + q * 0.2, y: foot.y - tall * 0.6),
-                           control2: CGPoint(x: foot.x + q * 0.8, y: foot.y - tall * 0.4))
-            flame.addQuadCurve(to: CGPoint(x: foot.x - q * 0.55, y: foot.y), control: CGPoint(x: foot.x, y: foot.y + q * 0.35))
-            context.fill(flame, with: .color(colour))
-        }
     }
 }

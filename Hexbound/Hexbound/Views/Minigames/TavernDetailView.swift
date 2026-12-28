@@ -101,7 +101,7 @@ struct TavernDetailView: View {
             if let card { cardView(card) }
 
             if isStamping {
-                QuestTakenStamp(quest: language("The Door with a Face", "Дверь с лицом")) {
+                QuestTakenStamp(quest: language("The Door with a Face", "Дверь с лицом"), art: "door-face-shut") {
                     withAnimation(.easeOut(duration: MotionConstants.fast)) { isStamping = false }
                     // She goes on from where the quest stands now.
                     open(TavernTalk.host("gretta", hero: hero))
@@ -117,7 +117,7 @@ struct TavernDetailView: View {
             }
         }
         .overlay(alignment: .top) { topScrim }
-        .overlay(alignment: .top) { purse }
+        .overlay(alignment: .top) { purse.opacity(isStamping ? 0 : 1) }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -139,6 +139,7 @@ struct TavernDetailView: View {
                         .subtleShadow()
                 }
                 .buttonStyle(.plain)
+                .steppedAside(isStamping)
                 .accessibilityHint(place == .hall ? language("About the tavern", "Про таверну") : "")
             }
         }
@@ -298,6 +299,8 @@ struct TavernDetailView: View {
                     .position(x: host.tab.x * scale, y: host.tab.y * scale)
                 if host.id == "gretta", hasQuest {
                     QuestSeal(side: 52)
+                        // In a talk the bubble wears it: two at once would point at two things.
+                        .opacity(talk == nil ? 1 : 0)
                         .position(x: host.tab.x * scale, y: host.tab.y * scale - 42)
                 }
             }
