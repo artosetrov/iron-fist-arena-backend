@@ -14,8 +14,13 @@ final class DailyQuestsViewModel {
     var bonusClaimedToday = false
     var errorMessage: String? = nil
 
-    // Claim reward modal — shown after any quest/bonus CLAIM
+    // Claim reward modal — shown after a quest's CLAIM
     var claimRewardConfig: ClaimRewardConfig?
+
+    /// The chest was claimed this moment: the finished board plays its ceremony once.
+    private(set) var boardPlays = false
+    /// A level-up waits for the board to finish.
+    private var boardHold: UUID?
 
     init(appState: AppState, cache: GameDataCache) {
         self.appState = appState
@@ -224,24 +229,18 @@ final class DailyQuestsViewModel {
         let reward = bonusReward
 
         // Optimistic — same contract as claimQuest.
-        bonusClaimedToday = true
         appState.cachedBonusClaimedToday = true
         cache.cacheDailyQuests(quests, bonusClaimed: true)
         let credit = appState.creditRewardOptimistically(gold: reward.gold, gems: reward.gems, xp: reward.xp)
         let hold = appState.holdLevelUpForCeremony()
-        let config = ClaimRewardConfig(
-            title: "Claimed!",
-            subtitle: "All quests completed",
-            goldReward: reward.gold,
-            gemsReward: reward.gems,
-            xpReward: reward.xp,
-            lootItems: [],
-            onDismiss: { [appState] in appState.releaseLevelUpHold(hold) },
-            family: .tribute,
-            tier: .silver,  // the day's bonus is worth more than any one quest
-            showsBalance: true  // credited just above
-        )
-        claimRewardConfig = config
+        boardHold = hold
+        // The board pays it out itself (`QuestBoardDone`): the wallet above it shows the
+        // old balance until the chest is open.
+        appState.currencyFlights.withhold(.gold, reward.gold)
+        appState.currencyFlights.withhold(.gems, reward.gems)
+        boardPlays = true
+        // Last: this is what turns the list into the board.
+        bonusClaimedToday = true
 
         let result = await service.claimBonus()
         isClaimingBonus = false
@@ -252,8 +251,9 @@ final class DailyQuestsViewModel {
             bonusClaimedToday = false
             appState.cachedBonusClaimedToday = false
             cache.cacheDailyQuests(quests, bonusClaimed: false)
-            if claimRewardConfig == config { claimRewardConfig = nil }
-            appState.releaseLevelUpHold(hold)
+            appState.currencyFlights.settle(.gold)
+            appState.currencyFlights.settle(.gems)
+            boardOver()
             return
         }
 
@@ -267,7 +267,13 @@ final class DailyQuestsViewModel {
             passivePointsAwarded: result.passivePointsAwarded,
             previousLevel: previousLevel
         )
-        if claimRewardConfig != config { appState.releaseLevelUpHold(hold) }
+    }
+
+    /// The board has played, or was left before its end: a level-up may come now.
+    func boardOver() {
+        boardPlays = false
+        if let boardHold { appState.releaseLevelUpHold(boardHold) }
+        boardHold = nil
     }
 
     // MARK: - Helpers

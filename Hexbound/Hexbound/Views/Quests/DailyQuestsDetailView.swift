@@ -8,23 +8,69 @@ struct DailyQuestsDetailView: View {
     @State private var burstQuestId: String?
     @State private var appearCount = 0
 
+    /// Every quest handed in and the chest taken: the board itself is the screen.
+    private var isPaid: Bool {
+        guard let vm else { return false }
+        return vm.allClaimed && vm.bonusClaimedToday
+    }
+
     var body: some View {
+        ZStack {
+            if isPaid, let vm {
+                QuestBoardDone(quests: vm.quests, bonus: vm.bonusReward, earnsXp: earnsXp,
+                               plays: vm.boardPlays, onOver: { vm.boardOver() })
+                    .transition(.opacity)
+            } else {
+                list
+            }
+        }
+        .claimRewardModal(config: Binding(
+            get: { vm?.claimRewardConfig },
+            set: { vm?.claimRewardConfig = $0 }
+        ))
+        .navigationBarBackButtonHidden(true)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        // The finished board has the hero's widget on top, and its medallion leads back.
+        .toolbar(isPaid ? .hidden : .visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                HubLogoButton()
+            }
+            .noGlassPlatter()
+            ToolbarItem(placement: .principal) {
+                Text("Daily Quests")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+        }
+        .onAppear {
+            if vm == nil { vm = DailyQuestsViewModel(appState: appState, cache: cache) }
+            appearCount += 1
+            SFXManager.shared.play(.scrollUnfurl)
+        }
+        .task(id: appearCount) {
+            // Reload quests every time view appears (e.g., after PvP/dungeon)
+            guard appearCount > 0 else { return }
+            await vm?.loadQuests()
+        }
+    }
+
+    /// The day's quests, still to do or to claim.
+    private var list: some View {
         ZStack {
             // The quest board's room (2026-12-20, canvas board Д1).
             ScreenBackdrop(image: "bg-quest-board")
 
             if let vm {
                 VStack(spacing: 0) {
-                    // Reset timer on a forged tag; "All Done!" carries its own.
-                    if !(vm.allClaimed && vm.bonusClaimedToday) || vm.quests.isEmpty {
-                        TimelineView(.periodic(from: .now, by: 60)) { _ in
-                            ForgedTag(text: "New quests in \(timeUntilReset())",
-                                      icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
-                        }
-                        .padding(.top, LayoutConstants.spaceSM)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
+                    // Reset timer on a forged tag.
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        ForgedTag(text: "New quests in \(QuestDay.untilReset())",
+                                  icon: "icon-hourglass", ink: DarkFantasyTheme.gold, height: 28)
                     }
+                    .padding(.top, LayoutConstants.spaceSM)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Daily quests reset: \(vm.resetTimeText)")
 
                     if vm.quests.isEmpty {
                         // No data to show. Decide between skeleton and error:
@@ -51,11 +97,6 @@ struct DailyQuestsDetailView: View {
                                 .padding(.vertical, LayoutConstants.spaceSM)
                             }
                         }
-                    } else if vm.allClaimed && vm.bonusClaimedToday {
-                        // "All Done!" ceremony — only when every quest is claimed
-                        // AND the bonus is already collected for today.
-                        allDoneCeremony(vm: vm)
-                            .transition(.opacity)
                     } else {
                         // Quest cards scroll; the daily chest stays pinned at
                         // the bottom so the "finish them all" goal is always in view.
@@ -81,67 +122,6 @@ struct DailyQuestsDetailView: View {
                 .transaction { $0.animation = nil }
             }
         }
-        .claimRewardModal(config: Binding(
-            get: { vm?.claimRewardConfig },
-            set: { vm?.claimRewardConfig = $0 }
-        ))
-        .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text("Daily Quests")
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-        }
-        .onAppear {
-            if vm == nil { vm = DailyQuestsViewModel(appState: appState, cache: cache) }
-            appearCount += 1
-            SFXManager.shared.play(.scrollUnfurl)
-        }
-        .task(id: appearCount) {
-            // Reload quests every time view appears (e.g., after PvP/dungeon)
-            guard appearCount > 0 else { return }
-            await vm?.loadQuests()
-        }
-    }
-
-    // MARK: - Quest Banner Art
-
-    /// Painted scene behind a quest card's title (2026-10-18,
-    /// `docs/08_prompts/QUEST_BANNERS_PROMPTS.md`): one per quest type, the
-    /// subject on the right, the left side dark for the text. nil for a type
-    /// without art — the banner keeps its plain fill.
-    private func questBannerAsset(for questType: String) -> String? {
-        switch questType {
-        case "pvp_wins":          return "quest-banner-pvp"
-        case "dungeons_complete": return "quest-banner-dungeon"
-        case "gold_spent":        return "quest-banner-shop"
-        case "item_upgrade":      return "quest-banner-upgrade"
-        case "consumable_use":    return "quest-banner-alchemy"
-        case "shell_game_play":   return "quest-banner-shell"
-        case "gold_mine_collect": return "quest-banner-mine"
-        default:                  return nil
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func timeUntilReset() -> String {
-        let now = Date()
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        guard let tomorrow = utc.date(byAdding: .day, value: 1, to: now),
-              let midnight = utc.date(from: utc.dateComponents([.year, .month, .day], from: tomorrow))
-        else { return "" }
-        let remaining = Int(midnight.timeIntervalSince(now))
-        let h = remaining / 3600
-        let m = (remaining % 3600) / 60
-        return "\(h)h \(m)m"
     }
 
     // MARK: - Layout
@@ -298,7 +278,7 @@ struct DailyQuestsDetailView: View {
         ZStack {
             DarkFantasyTheme.bgTertiary
 
-            if let art = questBannerAsset(for: quest.type) {
+            if let art = quest.bannerArt {
                 // Pinned right so the subject is never the part that's cropped.
                 Color.clear
                     .overlay(alignment: .trailing) {
@@ -441,7 +421,7 @@ struct DailyQuestsDetailView: View {
 
                     if vm.bonusClaimedToday {
                         TimelineView(.periodic(from: .now, by: 60)) { _ in
-                            Text("Claimed · next chest in \(timeUntilReset())")
+                            Text("Claimed · next chest in \(QuestDay.untilReset())")
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.textStatusGood)
                         }
@@ -487,58 +467,5 @@ struct DailyQuestsDetailView: View {
         .padding(.bottom, LayoutConstants.spaceXS)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Daily chest, \(vm.claimedCount) of \(vm.quests.count) quests claimed")
-    }
-
-    // MARK: - All Done Ceremony
-
-    /// Celebratory state shown when every quest is claimed AND the daily bonus has been collected.
-    /// Uses a large victory asset instead of a plain SF Symbol and reuses the ornamental card system.
-    @ViewBuilder
-    private func allDoneCeremony(vm: DailyQuestsViewModel) -> some View {
-        ScrollView {
-            VStack(spacing: LayoutConstants.spaceLG) {
-                Spacer(minLength: LayoutConstants.spaceXL)
-
-                // Hero asset — large victory artwork
-                Image("result-victory")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(maxWidth: 280)
-                    .shadow(color: DarkFantasyTheme.gold.opacity(0.35), radius: 24)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 12, y: 6)
-                    .accessibilityLabel("All daily quests completed")
-
-                // Ornamental title + subtitle
-                OrnamentalTitle(
-                    "All Done!",
-                    subtitle: "You've claimed every quest and today's bonus."
-                )
-
-                // Reset countdown card
-                VStack(spacing: LayoutConstants.spaceXS) {
-                    Text("New quests in")
-                        .font(DarkFantasyTheme.uiLabel)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        .textCase(.uppercase)
-                        .tracking(1.5)
-
-                    TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        Text(timeUntilReset())
-                            .font(DarkFantasyTheme.numeral)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-                            .monospacedDigit()
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, LayoutConstants.spaceLG)
-                .padding(.horizontal, LayoutConstants.spaceLG)
-                .forgedPanel(glow: DarkFantasyTheme.goldGlow)
-                .padding(.horizontal, LayoutConstants.screenPadding)
-
-                Spacer(minLength: LayoutConstants.spaceXL)
-            }
-            .frame(maxWidth: .infinity)
-        }
     }
 }

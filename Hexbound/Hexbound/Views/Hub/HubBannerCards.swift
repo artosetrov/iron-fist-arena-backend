@@ -408,7 +408,7 @@ struct QuestRewardWidget: View {
         Button {
             SFXManager.shared.play(.uiTap)
             HapticManager.medium()
-            appState.mainPath.append(AppRoute.dailyQuests)
+            appState.openQuests()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
                 questStud

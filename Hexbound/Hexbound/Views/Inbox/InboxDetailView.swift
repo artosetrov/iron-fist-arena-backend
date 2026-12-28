@@ -174,7 +174,7 @@ struct InboxDetailView: View {
                 title: "No news yet",
                 message: "Gifts and announcements from the Game Master arrive here. Rewards wait inside the letter until you claim them.",
                 actionLabel: "See Daily Quests",
-                action: { appState.mainPath.append(AppRoute.dailyQuests) }
+                action: { appState.openQuests() }
             )
         }
     }

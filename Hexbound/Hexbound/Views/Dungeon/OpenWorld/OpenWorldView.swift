@@ -595,7 +595,7 @@ struct OpenWorldView: View {
                 HudCircle(icon: figurine, label: "Back to your hero") { backToHero(vm) }
                     .modifier(StepsAway(isAway: isCrowded(circles: 2, layout: layout)))
             }
-            VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
+            VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(place: .map) }
                 .modifier(StepsAway(isAway: atlas.land != nil
                     ? atlas.layout.cardMeetsRail
                     : atlas.isOpen ? false : isCrowded(circles: stage.isFar ? 6 : 5, layout: layout)))
