@@ -476,6 +476,9 @@ struct OpenWorldView: View {
             onGate: enterCity
         ))
         .frame(width: layout.size.width, height: layout.size.height)
+        // Under the map of the whole world nothing here can be seen: VoiceOver
+        // still read every pin of it (QA 2026-12-28).
+        .accessibilityHidden(atlas.isOpen)
 
         scrims(layout: layout)
 
@@ -485,6 +488,7 @@ struct OpenWorldView: View {
         }
         .opacity(selection == nil && meeting == nil && opening == nil && hasArrived ? 1 : 0)
         .allowsHitTesting(selection == nil && meeting == nil)
+        .accessibilityHidden(atlas.isOpen)
 
         WorldAtlasView(atlas: atlas, here: .map) {
             var cut = Transaction()
