@@ -193,11 +193,13 @@ struct AppearanceEditorDetailView: View {
             framesVM?.isAsking = true
         case .hall(let entry):
             tabIndex = Tab.halls.rawValue
+            hallsVM?.showsUnsoldHalls = true
             hallsVM?.halls = [entry]
             hallsVM?.pick(entry.key)
             hallsVM?.isAsking = true
         case .shelf(let entries):
             tabIndex = Tab.halls.rawValue
+            hallsVM?.showsUnsoldHalls = true
             hallsVM?.halls = entries
             hallsVM?.pick(entries.first?.key)
         }

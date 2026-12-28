@@ -184,8 +184,17 @@ final class HeroHallsViewModel {
     var wornKey: String? { character?.heroHall }
     var level: Int { character?.level ?? 1 }
 
+    /// Every hall this build can draw. One for money is shown once the App Store sells
+    /// it (or it is his): with no product there is nothing behind its button.
     var visibleHalls: [HeroHallEntry] {
-        halls.filter { UIImage(named: HeroHall.asset($0.key)) != nil }
+        halls.filter { UIImage(named: HeroHall.asset($0.key)) != nil && ($0.source.kind != "iap" || $0.owned || isSold($0)) }
+    }
+
+    /// The dev pictures have no App Store.
+    var showsUnsoldHalls = false
+
+    private func isSold(_ entry: HeroHallEntry) -> Bool {
+        showsUnsoldHalls || hasPrices && Self.product(of: entry).flatMap { StoreKitService.shared.product(for: $0) } != nil
     }
 
     func status(of entry: HeroHallEntry) -> HeroHallStatus {

@@ -56,15 +56,6 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Reward description text
-    var rewardText: String {
-        switch self {
-        case .firstBattle:    return "50 Gold + 25 XP"
-        case .gearUp:         return "100 Gold"
-        case .exploreDungeon: return "3 Gems"
-        }
-    }
-
     /// NPC dialog for this step
     var npcDialog: String {
         switch self {
@@ -73,7 +64,7 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
         case .gearUp:
             return "Well done! Now visit the Shop and equip something useful. Even the simplest armor is better than bare skin!"
         case .exploreDungeon:
-            return "You're getting stronger! The Dungeons hold rare treasures and powerful foes. Complete Floor 1 to earn Gems."
+            return "You're getting stronger! The Dungeons hold rare treasures and powerful foes. Complete Floor 1 to break the last seal."
         }
     }
 
@@ -86,16 +77,25 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Reward tiles on the gate screen. Mirrors `rewardText`.
-    var rewardGold: Int {
+    /// The Hub quest that pays for this trial (server: `TUTORIAL_QUESTS`). The gate pays
+    /// nothing itself: its tiles used to promise gold, XP and gems that no one granted
+    /// (QA 2026-12-27). nil = no quest for one fight, the fight pays for itself.
+    var questId: String? {
         switch self {
-        case .firstBattle:    return 50
-        case .gearUp:         return 100
-        case .exploreDungeon: return 0
+        case .firstBattle:    return nil
+        case .gearUp:         return "equip_gear"
+        case .exploreDungeon: return "first_dungeon"
         }
     }
-    var rewardXP: Int { self == .firstBattle ? 25 : 0 }
-    var rewardGems: Int { self == .exploreDungeon ? 3 : 0 }
+
+    /// What the trial brings when no quest pays for it (or it has paid already).
+    var gateSpoils: String? {
+        switch self {
+        case .firstBattle:    return "Every arena fight pays gold and XP, a lost one too."
+        case .gearUp:         return nil
+        case .exploreDungeon: return "A beaten boss pays gold and XP."
+        }
+    }
 
     /// Name of the trial on the Gate of Trials screen.
     var trialName: String {
@@ -523,6 +523,22 @@ final class TutorialManager {
     private func persistFTUE() {
         defaults.set(Array(ftueCompleted), forKey: ftueDoneKey)
         defaults.set(ftueDismissed, forKey: ftueDismissedKey)
+    }
+
+    /// Gold the Hub quest behind this trial still owes: the server's own number, 0 once
+    /// it is claimed, was paid on another hero, or the quest has not been handed out.
+    func questGold(for objective: FTUEObjective) -> Int {
+        guard let id = objective.questId,
+              let quest = tutorialQuests.first(where: { $0.questId == id }), !quest.rewardClaimed
+        else { return 0 }
+        return quest.rewards?.gold ?? 0
+    }
+
+    /// Gold of the trials' quests that are done and not claimed yet.
+    var ftueGoldToClaim: Int {
+        FTUEObjective.allCases
+            .filter { objective in tutorialQuests.contains { $0.questId == objective.questId && $0.isCompleted } }
+            .reduce(0) { $0 + questGold(for: $1) }
     }
 
     // MARK: - Server-Synced Tutorial (Hard Guided + Quests)
