@@ -198,7 +198,7 @@ async function wonEveryDeed(db: Db, userId: string): Promise<boolean> {
     select: { secretData: true },
   })
   const won = new Set(rows.map((r) => parseDeedGo(r.secretData)?.deed))
-  return WORLD_DEEDS.every((d) => won.has(d.id))
+  return WORLD_DEEDS.every((d) => d.walker || won.has(d.id))
 }
 
 /**

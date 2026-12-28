@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { checkDuelGo, DEED_MATCH_TYPE, DEED_RIVAL_BANDS, pickDeedRival, rivalView, rivalsOfNotch } from '@/lib/game/deed-duel'
+import { isOutlineMatch, OUTLINE_ID, OUTLINE_NAME, outlineOf, checkDuelGo, DEED_MATCH_TYPE, DEED_RIVAL_BANDS, pickDeedRival, rivalView, rivalsOfNotch } from '@/lib/game/deed-duel'
 import { WORLD_DEEDS, deedTable, parseDeedGo } from '@/lib/game/world-deeds'
 
 const hero = { id: 'hero', userId: 'me', level: 20 }
@@ -14,10 +14,10 @@ function world(answers: Array<Array<ReturnType<typeof rival>>>) {
 }
 
 describe('the places that are fights', () => {
-  it('is the Crossroads and nothing else, and the table tells the app so', () => {
-    expect(WORLD_DEEDS.filter((d) => d.duel).map((d) => d.id)).toEqual(['cross'])
+  it('are the Crossroads and Your Outline, and the table tells the app so', () => {
+    expect(WORLD_DEEDS.filter((d) => d.duel).map((d) => d.id)).toEqual(['cross', 'shadow'])
     const rows = deedTable(30, new Set())
-    expect(rows.filter((r) => r.duel).map((r) => r.id)).toEqual(['cross'])
+    expect(rows.filter((r) => r.duel).map((r) => r.id)).toEqual(['cross', 'shadow'])
   })
 
   it('files its fights under their own match type', () => {
@@ -136,5 +136,18 @@ describe('the notches of the Crossroads', () => {
     expect((await pickDeedRival(db, hero, () => 0.99))?.id).toBe('b')
     const again = world([[rival('b', 22), rival('a', 19)]])
     expect((await pickDeedRival(again.db, hero, () => 0.99, 1))?.id).toBe('a')
+  })
+})
+
+describe('Your Outline', () => {
+  it('is the hero himself under another id, name and owner', () => {
+    const self = { ...rival('hero', 20), userId: 'me', avatar: 'orc-tank-1' }
+    expect(outlineOf(self)).toEqual({ ...self, id: OUTLINE_ID, userId: OUTLINE_ID, characterName: OUTLINE_NAME })
+  })
+
+  it('is known by the match\'s snapshot', () => {
+    expect(isOutlineMatch({ kind: 'outline' })).toBe(true)
+    expect(isOutlineMatch({ kind: 'bot' })).toBe(false)
+    expect(isOutlineMatch(null)).toBe(false)
   })
 })

@@ -29,7 +29,7 @@ import { isBlockedPair } from '@/lib/game/blocks'
 import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY } from '@/lib/game/friendly-duel'
 import { normalizeReferralCode } from '@/lib/game/tutorial'
 import { freeRematchSpentToday, isFreeRematchOf, REMATCH_SELECT, spendFreeRematch } from '@/lib/game/free-rematch'
-import { checkDuelGo } from '@/lib/game/deed-duel'
+import { checkDuelGo, OUTLINE_ID, outlineOf } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
 import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
@@ -198,6 +198,8 @@ export async function POST(req: NextRequest) {
     const isFriendly = matchKind === 'friendly'
     // The fight of a place beyond the wall: its go has paid for it.
     const isDeed = matchKind === 'deed'
+    // The hero's own copy: he has no row of his own (lib/game/deed-duel.ts).
+    const isOutline = isDeed && opponent_id === OUTLINE_ID
 
     // Today's free rematch of a duel lost by a hair: an arena fight, only free.
     const rematchOf = typeof rematch_of === 'string' && rematch_of.length > 0 ? rematch_of : null
@@ -248,14 +250,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const [attacker, defender] = await Promise.all([
+    const [attacker, found] = await Promise.all([
       prisma.character.findUnique({ where: { id: character_id }, select }),
-      opponentType === 'pvp'
+      opponentType === 'pvp' && !isOutline
         ? prisma.character.findUnique({ where: { id: opponent_id }, select })
         : Promise.resolve(null),
     ])
     if (!attacker) return NextResponse.json({ error: 'Character not found' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    const defender = isOutline ? outlineOf(attacker) : found
     if (opponentType === 'pvp' && !defender) {
       return NextResponse.json({ error: 'Opponent not found' }, { status: 409 })
     }
@@ -481,16 +484,18 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // Whose numbers, runes and gear the other side fights with.
+    const defenderSource = isOutline ? attacker.id : defender?.id
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
     const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
-      opponentType === 'pvp' && defender ? loadCombatCharacter(defender.id) : Promise.resolve(null),
+      opponentType === 'pvp' && defenderSource ? loadCombatCharacter(defenderSource) : Promise.resolve(null),
       getDiceConfig(),
       isFriendly ? Promise.resolve(emptyLoadout()) : loadDiceLoadout(attacker.id, attacker.class, attacker.level),
       opponentType === 'pvp' && defender
-        ? loadDiceLoadout(defender.id, defender.class, defender.level)
+        ? loadDiceLoadout(isOutline ? attacker.id : defender.id, defender.class, defender.level)
         : Promise.resolve(null),
       // Sets, weapon traits and slot effects: not in a friendly duel (even
       // sides) nor in the Descent (its numbers come from the run).
@@ -498,7 +503,7 @@ export async function POST(req: NextRequest) {
         ? Promise.resolve(null)
         : loadFightGear(prisma, attacker.id),
       opponentType === 'pvp' && defender && !isFriendly
-        ? loadFightGear(prisma, defender.id)
+        ? loadFightGear(prisma, isOutline ? attacker.id : defender.id)
         : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
@@ -532,7 +537,7 @@ export async function POST(req: NextRequest) {
             avatar: descentCombat.art,
           }
         : opponentType === 'pvp' && defender && loadedDefenderStats
-        ? loadedDefenderStats
+        ? (isOutline ? { ...loadedDefenderStats, id: defender.id, name: defender.characterName } : loadedDefenderStats)
         : opponentType === 'dungeon_boss' && dungeonBoss
           ? dungeonEnemyToCharacterStats(dungeonBoss)
           : beast
@@ -700,7 +705,10 @@ export async function POST(req: NextRequest) {
                 ? { descent_seq: descentState.seq, descent_mob: descentCombat.key, descent_kind: descentCombat.kind }
                 : {}),
             }
-          : null
+          : isOutline
+            ? { kind: 'outline', id: defenderStats.id, character_name: defenderStats.name, class: defenderStats.class,
+                level: defenderStats.level, avatar: attacker.avatar, max_hp: defenderStats.maxHp }
+            : null
 
       const matchTypeForDb =
         opponentType === 'bot'
@@ -713,7 +721,7 @@ export async function POST(req: NextRequest) {
         data: {
           id: matchId,
           player1Id: attacker.id,
-          player2Id: opponentType === 'pvp' && defender ? defender.id : null,
+          player2Id: opponentType === 'pvp' && defender && !isOutline ? defender.id : null,
           player1RatingBefore: attacker.pvpRating,
           player1RatingAfter: attacker.pvpRating,   // updated on /complete
           player2RatingBefore: defender?.pvpRating ?? attacker.pvpRating,

@@ -1183,6 +1183,8 @@ struct FighterProfile: Equatable, Sendable {
     var hall: String? = nil
     /// The nests he laid round his dice (`DiceNest` key); nil = his hall's.
     var nest: String? = nil
+    /// The hero's own copy (`WorldDeed.outline`, `OUTLINE_ID` on the server): his face, all in shadow.
+    var isOutline: Bool { id == "npc_outline" }
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
     /// His race, read off his skin when nobody sent it; a stranger counts as human.

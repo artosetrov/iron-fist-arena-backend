@@ -608,6 +608,7 @@ struct DiceBattleView: View {
             shakeTrigger: vm.portraitShakes[side] ?? 0,
             subtitleOverride: bossHere.map { "BOSS · LV \($0.level)" }
         )
+        .inShadow(!player && vm.defenderProfile?.isOutline == true)
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)
         // Beaten: the colour goes out of them.

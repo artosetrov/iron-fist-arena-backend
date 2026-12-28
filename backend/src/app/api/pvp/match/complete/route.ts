@@ -52,7 +52,7 @@ import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
-import { findDuelGo } from '@/lib/game/deed-duel'
+import { findDuelGo, isOutlineMatch, outlineOf } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
 import { DEED_FLAG, parseDeedGo, worldDeed } from '@/lib/game/world-deeds'
 import { isFeatureOpen } from '@/lib/game/feature-flags'
@@ -238,8 +238,10 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const isFriendlyMatch = matchKind === 'friendly'
     // The fight of a place beyond the wall (lib/game/deed-duel.ts).
     const isDeedMatch = matchKind === 'deed'
+    // Against the hero's own copy, who has no row of his own.
+    const isOutline = isDeedMatch && isOutlineMatch(match.opponentSnapshot)
 
-    if (isPvp && !match.player2Id) {
+    if (isPvp && !match.player2Id && !isOutline) {
       return NextResponse.json(
         { error: 'Player-vs-player opponent missing' },
         { status: 409 },
@@ -280,7 +282,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
     } as const
     // Both fighters in one round trip; the checks below keep their order.
-    const [attacker, defender] = await Promise.all([
+    const [attacker, found] = await Promise.all([
       prisma.character.findUnique({ where: { id: match.player1Id }, select }),
       isPvp && match.player2Id
         ? prisma.character.findUnique({ where: { id: match.player2Id }, select })
@@ -289,6 +291,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     if (!attacker) return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     if (attacker.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
+    const defender = isOutline ? outlineOf(attacker) : found
     if (isPvp && !defender) {
       return NextResponse.json({ error: 'Characters missing' }, { status: 409 })
     }
@@ -380,9 +383,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const winnerId = attackerWon ? attacker.id : defenderProxy.id
     const loserId  = attackerWon ? defenderProxy.id : attacker.id
     const winnerCharacterId =
-      attackerWon ? attacker.id : (isPvp && defender ? defender.id : null)
+      attackerWon ? attacker.id : (isPvp && defender && !isOutline ? defender.id : null)
     const loserCharacterId =
-      attackerWon ? (isPvp && defender ? defender.id : null) : attacker.id
+      attackerWon ? (isPvp && defender && !isOutline ? defender.id : null) : attacker.id
 
     // A friendly duel (a friend's link): nothing is at stake, so only the match
     // row closes and both heroes read the result in their mail.
@@ -474,7 +477,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
           const closed = await tx.pvpMatch.updateMany({
             where: { id: match.id, status: 'in_progress' },
             data: {
-              winnerId, loserId,
+              winnerId: winnerCharacterId, loserId: loserCharacterId,
               combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
               turnsTaken: combat_log.length,
               goldReward: result.paid.gold,

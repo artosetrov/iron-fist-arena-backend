@@ -524,7 +524,10 @@ struct OpenWorldView: View {
                     HapticManager.selection()
                     isJournalOpen = true
                 },
-                onClose: endMeeting
+                onClose: endMeeting,
+                offer: fightOffer(meeting),
+                isOpening: deedOpening != nil,
+                onFight: { takeOn(.outline, offer: fightOffer(meeting)) }
             )
             .id(meeting.id)
             .frame(height: layout.size.height, alignment: .bottom)
@@ -578,7 +581,7 @@ struct OpenWorldView: View {
     /// So many circles do not fit over the card that is up.
     private func isCrowded(circles: Int, layout: WorldLayout) -> Bool {
         if let selection { return !layout.fits(circles: circles, over: layout.cardHeight(shape(of: selection))) }
-        return meeting != nil && !layout.fits(circles: circles, over: WorldFolkCard.height)
+        return meeting != nil && !layout.fits(circles: circles, over: cardHeight(meeting))
     }
 
     /// The map of the world, then what the city has too. Seen from afar, the way back
@@ -1298,11 +1301,21 @@ struct OpenWorldView: View {
         return true
     }
 
+    /// Whoever can be fought, and what the server asks for it. Nothing while the deeds are shut.
+    private func fightOffer(_ meeting: WorldMeeting?) -> WorldDeedOffer? {
+        guard meeting?.kind == .shadow else { return nil }
+        return vm?.deeds?[WorldDeed.outline.id]
+    }
+
+    private func cardHeight(_ meeting: WorldMeeting?) -> CGFloat {
+        WorldFolkCard.height + (fightOffer(meeting) == nil ? 0 : WorldFolkCard.fightRow)
+    }
+
     private func begin(_ next: WorldMeeting, at point: CGPoint) {
         closeCard()
         withAnimation(.easeOut(duration: MotionConstants.fast)) { meeting = next }
         guard let measured else { return }
-        stage.keep(point, above: WorldFolkCard.height + measured.cardBottom, below: measured.heroBottom + LayoutConstants.spaceXL)
+        stage.keep(point, above: cardHeight(next) + measured.cardBottom, below: measured.heroBottom + LayoutConstants.spaceXL)
     }
 
     private func endMeeting() {
