@@ -50,51 +50,33 @@ final class CharacterViewModel {
 
     // MARK: - Derived Stat Helpers
 
-    /// Primary derived stat label with its current (preview) value, updates live as you allocate
-    func primaryDerivedLabel(for stat: StatType) -> String {
+    /// What a stat gives now, worn gear included, live as points are placed.
+    /// HP, armor and resist start from the server's own numbers, which hold the
+    /// gear; damage, crit and dodge are counted (`HeroMath`).
+    func primaryDerivedLabel(for stat: StatType, gear: [String: Int]) -> String {
         guard let char = appState.currentCharacter else { return "" }
-
-        let str = currentValue(for: .strength)
-        let agi = currentValue(for: .agility)
-        let vit = currentValue(for: .vitality)
-        let end = currentValue(for: .endurance)
-        let int_ = currentValue(for: .intelligence)
-        let wis = currentValue(for: .wisdom)
-        let luk = currentValue(for: .luck)
-        let cha = currentValue(for: .charisma)
+        let math = HeroMath(of: char, gear: gear, extra: pendingChanges)
+        func added(_ stat: StatType) -> Int { pendingChanges[stat] ?? 0 }
+        let armor = (char.armor ?? 0) + added(.endurance) * 2 + Int(Double(added(.strength)) * 0.5)
+        let resist = (char.magicResist ?? 0) + added(.wisdom) * 2 + Int(Double(added(.intelligence)) * 0.5)
 
         switch stat {
         case .strength:
-            switch char.characterClass {
-            case .warrior: return "Damage \(Int(Double(str) * 1.9) + char.level * 2)"
-            case .tank:    return "Damage \(Int(Double(str) * 1.2) + char.level * 2)"
-            default:       return "Armor \(end * 2 + Int(Double(str) * 0.5))"
-            }
+            return [.warrior, .tank].contains(char.characterClass) ? "Damage \(math.damage)" : "Armor \(armor)"
         case .agility:
-            if char.characterClass == .rogue {
-                return "Damage \(Int(Double(agi) * 1.5) + char.level * 2)"
-            }
-            return String(format: "Dodge %.1f%%", Double(agi) * 0.3)
+            return char.characterClass == .rogue ? "Damage \(math.damage)" : String(format: "Dodge %.1f%%", math.dodge)
         case .vitality:
-            // Gear Max HP rides on top of the stat formula: the card said
-            // 170 while the bar said 180 with a +10 robe on (QA 2026-12-20,
-            // B29). The server's maxHp holds the gear; the saved stats don't.
-            let saved = 80 + (char.vitality ?? 0) * 5 + (char.endurance ?? 0) * 3
-            let gearHp = max(0, char.maxHp - saved)
-            return "HP \(80 + vit * 5 + end * 3 + gearHp)"
+            return "HP \(char.maxHp + added(.vitality) * 5 + added(.endurance) * 3)"
         case .endurance:
-            return "Armor \(end * 2 + Int(Double(str) * 0.5))"
+            return "Armor \(armor)"
         case .intelligence:
-            if char.characterClass == .mage {
-                return "M.Dmg \(Int(Double(int_) * 1.5) + char.level * 2)"
-            }
-            return "M.Resist \(wis * 2 + Int(Double(int_) * 0.5))"
+            return char.characterClass == .mage ? "M.Dmg \(math.damage)" : "M.Resist \(resist)"
         case .wisdom:
-            return "M.Resist \(wis * 2 + Int(Double(int_) * 0.5))"
+            return "M.Resist \(resist)"
         case .luck:
-            return String(format: "Crit %.1f%%", Double(luk) * 0.5)
+            return String(format: "Crit %.1f%%", math.crit)
         case .charisma:
-            return "Gold +\(cha)%"
+            return "Gold +\(currentValue(for: .charisma))%"
         }
     }
 
@@ -114,16 +96,16 @@ final class CharacterViewModel {
         case .strength:
             var r: [String] = []
             switch char.characterClass {
-            case .warrior: r.append("+\(fmt(1.9 * n)) Dmg")
-            case .tank:    r.append("+\(fmt(1.2 * n)) Dmg")
+            case .warrior: r.append("+\(fmt(HeroMath.warriorDamage * n)) Dmg")
+            case .tank:    r.append("+\(fmt(HeroMath.tankDamage * n)) Dmg")
             default: break
             }
             r.append("+\(fmt(0.5 * n)) Armor")
             return r
         case .agility:
             var r: [String] = []
-            if char.characterClass == .rogue { r.append("+\(fmt(1.5 * n)) Dmg") }
-            r.append("+\(fmt(0.3 * n))% Dodge")
+            if char.characterClass == .rogue { r.append("+\(fmt(HeroMath.rogueDamage * n)) Dmg") }
+            r.append("+\(fmt(HeroMath.dodgePerAgility * n))% Dodge")
             return r
         case .vitality:
             return ["+\(fmt(5 * n)) HP"]
@@ -131,13 +113,13 @@ final class CharacterViewModel {
             return ["+\(fmt(3 * n)) HP", "+\(fmt(2 * n)) Armor"]
         case .intelligence:
             var r: [String] = []
-            if char.characterClass == .mage { r.append("+\(fmt(1.5 * n)) Dmg") }
+            if char.characterClass == .mage { r.append("+\(fmt(HeroMath.mageDamage * n)) Dmg") }
             r.append("+\(fmt(0.5 * n)) M.Resist")
             return r
         case .wisdom:
             return ["+\(fmt(2 * n)) M.Resist"]
         case .luck:
-            return ["+\(fmt(0.5 * n))% Crit"]
+            return ["+\(fmt(HeroMath.critPerLuck * n))% Crit"]
         case .charisma:
             return ["+\(fmt(n))% Gold"]
         }

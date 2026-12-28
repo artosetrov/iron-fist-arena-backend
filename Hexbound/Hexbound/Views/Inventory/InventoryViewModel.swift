@@ -681,11 +681,17 @@ final class InventoryViewModel {
             ?? canonicalPrimarySlot(for: item.itemType.rawValue).map { [$0] }
             ?? []
         guard let first = candidates.first else { return nil }
+        // A two-handed weapon knows only the main hand.
+        if isTwoHandedWeapon(item) { return first }
         let occupied = Set(items.compactMap { other -> String? in
             guard other.id != item.id, other.isEquipped == true else { return nil }
             return other.equippedSlot
         })
         return candidates.first { !occupied.contains($0) } ?? first
+    }
+
+    private static func isTwoHandedWeapon(_ item: Item) -> Bool {
+        item.itemType == .weapon && item.isTwoHanded == true
     }
 
     private func applyOptimisticEquip(_ item: Item) {
@@ -700,10 +706,12 @@ final class InventoryViewModel {
         // explicit `equippedSlot` so the card never matches it twice.
         guard let slot = predictedSlot(for: item, in: items) else { return items }
 
-        let isTwoHanded = item.itemType == .weapon && item.isTwoHanded == true
-        let mainHandIsTwoHanded = slot == "relic"
-            && item.itemType == .weapon
-            && items.contains { $0.isEquipped == true && $0.equippedSlot == "weapon" && $0.itemType == .weapon && $0.isTwoHanded == true }
+        // A two-handed weapon in one hand leaves nothing for the other, whatever
+        // goes there: a weapon, a shield or a relic.
+        let otherHand: String? = slot == "relic" ? "weapon" : slot == "weapon" ? "relic" : nil
+        let takesBothHands = isTwoHandedWeapon(item) || items.contains {
+            $0.isEquipped == true && $0.equippedSlot == otherHand && isTwoHandedWeapon($0)
+        }
 
         return items.map { existing in
             var updated = existing
@@ -712,8 +720,7 @@ final class InventoryViewModel {
                 updated.equippedSlot = slot
             } else if existing.isEquipped == true, let occupiedSlot = existing.equippedSlot {
                 let displaced = occupiedSlot == slot
-                    || (isTwoHanded && occupiedSlot == "relic")
-                    || (mainHandIsTwoHanded && occupiedSlot == "weapon")
+                    || (takesBothHands && occupiedSlot == otherHand)
                 if displaced {
                     updated.isEquipped = false
                     updated.equippedSlot = nil
