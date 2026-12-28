@@ -788,7 +788,7 @@ extension AppState {
     func leaveQuests() {
         guard !mainPath.isEmpty else { return }
         switch questsPlace {
-        case .map: mainPath.removeLast(1)
+        case .map, .fight: mainPath.removeLast(1)
         case .city: mainPath = NavigationPath()
         }
     }
