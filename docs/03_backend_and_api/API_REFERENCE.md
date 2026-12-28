@@ -202,7 +202,9 @@ Runs live in `dungeon_runs` with `difficulty = rush`, `dungeon_id = 'descent'`, 
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| POST | /dungeon-rush/v2/start | Yes | Start a run (30 stamina) or resume the active one → `{ resumed, view }` |
+| POST | /dungeon-rush/v2/start | Yes | Start a run (30 stamina) or resume the active one → `{ resumed, view }`. `door: true` from an app that shows the door with a face: 409 `DOOR_SHUT` until its quest is done, and the first run after it is free (`stamina_cost: 0`) |
+| GET | /quests/face-door?character_id= | Yes | The quest that opens the Descent → `{ quest: { stage, shards[2], purses[2], free_descent, boss } }`; stages `locked`, `offered`, `taken`, `knot_slain`, `jaw_whole`, `open` (`lib/game/face-door.ts`) |
+| POST | /quests/face-door | Yes | `{ character_id, action: take \| shard \| purse \| open, place? }` → `{ quest, paid?, gold? }`; 409 `NOT_YET` before its time. The Knot is fought by `/pvp/match/start` with `opponent_type: quest_boss`, `opponent_id: the_knot` |
 | GET | /dungeon-rush/v2/state?character_id= | Yes | Active run → `{ active, view }` |
 | POST | /dungeon-rush/v2/act | Yes | One action `{ character_id, run_id, seq, action, node_id?, i?, k? }` → `{ view, ended, granted, character }` |
 
