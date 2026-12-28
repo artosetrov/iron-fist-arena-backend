@@ -784,6 +784,9 @@ enum DarkFantasyTheme {
     static let loreItalicCyrillic = Font.custom("OldStandardTT-Italic", size: 18)
     static let loreInitial = Font.custom(displayFace, size: 44)
     static let loreInitialCyrillic = Font.custom("RuslanDisplay", size: 36)
+    /// The name of an act on its title card.
+    static let questAct = Font.custom(displayFace, size: 66)
+    static let questActCyrillic = Font.custom("RuslanDisplay", size: 46)
     static let loreSpine = Font.custom(displayFace, size: 18)
     static let loreSpineCyrillic = Font.custom("RuslanDisplay", size: 16)
     static let loreRow = Font.custom(displayFace, size: 22)

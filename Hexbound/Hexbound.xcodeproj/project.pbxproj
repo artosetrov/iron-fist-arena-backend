@@ -209,6 +209,7 @@
 		1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */; };
 		B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0EA57F0000000000000AA01 /* WorldBeast.swift */; };
 		FACED00B0000000000000B01 /* FaceDoor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACED00B0000000000000A01 /* FaceDoor.swift */; };
+		50770000000000000000B001 /* StoryBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A001 /* StoryBook.swift */; };
 		A1C0DE0000000000000B0555 /* DungeonLap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE0000000000000B0556 /* DungeonLap.swift */; };
 		1F0B4725284403BD3725ECC6 /* ui_close.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0EB45D259067154C4872D952 /* ui_close.caf */; };
 		1F27464EED177725EDC9108F /* RankUpCeremonyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689574F6AED50BD6EB0CD419 /* RankUpCeremonyView.swift */; };
@@ -342,6 +343,10 @@
 		7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */; };
 		0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */; };
 		033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008952FCA84537AE1C20529B /* LoreLibraryLife.swift */; };
+		50770000000000000000B005 /* QuestActCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A005 /* QuestActCard.swift */; };
+		50770000000000000000B004 /* QuestBookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A004 /* QuestBookView.swift */; };
+		50770000000000000000B003 /* QuestBookModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A003 /* QuestBookModel.swift */; };
+		50770000000000000000B002 /* QuestPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50770000000000000000A002 /* QuestPage.swift */; };
 		368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */; };
 		12D910BD96E00175B3B4B6BB /* LoreLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69BCE539E10BA54251618908 /* LoreLibraryView.swift */; };
 		ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5090232855A4D5E552270AC /* LibraryPreviewView.swift */; };
@@ -1064,6 +1069,7 @@
 		3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonInfo.swift; sourceTree = "<group>"; };
 		B0EA57F0000000000000AA01 /* WorldBeast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldBeast.swift; sourceTree = "<group>"; };
 		FACED00B0000000000000A01 /* FaceDoor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceDoor.swift; sourceTree = "<group>"; };
+		50770000000000000000A001 /* StoryBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryBook.swift; sourceTree = "<group>"; };
 		A1C0DE0000000000000B0556 /* DungeonLap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonLap.swift; sourceTree = "<group>"; };
 		357E959E53B3572166DC5AD2 /* chest_close.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = chest_close.caf; sourceTree = "<group>"; };
 		36990CC42E8623DE866E325C /* APIEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoints.swift; sourceTree = "<group>"; };
@@ -1242,6 +1248,10 @@
 		3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryThings.swift; sourceTree = "<group>"; };
 		26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryModel.swift; sourceTree = "<group>"; };
 		008952FCA84537AE1C20529B /* LoreLibraryLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryLife.swift; sourceTree = "<group>"; };
+		50770000000000000000A005 /* QuestActCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestActCard.swift; sourceTree = "<group>"; };
+		50770000000000000000A004 /* QuestBookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBookView.swift; sourceTree = "<group>"; };
+		50770000000000000000A003 /* QuestBookModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBookModel.swift; sourceTree = "<group>"; };
+		50770000000000000000A002 /* QuestPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestPage.swift; sourceTree = "<group>"; };
 		917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryPages.swift; sourceTree = "<group>"; };
 		69BCE539E10BA54251618908 /* LoreLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoreLibraryView.swift; sourceTree = "<group>"; };
 		F5090232855A4D5E552270AC /* LibraryPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPreviewView.swift; sourceTree = "<group>"; };
@@ -2331,6 +2341,10 @@
 				3C9D2E81B6A74F05D1E8A2B4 /* LoreLibraryThings.swift */,
 				26DD9E6392CD5C84E8E407BD /* LoreLibraryModel.swift */,
 				008952FCA84537AE1C20529B /* LoreLibraryLife.swift */,
+				50770000000000000000A005 /* QuestActCard.swift */,
+				50770000000000000000A004 /* QuestBookView.swift */,
+				50770000000000000000A003 /* QuestBookModel.swift */,
+				50770000000000000000A002 /* QuestPage.swift */,
 				917BE291DFE4BD34CD9CEFC4 /* LoreLibraryPages.swift */,
 				69BCE539E10BA54251618908 /* LoreLibraryView.swift */,
 			);
@@ -2681,6 +2695,7 @@
 				3255DFA1B490BDF49ECA2E47 /* DungeonInfo.swift */,
 				B0EA57F0000000000000AA01 /* WorldBeast.swift */,
 				FACED00B0000000000000A01 /* FaceDoor.swift */,
+				50770000000000000000A001 /* StoryBook.swift */,
 				03B91BD13840DDC413ED9DCE /* BroodSet.swift */,
 				E34F4A6891ADC3DB4DF8C4EF /* ChestStore.swift */,
 				A1C0DE0000000000000B0556 /* DungeonLap.swift */,
@@ -3339,6 +3354,10 @@
 				7E1A9C30D45F4B62A8C1E7F0 /* LoreLibraryThings.swift in Sources */,
 				0774AEF20BC9AF648975C294 /* LoreLibraryModel.swift in Sources */,
 				033152FC6043A3EFD42805BC /* LoreLibraryLife.swift in Sources */,
+				50770000000000000000B005 /* QuestActCard.swift in Sources */,
+				50770000000000000000B004 /* QuestBookView.swift in Sources */,
+				50770000000000000000B003 /* QuestBookModel.swift in Sources */,
+				50770000000000000000B002 /* QuestPage.swift in Sources */,
 				368FB6E92FC645DE2479FF27 /* LoreLibraryPages.swift in Sources */,
 				12D910BD96E00175B3B4B6BB /* LoreLibraryView.swift in Sources */,
 				ABA887B30A0D192BE1D55287 /* LibraryPreviewView.swift in Sources */,
@@ -3532,6 +3551,7 @@
 				1EFA8D6051AE4260C72EAABA /* DungeonInfo.swift in Sources */,
 				B0EA57F0000000000000AA02 /* WorldBeast.swift in Sources */,
 				FACED00B0000000000000B01 /* FaceDoor.swift in Sources */,
+				50770000000000000000B001 /* StoryBook.swift in Sources */,
 				A1C0DE0000000000000B0555 /* DungeonLap.swift in Sources */,
 				A1B2C3D4E5F60001AABB0001 /* DungeonInfoSheet.swift in Sources */,
 				421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */,

@@ -301,10 +301,10 @@ struct MainRouterView: View {
         case .achievements: AchievementsDetailView().keeperTalk("chronicle")
         
         // Leaderboard
-        case .leaderboard: LeaderboardDetailView().keeperTalk("umber")
+        case .leaderboard: LeaderboardDetailView().keeperTalk("umber").storyHears(.names)
         
         // Battle Pass
-        case .battlePass: BattlePassDetailView().keeperTalk("herald")
+        case .battlePass: BattlePassDetailView().keeperTalk("herald").storyHears(.season)
         
         // Session Summary
         case .sessionSummary(let characterId):

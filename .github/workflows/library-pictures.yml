@@ -2,11 +2,12 @@ name: Library - pictures
 
 # Builds the app for a simulator and walks the Library (LibraryPreviewView): the shelves, a
 # volume, its contents, a page with leads, the other language, a craft's book, the scrolls.
+# From a `feat/quest-book*` branch: the quest book on its table instead.
 # On a Pro and on the smallest phone. The text is the live one, from the site.
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/lore-library*']
+    branches: ['feat/lore-library*', 'feat/quest-book*']
     paths:
       - 'Hexbound/Hexbound/Views/Achievements/Library/**'
       - 'Hexbound/Hexbound/Views/Dev/LibraryPreviewView.swift'
@@ -18,7 +19,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      SIMCTL_CHILD_LIBRARY_PREVIEW: '1'
+      SIMCTL_CHILD_LIBRARY_PREVIEW: ${{ contains(github.ref_name, 'quest-book') && 'quests' || '1' }}
     defaults:
       run:
         working-directory: Hexbound
