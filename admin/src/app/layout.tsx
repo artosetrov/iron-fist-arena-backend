@@ -8,8 +8,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Hexbound: зал управления',
-  description: 'Админка игры Hexbound',
+  title: 'Skargath: зал управления',
+  description: 'Админка игры Skargath',
 }
 
 export default function RootLayout({

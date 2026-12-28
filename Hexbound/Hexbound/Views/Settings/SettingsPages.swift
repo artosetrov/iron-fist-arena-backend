@@ -92,7 +92,7 @@ struct SettingsProfilePage: View {
                             note: language("Heroes, gear and gold, forever", "Герои, вещи и золото, навсегда"),
                             ink: DarkFantasyTheme.machineDanger, action: onDelete)
                 .disabled(vm.isDeleting)
-            Text("Hexbound v\(AppConstants.appVersion) (\(AppConstants.buildNumber))")
+            Text("Skargath v\(AppConstants.appVersion) (\(AppConstants.buildNumber))")
                 .font(DarkFantasyTheme.loreLabel)
                 .foregroundStyle(DarkFantasyTheme.machineNote)
                 .padding(.top, LayoutConstants.spaceXS)
@@ -188,8 +188,8 @@ struct SettingsGamePage: View {
             SettingsHeading(title)
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                 .padding(.leading, LayoutConstants.spaceSM)
-            Text(language("Notifications for Hexbound are off in iPhone Settings.",
-                          "Уведомления Hexbound выключены в настройках айфона."))
+            Text(language("Notifications for Skargath are off in iPhone Settings.",
+                          "Уведомления Skargath выключены в настройках айфона."))
                 .font(language.machineText)
                 .foregroundStyle(DarkFantasyTheme.machineIvory)
                 .fixedSize(horizontal: false, vertical: true)

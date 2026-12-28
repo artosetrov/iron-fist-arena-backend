@@ -79,7 +79,7 @@ enum DuelLinkService {
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
               var top = scene.keyWindow?.rootViewController else { return }
         while let next = top.presentedViewController { top = next }
-        let text = "I challenge you to a duel in Hexbound! Duel code: \(code)"
+        let text = "I challenge you to a duel in Skargath! Duel code: \(code)"
         let sheet = UIActivityViewController(activityItems: [text, url], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = top.view
         sheet.popoverPresentationController?.sourceRect = CGRect(

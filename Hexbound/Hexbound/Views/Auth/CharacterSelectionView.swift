@@ -828,7 +828,7 @@ struct CharacterSelectionView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(vm.selectedCharacter?.characterName ?? "Your hero") steps into Hexbound"))
+        .accessibilityLabel(Text("\(vm.selectedCharacter?.characterName ?? "Your hero") steps into Dregmar"))
     }
 
     // MARK: - Empty State
@@ -1530,7 +1530,7 @@ struct GateArrivalOverlay: View {
         // touches again as he flies into the medallion.
         .allowsHitTesting(flightStart == nil)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(arrival.name) steps into Hexbound"))
+        .accessibilityLabel(Text("\(arrival.name) steps into Dregmar"))
         .task { await run() }
         .onDisappear { GateArt.release() }
     }

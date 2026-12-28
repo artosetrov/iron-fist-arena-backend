@@ -155,19 +155,23 @@ struct HeroNameRibbon: View {
 
     // The ribbon is 40 pt tall at its native size; the plate is its top 73 %, the
     // curled tails hang below it. Each end (54 pt) keeps its shape.
-    private static let paintedHeight: CGFloat = 40
+    static let paintedHeight: CGFloat = 40
     private static let plateHeight: CGFloat = 29
     private static let capInset: CGFloat = 54
+    /// Narrower than its two ends it cannot be: whoever places it by its left
+    /// edge asks for this first.
+    static let minWidth: CGFloat = capInset * 2
     private static let textInset: CGFloat = 26
 
     var body: some View {
-        let w = max(Self.capInset * 2, width)
+        let w = max(Self.minWidth, width)
         Text(text)
             .font(DarkFantasyTheme.heroRibbonName)
             .tracking(0.5)
             .foregroundStyle(DarkFantasyTheme.forgedInkIron)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            // A name has up to 16 letters: 0.6 cut the longest on a small card.
+            .minimumScaleFactor(0.5)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 1)
             .padding(.horizontal, Self.textInset)
             .frame(width: w, height: Self.plateHeight)

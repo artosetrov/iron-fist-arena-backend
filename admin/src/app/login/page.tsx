@@ -50,7 +50,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Sprite name="crest-gem" size={72} className="mx-auto mb-2" />
-          <CardTitle className="hx-n text-3xl">Hexbound</CardTitle>
+          <CardTitle className="hx-n text-3xl">Skargath</CardTitle>
           <CardDescription>
             Вход в зал управления
           </CardDescription>

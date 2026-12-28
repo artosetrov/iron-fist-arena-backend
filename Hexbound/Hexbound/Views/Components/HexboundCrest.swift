@@ -121,7 +121,7 @@ struct HexboundCrest: View {
         .frame(width: width, height: width * Self.aspect)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Hexbound. Forge your fate.")
+        .accessibilityLabel("Skargath. Forge your fate.")
         .accessibilityAddTraits(.isHeader)
         .task { await playIntroIfNeeded() }
     }

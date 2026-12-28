@@ -3492,7 +3492,7 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Resources/Fonts/Cinzel-Bold.ttf
 - Hexbound/Hexbound/Resources/Fonts/Inter-Regular.ttf
 - Hexbound/Hexbound/Resources/Fonts/Oswald-Regular.ttf
-- Hexbound/Hexbound/Resources/HEXBOUND.png
+- Hexbound/Hexbound/Resources/SKARGATH.png
 - Hexbound/Hexbound/Resources/HexboundProducts.storekit
 - Hexbound/Hexbound/Resources/hub-bg-3.png
 - Hexbound/Hexbound/Resources/image12.png

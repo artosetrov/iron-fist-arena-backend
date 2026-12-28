@@ -33,6 +33,10 @@ The same lines with exact times are the captions in `IntroFilm.lines`. Change th
 
 Sources, layers, clips and the build scripts are on Art's Mac in `_build/intro_film/v3_grim/` (not in git). Job ids: project doc `INTRO_FILM_THE_THROW_2026-12-23`.
 
+## The name (2026-12-28)
+
+The game became Skargath. The word on the closing emblem was swapped in the finished film, frame by frame (old emblem out, new one in, same place, light and shake); the sources on the Mac still say Hexbound. A new export from them needs `Resources/SKARGATH.png` as the emblem.
+
 ## To replace the film
 
 Export HEVC with the `hvc1` tag, 9:16, sound included, and overwrite `intro-film.mp4`:
