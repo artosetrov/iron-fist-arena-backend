@@ -33,6 +33,8 @@ struct FaceDoorView: View {
     @State private var flying: Set<Half> = []
     @State private var isAsking = false
     @State private var shake = 0
+    /// The jaw hangs open for a beat of its clack.
+    @State private var isBiting = false
 
     private var store: FaceDoorStore { .shared }
     private var hero: Character? { appState.currentCharacter }
@@ -40,6 +42,18 @@ struct FaceDoorView: View {
     private var hasJaw: Bool { stage == .jawWhole || moment != .waiting || !laid.isEmpty }
 
     var body: some View {
+        // Up to the edge of the glass: a painting cut off under the clock looks broken.
+        ZStack(alignment: .topLeading) {
+            scene.ignoresSafeArea(edges: .top)
+            HubLogoButton()
+                .padding(.horizontal, LayoutConstants.spaceSM)
+                .frame(minHeight: LayoutConstants.touchMin)
+        }
+        .onAppear { AmbientManager.shared.setZone(.dungeon) }
+        .onDisappear { AmbientManager.shared.setZone(.hub) }
+    }
+
+    private var scene: some View {
         GeometryReader { geo in
             let size = geo.size
             let gate = FaceDoorArt.gate(in: size)
@@ -62,13 +76,6 @@ struct FaceDoorView: View {
                 }
             }
         }
-        .overlay(alignment: .topLeading) {
-            HubLogoButton()
-                .padding(.horizontal, LayoutConstants.spaceSM)
-                .frame(minHeight: LayoutConstants.touchMin)
-        }
-        .onAppear { AmbientManager.shared.setZone(.dungeon) }
-        .onDisappear { AmbientManager.shared.setZone(.hub) }
     }
 
     // MARK: The door
@@ -90,11 +97,13 @@ struct FaceDoorView: View {
                         .resizable()
                         .interpolation(.high)
                         .frame(width: spot.width, height: spot.height)
-                        .offset(x: spot.minX, y: spot.minY)
+                        .offset(x: spot.minX, y: spot.minY + (isBiting ? gate.height * 0.018 : 0))
                         .opacity(laid.contains(half) ? 1 : 0)
                 }
                 eyes(gate.size)
             }
+            // Cut out first, or the painting's own arch rides down with the slab.
+            .clipShape(FaceDoorSlab())
             .offset(y: isDown ? gate.height * 0.7 : 0)
             .animation(.easeIn(duration: reduceMotion ? 0.4 : FaceDoorArt.sinks), value: isDown)
             .mask { FaceDoorSlab() }
@@ -112,8 +121,8 @@ struct FaceDoorView: View {
         let isLit = moment != .waiting && moment != .clacking
         return ForEach([0.413, 0.598], id: \.self) { (x: CGFloat) in
             Ellipse()
-                .fill(RadialGradient(colors: [DarkFantasyTheme.goldBright, DarkFantasyTheme.btnOrangeBright, .clear],
-                                     center: .center, startRadius: 0, endRadius: size.width * 0.055))
+                .fill(EllipticalGradient(colors: [DarkFantasyTheme.goldBright, DarkFantasyTheme.btnOrangeBright, .clear],
+                                         center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5))
                 .frame(width: size.width * 0.11, height: size.width * 0.075)
                 .position(x: size.width * x, y: size.height * 0.478)
         }
@@ -237,7 +246,12 @@ struct FaceDoorView: View {
         moment = .clacking
         try? await Task.sleep(for: .milliseconds(350))
         SFXManager.shared.play(.teethClatter)
-        try? await Task.sleep(for: .milliseconds(650))
+        for _ in 0..<4 {
+            withAnimation(.linear(duration: 0.07)) { isBiting = !reduceMotion && !isBiting }
+            HapticManager.light()
+            try? await Task.sleep(for: .milliseconds(90))
+        }
+        try? await Task.sleep(for: .milliseconds(290))
         moment = .watching
         SFXManager.shared.play(.bossSealBurst)
         HapticManager.heavy()
@@ -270,7 +284,7 @@ enum FaceDoorArt {
 
     /// The door on a screen: as large as leaves the tray free; its sides may go past the edges.
     static func gate(in size: CGSize) -> CGRect {
-        let height = max(260, min(size.width * 1.74, size.height - tray))
+        let height = max(260, min(size.width * 1.9, size.height - tray))
         let width = height * aspect
         return CGRect(x: (size.width - width) / 2, y: max(0, (size.height - tray - height) * 0.35), width: width, height: height)
     }
