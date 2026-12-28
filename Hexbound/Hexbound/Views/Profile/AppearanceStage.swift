@@ -16,6 +16,8 @@ struct AppearanceItem: Identifiable {
         case frame(PortraitFrameArt)
         /// A hall's key; nil = the class's own room.
         case hall(String?)
+        /// A dice nest's key.
+        case nest(String)
     }
 
     /// Unique inside its tab.
@@ -36,12 +38,18 @@ enum AppearanceOffer: Equatable {
     case owned
     case gold(Int)
     case gems(Int)
+    /// Real money: the App Store's price; nil until StoreKit answers.
+    case money(String?)
     /// Earned, not bought: how, short enough for the button.
     case locked(String)
+    /// Kept by a boss: whom to kill.
+    case hunt(String)
 
     var isLocked: Bool {
-        if case .locked = self { return true }
-        return false
+        switch self {
+        case .locked, .hunt: true
+        case .worn, .owned, .gold, .gems, .money: false
+        }
     }
 
     var spokenText: String {
@@ -50,7 +58,9 @@ enum AppearanceOffer: Equatable {
         case .owned: "owned"
         case .gold(let price): "\(price) gold"
         case .gems(let price): "\(price) gems"
+        case .money(let price): price ?? "for sale"
         case .locked(let how): how
+        case .hunt(let boss): "drops from \(boss)"
         }
     }
 }
@@ -237,6 +247,8 @@ struct AppearanceStrip: View {
             onPick(item)
         } label: {
             AppearanceSlot(item: item, characterClass: characterClass, side: LayoutConstants.appearanceSlot)
+                // One silhouette: else the frame throws its light inside, over the picture.
+                .compositingGroup()
                 .dualShadow(
                     glowColor: isSelected ? DarkFantasyTheme.goldBright.opacity(0.85) : .clear,
                     glowRadius: 10,
@@ -273,7 +285,7 @@ private struct AppearanceSlot: View {
                 .clipped()
                 .opacity(item.offer.isLocked ? 0.6 : 1)
 
-            if let price {
+            if hasPrice {
                 Image(decorative: "slot-shelf")
                     .resizable(capInsets: EdgeInsets(top: 6, leading: 8, bottom: 4, trailing: 8), resizingMode: .stretch)
                     .frame(width: opening + side * 0.04, height: shelf)
@@ -316,17 +328,33 @@ private struct AppearanceSlot: View {
                 size: CGSize(width: opening, height: opening * LayoutConstants.appearanceRoomAspect),
                 hall: key
             )
+        case .nest(let key):
+            DiceNestImage(key: key, side: opening * 0.9)
         }
     }
 
-    private var price: CurrencyDisplay? {
+    private var hasPrice: Bool {
+        switch item.offer {
+        case .gold, .gems, .money: true
+        case .worn, .owned, .locked, .hunt: false
+        }
+    }
+
+    @ViewBuilder
+    private var price: some View {
         switch item.offer {
         case .gold(let price):
             CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false)
         case .gems(let price):
             CurrencyDisplay(gold: 0, gems: price, size: .mini, currencyType: .gems, animated: false)
-        case .worn, .owned, .locked:
-            nil
+        case .money(let price):
+            Text(price ?? "Buy")
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        case .worn, .owned, .locked, .hunt:
+            EmptyView()
         }
     }
 }

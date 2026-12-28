@@ -186,6 +186,7 @@ private struct DungeonRushFightRequest: Encodable {
 private struct DungeonListResponse: Decodable {
     let dungeons: [DungeonCatalogEntry]
     let lootTables: [DungeonLootTable]?
+    let nests: [BossNest]?
 }
 
 private struct DungeonCatalogEntry: Decodable {
@@ -306,7 +307,7 @@ final class DungeonService {
         ), !result.dungeons.isEmpty else { return nil }
         let tables = result.lootTables ?? []
         return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })
-            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }) }
+            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }).withNests(result.nests ?? []) }
     }
 
     // MARK: - World Beasts
@@ -379,6 +380,43 @@ final class DungeonService {
             }
         }
         return nil
+    }
+
+    // MARK: - World Finds
+
+    /// What lies about on the open world for this account today. nil while the server keeps
+    /// the finds shut, or is older than they are.
+    func worldFinds() async -> [WorldFind]? {
+        let result: WorldFindsResponse? = try? await APIClient.shared.get(APIEndpoints.worldFinds, params: [:])
+        guard let result, result.open else { return nil }
+        return result.finds
+    }
+
+    enum FindTake {
+        case paid(WorldFindPay)
+        /// Nothing there any more: taken by another hero of the account, or the day has turned.
+        case gone
+        case failed
+    }
+
+    /// Asks the server for what a find holds. The server pays each once a day.
+    func takeFind(_ id: String) async -> FindTake {
+        guard let charId = appState.currentCharacter?.id else { return .failed }
+        do {
+            let pay: WorldFindPay = try await APIClient.shared.post(
+                APIEndpoints.worldFindsTake, body: FindTakeBody(characterId: charId, findId: id)
+            )
+            return .paid(pay)
+        } catch APIError.clientError {
+            return .gone
+        } catch {
+            return .failed
+        }
+    }
+
+    private struct FindTakeBody: Encodable {
+        let characterId: String
+        let findId: String
     }
 
     private struct DeedStartBody: Encodable {

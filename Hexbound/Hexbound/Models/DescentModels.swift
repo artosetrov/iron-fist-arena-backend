@@ -425,6 +425,8 @@ struct DescentActResponse: Decodable {
     let ended: Bool
     let granted: DescentGranted
     let character: DescentCharacterSync?
+    /// Halls the run opened for the hero.
+    var hallsWon: [HallWon]?
 }
 
 struct DescentGranted: Decodable {

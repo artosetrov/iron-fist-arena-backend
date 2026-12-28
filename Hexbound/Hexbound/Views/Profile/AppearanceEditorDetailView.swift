@@ -7,7 +7,7 @@ import SwiftUI
 /// through a question (`AppearancePurchaseCard`): the price and the balance after.
 struct AppearanceEditorDetailView: View {
     private enum Tab: Int {
-        case looks, frames, halls
+        case looks, frames, halls, nests
     }
 
     @Environment(AppState.self) private var appState
@@ -15,6 +15,7 @@ struct AppearanceEditorDetailView: View {
     @State private var vm: AppearanceEditorViewModel?
     @State private var framesVM: PortraitFramesViewModel?
     @State private var hallsVM: HeroHallsViewModel?
+    @State private var nestsVM: DiceNestsViewModel?
     @State private var tabIndex = 0
     /// Which side the next look slides in from.
     @State private var direction: CGFloat = 1
@@ -24,6 +25,10 @@ struct AppearanceEditorDetailView: View {
         case look(String)
         case frame(PortraitFrameEntry)
         case hall(HeroHallEntry)
+        /// The HALLS strip, the first one tried on; nothing asked.
+        case shelf([HeroHallEntry])
+        /// The NESTS strip, one tried on; `asks` = and asked about.
+        case nests([DiceNestEntry], pick: String, asks: Bool)
     }
 
     private let asksFor: Question?
@@ -38,6 +43,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.showPurchaseConfirm ?? false
         case .frames: framesVM?.isAsking ?? false
         case .halls: hallsVM?.isAsking ?? false
+        case .nests: nestsVM?.isAsking ?? false
         }
     }
 
@@ -47,23 +53,32 @@ struct AppearanceEditorDetailView: View {
         ZStack {
             AppearanceRoom(
                 characterClass: heroClass,
-                hall: hallsVM?.stageHall,
-                light: tab == .halls ? nil : vm?.selectedSkin.map { DarkFantasyTheme.rarityColor(for: $0.itemRarity) }
+                hall: tab == .nests ? nestsVM?.stageRoom : hallsVM?.stageHall,
+                light: tab == .halls || tab == .nests ? nil : vm?.selectedSkin.map { DarkFantasyTheme.rarityColor(for: $0.itemRarity) }
             )
 
-            if let vm, let framesVM, let hallsVM {
+            if let vm, let framesVM, let hallsVM, let nestsVM {
                 if vm.isLoadingSkins && vm.allSkins.isEmpty {
                     HexPulseLoader(.compact)
                         .tint(DarkFantasyTheme.gold)
                 } else {
                     VStack(spacing: 0) {
-                        TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS"], selectedIndex: $tabIndex)
+                        TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS", "NESTS"], selectedIndex: $tabIndex)
                             .padding(.horizontal, LayoutConstants.screenPadding)
                             .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
                         stage(vm: vm, framesVM: framesVM)
 
                         VStack(spacing: LayoutConstants.spaceMD) {
+                            if tab == .nests {
+                                Text(nestsVM.lore)
+                                    .font(DarkFantasyTheme.body)
+                                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2, reservesSpace: true)
+                                    .minimumScaleFactor(0.8)
+                                    .padding(.horizontal, LayoutConstants.screenPadding)
+                            }
                             AppearanceStrip(
                                 items: items,
                                 selectedID: selectedID,
@@ -83,6 +98,7 @@ struct AppearanceEditorDetailView: View {
                         case .looks: break
                         case .frames: await framesVM.load()
                         case .halls: await hallsVM.load()
+                        case .nests: await nestsVM.load()
                         }
                     }
                     .accessibilityHidden(isAsking)
@@ -106,6 +122,8 @@ struct AppearanceEditorDetailView: View {
         }
         .animation(.easeOut(duration: MotionConstants.overlayFade), value: isAsking)
         .navigationBarBackButtonHidden(true)
+        // Without it the bar keeps an empty line for a large title: 52 pt off the stage.
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -154,6 +172,9 @@ struct AppearanceEditorDetailView: View {
             if hallsVM == nil {
                 hallsVM = HeroHallsViewModel(appState: appState)
             }
+            if nestsVM == nil {
+                nestsVM = DiceNestsViewModel(appState: appState, cache: cache)
+            }
             if framesVM == nil {
                 framesVM = PortraitFramesViewModel(appState: appState)
                 if let asksFor { ask(asksFor) }
@@ -168,6 +189,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.confirmPurchase()
         case .frames: framesVM?.confirmPurchase()
         case .halls: hallsVM?.confirmPurchase()
+        case .nests: nestsVM?.confirmPurchase()
         }
     }
 
@@ -176,6 +198,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.showPurchaseConfirm = false
         case .frames: framesVM?.isAsking = false
         case .halls: hallsVM?.isAsking = false
+        case .nests: nestsVM?.isAsking = false
         }
     }
 
@@ -191,9 +214,20 @@ struct AppearanceEditorDetailView: View {
             framesVM?.isAsking = true
         case .hall(let entry):
             tabIndex = Tab.halls.rawValue
+            hallsVM?.showsUnsoldHalls = true
             hallsVM?.halls = [entry]
             hallsVM?.pick(entry.key)
             hallsVM?.isAsking = true
+        case .shelf(let entries):
+            tabIndex = Tab.halls.rawValue
+            hallsVM?.showsUnsoldHalls = true
+            hallsVM?.halls = entries
+            hallsVM?.pick(entries.first?.key)
+        case .nests(let entries, let pick, let asks):
+            tabIndex = Tab.nests.rawValue
+            nestsVM?.nests = entries
+            nestsVM?.pick(id: pick)
+            nestsVM?.isAsking = asks
         }
     }
 
@@ -208,6 +242,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.items ?? []
         case .frames: framesVM?.items ?? []
         case .halls: hallsVM?.items ?? []
+        case .nests: nestsVM?.items ?? []
         }
     }
 
@@ -216,6 +251,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.selectedSkinKey
         case .frames: framesVM?.selectedID
         case .halls: hallsVM?.selectedID
+        case .nests: nestsVM?.selectedID
         }
     }
 
@@ -233,6 +269,7 @@ struct AppearanceEditorDetailView: View {
         case .look(let skin): vm?.select(skin)
         case .frame: framesVM?.pick(id: item.id)
         case .hall: hallsVM?.pick(id: item.id)
+        case .nest: nestsVM?.pick(id: item.id)
         }
     }
 
@@ -252,17 +289,31 @@ struct AppearanceEditorDetailView: View {
 
     private func stage(vm: AppearanceEditorViewModel, framesVM: PortraitFramesViewModel) -> some View {
         ZStack(alignment: .bottom) {
-            AppearanceHero(
-                skin: vm.selectedSkin,
-                characterClass: heroClass,
-                hall: hallsVM?.stageHall,
-                frame: tab == .frames ? framesVM.stageArt : nil,
-                plateHeight: LayoutConstants.appearancePlate,
-                direction: direction
-            )
+            Group {
+                if tab == .nests, let nestsVM {
+                    DiceNestStage(
+                        nest: nestsVM.stageNest,
+                        boss: nestsVM.stageBoss,
+                        isTaken: nestsVM.isStageTaken,
+                        characterClass: heroClass,
+                        plateHeight: LayoutConstants.appearancePlate + LayoutConstants.spaceSM
+                    )
+                    .frame(maxHeight: .infinity, alignment: .top)
+                } else {
+                    AppearanceHero(
+                        skin: vm.selectedSkin,
+                        characterClass: heroClass,
+                        hall: hallsVM?.stageHall,
+                        frame: tab == .frames ? framesVM.stageArt : nil,
+                        plateHeight: LayoutConstants.appearancePlate,
+                        direction: direction
+                    )
+                }
+            }
             // where a purchase's coins fly to
             .flightAnchor(PortraitFramesViewModel.stageAnchor)
             .flightAnchor(HeroHallsViewModel.stageAnchor)
+            .flightAnchor(DiceNestsViewModel.stageAnchor)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: LayoutConstants.spaceMD)
@@ -274,7 +325,7 @@ struct AppearanceEditorDetailView: View {
                     }
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Your hero, \(selectedItem?.name ?? "")")
+            .accessibilityLabel("\(tab == .nests ? "Your dice nest" : "Your hero"), \(selectedItem?.name ?? "")")
             .accessibilityAdjustableAction { move in
                 switch move {
                 case .increment: step(1)
@@ -340,6 +391,11 @@ struct AppearanceEditorDetailView: View {
             .opacity(tab == .looks ? 1 : 0)
             .disabled(tab != .looks)
             .accessibilityHidden(tab != .looks)
+            .overlay {
+                if tab == .halls {
+                    HallNestPreview(key: hallsVM?.stageHall ?? DuelHall.room(of: heroClass))
+                }
+            }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .frame(height: LayoutConstants.appearancePlate, alignment: .bottom)
@@ -390,7 +446,7 @@ struct AppearanceEditorDetailView: View {
     @ViewBuilder
     private func actionButton(vm: AppearanceEditorViewModel) -> some View {
         let offer = selectedItem?.offer ?? .worn
-        let saving = tab == .looks && vm.isSaving
+        let saving = (tab == .looks && vm.isSaving) || (tab == .halls && hallsVM?.isBuying == true)
         let live = isLive(offer) && !saving
         if case .gems = offer {
             Button(action: act) { actionLabel(offer) }
@@ -408,7 +464,7 @@ struct AppearanceEditorDetailView: View {
     private func isLive(_ offer: AppearanceOffer) -> Bool {
         switch offer {
         case .worn, .locked: false
-        case .owned, .gold, .gems: true
+        case .owned, .gold, .gems, .money, .hunt: true
         }
     }
 
@@ -417,6 +473,7 @@ struct AppearanceEditorDetailView: View {
         case .looks: vm?.primaryTapped()
         case .frames: framesVM?.actOnPreview()
         case .halls: hallsVM?.actOnPreview()
+        case .nests: nestsVM?.actOnPreview()
         }
     }
 
@@ -443,8 +500,17 @@ struct AppearanceEditorDetailView: View {
             Text("Equip")
         case .worn:
             Text("Equipped")
+        case .money(let price):
+            Text(price.map { "Buy for \($0)" } ?? "Buy")
+        case .hunt(let boss):
+            Text("Hunt \(boss)")
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         case .locked(let how):
             Text(how)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, LayoutConstants.spaceMD)
         }
     }
 }
@@ -489,6 +555,16 @@ private struct AppearancePurchaseCard: View {
 
     private var rarityColor: Color { DarkFantasyTheme.rarityColor(for: item.rarity) }
 
+    private var note: String {
+        if case .hall = item.art {
+            return "Your room, your side of the duel and your dice nests. Stats don't change."
+        }
+        if case .nest = item.art {
+            return "Round both your dice in every duel, in any hall. Your rival sees it. Stats don't change."
+        }
+        return "Only for show. Stats don't change."
+    }
+
     /// A look has a rarity of its own; a frame's and a hall's is only read off the
     /// price, so they are named for what they are.
     private var kind: String {
@@ -496,6 +572,7 @@ private struct AppearancePurchaseCard: View {
         case .look: item.tag
         case .frame: "PORTRAIT FRAME"
         case .hall: "HALL"
+        case .nest: "DICE NEST"
         }
     }
 
@@ -510,7 +587,7 @@ private struct AppearancePurchaseCard: View {
                     Text(item.name)
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
-                    Text("Only for show. Stats don't change.")
+                    Text(note)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -533,8 +610,29 @@ private struct AppearancePurchaseCard: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    /// A look and a hall in the standard arch, a frame round the hero himself.
+    @ViewBuilder
     private var picture: some View {
+        if case .nest(let key) = item.art {
+            let side = Self.window * 1.3
+            ZStack {
+                // The card's edge runs behind it.
+                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
+                    .fill(DarkFantasyTheme.bgAbyss)
+                    .frame(width: side * 0.8, height: side * 0.8)
+                DiceNestImage(key: key, side: side)
+                DiceDieView(kind: .attack, face: 0, runeAsset: nil, size: Self.window * 0.72, look: .standard(characterClass))
+            }
+            .compositingGroup()
+            .shadow(color: rarityColor.opacity(0.4), radius: 14)
+            .padding(.top, -LayoutConstants.spaceLG - Self.rise)
+            .accessibilityHidden(true)
+        } else {
+            arch
+        }
+    }
+
+    /// A look and a hall in the standard arch, a frame round the hero himself.
+    private var arch: some View {
         let art: PortraitFrameArt = if case .frame(let frame) = item.art { frame } else { .standard }
         let tile = CGSize(
             width: Self.window,
@@ -550,6 +648,8 @@ private struct AppearancePurchaseCard: View {
                 if let hero { figure(hero) }
             case .hall(let key):
                 HeroClassScene(characterClass: characterClass, size: tile, hall: key)
+            case .nest:
+                EmptyView()
             }
         }
         .frame(width: tile.width, height: tile.height)
@@ -572,7 +672,7 @@ private struct AppearancePurchaseCard: View {
             balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
         case .gold(let price):
             balanceRow("Gold left", value: gold - price, color: DarkFantasyTheme.goldBright)
-        case .worn, .owned, .locked:
+        case .money, .worn, .owned, .locked, .hunt:
             EmptyView()
         }
     }
@@ -603,7 +703,10 @@ private struct AppearancePurchaseCard: View {
             Button(action: onBuy) { buyLabel("icon-gold", price) }
                 .buttonStyle(.primary)
                 .accessibilityLabel("Buy and equip for \(price) gold")
-        case .worn, .owned, .locked:
+        case .money(let price):
+            Button(action: onBuy) { Text(price.map { "Buy for \($0)" } ?? "Buy & Equip") }
+                .buttonStyle(.primary)
+        case .worn, .owned, .locked, .hunt:
             EmptyView()
         }
     }

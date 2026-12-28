@@ -56,6 +56,7 @@ async function main() {
   const balance = await import('../src/lib/game/balance')
   const { PORTRAIT_FRAMES } = await import('../src/lib/game/portrait-frames')
   const { HERO_HALLS } = await import('../src/lib/game/hero-halls')
+  const { DICE_NESTS } = await import('../src/lib/game/dice-nests')
   const { MILESTONES } = await import('../src/lib/game/milestones')
   const { RUNES } = await import('../src/lib/game/runes')
   const mine = await import('../src/lib/game/gold-mine')
@@ -106,6 +107,7 @@ async function main() {
       iap: balance.IAP_PRODUCTS,
       milestones: MILESTONES.map((m) => ({ level: m.level, gold: m.reward.gold, gems: m.reward.gems })),
       halls: HERO_HALLS,
+      nests: DICE_NESTS.filter((n) => n.source.kind !== 'hall'),
       frames: PORTRAIT_FRAMES,
       runes: RUNES.map(({ key, class: cls, tier, die, name, desc, asset }) => ({ key, class: cls, tier, die, name, desc, asset })),
     },

@@ -153,6 +153,12 @@
     "gold_rewards.revenge_multiplier": 1.5,
     "gold_rewards.training_loss": 10,
     "gold_rewards.training_win": 30,
+    "guest_bind.gift_gems": 50,
+    "guest_bind.gift_gold": 1500,
+    "guest_bind.grace_days": 7,
+    "guest_bind.invite_level": 3,
+    "guest_bind.wall_from_day": 0,
+    "guest_bind.wall_level": 5,
     "hp_regen.regen_interval_minutes": 5,
     "hp_regen.regen_rate": 1,
     "inventory.base_slots": 28,
@@ -554,6 +560,60 @@
           "durationDays": 30,
           "monthlyGems": 300
         }
+      },
+      "hall_weavers_lair": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 1.99,
+        "oneTime": true,
+        "hall": "spider"
+      },
+      "hall_burnt_library": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 1.99,
+        "oneTime": true,
+        "hall": "library"
+      },
+      "hall_sand_kings_tomb": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 2.99,
+        "oneTime": true,
+        "hall": "tomb"
+      },
+      "hall_crimson_baths": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 2.99,
+        "oneTime": true,
+        "hall": "baths"
+      },
+      "hall_storm_spire": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "oneTime": true,
+        "hall": "storm"
+      },
+      "hall_black_mirrors": {
+        "gems": 0,
+        "gold": 0,
+        "premium": false,
+        "monthlyGemCard": false,
+        "price": 4.99,
+        "oneTime": true,
+        "hall": "mirrors"
       }
     },
     "milestones": [
@@ -712,6 +772,51 @@
         }
       },
       {
+        "key": "sewers",
+        "name": "Rat Sewers",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1500
+        }
+      },
+      {
+        "key": "butcher",
+        "name": "Butcher's Cellar",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2500
+        }
+      },
+      {
+        "key": "plague",
+        "name": "Plague Ward",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 3500
+        }
+      },
+      {
+        "key": "tavern",
+        "name": "Smoked Tavern",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 4000
+        }
+      },
+      {
+        "key": "witch",
+        "name": "Witch's Hut",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 4500
+        }
+      },
+      {
         "key": "inferno",
         "name": "Infernal Forge",
         "source": {
@@ -728,6 +833,443 @@
           "currency": "gems",
           "price": 500
         }
+      },
+      {
+        "key": "thorns",
+        "name": "Thorn Garden",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 350
+        }
+      },
+      {
+        "key": "spider",
+        "name": "Weaver's Lair",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_weavers_lair"
+        }
+      },
+      {
+        "key": "library",
+        "name": "Burnt Library",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_burnt_library"
+        }
+      },
+      {
+        "key": "tomb",
+        "name": "Sand King's Tomb",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_sand_kings_tomb"
+        }
+      },
+      {
+        "key": "baths",
+        "name": "Crimson Baths",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_crimson_baths"
+        }
+      },
+      {
+        "key": "storm",
+        "name": "Storm Spire",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_storm_spire"
+        }
+      },
+      {
+        "key": "mirrors",
+        "name": "Hall of Black Mirrors",
+        "source": {
+          "kind": "iap",
+          "productId": "hall_black_mirrors"
+        }
+      },
+      {
+        "key": "training-camp",
+        "name": "Training Camp",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "training_camp",
+          "dungeonName": "Training Camp"
+        }
+      },
+      {
+        "key": "desecrated-catacombs",
+        "name": "Desecrated Catacombs",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs"
+        }
+      },
+      {
+        "key": "volcanic-forge",
+        "name": "Volcanic Forge",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge"
+        }
+      },
+      {
+        "key": "fungal-grotto",
+        "name": "Fungal Grotto",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "fungal_grotto",
+          "dungeonName": "Fungal Grotto"
+        }
+      },
+      {
+        "key": "scorched-mines",
+        "name": "Scorched Mines",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "scorched_mines",
+          "dungeonName": "Scorched Mines"
+        }
+      },
+      {
+        "key": "frozen-abyss",
+        "name": "Frozen Abyss",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "frozen_abyss",
+          "dungeonName": "Frozen Abyss"
+        }
+      },
+      {
+        "key": "clockwork-citadel",
+        "name": "Clockwork Citadel",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "clockwork_citadel",
+          "dungeonName": "Clockwork Citadel"
+        }
+      },
+      {
+        "key": "realm-of-light",
+        "name": "Realm of Light",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "realm_of_light",
+          "dungeonName": "Realm of Light"
+        }
+      },
+      {
+        "key": "abyssal-depths",
+        "name": "Abyssal Depths",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "abyssal_depths",
+          "dungeonName": "Abyssal Depths"
+        }
+      },
+      {
+        "key": "shadow-realm",
+        "name": "Shadow Realm",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "shadow_realm",
+          "dungeonName": "Shadow Realm"
+        }
+      },
+      {
+        "key": "infernal-throne",
+        "name": "Infernal Throne",
+        "source": {
+          "kind": "dungeon",
+          "dungeonSlug": "infernal_throne",
+          "dungeonName": "Infernal Throne"
+        }
+      },
+      {
+        "key": "ribs",
+        "name": "Ribs of a First One",
+        "source": {
+          "kind": "feat",
+          "feat": "rush",
+          "how": "Clear every depth of Dungeon Rush"
+        }
+      },
+      {
+        "key": "eyes",
+        "name": "Court of Eyes",
+        "source": {
+          "kind": "feat",
+          "feat": "all-deeds",
+          "how": "Win at every place of the open world"
+        }
+      },
+      {
+        "key": "dragon",
+        "name": "Dragon's Coil",
+        "source": {
+          "kind": "feat",
+          "feat": "all-dungeons",
+          "how": "Clear every dungeon"
+        }
+      },
+      {
+        "key": "hides",
+        "name": "Hall of Hides",
+        "source": {
+          "kind": "feat",
+          "feat": "beast",
+          "how": "Dropped by the beasts beyond the wall"
+        }
+      },
+      {
+        "key": "blood-moon",
+        "name": "Blood Moon Roof",
+        "source": {
+          "kind": "feat",
+          "feat": "blood-moon",
+          "how": "Win in the arena under the Blood Moon"
+        }
+      }
+    ],
+    "nests": [
+      {
+        "key": "sewers",
+        "name": "Sewer Pipe",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 500
+        },
+        "lore": "What drips from it was somebody. The rats say several."
+      },
+      {
+        "key": "butcher",
+        "name": "Butcher's Hooks",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 800
+        },
+        "lore": "The hooks are clean. The butcher licks them himself."
+      },
+      {
+        "key": "chapel",
+        "name": "Chapel Glass",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 800
+        },
+        "lore": "Blue is for mercy. There was only so much blue."
+      },
+      {
+        "key": "plague",
+        "name": "Sickbed Planks",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1200
+        },
+        "lore": "Bound with what came off the patients. Do not unwind it."
+      },
+      {
+        "key": "tavern",
+        "name": "Barrel Hoop",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1300
+        },
+        "lore": "The ale was thin. Then they found who was in the barrel."
+      },
+      {
+        "key": "witch",
+        "name": "Crow Nest",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1500
+        },
+        "lore": "The crows brought the twigs. The skulls were in the hut already."
+      },
+      {
+        "key": "warcamp",
+        "name": "Warlord's Tusks",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1700
+        },
+        "lore": "Four chiefs came to talk. Four tusks were enough."
+      },
+      {
+        "key": "crypt",
+        "name": "Frozen Masonry",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2700
+        },
+        "lore": "Breathe on it. The one inside breathes back."
+      },
+      {
+        "key": "n-teeth",
+        "name": "Debtor's Teeth",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 3000
+        },
+        "lore": "The tavern takes what a man has on him. Then what he has in him."
+      },
+      {
+        "key": "inferno",
+        "name": "Smelter Iron",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 100
+        },
+        "lore": "It has never cooled. Neither has the hand stuck to it."
+      },
+      {
+        "key": "thorns",
+        "name": "Thorn Bed",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 120
+        },
+        "lore": "The roses are red only where someone has reached for them."
+      },
+      {
+        "key": "sanctum",
+        "name": "Star Lattice",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 170
+        },
+        "lore": "Each star was a watcher. Each watcher looked too long."
+      },
+      {
+        "key": "n-axe",
+        "name": "Headsman's Tally",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 250
+        },
+        "lore": "A notch for every neck. He ran out of steel before he ran out of necks."
+      },
+      {
+        "key": "n-spider",
+        "name": "Venom Snare",
+        "rarity": "rare",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "training_camp",
+          "dungeonName": "Training Camp",
+          "floor": 3,
+          "boss": "Cave Spider"
+        },
+        "lore": "Low sold venom and milked her alive for it. She kept the vials. And Low."
+      },
+      {
+        "key": "n-rat",
+        "name": "The King's Tails",
+        "rarity": "rare",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 1,
+          "boss": "Tomb Rat King"
+        },
+        "lore": "The treasurer's ring was found on a tail. The finger was not found."
+      },
+      {
+        "key": "n-weaver",
+        "name": "The Widow's Seam",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 6,
+          "boss": "Corpse Weaver"
+        },
+        "lore": "Ingrid came for her husband's body. He offered to sew them together. She agreed."
+      },
+      {
+        "key": "n-spears",
+        "name": "Ruud's Hundred",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 8,
+          "boss": "Bone Colossus"
+        },
+        "lore": "A hundred spearmen marched in, in step. They still stand in rank, inside it."
+      },
+      {
+        "key": "n-obsidian",
+        "name": "Caspar's Proof",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge",
+          "floor": 6,
+          "boss": "Obsidian Knight"
+        },
+        "lore": "Caspar made a blade that never dulls. The Knight tried it on Caspar."
+      },
+      {
+        "key": "n-worm",
+        "name": "Down the Throat",
+        "rarity": "legendary",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge",
+          "floor": 7,
+          "boss": "Furnace Worm"
+        },
+        "lore": "Juna jumped in with a crowbar. She got as far as the heart. Not back."
+      },
+      {
+        "key": "n-rope",
+        "name": "Sisters' Rope",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "fungal_grotto",
+          "dungeonName": "Fungal Grotto",
+          "floor": 3,
+          "boss": "Vine Strangler"
+        },
+        "lore": "Iva and Via tied themselves together, so as not to be lost. They were not."
       }
     ],
     "frames": [

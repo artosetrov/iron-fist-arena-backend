@@ -1,18 +1,18 @@
 import SwiftUI
 
 /// The current NPC tutorial quest on the Hub, as one compact row in the
-/// style of the reward banners: who asks, what to do, how far along, and a
-/// small button that says where it takes you.
+/// style of the reward banners: what to do, how far along, and a small button
+/// that says where it takes you. Who asks stands over it (`QuestTalk`).
 ///
 /// Was a card with the NPC's paragraph, a bar and a full-width gold "GO" —
-/// a giant button with no destination (Art, 2026-12-16). The NPC line is
-/// still voiced; the row shows the goal in a few words instead.
+/// a giant button with no destination (Art, 2026-12-16). The row shows the
+/// goal in a few words instead.
 struct TutorialQuestBanner: View {
     let questId: String
     let title: String
     /// Short goal, a few words ("Win 3 Arena fights").
     let goal: String
-    /// The NPC's full line — voiced once, read by VoiceOver.
+    /// The NPC's full line, for VoiceOver.
     let npcMessage: String
     /// Where the button goes ("ARENA").
     let destination: String
@@ -36,14 +36,6 @@ struct TutorialQuestBanner: View {
     var body: some View {
         if rewardClaimed { EmptyView() } else {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image(NPCSpeaker.tavern.face)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1))
-                    .accessibilityHidden(true)
-
                 // What to do and what you get lead; the quest's name is for
                 // VoiceOver only (Art, 2026-12-16: "важнее что сделать и что
                 // получишь, чем заголовок").
@@ -96,10 +88,10 @@ struct TutorialQuestBanner: View {
                     .accessibilityLabel("Go to \(destination)")
                 }
             }
+            .padding(.leading, LayoutConstants.spaceSM)
             .modifier(ForgedBannerStrip(tint: isCompleted ? DarkFantasyTheme.success : DarkFantasyTheme.gold))
             .contentShape(Rectangle())
             .onTapGesture { if !isCompleted { onTap() } }
-            .task(id: npcMessage) { NPCVoice.shared.speakOnce(npcMessage) }
             .accessibilityElement(children: .contain)
             .accessibilityHint(Text(npcMessage))
         }
@@ -169,7 +161,7 @@ struct TutorialQuestBanner: View {
 /// The current NPC quest as a round icon in the Hub's right rail, next to
 /// Daily Login / Daily Quests / Inbox. Grotmund's painted medallion with a
 /// gold progress ring (1/3 = a third of the ring) and a glow that keeps
-/// blinking while the quest is open. Tapping it opens `QuestSheet`.
+/// blinking while the quest is open. Tapping it opens `QuestTalk`.
 /// Replaced the full-width banner, which covered the city (Art, 2026-12-17).
 struct QuestMedallionIcon: View {
     let progress: Int
@@ -240,33 +232,91 @@ struct QuestMedallionIcon: View {
     }
 }
 
-/// Bottom card opened from the quest medallion: Grotmund's line and the
-/// quest row with its reward and the button that goes there.
-struct QuestSheet<Row: View>: View {
-    let npcMessage: String
+/// The quest behind the medallion: Grotmund waist-up over his words, like any keeper
+/// (`KeeperTalkSheet`), and under the bubble the quest's row with the button that goes there.
+///
+/// Was a forged panel with the bubble and the row framed inside it (Art, 2026-12-27: "what is
+/// this modal inside a modal"): nothing here stands in a frame of its own but those two.
+/// Shown in a clear `fullScreenCover`; open and close it inside `withTransaction(.keeperTalk)`.
+struct QuestTalk<Row: View>: View {
+    let message: String
     @ViewBuilder let row: () -> Row
 
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var typing = NPCTyping()
+    @State private var isShown = false
+
+    private var line: NPCLine { NPCLine(message) }
+    private var isTyping: Bool { typing.isBusy(with: line) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            // The quest's row below has the voice.
-            NPCSpeechBubble(speaker: .tavern, message: npcMessage, isVoiced: false)
-            row()
-        }
-        .padding(LayoutConstants.spaceLG)
-        .frame(maxWidth: .infinity, alignment: .top)
-        .presentationDetents([.height(310)])
-        .presentationDragIndicator(.hidden)
-        // The sheet is the kit's forged panel (audit 2026-12-22: it was a flat
-        // system sheet with the system grabber). It fills the sheet to its
-        // edges: over a clear background iOS 26 shows its own pale glass.
-        // Swipe down, a tap outside or VoiceOver's escape close it.
-        .presentationBackground {
-            ZStack {
-                DarkFantasyTheme.bgPrimary
-                ForgedPanel()
+        ZStack {
+            Button(action: close) {
+                Color.clear.contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .ignoresSafeArea()
+            .accessibilityLabel("End the talk")
+
+            GeometryReader { geo in
+                VStack(alignment: .leading, spacing: 0) {
+                    TalkPortrait(asset: NPCSpeaker.tavern.portrait, beat: message,
+                                 // What the bubble and the row leave him.
+                                 height: min(236, max(96, geo.size.height - 340)), isSpeaking: isTyping)
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: finish)
+                        .padding(.bottom, LayoutConstants.spaceXS)
+                    NPCSpokenLine(line: line, typing: typing)
+                        // Two lines and three stand equally tall.
+                        .frame(minHeight: 84, alignment: .topLeading)
+                        .npcBubble(name: NPCSpeaker.tavern.name, tail: .top(62))
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: finish)
+                    // Waits for his last letter; a touch on it meanwhile lets him finish.
+                    row()
+                        .allowsHitTesting(!isTyping)
+                        .opacity(isTyping ? 0.22 : 1)
+                        .animation(.easeOut(duration: MotionConstants.fast), value: isTyping)
+                        .accessibilityHidden(isTyping)
+                        .overlay {
+                            if isTyping {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture(perform: finish)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .padding(.top, LayoutConstants.spaceMS)
+                }
+                .padding(.horizontal, LayoutConstants.spaceMS)
+                .padding(.top, 70)
+                .padding(.bottom, LayoutConstants.spaceSM)
+                .background { TalkShade().ignoresSafeArea(edges: .bottom) }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+            }
+            .opacity(isShown ? 1 : 0)
+            .offset(y: isShown || reduceMotion ? 0 : 40)
         }
-        .presentationCornerRadius(LayoutConstants.radiusMD)
+        .accessibilityAction(.escape) { close() }
+        .onAppear {
+            // With VoiceOver on, VoiceOver alone reads the bubble.
+            if !UIAccessibility.isVoiceOverRunning { NPCVoice.shared.speakOnce(message) }
+            withAnimation(.easeOut(duration: MotionConstants.fast)) { isShown = true }
+        }
+        .onDisappear { NPCVoice.shared.stop(message) }
+    }
+
+    private func finish() {
+        if isTyping { typing.finish(line) }
+    }
+
+    private func close() {
+        guard isShown else { return }
+        withAnimation(.easeOut(duration: MotionConstants.fast)) {
+            isShown = false
+        } completion: {
+            withTransaction(.keeperTalk) { dismiss() }
+        }
     }
 }

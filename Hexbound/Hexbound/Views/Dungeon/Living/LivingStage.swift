@@ -108,6 +108,9 @@ final class LivingStage {
     private(set) var endings = 0
     /// What has been opened in this room, in order.
     private(set) var opened: [Thing] = []
+    /// Where the last finger left the picture, on screen: a thing of the loot is
+    /// opened there, and its coins fly from that spot.
+    @ObservationIgnored var lastTouch: CGPoint?
     /// A hidden thing has just been picked up at this place.
     private(set) var pick: Pick?
     struct Pick: Equatable {
@@ -418,6 +421,7 @@ final class LivingCanvas: UIView {
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, .move) }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let touch = touches.first { stage?.lastTouch = touch.location(in: nil) }
         send(touches, .up)
         touches.forEach { fingers[ObjectIdentifier($0)] = nil }
     }

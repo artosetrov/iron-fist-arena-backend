@@ -1181,6 +1181,8 @@ struct FighterProfile: Equatable, Sendable {
     let frame: String?
     /// A hall he wears (`HeroHall` key); nil = his class's room.
     var hall: String? = nil
+    /// The nests he laid round his dice (`DiceNest` key); nil = his hall's.
+    var nest: String? = nil
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
     /// His race, read off his skin when nobody sent it; a stranger counts as human.
@@ -1212,6 +1214,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = snapshot.avatar
         self.frame = snapshot.frame
         self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
+        self.nest = DiceNest.worn(snapshot.diceNest)
         self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
     }
 
@@ -1225,6 +1228,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = character.avatar
         self.frame = character.portraitFrame
         self.hall = HeroHall.worn(character.heroHall, level: character.level)
+        self.nest = DiceNest.worn(character.diceNest)
         self.origin = character.origin
     }
 

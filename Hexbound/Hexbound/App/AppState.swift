@@ -56,7 +56,15 @@ final class AppState {
         }
     }
     var isGuest = false
+    /// The gift for binding this guest's hero, or the wall (`BindHeroModal.swift`).
+    var guestBind: GuestBindOffer?
     var pendingConfirmationEmail: String?
+    /// What the title screen has to say when it comes up (`WelcomeView`).
+    var signInNotice: SignInNotice?
+    /// The title screen opens its sheet at once: an account's session has ended.
+    var opensSignIn = false
+    /// The launch once more, after "No connection". Set by `HexboundApp`.
+    @ObservationIgnored var retryLaunch: (() async -> Void)?
     var currentUser: CurrentUserSnapshot?
 
     /// True if the logged-in user has admin role (used to show dev tools)
@@ -622,11 +630,13 @@ final class AppState {
         case levelUp
         case claimReward(ClaimRewardConfig)
         case rankUp(RankUpData)
+        /// The gift for binding a guest's hero, or the wall after it.
+        case bindHero
 
         /// The case without its payload. Both payloads carry closures, so
         /// `ModalType` cannot be `Equatable`; comparing kinds is what the
         /// queue actually needs.
-        enum Kind { case dailyLogin, levelUp, claimReward, rankUp }
+        enum Kind { case dailyLogin, levelUp, claimReward, rankUp, bindHero }
 
         var kind: Kind {
             switch self {
@@ -634,6 +644,7 @@ final class AppState {
             case .levelUp: .levelUp
             case .claimReward: .claimReward
             case .rankUp: .rankUp
+            case .bindHero: .bindHero
             }
         }
 
@@ -643,7 +654,7 @@ final class AppState {
         var ducksMusic: Bool {
             switch kind {
             case .rankUp: true
-            case .dailyLogin, .levelUp, .claimReward: false
+            case .dailyLogin, .levelUp, .claimReward, .bindHero: false
             }
         }
 
@@ -653,7 +664,7 @@ final class AppState {
         /// payload and has to be shown.
         var isIdempotent: Bool {
             switch kind {
-            case .dailyLogin, .levelUp: true
+            case .dailyLogin, .levelUp, .bindHero: true
             case .claimReward, .rankUp: false
             }
         }
@@ -686,7 +697,7 @@ final class AppState {
         case .levelUp:
             HapticManager.rankUp()
             withAnimation(MotionConstants.dramatic) { activeModal = next }
-        case .dailyLogin:
+        case .dailyLogin, .bindHero:
             HapticManager.medium()
             withAnimation(MotionConstants.spring) { activeModal = next }
         case .claimReward:
@@ -821,6 +832,8 @@ final class AppState {
         withAnimation(.easeOut(duration: MotionConstants.overlayFade)) {
             showSessionExpiredModal = false
         }
+        // A guest comes back by "Continue"; an account has to sign in.
+        opensSignIn = !isGuest
         logout()
     }
 
@@ -851,9 +864,13 @@ final class AppState {
     }
 
     func logout() {
+        if let hero = currentCharacter ?? userCharacters.max(by: { $0.level < $1.level }) {
+            LastHero.remember(hero, isGuest: isGuest)
+        }
         ChestStore.shared.forget()
         currentScreen = .auth
         isGuest = false
+        guestBind = nil
         currentCharacter = nil
         userCharacters = []
         currentUser = nil

@@ -88,6 +88,11 @@ struct TutorialView: View {
         .overlay(alignment: .top) { topBar }
         .navigationBarHidden(true)
         .onAppear(perform: start)
+        // What the quests behind the trials pay, and whether they have paid.
+        .task {
+            guard let id = appState.currentCharacter?.id else { return }
+            await tutorial.fetchTutorialState(characterId: id)
+        }
         // Grotmund speaks his line (QA 2026-12-21: the gate was the one
         // NPC panel with no voice). The line changes as a seal breaks.
         .onChange(of: keeperText, initial: true) { _, line in
@@ -209,8 +214,12 @@ struct TutorialView: View {
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
-            rewardTiles(gold: objective.rewardGold, xp: objective.rewardXP, gems: objective.rewardGems)
-                .padding(.top, LayoutConstants.spaceSM)
+            let gold = tutorial.questGold(for: objective)
+            if gold > 0 {
+                rewardTile(gold: gold)
+            } else if let spoils = objective.gateSpoils {
+                rewardNote(spoils)
+            }
         }
         .padding(LayoutConstants.spaceMD)
         .background(gateCardBackground)
@@ -220,9 +229,7 @@ struct TutorialView: View {
     }
 
     private var finaleCard: some View {
-        let gold = objectives.reduce(0) { $0 + $1.rewardGold }
-        let xp = objectives.reduce(0) { $0 + $1.rewardXP }
-        let gems = objectives.reduce(0) { $0 + $1.rewardGems }
+        let gold = tutorial.ftueGoldToClaim
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             Text("All Trials Complete")
                 .font(DarkFantasyTheme.heroRibbonName)
@@ -235,8 +242,10 @@ struct TutorialView: View {
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
-            rewardTiles(gold: gold, xp: xp, gems: gems)
-                .padding(.top, LayoutConstants.spaceSM)
+            if gold > 0 {
+                rewardTile(gold: gold)
+                rewardNote("Claim it from your quest in the city.")
+            }
         }
         .padding(LayoutConstants.spaceMD)
         .background(gateCardBackground)
@@ -251,24 +260,23 @@ struct TutorialView: View {
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 20, y: 10)
     }
 
-    @ViewBuilder
-    private func rewardTiles(gold: Int, xp: Int, gems: Int) -> some View {
-        // One size whatever the count (Art, 2026-12-24): a third of the row each.
-        let count = [gold, xp, gems].filter { $0 > 0 }.count
+    /// A third of the row (Art, 2026-12-24: one size on every card).
+    private func rewardTile(gold: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            if gold > 0 {
-                RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
-            }
-            if xp > 0 {
-                RewardTile(icon: "icon-xp", value: xp, label: "XP", tint: DarkFantasyTheme.xpRing)
-            }
-            if gems > 0 {
-                RewardTile(icon: "icon-gems", value: gems, label: "Gems", tint: DarkFantasyTheme.cyan)
-            }
-            ForEach(min(count, 3)..<3, id: \.self) { _ in
+            RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
+            ForEach(0..<2, id: \.self) { _ in
                 Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
         }
+        .padding(.top, LayoutConstants.spaceSM)
+    }
+
+    private func rewardNote(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.uiLabel)
+            .foregroundStyle(DarkFantasyTheme.gateLabel)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, LayoutConstants.spaceXS)
     }
 
     // MARK: - Buttons

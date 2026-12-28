@@ -8,8 +8,7 @@ import SwiftUI
 //
 // The words and the pictures lie beside each other in the bundle, keyed by the Book's entry id:
 //   `Resources/HowTo`         the app's own games: the dice duel, the Runaway Cart;
-//   `Resources/Deeds/howto`   the deeds beyond the wall. They are not in the store build
-//                             (Release.xcconfig), so their rules are not there either.
+//   `Resources/Deeds/howto`   the deeds beyond the wall.
 // The pictures are taken from the games by `scripts/howto_pictures.py`, never drawn by hand:
 // a game that changes needs its pictures taken again and its words read again.
 
@@ -37,6 +36,9 @@ struct LoreHowTo: Decodable {
     let tips: [Words]
     let win: Words
     let lose: Words
+
+    /// Where the duel's rules come to the runes (`scripts/check_howto.py` holds it to `duel-5`).
+    static let runesStep = 5
 
     /// Where its pictures lie; not in the file.
     private(set) var folder = ""

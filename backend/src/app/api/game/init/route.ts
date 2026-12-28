@@ -25,6 +25,7 @@ import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } f
 import { resolveAllFlags } from '@/lib/game/feature-flags'
 import { grantDailyGemCard } from '@/lib/game/gem-card'
 import { syncEarnedFrames } from '@/lib/game/portrait-frames'
+import { syncEarnedHalls } from '@/lib/game/hero-halls'
 import { QuestType } from '@prisma/client'
 import {
   getUpgradeStatBonus,
@@ -35,6 +36,7 @@ import {
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { guestBindFor } from '@/lib/game/guest-bind'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 // Quest metadata for formatting
@@ -97,7 +99,7 @@ export async function GET(req: NextRequest) {
         where: { id: characterId },
         select: {
           id: true, userId: true, characterName: true, class: true, origin: true,
-          gender: true, avatar: true, portraitFrame: true, heroHall: true, level: true,
+          gender: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, level: true,
           str: true, agi: true, vit: true, end: true, int: true, wis: true, luk: true, cha: true,
           statPointsAvailable: true, passivePointsAvailable: true, currentXp: true,
           currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
@@ -186,6 +188,7 @@ export async function GET(req: NextRequest) {
           gems: true,
           ...PREMIUM_ENTITLEMENT_USER_SELECT,
           role: true,
+          authProvider: true,
           createdAt: true,
           lastLogin: true,
         },
@@ -312,7 +315,15 @@ export async function GET(req: NextRequest) {
       getPvpLadderRanges()
         .then((ranges) => syncEarnedFrames(prisma, user.id, ranges))
         .catch((err: unknown) => console.error('portrait frame sync error:', err)),
+      // And the halls, the same way.
+      syncEarnedHalls(prisma, user.id).catch((err: unknown) => console.error('hero hall sync error:', err)),
     ])
+
+    // The gift for binding, or the wall. Best-effort: never fails the hub load.
+    const guestBind = await guestBindFor(userRecord, now).catch((err: unknown) => {
+      console.error('guest bind offer error:', err)
+      return null
+    })
 
     const upgradeStatBonus = await getUpgradeStatBonus()
     // Prices the client shows on the upgrade / repair buttons. It used to
@@ -411,6 +422,7 @@ export async function GET(req: NextRequest) {
       activeEvents,
       config,
       featureFlags,
+      guestBind,
       hubLayout: hubLayoutConfig?.value ?? {},
       dungeonMapLayout: dungeonMapLayoutConfig?.value ?? {},
       serverTime: now.toISOString(),

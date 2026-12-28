@@ -53,6 +53,9 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// `/world/deeds/start` opened there. It has paid for the fight; nothing of
     /// the arena moves, and a win pays what the place pays.
     var deedSessionId: String? = nil
+    /// Today's free rematch: the match just lost by a hair to this same rival.
+    /// The server refuses it rather than charge for it.
+    var rematchOf: String? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers
@@ -75,6 +78,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let frame: String?
     /// The hall behind him (`HeroHall` key); nil = his class's room.
     let heroHall: String?
+    /// The nests round his dice (`DiceNest`); nil = his hall's.
+    let diceNest: String?
     let maxHp: Int
     let currentHp: Int
 
@@ -82,7 +87,7 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame, heroHall
+        case origin, level, avatar, frame, heroHall, diceNest
         case maxHp
         case currentHp
     }

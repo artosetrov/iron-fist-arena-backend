@@ -74,3 +74,21 @@ Nothing is lit or shaded in the files: the dark of the hero select, the shade on
 - **Doors, taller (edit of the first):** "Edit the reference image: make this two-leaf door much taller and narrower in proportion. The pair of leaves together must be one rectangle 2.7 times taller than wide, reaching from near the top of the picture to near the bottom, with seven arrow-headed iron straps on each leaf instead of five, evenly spaced. Keep the same vertical oak planks, the same iron frame with corner plates, the same ring handles at mid-height beside the seam, the same colours and ink lines, the same flat magenta background. Change nothing else." + the template. It came out 1 : 2.24, not 1 : 2.7: the leaves are kept in their own proportion and their sides go behind the jambs.
 
 Before these were painted the PR carried stand-ins for half a day: the stub of the raised portcullis repeated down, and the Gate of Trials' doors stretched out of their own planks. They are in git at `b04df6d1`.
+
+## Rats at the gate (2026-12-27)
+
+`gate-rat-1` … `-6` (`CityGate/`, 168×88 @3x): one run cycle, job `dfa1fe8b-ac8a-4403-92c9-0783b1c1db71` (first painted for the new title screen), cut off its green key by `python3 scripts/gate_rat_frames.py <rats.png>`. The onlookers are the townsfolk of the duel's stands (`DuelCrowd`), nothing new painted.
+
+## The city behind the gate is the hub's city (2026-12-28)
+
+Art: "there it is not our arena but some Colosseum… look at how the city looks, the fountain, the market, so that it is all alike and not some fake pictures". `bg-arrival-city` was a Roman amphitheatre at the end of a street of tidy timber houses; nothing of it stands on the hub.
+
+`nano_banana_3`, 4K, 9:16, thinking high. Job `475f8ed9-f828-4cdf-8027-b0aac8d5bdc4` (spare from the same call: `85984896-4485-4f48-9a8d-28a4b7974686`, a lower eye, the sand not seen). References, in order:
+
+1. the old `bg-arrival-city` (`fd3763c7-bc4e-4816-a8bd-12ecb67882b3`): layout only, for the dais, which the hero lands on;
+2. a model sheet cut out of the game (`3f426c30-2a36-4402-a895-30275a429565`): the arena and the market from `city-map`, the dead god from `city-horizon`, the skull moon from `city-atlas`;
+3. the whole `city-map` (`e75c8304-a0d7-4ea5-acbb-6e832d1f43aa`).
+
+- The hero's card covers the middle from 48 % to 79 % of the height, so the arena stands above it and the fountain and the shop at its sides, inside the middle 80 % of the width (a phone crops the rest).
+- The model baked a red halo round the moon; it was taken off the sky afterwards. The glow is `drawMoonlight`'s.
+- A new painting needs its points measured again: `dais`, `moon`, `fires` in `GateArrivalBackdrop`.

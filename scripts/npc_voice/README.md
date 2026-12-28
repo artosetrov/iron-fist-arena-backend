@@ -31,6 +31,11 @@ Settings (`GameLanguage`). After any change to the city's lines run `python3 scr
 every line without its Russian or without a recording. These were made with `elevenlabs_v4`, stability 0.35, one take
 per speaker and language, cut at the pauses.
 
+The tavern (`TavernTalk`, `TavernSceneLife`, `TavernLore`) speaks the same way, and the same check reads it. Its Russian
+stands beside the English in `t("…", "…")`. People say their first line themselves, in the first person (Art, 2026-12-28). The narrator says the first line about every thing,
+the hero's trophies and the first line of a page of the Book. Left without a voice on purpose: what people mutter to
+themselves, the Book's paragraphs after the first line, the receipt, a line with a number in it.
+
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
 take (`audeering/wav2vec2-large-robust-6-ft-age-gender`). Pitch alone does not tell.
@@ -48,14 +53,14 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | healer | Healer | Imogen |
 | medic | Field Medic | Tamsin |
 | smith | Blacksmith | Reid |
-| dungeon | Dungeon Guide / Keeper | Grady (no pitch-down, since 2026-12-21) |
+| dungeon | Gretta, the gate guard | Opal in the tavern (2026-12-28, picked by Claude: old, low, even; the gender model hears a woman). Her six old hints from when she was the Dungeon Guide are still Grady, Art's pick of 2026-12-21 |
 | mine | Mine Foreman | Barrett |
 | herald | Herald | Harrison |
 | chronicler | Chronicler | Fraser |
 | finch | Finch (Shell game) | Callum |
 | fortuna | Lady Fortuna | Vesper |
 | scavenger | The Scavenger (Black Market keeper) | Archie |
-| narrator | says what the hero sees: the `line` of walkers and keepers, of the painted things and the skies | Fraser, the Book's narrator |
+| narrator | says what the hero sees: the `line` of the painted things and the skies, the tavern's things | Fraser, the Book's narrator |
 | digger | Mort the Gravedigger | Alden |
 | knight | Sir Osric the Legless | Desmond |
 | doctor | Doctor Vran, the corpse cart | Ian |

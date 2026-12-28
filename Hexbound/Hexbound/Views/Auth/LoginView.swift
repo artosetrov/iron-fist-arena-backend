@@ -45,6 +45,8 @@ struct StyledSecureField: View {
     @Binding var text: String
     var icon: String = ""
     var assetIcon: String = ""
+    /// Set true to put the cursor here: "Next" on the field above.
+    var takesFocus: Binding<Bool> = .constant(false)
     @State private var isVisible = false
     @FocusState private var focused: Bool
 
@@ -88,6 +90,11 @@ struct StyledSecureField: View {
             .accessibilityLabel(isVisible ? "Hide password" : "Show password")
         }
         .forgedInput(focused: focused)
+        .onChange(of: takesFocus.wrappedValue) { _, isAsked in
+            guard isAsked else { return }
+            focused = true
+            takesFocus.wrappedValue = false
+        }
     }
 }
 

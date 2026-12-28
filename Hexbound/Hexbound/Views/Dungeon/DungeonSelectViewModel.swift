@@ -32,6 +32,11 @@ final class DungeonSelectViewModel {
     /// while the server pays nobody for them.
     var deeds: [String: WorldDeedOffer]?
 
+    /// What lies about on the land today (`WorldFolk`). Empty while the server pays nobody for it.
+    private(set) var finds: [WorldFind] = []
+    /// Nobody is asked and nobody pays: a debug build without the server's finds.
+    private(set) var findsAreForShow = false
+
     private let cache: GameDataCache
 
     init(appState: AppState, cache: GameDataCache) {
@@ -56,6 +61,33 @@ final class DungeonSelectViewModel {
             Dictionary(offers.map { offer in (offer.id, offer) }, uniquingKeysWith: { first, _ in first })
         }
     }
+
+    func loadFinds() async {
+        #if DEBUG
+        if WorldPreviewView.mode != nil { return showFinds() }
+        #endif
+        if let list = await service.worldFinds() {
+            finds = list
+            findsAreForShow = false
+        } else {
+            #if DEBUG
+            showFinds()
+            #else
+            finds = []
+            #endif
+        }
+    }
+
+    #if DEBUG
+    /// Something of every kind, to look at.
+    private func showFinds() {
+        findsAreForShow = true
+        finds = WorldFolkKind.finds.map { WorldFind(id: $0.id + "-0", taken: false) }
+            + ["stump", "beetle", "crow"].map { WorldFind(id: $0, taken: false) }
+    }
+    #endif
+
+    func takeFind(_ id: String) async -> DungeonService.FindTake { await service.takeFind(id) }
 
     func startDeed(_ id: String, notch: Int?) async -> DungeonService.DeedStart {
         await service.startDeed(id, notch: notch)

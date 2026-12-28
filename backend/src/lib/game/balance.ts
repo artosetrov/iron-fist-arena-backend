@@ -203,6 +203,14 @@ export const XP_REWARDS = {
   TRAINING_LOSS_XP: 20,
 } as const;
 
+// --- A duel lost by a hair is fought again for free (free-rematch.ts, R6.3) ---
+// Once a UTC day, within the window, when the rival had less than this share
+// of his health left. The app's "So close!" line uses the same 10%.
+export const FREE_REMATCH = {
+  HP_FRACTION: 0.1,
+  WINDOW_MS: 10 * 60_000,
+} as const;
+
 // --- First win of the day bonus ---
 export const FIRST_WIN_BONUS = {
   GOLD_MULT: 2,
@@ -295,6 +303,9 @@ export interface IapProduct {
   oneTime?: boolean;
   enabled?: boolean; // default: true. If false, /api/iap/products hides it and /verify-receipt rejects new purchases.
   items?: IapItemGrant[]; // optional consumable grants for bundle SKUs
+  // Non-consumable: the hero hall this receipt opens (HERO_HALLS key, hero-halls.ts).
+  // Looks only: it must never carry currency or power.
+  hall?: string;
   // Premium Pass Phase 2 (2026-04-14): auto-renewable subscription marker.
   // When set, /verify-receipt upserts a PremiumSubscription row (not user.premiumUntil).
   // See docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.
@@ -348,6 +359,13 @@ export const IAP_PRODUCTS: Record<string, IapProduct> = {
     gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99,
     subscription: { durationDays: 30, monthlyGems: 300 },
   },
+  // Hero halls for real money (Art, 2026-12-27). Non-consumable: once per account, for every hero on it.
+  hall_weavers_lair:   { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'spider' },
+  hall_burnt_library:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'library' },
+  hall_sand_kings_tomb: { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'tomb' },
+  hall_crimson_baths:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'baths' },
+  hall_storm_spire:    { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'storm' },
+  hall_black_mirrors:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'mirrors' },
 } as const;
 
 // --- Battle Pass ---
@@ -806,6 +824,22 @@ export const GEM_COSTS = {
   GOLD_MINE_BUY_SLOT: 50,
   GOLD_MINE_BOOST: 15,          // v3: 3 → 15. At 3💎 the boost was a no-op pricewise; at 15💎 it becomes a meaningful "skip the wait" choice while still F2P-affordable from daily gem income.
   UPGRADE_PROTECTION: 40,       // v3: 50 → 40. With downgrade-on-fail at +9/+10 (UPGRADE_DOWNGRADE_LEVELS) the scroll has higher utility, so the price drop keeps the EV positive for the player.
+} as const;
+
+// --- Binding a guest's hero to an account (Art, 2026-12-27; rules in guest-bind.ts) ---
+export const GUEST_BIND = {
+  /** About ten arena wins: a hero of level 3 dresses in five uncommon pieces. */
+  GIFT_GOLD: 1500,
+  /** The day's first full stamina refill, or a second slot in the mine. */
+  GIFT_GEMS: 50,
+  /** The game offers the gift by itself from this level. */
+  INVITE_LEVEL: 3,
+  /** From this level a guest goes no further, and there is no gift. */
+  WALL_LEVEL: 5,
+  /** YYYYMMDD the wall stands from; 0 = no wall. Set once the app that shows it is out. */
+  WALL_FROM_DAY: 0,
+  /** Days the guests from before the wall keep the gift and the road. */
+  GRACE_DAYS: 7,
 } as const;
 
 // --- Stat Point Purchase (escalating daily cost) ---

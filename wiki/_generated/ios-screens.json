@@ -2410,8 +2410,8 @@
       "category": "Components",
       "routes": []
     },
-    "QuestSheet": {
-      "name": "QuestSheet",
+    "QuestTalk": {
+      "name": "QuestTalk",
       "path": "Hexbound/Hexbound/Views/Components/TutorialQuestBanner.swift",
       "category": "Components",
       "routes": []

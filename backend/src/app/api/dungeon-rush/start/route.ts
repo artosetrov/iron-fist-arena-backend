@@ -1,6 +1,7 @@
 import { DESCENT_DUNGEON_ID } from '@/lib/game/descent/content'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const body = await req.json()
     const { character_id } = body
 

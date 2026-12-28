@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import crypto from 'crypto'
 import { rateLimit } from '@/lib/rate-limit'
+import { refuseBanned } from '@/lib/ban-gate'
 
 async function tryRestoreGuestSession(
   deviceId: string,
@@ -15,6 +16,10 @@ async function tryRestoreGuestSession(
   if (!existingUser || existingUser.authProvider !== 'anonymous' || !existingUser.email) {
     return null
   }
+
+  // Before a new session is made; without it the ban would open a fresh guest.
+  const refusal = refuseBanned(existingUser)
+  if (refusal) return refusal
 
   const newPassword = crypto.randomUUID()
   const { error: updateError } = await supabase.auth.admin.updateUserById(

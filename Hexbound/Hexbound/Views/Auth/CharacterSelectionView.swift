@@ -26,6 +26,9 @@ struct CharacterSelectionView: View {
     @State private var gate = GateMotion()
     @State private var gateCues: Task<Void, Never>?
     @State private var gatePulse = false
+    /// Knocks, rats and onlookers around the shut gate (`liveAtGate`).
+    @State private var life = GateLife()
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsLife = true
     /// Bumped when a hero settles into the slot: its rim flares.
     @State private var seatTick = 0
 
@@ -148,6 +151,9 @@ struct CharacterSelectionView: View {
             AudioManager.shared.playBGM("main-theme.mp3")
             if !reduceMotion { gatePulse = true }
         }
+        .task(id: gateIsLively) {
+            if gateIsLively { await liveAtGate() }
+        }
         // Left for the title screen, not through the gate.
         .onDisappear {
             gateCues?.cancel()
@@ -229,6 +235,7 @@ struct CharacterSelectionView: View {
         GeometryReader { geo in
             ZStack {
                 GateScene(size: geo.size, motion: gate)
+                GateLifeScene(size: geo.size, life: life)
                 if !reduceMotion {
                     GateEmbers(color: accent)
                 }
@@ -237,6 +244,81 @@ struct CharacterSelectionView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    // MARK: - Life at the gate
+
+    /// Only over the still deck: not with Reduce Motion or "Weather" off, not under
+    /// another page, and never once ENTER is pressed.
+    private var gateIsLively: Bool {
+        !entering && !reduceMotion && drawsLife && !vm.characters.isEmpty && appState.authPath.isEmpty
+    }
+
+    /// Rats on the shelf; then somebody pounds on the gate, a rat bolts along a bar and
+    /// one of the townsfolk leans out to look; a rest, and again (`GateLife`).
+    /// Cancelled by ENTER: it leaves the gate as it found it.
+    private func liveAtGate() async {
+        defer {
+            life = GateLife()
+        }
+        func rest(_ seconds: Double) async -> Bool {
+            try? await Task.sleep(for: .seconds(seconds))
+            return !Task.isCancelled
+        }
+
+        var round = Int.random(in: 0..<GateLife.folk.count)
+        var knocks = 0
+        guard await rest(2.5) else { return }
+        while true {
+            life.shelfRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: Bool.random())
+            guard await rest(4.5) else { return }
+            life.shelfRun = nil
+
+            // Heard three times, then only seen: a player may stand here for long.
+            for blow in 0..<3 {
+                pound(heard: knocks < 3, last: blow == 2)
+                try? await Task.sleep(for: .milliseconds(70))
+                // ENTER starts from a gate at rest, also when it cuts a blow short.
+                withAnimation(.interpolatingSpring(stiffness: 700, damping: 14)) {
+                    gate.doors = 0
+                    gate.jolt = 0
+                    gate.kick = 0
+                }
+                guard await rest(blow == 1 ? 0.42 : 0.24) else { return }
+            }
+            knocks += 1
+
+            life.barRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: false)
+            guard await rest(0.6) else { return }
+            life.peek = GateLife.folk[round % GateLife.folk.count]
+            round += 1
+            // One frame behind the wall, or he would be out at once.
+            guard await rest(0.05) else { return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { life.isOut = true }
+            guard await rest(2.3) else { return }
+            withAnimation(.easeIn(duration: 0.28)) { life.isOut = false }
+            guard await rest(0.4) else { return }
+            life.peek = nil
+            guard await rest(1.5) else { return }
+            life.barRun = nil
+            life.blow = nil
+            guard await rest(Double.random(in: 5...9)) else { return }
+        }
+    }
+
+    /// One blow on the doors from the city side: the leaves bulge towards us, the
+    /// portcullis in front of them jumps, mortar falls. No haptic: nobody touched it.
+    private func pound(heard: Bool, last: Bool) {
+        if heard {
+            SFXManager.shared.play(filename: SFX.bodyThud.filename, gain: last ? 0.6 : 0.42)
+            SFXManager.shared.play(filename: SFX.footstepWood.filename, gain: last ? 0.8 : 0.6)
+        }
+        life.blow = .now
+        withAnimation(.easeOut(duration: 0.05)) {
+            gate.doors = last ? -2.2 : -1.5
+            gate.jolt = last ? 3 : 2
+            if GraphicsLoad.shakes { gate.kick = last ? 2.5 : 1.5 }
+        }
     }
 
     // MARK: - Content Area
@@ -431,6 +513,12 @@ struct CharacterSelectionView: View {
             onSelect: { select($0) }
         )
         .padding(.horizontal, LayoutConstants.screenPadding)
+        // Rats run on the stone behind the pieces, glass to glass.
+        .background(alignment: .bottom) {
+            GateRatLane(run: life.shelfRun)
+                .colorMultiply(Color(white: 0.8))
+                .padding(.bottom, GateRosterMetrics.shelfFoot + GateRosterMetrics.plateHeight + GateRosterMetrics.shelfLip - 3)
+        }
     }
 
     private var bottomBar: some View {
@@ -1392,7 +1480,7 @@ struct GateArrival: Equatable {
 /// Root-owned (HexboundApp): the hero select → hub switch happens under it.
 ///
 /// Seconds from `GateRift.flash` (1.88 s after the gate starts to open):
-///  −0.1  the veil closes under the flash: the avenue past the gate
+///  −0.1  the veil closes under the flash: the square past the gate
 ///        (`GateArrivalBackdrop`)
 ///  0–0.6  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
 ///  0     the clock stops on the flash until the hub is mounted and the main
@@ -1492,7 +1580,7 @@ struct GateArrivalOverlay: View {
 
         ZStack {
             // The veil: the hub switches in behind it while the hero stands
-            // on the dais in front of the coliseum.
+            // on the dais in front of the arena.
             if f == nil || veil > 0 {
                 ZStack {
                     GateArrivalBackdrop(s: max(s, T.veil), veilStart: T.veil, land: T.land, size: size, accent: arrival.accent)

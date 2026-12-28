@@ -1,180 +1,31 @@
 import SwiftUI
 import AuthenticationServices
 
-/// Full registration screen for upgrading a guest account.
-/// Supports email/password, Google, and Apple sign-in.
-/// Preserves all progress — character data is transferred to the new identity.
+/// Binding a guest's hero to an email: the second page of `BindHeroModal`, which
+/// has already offered Apple and Google. It was the old Register form until
+/// 2026-12-27 (Art's screenshot: system icons, blue boxes, three fields).
+/// The name of the account is taken from the email; nobody sees it in the game.
 struct UpgradeGuestView: View {
     @Environment(AppState.self) private var appState
     @State private var vm = UpgradeGuestViewModel()
 
+    private var isWalled: Bool { appState.isGuestWalled }
+    private var heroName: String { appState.currentCharacter?.characterName ?? "Your hero" }
+
+    /// How much of the picture stands above the card.
+    private static let rise: CGFloat = 150
+
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
+            ScreenBackdrop(image: "bg-armory", scrim: .text)
 
-            ScrollView {
-                VStack(spacing: LayoutConstants.spaceLG) {
-                    // Header
-                    VStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "person.badge.plus")
-                            .font(DarkFantasyTheme.iconCinematic)
-                            .foregroundStyle(DarkFantasyTheme.gold)
-
-                        Text("Save Your Progress")
-                            .font(DarkFantasyTheme.title)
-                            .foregroundStyle(DarkFantasyTheme.goldBright)
-
-                        Text("Create an account to keep your character,\ninventory, and all progress forever.")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, LayoutConstants.spaceLG)
-
-                    // Apple & Google — brand-standard (SocialSignInButtons.swift)
-                    SocialSignInButtons(
-                        purpose: .continue,
-                        onApple: {
-                            SFXManager.shared.play(.uiTap)
-                            vm.triggerAppleSignIn(appState: appState)
-                        },
-                        onGoogle: {
-                            SFXManager.shared.play(.uiTap)
-                            Task { await vm.handleGoogleSignIn(appState: appState) }
-                        }
-                    )
-                    .disabled(vm.isLoading)
+            ScrollView(showsIndicators: false) {
+                card
+                    .padding(.top, Self.rise + LayoutConstants.spaceMD)
                     .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Divider — "OR"
-                    HStack(spacing: LayoutConstants.spaceMD) {
-                        Rectangle()
-                            .fill(DarkFantasyTheme.borderSubtle)
-                            .frame(height: 1)
-                        Text("OR")
-                            .font(DarkFantasyTheme.body)
-                            .tracking(1)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            .fixedSize()
-                        Rectangle()
-                            .fill(DarkFantasyTheme.borderSubtle)
-                            .frame(height: 1)
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Email/Password Form
-                    VStack(spacing: LayoutConstants.spaceMD) {
-                        // Email
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Email")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            TextField("", text: $vm.email)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .keyboardType(.emailAddress)
-                                .textContentType(.emailAddress)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                        }
-
-                        // Username
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Username")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            TextField("", text: $vm.username)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .textContentType(.username)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-                        }
-
-                        // Password
-                        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                            Text("Password")
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-                            SecureField("", text: $vm.password)
-                                .font(DarkFantasyTheme.body)
-                                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                .textContentType(.newPassword)
-                                .padding(.horizontal, LayoutConstants.spaceSM)
-                                .frame(height: LayoutConstants.buttonHeightMD)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .fill(DarkFantasyTheme.bgTertiary)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutConstants.inputRadius)
-                                        .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-                                )
-
-                            if vm.password.count > 0 && vm.password.count < 6 {
-                                Text("Minimum 6 characters")
-                                    .font(DarkFantasyTheme.body)
-                                    .foregroundStyle(DarkFantasyTheme.danger)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Error message
-                    if let error = vm.errorMessage {
-                        Text(error)
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.danger)
-                            .padding(.horizontal, LayoutConstants.screenPadding)
-                    }
-
-                    // Register button (email/password)
-                    Button {
-                        SFXManager.shared.play(.uiConfirm)
-                        Task { await vm.upgrade(appState: appState) }
-                    } label: {
-                        Text("Create Account")
-                    }
-                    .buttonStyle(.primary(enabled: vm.isValid))
-                    .buttonLoading(vm.isLoading)
-                    .disabled(!vm.isValid || vm.isLoading)
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Reassurance
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(DarkFantasyTheme.iconSmall)
-                            .foregroundStyle(DarkFantasyTheme.textSuccess)
-                        Text("All your progress will be kept")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textSuccess)
-                    }
-                }
-                .padding(.bottom, LayoutConstants.spaceLG)
+                    .padding(.bottom, LayoutConstants.spaceLG)
             }
+            .scrollDismissesKeyboard(.interactively)
 
             if vm.isLoading {
                 LoadingOverlay()
@@ -188,11 +39,60 @@ struct UpgradeGuestView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Register")
+                Text("Bind by Email")
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
         }
+    }
+
+    private var card: some View {
+        VStack(spacing: LayoutConstants.spaceMD) {
+            BindHeroPicture(isWalled: isWalled, rise: Self.rise)
+
+            Text("\(heroName) follows your email to any device. Everything he has stays his.")
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let offer = appState.guestGift {
+                BindGiftPurses(offer: offer)
+            }
+
+            StyledTextField(
+                placeholder: "Email",
+                text: $vm.email,
+                assetIcon: "hud-inbox",
+                keyboardType: .emailAddress,
+                autocapitalization: .never
+            )
+            .accessibilityLabel("Email address")
+
+            StyledSecureField(
+                placeholder: "Password, 6 or more",
+                text: $vm.password,
+                assetIcon: "icon-padlock"
+            )
+            .accessibilityLabel("Password, six characters or more")
+
+            if let error = vm.errorMessage {
+                Text(error)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textDanger)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button("Bind my hero") {
+                SFXManager.shared.play(.uiConfirm)
+                vm.username = vm.email.split(separator: "@").first.map(String.init) ?? "player"
+                Task { await vm.upgrade(appState: appState) }
+            }
+            .buttonStyle(.primary(enabled: vm.isValid))
+            .disabled(!vm.isValid || vm.isLoading)
+        }
+        .modalOverlay()
     }
 }
 
@@ -210,8 +110,29 @@ private struct GuestOAuthUpgradeRequest: Encodable {
     let provider: String
 }
 
+/// The 409 of `upgrade-guest-oauth`: the account has a hero of its own.
+private struct AccountHasHero: Decodable {
+    struct Hero: Decodable {
+        let name: String
+        let level: Int
+    }
+
+    let code: String
+    let hero: Hero
+}
+
 @MainActor @Observable
 final class UpgradeGuestViewModel {
+    /// Two rosters can't become one: the player chooses who he plays.
+    struct Conflict: Equatable {
+        let way: SignInWay
+        let hero: String
+        let level: Int
+        fileprivate let token: String
+        fileprivate let accessToken: String?
+    }
+
+
     var email = ""
     var username = ""
     var password = ""
@@ -220,7 +141,89 @@ final class UpgradeGuestViewModel {
     /// What happens once the account exists. Default: back out of Settings
     /// (`mainPath`). The auth screen's sign-up passes its own (pop `authPath`).
     var onSuccess: ((AppState) -> Void)?
+    var conflict: Conflict?
+    /// Bound without a gift: `BindHeroModal` says so itself, everywhere else it is a toast.
+    private(set) var isBound = false
+    var saysBoundItself = false
+    /// What was tried last, for "Try again".
+    private(set) var lastWay: SignInWay?
     private var appleSignInHelper: AppleSignInHelper?
+
+    /// The bind went through: the account's session, and its gift if it paid one.
+    private func adopt(_ result: AuthSessionEnvelope, appState: AppState) async {
+        KeychainManager.shared.saveAccessToken(result.accessToken)
+        KeychainManager.shared.saveRefreshToken(result.refreshToken)
+        await APIClient.shared.setAuthToken(result.accessToken)
+
+        appState.isGuest = false
+        appState.guestBind = nil
+        if let hero = appState.currentCharacter { LastHero.remember(hero, isGuest: false) }
+        // Persist it: after a relaunch the account must not come back as a guest.
+        KeychainManager.shared.saveIsGuest(false)
+        // Apple and Google binds make a new account id. A purchase that still
+        // carried the guest's would be refused after Apple has charged.
+        if let id = result.user?.id { StoreKitService.shared.appAccountToken = UUID(uuidString: id) }
+
+        if let gift = result.bindGift {
+            if let hero = appState.currentCharacter {
+                appState.applyAuthoritativeRewardState(gold: hero.gold + gift.gold, gems: (hero.gems ?? 0) + gift.gems)
+            }
+            appState.claimRewardConfig = ClaimRewardConfig(
+                title: "HE KEEPS HIS WORD",
+                subtitle: "Your hero is bound to your account",
+                goldReward: gift.gold,
+                gemsReward: gift.gems,
+                xpReward: 0,
+                lootItems: [],
+                art: .object("bind-gift", fill: 0.92),
+                showsBalance: appState.currentCharacter != nil
+            )
+        } else if saysBoundItself {
+            isBound = true
+            return
+        } else {
+            appState.showToast("Your hero is bound", subtitle: "Sign in the same way on any device", type: .reward)
+        }
+        finish(appState)
+    }
+
+    /// "Go on" under the news.
+    func goOn(_ appState: AppState) { finish(appState) }
+
+    func tryAgain(_ appState: AppState) {
+        errorMessage = nil
+        switch lastWay {
+        case .apple: triggerAppleSignIn(appState: appState)
+        case .google: Task { await handleGoogleSignIn(appState: appState) }
+        default: break
+        }
+    }
+
+    /// Into the account that has a hero. The guest's own stays on this phone: PLAY
+    /// finds him by the phone.
+    func playTheOther(_ appState: AppState) async {
+        guard let conflict, !isLoading else { return }
+        isLoading = true
+        errorMessage = nil
+        do {
+            let body = GuestOAuthUpgradeRequest(
+                idToken: conflict.token, accessToken: conflict.accessToken,
+                provider: conflict.way == .google ? "google" : "apple"
+            )
+            let session: AuthSessionEnvelope = try await APIClient.shared.post(
+                conflict.way == .google ? APIEndpoints.authGoogle : APIEndpoints.authApple, body: body
+            )
+            if appState.activeModal?.kind == .bindHero { appState.dismissActiveModal() }
+            appState.guestBind = nil
+            _ = await AuthService(appState: appState).enterAccount(with: session)
+        } catch let error as APIError {
+            errorMessage = error.userMessage
+        } catch {
+            errorMessage = "Something went wrong. Please try again."
+        }
+        self.conflict = nil
+        isLoading = false
+    }
 
     private func finish(_ appState: AppState) {
         if let onSuccess { onSuccess(appState); return }
@@ -228,7 +231,7 @@ final class UpgradeGuestViewModel {
     }
 
     var isValid: Bool {
-        !email.isEmpty && email.contains("@") && password.count >= 6 && !username.isEmpty
+        !email.isEmpty && email.contains("@") && password.count >= 6
     }
 
     // MARK: - Email/Password Upgrade
@@ -249,17 +252,7 @@ final class UpgradeGuestViewModel {
                 body: body
             )
 
-            // Save new tokens
-            KeychainManager.shared.saveAccessToken(result.accessToken)
-            KeychainManager.shared.saveRefreshToken(result.refreshToken)
-            await APIClient.shared.setAuthToken(result.accessToken)
-
-            // No longer a guest
-            appState.isGuest = false
-            // Persist it: after a relaunch the account must not come back as a guest.
-            KeychainManager.shared.saveIsGuest(false)
-            appState.showToast("Account created!", subtitle: "Your progress is now saved forever", type: .reward)
-            finish(appState)
+            await adopt(result, appState: appState)
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
@@ -272,6 +265,7 @@ final class UpgradeGuestViewModel {
     // MARK: - Apple Sign In
 
     func triggerAppleSignIn(appState: AppState) {
+        lastWay = .apple
         let helper = AppleSignInHelper()
         appleSignInHelper = helper
         helper.signIn { result in
@@ -311,6 +305,7 @@ final class UpgradeGuestViewModel {
     // MARK: - Google Sign In
 
     func handleGoogleSignIn(appState: AppState) async {
+        lastWay = .google
         do {
             let googleResult = try await GoogleSignInHelper.signIn()
             await upgradeWithOAuth(
@@ -352,23 +347,16 @@ final class UpgradeGuestViewModel {
                 body: body
             )
 
-            // Save new tokens from OAuth session
-            KeychainManager.shared.saveAccessToken(result.accessToken)
-            KeychainManager.shared.saveRefreshToken(result.refreshToken)
-            await APIClient.shared.setAuthToken(result.accessToken)
-
-            // No longer a guest
-            appState.isGuest = false
-            // Persist it: after a relaunch the account must not come back as a guest.
-            KeychainManager.shared.saveIsGuest(false)
-            appState.showToast(
-                "Account linked!",
-                subtitle: "Your progress is now saved forever",
-                type: .reward
-            )
-            finish(appState)
+            await adopt(result, appState: appState)
         } catch let error as APIError {
-            errorMessage = error.userMessage
+            if let other = error.decodedResponseBody(AccountHasHero.self), other.code == "ACCOUNT_HAS_HERO" {
+                conflict = Conflict(
+                    way: provider == "google" ? .google : .apple, hero: other.hero.name, level: other.hero.level,
+                    token: idToken, accessToken: accessToken
+                )
+            } else {
+                errorMessage = error.userMessage
+            }
         } catch {
             errorMessage = "Something went wrong. Please try again."
         }
@@ -376,3 +364,18 @@ final class UpgradeGuestViewModel {
         isLoading = false
     }
 }
+
+#if DEBUG
+extension UpgradeGuestViewModel {
+    /// A state of the card for the walk that takes pictures (`DuelPreviewView`).
+    enum Pose { case conflict, failed, bound }
+
+    func pose(_ pose: Pose) {
+        switch pose {
+        case .conflict: conflict = Conflict(way: .google, hero: "Grimna", level: 12, token: "", accessToken: nil)
+        case .failed: errorMessage = "Google Sign In failed"
+        case .bound: isBound = true
+        }
+    }
+}
+#endif

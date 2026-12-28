@@ -102,6 +102,23 @@ def gate(folder: Path) -> None:
         picture(f"{phone}/film-{sheet + 1}.jpg", row)
 
 
+def life(folder: Path) -> None:
+    """The hero select before ENTER: rats, the knock, the onlooker (`liveAtGate`)."""
+    marks_file, film = folder / "marks.json", folder / "walk.mp4"
+    if not marks_file.exists() or not film.exists():
+        return
+    clock = json.loads(marks_file.read_text())
+    heard = dict((name, at) for name, at in clock.get("marks", []))
+    if "film" not in clock or "gate" not in heard:
+        return
+    stop = heard["gate"] - clock["film"]
+    shot = frames(film, max(0.0, stop - 2), stop + PRESS_AFTER_GATE)
+    for sheet in range(2):
+        row = shot[:: max(1, len(shot) // 12)][sheet * 6:(sheet + 1) * 6]
+        if len(row) == 6:
+            picture(f"{folder.name}/life-{sheet + 1}.jpg", np.hstack([image for _, image in row]))
+
+
 def stills(folder: Path) -> None:
     for file in sorted(folder.glob("*.jpg")):
         if file.name.startswith("00-"):
@@ -113,5 +130,6 @@ def stills(folder: Path) -> None:
 
 for phone_folder in sorted(Path(sys.argv[1]).iterdir()):
     if phone_folder.is_dir():
+        life(phone_folder)
         gate(phone_folder)
         stills(phone_folder)

@@ -15,6 +15,10 @@ struct CombatData: Codable {
     /// `opponent_type: dungeon_boss`): which floor fell and whether the
     /// dungeon is now cleared. nil for arena / bot / challenge fights.
     let dungeon: CombatDungeonResult?
+    /// Halls this fight opened for the hero (`/pvp/match/complete`).
+    var hallsWon: [HallWon]?
+    /// The dice nest that fell out of the boss.
+    var nestWon: DiceNestWon?
 
     // Memberwise init
     init(player: CombatFighter, enemy: CombatFighter, combatLog: [CombatLog], result: CombatResultInfo, rewards: CombatRewards? = nil, loot: [CombatLootItem]? = nil, source: String? = nil, matchId: String? = nil, stamina: StaminaInfo? = nil, postCombatHp: PostCombatHp? = nil, dungeon: CombatDungeonResult? = nil) {
@@ -201,6 +205,9 @@ struct CombatResultInfo: Codable {
     let newLevel: Int?
     let statPointsAwarded: Int?
     let passivePointsAwarded: Int?
+    /// Lost by a hair, and today's free rematch is still there: the same rival
+    /// again at no cost (`InteractiveMatchStartRequest.rematchOf`).
+    var freeRematch: Bool? = nil
 
     // No custom CodingKeys — .convertFromSnakeCase handles it:
     // is_win → isWin, winner_id → winnerId, etc.

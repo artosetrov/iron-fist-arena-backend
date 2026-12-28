@@ -14,7 +14,8 @@ extension HeroDetailView {
     func computeBonuses(from items: [Item]) -> [String: Int] {
         var stats: [String: Int] = [:]
         for item in items {
-            for (key, val) in item.totalStats {
+            // With the upgrades, as the server counts them in a fight.
+            for (key, val) in item.effectiveStats {
                 stats[key, default: 0] += val
             }
         }

@@ -112,6 +112,7 @@ enum CosmeticType {
   effect
   skin
   hall
+  nest
 }
 
 model GuildChallenge {
@@ -356,6 +357,8 @@ model Character {
   portraitFrame       String?         @map("portrait_frame")
   /// Hall the hero stands in on his card (lib/game/hero-halls.ts); null = the hall his level reached. Bought halls: Cosmetic(type=hall).
   heroHall            String?         @map("hero_hall")
+  /// Nest round the hero's dice in a duel (lib/game/dice-nests.ts); null = his hall's. Owned via Cosmetic(type=nest).
+  diceNest            String?         @map("dice_nest")
   level               Int            @default(1)
   currentXp           Int            @default(0) @map("current_xp")
   prestigeLevel       Int            @default(0) @map("prestige_level")

@@ -308,7 +308,7 @@ struct LivingPanels: View {
         if let room = vm.victoryRoom {
             LivingLoot(
                 stage: stage, vm: vm, room: room, name: boss(place)?.name ?? "",
-                onwardTitle: vm.isDungeonComplete ? story.last : story.deeper, bottom: bottom, onOnward: onOnward
+                onwardTitle: vm.isDungeonComplete ? story.last : story.deeper, top: top, bottom: bottom, onOnward: onOnward
             )
             .transition(.opacity)
         }

@@ -4,16 +4,19 @@ import SwiftUI
 /// unstamped wax seal, why it matters, and the gold plate. It was a 160 pt
 /// scroll with the plate hanging off its edge (Art, 2026-12-23: "плохо
 /// кликается … сделать компактнее и заметнее").
-/// The whole strip is one button to `UpgradeGuestView`, which keeps the hero;
+/// The whole strip is one button to `BindHeroModal`, which keeps the hero;
 /// a press anywhere on it sinks the plate.
 struct GuestOathBanner: View {
     /// The hero has some progress worth losing (level 2+).
     let hasProgress: Bool
+    /// "1,500 gold and 50 gems", while the bind still pays.
+    var gift: String? = nil
     let onSignUp: () -> Void
 
     private var title: String { hasProgress ? "Save Your Hero" : "Playing as Guest" }
     private var subtitle: String {
-        hasProgress ? "Guest heroes can be lost" : "Sign up to keep your hero"
+        if let gift { return gift }
+        return hasProgress ? "Guest heroes can be lost" : "Sign up to keep your hero"
     }
 
     var body: some View {
@@ -95,6 +98,7 @@ private struct GuestOathStripStyle: ButtonStyle {
         VStack(spacing: 24) {
             GuestOathBanner(hasProgress: true, onSignUp: {})
             GuestOathBanner(hasProgress: false, onSignUp: {})
+            GuestOathBanner(hasProgress: true, gift: "1,500 gold and 50 gems", onSignUp: {})
         }
     }
 }
