@@ -18,8 +18,10 @@ struct CharacterSelectionView: View {
     @State private var showExitConfirm = false
     @State private var deckPosition: String?
     @State private var entering = false
-    /// When ENTER was pressed (`GateRift`'s clock).
-    @State private var enterStart: Date?
+    /// ENTER was pressed and the gate is to open (not with Reduce Motion).
+    @State private var gateInPlay = false
+    /// The load is taking long enough to say so.
+    @State private var gateWaits = false
     /// The city gate behind the deck, and what ENTER has moved of it so far.
     @State private var gate = GateMotion()
     @State private var gateCues: Task<Void, Never>?
@@ -56,11 +58,11 @@ struct CharacterSelectionView: View {
                 }
 
                 if entering {
-                    if reduceMotion || enterStart == nil {
+                    if reduceMotion || !gateInPlay {
                         gateFlash
                             .transition(.opacity)
                             .zIndex(10)
-                    } else if enterStart != nil {
+                    } else {
                         GateOpeningOverlay(motion: gate)
                             .zIndex(10)
                     }
@@ -282,6 +284,12 @@ struct CharacterSelectionView: View {
                     .padding(.top, -LayoutConstants.spaceXS)
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 40 : 0)
+                    .overlay {
+                        if gateWaits {
+                            HeroNameRibbon(text: "Raising the gate", width: Self.captionWidth)
+                                .transition(.opacity)
+                        }
+                    }
             }
         }
     }
@@ -352,9 +360,7 @@ struct CharacterSelectionView: View {
                         GateHeroCard(
                             character: hero,
                             isSelected: deckPosition == hero.id,
-                            entry: deckPosition == hero.id ? gate.card : .seat,
-                            backlit: gate.backlit && deckPosition == hero.id,
-                            inLight: gate.bloom > 0 && deckPosition == hero.id
+                            isGone: gate.cardGone && deckPosition == hero.id
                         )
                         .frame(width: cardWidth, height: cardHeight)
                         .opacity(entering && deckPosition != hero.id ? 0 : 1)
@@ -490,14 +496,13 @@ struct CharacterSelectionView: View {
             SFXManager.shared.play(.uiConfirm)
             withAnimation(.easeIn(duration: 0.2)) { entering = true }
         } else {
-            // The gate: the portcullis is hauled up, the doors swing in, the
-            // hero walks through and the camera follows him — and he comes back
-            // out of the light into the hub (`GateArrivalOverlay`). See `GateRift`.
-            let start = Date.now
-            enterStart = start
+            // The gate stays shut, the hero in his seat, until the hub's data and
+            // paintings are in. Then it opens (`openGate`) and he is seen once
+            // more, in the city, on his way to the medallion (`GateArrivalOverlay`).
+            // The arrival is up from now on: it takes every touch.
+            gateInPlay = true
             if let hero = vm.selectedCharacter {
                 appState.gateArrival = GateArrival(
-                    start: start,
                     name: hero.characterName,
                     characterClass: hero.characterClass,
                     avatar: hero.avatar,
@@ -508,21 +513,54 @@ struct CharacterSelectionView: View {
             }
             SFXManager.shared.play(.chainRattle)
             withAnimation(.easeOut(duration: 0.26)) { entering = true }
-            openGate(from: start)
+            strainAtGate()
         }
         Task {
-            // Let the gate open before the hub replaces this screen.
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 250 : GateRift.holdMs))
-            await vm.selectAndEnter(characterId: charId, appState: appState, cache: cache)
-            // If entering did not happen (the hero vanished from the list),
+            if let load = vm.beginLoading(characterId: charId, appState: appState, cache: cache) {
+                if reduceMotion {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    vm.enter(appState: appState)
+                } else if await vm.waitForWorld(load, appState: appState) {
+                    let start = Date.now
+                    appState.gateArrival?.start = start
+                    openGate(from: start)
+                    // Let the gate open before the hub replaces this screen.
+                    try? await Task.sleep(for: .milliseconds(GateRift.holdMs))
+                    vm.enter(appState: appState)
+                }
+            }
+            // If entering did not happen (the hero vanished, the session ended),
             // drop the opening and the arrival: they block every touch and would
             // leave the screen stuck in the light.
             if appState.currentScreen != .game {
                 appState.gateArrival = nil
-                enterStart = nil
                 gateCues?.cancel()
                 gate = GateMotion()
-                withAnimation(.easeOut(duration: 0.2)) { entering = false }
+                withAnimation(.easeOut(duration: 0.2)) {
+                    entering = false
+                    gateWaits = false
+                }
+                gateInPlay = false
+            }
+        }
+    }
+
+    /// The wait: the chains are pulled and the shut portcullis jumps on its lock, over
+    /// and over, until `openGate` takes over (it cancels this).
+    private func strainAtGate() {
+        gateCues?.cancel()
+        gateCues = Task { @MainActor in
+            var pulls = 0
+            while true {
+                try? await Task.sleep(for: .milliseconds(pulls == 0 ? 350 : 1000))
+                guard !Task.isCancelled else { return }
+                if pulls > 0 { SFXManager.shared.play(.chainRattle) }
+                withAnimation(.easeOut(duration: 0.08)) { gate.jolt = 4 }
+                try? await Task.sleep(for: .milliseconds(90))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeIn(duration: 0.09)) { gate.jolt = 0 }
+                pulls += 1
+                if pulls == 1 { withAnimation(.easeOut(duration: 0.25)) { gateWaits = true } }
             }
         }
     }
@@ -607,9 +645,6 @@ struct CharacterSelectionView: View {
         add(GateRift.swing + 0.06) {
             withAnimation(.easeOut(duration: 0.3)) { gate.rays = 1 }
         }
-        add(GateRift.swing + 0.12) {
-            withAnimation(.easeOut(duration: 0.35)) { gate.backlit = true }
-        }
         add(GateRift.swing + 0.4) {
             withAnimation(.easeInOut(duration: 0.4)) { gate.rays = 0.4 }
         }
@@ -631,11 +666,8 @@ struct CharacterSelectionView: View {
             gate.crowsGone = true
         }
 
-        // He goes in; we follow, under the spikes, into the light.
-        add(GateRift.walk) {
-            withAnimation(.easeInOut(duration: GateRift.flash - GateRift.walk - 0.16)) { gate.card = .inside }
-        }
-        add(GateRift.walk + 0.04) {
+        // We go in, under the spikes, into the light.
+        add(GateRift.push - 0.06) {
             SFXManager.shared.play(.warDrums)
         }
         let push = GateRift.flash - GateRift.push
@@ -663,7 +695,12 @@ struct CharacterSelectionView: View {
         gate = GateMotion()
         // Behind shut doors till now: drawn from here on.
         gate.cityShown = true
-        withAnimation(.easeInOut(duration: GateRift.cardBack)) { gate.card = .threshold }
+        // He leaves his seat without a flight: the one flight is in the city (Art,
+        // 2026-12-27: he flew into the gate, then came back as another card).
+        withAnimation(.easeOut(duration: GateRift.cardFade)) {
+            gate.cardGone = true
+            gateWaits = false
+        }
         gateCues = Task { @MainActor in
             for beat in schedule {
                 let wait = beat.at - Date.now.timeIntervalSince(start)
@@ -781,11 +818,8 @@ struct CharacterSelectionView: View {
 struct GateHeroCard: View {
     let character: Character
     let isSelected: Bool
-    /// ENTER: where he stands (`GateMotion.Card`), and whether the gate's light is behind him.
-    var entry: GateMotion.Card = .seat
-    var backlit = false
-    /// The light has taken him: he is lost in it, not faded out over the street.
-    var inLight = false
+    /// ENTER: the gate is opening, he has left his seat (`GateMotion.cardGone`).
+    var isGone = false
 
     /// Card art is 300×402 pt (generated frames, `CardFrames/card-frame-N`).
     static let aspect: CGFloat = 402.0 / 300.0
@@ -906,12 +940,7 @@ struct GateHeroCard: View {
             // A dark shadow on the wall, no coloured glow (Art, 2026-12-22).
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 18, y: 10)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 3)
-            // ENTER: he steps back to the threshold, small before the gate; the
-            // light through it turns him into a dark shape; he walks in.
-            .brightness(backlit ? -0.55 : 0)
-            .scaleEffect(entry == .seat ? 1 : (entry == .threshold ? 0.48 : 0.17))
-            .offset(y: entry == .seat ? 0 : (entry == .threshold ? h * 0.5 : h * 0.27))
-            .opacity(inLight ? 0 : 1)
+            .opacity(isGone ? 0 : 1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
@@ -1277,21 +1306,23 @@ private struct GateEmbers: View {
 
 // MARK: - The gate opens (ENTER)
 
-/// Timeline of ENTER, in seconds from the tap (`CharacterSelectionView.openGate` plays
+/// Timeline of ENTER, in seconds from the moment the gate starts to open. That is not
+/// the tap: from the tap until everything the hub shows is loaded the gate stays shut
+/// and the hero in his seat (`strainAtGate`, `waitForWorld`). (`CharacterSelectionView.openGate` plays
 /// it on `GateMotion`; the layers are `GateScene` and `GateOpeningOverlay`).
 ///
-///  0.00  the hero's card steps back to the threshold: small before the gate
+///  0.00  the hero's card fades from its seat, the gate is clear
 ///  0.10  the lock lets go, the portcullis jumps and sits back
 ///  0.28–1.14  it is hauled up on the ratchet, four heaves; sparks where it catches
 ///  0.56  the doors behind it come off the bar: a blade of light between the leaves
 ///  0.66–1.40  they swing inwards; the light blinds, then settles, and the city is there
 ///  0.98  crows burst out over our heads
-///  1.16  he walks in; 1.26 the camera follows, under the spikes
+///  1.26  the camera goes in, under the spikes
 ///  1.88  the light, and the picture is held on it: the hub is built now, behind the
 ///        light, where a busy main thread has nothing to freeze. Then the hero
 ///        comes back out of it (`GateArrivalOverlay`)
 enum GateRift {
-    static let cardBack: Double = 0.48
+    static let cardFade: Double = 0.28
     static let jolt: Double = 0.10
     static let haul: Double = 0.28
     static let hauled: Double = 1.14
@@ -1301,7 +1332,6 @@ enum GateRift {
     static let swung: Double = 1.40
     static let doorsOpen: Double = 82
     static let crows: Double = 0.98
-    static let walk: Double = 1.16
     static let push: Double = 1.26
     static let bloom: Double = 1.64
     static let flash: Double = 1.88
@@ -1322,7 +1352,7 @@ enum GateRift {
     }
 }
 
-/// One beat of ENTER: when, in seconds from the tap, and what it flips.
+/// One beat of ENTER: when, in seconds on `GateRift`'s clock, and what it flips.
 private struct GateBeat {
     let at: Double
     let run: @MainActor () -> Void
@@ -1330,9 +1360,10 @@ private struct GateBeat {
 
 // MARK: - The arrival (ENTER, second half — portal P2)
 
-/// Who comes out of the light, and when ENTER was tapped (`GateRift`'s clock).
+/// Who comes out of the light, and when the gate started to open (`GateRift`'s clock).
 struct GateArrival: Equatable {
-    let start: Date
+    /// Nil while the gate is shut and the hub's data is loading.
+    var start: Date?
     let name: String
     let characterClass: CharacterClass
     let avatar: String?
@@ -1360,7 +1391,7 @@ struct GateArrival: Equatable {
 /// under the veil, he flies into the hub's medallion while the veil lifts.
 /// Root-owned (HexboundApp): the hero select → hub switch happens under it.
 ///
-/// Seconds from `GateRift.flash` (1.88 s after the tap, the gate behind us):
+/// Seconds from `GateRift.flash` (1.88 s after the gate starts to open):
 ///  −0.1  the veil closes under the flash: the avenue past the gate
 ///        (`GateArrivalBackdrop`)
 ///  0–0.6  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
@@ -1417,7 +1448,8 @@ struct GateArrivalOverlay: View {
     /// Seconds on the rift's clock, which waits on the flash for the hub.
     private func clock(_ now: Date) -> Double {
         if let emergedAt { return T.emerge + now.timeIntervalSince(emergedAt) }
-        return min(now.timeIntervalSince(arrival.start), T.emerge)
+        guard let start = arrival.start else { return 0 }
+        return min(now.timeIntervalSince(start), T.emerge)
     }
 
     // MARK: Scene
@@ -1603,13 +1635,20 @@ struct GateArrivalOverlay: View {
     // MARK: Timeline side effects
 
     private func run() async {
+        // The gate is shut until the hub's data is in. Read off `appState`: this
+        // task keeps the `arrival` it started with.
+        while appState.gateArrival?.start == nil, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        guard !Task.isCancelled, let start = appState.gateArrival?.start else { return }
+
         func wait(until t: Double) async {
-            let delay = t - Date.now.timeIntervalSince(emergedAt ?? arrival.start)
+            let delay = t - Date.now.timeIntervalSince(emergedAt ?? start)
                 - (emergedAt == nil ? 0 : T.emerge)
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
         }
 
-        // The light holds while the hub is built (`selectAndEnter`). It used to be
+        // The light holds while the hub is built (`CharacterSelectionViewModel.enter`). It used to be
         // built at 1.6 s, with the hero spinning in the air: the main thread was
         // gone for a third of a second and he hung there.
         await wait(until: T.emerge)

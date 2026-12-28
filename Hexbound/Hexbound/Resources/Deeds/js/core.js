@@ -386,6 +386,12 @@
       btns: (price ? [{ t: 'Долить', snd: 'potion_use', img: 'icon-gems', n: price, gems: price, fn: () => { S.gems -= price; S.refills = k + 1; S.st = 180; save(); hud(); go(); } }] : []).concat([{ t: 'Ждать', cls: 'smoke' }]),
       fine: price ? 'В игре это уже есть: полная шкала за гемы, цена растёт (50, 80, 140, 240), до четырёх раз в день. Прототип просто приводит к ней в нужный момент.' : 'Четыре пополнения за день уже были. Дальше только ждать.' });
   }
+  // The app holds its own curtain over the page until the place stands: painting in, lettering in (or late), one paint done.
+  function standing(ctx) {
+    if (!window.HX_EMBED) return;
+    const late = new Promise((ok) => setTimeout(ok, 600)), type = document.fonts ? document.fonts.ready : late;
+    Promise.race([type, late]).then(() => setTimeout(() => { if (!ctx.dead) HX.host({ type: 'ready' }); }, 50));
+  }
   function play(s, mode, retry) {
     const hunt = mode !== 'g', g = hunt ? s[mode] : s.g, key = s.id + (hunt ? ':' + mode : '');
     const fn = HX.games[hunt ? 'fight' : g.id]; if (!fn) return toast('Эта игра ещё не собрана.');
@@ -459,7 +465,7 @@
       hunt ? null : h('div.st-brief', HX.notchBrief(ctx, gid) || g.brief), ctx.body, ctx.foot);
     ctx.foot.append(ctx.infoEl, ctx.acts);
     st.hidden = false; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
-    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => ldr.remove(); pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
+    const pre = new Image(), ldr = h('div.ldr', h('i')); pre.onload = pre.onerror = () => { ldr.remove(); standing(ctx); }; pre.src = A('bg-' + s.id); if (!pre.complete) st.append(ldr);
     st.dataset.g = gid; st.classList.add('fresh'); setTimeout(() => st.classList.remove('fresh'), 800);
     ctx.fx = HX.fx(ctx, fxc, HX.FXK[s.id]); ambient(s.id); HX.music(hunt || g.id === 'duel' ? 'fight' : 'world');
     // The first time at a game a round of it is played before the hero's eyes (js/demo.js); a game that has none opens its

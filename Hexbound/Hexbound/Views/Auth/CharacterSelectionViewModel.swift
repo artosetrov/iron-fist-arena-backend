@@ -98,37 +98,61 @@ final class CharacterSelectionViewModel {
         }
     }
 
-    /// Select a character and transition to hub.
-    ///
-    /// Phase 2 (2026-04-13, M-2): instant shell UI. Previously we awaited
-    /// `GameInitService.loadGameData()` before switching screens, which
-    /// blocked the Hub transition for 800-1500ms on cold start. Now we
-    /// switch screens immediately and load game data in the background —
-    /// HubView renders its frame + cached data instantly and @Observable
-    /// re-renders each section as fresh data arrives.
-    func selectAndEnter(
-        characterId: String,
-        appState: AppState,
-        cache: GameDataCache
-    ) async {
-        guard let character = characters.first(where: { $0.id == characterId }) else { return }
+    /// How long the gate may stay shut over a slow connection. Past it the gate
+    /// opens anyway and the hub fills in as the answers come.
+    private static let longestWait: Duration = .seconds(8)
+
+    /// What the hub shows, being loaded behind the shut gate.
+    @MainActor
+    final class WorldLoad {
+        fileprivate(set) var isDone = false
+    }
+
+    /// First half of ENTER: the hero is chosen and everything the hub shows starts
+    /// loading: the game's data, the arrival's paintings, the city. Nothing on the
+    /// screen changes yet. Nil when the hero has vanished from the list.
+    func beginLoading(characterId: String, appState: AppState, cache: GameDataCache) -> WorldLoad? {
+        guard let character = characters.first(where: { $0.id == characterId }) else { return nil }
 
         // Set the character on appState
         appState.currentCharacter = character
         appState.userCharacters = characters
 
-        PerfTrace.shared.begin(.gateToHub)
-
-        // Transition to game IMMEDIATELY — Hub renders with cached/empty
-        // data, then fills in as loadGameData completes.
-        appState.currentScreen = .game
-
-        // Load game data in background. Fire-and-forget — HubView's own
-        // .task hooks (prefetchOpponents, etc.) will still run; init data
-        // (inventory/quests/config) populates the cache as it arrives.
+        let load = WorldLoad()
         Task { [appState, cache] in
-            let initService = GameInitService(appState: appState, cache: cache)
-            await initService.loadGameData()
+            #if DEBUG
+            // The gate's preview has no server: a made-up wait, so it can be filmed.
+            if DuelPreviewView.gateHero != nil {
+                try? await Task.sleep(for: DuelPreviewView.gateWait)
+                load.isDone = true
+                return
+            }
+            #endif
+            // The paintings are already on their way (`prepareEntrance`): this only
+            // waits for the last of the three.
+            await GameInitService(appState: appState, cache: cache).loadGameData()
+            _ = await CityArt.renderer()
+            await GateArt.finishLoading()
+            load.isDone = true
         }
+        return load
+    }
+
+    /// The gate stays shut until the load is done (Art, 2026-12-27), or the longest
+    /// wait is over. False: the session ended meanwhile, there is nowhere to go.
+    func waitForWorld(_ load: WorldLoad, appState: AppState) async -> Bool {
+        let clock = ContinuousClock()
+        let start = clock.now
+        while !load.isDone, clock.now - start < Self.longestWait {
+            guard appState.currentScreen == .characterSelect, !appState.showSessionExpiredModal else { return false }
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        return appState.currentScreen == .characterSelect && !appState.showSessionExpiredModal
+    }
+
+    /// Second half of ENTER: the hub takes the screen.
+    func enter(appState: AppState) {
+        PerfTrace.shared.begin(.gateToHub)
+        appState.currentScreen = .game
     }
 }
