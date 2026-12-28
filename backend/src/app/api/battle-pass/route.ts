@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { afterResponse } from '@/lib/after-response'
 import { getOrRolloverActiveSeason } from '@/lib/game/battle-pass'
+import { getGemCostsConfig } from '@/lib/game/live-config'
 import { bpXpForLevel } from '@/lib/game/balance'
 import { formatRewardTypeName } from '@/lib/game/reward-display'
 import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
@@ -119,6 +120,8 @@ export async function GET(req: NextRequest) {
         claimed: r.claimed,
       }))
 
+    const gemCosts = await getGemCostsConfig()
+
     // Tutorial quest: explore_endgame (fire-and-forget)
     afterResponse('tutorial quest', () => updateTutorialQuestProgress(prisma, characterId, 'explore_endgame'))
 
@@ -128,6 +131,7 @@ export async function GET(req: NextRequest) {
       current_xp: xpIntoLevel,
       xp_to_next: xpForNext,
       has_premium: battlePass.premium,
+      premium_cost_gems: gemCosts.BATTLE_PASS_PREMIUM,
       free_rewards: freeRewards,
       premium_rewards: premiumRewards,
     })

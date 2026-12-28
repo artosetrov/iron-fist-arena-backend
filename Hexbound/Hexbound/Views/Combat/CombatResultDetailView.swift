@@ -395,6 +395,7 @@ struct CombatResultDetailView: View {
             // A place beyond the wall has no rating: no cell is kept for it.
             ratingChange: source == "deed" ? nil : res.ratingChange ?? (pending ? 1 : nil),
             firstWinBonus: res.firstWinBonus == true,
+            ratingRests: res.ratingRests == true,
             xpBefore: xpBeforeValue,
             xpNeeded: xpNeededValue,
             goldTotal: cellGoldTotal ?? (pending ? appState.currentCharacter?.gold : nil),

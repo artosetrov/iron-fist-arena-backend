@@ -157,6 +157,7 @@ final class UpgradeGuestViewModel {
 
         appState.isGuest = false
         appState.guestBind = nil
+        if let address = result.user?.email { appState.currentUser?.email = address }
         if let hero = appState.currentCharacter { LastHero.remember(hero, isGuest: false) }
         // Persist it: after a relaunch the account must not come back as a guest.
         KeychainManager.shared.saveIsGuest(false)
@@ -231,13 +232,17 @@ final class UpgradeGuestViewModel {
     }
 
     var isValid: Bool {
-        !email.isEmpty && email.contains("@") && password.count >= 6
+        // "a@" passed: a dot after the @ is the least an address has.
+        let parts = email.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "@", omittingEmptySubsequences: false)
+        return parts.count == 2 && !parts[0].isEmpty && parts[1].contains(".") && !parts[1].hasSuffix(".") && password.count >= 6
     }
 
     // MARK: - Email/Password Upgrade
 
     func upgrade(appState: AppState) async {
         guard isValid else { return }
+        // Autofill leaves a space after the address.
+        email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         isLoading = true
         errorMessage = nil
 

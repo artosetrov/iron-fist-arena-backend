@@ -39,7 +39,8 @@ final class BattlePassService {
                 xpToNext: bp.xpToNext,
                 hasPremium: bp.hasPremium,
                 freeRewards: free,
-                premiumRewards: premium
+                premiumRewards: premium,
+                premiumCostGems: bp.premiumCostGems
             )
             return bp
         } catch {

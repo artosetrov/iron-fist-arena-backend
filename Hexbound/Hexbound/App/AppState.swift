@@ -2,7 +2,8 @@ import SwiftUI
 
 struct CurrentUserSnapshot: Codable {
     let id: String
-    let email: String?
+    /// Changed in place when a guest binds: the next full load is a launch away.
+    var email: String?
     let username: String?
     let gold: Int
     let gems: Int

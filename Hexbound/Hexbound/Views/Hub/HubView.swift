@@ -226,6 +226,7 @@ struct HubView: View {
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
             .tutorialAnchor(.hubCityMap)
+            .accessibilityHidden(atlas.isOpen)
             .ignoresSafeArea()
 
             // The clock and the hero's name read over any sky.

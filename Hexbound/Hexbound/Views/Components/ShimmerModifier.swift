@@ -27,6 +27,9 @@ struct ShimmerModifier: ViewModifier {
                     // card's CONTINUE ignored taps until it moved on
                     // (QA 2026-12-16).
                     .allowsHitTesting(false)
+                    // Nor for VoiceOver: the sweep stretched the button's frame
+                    // past its plate, and its centre fell beside the word.
+                    .accessibilityHidden(true)
                 )
                 .clipped()
                 .onAppear {

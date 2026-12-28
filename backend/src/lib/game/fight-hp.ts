@@ -15,6 +15,9 @@
 //   - a defender's HP is not touched by someone else's attack.
 // Stamina is the session limiter. HP between fights is a state the hero shows
 // and regenerates, never a lock.
+//
+// Since 2026-12-28 an arena duel (a hero or an arena bot) does not ask for the
+// 30% at all: gear that raised max HP after a fight could still shut the arena.
 
 /** Share of max HP a hero needs to start a fight. */
 export const MIN_FIGHT_HP_FRACTION = 0.3

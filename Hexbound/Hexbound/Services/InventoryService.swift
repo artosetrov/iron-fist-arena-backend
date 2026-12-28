@@ -115,6 +115,7 @@ final class InventoryService {
         let stamina: ConsumableResourceDelta?
         let health: ConsumableResourceDelta?
         let remainingQuantity: Int?
+        let potionsUsedToday: Int?
     }
 
     private struct InventoryExpandResponse: Decodable {
@@ -284,6 +285,7 @@ final class InventoryService {
             if var char = appState.currentCharacter {
                 if let stamina = response.stamina {
                     char.currentStamina = stamina.after
+                    char.staminaPotionsToday = response.potionsUsedToday ?? (char.staminaPotionsToday ?? 0) + 1
                 }
                 if let health = response.health {
                     char.currentHp = health.after
@@ -311,6 +313,10 @@ final class InventoryService {
         } catch let error as APIError {
             switch error {
             case .clientError(_, let message, _):
+                appState.showToast(message, type: .error)
+            case .rateLimited(let message):
+                // The daily potion cap is a 429 with its own words. It read
+                // "Item may be on cooldown" (QA 2026-12-28).
                 appState.showToast(message, type: .error)
             case .serverError(_, let message):
                 appState.showToast(message, type: .error)

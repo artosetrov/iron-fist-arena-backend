@@ -540,7 +540,13 @@ extension ItemDetailSheet {
         if item.itemType == .consumable {
             if let restore = staminaRestore {
                 if let stamina = heroStamina { staminaBar(restore: restore, current: stamina.current, cap: stamina.max) }
-                ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+                if let drunk = staminaPotionsToday, drunk >= AppConstants.staminaPotionsPerDay {
+                    // Said before the gold is spent: the shop sold a third one in silence.
+                    ItemCardLine(text: shopMode == nil ? "You drank both of today's stamina potions" : "Both drunk today. This one is for tomorrow",
+                                 ink: DarkFantasyTheme.itemCardWarning)
+                } else {
+                    ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+                }
             } else if isHealthPotion, let health = heroHealth {
                 healthBar(current: health.current, cap: health.max)
             }

@@ -5,6 +5,7 @@ struct BattlePassDetailView: View {
     @Environment(GameDataCache.self) private var cache
     @State private var vm: BattlePassViewModel?
     @State private var bpHint: NPCHint?
+    @State private var asksPremium = false
 
     var body: some View {
         ZStack {
@@ -93,6 +94,13 @@ struct BattlePassDetailView: View {
             }
         }
         .contextualHint(bpHint)
+        .forgedDialog(
+            "Open Premium Rewards?",
+            isPresented: $asksPremium,
+            medal: .key,
+            message: premiumMessage,
+            actions: premiumActions
+        )
         .task {
             if vm == nil { vm = BattlePassViewModel(appState: appState, cache: cache) }
             await vm?.loadBattlePass()
@@ -148,19 +156,54 @@ struct BattlePassDetailView: View {
 
     // MARK: - Premium Button
 
+    // The premium row is opened for gems (`/battle-pass/buy-premium`). The button
+    // used to lead to the shop's monthly Premium Pass, which costs money and does
+    // not open this row (QA 2026-12-28).
+    private var premiumCost: Int { vm?.data?.premiumCostGems ?? 0 }
+    private var gemsShort: Int { max(0, premiumCost - (appState.currentCharacter?.gems ?? 0)) }
+
+    private var premiumMessage: String {
+        gemsShort > 0
+            ? "It costs \(premiumCost) gems, you are \(gemsShort) short."
+            : "\(premiumCost) gems open the premium row until this season ends."
+    }
+
+    private var premiumActions: [ForgedDialogAction] {
+        if gemsShort > 0 {
+            return [
+                ForgedDialogAction(title: "To the Gems") {
+                    appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 1))
+                },
+                .cancel(),
+            ]
+        }
+        return [
+            ForgedDialogAction(title: "Open — \(premiumCost) Gems") { vm?.buyPremium() },
+            .cancel(),
+        ]
+    }
+
     @ViewBuilder
     private func premiumButton(vm: BattlePassViewModel) -> some View {
         Button {
             HapticManager.medium()
             SFXManager.shared.play(.uiTap)
-            appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 2))
+            asksPremium = true
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "star.fill")
-                Text("Upgrade to Premium")
+                Text("Open Premium Rewards")
+                if let cost = vm.data?.premiumCostGems {
+                    Image("icon-gems")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
+                    Text("\(cost)")
+                        .monospacedDigit()
+                }
             }
         }
         .buttonStyle(.primary)
+        .disabled(vm.isBuyingPremium || vm.data?.premiumCostGems == nil)
         .shimmer(color: DarkFantasyTheme.gold, duration: 3)
         // The sheen follows the plate's cut corners instead of a square box
         .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusLG))
@@ -194,6 +237,13 @@ struct BattlePassDetailView: View {
                         }
                     }
                     .padding(.vertical, LayoutConstants.spaceXS)
+                }
+                // One is taken: the strip goes on to the next (its CLAIM stood half off the edge).
+                .onChange(of: rewards.first(where: { vm.rewardState($0) == .claimable })?.level) { _, next in
+                    guard let next else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(next, anchor: .center)
+                    }
                 }
                 .onAppear {
                     // Scroll to first claimable or current level

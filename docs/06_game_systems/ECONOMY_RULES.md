@@ -264,7 +264,7 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 
 ### R8.1 — Health between fights
 
-Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`).
+Stamina is the only session limiter. A dice fight starts at full HP, and a hero needs 30% of max HP to start one (`MIN_FIGHT_HP_FRACTION` in `lib/game/fight-hp.ts`). Arena duels do not ask for it (Art, 2026-12-28): the 30% is left for boss fights.
 
 **Shipped (2026-12-18):** a fight never leaves the hero under that 30% (`restHpAfterFight`), and an attack does not change the defender's HP. Before, the HP saved after a fight was the real leftover: 0 after a loss, and under the gate after 4 of the 23 wins in the first store cohort (6 of 25 fights in all). The next fight then needed a potion (300–350 gold after a loss, about two PvP wins at that level) or 150 minutes of regen, and that is where sessions ended, with 121–180 of 180 stamina unspent.
 
