@@ -58,6 +58,7 @@ Also check `Hexbound/Hexbound/Views/Components/` for existing reusable component
 
 - **Colors**: All from `DarkFantasyTheme`. No `Color(hex:)`, no `Color.red`, no `.white`.
 - **Spacing**: All from `LayoutConstants`. Main VStack spacing = `sectionGap` (16pt).
+- **Words clear of their frame**: the table in `Hexbound/CLAUDE.md` → *Spacing in new interface*. Run `python3 scripts/check_plate_lettering.py`.
 - **Buttons**: All from `ButtonStyles`. Close = `.closeButton`. No inline styling.
 - **Typography**: Size tokens from `LayoutConstants.text*`. Oswald for headers, system for body.
 

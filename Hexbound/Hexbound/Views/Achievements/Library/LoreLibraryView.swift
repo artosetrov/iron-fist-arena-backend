@@ -216,6 +216,7 @@ struct LoreLibraryView: View {
             .foregroundStyle(DarkFantasyTheme.loreGold)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .frame(width: rect.width, height: rect.height, alignment: .leading)
             .offset(x: rect.minX, y: rect.minY)
     }
