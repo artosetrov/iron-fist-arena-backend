@@ -64,8 +64,17 @@ struct LevelUpModalView: View {
         case "battlepass":  return "Battle Pass"
         case "ranks":       return "Leaderboard"
         case "guild-hall":  return "Guild Hall"
+        case "black-market": return "Black Market"
         default:            return id.capitalized
         }
+    }
+
+    /// The next thing the city opens, and at what level. Nil once all is open.
+    private var nextGoal: (level: Int, places: [UnlockRow])? {
+        guard let level = BuildingUnlockConfig.levels.values.filter({ $0 > newLevel }).min() else { return nil }
+        let places = BuildingUnlockConfig.buildingsUnlocking(at: level)
+            .map { UnlockRow(id: $0, label: buildingDisplayName($0)) }
+        return places.isEmpty ? nil : (level, places)
     }
 
     /// The player's hero, standing in the forge's light.
@@ -167,6 +176,11 @@ struct LevelUpModalView: View {
 
             if !unlocks.isEmpty {
                 unlockSection
+                    .opacity(showUnlocks ? 1 : 0)
+            }
+
+            if let nextGoal {
+                nextGoalRow(level: nextGoal.level, places: nextGoal.places)
                     .opacity(showUnlocks ? 1 : 0)
             }
         }
@@ -276,6 +290,38 @@ struct LevelUpModalView: View {
                 }
             }
         }
+    }
+
+    /// What to play on for (2026-12-28): the next place, still shut, and the
+    /// level that opens it. Level 2 used to open the achievements and say
+    /// nothing of the eight fights to the next thing.
+    private func nextGoalRow(level: Int, places: [UnlockRow]) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(places) { place in
+                Image("building-\(place.id)-locked")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: LayoutConstants.icon2XL, height: LayoutConstants.icon2XL)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Next at level \(level)")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .lineLimit(1)
+                Text(places.map(\.label).joined(separator: ", "))
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMD)
+        .padding(.vertical, LayoutConstants.spaceSM)
+        .forgedPanel(small: true)
+        .accessibilityElement(children: .combine)
     }
 
     /// Vertical card: building asset on top, label below. Falls back to the

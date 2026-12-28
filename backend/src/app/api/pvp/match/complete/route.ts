@@ -5,6 +5,7 @@ import { HIDES_CHANCE, foughtUnderBloodMoon, grantDungeonClearHall, grantFeatHal
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
+import { freeRematchSpentToday, isCloseLoss, isRematchKind } from '@/lib/game/free-rematch'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
@@ -1096,6 +1097,11 @@ export async function POST(req: NextRequest) {
         : Promise.resolve([] as string[]),
     ]))
 
+    // Lost by a hair in the arena: today's free rematch, if it is still there.
+    const freeRematch = !attackerWon && isRematchKind(match) && isCloseLoss(match.interactiveActives)
+      ? !(await afterCommit('free rematch', freeRematchSpentToday(prisma, attacker.id, new Date()), true))
+      : false
+
     const loot: LootResponseItem[] = []
     if (trophy) loot.push(trophy)
     if (lootItem) loot.push(lootItem)
@@ -1141,6 +1147,8 @@ export async function POST(req: NextRequest) {
         new_level: levelUpResult?.newLevel,
         stat_points_awarded: levelUpResult?.statPointsAwarded,
         passive_points_awarded: levelUpResult?.passivePointsAwarded,
+        // The same rival again at no cost: /pvp/match/start with rematch_of.
+        free_rematch: freeRematch,
       },
       // The app copies `player` into the hero and checks the next boss fight
       // against it, so it is the saved value, not the fight's last number.

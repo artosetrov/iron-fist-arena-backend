@@ -53,6 +53,9 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// `/world/deeds/start` opened there. It has paid for the fight; nothing of
     /// the arena moves, and a win pays what the place pays.
     var deedSessionId: String? = nil
+    /// Today's free rematch: the match just lost by a hair to this same rival.
+    /// The server refuses it rather than charge for it.
+    var rematchOf: String? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers

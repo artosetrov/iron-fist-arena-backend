@@ -20,6 +20,7 @@ import SwiftUI
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 5 and 11.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -42,6 +43,7 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var lossScreen: String?
 
     var body: some View {
         ZStack {
@@ -65,6 +67,13 @@ struct DuelPreviewView: View {
                     if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
                 }
                 .id(bindScreen)
+            }
+            if let lossScreen {
+                if lossScreen.hasPrefix("level") {
+                    LevelUpModalView().id(lossScreen)
+                } else {
+                    NavigationStack { CombatResultDetailView() }.id(lossScreen)
+                }
             }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -130,6 +139,21 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
+            if Self.scenes.contains("loss") {
+                for (name, isFree) in [("loss free rematch", true), ("loss rematch", false)] {
+                    appState.combatResult = Self.lostDuel(isFree: isFree)
+                    lossScreen = name
+                    await Self.lateScreen(name)
+                }
+                appState.levelUpStatPoints = 3
+                appState.levelUpPassivePoints = 1
+                for level in [2, 5, 11] {
+                    appState.levelUpNewLevel = level
+                    lossScreen = "level \(level)"
+                    await Self.lateScreen("level \(level)")
+                }
+                return Self.write("[tour] end")
+            }
             for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
             if Self.scenes.contains("roster") {
                 Self.gateRoster = Self.rosterPieces(3)
@@ -140,6 +164,25 @@ struct DuelPreviewView: View {
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
         }
+    }
+
+    /// A duel lost with the rival on his last 4 HP.
+    private static func lostDuel(isFree: Bool) -> CombatData {
+        let me = CombatFighter(id: "p", characterName: "Bloodtooth", characterClass: .warrior, origin: .orc,
+                               level: 2, maxHp: 211, currentHp: 0, avatar: nil)
+        let rival = CombatFighter(id: "npc_preview", characterName: "Bloodheart", characterClass: .warrior, origin: nil,
+                                  level: 2, maxHp: 199, currentHp: 4, avatar: nil)
+        func blow(_ id: String, _ damage: Int) -> CombatLog {
+            CombatLog(attackerId: id, action: "attack", targetZone: nil, defendZone: nil, damage: damage,
+                      isCrit: false, isMiss: false, isDodge: false, isBlocked: false,
+                      statusApplied: nil, heal: nil, damageType: nil, skillUsed: nil)
+        }
+        let result = CombatResultInfo(
+            isWin: false, winnerId: rival.id, goldReward: 65, xpReward: 52, turnsTaken: 14, ratingChange: -24,
+            ratingBefore: 1023, ratingAfter: 999, tierChange: nil, firstWinBonus: nil,
+            leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil, freeRematch: isFree)
+        return CombatData(player: me, enemy: rival, combatLog: [blow("p", 195), blow(rival.id, 211)], result: result,
+                          source: "bot", matchId: isFree ? "preview-1" : "preview-2")
     }
 
     /// Who stands at the gate in the `gate` scene; nil everywhere else.

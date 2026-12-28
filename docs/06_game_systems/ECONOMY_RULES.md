@@ -122,6 +122,8 @@ Win streak gold bonus caps at **+50%** (`WIN_STREAK_BONUSES`). No exceptions. St
 ### R6.3 — Loss recovery
 Loss streak grants gold bonus on the next win, capped at **+50%** (`LOSS_STREAK_BONUSES`). Mirrors win streak cap intentionally — recovery is real but not exploitable.
 
+A duel lost by a hair is fought again for free (`FREE_REMATCH`, 2026-12-28): the rival had under **10%** of his health left, the same rival, within 10 minutes, **once a UTC day** per hero. It takes neither stamina nor a free-fight slot; pay and rating are an ordinary fight's. Arena fights only (players and bots), and never after walking out.
+
 ### R6.4 — Rare-but-visible
 Anything with < 5% drop rate must also have an alternate **deterministic acquisition path**:
 - Legendary items: 1% RNG drop **OR** craft from 5 legendary shards.
@@ -132,6 +134,8 @@ Anything with < 5% drop rate must also have an alternate **deterministic acquisi
 **World beasts (2026-12-25):** six beasts hide at points of the open world and hold the Brood Sets, 81 items (`backend/src/lib/game/brood-sets.ts`, `world-beasts.ts`). Rot opens at level 30, Frost at 40, Eclipse at 50. One beast of a tier holds the five armour pieces (40%), the other the weapon (20%); a piece the hero lacks comes first. A hunt costs `STAMINA.DUNGEON_NORMAL`; only the first win of the UTC day over a beast pays (gold and XP of a dungeon's tenth floor, and the roll), so an armour set takes about 12–13 days of wins and a weapon about 5. Never sold in the shop, never in the random pool. Skargath's Hide and its four weapons are in the catalog but nothing drops them until his lair opens.
 
 If a player cannot point to a deterministic ladder for any "rare" reward, the rare reward does not exist for them emotionally and they will churn.
+
+The very first boss (Straw Dummy) always gives his trophy, Practice Wraps, until the hero has had it (`SURE_FIRST_TROPHY`, 2026-12-28): a first chest that is empty teaches that chests are empty.
 
 ### R6.5 — A daily quest only where the hero can do it
 The three quests of a day are drawn from the quests whose building the hero has opened (`pickDailyQuests` in `lib/game/daily-quest-unlocks.ts`, levels from `BUILDING_UNLOCK_LEVELS`): the dungeon quest from level 4, the mine quest from level 6. Arena, Shop and Hero quests (PvP wins, gold spent, item upgrades, consumables) are open from level 1.
@@ -230,7 +234,7 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 
 - Max stamina cap: **180** (W4 — was 120). Reasoning: a player checking in twice a day must not lose overnight regen.
 - Regen rate: **1 per 8 minutes** (unchanged). Full 0 → 180 = 24 hours.
-- Free PvP per day: **3** (unchanged).
+- Free PvP per day: **3** (unchanged). Plus the free rematch of a close loss, once a day (R6.3).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
 - First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
@@ -546,7 +550,7 @@ Quick reference for code reviewers:
 | R3 | `levelScaledReward()` (LEVEL_REWARD_SCALE) |
 | R4 | (enforced by economy-simulator) |
 | R6.2 | `WIN_STREAK_BONUSES` |
-| R6.3 | `LOSS_STREAK_BONUSES` |
+| R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |

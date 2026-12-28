@@ -4,7 +4,7 @@ vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
 import { canWake, isAsleep, isSlain, lapView, nextAlive, paidWakeUsed, recordBossWin, slainFloors, slainOnLap, wakePrice, wakesFree, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, chestCount, splitGold } from '@/lib/game/dungeon-room'
-import { DUNGEON_LOOT, HAD, pickBossTrophy, trophyChance } from '@/lib/game/dungeon-loot'
+import { DUNGEON_LOOT, HAD, pickBossTrophy, trophyChance, SURE_FIRST_TROPHY } from '@/lib/game/dungeon-loot'
 import { ACCOUNT_ONCE, crystalMark } from '@/lib/game/account-once'
 import { DUNGEON_LAPS } from '@/lib/game/balance'
 
@@ -91,7 +91,17 @@ describe('the room', () => {
 
 describe('trophy pity', () => {
   const [dungeon, drops] = Object.entries(DUNGEON_LOOT)[0]
-  const drop = drops[0]
+  // drops[0] is the very first trophy: sure until had, see below.
+  const drop = drops[1]
+
+  it('the first boss of all gives his trophy until the hero has had it, then as printed', () => {
+    const first = drops[0]
+    expect(first).toMatchObject({ floor: 1, catalogId: SURE_FIRST_TROPHY })
+    expect(trophyChance(first, {}, 5)).toBe(100)
+    expect(trophyChance(first, { [first.catalogId]: 3 }, 5)).toBe(100)
+    expect(trophyChance(first, { [first.catalogId]: HAD }, 5)).toBe(first.chance)
+    expect(pickBossTrophy(dungeon, 1, () => 0.9999, (d) => trophyChance(d, {}, 5))?.catalogId).toBe(first.catalogId)
+  })
 
   it('grows by the lap, stops at 100, and ends once the hero has had it', () => {
     expect(trophyChance(drop, {}, 5)).toBe(drop.chance)

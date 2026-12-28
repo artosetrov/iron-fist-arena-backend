@@ -203,6 +203,9 @@ struct CombatResultInfo: Codable {
     let newLevel: Int?
     let statPointsAwarded: Int?
     let passivePointsAwarded: Int?
+    /// Lost by a hair, and today's free rematch is still there: the same rival
+    /// again at no cost (`InteractiveMatchStartRequest.rematchOf`).
+    var freeRematch: Bool? = nil
 
     // No custom CodingKeys — .convertFromSnakeCase handles it:
     // is_win → isWin, winner_id → winnerId, etc.
