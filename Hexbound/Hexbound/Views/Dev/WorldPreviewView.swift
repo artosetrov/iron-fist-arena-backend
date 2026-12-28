@@ -142,12 +142,17 @@ struct WorldPreviewView: View {
     /// The map of the whole world: all of it, a closed land's card, the hand.
     private func atlasStops(from place: HeroPlace) async {
         guard let atlas = Self.atlas else { return say("broken") }
+        let store = UserDefaults.standard
+        defer { store.removeObject(forKey: GameLanguage.storageKey) }
         atlas.open(from: place)
         for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
+        // English over the open world, Russian over the city: every closed land at least once.
+        let language: GameLanguage = place == .map ? .en : .ru
+        store.set(language.rawValue, forKey: GameLanguage.storageKey)
         await stop("atlas over the \(place.spokenName)")
-        for land in place == .map ? [AtlasLand.dry, .spine, .hand] : [.wood] {
+        for land in place == .map ? [AtlasLand.dry, .scream, .hand] : [.wood, .spine, .sky, .scream] {
             atlas.approach(land)
-            await stop("atlas \(land.name)")
+            await stop("atlas \(land.name) \(language.rawValue)")
             atlas.stepBack()
             for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
         }

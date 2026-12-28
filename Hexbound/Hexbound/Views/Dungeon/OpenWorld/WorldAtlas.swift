@@ -66,28 +66,56 @@ enum AtlasLand: String, CaseIterable, Identifiable {
         }
     }
 
-    /// What the card of a closed land says.
-    var line: String {
+    /// Its name in the language of the game, the same as its page's title in the Book.
+    func name(in language: GameLanguage) -> String {
         switch self {
-        case .city, .wild: ""
-        case .sky: "He threw the demons out of it. Some of it is still coming down."
-        case .spine: "One of the First, face down. The king drinks what runs out of his back."
-        case .dry: "Five cities, drunk in one night. The plates are still on the tables. So are the people."
-        case .wood: "The beastfolk lost it to him. It hears steps. You may stand here."
-        case .scream: "Where the shore went when he screamed. Shout, and nothing comes back."
-        case .hand: "The map ends here. Nobody drew the hand."
+        case .city: language(name, "Город")
+        case .wild: language(name, "Приключения")
+        case .sky: language(name, "Павшее небо")
+        case .spine: language(name, "Хребет")
+        case .dry: language(name, "Сухие города")
+        case .wood: language(name, "Слушающий лес")
+        case .scream: language(name, "Крик")
+        case .hand: language(name, "Кто-то ещё")
         }
     }
 
-    /// The Book's page about it and the volume the page stands in.
+    /// What the card of a closed land says.
+    func line(in language: GameLanguage) -> String {
+        switch self {
+        case .city, .wild:
+            ""
+        case .sky:
+            language("He threw the demons out of it. Some of it is still coming down.",
+                     "Он сбросил оттуда демонов. Кое-что падает до сих пор.")
+        case .spine:
+            language("One of the First, face down. The king drinks what runs out of his back.",
+                     "Один из Первых, лицом вниз. Король пьёт то, что течёт у него из спины.")
+        case .dry:
+            language("Five cities, drunk in one night. The plates are still on the tables. So are the people.",
+                     "Пять городов, выпитых за одну ночь. Посуда ещё на столах. Люди ещё за столами.")
+        case .wood:
+            language("The beastfolk lost it to him. It hears steps. You may stand here.",
+                     "Зверолюды его проиграли. Он слышит шаги. Стоять здесь можно.")
+        case .scream:
+            language("Where the shore went when he screamed. Shout, and nothing comes back.",
+                     "Сюда ушёл берег, когда он закричал. Крикнешь, и ничего не вернётся.")
+        case .hand:
+            language("The map ends here. Nobody drew the hand.",
+                     "Здесь карта кончается. Руку никто не рисовал.")
+        }
+    }
+
+    /// The Book's page about it and the volume the page stands in. Its own page, never a
+    /// neighbour's (Art, 2026-12-28: "I tap a region and another one's story opens").
     var page: (id: String, volume: Int)? {
         switch self {
         case .city, .wild: nil
-        case .sky: ("demons", 1)
-        case .spine: ("the-age-of-the-fist", 0)
+        case .sky: ("fallen-sky", 5)
+        case .spine: ("the-spine", 5)
         case .dry: ("the-dry-cities", 5)
-        case .wood: ("beastfolk", 1)
-        case .scream: ("cracked-shore", 5)
+        case .wood: ("listening-wood", 5)
+        case .scream: ("the-scream", 5)
         // Whose skin it is drawn on: hinted there, never said here.
         case .hand: ("the-map-nobody-drew", 6)
         }
