@@ -76,9 +76,9 @@ E: The first bend is Aldo, the second is Aldo's brother, the third asked for a d
 Р: Первый изгиб Альдо, второй его брат, третий просил скидку. Новых мечей для новичков Харгрим не куёт. Говорит, сталь, которая уже кого-то подвела, стыдится и старается больше.
 @wpn_arcane_wand|temple|harvest|witness|realm-of-light,mage|wpn_ember_wand,acc_magic_orb
 L: A temple candle-lighter. It lights other things now.
-E: Before a Harvest the acolytes lit forty lamps with it, one for every place a champion could be hit. It learned the order. In a mage's hand it still points at the first lamp: the head.
+E: Before a Harvest the acolytes lit forty lamps with it, one for every place a champion could be hit. It learned the order. In a warlock's hand it still points at the first lamp: the head.
 Л: Храмовая зажигалка для ламп. Теперь зажигает другое.
-Р: Перед Жатвой послушники зажигали ею сорок ламп, по одной на каждое место, куда можно ударить бойца. Она выучила порядок. В руке мага она по-прежнему тянется к первой: к голове.
+Р: Перед Жатвой послушники зажигали ею сорок ламп, по одной на каждое место, куда можно ударить бойца. Она выучила порядок. В руке варлока она по-прежнему тянется к первой: к голове.
 @wpn_shadow_knife|demons|night|knives|demons,the-cutters-knife|wpn_gutter_kisses,wpn_venom_fang
 L: The demons swear this is the knife that cut the hand off.
 E: Every people keeps one. This was carried by a junior priest who stood beside Malachar and held the bandages. It has a surgeon's edge and has never been washed. The stain is red. That settles it, for anyone who can think.
