@@ -27,8 +27,12 @@ for folder in ('HowTo', 'Deeds/howto'):
     wrong += [f'{folder}: no picture {n}' for n in sorted(need - have)] + [f'{folder}: nobody shows {n}' for n in sorted(have - need)]
 
 world = (APP / 'Views/Dungeon/OpenWorld/WorldMap.swift').read_text()
-for name in re.findall(r'WorldSpot\("([^"]+)"', world):
+listed = (APP / 'Views/Achievements/Library/LoreDeedsPage.swift').read_text()
+for name, art in re.findall(r'WorldSpot\("([^"]+)", "([^"]+)"', world):
     page = '-'.join(re.findall('[a-z0-9]+', name.lower().replace("'", '')))
+    # Its line in the Library's list of the deeds (`LoreDeedWords`).
+    deed = {'chest': 'wreck', 'dice': 'cross'}.get(art, art)
+    if f'"{deed}": (' not in listed: wrong.append(f'{name}: no line in LoreDeedsPage.swift')
     # The Crossroads is the arena's duel, and shows its rules.
     if page not in pages and page != 'the-crossroads': wrong.append(f'{name}: no rules in the Book')
 
