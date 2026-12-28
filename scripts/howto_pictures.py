@@ -586,6 +586,11 @@ def native_art():
              me=art('round-fighter-human-warrior'), him=art('round-fighter-orc-rogue'), swords=art('round-swords'), shield=art('round-shield'), broken=art('round-shield-broken'),
              strike=art('round-stroke-strike'), guard=art('round-stroke-guard'), chalk=art('round-chalk'), goblin=art('round-goblin'), gold=art('icon-gold'))
     d.update(rune=art('rune-warrior-blade'), rune2=art('rune-warrior-wrath'), rune3=art('rune-warrior-frenzy'), socket=art('rune-socket-empty'), node=art('talent-frame-talent'), veins=lit_veins('blood', (255, 26, 33)))
+    d['great'] = art('rune-warrior-beast')
+    # One stone for each power (`DiceRunePower.swift`).
+    for power, stone in dict(ember='warrior-wrath', blood='warrior-blade', venom='rogue-venom', shadow='rogue-smoke', arcane='mage-mana',
+                             frost='mage-frost', stone='tank-stone', life='warrior-endurance', storm='mage-spark').items():
+        d['gem-' + power] = art('rune-' + stone)
     for c in ('warrior', 'rogue'):
         for z in ('head', 'chest', 'legs'): d[c + z] = art('dice-emblem-%s-%s' % (c, z))
     return d
@@ -628,7 +633,7 @@ def _(pg): pg.evaluate("""mat(330);const c=(n,x,y)=>{for(let k=0;k<n;k++)AN.pic(
   box(20,164,362,2,'background:#ffcf5a55');c(4,34,246);AN.arrow([134,246],[176,246]);const h=140,y=246;body(236,y,h);const z=zone('head');put('chalk',236,zy(y,h,'head'),86,'height:44px');AN.hand([240,zy(y,h,'head')],6,2);AN.arrow([284,246],[312,246]);die(350,246,'head',0,1,64);AN.num([22,200],2,28)""")
 
 # A face with its rune in the corner, lit like the one on the hero's Dice tab.
-RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ff2a30) drop-shadow(0 0 4px #ff2a30)':'');if(g)put('veins',x,y,w,'filter:none');put('warrior'+z,x,y,w*.66,g?'filter:drop-shadow(0 0 4px #ff2a30)':'filter:none');if(r)put(r,x+w*.33,y+w*.3,w*.32)};"
+RUNED = "const lit=(x,y,z,w,r,g)=>{const f=put('faceA',x,y,w,g?'filter:drop-shadow(0 0 9px #ff2a30) drop-shadow(0 0 4px #ff2a30)':'');if(g)put('veins',x,y,w,'filter:none');put('warrior'+z,x,y,w*.66,g?'filter:drop-shadow(0 0 4px #ff2a30)':'filter:none');if(r)put(r,x+w*.27,y+w*.24,w*.44)};"
 
 @native('duel-5', 300)
 def _(pg): pg.evaluate(RUNED + """mat(300);
@@ -640,6 +645,16 @@ def _(pg): pg.evaluate(RUNED + """mat(300);
 def _(pg): pg.evaluate(RUNED + """mat(300);
   put('node',86,82,112);put('rune',86,82,46);AN.arrow([152,82],[222,82]);lit(286,82,'head',92,'rune',1);AN.num([24,36],1,30);
   box(20,150,362,2,'background:#ffcf5a55');lit(106,226,'head',92);put('socket',136,254,30);AN.arrow([166,226],[232,226]);lit(296,226,'legs',92,'rune',1);AN.num([24,180],2,30)""")
+
+
+@native('duel-7', 300)
+def _(pg): pg.evaluate("""mat(300);
+  ['ember','blood','venom','shadow','arcane','frost','stone','life','storm'].forEach((k,i)=>put('gem-'+k,82+i%3*119,54+(i/3|0)*96,{blood:56,arcane:62,life:66,storm:62}[k]||76))""")
+
+@native('duel-8', 300)
+def _(pg): pg.evaluate("""mat(300);
+  put('gem-blood',78,150,78);put('rune3',201,150,104);put('great',326,150,108);
+  AN.num([78,60],1,30);AN.num([201,60],2,30);AN.num([326,60],3,30)""")
 
 
 def take_native(browser, s, pictures):

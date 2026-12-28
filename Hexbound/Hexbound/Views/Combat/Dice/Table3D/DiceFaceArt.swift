@@ -114,13 +114,16 @@ enum DiceFaceArt {
         return CGRect(x: (pixels - side) / 2, y: (pixels - side) / 2, width: side, height: side)
     }
 
-    private nonisolated static var runeRect: CGRect {
-        let w = pixels * 0.38, h = pixels * 0.42
-        return CGRect(x: pixels - w - pixels * 0.01, y: pixels - h - pixels * 0.01, width: w, height: h)
+    /// The stone in its corner, in its own proportions.
+    private nonisolated static func runeRect(_ stone: UIImage) -> CGRect {
+        let box = pixels * DiceRuneSign.stoneShare
+        let scale = box / max(stone.size.width, stone.size.height, 1)
+        let w = stone.size.width * scale, h = stone.size.height * scale
+        return CGRect(x: pixels * 0.99 - w, y: pixels * 0.99 - h, width: w, height: h)
     }
 
-    /// The veins, a rim of the same light round the emblem and round the stone. The two
-    /// themselves are cut out: they are lit from behind, they do not burn.
+    /// The veins, a rim of the same light round the emblem, and the stone. The emblem is cut
+    /// out: it is lit from behind. The stone burns by itself, or it is lost in the corner.
     private nonisolated static func light(of face: Face) -> UIImage? {
         guard let sign = face.sign else { return nil }
         let size = CGSize(width: pixels, height: pixels)
@@ -132,17 +135,32 @@ enum DiceFaceArt {
             UIColor.black.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             DiceRuneLight.draw(sign, side: pixels, in: g)
-            let shapes = [(face.look.emblemAsset(face.zone), emblemRect), (face.runeAsset ?? "", runeRect)]
-            for (name, rect) in shapes {
-                guard let art = UIImage(named: name) else { continue }
+            if let art = UIImage(named: face.look.emblemAsset(face.zone)) {
                 let dark = DiceRuneLight.tinted(art, .black, side: 256)
                 for blur in [0.075, 0.04] as [CGFloat] {
                     g.saveGState()
                     g.setShadow(offset: .zero, blur: pixels * blur, color: sign.power.color.cgColor)
-                    dark.draw(in: rect)
+                    dark.draw(in: emblemRect)
                     g.restoreGState()
                 }
             }
+            if let name = face.runeAsset, let stone = UIImage(named: name) {
+                let rect = runeRect(stone)
+                parted(stone, in: rect, g)
+                // Dark first: its pale sigil and its facets shine, the metal hardly does.
+                DiceRuneLight.tinted(stone, .black, side: 256).draw(in: rect)
+                stone.draw(in: rect, blendMode: .normal, alpha: 0.6)
+            }
+        }
+    }
+
+    /// A dark edge round the stone, so it stands off the bright veins.
+    private nonisolated static func parted(_ stone: UIImage, in rect: CGRect, _ g: CGContext) {
+        for blur in [0.07, 0.04, 0.02] as [CGFloat] {
+            g.saveGState()
+            g.setShadow(offset: .zero, blur: pixels * blur, color: UIColor.black.cgColor)
+            stone.draw(in: rect)
+            g.restoreGState()
         }
     }
 
@@ -175,11 +193,7 @@ enum DiceFaceArt {
             ctx.cgContext.restoreGState()
 
             if let runeAsset, let rune = UIImage(named: runeAsset) {
-                ctx.cgContext.saveGState()
-                ctx.cgContext.setShadow(offset: CGSize(width: 0, height: pixels * 0.008), blur: pixels * 0.015,
-                                        color: UIColor.black.withAlphaComponent(0.85).cgColor)
-                rune.draw(in: runeRect)
-                ctx.cgContext.restoreGState()
+                parted(rune, in: runeRect(rune), ctx.cgContext)
             }
         }
     }

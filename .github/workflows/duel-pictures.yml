@@ -9,6 +9,9 @@ on:
       scenes:
         description: open, broken, empty, crowd, boss
         default: open,broken,empty,crowd,boss
+      runner:
+        description: another macOS image when GitHub has no free macos-15
+        default: macos-15
   push:
     branches: ['feat/round-*']
     paths:
@@ -20,7 +23,7 @@ on:
 jobs:
   pictures:
     name: The choice window on the simulator
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 90
     env:
       SIMCTL_CHILD_DUEL_PREVIEW: ${{ inputs.scenes || 'open,broken,empty,crowd,boss' }}
