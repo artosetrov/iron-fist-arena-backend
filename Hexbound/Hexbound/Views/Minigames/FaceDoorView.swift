@@ -326,11 +326,14 @@ private struct FaceDoorDust: View {
                     let age = t - Double(index) * 0.07
                     guard age > 0, age < 1.6 else { continue }
                     let part = age / 1.6
-                    let radius = CGFloat(5 + part * 22)
+                    let radius = CGFloat(12 + part * 34)
                     let x = floor.x + (CGFloat(seed) - 0.5) * width + CGFloat(part * (seed - 0.5) * 40)
                     let y = floor.y - CGFloat(part * 26)
+                    // Soft to nothing at the rim: a flat disc reads as a dot, not as dust.
+                    let dust = DarkFantasyTheme.worldInkClosed
                     context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
-                                 with: .color(DarkFantasyTheme.worldInkClosed.opacity(0.22 * (1 - part))))
+                                 with: .radialGradient(Gradient(colors: [dust.opacity(0.3 * (1 - part)), dust.opacity(0)]),
+                                                       center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius))
                 }
             }
         }
