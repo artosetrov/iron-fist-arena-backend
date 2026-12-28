@@ -115,7 +115,12 @@ struct WelcomeView: View {
         }
         .onChange(of: isSheetOpen) { _, isOpen in stage.shot = isOpen ? .face : .whole }
         .onChange(of: model.wait) { _, wait in
-            if wait == .play { stage.shot = .door } else if !isSheetOpen { stage.shot = .whole }
+            if wait == .play {
+                stage.shot = .door
+            } else if !isSheetOpen, appState.currentScreen == .auth {
+                // Still here: it did not open. On the way in the camera keeps going.
+                stage.shot = .whole
+            }
         }
         .onChange(of: isBooting) { _, boots in
             if !boots {
