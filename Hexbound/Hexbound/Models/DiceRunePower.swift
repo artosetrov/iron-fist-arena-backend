@@ -80,8 +80,8 @@ struct DiceRuneSign: Hashable, Sendable {
     }
 }
 
-/// The veins with their light, as a picture on black: laid over a face with `.screen`,
-/// and what shines in the dark on the 3D table.
+/// The veins with their light: see-through over a flat face, on black for the 3D table,
+/// where it is what shines.
 enum DiceRuneLight {
     /// Painted once for each sign and size (2D). The 3D faces keep their own textures.
     @MainActor private static var cache: [String: UIImage] = [:]
@@ -93,10 +93,9 @@ enum DiceRuneLight {
         if let hit = cache[key] { return hit }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        format.opaque = true
+        // See-through: a blend mode on black does not get past the mask of the die's tile.
+        format.opaque = false
         let made = UIGraphicsImageRenderer(size: CGSize(width: px, height: px), format: format).image { ctx in
-            UIColor.black.setFill()
-            ctx.fill(CGRect(x: 0, y: 0, width: px, height: px))
             draw(sign, side: px, in: ctx.cgContext)
         }
         cache[key] = made

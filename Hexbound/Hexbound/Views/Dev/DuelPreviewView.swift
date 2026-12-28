@@ -115,7 +115,9 @@ struct DuelPreviewView: View {
                 await Self.lateScreen("dice rune set")
                 diceRules = true
                 await Self.lateScreen("dice rules in the Book")
-                return Self.write("[tour] end")
+                if Self.scenes == ["dice"] { return Self.write("[tour] end") }
+                diceTab = nil
+                diceRules = false
             }
             if Self.scenes.contains("bind") {
                 appState.isGuest = true
@@ -153,7 +155,7 @@ struct DuelPreviewView: View {
                 await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
                 return Self.write("[tour] end")
             }
-            for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
+            for name in Self.scenes where !["gate", "roster", "dice"].contains(name) { await play(name) }
             if Self.scenes.contains("roster") {
                 Self.gateRoster = Self.rosterPieces(3)
                 appState.currentScreen = .characterSelect

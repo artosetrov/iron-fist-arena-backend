@@ -200,12 +200,10 @@ private struct DiceRuneGlow: View {
             if sign.isGreat { veins(turned: true) }
             Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
                 .resizable()
-                .blendMode(.screen)
                 .opacity(isDim ? 0.68 : 1)
             if isFlashing {
                 Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
                     .resizable()
-                    .blendMode(.plusLighter)
             }
         }
         .frame(width: side, height: side)
