@@ -196,10 +196,29 @@ struct CityPreviewView: View {
     @MainActor private func stop(_ name: String) async {
         try? await Task.sleep(for: .seconds(3))
         say(name)
-        try? await Task.sleep(for: .seconds(Self.hold))
+        await photographed()
+    }
+
+    /// The photographer's note of the last picture it took (`scripts/living_tour.py`).
+    private static var ackPath: String? { ProcessInfo.processInfo.environment["TOUR_ACK"] }
+    /// How many pictures the walk has asked for.
+    private static var pictures = 0
+
+    /// Waits until this stop's picture is taken; without a photographer, a moment to look.
+    @MainActor private func photographed() async {
+        guard let path = Self.ackPath else {
+            try? await Task.sleep(for: .seconds(Self.hold))
+            return
+        }
+        for _ in 0..<600 {
+            try? await Task.sleep(for: .milliseconds(500))
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func say(_ name: String) {
+        Self.pictures += 1
         FileHandle.standardOutput.write(Data("[tour] \(name)\n".utf8))
     }
 }
