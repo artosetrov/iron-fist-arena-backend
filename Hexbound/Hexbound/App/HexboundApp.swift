@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -97,15 +97,6 @@ struct HexboundApp: App {
                 }
             }
             .overlay {
-                // Boss Reveal ceremony. Driven by AppState.presentBossReveal /
-                // dismissBossReveal.
-                if appState.isBossRevealing, let reveal = appState.pendingBossReveal {
-                    BossRevealOverlayView(data: reveal)
-                        .environment(appState)
-                        .transition(.opacity)
-                }
-            }
-            .overlay {
                 if let rankUp = appState.activeRankUp {
                     RankUpCeremonyView(
                         oldRank: rankUp.oldRank,
@@ -133,6 +124,8 @@ struct HexboundApp: App {
             }
 
             let notified = screens
+            // A guest's gift for an account, or the wall. Last of the ceremonies.
+            .overlay(alignment: .center) { BindHeroLayer().environment(appState) }
             // Notifications — what flies (coins to and from the wallet, the
             // wallet's answers) and, over it, the ribbon that drops from under
             // the header (a card at the bottom until 2026-12-18). Above every
@@ -182,9 +175,15 @@ struct HexboundApp: App {
             .environment(cache)
             .environment(pushService)
             .environment(\.bootStage, bootStage)
+            // Every word in the game stands on a painted piece of a fixed size,
+            // and `Font.custom(_:size:)` grows with the phone's "Text Size":
+            // one step up and captions leave their plates. The game keeps its
+            // own sizes (2026-12-26, with the map plate fix). The two UIKit
+            // islands, the world's pins and the city's signs, say the same in
+            // `WorldStageController` and `CityStageController`.
+            .dynamicTypeSize(.large)
             .animation(.easeInOut(duration: 0.3), value: appState.currentScreen)
             .animation(.easeInOut(duration: 0.3), value: appState.isForgingHero)
-            .animation(.easeInOut(duration: 0.3), value: appState.isBossRevealing)
             .task {
                 // Crash reporting first, so anything that fails below is
                 // actually reported. No-op when no DSN is configured.

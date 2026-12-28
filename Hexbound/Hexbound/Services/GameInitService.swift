@@ -37,6 +37,7 @@ final class GameInitService {
                 appState.currentCharacter = response.character
             }
             appState.currentUser = response.user
+            appState.guestBind = response.guestBind
             StoreKitService.shared.appAccountToken = response.user.flatMap { UUID(uuidString: $0.id) }
             StoreKitService.shared.onCredited = { [weak appState = appState] in
                 Task { @MainActor in
@@ -66,6 +67,7 @@ final class GameInitService {
             // `maybeEnqueueDailyLogin` also syncs `dailyLoginCanClaim` for the
             // hub badge, so HubView no longer needs its own daily-login probe.
             appState.maybeEnqueueDailyLogin()
+            appState.offerBindingInCity()
 
             cache.gameConfig = GameConfig(config: response.config)
             Item.fallbackUpgradeStatBonusPerLevel = response.config.upgradeStatBonusPerLevel
@@ -147,6 +149,8 @@ private struct GameInitResponse: Decodable {
     let config: GameInitConfigPayload
     let featureFlags: [String: JSONValue]
     let serverTime: String
+    /// Only for a guest; an older server does not send it.
+    let guestBind: GuestBindOffer?
 
     var inventoryItems: [Item] {
         equipment.map(\.toItem) + consumables.compactMap(\.toItem)
@@ -284,6 +288,10 @@ private struct GameInitConfigPayload: Decodable {
     let pvpLossGold: Int
     let pvpWinXp: Int
     let pvpLossXp: Int
+    /// Optional: older servers do not send the first win's multipliers; the
+    /// client then keeps the server's default (`AppConstants.firstWinMultiplier`).
+    let firstWinGoldMult: Double?
+    let firstWinXpMult: Double?
     let critMultiplier: Double
     let maxCritChance: Int
     let maxDodgeChance: Int
@@ -317,6 +325,8 @@ private extension GameConfig {
         pvpLossGold = config.pvpLossGold
         pvpWinXp = config.pvpWinXp
         pvpLossXp = config.pvpLossXp
+        firstWinGoldMult = config.firstWinGoldMult ?? AppConstants.firstWinMultiplier
+        firstWinXpMult = config.firstWinXpMult ?? AppConstants.firstWinMultiplier
         critMultiplier = config.critMultiplier
         maxCritChance = config.maxCritChance
         maxDodgeChance = config.maxDodgeChance

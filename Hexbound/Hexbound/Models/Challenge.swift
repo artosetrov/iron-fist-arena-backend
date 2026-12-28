@@ -112,20 +112,6 @@ struct ChallengesResponse: Codable {
 
 // MARK: - Send Challenge Request & Response
 
-struct SendChallengeRequest: Encodable {
-    let characterId: String
-    let targetId: String
-    let message: String?
-    let goldWager: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case characterId = "character_id"
-        case targetId = "target_id"
-        case message
-        case goldWager = "gold_wager"
-    }
-}
-
 struct SendChallengeResponse: Codable {
     let challenge: SentChallengeInfo
 }
@@ -188,22 +174,7 @@ struct DuelResult: Codable {
 
 // MARK: - Challenge Actions
 
-enum ChallengeAction: String {
-    case send
-    case accept
-    case decline
-    case cancel
-}
-
 // MARK: - Challenge Status
-
-enum ChallengeStatus: String {
-    case pending
-    case accepted
-    case declined
-    case expired
-    case completed
-}
 
 /// Shared parser for challenge expiry dates: these are read on every render of
 /// a challenge row, and an ISO8601DateFormatter is expensive to create.

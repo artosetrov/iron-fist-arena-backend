@@ -23,6 +23,8 @@ final class FlightAnchors {
     nonisolated static func shopTile(_ itemId: String) -> String { "shop-\(itemId)" }
     /// The "+10 slots" button under the bag.
     nonisolated static var inventoryExpand: String { "inventory-expand" }
+    /// The hero's medallion, where it catches what he carries off (`CurrencyFlightCenter.carry`).
+    nonisolated static var hero: String { "hero-medallion" }
 
     /// The frame of the newest view that reported this id: the wallet of a pushed
     /// screen wins over the one on the screen under it.

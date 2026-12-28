@@ -19,10 +19,11 @@ struct GuildHallDetailView: View {
 
     var body: some View {
         ZStack {
-            // A conversation happens at the raven post (2026-12-19); the hall
-            // itself keeps its painted header.
+            // A conversation happens in the pigeon loft, the same room as the
+            // mail (2026-12-26; the raven post before that); the hall itself
+            // keeps its painted header.
             if vm?.selectedTab == .scrolls, vm?.activeThreadCharacterId != nil {
-                ScreenBackdrop(image: "bg-raven-post", scrim: .text)
+                ScreenBackdrop(image: "bg-pigeon-loft", scrim: .text)
             } else {
                 DarkFantasyTheme.bgPrimary.ignoresSafeArea()
             }
@@ -150,7 +151,6 @@ struct GuildHallDetailView: View {
         // for full combat playback, then CombatResultDetailView shows the outcome.
     }
 
-
     // MARK: - Banner tabs & the Chronicler
 
     func bannerTabs(_ vm: GuildHallViewModel) -> some View {
@@ -172,13 +172,7 @@ struct GuildHallDetailView: View {
 
     /// The keeper of the guild roll says one thing about the open tab.
     func chroniclerLine(_ vm: GuildHallViewModel) -> some View {
-        NPCSpeechBubble(
-            npcName: "The Chronicler",
-            message: chroniclerMessage(vm),
-            npcImageName: NPCSpeaker.chronicler.face,
-            messageId: vm.selectedTab.rawValue,
-            typewriterEnabled: false
-        )
+        NPCSpeechBubble(speaker: .chronicler, message: chroniclerMessage(vm))
     }
 
     func chroniclerMessage(_ vm: GuildHallViewModel) -> String {
@@ -222,37 +216,19 @@ struct GuildHallDetailView: View {
 
     // MARK: - Helpers
 
-    func characterAvatar(name: String, className: String? = nil, avatar: String? = nil) -> some View {
-        Group {
-            if let avatar, !avatar.isEmpty {
-                AvatarImageView(
-                    skinKey: avatar,
-                    characterClass: CharacterClass(rawValue: className ?? "warrior") ?? .warrior,
-                    size: 40
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
-            } else {
-                ZStack {
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                        .fill(DarkFantasyTheme.bgTertiary)
-                        .frame(width: 40, height: 40)
-
-                    Text(String(name.prefix(1)).uppercased())
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                }
-            }
-        }
+    /// `seed` (the hero's id) gives a hero without a resolvable skin a stable
+    /// face from the pool instead of a letter on a plate.
+    func characterAvatar(name: String, className: String? = nil, avatar: String? = nil, seed: String? = nil) -> some View {
+        AvatarImageView(
+            skinKey: avatar,
+            characterClass: CharacterClass(rawValue: className ?? "warrior") ?? .warrior,
+            size: 40,
+            deterministicSeed: seed ?? name
+        )
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
         .frame(width: 40, height: 40)
     }
 
-    func onlineStatusColor(_ status: OnlineStatus) -> Color {
-        switch status {
-        case .online: DarkFantasyTheme.success
-        case .away: DarkFantasyTheme.stamina
-        case .offline: DarkFantasyTheme.textTertiary
-        }
-    }
 }
 
 extension GuildHallViewModel.Tab {

@@ -20,6 +20,11 @@ describe('pvpMatchKind', () => {
     expect(pvpMatchKind('ranked', false)).toBe('ranked')
     expect(pvpMatchKind(null, null)).toBe('ranked')
   })
+
+  it('reads a friendly duel and the fight of a place beyond the wall', () => {
+    expect(pvpMatchKind('friendly', false)).toBe('friendly')
+    expect(pvpMatchKind('deed', false)).toBe('deed')
+  })
 })
 
 describe('checkRevengeEntry', () => {

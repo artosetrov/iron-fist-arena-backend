@@ -81,7 +81,7 @@ struct ArenaDetailView: View {
                                         UnifiedHeroWidget(
                                             character: char,
                                             context: .arena,
-                                            onTap: { appState.mainPath.append(AppRoute.hero) }
+                                            onTap: { appState.openHero() }
                                         )
                                         .padding(.horizontal, LayoutConstants.screenPadding)
                                     }

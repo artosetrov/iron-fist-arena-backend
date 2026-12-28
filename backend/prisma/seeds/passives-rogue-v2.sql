@@ -60,17 +60,17 @@ INSERT INTO passive_nodes
    is_activatable, active_action_type, active_cooldown, active_magnitude)
 VALUES
   -- Foundation (tier 1, y=520) ---------------------------------------------
-  (gen_random_uuid(), 'rogue.found.agility',    'Agility',    '+1%/+2%/+3% Dodge Chance',                  'flat_dodge_chance'::"PassiveBonusType",  NULL,  1, 1,  0, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'rogue.found.agility',    'Agility',    '+2%/+4%/+6% Dodge Chance',                  'flat_dodge_chance'::"PassiveBonusType",  NULL,  2, 1,  0, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'rogue.found.precision',  'Precision',  '+1%/+2%/+3% Critical Strike Chance',        'flat_crit_chance'::"PassiveBonusType",   NULL,  1, 1,  80, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
-  (gen_random_uuid(), 'rogue.found.shadows',    'Shadows',    '+2%/+4%/+6% Cooldown Reduction',            'cooldown_reduction'::"PassiveBonusType", NULL,  2, 1,  160, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'rogue.found.shadows',    'Shadows',    '+4%/+8%/+12% Max HP',            'percent_hp'::"PassiveBonusType", NULL,  4, 1,  160, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'rogue.found.venom',      'Venom',      '+3%/+6%/+9% Damage',                        'percent_damage'::"PassiveBonusType",     NULL,  3, 1,  240, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: poison damage
   (gen_random_uuid(), 'rogue.found.swiftness',  'Swiftness',  '+3%/+6%/+9% Damage',                        'percent_damage'::"PassiveBonusType",     NULL,  3, 1,  320, 0, 6, 'rogue'::"CharacterClass", TRUE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: attack speed
   (gen_random_uuid(), 'rogue.found.cunning',    'Cunning',    '+3%/+6%/+9% Life Steal',                    'lifesteal'::"PassiveBonusType",          NULL,  3, 1, 400, 0, 6, 'rogue'::"CharacterClass", TRUE, FALSE, FALSE, NULL, NULL, NULL), -- 2026-10-16 audit: the only class with zero sustain; was +3%/rank damage (PROXY: initiative)
 
   -- Assassin lane (offense, tier 2) ----------------------------------------
   (gen_random_uuid(), 'rogue.asn.backstab',     'Backstab',   '+5%/+10%/+15% Damage',                      'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  120, 80, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: first-strike damage
-  (gen_random_uuid(), 'rogue.asn.bleed',        'Bleed',      '+4%/+8%/+12% Damage',                       'percent_damage'::"PassiveBonusType",     NULL,  4, 2,  120, 160, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: bleed DoT chance on crit
-  (gen_random_uuid(), 'rogue.asn.deep_cut',     'Deep Cut',   '+4%/+8%/+12% Critical Strike Chance',       'flat_crit_chance'::"PassiveBonusType",   NULL,  4, 2,  120, 240, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: vs bleeding targets
+  (gen_random_uuid(), 'rogue.asn.bleed',        'Bleed',      '+5%/+10%/+15% Damage',                       'percent_damage'::"PassiveBonusType",     NULL,  5, 2,  120, 160, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: bleed DoT chance on crit
+  (gen_random_uuid(), 'rogue.asn.deep_cut',     'Deep Cut',   '+6%/+12%/+18% Critical Strike Chance',       'flat_crit_chance'::"PassiveBonusType",   NULL,  6, 2,  120, 240, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: vs bleeding targets
 
   -- Duelist lane (balance, tier 2) -----------------------------------------
   (gen_random_uuid(), 'rogue.duel.parry',       'Parry',      '+3%/+6%/+9% Dodge Chance',                  'flat_dodge_chance'::"PassiveBonusType",  NULL,  3, 2,  200, 80, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: parry chance
@@ -83,13 +83,13 @@ VALUES
   (gen_random_uuid(), 'rogue.sab.weaken',       'Weaken',     '+5%/+10%/+15% Damage Reduction',            'damage_reduction'::"PassiveBonusType",   NULL,  5, 2,  280, 240, 6, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: enemy damage debuff
 
   -- Keystones (tier 3, single-rank, cost 3) --------------------------------
-  (gen_random_uuid(), 'rogue.key.shadowstrike',  'Shadowstrike',   '+15% Damage (every 5th attack ×2)',  'percent_damage'::"PassiveBonusType",     NULL, 15, 3,  120, 320, 3, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
+  (gen_random_uuid(), 'rogue.key.shadowstrike',  'Shadowstrike',   '+20% Damage',  'percent_damage'::"PassiveBonusType",     NULL, 20, 3,  120, 320, 3, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL),
   (gen_random_uuid(), 'rogue.key.riposte_master','Riposte Master', '+20% Damage (counter melee 20%)',    'percent_damage'::"PassiveBonusType",     NULL, 20, 3,  200, 320, 3, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: 20% counter melee
   (gen_random_uuid(), 'rogue.key.envenom',       'Envenom',        '+10% Damage Reduction (poison stun)','damage_reduction'::"PassiveBonusType",   NULL, 10, 3,  280, 320, 3, 'rogue'::"CharacterClass", FALSE, TRUE, FALSE, NULL, NULL, NULL), -- PROXY: poisons apply 1s stun on tick
 
   -- Ultimates (tier 4, single-rank, cost 5, isActivatable) ------------------
   -- Balance pass 2026-04-29: CD 60→75 (was shortest in game while passive only +15%; aligned with Champion/Shadow Reaper)
-  (gen_random_uuid(), 'rogue.ult.vanish',         'Vanish',         '+15% Damage. Active: Fade.',         'percent_damage'::"PassiveBonusType",     NULL, 15, 4, 160, 400, 5, 'rogue'::"CharacterClass", FALSE, TRUE, TRUE, 'stealth'::"TalentSlotAction",     75,    1),
+  (gen_random_uuid(), 'rogue.ult.vanish',         'Vanish',         '+25% Damage. Active: Fade.',         'percent_damage'::"PassiveBonusType",     NULL, 25, 4, 160, 400, 5, 'rogue'::"CharacterClass", FALSE, TRUE, TRUE, 'stealth'::"TalentSlotAction",     75,    1),
   (gen_random_uuid(), 'rogue.ult.shadow_reaper',  'Shadow Reaper',  '+30% Damage. Active: Reap.',         'percent_damage'::"PassiveBonusType",     NULL, 30, 4, 240, 400, 5, 'rogue'::"CharacterClass", FALSE, TRUE, TRUE, 'burst_damage'::"TalentSlotAction",75, 0.8);
 
 -- ---------------------------------------------------------------------------

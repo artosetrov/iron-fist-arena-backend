@@ -158,7 +158,9 @@ struct DescentRunPanel: View {
         Button {
             vm.perform(.torch(nodeId: option.id))
         } label: {
-            VStack(spacing: LayoutConstants.space2XS) {
+            // Three things in 76 pt: as line boxes they came to 81 and the
+            // torch and the count stood on the box's inner line. Set by ink.
+            VStack(spacing: LayoutConstants.spaceXS) {
                 Image("rush2-icon-torch")
                     .resizable()
                     .scaledToFit()
@@ -168,10 +170,12 @@ struct DescentRunPanel: View {
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(torches > 0 ? DarkFantasyTheme.rankChallenger : DarkFantasyTheme.textDisabled)
+                    .inkLine(DarkFantasyTheme.buttonLabelCompactSize * DarkFantasyTheme.displayCapHeight)
                 Text("×\(torches)")
                     .font(DarkFantasyTheme.numeral)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .monospacedDigit()
+                    .inkLine(DarkFantasyTheme.numeralSize * DarkFantasyTheme.numeralCapHeight)
             }
             .frame(width: LayoutConstants.touchComfortable + 8, height: 76)
             .background {

@@ -124,6 +124,16 @@
 
 **Relations:** Character
 
+### StashChest
+
+The account's shared chest, bought for gold. No row = no chest.
+
+| Field | Type | Notes |
+|---|---|---|
+| userId | String (UUID) | Primary key, the owner |
+| tier | Int | 1…4, index in `STASH_CHESTS` (balance.ts) |
+| boughtAt | DateTime | Last purchase |
+
 ### StashItem
 | Field | Type | Notes |
 |-------|------|-------|

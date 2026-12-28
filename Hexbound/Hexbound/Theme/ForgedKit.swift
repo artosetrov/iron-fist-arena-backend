@@ -269,6 +269,30 @@ struct ForgedTag: View {
     }
 }
 
+// MARK: - Lettering on a plate
+
+extension View {
+    /// One line of lettering that takes up only its ink: from the top of a
+    /// capital down to the baseline. `capHeight` is the type size times the
+    /// face's cap height (`DarkFantasyTheme.displayCapHeight` for Pirata,
+    /// `numeralCapHeight` for Oswald).
+    ///
+    /// For words on a painted piece of a fixed height. A line box is a quarter
+    /// to a half taller than its letters, so two boxes do not fit where two
+    /// lines of ink do, and a stack of them never sits in the middle of the
+    /// face. Lines set this way are spaced by what the eye sees, and their
+    /// height is known before they are drawn:
+    /// `scripts/check_plate_lettering.py` adds it up against the plate's face.
+    func inkLine(_ capHeight: CGFloat) -> some View {
+        lineLimit(1)
+            // Its own height whatever it is offered: a text with a scale
+            // factor would shrink to fit the cap height.
+            .fixedSize(horizontal: false, vertical: true)
+            .alignmentGuide(VerticalAlignment.bottom) { $0[VerticalAlignment.lastTextBaseline] }
+            .frame(height: capHeight, alignment: .bottom)
+    }
+}
+
 // MARK: - Divider
 
 /// A forged rail with a gold boss at its middle.

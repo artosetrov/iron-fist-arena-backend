@@ -13,6 +13,8 @@ struct HoardAltar: View {
     let layout: HoardLayout
     let subtitle: String?
     let pitch: String
+    /// The same word as it is recorded, without its figures.
+    let pitchVoice: String
     let terms: IAPOffers.GemCard
     let price: String?
     let priceLoading: Bool
@@ -234,18 +236,15 @@ struct HoardAltar: View {
     // MARK: - The goblin's word, and his joy
 
     private var word: some View {
-        HStack(spacing: LayoutConstants.spaceMS) {
+        HStack(spacing: LayoutConstants.npcBubbleTailOut) {
             Image(decorative: "npc-merchant-face")
                 .resizable()
                 .scaledToFill()
                 .frame(width: 56, height: 56)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1.5))
-            Text(pitch)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.npcSpeechText)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            NPCRemark(name: NPCSpeaker.merchant.name, line: NPCLine(pitch, spoken: [pitchVoice]),
+                      tail: .leading(LayoutConstants.spaceMD), nameEdge: .trailing)
         }
         .padding(.vertical, LayoutConstants.spaceMS)
         .opacity(isWon || !hasArrived ? 0 : 1)

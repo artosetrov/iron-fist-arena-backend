@@ -7,6 +7,7 @@ import {
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const MIN_BET = 50
 const MAX_BET = 1000
@@ -96,7 +97,7 @@ export async function POST(req: NextRequest) {
       // Deduct bet from user
       await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: bet_amount } },
+        data: { gold: { decrement: bet_amount }, ...walletNote('fortune_wheel', character_id) },
       })
 
       // 2 % of the bet feeds Fortuna's Treasury; the jackpot sector pays a
@@ -132,7 +133,7 @@ export async function POST(req: NextRequest) {
       if (won) {
         const updated = await tx.user.update({
           where: { id: user.id },
-          data: { gold: { increment: totalWin } },
+          data: { gold: { increment: totalWin }, ...walletNote('fortune_wheel', character_id) },
         })
         finalGold = updated.gold
       }

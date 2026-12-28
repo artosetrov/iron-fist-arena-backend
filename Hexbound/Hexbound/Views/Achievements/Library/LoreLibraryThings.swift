@@ -94,8 +94,11 @@ struct LoreThingsContentsPage: View {
                     Text(LoreThingWords.kind(rarity: thing.rarity, type: thing.type, language))
                         .font(language.italicFont)
                         .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                    if model.isHere(.thing(id)) { LoreHereMark(language: language) }
                 }
                 .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                LoreRowEnd(model: model, page: .thing(id))
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.vertical, LayoutConstants.spaceXS)
@@ -222,15 +225,6 @@ struct LoreThingPage: View {
 
         if let set = tale.set, tale.open { setStory(set) }
 
-        if let number = model.number(ofThing: catalogId), number.count > 1 {
-            Text("\(number.place) / \(number.count)")
-                .font(DarkFantasyTheme.loreLabel)
-                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                .frame(maxWidth: .infinity)
-                .padding(.top, LayoutConstants.spaceSM)
-                .accessibilityLabel(language("Thing \(number.place) of \(number.count)", "Вещь \(number.place) из \(number.count)"))
-        }
-
         ribbons(tale)
     }
 
@@ -302,7 +296,7 @@ struct LoreThingPage: View {
 }
 
 /// A ribbon out of a thing's page, dyed as the volume it leads into.
-private struct LoreThingRibbon: View {
+struct LoreThingRibbon: View {
     let title: String
     let font: Font
     let volume: LoreVolume?

@@ -395,6 +395,7 @@ export async function POST(req: NextRequest) {
       if (!isCombatRoom(lockedRoom.type)) throw new Error('RUSH_ROOM_NON_COMBAT')
 
       const rewardResult = await grantRewardEntries(tx, {
+        reason: 'descent',
         userId: user.id,
         characterId: character_id,
         rewards: [

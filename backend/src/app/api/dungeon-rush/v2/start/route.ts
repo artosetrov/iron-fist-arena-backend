@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const body = await req.json().catch(() => ({}))
     const characterId = typeof body?.character_id === 'string' ? body.character_id : null
     // Sent by apps that can draw the living rooms (1.0.7+); older ones get the runs they know.

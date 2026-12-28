@@ -28,6 +28,8 @@ actor APIClient {
 
     // Callback for 401 handling
     var onUnauthorized: (@Sendable () -> Void)?
+    /// A guest was refused a start until the hero is bound to an account.
+    var onGuestWall: (@Sendable () -> Void)?
 
     private init() {
         let config = URLSessionConfiguration.default
@@ -218,6 +220,7 @@ actor APIClient {
             // Attach parsed JSON body (if any) so callers can inspect typed
             // server codes like NO_PLAYABLE_SLOTS without re-parsing.
             let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            if body?["code"] as? String == "GUEST_BIND_REQUIRED" { onGuestWall?() }
             throw APIError.clientError(
                 statusCode: httpResponse.statusCode,
                 message: message,

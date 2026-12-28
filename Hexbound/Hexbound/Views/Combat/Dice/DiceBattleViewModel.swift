@@ -287,6 +287,9 @@ final class DiceBattleViewModel {
     let challengeId: String?
     /// A friend's duel link: its code (server-checked). No rating, no rewards.
     let friendCode: String?
+    /// The fight of a place beyond the wall (the Crossroads): the go opened there
+    /// (server-checked). The same duel as the arena's; no rating, the place pays.
+    let deedSessionId: String?
     private var timerTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
@@ -303,6 +306,7 @@ final class DiceBattleViewModel {
          revengeId: String? = nil,
          challengeId: String? = nil,
          friendCode: String? = nil,
+         deedSessionId: String? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -313,6 +317,7 @@ final class DiceBattleViewModel {
         self.revengeId = revengeId
         self.challengeId = challengeId
         self.friendCode = friendCode
+        self.deedSessionId = deedSessionId
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -323,7 +328,9 @@ final class DiceBattleViewModel {
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
         self.tableScenery = DiceTableScenery.resolve(opponentType: opponentType)
-        self.stands = (opponentType == .pvp || opponentType == .bot) && !UIAccessibility.isReduceMotionEnabled
+        // The arena's own people; a place beyond the wall has no witnesses.
+        self.stands = (opponentType == .pvp || opponentType == .bot) && deedSessionId == nil
+            && !UIAccessibility.isReduceMotionEnabled
             ? DuelStands(mine: attackerProfile?.race, theirs: defenderProfile?.race) : nil
         self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
@@ -588,7 +595,8 @@ final class DiceBattleViewModel {
             dungeonRunId: dungeonRunId,
             revengeId: revengeId,
             challengeId: challengeId,
-            friendCode: friendCode
+            friendCode: friendCode,
+            deedSessionId: deedSessionId
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -1733,8 +1741,11 @@ final class DiceBattleViewModel {
             player: player, enemy: enemy,
             combatLog: [line(attackerCharacterId, enemyMaxHp - enemyHp, crit: playerLandedCrit),
                         line(defenderCharacterId, playerMaxHp - playerHp, crit: false)],
-            // "challenge" puts GUILD HALL on the result screen, as the server's answer will.
-            result: result, source: challengeId != nil || friendCode != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+            // "challenge" puts GUILD HALL on the result screen, as the server's answer will;
+            // "deed" leads back to the map the fight began on.
+            result: result,
+            source: deedSessionId != nil ? "deed"
+                : challengeId != nil || friendCode != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
             matchId: matchId)
     }
 

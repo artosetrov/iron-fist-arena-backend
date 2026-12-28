@@ -89,7 +89,10 @@ struct CityTalk {
     static func portrait(ofWalker id: String) -> String { "npc-city-\(id)" }
 
     /// The questions the keeper of a building can be asked.
-    static func topics(forKeeper id: String) -> [Topic] { keeperTopics[id] ?? [] }
+    static func topics(forKeeper id: String) -> [Topic] {
+        let known = heard
+        return (keeperTopics[id] ?? []).filter { $0.needs.map(known.contains) ?? true }
+    }
 
     // MARK: Keepers of the buildings
 
@@ -103,6 +106,8 @@ struct CityTalk {
         let line: String
         /// Head and shoulders, for the round button on their screen.
         var face: String { "\(portrait)-face" }
+        /// These say their first line themselves; of the others the narrator tells.
+        var speaksFirst: Bool { ["shop", "market", "finch"].contains(id) }
     }
 
     static func keeper(_ id: String) -> Keeper? { keepers[id] }
@@ -232,6 +237,10 @@ struct CityTalk {
         "umber": [
             Topic(id: "umber.long", question: "How long will this last?",
                   answers: ["Gyrrax worked it out. Then he locked himself in. I would not repeat the question."]),
+            // The end of the omen's lead: the cultist has to be asked first.
+            Topic(id: "umber.stranger", question: "The hand under the city is not his. Whose is it?",
+                  answers: ["He was a wall. A wall stands in front of something. I would not repeat that question either."],
+                  needs: "stranger"),
             Topic(id: "umber.drink", question: "And if I do not drink?",
                   answers: ["You can. Four days. On the fifth everybody drinks, and drinks greedily."]),
             Topic(id: "umber.tale", question: "Who was he?",
@@ -279,6 +288,10 @@ struct CityTalk {
                   answers: ["It has no mouth. Forty years on, nobody wants to be the one who says so."]),
             Topic(id: "cultist.finger", question: "Why did it close a finger?",
                   answers: ["It is counting the knuckles it is missing. You throw them every evening."], needs: "finger"),
+            // Only for one who saw his shadow in a storm (`Omen`): it has its left hand.
+            Topic(id: "cultist.shadow", question: "I saw him in the storm. He has his left hand.",
+                  answers: ["Keep your voice down. Forty years we have not asked whose it is. We are not starting tonight."],
+                  needs: Omen.rumour, gives: "stranger"),
             Topic(id: "cultist.tale", question: "Whose hand is it?",
                   answers: ["His right hand was cut into five fingers. Each people took one."],
                   tale: ["Ours is whole. Ours is a left hand.",
@@ -406,18 +419,18 @@ struct CityWalker {
     }
 
     fileprivate static let everyone: [CityWalker] = {
-        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Corpse Cart",
+        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Collector",
             line: "He counts your fingers as he passes. One of the bodies waves.", height: 57, speed: 15,
             path: [SIMD2(470, 500), SIMD2(590, 512), SIMD2(705, 512), SIMD2(840, 452), SIMD2(930, 455),
                    SIMD2(1010, 498), SIMD2(1075, 470), SIMD2(1180, 430), SIMD2(1262, 402)])
-        var thief = CityWalker("thief", CityAtlas.thief, name: "Caught a Thief",
+        var thief = CityWalker("thief", CityAtlas.thief, name: "The Thief",
             line: "He drops the bag: buttons, teeth and your own glove. He swears he found it.", height: 46, speed: 44,
             path: [SIMD2(500, 478), SIMD2(600, 486), SIMD2(716, 494), SIMD2(735, 540), SIMD2(640, 560),
                    SIMD2(545, 530), SIMD2(500, 478)])
         thief.rest = 5
         thief.isShy = true
         thief.walked = 150
-        var rat = CityWalker("rat", CityAtlas.rat, name: "Rat King's Tithe",
+        var rat = CityWalker("rat", CityAtlas.rat, name: "The Rat",
             line: "You step on its tail. It spits out a tooth. You count yours, just in case.", height: 30, speed: 78,
             path: [SIMD2(-40, 573), SIMD2(250, 572), SIMD2(520, 572), SIMD2(820, 571)])
         rat.rest = 6
@@ -428,7 +441,7 @@ struct CityWalker {
             path: [SIMD2(1168, 520), SIMD2(1226, 548), SIMD2(1296, 552), SIMD2(1240, 540)])
         knight.isDrunk = true
         knight.walked = 60
-        var digger = CityWalker("digger", CityAtlas.digger, name: "Fresh Grave",
+        var digger = CityWalker("digger", CityAtlas.digger, name: "The Gravedigger",
             line: "Something down there is knocking. He keeps digging.", height: 50, speed: 8,
             path: [SIMD2(1640, 552), SIMD2(1712, 550), SIMD2(1790, 556)])
         digger.rest = 4
@@ -438,7 +451,7 @@ struct CityWalker {
             line: "Fresh today. He will not say what it was yesterday.", height: 59, speed: 5,
             path: [SIMD2(628, 566), SIMD2(666, 562)])
         butcher.rest = 7
-        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "Night Feeding",
+        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "The Night Feeder",
             line: "They feed the hand every night. Tonight it closed one finger.", height: 52, speed: 11,
             path: [SIMD2(1330, 262), SIMD2(1408, 282), SIMD2(1448, 296)])
         cultist.rest = 3
@@ -446,6 +459,11 @@ struct CityWalker {
         cultist.walked = 40
         return [doctor, thief, rat, knight, digger, butcher, cultist]
     }()
+
+    #if DEBUG
+    /// A resident by name, for the pictures' walk (`CityPreviewView`).
+    static func named(_ id: String) -> CityWalker? { everyone.first { $0.id == id } }
+    #endif
 }
 
 // MARK: - The view
@@ -541,13 +559,12 @@ struct CityLife {
     private var boltSeed: Double = 0
     /// Set for one step when lightning strikes.
     private(set) var hasStruck = false
+    /// This strike is his: the sockets on the horizon blaze (`Omen`).
+    private(set) var isOmen = false
+    private var quiet: Double = Omen.rest
 
     /// 0…1 of the light of a strike.
-    var flash: Double {
-        guard bolt > 0 else { return 0 }
-        if bolt > 0.86 { return 1 }
-        return bolt > 0.74 ? 0.15 : bolt * 0.9
-    }
+    var flash: Double { Omen.flash(bolt: bolt, isHis: isOmen) }
 
     init() {
         func pick(_ range: ClosedRange<Double>) -> Double { .random(in: range) }
@@ -603,6 +620,7 @@ struct CityLife {
         hasStruck = false
         for index in walkers.indices { walkers[index].step(dt, time: time) }
 
+        quiet += dt
         if sky.rain > 0.6, dt > 0 {
             untilBolt -= dt
             if untilBolt < 0 {
@@ -610,10 +628,13 @@ struct CityLife {
                 bolt = 1
                 boltX = .random(in: 40...340)
                 boltSeed = .random(in: 0...99)
+                isOmen = Omen.shows(after: quiet)
+                if isOmen { quiet = 0 }
                 hasStruck = true
             }
         }
-        bolt = max(0, bolt - dt * 1.9)
+        bolt = Omen.burn(bolt, step: dt, isHis: isOmen)
+        if bolt <= 0 { isOmen = false }
 
         let push = 0.5 + Double(sky.wind) * 2.4
         for index in clouds.indices { clouds[index].x = (clouds[index].x + clouds[index].speed * push * dt).truncatingRemainder(dividingBy: 1) }
@@ -655,11 +676,15 @@ struct CityLife {
             list.append(CitySprite(.horizon, x: left - wide * part / 2 + 0.5, y: top + tall / 2, width: wide * part, height: tall,
                                    color: haze, strength: hazeStrength, source: SIMD4(0, 0, -Float(part), 1)))
         }
-        let pulse: Double = Double(sky.eyes) * (0.75 + 0.25 * sin(t * 2.1))
-        let iris: SIMD3<Float> = sky.hex > 0.5 ? SIMD3(0.55, 1, 0.47) : SIMD3(1, 0.27, 0.12)
+        // The omen: for one strike he looks back, cold and wide awake.
+        let gaze: Double = isOmen ? Omen.presence(bolt: bolt) : 0
+        let pulse: Double = Double(sky.eyes) * (0.75 + 0.25 * sin(t * 2.1)) + gaze * 1.6
+        let warm: SIMD3<Float> = sky.hex > 0.5 ? SIMD3(0.55, 1, 0.47) : SIMD3(1, 0.27, 0.12)
+        let iris: SIMD3<Float> = gaze > 0.05 ? SIMD3(0.72, 0.86, 1) : warm
         for eye in [SIMD3<Double>(364, 240, 30), SIMD3<Double>(405, 180, 32)] {
             let x = left + eye.x * k, y = top + eye.y * k
-            list.append(CitySprite(.glow, x: x, y: y, width: eye.z * 2 * k, height: eye.z * 2 * k, color: iris, strength: pulse))
+            let socket: Double = eye.z * 2 * k * (1 + 0.8 * gaze)
+            list.append(CitySprite(.glow, x: x, y: y, width: socket, height: socket, color: iris, strength: pulse))
             list.append(CitySprite(.glow, x: x, y: y, width: 18 * k, height: 18 * k, color: SIMD3(1, 0.86, 0.67), strength: pulse))
         }
         for cloud in veils { list.append(sprite(of: cloud, lens, strength: 0.34 * Double(sky.cloud))) }

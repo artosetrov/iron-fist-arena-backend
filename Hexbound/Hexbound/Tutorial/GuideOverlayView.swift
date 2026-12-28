@@ -29,6 +29,7 @@ struct GuideOverlayView: View {
                 GuideStage(
                     step: step,
                     line: step.line(guide.battle),
+                    voice: step.voice?(guide.battle) ?? [step.line(guide.battle)],
                     hole: hole,
                     size: geo.size,
                     safeTop: safe.safeAreaInsets.top,
@@ -69,7 +70,6 @@ struct GuideOverlayView: View {
             && appState.gateArrival == nil
             && appState.activeModal == nil
             && appState.claimRewardConfig == nil
-            && !appState.isBossRevealing
             && appState.activeRankUp == nil
     }
 }
@@ -97,6 +97,8 @@ private struct GuideVoice: ViewModifier {
 private struct GuideStage: View {
     let step: GuideStep
     let line: String
+    /// What is said of it: the recordings leave the figures out.
+    let voice: [String]
     let hole: CGRect?
     let size: CGSize
     let safeTop: CGFloat
@@ -220,8 +222,9 @@ private struct GuideStage: View {
     private var speech: some View {
         GuideSpeechBox(
             speaker: step.speaker,
-            line: line,
+            line: NPCLine(line, spoken: voice),
             hint: hint,
+            art: step.art,
             missCount: missCount,
             onTap: { GuideManager.shared.tapped(inHole: false) }
         )
@@ -242,7 +245,7 @@ private struct GuideStage: View {
     private var skipButton: some View {
         Button("SKIP TIPS") { GuideManager.shared.skipTips() }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
-            .position(x: size.width - 80, y: safeTop + 28)
+            .position(x: step.keepsAboveClear ? 80 : size.width - 80, y: safeTop + 28)
     }
 }
 
@@ -401,20 +404,20 @@ private struct GuideSpeechBox: View {
     static let minHeight: CGFloat = 148
 
     let speaker: NPCSpeaker
-    let line: String
+    let line: NPCLine
     let hint: String
+    let art: GuideArt?
     let missCount: Int
     let onTap: () -> Void
 
     @State private var shake: CGFloat = 0
+    @State private var typing = NPCTyping()
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(line)
-                    .font(DarkFantasyTheme.guideLine)
-                    .foregroundStyle(DarkFantasyTheme.npcSpeechText)
-                    .fixedSize(horizontal: false, vertical: true)
+                NPCSpokenLine(line: line, typing: typing, size: .remark)
+                if let art { GuideArtView(art: art).padding(.top, LayoutConstants.spaceSM) }
                 Spacer(minLength: LayoutConstants.spaceXS)
                 if !hint.isEmpty {
                     Text(hint)
@@ -428,10 +431,7 @@ private struct GuideSpeechBox: View {
             .padding(.top, 30)
             .padding(.bottom, LayoutConstants.spaceMD)
             .frame(maxWidth: .infinity, minHeight: Self.minHeight - 12, alignment: .topLeading)
-            .background(
-                Image("guide-panel")
-                    .resizable(capInsets: EdgeInsets(top: 22, leading: 22, bottom: 22, trailing: 22), resizingMode: .stretch)
-            )
+            .background { ForgedPanel(small: true) }
             .padding(.leading, 34)
             .padding(.top, 12)
 
@@ -452,29 +452,23 @@ private struct GuideSpeechBox: View {
             .offset(y: -2)
             .accessibilityHidden(true)
 
-            Text(speakerName)
-                .font(DarkFantasyTheme.guideName)
-                .tracking(2)
-                .foregroundStyle(DarkFantasyTheme.textOnGold)
-                .lineLimit(1)
-                .fixedSize()
-                // Clear of the rivets: ARENA MASTER ran onto them.
-                .padding(.horizontal, 26)
-                .frame(minWidth: 150)
-                .frame(height: 32)
-                .background(
-                    Image("guide-nametab")
-                        .resizable(capInsets: EdgeInsets(top: 0, leading: 30, bottom: 0, trailing: 30), resizingMode: .stretch)
-                )
+            NPCNamePlate(name: speaker.name)
                 .offset(x: 96, y: -2)
                 .accessibilityHidden(true)
         }
         .fixedSize(horizontal: false, vertical: true)
         .offset(x: shake)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
+        // The first tap lets the speaker finish.
+        .onTapGesture {
+            if typing.isBusy(with: line) {
+                typing.finish(line)
+            } else {
+                onTap()
+            }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(speakerName): \(line)"))
+        .accessibilityLabel(Text("\(speaker.name): \(line.plain)"))
         .accessibilityHint(Text(hint))
         .accessibilityAddTraits(.isButton)
         .onChange(of: missCount) { _, _ in
@@ -485,15 +479,90 @@ private struct GuideSpeechBox: View {
             }
         }
     }
+}
 
-    private var speakerName: String {
-        switch speaker {
-        case .tavern: return "GROTHMUND"
-        case .arena: return "ARENA MASTER"
-        case .merchant: return "MERCHANT"
-        case .mine: return "FOREMAN"
-        case .dungeon: return "DUNGEON KEEPER"
-        default: return speaker.rawValue.uppercased()
+// MARK: - The line, shown
+
+enum GuideArt {
+    /// The two dice, what each is for, and the throw.
+    case dice
+    /// The green and the red number of the item card.
+    case upgrade
+}
+
+private struct GuideArtView: View {
+    let art: GuideArt
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// One hold, shake and flick.
+    private static let throwTime = 2.4
+
+    var body: some View {
+        Group {
+            switch art {
+            case .dice:
+                TimelineView(.animation(paused: reduceMotion)) { context in
+                    dice(at: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+                        .truncatingRemainder(dividingBy: Self.throwTime))
+                }
+            case .upgrade:
+                HStack(spacing: LayoutConstants.spaceLG) {
+                    change(up: true, words: "STRONGER")
+                    change(up: false, words: "WEAKER")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        // The line already says it.
+        .accessibilityHidden(true)
+    }
+
+    /// Still until 0.6 s, shaken until 1.4 s, then up and away.
+    private func dice(at time: Double) -> some View {
+        let shake = (0.6..<1.4).contains(time) ? sin(time * 40) * 5 : 0
+        let flight = max(0, min(1, (time - 1.4) / 0.6))
+        let fade = time < 0.25 ? time / 0.25 : 1 - flight
+        let opacity = reduceMotion ? 1 : fade
+
+        return HStack(alignment: .bottom, spacing: LayoutConstants.spaceMD) {
+            die("dice-face-attack", "STRIKE", DarkFantasyTheme.diceSheetAttackText,
+                x: shake, y: -flight * 26, opacity: opacity)
+            Image("ui-arrow-up")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 28, height: 44)
+                .opacity(reduceMotion || time >= 1.4 ? 1 : 0.3)
+                .padding(.bottom, LayoutConstants.spaceLG)
+            die("dice-face-guard", "GUARD", DarkFantasyTheme.diceSheetGuardText,
+                x: -shake, y: -flight * 26, opacity: opacity)
+        }
+        // Room for the flight, so the dice never cross the words above.
+        .padding(.top, 26)
+    }
+
+    private func die(_ asset: String, _ words: String, _ ink: Color,
+                     x: Double, y: Double, opacity: Double) -> some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            Image(asset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 48, height: 48)
+                .offset(x: x, y: y)
+                .opacity(opacity)
+            Text(words)
+                .font(DarkFantasyTheme.guideHint)
+                .tracking(1.5)
+                .foregroundStyle(ink)
+        }
+    }
+
+    private func change(up: Bool, words: String) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ItemDelta(delta: up ? 2 : -2)
+            Text(words)
+                .font(DarkFantasyTheme.guideHint)
+                .tracking(1.5)
+                .foregroundStyle(up ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
         }
     }
 }

@@ -37,16 +37,6 @@ enum DescentStyle {
         DarkFantasyTheme.rarityColor(for: ItemRarity(rawValue: rarity) ?? .common)
     }
 
-    /// The die face that shows `zone` on the arena dice (`DiceDieView`):
-    /// faces 0…5 are head, head, chest, chest, legs, legs on both sides.
-    static func zoneFace(_ zone: String) -> Int {
-        switch zone {
-        case "head": 0
-        case "legs": 4
-        default: 2
-        }
-    }
-
     /// How bright the night grade (`DescentNightGrade.metal`) leaves a painting.
     /// Every room is brought to about the same depth (`nightLuma`), so a pale
     /// parchment room (the Ossuary, the treasure vault, the angel) and a dark one
@@ -103,6 +93,11 @@ enum DescentGeometry {
         "rush2-bg-molten-elite": 0.325,
         "rush2-bg-molten-arena": 0.335,
         "rush2-bg-treasure": 0.337,
+        // The Daily Tribute's vault (9:16) and the two stone props that stand
+        // in it under the same grade: over the opaque pixels of the sprite.
+        "bg-tribute-vault": 0.302,
+        "tribute-plinth": 0.423,
+        "tribute-ledge": 0.413,
         "rush2-bg-campfire": 0.28,
         "rush2-bg-merchant": 0.283,
         "rush2-bg-entrance": 0.367,

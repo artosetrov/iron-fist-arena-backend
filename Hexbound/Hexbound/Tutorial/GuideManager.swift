@@ -82,6 +82,8 @@ struct GuideStep {
     /// The line talks about what is over the hole: the speech goes to the top
     /// and the veil thins, so that stays readable.
     var keepsAboveClear = false
+    /// A picture of what the line says, under it in the speech box.
+    var art: GuideArt?
     var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
     /// What is said aloud when the line holds numbers: recordings played in a
     /// row. nil = the line itself. Every string here and every fixed line needs
@@ -336,7 +338,7 @@ enum GuideScript {
         GuideStep(
             id: "hub.welcome", screen: GuideAnchorID.hubHero,
             scene: "guide-scene-tavern", advance: .tap,
-            line: { _ in "Welcome to Hexbound, stranger. Name’s Grothmund. Stick close — I’ll show you how not to die." }
+            line: { _ in "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die." }
         ),
         GuideStep(
             id: "hub.hero", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubHero, advance: .tap,
@@ -362,7 +364,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "battle.throw", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTray,
-            advance: .event(.diceLanded), hint: "HOLD, SHAKE, FLICK UP",
+            advance: .event(.diceLanded), hint: "HOLD, SHAKE, FLICK UP", art: .dice,
             line: { _ in "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table." }
         ),
         GuideStep(
@@ -403,7 +405,7 @@ enum GuideScript {
         ),
         GuideStep(
             id: "shop.buy", speaker: .merchant, screen: GuideAnchorID.shopBuy, anchor: GuideAnchorID.shopBuy,
-            mode: .soft, advance: .event(.itemBought), keepsAboveClear: true,
+            mode: .soft, advance: .event(.itemBought), keepsAboveClear: true, art: .upgrade,
             line: { _ in "Green numbers mean you get stronger. One tap buys it and puts it on." }
         ),
     ]

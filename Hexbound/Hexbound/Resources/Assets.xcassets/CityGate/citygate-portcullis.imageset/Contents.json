@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "citygate-portcullis.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "citygate-portcullis@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "citygate-portcullis@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

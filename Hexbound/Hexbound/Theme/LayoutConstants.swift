@@ -135,8 +135,6 @@ enum LayoutConstants {
 
     // MARK: - Hero Integrated Card
 
-    static let heroCardRadius: CGFloat = radiusLG          // 12
-    static let heroCardPadding: CGFloat = spaceMS          // 12
     static let heroSlotGap: CGFloat = spaceMS              // 12
     static let heroSlotRadius: CGFloat = radiusLG          // 12 — same as cardRadius
     static let heroBarHeight: CGFloat = 28                 // HP bar with text inside (unique)
@@ -212,10 +210,13 @@ enum LayoutConstants {
     static let medallionShieldHeight: CGFloat = 30
     static let medallionShieldOverhang: CGFloat = 14       // How far the shield hangs below the ring
     static let medallionPipSize: CGFloat = 26              // Stat points dot (min width/height)
-    static let medallionHpBarMaxWidth: CGFloat = 200        // The hero's forged HP bar under the name
+    static let medallionPlaceWidth: CGFloat = 80            // "City" / "Map" under the medallion on the hero's screen
+    static let medallionPlaceHeight: CGFloat = 28
     static let medallionChipHeight: CGFloat = 30           // Gold / gems / stamina chips (smoke plates)
     static let medallionChipIcon: CGFloat = 32             // Taller than the plate on purpose
     static let medallionChipIconOverhang: CGFloat = 11     // How far the icon hangs past the plate's left end
+    static let medallionChipTrailing: CGFloat = 11         // From the number to the plate's right end
+    static let medallionChipAloneWidth: CGFloat = 104
     static let medallionChipMinWidth: CGFloat = 60         // Two plate heights: caps and a middle, never the square plate
     /// Hub: the shade under the status bar and the hero's plate.
     static let hubSceneFade: CGFloat = 190
@@ -230,17 +231,13 @@ enum LayoutConstants {
     static let npcBarPaddingV: CGFloat = spaceMS           // 12
     static let npcOuterPadding: CGFloat = spaceMD          // 16
 
-    // NPC forged frame (2026-12-17) — `NPCForgedFrame`
-    static let npcFrameRadius: CGFloat = radiusSM          // 6
-    static let npcFramePadH: CGFloat = 20                  // Inside the rim and the gold hairline
-    static let npcFramePadTop: CGFloat = 30                // Under the nameplate that straddles the top edge
-    static let npcFramePadTopBare: CGFloat = spaceMD + spaceXS // 20, no nameplate
-    static let npcFramePadBottom: CGFloat = spaceLG        // 24, over the step rivets
-    static let npcFramePlateHeight: CGFloat = 36           // Nameplate; half of it above the frame
-    static let npcFramePlateClearPortrait: CGFloat = 136   // Nameplate's leading edge, right of a peeking portrait
-    static let npcFrameCap: CGFloat = 34                   // Corner caps
-    static let npcFrameStud: CGFloat = 32                  // Close stud
-    static let npcFrameStudTrailingClear: CGFloat = 56     // Keeps the nameplate off the stud
+    // The NPCs' bubble (2026-12-27), `.npcBubble(...)`
+    static let npcBubblePadH: CGFloat = 20                 // Inside the panel's rail and its gold hairline
+    static let npcBubblePad: CGFloat = 18                  // Top and bottom
+    static let npcBubblePadNamed: CGFloat = 26             // Under the name, over the step rivets
+    static let npcBubbleTail = CGSize(width: 44, height: 28)
+    static let npcBubbleTailOut: CGFloat = 20              // The rest of the tail lies over the rail
+    static let npcNamePlateHeight: CGFloat = 34            // Half of it above the bubble
 
     // (Legacy merchant aliases removed — migrated to npc*/touchComfortable tokens)
 
@@ -283,17 +280,24 @@ extension LayoutConstants {
     static let itemCardContentInset: CGFloat = 36
     /// The art starts below the tallest crest.
     static let itemCardCrestClear: CGFloat = 64
-    static let itemCardArtMin: CGFloat = 112
-    static let itemCardArtMax: CGFloat = 150
-    /// Share of the card height the art may take, between the two bounds.
-    static let itemCardArtShare: CGFloat = 0.24
-    /// Tags and badges sit inside the corner ornaments.
-    static let itemCardTagInset: CGFloat = 38
-    static let itemCardTagTop: CGFloat = 72
+    /// The item card's own art starts here; the text under it takes what it needs
+    /// and the art gets the rest, between the two bounds.
+    static let itemCardArtTop: CGFloat = 54
+    static let itemCardStageArtMin: CGFloat = 92
+    static let itemCardStageArtMax: CGFloat = 230
+    /// A potion's picture is 128 px: larger than this it falls apart.
+    static let itemCardPotionArtMax: CGFloat = 140
+    /// The marks beside the art (what it is to you, its tale): one size, one height.
+    static let itemCardMark: CGFloat = 54
+    static let itemCardMarkInset: CGFloat = 30
+    static let itemCardMarkTop: CGFloat = 58
+    /// The level's seal and the cross hang on the card's two top corners.
+    static let itemCardSeal: CGFloat = 46
+    /// Small plates under the gold button; the short ones are for a small phone.
+    static let itemCardPlateWidth: CGFloat = 118
+    static let itemCardPlateHeight: CGFloat = 80
+    static let itemCardPlateHeightSmall: CGFloat = 58
     static let itemCardTagHeight: CGFloat = 28
-    static let itemCardStatHeight: CGFloat = 40
-    static let itemCardPipHeight: CGFloat = 10
-    static let itemCardRing: CGFloat = 54
     /// The arcane circle on the card face sits this share of the texture's
     /// width below its top edge.
     static let itemCardFaceCircle: CGFloat = 0.3868
@@ -328,6 +332,21 @@ extension LayoutConstants {
     /// How far the next look slides in, and the swipe that calls it.
     static let appearanceSlide: CGFloat = 60
     static let appearanceSwipe: CGFloat = 40
+
+    // MARK: Hero stage (2026-12-27): the big hero behind the slots
+    /// His square ÷ the screen's width: the face fits between the two columns.
+    static let heroStageScale: CGFloat = 1.045
+    /// How far his square starts above the slots, as a share of its side.
+    static let heroStageRise: CGFloat = 0.227
+    /// How far the room starts above the slots, as a share of the screen's width.
+    static let heroStageRoomRise: CGFloat = 0.515
+    static let heroStageNameRow: CGFloat = 36
+    static let heroStageSeal: CGFloat = 36
+    /// The circles down the right edge of the city and the open world.
+    static let hudCircle: CGFloat = 54
+    static let hudCircleIcon: CGFloat = 38
+    static let hudCircleStud: CGFloat = 24
+    static let heroFilterBar: CGFloat = 44
 
     // MARK: You against a rival (`VersusBar`): number, bar, name, bar, number
     static let versusBarHeight: CGFloat = 18

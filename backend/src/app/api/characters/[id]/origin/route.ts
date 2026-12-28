@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { CharacterOrigin } from '@prisma/client'
 import { ORIGIN_BONUSES, STAT_KEYS, calculateMaxHp } from '@/lib/game/creation-stats'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const ORIGIN_CHANGE_COST = 100
 
@@ -73,7 +74,7 @@ export async function PATCH(
       // Deduct gold from user
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: ORIGIN_CHANGE_COST } },
+        data: { gold: { decrement: ORIGIN_CHANGE_COST }, ...walletNote('origin_change', id) },
       })
 
       const character = await tx.character.update({

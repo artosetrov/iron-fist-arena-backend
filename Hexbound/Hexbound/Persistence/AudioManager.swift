@@ -525,6 +525,33 @@ final class AudioManager {
         }
     }
 
+    // MARK: - One win, one fanfare
+
+    /// When the victory emblem last blew its horn (`DuelFinaleOverlay`).
+    private var victoryHornAt: Date?
+    /// How long after the horn a card that opens still belongs to the same win.
+    private static let victoryHornReach: TimeInterval = 45
+
+    /// The emblem's horn is the sound of a won fight on the table. Say so as it starts.
+    func victoryHornSounded() { victoryHornAt = Date() }
+
+    /// True while the win the horn was for is still on screen. The cards that
+    /// open after it (the arena's result, a boss's spoils) used to play the old
+    /// fanfare and the musical sting over the same win: three brass pieces for
+    /// one victory, two of them with nothing new on screen (Art, 2026-12-26:
+    /// "trumpets where nothing is happening").
+    var victoryHasJustSounded: Bool {
+        victoryHornAt.map { Date().timeIntervalSince($0) < Self.victoryHornReach } ?? false
+    }
+
+    /// The fanfare of a card that opens after a win. Silent when the emblem's
+    /// horn has only just sounded for it; it plays where a fight ended without
+    /// the emblem.
+    func playVictorySting() {
+        guard !victoryHasJustSounded else { return }
+        playSting("victory-fanfare.mp3")
+    }
+
     /// Fades the running sting out and lets the track back up.
     func stopSting(fade: TimeInterval = 0.6) {
         guard let player = stingPlayer else { return }

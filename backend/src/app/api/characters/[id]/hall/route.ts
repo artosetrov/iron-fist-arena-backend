@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { HERO_HALLS, heroHallByKey, ownedHalls, shownHall, type HeroHallDef } from '@/lib/game/hero-halls'
+import { walletNote } from '@/lib/wallet-ledger'
 
 /**
  * Hero halls for one hero (lib/game/hero-halls.ts).
@@ -102,7 +103,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             if (currency === 'gems' && gems < price) throw new Error('NOT_ENOUGH_GEMS')
             await tx.user.update({
               where: { id: user.id },
-              data: currency === 'gold' ? { gold: { decrement: price } } : { gems: { decrement: price } },
+              data: { ...(currency === 'gold' ? { gold: { decrement: price } } : { gems: { decrement: price } }), ...walletNote('hall', id) },
             })
             if (currency === 'gold') gold -= price
             else gems -= price

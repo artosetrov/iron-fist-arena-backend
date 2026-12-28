@@ -39,13 +39,9 @@ Design intent: high-risk/high-reward mode for experienced players. The shop crea
 
 ## Boss Reveal Ceremony
 
-Root-level ceremonial overlay introducing new bosses. Fires from two places:
+`BossAwakeningOverlay` (`Hexbound/Hexbound/Views/Dungeon/BossAwakeningOverlay.swift`), mounted in `DungeonRoomDetailView`, plays when the victory card closes and the next boss wakes (every boss, practice ones included). A real boss reached without that card awakens on the first tap for his dossier, once per phone: `UserDefaults["bossRevealSeen_<name>_<id>"]`. In a living dungeon the boss bursts into his own room instead.
 
-- **Dungeons** — once per real boss, on first open of a `.current` boss card in `BossDetailSheet`. Gated by `UserDefaults["bossRevealSeen_<name>_<id>"]`. Practice enemies (Training Camp dummies, `isRealBoss == false`) are excluded. CTA dismisses the overlay; the player lands back on `BossDetailSheet` and chooses to commit.
-  Since 2026-12-20 a boss that becomes current after a victory awakens first (`BossAwakeningOverlay`, every boss, practice ones included); that sets the same key, so the dossier's reveal only plays for a boss the player reaches without that victory screen.
-- **Dungeon Rush** — every run, when the `miniboss` room becomes the current room. Compact ~1.2s choreography. CTA fires `vm.fight()` directly — no browse step.
-
-Component: `Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift`. DTO: `BossRevealData` (decouples overlay from `BossInfo` / `RushRoom`). Mounted in `HexboundApp.swift` at `zIndex: 170` between DailyLogin (150) and HeroForge (200). Driven by `AppState.pendingBossReveal` + `isBossRevealing`.
+The older root overlay (`BossRevealOverlayView`, `BossRevealData`, `AppState.presentBossReveal`) was removed 2026-12-27.
 
 Rationale and cadence choices (once-per-boss vs per-run, CTA behaviour, DS mapping): [[why-boss-reveal-ceremony]].
 

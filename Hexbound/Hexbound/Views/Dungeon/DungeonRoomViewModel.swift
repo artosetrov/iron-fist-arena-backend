@@ -185,7 +185,16 @@ final class DungeonRoomViewModel {
         // Only show spinner if we truly have zero dungeon data (first-ever open)
         isLoading = false // always keep UI interactive; API runs in background
 
-        let snapshot = await service.getProgress()
+        // The three starters are built into the app, so nothing above asks the
+        // server for them: without this their cards have no drops.
+        let needsDrops = cache.dungeonList.isEmpty
+        async let served: [DungeonInfo]? = needsDrops ? service.listDungeons() : nil
+        async let progress = service.getProgress()
+        if let list = await served, !list.isEmpty {
+            cache.cacheDungeonList(list)
+            if let id = dungeon?.id { dungeon = list.first { $0.id == id } ?? dungeon }
+        }
+        let snapshot = await progress
 
         guard snapshot != nil else {
             // Non-blocking error — dungeon is already shown from cache

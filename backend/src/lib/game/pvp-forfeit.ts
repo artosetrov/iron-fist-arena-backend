@@ -23,6 +23,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { getEloConfig } from './live-config'
 import { FRIENDLY_MATCH_TYPE } from './friendly-duel'
+import { DEED_MATCH_TYPE, findDuelGo } from './deed-duel'
 
 type DiceSnapshot = { dice?: { finished?: boolean; winner?: string | null } } | null
 
@@ -108,6 +109,24 @@ export async function settleAsLoss(
         data: { status: 'completed', winnerId: match.player2Id, loserId: characterId, goldReward: 0, xpReward: 0 },
       })
       return closed.count === 1 ? { before: attacker.pvp_rating, after: attacker.pvp_rating } : null
+    }
+
+    // The fight of a place beyond the wall: walking out loses its go and
+    // nothing of the arena (lib/game/deed-duel.ts).
+    if (match.matchType === DEED_MATCH_TYPE) {
+      const closed = await tx.pvpMatch.updateMany({
+        where: { id: match.id, status: 'in_progress' },
+        data: { status: 'completed', winnerId: match.player2Id, loserId: characterId, goldReward: 0, xpReward: 0 },
+      })
+      if (closed.count !== 1) return null
+      const go = await findDuelGo(tx, characterId, match.id)
+      if (go && go.status === 'pending') {
+        await tx.minigameSession.update({
+          where: { id: go.id },
+          data: { status: 'lost', claimedGold: 0, claimedAt: now, result: { win: false, share: 0, xp: 0 } },
+        })
+      }
+      return { before: attacker.pvp_rating, after: attacker.pvp_rating }
     }
 
     const k = kFor(attacker.pvp_calibration_games)

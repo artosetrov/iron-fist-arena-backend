@@ -230,7 +230,7 @@ describe('POST /api/iap/verify-receipt', () => {
     })
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { gems: { increment: 300 } },
+      data: { gems: { increment: 300 }, walletReason: 'iap', walletCharacterId: null },
     })
     expect(prismaMock.premiumSubscription.upsert).toHaveBeenCalledWith({
       where: { userId: 'user-1' },

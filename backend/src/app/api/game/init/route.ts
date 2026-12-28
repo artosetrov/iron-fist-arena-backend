@@ -19,6 +19,7 @@ import {
   getPvpLadderRanges,
   getBattlePassConfig,
   getGemCostsConfig,
+  getFirstWinBonusConfig,
 } from '@/lib/game/live-config'
 import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { resolveAllFlags } from '@/lib/game/feature-flags'
@@ -34,6 +35,7 @@ import {
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
 import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { guestBindFor } from '@/lib/game/guest-bind'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
 
 // Quest metadata for formatting
@@ -185,6 +187,7 @@ export async function GET(req: NextRequest) {
           gems: true,
           ...PREMIUM_ENTITLEMENT_USER_SELECT,
           role: true,
+          authProvider: true,
           createdAt: true,
           lastLogin: true,
         },
@@ -287,6 +290,7 @@ export async function GET(req: NextRequest) {
       pvpLadderContract,
       battlePassConfig,
       gemCostsConfig,
+      firstWinBonusConfig,
       featureFlags,
       ,
     ] = await Promise.all([
@@ -303,6 +307,7 @@ export async function GET(req: NextRequest) {
       getPvpLadderContract(),
       getBattlePassConfig(),
       getGemCostsConfig(),
+      getFirstWinBonusConfig(),
       resolveAllFlags(user.id, { id: character.id, level: character.level, class: character.class }),
       // Portrait frames earned before they shipped (or on a path without a
       // grant hook) are recorded here. Best-effort: never fails the hub load.
@@ -310,6 +315,12 @@ export async function GET(req: NextRequest) {
         .then((ranges) => syncEarnedFrames(prisma, user.id, ranges))
         .catch((err: unknown) => console.error('portrait frame sync error:', err)),
     ])
+
+    // The gift for binding, or the wall. Best-effort: never fails the hub load.
+    const guestBind = await guestBindFor(userRecord, now).catch((err: unknown) => {
+      console.error('guest bind offer error:', err)
+      return null
+    })
 
     const upgradeStatBonus = await getUpgradeStatBonus()
     // Prices the client shows on the upgrade / repair buttons. It used to
@@ -345,6 +356,11 @@ export async function GET(req: NextRequest) {
       pvpLossGold: goldRewardsConfig.PVP_LOSS_BASE,
       pvpWinXp: xpRewardsConfig.PVP_WIN_XP,
       pvpLossXp: xpRewardsConfig.PVP_LOSS_XP,
+      // What the first win of the day multiplies gold and XP by. The arena's
+      // victory card shows it on a seal and strikes out what an ordinary win
+      // would have paid, so it has to be the live figure, not a client constant.
+      firstWinGoldMult: firstWinBonusConfig.GOLD_MULT,
+      firstWinXpMult: firstWinBonusConfig.XP_MULT,
       critMultiplier: combatConfig.CRIT_MULTIPLIER,
       maxCritChance: combatConfig.MAX_CRIT_CHANCE,
       maxDodgeChance: combatConfig.MAX_DODGE_CHANCE,
@@ -403,6 +419,7 @@ export async function GET(req: NextRequest) {
       activeEvents,
       config,
       featureFlags,
+      guestBind,
       hubLayout: hubLayoutConfig?.value ?? {},
       dungeonMapLayout: dungeonMapLayoutConfig?.value ?? {},
       serverTime: now.toISOString(),

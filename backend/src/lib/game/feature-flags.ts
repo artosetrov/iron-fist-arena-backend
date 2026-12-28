@@ -193,3 +193,20 @@ export async function isKillSwitchOn(
   const value = resolveFlag(flag, userId, character, getRuntimeFlagEnvironment())
   return value !== false
 }
+
+/**
+ * Opt-in read for a feature that stays shut until somebody opens it: true only
+ * when an ACTIVE flag with this key resolves to boolean `true` for this user.
+ * The opposite default of `isKillSwitchOn`: a missing flag, an inactive one or
+ * one aimed at other users keeps the door closed. Same 5-min cache.
+ */
+export async function isFeatureOpen(
+  key: string,
+  userId: string,
+  character: CharacterCtx = null,
+): Promise<boolean> {
+  const flags = await getActiveFlags()
+  const flag = flags.find((f) => f.key === key)
+  if (!flag) return false
+  return resolveFlag(flag, userId, character, getRuntimeFlagEnvironment()) === true
+}

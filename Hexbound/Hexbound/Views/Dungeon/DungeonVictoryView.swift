@@ -200,12 +200,19 @@ struct DungeonVictoryView: View {
             if let bag, bag.showItemDetail, let item = bag.selectedItem {
                 itemSheet(item, bag: bag)
             }
+            if let bag, let errand = bag.chestErrand {
+                ChestShop(
+                    waiting: errand.item,
+                    onBought: { if let item = errand.item { Task { await bag.depositToStash(item) } } },
+                    onClose: { bag.chestErrand = nil }
+                )
+            }
         }
         .onAppear {
             captureXpLevel()
             if !hasPlayedSting {
                 hasPlayedSting = true
-                AudioManager.shared.playSting("victory-fanfare.mp3")
+                AudioManager.shared.playVictorySting()
             }
             withAnimation(.easeOut(duration: MotionConstants.fast)) { contentShown = true }
             deferLevelUp()
@@ -433,7 +440,7 @@ struct DungeonVictoryView: View {
             playerLevel: char?.gearLevel ?? 1,
             playerClass: char?.characterClass,
             viewMode: !inBag,
-            onDeposit: item.isEquipped != true ? { let _ = Task { await bag.depositToStash(item) } } : nil,
+            onDeposit: item.isEquipped != true ? { let _ = Task { await bag.sendToChest(item) } } : nil,
             currentMaxHp: char?.maxHp,
             upgradeOutcome: bag.upgradeOutcome,
             isUpgrading: bag.isUpgrading,

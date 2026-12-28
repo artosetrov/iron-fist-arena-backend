@@ -30,7 +30,7 @@
 
 **Before changing ANY number in `balance.ts`**, read the economy constitution:
 
-- `docs/06_game_systems/ECONOMY_RULES.md` — 19 rules (R1–R19) that every balance change must satisfy.
+- `docs/06_game_systems/ECONOMY_RULES.md` — 20 rules (R1–R20) that every balance change must satisfy.
 - `docs/06_game_systems/BALANCE_CONSTANTS.md` — curated narrative of current numbers + Economy v3 deltas.
 - `docs/06_game_systems/ECONOMY_AUDIT_2026-04-13.md` — diagnosis that produced v3.
 - `docs/06_game_systems/PREMIUM_PASS_MIGRATION.md` — ADR for `premium_forever` → Premium Pass (StoreKit subscription) migration.
@@ -52,6 +52,10 @@ Bad: check limit → start transaction → execute. Good: start transaction → 
 Pattern: `$transaction(async (tx) => { ... })` with `Serializable` isolation.
 
 Applies to: shop offers, consumables, PvP stamina, minigame bets, any resource limit check.
+
+## Wallet Ledger (CRITICAL)
+
+**Every `user.update` that moves `gold` or `gems` carries `...walletNote('<reason>', characterId)`** (`src/lib/wallet-ledger.ts`); `grantRewardEntries` takes `reason`. A database trigger writes the `wallet_ledger` row, bots excluded; without a note the reason is `'unknown'`. A new reason also gets its Russian name in `admin/src/lib/wallet-reasons.ts`. `tests/lib/wallet-ledger.test.ts` guards all of this. Never write to `wallet_ledger` from code (the guest-to-account merge, which moves its rows, is the one exception), and never move the wallet with raw SQL.
 
 ## Inside an Interactive Transaction: tx Queries Only (CRITICAL)
 

@@ -273,6 +273,7 @@ export async function POST(req: NextRequest) {
       }
       if (goldReward > 0 || xpReward > 0) {
         rewardResult = await grantRewardEntries(tx, {
+          reason: 'descent',
           userId: user.id,
           characterId: character_id,
           rewards: [

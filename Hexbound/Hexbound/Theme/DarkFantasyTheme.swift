@@ -89,18 +89,6 @@ enum DarkFantasyTheme {
     static let statBase = goldDim                      // Dim gold — base-level stats (= 0x8B6914)
     static let statBarFill = gold                      // Standard bar fill (= 0xD4A537)
 
-    static func statBarColor(value: Int, base: Int = 5) -> Color {
-        value > base ? statBoosted : statBase
-    }
-
-    static func statBarGradient(value: Int, base: Int = 5) -> LinearGradient {
-        let color = value > base ? statBoosted : statBarFill
-        return LinearGradient(
-            colors: [color.opacity(0.7), color],
-            startPoint: .leading, endPoint: .trailing
-        )
-    }
-
     // MARK: - Class Colors
 
     static let classWarrior = Color(hex: 0xE68C33)  // Ember Orange
@@ -167,47 +155,15 @@ enum DarkFantasyTheme {
         startPoint: .top,
         endPoint: .bottom
     )
-    // MARK: - NPC Forged Frame (2026-12-17, Art's pick: direction A)
-    // The iron plate NPCs speak from: the medallion header's iron, bronze and
-    // parchment (`medallionChipBorder` rim, `medallionRim`, `medallionIronTrack`).
-    static let npcFrameTop = Color(hex: 0x241B13)            // Plate, top
-    static let npcFrameBottom = Color(hex: 0x15100C)         // Plate, bottom; strip behind the step rivets
-    static let npcFrameSheen = Color(hex: 0xFFD696)          // Hammered sheen, top-left, used at 8%
-    static let npcFrameEdge = Color(hex: 0x0A0806)           // Hairline outside the rim
-    static let npcFrameBronze = Color(hex: 0xA08A64)         // Nameplate rim, lit side of the corner caps
-    static let npcFrameCapDark = Color(hex: 0x1E1812)        // Shadow side of the caps, close stud
-    static let npcPlateDeep = Color(hex: 0x120E0A)           // Nameplate, bottom
-    static let npcRivetLight = Color(hex: 0xF0DDB0)
-    static let npcRivetMid = Color(hex: 0x8A7556)
-    static let npcRivetDark = Color(hex: 0x2A2118)           // Rivet shadow, unlit step rivet
-    static let npcGemHighlight = Color(hex: 0xFFF4D6)        // Glint on the nameplate gem
-    static let npcGemDeep = Color(hex: 0x2A1A08)             // Gem's dark edge
+    // MARK: - NPC speech (`NPCSpeech.swift`)
+    static let npcFrameBronze = Color(hex: 0xA08A64)         // Rim of a step rivet and of a speaker's round face
+    static let npcRivetDark = Color(hex: 0x2A2118)           // Unlit step rivet
     static let npcSpeechText = Color(hex: 0xE4D5B0)          // What NPCs say, on the iron
     static let hubTicketInk = Color(hex: 0x3A2412)           // Ink on the hub sign's quest medal
     static let hubSealInk = Color(hex: 0xF3E2C0)             // Number on the hub sign's wax seal and pennant
     static let itemForgeHeat = Color(hex: 0xFF7A1F)           // Metal heated on the anvil (item card upgrade)
     static let itemForgeHeatCore = Color(hex: 0xFFD27A)       // The hottest part of that metal
     static let itemForgeSparkWhite = Color(hex: 0xFFF6DC)     // A spark just off the hammer
-    static let npcFrameFill = LinearGradient(
-        colors: [npcFrameTop, npcFrameBottom],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-    // The gem on each speaker's nameplate (`NPCSpeaker.accent`).
-    static let npcAccentTavern = Color(hex: 0x9B6AD6)        // Grothmund's violet robe
-    static let npcAccentArena = Color(hex: 0xD64541)
-    static let npcAccentMerchant = Color(hex: 0xE0A43A)
-    static let npcAccentSage = Color(hex: 0x5DADE2)
-    static let npcAccentHealer = Color(hex: 0x5FCB7A)
-    static let npcAccentMedic = Color(hex: 0xE0674F)
-    static let npcAccentSmith = Color(hex: 0xE67E22)
-    static let npcAccentDungeon = Color(hex: 0x3FB8AF)
-    static let npcAccentMine = Color(hex: 0xD4A537)
-    static let npcAccentHerald = Color(hex: 0x7FA6E8)
-    static let npcAccentChronicler = Color(hex: 0xC9B48A)
-    static let npcAccentFinch = Color(hex: 0x7DC45A)
-    static let npcAccentFortuna = Color(hex: 0xB05CC8)
-    static let npcAccentScavenger = Color(hex: 0xB5652B)
     /// A scene's soft top edge where it meets the screen's `bgPrimary` (the hub
     /// maps under the hero header, 2026-12-17): solid at the top, clear at the
     /// bottom, easing in and out (smoothstep) so neither end draws a line.
@@ -491,7 +447,6 @@ enum DarkFantasyTheme {
     static let bmCounterBottom = Color(hex: 0x120B0E)
     static let bmCounterEdge = Color(hex: 0x6E2A3E)
     static let bmChain = Color(hex: 0x4A3A40)
-    static let bmBubble = Color(hex: 0x140C12)
     /// Gold Mine (2026-10-17): weathered pit-prop board, iron chains, timber beam counter.
     static let mineSignTop = Color(hex: 0x4A4036)
     static let mineSignBottom = Color(hex: 0x2A231C)
@@ -506,6 +461,13 @@ enum DarkFantasyTheme {
     static let parchmentInkSoft = Color(hex: 0x5A3A1E)
     /// The paper showing through a cracked wax seal.
     static let parchmentPaper = Color(hex: 0xF4E3C3)
+    /// The spoils card (2026-12-26): a beaten rival is printed on a bounty notice in
+    /// ink #3B2617. This is that ink's inverse: invert the grey portrait, multiply by
+    /// it and invert back, and black comes out as the ink while white stays paper.
+    static let bountyInkInverse = Color(hex: 0xC4D9E8)
+    /// Bone paint on the first-win ribbon and its wax seal, and the wine under it.
+    static let spoilsBone = Color(hex: 0xF6E9CC)
+    static let spoilsBoneShade = Color(hex: 0x280406)
 
     // The Library (the Book on its shelves, 2026-12-26)
     static let loreGold = Color(hex: 0xE9C46A)            // labels on the shelves, the header
@@ -732,7 +694,6 @@ enum DarkFantasyTheme {
 
     static let upgradeBlue = Color(hex: 0x60A5FA)
 
-
     // MARK: - City Map Glow Effects
 
     static let glowFire = btnOrangePrimary              // = 0xFF6600 (was duplicate)
@@ -780,12 +741,19 @@ enum DarkFantasyTheme {
     /// Numbers that are read as numbers (damage, ratings, stat totals, ladder
     /// values) stay on Oswald.
     static let displayFace = "PirataOne-Regular"
+    /// How tall a capital stands, as a share of the type size (the font files'
+    /// own cap heights). Lettering on a plate of a fixed height is measured by
+    /// it, not by the line box: see `View.inkLine`.
+    static let displayCapHeight: CGFloat = 0.793
+    static let numeralCapHeight: CGFloat = 0.81
     // Oswald — numerals and tabular figures (see `displayFace` for words)
     static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
     static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
     /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
     static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    /// A hero's name on the plate under his wooden piece, on the gate's shelf (2026-12-26).
+    static let gatePieceName = Font.custom("PirataOne-Regular", size: 16)
     /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
     static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
     /// The numbers on the victory emblem's pennants: sized with the emblem, not with the text setting.
@@ -795,9 +763,7 @@ enum DarkFantasyTheme {
     /// Hero Forge ledger (2026-12-17): names written in the Chronicler's book. Georgia ships with iOS.
     static let ledgerScript = Font.custom("Georgia-Italic", size: 21)
     /// Guided tutorial (2026-12-21): what the guide says, the hint under it, the name on the gold tab.
-    static let guideLine = Font.custom("Georgia-Italic", size: 18)
     static let guideHint = Font.custom("Oswald-Regular", size: 16)
-    static let guideName = Font.custom("Oswald-Regular", size: 16)
     static let bossNameHero = Font.custom(displayFace, size: 60)       // Boss name on the pre-fight intro
     static let bossBackdropTitle = Font.custom(displayFace, size: 138) // Faded giant name behind a boss (decorative)
     static let combatCallout = Font.custom(displayFace, size: 55)      // DODGE / MISS combat callouts
@@ -819,21 +785,30 @@ enum DarkFantasyTheme {
     static let loreRow = Font.custom(displayFace, size: 22)
     static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
     static let loreLabel = Font.custom("Oswald-Regular", size: 16)
-    // Settings (2026-12-26): the Library's faces a size up, for rows read at arm's length.
-    static let machineText = Font.custom("IM_FELL_English_Roman", size: 20)
-    static let machineNoteFace = Font.custom("IM_FELL_English_Italic", size: 17)
-    static let machineNoteFaceCyrillic = Font.custom("OldStandardTT-Italic", size: 16)
+    // Settings (2026-12-26): rows and small print in Oswald, like the orbs' labels, in both
+    // languages. Art turned the Library's serifs down here.
+    static let machineText = Font.custom("Oswald-Regular", size: 20)
+    static let machineNoteFace = Font.custom("Oswald-Regular", size: 16)
     static let machineCode = Font.custom("Oswald-Regular", size: 29)
     static let worldNameCyrillic = Font.custom("RuslanDisplay", size: 28)
     static let cardTitle = Font.custom(displayFace, size: 21)
     /// Numbers stay in Oswald: Pirata One's blackletter figures read poorly in
     /// counters. `cardTitle` / `section` / `title` with monospaced digits map here.
-    static let numeral = Font.custom("Oswald-Regular", size: 20)
+    static let numeralSize: CGFloat = 20
+    static let numeral = Font.custom("Oswald-Regular", size: numeralSize)
     static let numeralLarge = Font.custom("Oswald-Regular", size: 26)
     static let numeralHuge = Font.custom("Oswald-Regular", size: 34)
     static let arenaRating = Font.custom("Oswald-Regular", size: 36)   // Rating in the arena rank medallion
+    // The spoils card (2026-12-26): the rival's name and line on the bounty notice,
+    // the word on the first-win ribbon, the multiplier on its seal, an amount struck out.
+    static let bountyName = Font.custom(displayFace, size: 25)
+    static let bountyLine = Font.custom("IM_FELL_English_Italic", size: 16)
+    static let spoilsRibbon = Font.custom(displayFace, size: 20)
+    static let spoilsSeal = Font.custom("Oswald-Regular", size: 22)
+    static let spoilsStruck = Font.custom("Oswald-Regular", size: 16)
     static let buttonLabel = Font.custom(displayFace, size: 21)
-    static let buttonLabelCompact = Font.custom(displayFace, size: 18) // Compact/small buttons
+    static let buttonLabelCompactSize: CGFloat = 18
+    static let buttonLabelCompact = Font.custom(displayFace, size: buttonLabelCompactSize) // Compact/small buttons
     // Dice table lettering (ribbons, plaques, damage burst) — Oswald, sized for the
     // 3D table; nothing under the 16 pt floor.
     static let diceRibbon = Font.custom("Oswald-Regular", size: 16)
@@ -1022,8 +997,6 @@ enum DarkFantasyTheme {
         rankColor(forTierKey: PvPLadder.current.rank(for: rating).key)
     }
 
-    static func statColor(for stat: String) -> Color { statBarFill }
-
     // ╔══════════════════════════════════════════════════════════╗
     // MARK: - Specialized Colors (active usage)
 
@@ -1090,7 +1063,6 @@ extension DarkFantasyTheme {
 
     static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
     static let gateNumeral = Font.custom("Oswald-Regular", size: 13)
-    static let gateQuote = Font.custom("Georgia-Italic", size: 15)
     static let gateRewardValue = Font.custom("Oswald-Regular", size: 22)
 }
 
@@ -1119,36 +1091,33 @@ extension DarkFantasyTheme {
     // Card face and the panels on it
     static let itemCardFace = Color(hex: 0x17161E)
     static let itemCardScrim = Color(hex: 0x09090E)
-    static let itemCardPanel = Color(hex: 0x0B0B11)
     static let itemCardEffect = Color(hex: 0xFFD86B)
     static let itemCardLoss = Color(hex: 0xFF7B7B)
     static let itemCardWarning = Color(hex: 0xFFB547)
     static let itemCardSaved = Color(hex: 0x9AF5C6)
-    static let itemCardBadgeTop = Color(hex: 0x2C2416)
-    static let itemCardBadgeBottom = Color(hex: 0x15110B)
-    static let itemCardPipLight = Color(hex: 0xFFE08A)
-    static let itemCardPipEmpty = Color(hex: 0x1E1D27)
     static let itemCardCrackShadow = Color(hex: 0x1A0606)
     // Stamps on the art: upgraded, failed, protected, broken
-    static let itemCardStampGoldTop = Color(hex: 0xFFE7A0)
-    static let itemCardStampGoldBottom = Color(hex: 0xD4A537)
-    static let itemCardStampGoldEdge = Color(hex: 0xFFF3C4)
-    static let itemCardStampRedTop = Color(hex: 0xB0242C)
-    static let itemCardStampRedBottom = Color(hex: 0x76141A)
-    static let itemCardStampRedEdge = Color(hex: 0xFF9C9C)
     static let itemCardStampMintTop = Color(hex: 0xB8F7D4)
-    static let itemCardStampMintBottom = Color(hex: 0x4CC487)
-    static let itemCardStampMintEdge = Color(hex: 0xE2FFF0)
-    static let itemCardStampMintInk = Color(hex: 0x0E2A1B)
 
     static let itemCardName = Font.custom("Oswald-Regular", size: 26)
     static let itemCardNameLong = Font.custom("Oswald-Regular", size: 22)
     static let itemCardLabel = Font.custom("Oswald-Regular", size: 16)
     static let itemCardValue = Font.custom("Oswald-Regular", size: 20)
-    static let itemCardBadge = Font.custom("Oswald-Regular", size: 20)
-    static let itemCardLevel = Font.custom("Oswald-Regular", size: 26)
-    static let itemCardStamp = Font.custom("Oswald-Regular", size: 40)
-    static let itemCardFlavor = Font.custom("Georgia-Italic", size: 16)
+
+    // The card without a scroll (2026-12-27): the name in Pirata, numbers in Oswald.
+    static let itemCardTitle = Font.custom(displayFace, size: 36)
+    static let itemCardTitleLong = Font.custom(displayFace, size: 29)
+    static let itemCardStat = Font.custom("Oswald-Regular", size: 28)
+    static let itemCardStatTight = Font.custom("Oswald-Regular", size: 22)
+    static let itemCardDelta = Font.custom("Oswald-Regular", size: 18)
+    static let itemCardAction = Font.custom(displayFace, size: 18)
+    static let itemCardActionNumber = Font.custom("Oswald-Regular", size: 16)
+
+    // The ranks of the Brood sets
+    static let setRot = Color(hex: 0xB4DE6A)
+    static let setFrost = Color(hex: 0xA5E2F7)
+    static let setEclipse = Color(hex: 0xD3B4FF)
+    static let setHide = Color(hex: 0xA9C4FF)
 }
 
 // MARK: - Hero card face (2026-12-18)
@@ -1286,13 +1255,29 @@ extension DarkFantasyTheme {
     static let worldLantern = Color(hex: 0xFFAA46)
 
     static let worldName = Font.custom(displayFace, size: 36)
+    // What NPCs say (2026-12-27, Art: "the answer's text is very small"): `NPCSpokenLine`.
+    static let npcTalk = Font.custom("Inter-Regular", size: 22)
+    static let npcRemark = Font.custom("Inter-Regular", size: 20)
+    static let npcNote = Font.custom("Inter-Regular", size: 18)
+    /// The narrator: the same face, slanted here. The game carries no italic of Inter.
+    static let npcNarration: Font = {
+        guard let upright = UIFont(name: "Inter-Regular", size: 22) else { return npcTalk }
+        let slant = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        return Font(UIFont(descriptor: upright.fontDescriptor.withMatrix(slant), size: 22))
+    }()
+    static let npcNameCyrillic = Font.custom("RuslanDisplay", size: 16)
+    static let npcChoice = Font.custom("Oswald-Regular", size: 20)
     static let worldLevel = Font.custom("Oswald-Regular", size: 17)
     /// A drop chance on the dungeon's page: the display face's digits blur into each other.
     static let dungeonChance = Font.custom("Oswald-Regular", size: 22)
-    static let worldPinLine = Font.custom("Oswald-Regular", size: 15)
+    /// The level a closed place asks for, on the iron at the end of its chain.
+    static let worldSealLevel = Font.custom("Oswald-Regular", size: 30)
+    static let worldPinLineSize: CGFloat = 16
+    static let worldPinLine = Font.custom("Oswald-Regular", size: worldPinLineSize)
     /// A dungeon's name on its plate, a thing's name under its marker, the
     /// boss's name in the card's window.
-    static let worldPlate = Font.custom(displayFace, size: 20)
+    static let worldPlateSize: CGFloat = 20
+    static let worldPlate = Font.custom(displayFace, size: worldPlateSize)
     static let worldMarker = Font.custom(displayFace, size: 17)
     static let worldBoss = Font.custom(displayFace, size: 29)
     static let worldCardName = Font.custom(displayFace, size: 32)

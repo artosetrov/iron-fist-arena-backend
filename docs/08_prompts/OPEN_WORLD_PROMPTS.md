@@ -35,3 +35,53 @@ Cut with `python3 scripts/world_point_assets.py <masters>`; masters are the raw 
 
 - Every thing has two sets: `spot-<art>` for the card, `spot-icon-<art>` for the marker. The wreck uses the Descent's chest.
 - `spot-pin` is the kit's `fk-seal-frame` with a dark bed; `world-window-<dungeon>` are cut from `bg-pit-<dungeon>`; `open-world-blur` is the painting out of focus. All made by the script.
+
+## The omen's shadow (2026-12-26)
+
+`open-world-shadow`: the shadow He Who Remembers throws over the land when a storm's lightning shows him (`Omen`). A stencil, black on white, 9:16, 2K, `nano_banana_3`. Not a painted asset: the game never shows it, the shader only keeps the lightning's light out of it, so the style bible and the fixed light sentence do not ride on these calls.
+
+| What | Job |
+|---|---|
+| **in the game**: he leans over and reaches down | `8aaa6704-fc5f-427a-8475-2cd83eee1dac` |
+| spare: the same pose, standing taller | `40e1b0e7-385a-4e07-9a1c-6de644a16353` |
+| spare: crawling over the edge of the world | `229dccb1-5cb3-4da9-8fd8-f5fa84c41579`, `ed171763-724c-4b34-ba6d-ce299a745281` |
+| turned down by Art ("a template skeleton; cooler, scarier, more detail") | `65dc844b-0fe4-4a6f-98e4-f7599f8b89cc`, `dc420519-1d7b-4aa7-8eed-44ce4406c1b8` |
+
+- Made by `python3 scripts/world_shadow_asset.py <master.png>`: white where the shadow lies, hairlines inside the bones closed, a soft edge, 768 × 1365.
+- What the prompt asks for, and what a new stencil has to keep: a gaunt colossus that is not an anatomy chart; a cracked skull with one eye open (a hole the light comes through) and saws stuck in it; ribs sawn to stumps; chains, hooks, ropes, a ladder and hanged men the size of ants hanging from him; **the right arm a splintered stump, the left hand whole** with fingers too long. The last one is the secret the city's talk hangs on.
+- The first prompt named "a skeleton giant" and attached the hub's horizon as a reference: it came back as an anatomy poster with its hands up. The words "not an anatomy chart", the pose and the things hanging from him did the work; the reference was dropped.
+
+## The windows of the places (2026-12-27)
+
+Behind the thing on a place's card. Canvas: https://claude.ai/artifact/YVjeQVPvoue6S5jVzW5Dtt. Model `nano_banana_3`, 16:9, 2K.
+Cut with `python3 scripts/world_spot_windows.py <masters>`, masters named by the spot's art. Full prompts are stored with their jobs.
+
+| Asset | Job |
+|---|---|
+| `spot-window-bell` | `4a0e7c19-f1ef-485b-b0f0-0aca0a1348ec` |
+| `spot-window-bones` | `6a73809d-dfc9-4e62-8781-70122cfbe7fa` |
+| `spot-window-burrow` | `d1735ddc-8d36-482f-a89c-028f9a312355` |
+| `spot-window-camp` | `9d51557e-864d-4922-b291-88ed72a57a5d` |
+| `spot-window-cart` | `e44a0762-e7a6-4083-a12f-e052996ba319` |
+| `spot-window-chest` | `0eb51131-7a3f-40f5-b604-d51be356987d` |
+| `spot-window-colossus` | `c9616a5c-07c1-4b34-a1bc-0a38905e847d` |
+| `spot-window-dice` | `03b07e32-6f5b-4de7-8b2d-f6426df09a27` |
+| `spot-window-gallery` | `2712488b-04fc-4543-af28-1ff6767a3948` |
+| `spot-window-graves` | `9cff0197-2a0a-4859-b5b4-c444f8fa70f3` |
+| `spot-window-ice` | `dfdc3c4d-b2cd-4219-b9bc-7ce241d685d6` |
+| `spot-window-lantern` | `e608b4a7-47f2-4805-aa85-0374fc53ced4` |
+| `spot-window-mill` | `78229e69-c456-4f17-a497-8ecf3fa33592` |
+| `spot-window-pines` | `487c7c53-c48f-444f-ad13-343b414150d4` |
+| `spot-window-pool` | `2eb4510f-d6a7-4030-a69d-a6964cc4ee91` |
+| `spot-window-rock` | `9d87146a-41e1-49da-bfd8-b6408ae30104` |
+| `spot-window-shallows` | `6f15bbe3-4727-4321-a5cd-f00eea3abab0` |
+| `spot-window-shore` | `2c3ce5cf-0833-407c-bd41-74efb5dd9d05` |
+| `spot-window-skull` | `8cda30ff-0b52-4335-b7bb-b454460d856b` |
+| `spot-window-stones` | `648dccde-5718-4a00-92cf-5d8e6ea22ebb` |
+| `spot-window-sword` | `7eb93138-8ddf-4704-8ee2-32b2a4ee0759` |
+| `spot-window-tower` | `37074857-f51b-455c-901c-0a219d340fcd` |
+| `spot-window-wheel` | `72ece3e4-5a5d-4d62-b5fc-07cee7e967b8` |
+
+- Two references on every call: the tower's window (the approved one: framing and emptiness) and the place's own backdrop from the deeds page (mood and colours). The tower's had only the backdrop.
+- **The place without its thing.** The thing is `spot-<art>` in front of the window, so the prompt names it as absent. The left and the middle stay low and empty for it; what goes on there is on the right third, about 74 % across.
+- `world-chain` and `world-chain-hot` are `lair-chain` on its side, the hot one recoloured; `spot-tower-cold` is the tower with its torch cut out; `spot-tower-eyes` are the bosses' eyes in the dragon's violet. All made by the script.

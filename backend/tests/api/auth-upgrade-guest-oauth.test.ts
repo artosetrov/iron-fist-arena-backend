@@ -22,10 +22,16 @@ const {
     user: {
       findUnique: vi.fn(),
       upsert: vi.fn(),
+      update: vi.fn(),
       delete: vi.fn(),
     },
     character: { updateMany: vi.fn() },
+    stashItem: { updateMany: vi.fn() },
+    stashChest: { findUnique: vi.fn(), update: vi.fn() },
+    itemDiscovery: { findMany: vi.fn(), createMany: vi.fn() },
+    milestoneClaim: { findMany: vi.fn(), createMany: vi.fn() },
     cosmetic: { updateMany: vi.fn() },
+    walletLedger: { updateMany: vi.fn() },
     pushToken: { updateMany: vi.fn() },
     iapTransaction: { updateMany: vi.fn() },
     dailyGemCard: {
@@ -51,6 +57,7 @@ const {
       },
       character: {
         findFirst: vi.fn(),
+        aggregate: vi.fn(),
       },
       $transaction: vi.fn(async (callback: (tx: typeof txMock) => Promise<void>) => callback(txMock)),
     },
@@ -70,6 +77,9 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/prisma', () => ({
   prisma: prismaMock,
 }))
+
+const { mockConfig } = vi.hoisted(() => ({ mockConfig: vi.fn() }))
+vi.mock('@/lib/game/live-config', () => ({ getGuestBindConfig: mockConfig }))
 
 vi.mock('@/lib/rate-limit', () => ({
   rateLimit: mockRateLimit,
@@ -91,6 +101,7 @@ describe('POST /api/auth/upgrade-guest-oauth', () => {
           authProvider: 'anonymous',
           gold: 120,
           gems: 40,
+          createdAt: new Date('2026-04-01T00:00:00.000Z'),
           premiumUntil: new Date('2026-05-10T00:00:00.000Z'),
           premiumGemClaimDate: new Date('2026-04-17T00:00:00.000Z'),
         }
@@ -99,6 +110,12 @@ describe('POST /api/auth/upgrade-guest-oauth', () => {
     })
 
     prismaMock.character.findFirst.mockResolvedValue(null)
+    prismaMock.character.aggregate.mockResolvedValue({ _max: { level: 3 } })
+    mockConfig.mockResolvedValue({ GIFT_GOLD: 1500, GIFT_GEMS: 50, INVITE_LEVEL: 3, WALL_LEVEL: 5, WALL_FROM_DAY: 0, GRACE_DAYS: 7 })
+    txMock.stashChest.findUnique.mockResolvedValue(null)
+    txMock.itemDiscovery.findMany.mockResolvedValue([])
+    txMock.milestoneClaim.findMany.mockResolvedValue([])
+    txMock.milestoneClaim.createMany.mockResolvedValue({ count: 1 })
     prismaMock.$transaction.mockImplementation(async (callback: (tx: typeof txMock) => Promise<void>) => callback(txMock))
 
     supabaseClientMock.auth.signInWithIdToken.mockResolvedValue({
@@ -231,5 +248,63 @@ describe('POST /api/auth/upgrade-guest-oauth', () => {
       error: 'Failed to link account. Please try again.',
     })
     expect(supabaseClientMock.auth.admin.deleteUser).toHaveBeenCalledWith('oauth-user')
+  })
+
+  const bind = () => POST(
+    makeNextRequest('http://localhost/api/auth/upgrade-guest-oauth', {
+      method: 'POST',
+      body: JSON.stringify({ id_token: 'oauth-token', provider: 'apple' }),
+    }),
+  )
+
+  it('moves the shared chest, its things, the finds and the paid-once marks before the guest is deleted', async () => {
+    txMock.stashChest.findUnique.mockResolvedValueOnce({ userId: 'guest-user', tier: 2 }).mockResolvedValueOnce(null)
+    txMock.itemDiscovery.findMany.mockResolvedValue([{ userId: 'guest-user', catalogId: 'helm', foundAt: new Date(0) }])
+    txMock.milestoneClaim.findMany.mockResolvedValue([
+      { userId: 'guest-user', characterId: 'hero', milestoneLevel: -1001, claimedAt: new Date(0) },
+    ])
+
+    expect((await bind()).status).toBe(200)
+
+    expect(txMock.stashItem.updateMany).toHaveBeenCalledWith({ where: { userId: 'guest-user' }, data: { userId: 'oauth-user' } })
+    expect(txMock.stashChest.update).toHaveBeenCalledWith({ where: { userId: 'guest-user' }, data: { userId: 'oauth-user' } })
+    expect(txMock.itemDiscovery.createMany.mock.calls[0][0].data[0]).toMatchObject({ userId: 'oauth-user', catalogId: 'helm' })
+    expect(txMock.milestoneClaim.createMany.mock.calls[0][0].data[0]).toMatchObject({ userId: 'oauth-user', milestoneLevel: -1001 })
+    expect(txMock.stashItem.updateMany.mock.invocationCallOrder[0]).toBeLessThan(txMock.user.delete.mock.invocationCallOrder[0])
+    expect(txMock.milestoneClaim.createMany.mock.invocationCallOrder[0]).toBeLessThan(txMock.user.delete.mock.invocationCallOrder[0])
+  })
+
+  it('keeps the bigger chest when both accounts have one', async () => {
+    txMock.stashChest.findUnique.mockResolvedValueOnce({ tier: 1 }).mockResolvedValueOnce({ tier: 3 })
+    expect((await bind()).status).toBe(200)
+    expect(txMock.stashChest.update).not.toHaveBeenCalled()
+  })
+
+  it('pays the gift to the new account and says so', async () => {
+    const response = await bind()
+    await expect(response.json()).resolves.toMatchObject({ bind_gift: { gold: 1500, gems: 50 } })
+    expect(txMock.user.update).toHaveBeenCalledWith({
+      where: { id: 'oauth-user' },
+      data: expect.objectContaining({ gold: { increment: 1500 }, gems: { increment: 50 }, walletReason: 'bind_gift' }),
+    })
+  })
+
+  it('does not pay an account that already had the gift', async () => {
+    txMock.milestoneClaim.createMany.mockResolvedValue({ count: 0 })
+    await expect((await bind()).json()).resolves.toMatchObject({ bind_gift: null })
+    expect(txMock.user.update).not.toHaveBeenCalled()
+  })
+
+  it('pays nothing behind the wall', async () => {
+    prismaMock.character.aggregate.mockResolvedValue({ _max: { level: 5 } })
+    mockConfig.mockResolvedValue({ GIFT_GOLD: 1500, GIFT_GEMS: 50, INVITE_LEVEL: 3, WALL_LEVEL: 5, WALL_FROM_DAY: 20260101, GRACE_DAYS: 7 })
+    await expect((await bind()).json()).resolves.toMatchObject({ bind_gift: null })
+  })
+
+  it('names the hero of an account that already has one', async () => {
+    prismaMock.character.findFirst.mockResolvedValue({ id: 'x', characterName: 'Grimna', level: 12 })
+    const response = await bind()
+    expect(response.status).toBe(409)
+    await expect(response.json()).resolves.toMatchObject({ code: 'ACCOUNT_HAS_HERO', hero: { name: 'Grimna', level: 12 } })
   })
 })

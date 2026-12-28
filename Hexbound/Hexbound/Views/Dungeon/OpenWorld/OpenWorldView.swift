@@ -19,6 +19,8 @@ struct OpenWorldView: View {
 
     @State private var vm: DungeonSelectViewModel?
     @State private var stage = WorldStage()
+    /// The map of the whole world, over the land and under the header and the circles.
+    @State private var atlas = AtlasStage()
     /// Whose card is up.
     @State private var selection: Selection?
     /// The last card shown, so it doesn't go blank on its way down.
@@ -41,6 +43,14 @@ struct OpenWorldView: View {
     @State private var lootOf: DungeonInfo?
     /// The Book, opened at the entry of the spot on the card.
     @State private var bookLink: LoreLink?
+    /// A spot's own business, open over the map: see `WorldDeed`.
+    @State private var deed: WorldDeed?
+    /// The spot whose go the server is opening: its button waits.
+    @State private var deedOpening: String?
+    /// The notch picked at a place, when it is not the highest open one.
+    @State private var notches: [String: Int] = [:]
+    /// What the server paid at the deed that has just closed, on its way to the hero's header.
+    @State private var haul: WorldDeedPay?
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -69,6 +79,10 @@ struct OpenWorldView: View {
     /// The flight over the whole world plays once per launch.
     @MainActor private static var hasSeenWorld = false
 
+    /// Where a deed's spoils fly from when the spot's card is down: the middle of
+    /// the land. With the card up it is the figure on it (`WorldCardMetrics.figureAnchor`).
+    private static let deedGround = "world-deed-ground"
+
     var body: some View {
         GeometryReader { outer in
             let insets = outer.safeAreaInsets
@@ -84,10 +98,21 @@ struct OpenWorldView: View {
                             Task { await vm.loadProgress() }
                         }
                         .frame(maxHeight: .infinity)
+                        // No map, but still a way home.
+                        HudCircle(icon: "icon-city", label: "To the city", action: leave)
+                            .padding(.top, layout.navTop)
+                            .padding(.trailing, LayoutConstants.screenPadding)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     } else {
                         world(vm: vm, layout: layout)
                     }
                 }
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .flightAnchor(Self.deedGround)
+                    .position(x: layout.size.width / 2, y: layout.size.height * 0.56)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 header(layout: layout)
                 (darkness ?? DarkFantasyTheme.bgAbyss)
                     .opacity(darkness == nil ? 0 : 1)
@@ -106,11 +131,14 @@ struct OpenWorldView: View {
         .tutorialOverlay(steps: [.dungeonEntry])
         .contextualHint(dungeonHint, onCTA: {
             if dungeonHint?.id == "dungeon_low_hp" {
-                appState.mainPath.append(AppRoute.hero)
+                appState.openHero(from: .map)
             }
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
         .sheet(item: $lootOf) { dungeon in
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
+        }
+        .fullScreenCover(item: $deed, onDismiss: bringHome) { open in
+            WorldDeedView(deed: open) { paid in haul = paid }.environment(appState)
         }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, isOnWorldMap: true).environment(appState)
@@ -129,6 +157,7 @@ struct OpenWorldView: View {
     private func measure(_ layout: WorldLayout) {
         measured = layout
         stage.clearArea = layout.clearArea
+        atlas.layout.top = layout.heroBottom
     }
 
     // MARK: - Opening
@@ -138,8 +167,22 @@ struct OpenWorldView: View {
         let model = vm ?? DungeonSelectViewModel(appState: appState, cache: cache)
         model.primeFromCache()
         let isFirst = vm == nil
+        #if DEBUG
+        if WorldPreviewView.mode != nil {
+            WorldPreviewView.stage = stage
+            WorldPreviewView.atlas = atlas
+        }
+        #endif
         stage.isStill = reduceMotion
         stage.onTouch = { touched() }
+        stage.onStrike = { isOmen in
+            SFXManager.shared.play(.thunderRumble)
+            // He was seen, with his left hand on: the witness has something to ask in the city.
+            if isOmen {
+                HapticManager.heavy()
+                CityTalk.hear(Omen.rumour)
+            }
+        }
         refreshMist(model)
         if isFirst {
             vm = model
@@ -158,8 +201,10 @@ struct OpenWorldView: View {
 
         let next = model.nextDungeonId
         async let beasts: Void = model.loadBeasts()
+        async let deeds: Void = model.loadDeeds()
         await model.loadProgress()
         await beasts
+        await deeds
         guard !Task.isCancelled else { return }
         LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
         refreshMist(model)
@@ -402,7 +447,11 @@ struct OpenWorldView: View {
             onPickSpot: { spot in
                 guard opening == nil else { return finishCeremony() }
                 tapSound()
-                if selection == .spot(spot) { closeCard() } else { select(.spot(spot)) }
+                if selection == .spot(spot) { return closeCard() }
+                if WorldDeed.isAvailable, vm.deeds?[WorldDeed(spot: spot).id]?.unlocked == false {
+                    SFXManager.shared.play(.chainRattle)
+                }
+                select(.spot(spot))
             },
             onGround: { opening == nil ? closeCard() : finishCeremony() },
             onGate: enterCity
@@ -418,6 +467,13 @@ struct OpenWorldView: View {
         .opacity(selection == nil && opening == nil && hasArrived ? 1 : 0)
         .allowsHitTesting(selection == nil)
 
+        WorldAtlasView(atlas: atlas, here: .map) {
+            var cut = Transaction()
+            cut.disablesAnimations = true
+            withTransaction(cut) { appState.mainPath = NavigationPath() }
+        }
+        .onChange(of: atlas.isReady) { _, isUp in stage.isCovered = isUp }
+
         sideButtons(vm: vm, layout: layout)
 
         if let card = shownCard {
@@ -429,10 +485,11 @@ struct OpenWorldView: View {
             }
             .frame(height: layout.size.height)
             .offset(y: selection == nil ? (reduceMotion ? 0 : 140) : 0)
-            .opacity(selection == nil ? 0 : 1)
+            // Never over the map of the world, whoever asked for the card.
+            .opacity(selection == nil || atlas.isOpen ? 0 : 1)
             // Not `.disabled`: the plate would flash grey on the way in.
-            .allowsHitTesting(selection != nil && darkness == nil)
-            .accessibilityHidden(selection == nil)
+            .allowsHitTesting(selection != nil && darkness == nil && !atlas.isOpen)
+            .accessibilityHidden(selection == nil || atlas.isOpen)
         }
     }
 
@@ -457,77 +514,42 @@ struct OpenWorldView: View {
 
     // MARK: - Header
 
+    /// The hero as on the hub, with everything he owns, and nothing under him: the
+    /// way back is on the map of the world, the first circle at the side (Art, 2026-12-27).
     private func header(layout: WorldLayout) -> some View {
-        ZStack {
-            Text("Adventures")
-                .font(DarkFantasyTheme.title)
-                .foregroundStyle(DarkFantasyTheme.goldBright)
-                .subtleShadow()
-                .accessibilityAddTraits(.isHeader)
-                // It hangs over the painted gate, which is a button.
-                .allowsHitTesting(false)
-            HStack {
-                Button { leave() } label: {
-                    Image("ui-back-gold")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 21)
-                }
-                .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
-                .accessibilityLabel("Go back")
-
-                Spacer()
-
-                if let vm {
-                    Button {
-                        tapSound()
-                        vm.goToShop()
-                    } label: {
-                        HStack(spacing: LayoutConstants.spaceXS) {
-                            Image("icon-stamina")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 30, height: 30)
-                            Text("\(vm.stamina)/\(vm.maxStamina)")
-                                .font(DarkFantasyTheme.worldLevel)
-                                .foregroundStyle(DarkFantasyTheme.worldLine)
-                                .monospacedDigit()
-                        }
-                        .subtleShadow()
-                        .frame(minHeight: LayoutConstants.touchMin)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Stamina, \(vm.stamina) of \(vm.maxStamina)")
-                    .accessibilityHint("Opens the shop")
+        // The circles never move, with or without a hero to show.
+        Color.clear
+            .frame(height: WorldLayout.heroHeight)
+            .overlay(alignment: .top) {
+                if let hero = appState.currentCharacter {
+                    UnifiedHeroWidget(character: hero, context: .world,
+                                      onTap: { appState.openHero(from: .map) })
                 }
             }
-        }
-        .frame(height: WorldLayout.buttonSide)
-        .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, layout.headerTop)
+            .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.top, layout.headerTop)
     }
 
-    /// The city and the whole world, one under the other.
+    /// The map of the world, then what the city has too. Seen from afar, the way back
+    /// to the hero comes after the map. A card that comes up to them on a short phone
+    /// sends the common ones away until it is down.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Button { leave(toCity: true) } label: { sideIcon("icon-city") }
-                .accessibilityLabel("To the city")
-            Button { toggleWorld(vm) } label: { sideIcon(stage.isFar ? figurine : "icon-map") }
-                .accessibilityLabel(stage.isFar ? "Back to your hero" : "See the whole world")
+            HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                      isOpen: atlas.isOpen, action: toggleAtlas)
+            if stage.isFar, !atlas.isOpen {
+                HudCircle(icon: figurine, label: "Back to your hero") { backToHero(vm) }
+                    .modifier(StepsAway(isAway: selection.map { !layout.fits(circles: 2, over: shape(of: $0)) } ?? false))
+            }
+            VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles() }
+                .modifier(StepsAway(isAway: atlas.land != nil
+                    ? atlas.layout.cardMeetsRail
+                    : atlas.isOpen ? false : selection.map { !layout.fits(circles: stage.isFar ? 6 : 5, over: shape(of: $0)) } ?? false))
         }
-        .buttonStyle(.forgedIcon(.round, size: WorldLayout.buttonSide))
-        .padding(.top, layout.headerBottom + LayoutConstants.spaceMS)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { atlas.layout.rail = $0 }
+        .padding(.top, layout.navTop)
         .padding(.trailing, LayoutConstants.screenPadding)
         .frame(width: layout.size.width, height: layout.size.height, alignment: .topTrailing)
-    }
-
-    private func sideIcon(_ name: String) -> some View {
-        Image(name)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
-            .frame(width: 30, height: 30)
     }
 
     // MARK: - Card
@@ -550,25 +572,130 @@ struct OpenWorldView: View {
         }
     }
 
-    /// A thing with a story; a beast too strong for the hero only stirs.
+    /// A thing with a story and a task; a beast too strong for the hero only stirs.
+    /// Closed by level, the place is chained and the hero is on his way to it.
     private func spotCard(_ spot: WorldSpot, beast: WorldBeast?, metrics: WorldCardMetrics) -> some View {
-        WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
-                       turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard) {
-            Image(spot.figureAsset).resizable().interpolation(.high).scaledToFit()
+        let offer = WorldDeed.isAvailable ? vm?.deeds?[WorldDeed(spot: spot).id] : nil
+        let isClosed = offer?.unlocked == false
+        var chain: WorldLevelChain?
+        if isClosed, let offer, let hero = appState.currentCharacter {
+            chain = WorldLevelChain(hero: hero, opensAt: offer.unlockLevel)
+        }
+        return WorldPointCard(metrics: metrics, shape: .object, tint: DarkFantasyTheme.worldLine,
+                              turn: turnKey(.spot(spot)), isUp: selection != nil, onClose: dismissCard,
+                              chain: chain) {
+            Image(isClosed ? spot.closedFigureAsset : spot.figureAsset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .saturation(isClosed ? 0.6 : 1)
+                .colorMultiply(isClosed ? DarkFantasyTheme.worldChained : .white)
         } window: {
-            WorldLandWindow(point: spot.point)
+            WorldPlaceWindow(spot: spot, isClosed: isClosed, isUp: selection != nil)
         } aside: {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, spot.line)
+                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        Text(spot.name)
+                            .font(DarkFantasyTheme.worldCardName)
+                            .foregroundStyle(DarkFantasyTheme.worldInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .subtleShadow()
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        bookButton(.spot(spot.name), isKnownOnSight: true, isCompact: true)
+                            .fixedSize()
+                    }
+                    Text(spot.line)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let beast {
                     Text("Something hides here. It shows itself at level \(beast.unlockLevel)")
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
-                bookButton(.spot(spot.name), isKnownOnSight: true)
+                if WorldDeed.isAvailable {
+                    let deed = WorldDeed(spot: spot)
+                    let shown = notch(of: deed, offer: offer)
+                    WorldDeedPlate(deed: deed, offer: offer, notch: shown)
+                    if let offer, offer.unlocked, let top = offer.topNotch, let shown {
+                        WorldNotchRow(open: top, shown: shown) { picked in
+                            tapSound()
+                            notches[deed.id] = picked == top ? nil : picked
+                        }
+                    }
+                    placeAction(spot, offer: offer)
+                }
             }
+        }
+    }
+
+    /// The notch a place's task would be played on: the picked one, else the highest open.
+    private func notch(of deed: WorldDeed, offer: WorldDeedOffer?) -> Int? {
+        guard let top = offer?.topNotch else { return nil }
+        return min(notches[deed.id] ?? top, top)
+    }
+
+    /// One button, one word (Art, 2026-12-26). A closed place never has a dead
+    /// one: it leads to the nearest place that is open and still pays today.
+    @ViewBuilder
+    private func placeAction(_ spot: WorldSpot, offer: WorldDeedOffer?) -> some View {
+        let deed = WorldDeed(spot: spot)
+        let isDuel = deed.isDuel(offer)
+        let shown = notch(of: deed, offer: offer)
+        let climb = offer?.climbs(at: shown) == true ? shown.map { "A win opens notch \($0 + 1)" } : nil
+        Group {
+            if let offer, !offer.unlocked {
+                let left = max(1, offer.unlockLevel - (vm?.playerLevel ?? 1))
+                let next = nearestOpen(to: spot)
+                WorldPlaceAction(title: left == 1 ? "Opens in 1 level" : "Opens in \(left) levels",
+                                 line: next.map { "\($0.name) is open" }) {
+                    if let next {
+                        Button("Go") {
+                            tapSound()
+                            select(.spot(next))
+                        }
+                        .buttonStyle(.fight)
+                        .accessibilityLabel("Go to \(next.name)")
+                    }
+                }
+            } else if let offer, offer.paidToday {
+                WorldPlaceAction(title: "Paid today", line: climb ?? "Pays again tomorrow") {
+                    Button("Again") { takeOn(deed, offer: offer) }
+                        .buttonStyle(.secondary)
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
+                }
+            } else {
+                let cost = offer?.staminaCost ?? 0
+                WorldPlaceAction(title: offer == nil ? "No pay here yet" : cost > 0 ? "\(cost) stamina" : "Free",
+                                 line: offer == nil ? nil : climb ?? "Pays once a day",
+                                 icon: cost > 0 ? "icon-stamina" : nil) {
+                    Button(isDuel ? "Fight" : "Start") { takeOn(deed, offer: offer) }
+                        .buttonStyle(.primary)
+                        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
+                }
+            }
+        }
+        .disabled(deedOpening != nil)
+    }
+
+    /// The nearest place whose task this hero may take on, first of all one that still pays today.
+    private func nearestOpen(to spot: WorldSpot) -> WorldSpot? {
+        guard let deeds = vm?.deeds else { return nil }
+        let open = WorldMap.spots.filter { deeds[WorldDeed(spot: $0).id]?.unlocked == true }
+        let paying = open.filter { deeds[WorldDeed(spot: $0).id]?.paidToday == false }
+        return (paying.isEmpty ? open : paying).min { a, b in
+            hypot(a.point.x - spot.point.x, a.point.y - spot.point.y)
+                < hypot(b.point.x - spot.point.x, b.point.y - spot.point.y)
         }
     }
 
@@ -581,13 +708,14 @@ struct OpenWorldView: View {
                 BossArtImage(boss: boss, style: beast.beatenToday ? .defeated : .lit)
             }
         } window: {
-            WorldLandWindow(point: spot.point)
+            WorldPlaceWindow(spot: spot, isUnderWords: true, isUp: selection != nil)
         } aside: {
             bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
                 bookButton(.spot(spot.name), isKnownOnSight: true)
+                deedButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForEach(beast.loot) { LootSlot(loot: $0, side: 38) }
                 }
@@ -876,6 +1004,205 @@ struct OpenWorldView: View {
 
     // MARK: - Actions
 
+    /// The way into the spot's own business from its beast's card, with what a go
+    /// costs and what the place pays today, as the server says. Hunt is the main
+    /// button there; without a beast it is `placeAction`.
+    @ViewBuilder
+    private func deedButton(_ spot: WorldSpot) -> some View {
+        if WorldDeed.isAvailable {
+            let deed = WorldDeed(spot: spot)
+            let offer = vm?.deeds?[deed.id]
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+                if let offer, !offer.unlocked {
+                    Text("Its task opens at level \(offer.unlockLevel)")
+                        .font(DarkFantasyTheme.worldLevel)
+                        .foregroundStyle(DarkFantasyTheme.worldLine)
+                } else {
+                    let isDuel = deed.isDuel(offer)
+                    Button { takeOn(deed, offer: offer) } label: { deedLabel(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)) }
+                        .buttonStyle(.secondary)
+                    deedTerms(offer, notch: notch(of: deed, offer: offer))
+                }
+            }
+            .disabled(deedOpening != nil)
+        }
+    }
+
+    private func deedLabel(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            Text(isDuel
+                 ? (offer?.paidToday == true ? "Fight again" : "Fight")
+                 : (offer?.paidToday == true ? "Play again" : "Take it on"))
+            if let cost = offer?.staminaCost, cost > 0 {
+                HStack(spacing: LayoutConstants.space2XS) {
+                    Image("icon-stamina")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 26, height: 26)
+                    Text("\(cost)")
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch))
+    }
+
+    private func deedSpoken(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> String {
+        let go = isDuel ? "Fight" : "Take it on"
+        guard let offer else { return "\(go), no pay here yet" }
+        if offer.paidToday { return isDuel ? "Fight again, paid today" : "Play again, paid today" }
+        let cost = offer.staminaCost > 0 ? "\(offer.staminaCost) stamina" : "free"
+        return "\(go), \(cost), pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day"
+    }
+
+    /// What the place pays today, under its button.
+    @ViewBuilder
+    private func deedTerms(_ offer: WorldDeedOffer?, notch: Int?) -> some View {
+        Group {
+            if let offer, !offer.paidToday {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text("Pays")
+                    if offer.gold(at: notch) > 0 { deedPrize("icon-gold", offer.gold(at: notch)) }
+                    if offer.xp > 0 { deedPrize("icon-xp", offer.xp) }
+                    Text("once a day")
+                }
+            } else if offer != nil {
+                Text("Paid today. It pays again tomorrow")
+            } else {
+                Text("No pay here yet")
+            }
+        }
+        .font(DarkFantasyTheme.worldLevel)
+        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityHidden(true)
+    }
+
+    private func deedPrize(_ icon: String, _ amount: Int) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: WorldLayout.deedPrizeIcon, height: WorldLayout.deedPrizeIcon)
+            Text("\(amount)")
+                .foregroundStyle(DarkFantasyTheme.worldInk)
+        }
+    }
+
+    /// Into the spot's deed. The server opens the go first: it takes the stamina
+    /// and says whether the place still pays today. While it pays nobody for
+    /// deeds, the deed is played for nothing.
+    private func takeOn(_ deed: WorldDeed, offer: WorldDeedOffer?) {
+        tapSound()
+        if let vm, deed.isDuel(offer) {
+            fight(deed, offer: offer, vm: vm)
+            return
+        }
+        guard let vm, let offer else {
+            self.deed = deed
+            return
+        }
+        guard deedOpening == nil else { return }
+        guard vm.stamina >= offer.staminaCost else {
+            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            return
+        }
+        deedOpening = deed.id
+        Task { @MainActor in
+            defer { deedOpening = nil }
+            switch await vm.startDeed(deed.id, notch: notch(of: deed, offer: offer)) {
+            case .go(let go):
+                var opened = deed
+                opened.go = go
+                self.deed = opened
+            case .outOfStamina:
+                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            case .refused(let why):
+                appState.showToast(why, type: .error)
+            }
+        }
+    }
+
+    /// A place that is a fight (the Crossroads). Every fight in the game is the
+    /// arena's dice duel (Art, 2026-12-26), so nothing is fought on the page: the
+    /// server opens the go, takes its stamina and names the hero who waits, and
+    /// the duel is pushed against him. The fight settles the go; what it paid is
+    /// on the result card, and Continue leads back here.
+    private func fight(_ deed: WorldDeed, offer: WorldDeedOffer?, vm: DungeonSelectViewModel) {
+        guard deedOpening == nil, let hero = appState.currentCharacter else { return }
+        guard cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled else {
+            appState.showToast("Duels are closed right now", subtitle: "Try again later", type: .info)
+            return
+        }
+        if let offer, vm.stamina < offer.staminaCost {
+            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            return
+        }
+        deedOpening = deed.id
+        Task { @MainActor in
+            defer { deedOpening = nil }
+            switch await vm.startDeed(deed.id, notch: notch(of: deed, offer: offer)) {
+            case .go(let go):
+                guard let rival = go.rival else {
+                    // A server that still leaves this fight to the page: the go is
+                    // open and paid for, so it is played there, as before.
+                    var opened = deed
+                    opened.go = go
+                    self.deed = opened
+                    return
+                }
+                HapticManager.heavy()
+                appState.mainPath.append(AppRoute.interactiveBattle(
+                    characterId: hero.id,
+                    opponentId: rival.id,
+                    attackerMaxHp: hero.maxHp,
+                    defenderMaxHp: rival.maxHp,
+                    opponentType: .pvp,
+                    deedSessionId: go.sessionId,
+                    rival: rival.hint
+                ))
+            case .outOfStamina:
+                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            case .refused(let why):
+                // The deeds are shut on a server that cannot open the fight for nothing yet.
+                if offer == nil {
+                    self.deed = deed
+                } else {
+                    appState.showToast(why, type: .error)
+                }
+            }
+        }
+    }
+
+    /// The deed's screen is gone: what the server paid there flies off the card
+    /// into the hero's header (Art, 2026-12-26: "after a task the coins and
+    /// everything earned fly into the profile or the widget"). The gold to its
+    /// counter, which catches up as the coins land; the XP to the medallion.
+    /// The balance is written in the same breath as the coins leave, so the
+    /// counter never shows the new sum before they arrive.
+    private func bringHome() {
+        let paid = haul
+        haul = nil
+        // The place has been played: what it costs and pays now is the server's to say.
+        Task { @MainActor in await vm?.loadDeeds() }
+        guard let paid else { return }
+        let flights = appState.currencyFlights
+        let source = selection == nil ? Self.deedGround : WorldCardMetrics.figureAnchor
+        Task { @MainActor in
+            // The cover is still sliding away.
+            try? await Task.sleep(for: .seconds(MotionConstants.fast))
+            appState.applyAuthoritativeRewardState(
+                gold: paid.gold, xp: paid.xp, leveledUp: paid.leveledUp, newLevel: paid.newLevel,
+                statPointsAwarded: paid.statPointsAwarded, passivePointsAwarded: paid.passivePointsAwarded)
+            flights.gain(.gold, amount: paid.deedGold, from: source)
+            if paid.deedGold > 0 {
+                try? await Task.sleep(for: .seconds(MotionConstants.flightSpoilStagger))
+            }
+            flights.carry(paid.spoils, from: source)
+        }
+    }
+
     private func tapSound() {
         SFXManager.shared.play(.uiTap)
         HapticManager.selection()
@@ -883,24 +1210,22 @@ struct OpenWorldView: View {
 
     /// The place's page in the Book. Standing at a small place is enough to have it written down;
     /// a dungeon's page opens to whoever asks here, its keeper's stays under wax till the level.
-    private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false) -> some View {
-        Button {
+    private func bookButton(_ place: LorePlace, isKnownOnSight: Bool = false, isCompact: Bool = false) -> some View {
+        WorldBookLink(volume: bookVolume(place), isCompact: isCompact) {
             tapSound()
             LoreKnown.learn(place.entryId)
             bookLink = LoreLink(id: place.entryId)
-        } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "book.closed")
-                Text("In the Book")
-            }
-            .font(DarkFantasyTheme.worldLevel)
-            .foregroundStyle(DarkFantasyTheme.worldLine)
-            .frame(minHeight: LayoutConstants.touchMin, alignment: .leading)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .accessibilityHint("Opens this place in the Book")
         .onAppear { if isKnownOnSight { LoreKnown.learn(place.entryId) } }
+    }
+
+    /// The volume a place's page stands in, for the colour of its ribbon: trials
+    /// and their keepers in the fifth, everything else on the land in the sixth,
+    /// Places (`LoreVolume.volumes`).
+    private func bookVolume(_ place: LorePlace) -> Int {
+        if case .dungeon = place { return 4 }
+        return 5
     }
 
     private func pick(_ pin: WorldPin, vm: DungeonSelectViewModel) {
@@ -982,36 +1307,42 @@ struct OpenWorldView: View {
             room = measured.cardHeight(shape) + measured.cardBottom
             let overhang = measured.metrics.figure(shape) - measured.metrics.sill
             let clear = measured.size.height - room - overhang - LayoutConstants.spaceMS - below
-            // On a short phone the building may go under the figure, not under the header.
-            let y = max(measured.headerBottom + 150, clear)
+            // The building keeps clear of the hero's header. On a short phone the building goes under
+            // the figure, not under the header, but its foot stays above the card.
+            let cardTop = measured.size.height - room - LayoutConstants.spaceMS
+            let y = max(clear, min(measured.heroBottom + 150, cardTop))
             drop = (measured.size.height / 2 - y) / WorldStage.unit
         }
         stage.fly(.init(center: CGPoint(x: point.x, y: point.y + drop), zoom: 1,
                         duration: seconds, cardHeight: room))
     }
 
-    private func toggleWorld(_ vm: DungeonSelectViewModel) {
+    /// The map circle: up to the whole world, and back down to where the hero is.
+    private func toggleAtlas() {
+        HapticManager.selection()
+        if atlas.isOpen { return atlas.dive(into: .map) {} }
+        finishCeremony()
+        SFXManager.shared.play(.uiTap)
+        arrival?.cancel()
+        hasArrived = true
+        stage.showsPins = true
+        closeCard()
+        atlas.open(from: .map)
+    }
+
+    private func backToHero(_ vm: DungeonSelectViewModel) {
         if opening != nil { finishCeremony() }
         tapSound()
         arrival?.cancel()
         hasArrived = true
         stage.showsPins = true
-        if stage.isFar {
-            if let id = vm.nextDungeonId { select(.dungeon(id), flies: false) }
-            if let selection { look(at: selection, seconds: WorldStage.seconds.ride) }
-        } else {
-            closeCard()
-            stage.showAll(duration: WorldStage.seconds.ride)
-        }
+        if let id = vm.nextDungeonId { select(.dungeon(id), flies: false) }
+        if let selection { look(at: selection, seconds: WorldStage.seconds.ride) }
     }
 
-    private func leave(toCity: Bool = false) {
+    private func leave() {
         SFXManager.shared.play(.uiTap)
-        if toCity {
-            appState.mainPath = NavigationPath()
-        } else if !appState.mainPath.isEmpty {
-            appState.mainPath.removeLast()
-        }
+        appState.mainPath = NavigationPath()
     }
 
     /// The camera goes in while the screen goes dark, then the screen changes
@@ -1121,6 +1452,20 @@ private struct SignpostTip: Shape {
     }
 }
 
+/// Circles a card has no room for fade until it is down.
+struct StepsAway: ViewModifier {
+    let isAway: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isAway ? 0 : 1)
+            .allowsHitTesting(!isAway)
+            .accessibilityHidden(isAway)
+            .animation(reduceMotion ? nil : MotionConstants.snappy, value: isAway)
+    }
+}
+
 // MARK: - Layout
 
 private struct WorldLayout: Equatable {
@@ -1128,28 +1473,50 @@ private struct WorldLayout: Equatable {
     let topInset: CGFloat
     let bottomInset: CGFloat
 
-    static let buttonSide: CGFloat = 48
+    /// The gold and XP in the line under a deed's button.
+    static let deedPrizeIcon: CGFloat = 20
+    /// The task and its button make a spot's card taller where the deeds are (debug builds).
+    static var deedGrew: CGFloat {
+        WorldDeed.isAvailable ? WorldDeedPlate.height + WorldNotchRow.height + LayoutConstants.buttonHeightLG + LayoutConstants.spaceMS * 3 : 0
+    }
+    /// The way into the Book is a ribbon now, taller than the line it replaced.
+    static let bookLinkGrew = WorldBookLink.height - LayoutConstants.touchMin
 
     /// About how tall each card stands: the camera and the shade under the
     /// card go by it, the card itself is as tall as its text.
     func cardHeight(_ shape: WorldFigureShape) -> CGFloat {
         switch shape {
-        case .boss: return metrics.sill + 326
-        case .object: return metrics.sill + 118 + LayoutConstants.touchMin
-        case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin
+        case .boss: return metrics.sill + 326 + Self.bookLinkGrew
+        case .object: return metrics.sill + 146 + Self.deedGrew
+        case .dragon: return metrics.sill + 184 + LayoutConstants.touchMin + Self.bookLinkGrew
         }
     }
     var metrics: WorldCardMetrics { WorldCardMetrics(screenHeight: size.height) }
     /// The panel has a frame of its own: it may stand lower than the safe area.
     var cardBottom: CGFloat { max(bottomInset - LayoutConstants.spaceMS, LayoutConstants.spaceMS) }
 
+    /// The hero's header, as tall as on the hub: the medallion with its shield,
+    /// three counters beside it.
+    static let heroHeight = LayoutConstants.medallionSize + LayoutConstants.medallionShieldOverhang
+    static let heroGap = LayoutConstants.spaceSM
+
     var headerTop: CGFloat { max(topInset, LayoutConstants.spaceMD) }
-    var headerBottom: CGFloat { headerTop + Self.buttonSide }
+    var heroBottom: CGFloat { headerTop + Self.heroHeight }
+    /// The first of the circles at the side.
+    var navTop: CGFloat { heroBottom + Self.heroGap }
+    var headerBottom: CGFloat { heroBottom }
+
+    /// So many circles down the side end above a card of this shape, clear of the
+    /// cross at its corner.
+    func fits(circles: Int, over shape: WorldFigureShape) -> Bool {
+        let column = CGFloat(circles) * LayoutConstants.hudCircle + CGFloat(circles - 1) * LayoutConstants.spaceSM
+        return navTop + column + LayoutConstants.spaceLG <= size.height - cardBottom - cardHeight(shape)
+    }
 
     /// Where the signpost may stand: under the header, clear of the side
     /// buttons and the screen's edge.
     var clearArea: CGRect {
-        let top = headerBottom + 150
-        return CGRect(x: 40, y: top, width: size.width - 80, height: max(0, size.height - top - 70))
+        let top = headerBottom + 146
+        return CGRect(x: 40, y: top, width: size.width - 40 - LayoutConstants.hudCircle - LayoutConstants.screenPadding * 2, height: max(0, size.height - top - 70))
     }
 }

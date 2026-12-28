@@ -9,6 +9,11 @@ struct CitySpot: Identifiable {
     let radius: CGFloat
     let name: String
     let line: String
+    /// Its picture runs off its lower edge and has to melt there; the rest stand whole.
+    var isCutBelow = false
+
+    /// The thing itself, close up: shown when it tells its line.
+    var art: String { "city-spot-\(id)" }
 }
 
 /// The painting `city-map`, in its own units (2000 × 857, y down). A new
@@ -67,7 +72,8 @@ enum CityMap {
         CitySpot(id: "fountain", point: CGPoint(x: 652, y: 470), radius: 36,
                  name: "The Red Fountain", line: "It ran with water until the god died. Nobody fills it."),
         CitySpot(id: "crane", point: CGPoint(x: 152, y: 315), radius: 32,
-                 name: "Hanged on the Crane", line: "He owed the mine three shifts. He is still working them off."),
+                 name: "Hanged on the Crane", line: "He owed the mine three shifts. He is still working them off.",
+                 isCutBelow: true),
         CitySpot(id: "falls", point: CGPoint(x: 958, y: 325), radius: 34,
                  name: "Under the Falls", line: "Something shines behind the water. Something else holds it."),
         CitySpot(id: "crater", point: CGPoint(x: 1064, y: 330), radius: 32,

@@ -64,6 +64,13 @@ struct BattleResultCardView: View {
     // Victory stars
     @State var revealedStars: Int = 0
 
+    // The spoils card (ArenaSpoils.swift): the cross on the bounty notice, the
+    // first-win ribbon, its seal, the struck-out amounts.
+    @State var showCross = false
+    @State var showFirstWinRibbon = false
+    @State var showFirstWinSeal = false
+    @State var showFirstWinStruck = false
+
     // The rewards phase (`runRewardsPhase`): due at its moment in the
     // ceremony, started once — later if the server is still counting.
     @State var rewardsDue = false
@@ -136,7 +143,7 @@ struct BattleResultCardView: View {
                     art: config.resolvedCardArt,
                     width: width,
                     artRatio: artRatio,
-                    header: { titleView },
+                    header: { cardHeader(width: width, artRatio: artRatio) },
                     content: { cardContent },
                     actions: { actionsSection }
                 )
@@ -166,7 +173,9 @@ struct BattleResultCardView: View {
 
     @ViewBuilder
     var cardContent: some View {
-        if let duel = config.duel {
+        if let spoils = config.spoils {
+            spoilsCardContent(spoils)
+        } else if let duel = config.duel {
             duelCardContent(duel)
         } else {
             classicCardContent
@@ -230,6 +239,17 @@ struct BattleResultCardView: View {
 
     // MARK: - Title
 
+    /// What stands on the illustration's fade: the title, or on the spoils card
+    /// the beaten rival's bounty notice.
+    @ViewBuilder
+    func cardHeader(width: CGFloat, artRatio: CGFloat) -> some View {
+        if let spoils = config.spoils {
+            bountyHeader(spoils, width: width, artRatio: artRatio)
+        } else {
+            titleView
+        }
+    }
+
     /// The title on the illustration's fade (with the card's gold divider).
     var titleView: some View {
         RewardCardTitle(title: config.title, color: accentColor, glow: titleGlowPulse)
@@ -242,6 +262,8 @@ struct BattleResultCardView: View {
             .font(DarkFantasyTheme.body)
             .foregroundStyle(!config.isVictory ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)
+            // A long line wraps; the stage must not squeeze it into an ellipsis.
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .opacity(showTitle ? 1 : 0)
     }

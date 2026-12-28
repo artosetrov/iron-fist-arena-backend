@@ -9,8 +9,17 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
+/// `hud`: the widget and the circles over the city and the open world.
+/// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
+/// picked; then what a thing gave; then the same from the map, whole.
+/// `rival`: other players' profiles, four of them.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
+/// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
+/// then all five of them; nobody enters.
+/// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
+/// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
+/// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -22,10 +31,17 @@ struct DuelPreviewView: View {
     }
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm: DiceBattleViewModel?
     @State private var scene = ""
     @State private var curtain: CharacterOrigin?
     @State private var ending: DuelFinaleOverlay?
+    @State private var rival: String?
+    @State private var hud: HeroPlace?
+    @State private var heroScreen: (step: Int, view: HeroDetailView)?
+    @State private var statPoints: Bool?
+    @State private var asked: Int?
+    @State private var bindScreen: String?
 
     var body: some View {
         ZStack {
@@ -34,13 +50,92 @@ struct DuelPreviewView: View {
                 DiceBattleView(vm: vm).id(scene)
             }
             if let ending { ending }
+            if let rival { NavigationStack { CharacterProfileView(characterId: rival, characterName: rival) }.id(rival) }
+            if hud == .city { NavigationStack { HubView() } }
+            if hud == .map { NavigationStack { OpenWorldView() } }
+            if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
+            if let asked {
+                NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
+            }
+            if let asks = statPoints {
+                NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
+            }
+            if let bindScreen {
+                NavigationStack {
+                    if bindScreen == "bind hero strip" { HeroDetailView() } else { UpgradeGuestView() }
+                }
+                .id(bindScreen)
+            }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
         }
         .task {
             MockData.injectIntoAppState(appState)
-            for name in Self.scenes where name != "gate" { await play(name) }
+            if Self.scenes.contains("stat-points") {
+                appState.currentCharacter?.gems = 330
+                appState.currentCharacter?.statPoints = 0
+                for asks in [false, true] {
+                    statPoints = asks
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.picture(asks ? "stat points question" : "stat points page")
+                }
+                statPoints = nil
+                if !Self.scenes.contains("look-purchase") { return Self.write("[tour] end") }
+            }
+            if Self.scenes.contains("look-purchase") {
+                cache.cacheSkins(Self.looks)
+                appState.currentCharacter?.avatar = Self.looks[1].skinKey
+                appState.currentCharacter?.gems = 900
+                for (i, question) in Self.questions.enumerated() {
+                    asked = i
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.picture(question.0)
+                }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bind") {
+                appState.isGuest = true
+                appState.currentCharacter?.level = 3
+                let gift = GuestBindOffer(closed: false, wallLevel: 5, inviteLevel: 3, giftGold: 1500, giftGems: 50, giftEndsAt: nil)
+                var lastDays = gift
+                lastDays.wallLevel = nil
+                lastDays.giftEndsAt = "2027-01-17T00:00:00.000Z"
+                var wall = gift
+                wall.closed = true
+                for (name, offer) in [("bind gift", gift), ("bind last days", lastDays), ("bind wall", wall)] {
+                    appState.guestBind = offer
+                    appState.enqueueModal(.bindHero)
+                    await Self.lateScreen(name)
+                    appState.dismissActiveModal()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+                for (name, offer) in [("bind email gift", gift), ("bind email wall", wall)] {
+                    appState.guestBind = offer
+                    bindScreen = name
+                    await Self.lateScreen(name)
+                }
+                bindScreen = nil
+                appState.claimRewardConfig = ClaimRewardConfig(
+                    title: "HE KEEPS HIS WORD", subtitle: "Your hero is bound to your account",
+                    goldReward: 1500, gemsReward: 50, xpReward: 0, lootItems: [],
+                    art: .object("bind-gift", fill: 0.92), showsBalance: true
+                )
+                try? await Task.sleep(for: .seconds(6))
+                await Self.lateScreen(appState.activeModal == nil ? "bind reward, no card" : "bind reward")
+                appState.claimRewardConfig = nil
+                appState.guestBind = gift
+                bindScreen = "bind hero strip"
+                try? await Task.sleep(for: .seconds(12))
+                await Self.lateScreen(appState.currentCharacter == nil ? "bind hero strip, no hero" : "bind hero strip")
+                return Self.write("[tour] end")
+            }
+            for name in Self.scenes where name != "gate" && name != "roster" { await play(name) }
+            if Self.scenes.contains("roster") {
+                Self.gateRoster = Self.rosterPieces(3)
+                appState.currentScreen = .characterSelect
+                return
+            }
             guard Self.scenes.contains("gate") else { return stop("end") }
             Self.gateHero = MockData.character
             appState.currentScreen = .characterSelect
@@ -49,6 +144,8 @@ struct DuelPreviewView: View {
 
     /// Who stands at the gate in the `gate` scene; nil everywhere else.
     private(set) static var gateHero: Character?
+    /// How long the shut gate "loads" there (`film_frames.py` knows it as `WAIT`).
+    static let gateWait: Duration = .seconds(2)
 
     /// Called by the gate once its hero is on screen: presses ENTER and watches the frames.
     static func enterGate(_ press: @escaping () -> Void) {
@@ -60,13 +157,114 @@ struct DuelPreviewView: View {
             try? await Task.sleep(for: .seconds(6))
             let watch = FrameWatch()
             press()
-            try? await Task.sleep(for: .seconds(6))
+            try? await Task.sleep(for: .milliseconds(1200))
+            write("[tour] gate-shut")
+            try? await Task.sleep(for: .milliseconds(800))
+            // The portcullis on its way up, then the doors open on the city.
+            try? await Task.sleep(for: .milliseconds(800))
+            write("[tour] gate-rising")
+            try? await Task.sleep(for: .milliseconds(650))
+            write("[tour] gate-open")
+            try? await Task.sleep(for: .milliseconds(4550))
             for gap in watch.stop() { write(String(format: "[gap] %.2f %d", gap.at, Int(gap.length * 1000))) }
             write("[tour] hub")
             try? await Task.sleep(for: .seconds(3))
             write("[tour] end")
         }
     }
+
+    /// Who stands at the gate in the `roster` scene; nil everywhere else.
+    private(set) static var gateRoster: [Character]?
+
+    /// Called by the gate once its heroes are on screen: chooses each piece in turn
+    /// for the pictures, then seats all five.
+    static func walkRoster(forge: String, select: @escaping (String) -> Void, seat: @escaping ([Character]) -> Void) {
+        guard let heroes = gateRoster, heroes.count > 1 else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            await picture("roster first")
+            select(heroes[1].id)
+            await picture("roster second")
+            select(forge)
+            await picture("roster forge")
+            let five = rosterPieces(5)
+            seat(five)
+            await picture("roster five")
+            select(five[3].id)
+            await picture("roster long name")
+            write("[tour] end")
+        }
+    }
+
+    /// A picture of a screen the runner may take a minute to draw: a long hold, then the
+    /// walk waits until it is really taken (`TOUR_ACK` of `living_tour.py`).
+    private static func lateScreen(_ name: String) async {
+        let path = ProcessInfo.processInfo.environment["TOUR_ACK"]
+        func taken() -> Int {
+            guard let path, let text = try? String(contentsOfFile: path, encoding: .utf8) else { return 0 }
+            return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+        }
+        try? await Task.sleep(for: .seconds(path == nil ? 4 : 25))
+        let before = taken()
+        write("[tour] \(name)")
+        for _ in 0..<120 where path != nil && taken() == before {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+    }
+
+    private static func picture(_ name: String) async {
+        try? await Task.sleep(for: .seconds(2))
+        write("[tour] \(name)")
+        try? await Task.sleep(for: .seconds(4))
+    }
+
+    /// Made-up heroes for the shelf: every race, every class, one name of sixteen letters.
+    private static func rosterPieces(_ count: Int) -> [Character] {
+        let cast: [(name: String, role: CharacterClass, race: CharacterOrigin, level: Int)] = [
+            ("Ghostbane", .warrior, .human, 14),
+            ("Ashwalker", .tank, .skeleton, 7),
+            ("Vexra", .warrior, .demon, 23),
+            ("Mogra Bonecaller", .mage, .orc, 3),
+            ("Rusk", .rogue, .dogfolk, 11),
+        ]
+        return cast.prefix(count).enumerated().map { index, who in
+            Character(
+                id: "mock-gate-\(index)", characterName: who.name, characterClass: who.role, origin: who.race,
+                level: who.level, gold: 0, currentHp: 100, maxHp: 100, currentStamina: 100, maxStamina: 100,
+                pvpRating: 1000, pvpWins: 4, pvpLosses: 2
+            )
+        }
+    }
+
+    /// Two bundled looks at made-up prices.
+    private static let looks: [AppearanceSkin] = [
+        AppearanceSkin(
+            id: "mock-look-1", skinKey: "orc_m_berserker", name: "Berserker", origin: "orc", gender: "male",
+            rarity: "legendary", priceGold: 0, priceGems: 250, imageUrl: nil, imageKey: nil,
+            isDefault: false, sortOrder: 1, owned: false
+        ),
+        AppearanceSkin(
+            id: "mock-look-2", skinKey: "orc_m_bloodlord", name: "Bloodlord", origin: "orc", gender: "male",
+            rarity: "rare", priceGold: 5000, priceGems: 0, imageUrl: nil, imageKey: nil,
+            isDefault: false, sortOrder: 2, owned: false
+        ),
+    ]
+
+    private static let questions: [(String, AppearanceEditorDetailView.Question)] = [
+        ("look for gems", .look("orc_m_berserker")),
+        ("frame for gems", .frame(PortraitFrameEntry(
+            key: "dragon-hoard", name: "Dragon Hoard", owned: false,
+            source: .init(kind: "shop", currency: "gems", price: 400, dungeonName: nil, tierName: nil)
+        ))),
+        ("frame for gold", .frame(PortraitFrameEntry(
+            key: "bone-carver", name: "Bone Carver", owned: false,
+            source: .init(kind: "shop", currency: "gold", price: 8000, dungeonName: nil, tierName: nil)
+        ))),
+        ("hall for gems", .hall(HeroHallEntry(
+            key: "sanctum", name: "Celestial Sanctum", owned: false,
+            source: .init(kind: "shop", level: nil, currency: "gems", price: 500)
+        ))),
+    ]
 
     private static func write(_ line: String) {
         // Unbuffered: the watcher reads line by line.
@@ -111,6 +309,9 @@ struct DuelPreviewView: View {
             curtain = nil
             return
         }
+        if name == "rival" { return await rivals() }
+        if name == "hud" { return await hudScreens() }
+        if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
@@ -171,6 +372,104 @@ struct DuelPreviewView: View {
         await wait(0.6)
     }
 
+    /// The widget and the circles over the city and over the open world.
+    private func hudScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.currentHp = 560
+        hero.statPoints = 0
+        appState.currentCharacter = hero
+        appState.cachedInventory = Self.heroBag
+        appState.dailyLoginCanClaim = true
+        appState.unreadMailCount = 3
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+        for place in [HeroPlace.city, .map] {
+            hud = place
+            await wait(14)
+            appState.unreadMailCount = 3
+            await hold("hud \(place.spokenName)")
+        }
+        hud = nil
+    }
+
+    /// The hero's screen on a made-up bag.
+    private func heroScreens() async {
+        var hero = MockData.character
+        hero.characterName = "Degon"
+        hero.avatar = "human_m_knight"
+        hero.heroHall = "warcamp"
+        // The Sage would stand over the picture with his advice.
+        hero.statPoints = 0
+        hero.currentHp = 380
+        let bag = Self.heroBag
+        let steps: [(name: String, view: HeroDetailView)] = [
+            ("hero", HeroDetailView()),
+            ("hero slot", HeroDetailView(pickedSlot: "gloves")),
+            ("hero gains", HeroDetailView(gains: [
+                HeroGain(name: "Max HP", amount: 124), HeroGain(name: "Strength", amount: 19), HeroGain(name: "Armor", amount: -18),
+            ])),
+            ("hero whole from map", HeroDetailView()),
+        ]
+        for (index, step) in steps.enumerated() {
+            if index == steps.count - 1 { hero.currentHp = hero.maxHp; appState.heroPlace = .map }
+            appState.currentCharacter = hero
+            appState.cachedInventory = bag
+            heroScreen = (index, step.view)
+            await wait(5)
+            await hold(step.name)
+        }
+        heroScreen = nil
+        appState.heroPlace = .city
+    }
+
+    private static let heroBag: [Item] = {
+        // id, type, rarity, art, endurance, worn in
+        let things: [(String, String, String, String, Int, String?)] = [
+            ("w1", "helmet", "rare", "helm_dragon_visage", 12, "helmet"), ("w2", "chest", "epic", "chest_titan_cuirass", 24, "chest"),
+            ("w3", "legs", "uncommon", "legs_chain_leggings", 9, "legs"), ("w4", "amulet", "legendary", "amu_heart_of_eternity", 30, "amulet"),
+            ("w5", "gloves", "uncommon", "glove_iron_gauntlets", 8, "gloves"), ("w6", "boots", "rare", "boot_windwalkers", 10, "boots"),
+            ("w7", "ring", "common", "ring_copper", 4, "ring"), ("w8", "weapon", "uncommon", "wpn_steel_longsword", 14, "weapon"),
+            ("w9", "relic", "uncommon", "acc_iron_shield", 9, "relic"), ("w10", "belt", "epic", "belt_warbrand", 18, "belt"),
+            ("b1", "gloves", "epic", "fallen_piston_fists", 22, nil), ("b2", "helmet", "epic", "fallen_your_own_helm", 20, nil),
+            ("b3", "boots", "epic", "fallen_gatehouse_greaves", 17, nil), ("b4", "gloves", "rare", "glove_inkstained", 5, nil),
+            ("b5", "chest", "rare", "chest_plate_armor", 16, nil), ("b6", "gloves", "rare", "fallen_trollgrip", 15, nil),
+            ("b7", "helmet", "rare", "fallen_sentinels_visor", 9, nil), ("b8", "weapon", "rare", "fallen_clockwork_wingblade", 12, nil),
+        ]
+        var rows = things.map { id, type, rarity, art, power, slot in
+            #"{"id":"\#(id)","itemName":"\#(art)","itemType":"\#(type)","rarity":"\#(rarity)","itemLevel":14,"upgradeLevel":\#(slot == nil ? 0 : 6),"baseStats":{"end":\#(power)},"imageKey":"\#(art)","catalogId":"\#(art)","isEquipped":\#(slot != nil),"equippedSlot":\#(slot.map { "\"\($0)\"" } ?? "null")}"#
+        }
+        rows.append(#"{"id":"p1","itemName":"Health Potion","itemType":"consumable","rarity":"common","itemLevel":1,"quantity":2,"consumableType":"health_potion_medium","imageKey":"health_potion_medium"}"#)
+        do {
+            return try JSONDecoder().decode([Item].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+        } catch {
+            write("[hero] \(error)")
+            return []
+        }
+    }()
+
+    /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
+    private func rivals() async {
+        appState.currentCharacter = MockData.character
+        for (id, name, look, hall, hp) in [
+            ("r-knight", "Vexara", "orc_f_war_queen", "war-chamber", 850), ("r-horns", "Mortessa the Unforgiven", "demon_m_inferno_lord", "warcamp", 210),
+            ("r-ram", "Oakhorn", "dogfolk_m_ram_druid", "", 850), ("r-bot", "Grub", "", "", 640),
+        ] {
+            let json = #"{"id":"\#(id)","characterName":"\#(name)","class":"warrior","origin":"orc","level":27,"prestigeLevel":1,"currentHp":\#(hp),"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22"#
+                + (look.isEmpty ? "" : #","avatar":"\#(look)""#) + (hall.isEmpty ? "" : #","heroHall":"\#(hall)""#) + "}"
+            do {
+                var profile = try JSONDecoder().decode(OpponentProfile.self, from: Data(json.utf8))
+                profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+                cache.cacheOpponentProfile(characterId: id, profile: profile)
+            } catch { Self.write("[rival] \(error)") }
+            rival = id
+            await wait(6)
+            await hold("rival \(id)")
+        }
+        rival = nil
+    }
+
     /// The finale alone, in the time a real one takes.
     private func victory(isBoss: Bool) async {
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -226,8 +525,24 @@ struct DuelPreviewView: View {
         model.clockPaused = false
     }
 
+    /// How many pictures the walk has asked for.
+    @MainActor private static var pictures = 0
+
     private func stop(_ name: String) {
+        Self.pictures += 1
         Self.write("[tour] \(name)")
+    }
+
+    /// A stop that holds the screen until its picture is taken (`TOUR_ACK` of
+    /// `scripts/living_tour.py`): a slow runner needs a minute and more for one.
+    private func hold(_ name: String) async {
+        stop(name)
+        guard let path = ProcessInfo.processInfo.environment["TOUR_ACK"] else { return await wait(5) }
+        for _ in 0..<360 {
+            await wait(0.5)
+            let taken = (try? String(contentsOfFile: path, encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+            if taken >= Self.pictures { return }
+        }
     }
 
     private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }

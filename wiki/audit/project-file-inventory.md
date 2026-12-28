@@ -959,6 +959,7 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - docs/07_ui_ux/W3_D5_REVIEW_PLAN.md
 - docs/08_prompts/ART_STYLE_GUIDE.md
 - docs/08_prompts/ASSET_PROMPTS_INDEX.md
+- docs/08_prompts/WORLD_ATLAS_PROMPTS.md
 - docs/08_prompts/asset-prompts.md
 - docs/08_prompts/BOSS_SPRITES_PROMPTS.md
 - docs/08_prompts/CLASS_ICONS_PROMPTS.md
@@ -3597,8 +3598,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Components/BattleResultCardView.swift
 - Hexbound/Hexbound/Views/Components/BattleResultModels.swift
 - Hexbound/Hexbound/Views/Components/BattleResultSections.swift
-- Hexbound/Hexbound/Views/Components/BossRevealData.swift
-- Hexbound/Hexbound/Views/Components/BossRevealOverlayView.swift
 - Hexbound/Hexbound/Views/Components/BuildingLockOverlay.swift
 - Hexbound/Hexbound/Views/Components/CachedAssetImage.swift
 - Hexbound/Hexbound/Views/Components/CardLevelBadge.swift
@@ -3686,8 +3685,13 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Dungeon/DungeonSelectViewModel.swift
 - Hexbound/Hexbound/Views/Dungeon/DungeonVictoryView.swift
 - Hexbound/Hexbound/Views/Dungeon/LootPreviewSheet.swift
+- Hexbound/Hexbound/Views/Dungeon/OpenWorld/AtlasRenderer.swift
+- Hexbound/Hexbound/Views/Dungeon/OpenWorld/AtlasStage.swift
 - Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorld.metal
 - Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift
+- Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldAtlas.metal
+- Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldAtlas.swift
+- Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldAtlasView.swift
 - Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldMap.swift
 - Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldPins.swift
 - Hexbound/Hexbound/Views/Dungeon/OpenWorld/WorldRenderer.swift
@@ -3721,7 +3725,6 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - Hexbound/Hexbound/Views/Hub/CityBuildingConfig.swift
 - Hexbound/Hexbound/Views/Hub/CityBuildingLabel.swift
 - Hexbound/Hexbound/Views/Hub/HubBannerCards.swift
-- Hexbound/Hexbound/Views/Hub/HubFloatingControls.swift
 - Hexbound/Hexbound/Views/Hub/HubInfoCards.swift
 - Hexbound/Hexbound/Views/Hub/HubView.swift
 - Hexbound/Hexbound/Views/Hub/StanceSelectorDetailView.swift
@@ -3874,6 +3877,7 @@ Scope: Git-tracked files plus untracked project-owned files. Vendor/build/cache 
 - scripts/wiki/generate-ios-screens.mjs
 - scripts/wiki/generate-prisma-models.mjs
 - scripts/wiki/generate-tokens.mjs
+- scripts/world_atlas_assets.py
 
 ### sounds (33)
 

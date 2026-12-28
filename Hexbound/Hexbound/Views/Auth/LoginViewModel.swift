@@ -143,27 +143,6 @@ final class LoginViewModel {
     }
 
     #if DEBUG
-    func devLogin(appState: AppState) async {
-        // Try Xcode scheme environment variables first, then fall back to text fields
-        let devEmail = ProcessInfo.processInfo.environment["DEV_EMAIL"] ?? email
-        let devPassword = ProcessInfo.processInfo.environment["DEV_PASSWORD"] ?? password
-
-        guard !devEmail.isEmpty, !devPassword.isEmpty else {
-            errorMessage = "Set DEV_EMAIL / DEV_PASSWORD in Xcode Scheme, or type credentials above"
-            return
-        }
-
-        email = devEmail
-        password = devPassword
-        isLoading = true
-        errorMessage = ""
-
-        let result = await authService?.login(email: devEmail, password: devPassword)
-        isLoading = false
-        if case .failure(let error) = result {
-            errorMessage = error.localizedDescription
-        }
-    }
     #endif
 
     /// Programmatically trigger Apple Sign In from a regular SwiftUI Button

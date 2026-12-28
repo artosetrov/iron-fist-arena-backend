@@ -1,53 +1,55 @@
 import SwiftUI
 
-// MARK: - Chest tiers
+// MARK: - The week's seven chests
 
-/// The tribute week climbs the Descent's chests (`rush2-chest-*`): days 1–3
-/// wood, 4–5 iron, day 6 gold — and day 7 its own amethyst reliquary
-/// (`tribute-chest-gem-*`, 2026-11-04). Purely presentational — what is inside
-/// comes from the server's 7-day table.
-enum TributeChestTier {
-    case wood, iron, gold, amethyst
+/// One chest a day, from the poorest to the richest (Art, 2026-12-26: "все
+/// сундуки одинаковые, скучно и шаблонно" — the week used to be three wooden
+/// chests, two iron ones, a gold one and the reliquary). Days 3, 5 and 6 are
+/// the Descent's chests (`rush2-chest-*`), day 7 the amethyst reliquary of
+/// 2026-11-04; the pauper's box, the apothecary's case and the bone casket are
+/// new (`docs/08_prompts/DAILY_TRIBUTE_PIGEON_POST_ART_2026-12-26.md`).
+/// Purely presentational — what is inside comes from the server's 7-day table.
+enum TributeChest: Int, CaseIterable {
+    case pauper = 1, apothecary, oak, bone, chained, king, amethyst
 
     init(day: Int) {
-        switch day {
-        case ..<4: self = .wood
-        case 4..<6: self = .iron
-        case 6: self = .gold
-        default: self = .amethyst
-        }
+        self = TributeChest(rawValue: min(max(day, 1), 7)) ?? .pauper
     }
 
-    var closedAsset: String {
+    private var stem: String {
         switch self {
-        case .wood: "rush2-chest-wood-closed"
-        case .iron: "rush2-chest-iron-closed"
-        case .gold: "rush2-chest-gold-closed"
-        case .amethyst: "tribute-chest-gem-closed"
+        case .pauper: "tribute-chest-pauper"
+        case .apothecary: "tribute-chest-apothecary"
+        case .oak: "rush2-chest-wood"
+        case .bone: "tribute-chest-bone"
+        case .chained: "rush2-chest-iron"
+        case .king: "rush2-chest-gold"
+        case .amethyst: "tribute-chest-gem"
         }
     }
 
-    var openAsset: String {
+    var closedAsset: String { stem + "-closed" }
+    var openAsset: String { stem + "-open" }
+
+    /// "Bone Casket" over today's chest while it is closed.
+    var name: String {
         switch self {
-        case .wood: "rush2-chest-wood-open"
-        case .iron: "rush2-chest-iron-open"
-        case .gold: "rush2-chest-gold-open"
-        case .amethyst: "tribute-chest-gem-open"
+        case .pauper: "Pauper's Box"
+        case .apothecary: "Apothecary's Case"
+        case .oak: "Oak Chest"
+        case .bone: "Bone Casket"
+        case .chained: "Chained Strongbox"
+        case .king: "King's Coffer"
+        case .amethyst: "Amethyst Reliquary"
         }
     }
 
-    /// "wooden" in "Tomorrow: 300 Gold · wooden chest".
-    var adjective: String {
-        switch self {
-        case .wood: "wooden"
-        case .iron: "iron"
-        case .gold: "golden"
-        case .amethyst: "amethyst"
-        }
-    }
+    /// "bone casket" in "Tomorrow: 500 Gold · bone casket".
+    var phrase: String { name.lowercased() }
 
-    /// Day 7 closes the week: the amethyst chest, lit violet instead of gold.
-    static func isBonusDay(_ day: Int) -> Bool { TributeChestTier(day: day) == .amethyst }
+    /// Day 7 closes the week: the amethyst reliquary, lit violet instead of gold.
+    var isBonus: Bool { self == .amethyst }
+
 }
 
 // MARK: - Reward icon
@@ -115,9 +117,10 @@ struct TributeStreakPill: View {
 
 // MARK: - Chest stage
 
-/// Today's chest on the vault floor. Closed, it rocks on its feet now and
-/// then and is a button; opened, the lid is up, rays turn behind it and the
-/// reward floats above it. The reward card follows from the view model
+/// Today's chest on the tribute stone in the middle of the vault. Closed, its
+/// name and what it holds stand over it, it rocks on its feet now and then and
+/// is a button; opened, the lid is up, rays turn behind it and the reward
+/// floats above it. The reward card follows from the view model
 /// (`DailyLoginPopupViewModel.chestOpenBeat`).
 struct TributeChestStage: View {
     let day: Int
@@ -143,32 +146,47 @@ struct TributeChestStage: View {
         _risen = State(initialValue: isOpen)
     }
 
-    private var tier: TributeChestTier { TributeChestTier(day: day) }
+    /// The tribute stone (`tribute-plinth`, 1200×685 at @3x, no margin), in
+    /// shares of the chest's side. The chest's feet stand at 45 % of the
+    /// stone's height, the front edge of its top face.
+    private enum Stone {
+        static let width: CGFloat = 1.667
+        static let aspect: CGFloat = 685.0 / 1200.0
+        /// How far the stone's foot reaches below the chest's frame.
+        static let drop: CGFloat = 0.5
+        /// How much of that foot may run behind the week's chests under the
+        /// stage: the ledge stands nearer than the stone.
+        static let tuck: CGFloat = 16
+    }
+
+    private var kind: TributeChest { TributeChest(day: day) }
     private var glowColor: Color {
-        TributeChestTier.isBonusDay(day) ? DarkFantasyTheme.purple : DarkFantasyTheme.gold
+        kind.isBonus ? DarkFantasyTheme.purple : DarkFantasyTheme.gold
     }
     private var chestHint: String {
         guard !isOpen, let reward else { return "" }
-        return "Holds \(reward.label)"
+        return "\(kind.name). Holds \(reward.label)"
     }
 
     var body: some View {
         GeometryReader { geo in
-            // The chest takes what the header and the week panel leave:
-            // ~240 pt on a Pro Max, ~190 on a 6.1", ~100 on an SE.
-            // The well (52) + the "Tap the Chest" line under it: at 66 the
-            // line ran under the week panel (audit 2026-12-22).
-            let tagHeight: CGFloat = 84
-            let riseHeight = min(92, max(48, geo.size.height * 0.28))
-            let room = geo.size.height - riseHeight - tagHeight - 2 * LayoutConstants.spaceSM
-            let side = max(96, min(geo.size.width * 0.6, room, 240))
-            VStack(spacing: LayoutConstants.spaceSM) {
-                risingReward
-                    .frame(height: riseHeight, alignment: .bottom)
+            // The chest and its stone take what the header and the week leave:
+            // a side of ~200 pt on a Pro Max, ~180 on a 6.3", ~110 on an SE.
+            let gap = LayoutConstants.spaceSM
+            let riseHeight = min(92, max(78, geo.size.height * 0.26))
+            let room = geo.size.height + Stone.tuck - riseHeight - 2 * gap
+            let side = max(96, min(geo.size.width * 0.5, room / (1 + Stone.drop), 240))
+            VStack(spacing: gap) {
+                ZStack(alignment: .bottom) {
+                    nameplate
+                    risingReward
+                }
+                .frame(height: riseHeight, alignment: .bottom)
                 chest(side: side)
                     .frame(width: side, height: side)
-                tag
-                    .frame(height: tagHeight, alignment: .top)
+                // The stone's foot under the chest's frame.
+                Color.clear
+                    .frame(height: max(0, side * Stone.drop - Stone.tuck))
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -217,6 +235,7 @@ struct TributeChestStage: View {
                     ))
                     .frame(width: side * 1.35, height: side)
                     .opacity(Self.breath(t))
+                stone(side: side)
                 Ellipse()
                     .fill(RadialGradient(
                         colors: [DarkFantasyTheme.bgAbyss.opacity(0.85), DarkFantasyTheme.bgAbyss.opacity(0)],
@@ -224,14 +243,16 @@ struct TributeChestStage: View {
                         startRadius: 0,
                         endRadius: side * 0.48
                     ))
-                    .frame(width: side * 0.95, height: side * 0.14)
-                    .offset(y: side * 0.43)
+                    .frame(width: side * 0.95, height: side * 0.16)
+                    .offset(y: side * 0.44)
                 Button(action: onOpen) {
-                    Image(isOpen ? tier.openAsset : tier.closedAsset)
+                    // Standing on its feet: a low chest (the apothecary's case)
+                    // must not hang in the middle of a square frame.
+                    Image(isOpen ? kind.openAsset : kind.closedAsset)
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: side, height: side)
+                        .frame(width: side, height: side, alignment: .bottom)
                         .rotationEffect(
                             .degrees(isOpen || isBusy ? 0 : Self.wiggle(t)),
                             anchor: UnitPoint(x: 0.5, y: 0.86)
@@ -264,14 +285,14 @@ struct TributeChestStage: View {
             }
             .overlay {
                 if let openStart {
-                    TributeOpenFX(side: side, isBonus: TributeChestTier.isBonusDay(day), start: openStart)
+                    TributeOpenFX(side: side, isBonus: kind.isBonus, start: openStart)
                         .frame(width: side * 2.6, height: side * 3)
                 }
             }
             .overlay {
                 // Particles fly from the frame's origin: a zero-size frame
                 // puts that origin on the chest's centre.
-                RewardBurstView(style: TributeChestTier.isBonusDay(day) ? .epic : .gold, isActive: $burst)
+                RewardBurstView(style: kind.isBonus ? .epic : .gold, isActive: $burst)
                     .frame(width: 0, height: 0)
                     .allowsHitTesting(false)
             }
@@ -293,6 +314,29 @@ struct TributeChestStage: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+
+    /// The tribute stone the chest stands on. Painted in daylight like every
+    /// sprite, then taken into the vault's night with the chest's pool of
+    /// light on its top, so it belongs to the room and not to the interface.
+    private func stone(side: CGFloat) -> some View {
+        let width = side * Stone.width
+        let height = width * Stone.aspect
+        return Image(decorative: "tribute-plinth")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: height)
+            .descentNightGrade(
+                "tribute-plinth",
+                lights: [DescentLight(center: CGPoint(x: 0.5, y: 0.22), radius: 0.78, strength: 0.7)],
+                size: CGSize(width: width, height: height)
+            )
+            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.75), radius: 12, y: 10)
+            // Its foot ends `Stone.drop` of a side under the chest's frame.
+            .offset(y: side * (0.5 + Stone.drop) - height / 2)
+            // Wider than the chest: it must not move the chest's own frame.
+            .frame(width: 0, height: 0)
+            .allowsHitTesting(false)
     }
 
     // MARK: Reward above the chest
@@ -329,10 +373,19 @@ struct TributeChestStage: View {
         .accessibilityHidden(!risen)
     }
 
-    // MARK: Reward tag under the chest
+    // MARK: Name and reward over the closed chest
 
-    private var tag: some View {
+    /// "Bone Casket" and what it holds, until the chest is opened; the rising
+    /// reward then takes the same place.
+    private var nameplate: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
+            Text(kind.name)
+                .font(DarkFantasyTheme.cardTitle)
+                .tracking(0.5)
+                .foregroundStyle(kind.isBonus ? DarkFantasyTheme.btnPurpleBright : DarkFantasyTheme.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 4, y: 2)
             HStack(spacing: LayoutConstants.spaceSM) {
                 TributeRewardIcon(reward: reward, size: 28)
                 Text(reward?.label ?? "Today's reward")
@@ -343,14 +396,9 @@ struct TributeChestStage: View {
             }
             .padding(.leading, LayoutConstants.spaceMD)
             .padding(.trailing, LayoutConstants.spaceLG)
-            .frame(height: 52)
+            .frame(height: 48)
             .forgedWell(tint: glowColor)
             .shadow(color: glowColor.opacity(0.2), radius: 8)
-
-            Text("Tap the Chest")
-                .font(DarkFantasyTheme.buttonLabelCompact)
-                .tracking(0.5)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
         .opacity(isOpen ? 0 : 1)
         .animation(MotionConstants.smooth, value: isOpen)
@@ -409,28 +457,74 @@ enum TributeDayState {
     case opened, today, locked
 }
 
-/// Seven chests on a dashed trail: opened ones dim with a check, today's
-/// one ringed in gold, day 7's amethyst chest lit violet.
-struct TributeWeekStrip: View {
+/// The week on a stone ledge at the front of the vault: seven blocks, a chest
+/// standing on each, its day and what it holds on the block's face. An opened
+/// chest stands with its lid up under the kit's wax seal (`slot-seal-claimed`,
+/// not a drawn check mark); today's waits in a pool of gold light, day 7's
+/// reliquary in violet. Art, 2026-12-26: the bordered squares on a dashed
+/// trail read as a template.
+struct TributeWeekLedge: View {
     let rewards: [DailyReward]
     let displayDay: Int
     let hasClaimed: Bool
 
+    /// Measured on `tribute-ledge` (1320×312 at @3x, no margin).
+    enum Metrics {
+        static let aspect: CGFloat = 312.0 / 1320.0
+        /// The seven blocks' centres, as shares of the ledge's width.
+        static let blocks: [CGFloat] = [0.127, 0.260, 0.397, 0.530, 0.659, 0.792, 0.927]
+        /// Clear height over the slab for the chests, ÷ the ledge's width.
+        static let rise: CGFloat = 0.125
+        /// A chest's width and the height of its box, ÷ the ledge's width.
+        static let chestWidth: CGFloat = 0.126
+        static let chestBox: CGFloat = 0.15
+        /// Where the chests' feet stand on the slab, and the two rows on a
+        /// block's face, ÷ the ledge's height.
+        static let feet: CGFloat = 0.17
+        static let dayRow: CGFloat = 0.457
+        static let rewardRow: CGFloat = 0.68
+    }
+
+    private var openedCount: Int {
+        rewards.filter { state(for: $0.day) == .opened }.count
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceXS) {
-            ForEach(rewards, id: \.day) { reward in
-                TributeDayCell(reward: reward, state: state(for: reward.day))
-                    .frame(maxWidth: .infinity)
+        GeometryReader { geo in
+            let width = geo.size.width
+            let ledgeHeight = width * Metrics.aspect
+            let ledgeTop = width * Metrics.rise
+            ZStack(alignment: .topLeading) {
+                // In the vault's night like the stone, with the light of the
+                // room on the middle blocks.
+                Image(decorative: "tribute-ledge")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: width, height: ledgeHeight)
+                    .descentNightGrade(
+                        "tribute-ledge",
+                        lights: [DescentLight(center: CGPoint(x: 0.5, y: 0.25), radius: 0.8, strength: 0.6)],
+                        size: CGSize(width: width, height: ledgeHeight)
+                    )
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 5)
+                    .offset(y: ledgeTop)
+                    .accessibilityHidden(true)
+
+                ForEach(Array(rewards.prefix(Metrics.blocks.count).enumerated()), id: \.element.day) { index, reward in
+                    TributeLedgeDay(
+                        reward: reward,
+                        state: state(for: reward.day),
+                        ledgeWidth: width,
+                        ledgeTop: ledgeTop,
+                        ledgeHeight: ledgeHeight
+                    )
+                    .position(x: width * Metrics.blocks[index], y: (ledgeTop + ledgeHeight) / 2)
+                }
             }
         }
-        .background(alignment: .top) {
-            TributeTrail()
-                .stroke(DarkFantasyTheme.gold.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-                .frame(height: 2)
-                .padding(.horizontal, LayoutConstants.spaceLG)
-                .padding(.top, 22)
-                .accessibilityHidden(true)
-        }
+        .aspectRatio(1 / (Metrics.rise + Metrics.aspect), contentMode: .fit)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("This week's chests, \(openedCount) of 7 opened")
     }
 
     private func state(for day: Int) -> TributeDayState {
@@ -440,33 +534,31 @@ struct TributeWeekStrip: View {
     }
 }
 
-struct TributeDayCell: View {
+/// One day of the week: the chest on its block, the seal once it is opened,
+/// the day and the reward on the block's face.
+private struct TributeLedgeDay: View {
     let reward: DailyReward
     let state: TributeDayState
+    let ledgeWidth: CGFloat
+    let ledgeTop: CGFloat
+    let ledgeHeight: CGFloat
 
-    private var tier: TributeChestTier { TributeChestTier(day: reward.day) }
-    private var isBonus: Bool { TributeChestTier.isBonusDay(reward.day) }
+    private typealias Metrics = TributeWeekLedge.Metrics
 
-    private var plateFill: Color {
-        switch state {
-        case .today: DarkFantasyTheme.gold.opacity(0.18)
-        case .opened, .locked: isBonus ? DarkFantasyTheme.purple.opacity(0.16) : DarkFantasyTheme.bgSecondary.opacity(0.92)
-        }
-    }
+    private var chest: TributeChest { TributeChest(day: reward.day) }
 
-    private var plateStroke: Color {
-        switch state {
-        case .today: DarkFantasyTheme.goldBright
-        case .opened: DarkFantasyTheme.success.opacity(0.45)
-        case .locked: isBonus ? DarkFantasyTheme.purple.opacity(0.6) : DarkFantasyTheme.borderMedium.opacity(0.6)
-        }
+    /// Today's chest stands in gold light, the unopened reliquary in violet.
+    private var light: Color? {
+        if state == .opened { return nil }
+        if chest.isBonus { return DarkFantasyTheme.purple }
+        return state == .today ? DarkFantasyTheme.gold : nil
     }
 
     private var dayColor: Color {
         switch state {
         case .today: DarkFantasyTheme.goldBright
-        case .opened: DarkFantasyTheme.success
-        case .locked: isBonus ? DarkFantasyTheme.purple : DarkFantasyTheme.textSecondary
+        case .opened: DarkFantasyTheme.textSecondary
+        case .locked: chest.isBonus ? DarkFantasyTheme.btnPurpleBright : DarkFantasyTheme.textPrimary
         }
     }
 
@@ -479,85 +571,74 @@ struct TributeDayCell: View {
     }
 
     var body: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
-            ZStack(alignment: .topTrailing) {
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                    .fill(plateFill)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                            .stroke(plateStroke, lineWidth: state == .today ? 2 : 1)
-                    )
-                    .shadow(color: state == .today ? DarkFantasyTheme.goldGlow : .clear, radius: 8)
-                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.5), radius: 3, y: 2)
-
-                Image(state == .opened ? tier.openAsset : tier.closedAsset)
+        let column = ledgeWidth / CGFloat(Metrics.blocks.count)
+        let centre = column / 2
+        let chestWidth = ledgeWidth * Metrics.chestWidth
+        let boxHeight = ledgeWidth * Metrics.chestBox
+        let feet = ledgeTop + ledgeHeight * Metrics.feet
+        let sealSize = max(18, ledgeWidth * 0.057)
+        ZStack {
+            if let light {
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [light.opacity(0.7), light.opacity(0)],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: ledgeWidth * 0.085
+                    ))
+                    .frame(width: ledgeWidth * 0.17, height: ledgeWidth * 0.17)
+                    .position(x: centre, y: feet - boxHeight / 2)
+            }
+            Ellipse()
+                .fill(RadialGradient(
+                    colors: [DarkFantasyTheme.bgAbyss.opacity(0.8), DarkFantasyTheme.bgAbyss.opacity(0)],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: ledgeWidth * 0.06
+                ))
+                .frame(width: ledgeWidth * 0.12, height: ledgeWidth * 0.035)
+                .position(x: centre, y: feet - ledgeWidth * 0.012)
+            Image(state == .opened ? chest.openAsset : chest.closedAsset)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: chestWidth, height: boxHeight, alignment: .bottom)
+                // Spent, not gone: a little darker, the lid up.
+                .saturation(state == .opened ? 0.8 : 1)
+                .brightness(state == .opened ? -0.1 : 0)
+                .position(x: centre, y: feet - boxHeight / 2)
+            if state == .opened {
+                Image(decorative: "slot-seal-claimed")
                     .resizable()
                     .interpolation(.high)
-                    .scaledToFit()
-                    .padding(LayoutConstants.space2XS)
-                    .opacity(state == .opened ? 0.55 : 1)
-                    .shadow(color: isBonus && state != .opened ? DarkFantasyTheme.purple.opacity(0.8) : .clear, radius: 6)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if state == .opened {
-                    TributeCheckBadge()
-                        .offset(x: 5, y: -5)
-                }
+                    .frame(width: sealSize, height: sealSize)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 1)
+                    .position(x: centre + ledgeWidth * 0.045, y: ledgeTop - ledgeWidth * 0.063)
+                    // Stamped on, when the chest is opened in front of the player.
+                    .transition(.scale(scale: 2.4).combined(with: .opacity))
             }
-            .frame(width: 44, height: 46)
-
-            HStack(spacing: 2) {
-                TributeRewardIcon(reward: reward, size: LayoutConstants.iconSM)
-                Text(reward.compactAmount)
-                    .font(DarkFantasyTheme.buttonLabelCompact)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(height: 20)
-
             Text("\(reward.day)")
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(dayColor)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.95), radius: 2, y: 1)
+                .position(x: centre, y: ledgeTop + ledgeHeight * Metrics.dayRow)
+            HStack(spacing: LayoutConstants.space2XS) {
+                TributeRewardIcon(reward: reward, size: LayoutConstants.iconSM)
+                Text(reward.compactAmount)
+                    .font(DarkFantasyTheme.buttonLabelCompact)
+                    .foregroundStyle(state == .opened ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.95), radius: 2, y: 1)
+            }
+            .frame(width: column)
+            .position(x: centre, y: ledgeTop + ledgeHeight * Metrics.rewardRow)
         }
+        .frame(width: column, height: ledgeTop + ledgeHeight)
+        // The seal lands after the big chest has burst open above.
+        .animation(.spring(response: 0.34, dampingFraction: 0.5).delay(0.6), value: state)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Day \(reward.day), \(tier.adjective) chest: \(reward.label), \(stateText)")
-    }
-}
-
-/// Green check on an opened chest — drawn, not a glyph, so it can be small.
-struct TributeCheckBadge: View {
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(DarkFantasyTheme.success)
-                .overlay(Circle().stroke(DarkFantasyTheme.bgPrimary, lineWidth: 1.5))
-            TributeCheckShape()
-                .stroke(DarkFantasyTheme.bgPrimary, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                .padding(5)
-        }
-        .frame(width: 18, height: 18)
-        .accessibilityHidden(true)
-    }
-}
-
-struct TributeCheckShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY + rect.height * 0.05))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.38, y: rect.maxY - rect.height * 0.1))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.12))
-        return path
-    }
-}
-
-/// The dashed trail the week's chests sit on.
-struct TributeTrail: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return path
+        .accessibilityLabel("Day \(reward.day), \(chest.phrase): \(reward.label), \(stateText)")
     }
 }
 

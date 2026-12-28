@@ -18,9 +18,9 @@ struct BossInfo: Identifiable, Hashable {
     /// Only the floor-10 culmination (Bragg Bonebreaker) should wear the BOSS label.
     /// Defaults to true so every other dungeon keeps existing behaviour.
     var isRealBoss: Bool = true
-    /// Authored one-sentence hook shown on the root-level boss reveal overlay.
+    /// Authored one-sentence hook for the stage and the teaser (`hookLine`).
     /// Backend column `dungeon_bosses.tagline` (nullable). When absent, the
-    /// reveal overlay falls back to the first sentence of `description`.
+    /// hook falls back to `description` or its first sentence.
     /// Keep short (≤110 chars); `BossDetailSheet` uses `description`/`lore`
     /// for longer text.
     var tagline: String? = nil
@@ -329,52 +329,52 @@ struct DungeonInfo: Identifiable {
         description: "Beneath the old cemetery lies a labyrinth of crumbling tombs and forgotten kings.",
         minLevel: 10, maxLevel: 20, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
-            BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 350,
+            BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 630,
                      description: "Leads a swarm of diseased vermin.",
                      portraitImage: "boss-tomb-rat-king-portrait",
                      fullImage: "boss-tomb-rat-king-full",
                      loot: LootPreview.pay(floor: 1)),
-            BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 408,
+            BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 700,
                      description: "Shambles endlessly through the dark corridors.",
                      portraitImage: "boss-crypt-walker-portrait",
                      fullImage: "boss-crypt-walker-full",
                      loot: LootPreview.pay(floor: 2)),
-            BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 467,
+            BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 760,
                      description: "Feeds on the fallen. Grows stronger each bite.",
                      portraitImage: "boss-ghoul-brute-portrait",
                      fullImage: "boss-ghoul-brute-full",
                      loot: LootPreview.pay(floor: 3)),
-            BossInfo(id: 4, name: "Banshee", level: 13, hp: 513,
+            BossInfo(id: 4, name: "Banshee", level: 13, hp: 790,
                      description: "Her wail pierces flesh and soul alike.",
                      portraitImage: "boss-banshee-portrait",
                      fullImage: "boss-banshee-full",
                      loot: LootPreview.pay(floor: 4)),
-            BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 554,
+            BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 805,
                      description: "Once a king's champion. Now a hollow guard.",
                      portraitImage: "boss-skeleton-knight-portrait",
                      fullImage: "boss-skeleton-knight-full",
                      loot: LootPreview.pay(floor: 5)),
-            BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 612,
+            BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 865,
                      description: "Stitches the dead into abominations.",
                      portraitImage: "boss-corpse-weaver-portrait",
                      fullImage: "boss-corpse-weaver-full",
                      loot: LootPreview.pay(floor: 6)),
-            BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 671,
+            BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 925,
                      description: "Phases through walls. Strikes from nowhere.",
                      portraitImage: "boss-wraith-assassin-portrait",
                      fullImage: "boss-wraith-assassin-full",
                      loot: LootPreview.pay(floor: 7)),
-            BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 758,
+            BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 1015,
                      description: "A tower of fused skeletons. Unstoppable.",
                      portraitImage: "boss-bone-colossus-portrait",
                      fullImage: "boss-bone-colossus-full",
                      loot: LootPreview.pay(floor: 8)),
-            BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 846,
+            BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 1105,
                      description: "Commands the dead with whispered curses.",
                      portraitImage: "boss-necro-priest-portrait",
                      fullImage: "boss-necro-priest-full",
                      loot: LootPreview.pay(floor: 9)),
-            BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1050,
+            BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1335,
                      description: "Death incarnate. The catacombs are his domain.",
                      portraitImage: "boss-lich-king-portrait",
                      fullImage: "boss-lich-king-full",
@@ -393,52 +393,52 @@ struct DungeonInfo: Identifiable {
         description: "Deep inside the molten mountain, ancient forges still burn with primal fire.",
         minLevel: 20, maxLevel: 30, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
-            BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 583,
+            BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 800,
                      description: "Slithers through magma like water.",
                      portraitImage: "boss-lava-crawler-portrait",
                      fullImage: "boss-lava-crawler-full",
                      loot: LootPreview.pay(floor: 1)),
-            BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 642,
+            BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 885,
                      description: "A dancing flame with a violent temper.",
                      portraitImage: "boss-ember-sprite-portrait",
                      fullImage: "boss-ember-sprite-full",
                      loot: LootPreview.pay(floor: 2)),
-            BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 729,
+            BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 1015,
                      description: "Forged from cooling lava. Nearly indestructible.",
                      portraitImage: "boss-slag-brute-portrait",
                      fullImage: "boss-slag-brute-full",
                      loot: LootPreview.pay(floor: 3)),
-            BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 788,
+            BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 1105,
                      description: "Hunts by heat signature. Never loses prey.",
                      portraitImage: "boss-flame-hound-portrait",
                      fullImage: "boss-flame-hound-full",
                      loot: LootPreview.pay(floor: 4)),
-            BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 875,
+            BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 1235,
                      description: "Channels the mountain's fury into deadly spells.",
                      portraitImage: "boss-molten-shaman-portrait",
                      fullImage: "boss-molten-shaman-full",
                      loot: LootPreview.pay(floor: 5)),
-            BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 962,
+            BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 1360,
                      description: "Glass-like armor that shatters and reforms.",
                      portraitImage: "boss-obsidian-knight-portrait",
                      fullImage: "boss-obsidian-knight-full",
                      loot: LootPreview.pay(floor: 6)),
-            BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 1050,
+            BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 1485,
                      description: "Burrows through solid rock. Leaves trails of fire.",
                      portraitImage: "boss-furnace-worm-portrait",
                      fullImage: "boss-furnace-worm-full",
                      loot: LootPreview.pay(floor: 7)),
-            BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 1167,
+            BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 1650,
                      description: "A walking inferno. Turns air to ash.",
                      portraitImage: "boss-cinderlord-portrait",
                      fullImage: "boss-cinderlord-full",
                      loot: LootPreview.pay(floor: 8)),
-            BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 1200,
+            BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 1700,
                      description: "The forge's greatest creation. Or its greatest mistake.",
                      portraitImage: "boss-magma-titan-portrait",
                      fullImage: "boss-magma-titan-full",
                      loot: LootPreview.pay(floor: 9)),
-            BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 1250,
+            BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 1775,
                      description: "Born when the world was fire. Will burn until it ends.",
                      portraitImage: "boss-pyrox-portrait",
                      fullImage: "boss-pyrox-full",
@@ -447,6 +447,26 @@ struct DungeonInfo: Identifiable {
         themeColor: DarkFantasyTheme.glowForge,
         rewardIcons: ["coloncurrencysign.circle.fill", "sword", "shield.fill", "diamond.fill"]
     )
+}
+
+// MARK: - What a boss can do
+
+/// The powers the dice duel really gives a boss (backend/src/lib/game/dice.ts,
+/// `rollRound`). Every dungeon boss has these two and no others: say no more
+/// than the fight does.
+struct BossPower: Identifiable {
+    let name: (en: String, ru: String)
+    let text: (en: String, ru: String)
+    var id: String { name.en }
+
+    static let all: [BossPower] = [
+        BossPower(name: ("Shown Hand", "Открытый замах"),
+                  text: ("His next attack die glows a round early. Guard that spot.",
+                         "Его следующий кубик атаки светится за раунд. Прикрой это место.")),
+        BossPower(name: ("Second Strike", "Второй удар"),
+                  text: ("At half health he rolls a second attack die. It hits weaker.",
+                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее.")),
+    ]
 }
 
 // MARK: - Loot from the server

@@ -4,6 +4,7 @@ import type { DiceState } from '@/lib/game/dice'
 import { NextRequest, NextResponse } from 'next/server'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
 import { minFightHp } from '@/lib/game/fight-hp'
@@ -25,9 +26,10 @@ import { forfeitAbandonedMatches } from '@/lib/game/pvp-forfeit'
 import { checkChallengeEntry, checkRevengeEntry, type PvpMatchKind } from '@/lib/game/pvp-match-kind'
 import { befriendFromLink, evenSides, friendlyDuelsToday, FRIENDLY_DUELS_PER_DAY, isBlockedPair } from '@/lib/game/friendly-duel'
 import { normalizeReferralCode } from '@/lib/game/tutorial'
+import { checkDuelGo } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
-import { createDiceState, mageWard, publicView, rollRound } from '@/lib/game/dice'
+import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
@@ -88,12 +90,15 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * Gate: `INTERACTIVE_COMBAT_V1` env flag. 404 when off.
  *
  * Body: { character_id, opponent_id, opponent_type?, dungeon_run_id?,
- *         revenge_id?, challenge_id?, friend_code? }
+ *         revenge_id?, challenge_id?, friend_code?, deed_session_id? }
  * `revenge_id` / `challenge_id` (player opponents only) open an arena revenge
  * or accept a guild-hall challenge as a dice duel (lib/game/pvp-match-kind.ts):
  * the revenge entry is spent and the challenge accepted with this match.
  * `friend_code` (the code of a duel link, must be the opponent's) opens a
  * friendly duel: even sides, nothing at stake (lib/game/friendly-duel.ts).
+ * `deed_session_id` (a go opened by /world/deeds/start at a place that is a
+ * fight, against the hero that go named) opens that place's duel: paid for by
+ * the go, nothing of the arena moves (lib/game/deed-duel.ts).
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -146,6 +151,7 @@ export async function POST(req: NextRequest) {
       revenge_id,
       challenge_id,
       friend_code,
+      deed_session_id,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -170,16 +176,26 @@ export async function POST(req: NextRequest) {
     const revengeId = typeof revenge_id === 'string' && revenge_id.length > 0 ? revenge_id : null
     const challengeId = typeof challenge_id === 'string' && challenge_id.length > 0 ? challenge_id : null
     const friendCode = typeof friend_code === 'string' && friend_code.length > 0 ? normalizeReferralCode(friend_code) : null
-    if ([revengeId, challengeId, friendCode].filter(Boolean).length > 1) {
-      return NextResponse.json({ error: 'A duel is a revenge, a challenge or a friendly one, not several' }, { status: 400 })
+    const deedGoId = typeof deed_session_id === 'string' && deed_session_id.length > 0 ? deed_session_id : null
+    if ([revengeId, challengeId, friendCode, deedGoId].filter(Boolean).length > 1) {
+      return NextResponse.json({ error: 'A duel is a revenge, a challenge, a friendly one or a deed, not several' }, { status: 400 })
     }
-    if ((revengeId || challengeId || friendCode) && opponentType !== 'pvp') {
-      return NextResponse.json({ error: 'Revenge, challenges and friendly duels are fought against a player' }, { status: 400 })
+    if ((revengeId || challengeId || friendCode || deedGoId) && opponentType !== 'pvp') {
+      return NextResponse.json({ error: 'Revenge, challenges, friendly duels and deeds are fought against a player' }, { status: 400 })
     }
-    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : friendCode ? 'friendly' : 'ranked'
+    const matchKind: PvpMatchKind = revengeId ? 'revenge' : challengeId ? 'challenge' : friendCode ? 'friendly' : deedGoId ? 'deed' : 'ranked'
     const isRevenge = matchKind === 'revenge'
     const isChallenge = matchKind === 'challenge'
     const isFriendly = matchKind === 'friendly'
+    // The fight of a place beyond the wall: its go has paid for it.
+    const isDeed = matchKind === 'deed'
+
+    // A boss of a run already begun and a deed already paid for are fought out;
+    // the wall stands at their start (/dungeons/start, /world/deeds/start).
+    if ((opponentType === 'pvp' || opponentType === 'bot' || opponentType === 'world_beast') && !isDeed) {
+      const walled = await refuseWalledGuest(user.id)
+      if (walled) return walled
+    }
 
     if ((opponentType === 'dungeon_boss' || opponentType === 'dungeon_rush' || opponentType === 'descent') && typeof dungeon_run_id !== 'string') {
       return NextResponse.json(
@@ -275,6 +291,14 @@ export async function POST(req: NextRequest) {
         }
         return NextResponse.json({ error: check.error }, { status: check.status })
       }
+    }
+
+    // A deed's fight is against the hero its go named, and a go is one fight.
+    // The transaction below checks the go again under the hero's row lock.
+    if (deedGoId) {
+      const row = await prisma.minigameSession.findUnique({ where: { id: deedGoId } })
+      const check = checkDuelGo(row, attacker.id, opponent_id, new Date())
+      if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
     }
 
     // For dungeon_boss, pre-load the run so we can bail early with a clean
@@ -399,7 +423,7 @@ export async function POST(req: NextRequest) {
     const minHp = minFightHp(attacker.maxHp)
     // Rush carries its own HP% between rooms — the character HP gate doesn't apply.
     const isRush = opponentType === 'dungeon_rush'
-    if (!isRush && !isDescent && !isFriendly && preHp < minHp) {
+    if (!isRush && !isDescent && !isFriendly && !isDeed && preHp < minHp) {
       return NextResponse.json(
         { error: 'Not enough health to fight. Use a health potion first!',
           currentHp: preHp, minHealthRequired: minHp, maxHp: attacker.maxHp },
@@ -410,8 +434,9 @@ export async function POST(req: NextRequest) {
       ? (await getDungeonLapsConfig()).REPEAT_STAMINA
       : 0
     // A challenge is free for the one who accepts it: the challenger paid on send.
+    // A deed's fight was paid for when its go was opened.
     const isLapBoss = lapStamina > 0
-    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly
+    const skipStaminaGate = (opponentType === 'dungeon_boss' && !isLapBoss) || isRush || isDescent || isChallenge || isFriendly || isDeed
     const preStamina = await calculateCurrentStamina(
       attacker.currentStamina, attacker.maxStamina,
       attacker.lastStaminaUpdate ?? new Date()
@@ -527,7 +552,7 @@ export async function POST(req: NextRequest) {
         id: attacker.id, name: attacker.characterName, maxHp: attackerMaxHp, hp: attackerStartHp,
         hit: hitP.hit, lifesteal: hitP.lifesteal, agi: descentSides ? descentSides.hero.agi : attackerStats.agi,
         atk: loadoutP.atk, grd: loadoutP.grd, set: gearP?.set, trait: gearP?.trait, gear: gearP?.gear,
-        ward: opponentType === 'dungeon_boss' || isBeast || isRush ? mageWard(attacker.class, attackerMaxHp, DICE_CFG.MAGE_WARD) : 0,
+        ward: opponentType === 'dungeon_boss' || isBeast || isRush ? monsterWard(attacker.class, attackerMaxHp, DICE_CFG) : 0,
       },
       {
         id: defenderStats.id, name: defenderStats.name, maxHp: defenderStats.maxHp,
@@ -567,7 +592,7 @@ export async function POST(req: NextRequest) {
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
 
       const lockedMinHp = minFightHp(locked.max_hp)
-      if (!isRush && !isDescent && !isFriendly && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
+      if (!isRush && !isDescent && !isFriendly && !isDeed && locked.current_hp < lockedMinHp) throw new Error('NOT_ENOUGH_HP')
 
       const lockedSt = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina,
@@ -608,6 +633,18 @@ export async function POST(req: NextRequest) {
           data: { status: 'accepted', respondedAt: now },
         })
         if (taken.count !== 1) throw new Error('CHALLENGE_UNAVAILABLE')
+      }
+
+      // A deed's go is spent on this fight: the hero's row is locked, so two
+      // taps cannot open two duels on one go.
+      if (deedGoId) {
+        const row = await tx.minigameSession.findUnique({ where: { id: deedGoId } })
+        const check = checkDuelGo(row, attacker.id, opponent_id, now)
+        if (!check.ok) throw new Error('DEED_GO_UNAVAILABLE')
+        await tx.minigameSession.update({
+          where: { id: deedGoId },
+          data: { secretData: { ...check.go, match: matchId } as unknown as Prisma.InputJsonValue },
+        })
       }
 
       // Non-PvP opponents don't exist as DB rows — stash their combat stats on
@@ -767,6 +804,9 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'CHALLENGE_UNAVAILABLE') {
         return NextResponse.json({ error: 'Challenge is no longer pending' }, { status: 409 })
+      }
+      if (error.message === 'DEED_GO_UNAVAILABLE') {
+        return NextResponse.json({ error: 'He did not wait. Come to the place again.' }, { status: 409 })
       }
     }
     const detail = error instanceof Error ? error.message : String(error)

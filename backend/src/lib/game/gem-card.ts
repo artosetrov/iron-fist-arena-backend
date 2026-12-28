@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 import { MONTHLY_GEM_CARD } from './balance'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -27,7 +28,7 @@ export async function grantDailyGemCard(userId: string): Promise<number> {
 
   await prisma.user.update({
     where: { id: userId },
-    data: { gems: { increment: MONTHLY_GEM_CARD.DAILY_GEMS } },
+    data: { gems: { increment: MONTHLY_GEM_CARD.DAILY_GEMS }, ...walletNote('gem_card') },
   })
   return MONTHLY_GEM_CARD.DAILY_GEMS
 }

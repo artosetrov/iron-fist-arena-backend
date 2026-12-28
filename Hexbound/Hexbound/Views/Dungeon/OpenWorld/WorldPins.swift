@@ -67,6 +67,8 @@ struct WorldPins: View {
                 SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id)) { onPickSpot(spot) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
+                    // The thing itself stands on the card. A tap here meets the land and closes it.
+                    .opacity("spot-" + spot.id == selectedId ? 0 : 1)
             }
 
             ForEach(pins) { pin in
@@ -121,7 +123,16 @@ private struct DungeonPlate: View {
     let isFar: Bool
     let action: () -> Void
 
-    static let height: CGFloat = 52
+    /// Near: two lines of ink (15.9 + 13 pt) with the same 5.5 pt above,
+    /// between and below them on the plate's face, which is 76.5 % of its
+    /// height. At 52 pt the level line stood on the bottom rim (Art,
+    /// 2026-12-26: "the level sticks out past the edge").
+    static let height: CGFloat = 60
+    /// Far: the name alone.
+    static let farHeight: CGFloat = 38
+    private static let lineGap: CGFloat = 5.5
+    private static let nameCap = DarkFantasyTheme.worldPlateSize * DarkFantasyTheme.displayCapHeight
+    private static let lineCap = DarkFantasyTheme.worldPinLineSize * DarkFantasyTheme.numeralCapHeight
 
     private var ink: Color {
         switch pin.state {
@@ -144,14 +155,19 @@ private struct DungeonPlate: View {
         Button(action: action) {
             HStack(spacing: LayoutConstants.spaceSM) {
                 if !isFar { badge.frame(width: 34, height: 34) }
-                VStack(alignment: .leading, spacing: -2) {
+                // Set by their ink, not by their line boxes: Oswald's box is
+                // half again as tall as its capitals and pushed the level
+                // onto the rim.
+                VStack(alignment: .leading, spacing: Self.lineGap) {
                     Text(pin.name)
                         .font(DarkFantasyTheme.worldPlate)
                         .foregroundStyle(ink)
+                        .inkLine(Self.nameCap)
                     if !isFar {
                         Text(pin.line)
                             .font(DarkFantasyTheme.worldPinLine)
                             .foregroundStyle(lineInk)
+                            .inkLine(Self.lineCap)
                     }
                 }
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
@@ -164,7 +180,7 @@ private struct DungeonPlate: View {
             .fixedSize()
             .padding(.horizontal, isFar ? LayoutConstants.spaceMS : LayoutConstants.spaceMD)
         }
-        .buttonStyle(MapPlateStyle(family: pin.isNext ? .ember : .smoke, height: isFar ? 38 : Self.height))
+        .buttonStyle(MapPlateStyle(family: pin.isNext ? .ember : .smoke, height: isFar ? Self.farHeight : Self.height))
         .accessibilityLabel("\(pin.name). \(pin.line)")
     }
 
@@ -194,7 +210,7 @@ private struct DungeonPlate: View {
 
 /// The kit's plate at a height of its own, dark behind the outline one: the
 /// land must not show through the name.
-private struct MapPlateStyle: ButtonStyle {
+struct MapPlateStyle: ButtonStyle {
     let family: ForgedPlateFamily
     let height: CGFloat
 

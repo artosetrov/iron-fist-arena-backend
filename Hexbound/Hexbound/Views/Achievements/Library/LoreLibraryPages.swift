@@ -62,6 +62,7 @@ struct LoreContentsPage: View {
         } label: {
             // A page not read yet: a blot of wet ink beside it, its title in red, candle light on the row.
             let isNew = model.isUnread(entry)
+            let isHere = model.isHere(.entry(entry.id ?? ""))
             HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
                 if isNew {
                     Image("lore-new-ink")
@@ -79,16 +80,19 @@ struct LoreContentsPage: View {
                             .font(DarkFantasyTheme.loreLabel)
                             .foregroundStyle(DarkFantasyTheme.loreRubric)
                     }
+                    if isHere { LoreHereMark(language: language) }
                     Text(entry.lead ?? "")
                         .font(language.italicFont)
                         .foregroundStyle(DarkFantasyTheme.loreInkSoft)
                 }
+                Spacer(minLength: 0)
+                LoreRowEnd(model: model, page: .entry(entry.id ?? ""))
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin, alignment: .leading)
             .padding(.vertical, LayoutConstants.spaceXS)
             .background {
-                if isNew {
+                if isNew || isHere {
                     LinearGradient(colors: [DarkFantasyTheme.loreCandle.opacity(0.45), DarkFantasyTheme.loreCandle.opacity(0)],
                                    startPoint: .leading, endPoint: .trailing)
                         .padding(.horizontal, -LayoutConstants.spaceSM)
@@ -145,7 +149,10 @@ struct LoreEntryPage: View {
     let entry: LoreEntry
     let heroLevel: Int
     let onTravel: (LorePlace) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var voice = LoreVoice()
+    /// The rules, when the page's place has a game.
+    @State private var howTo: LoreHowTo?
 
     private var language: GameLanguage { model.language }
     private var entryId: String { entry.id ?? "" }
@@ -159,68 +166,15 @@ struct LoreEntryPage: View {
     var body: some View {
         let home = LorePlace.of(entryId)
         let clues = LoreClue.of(entryId)
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                Text(model.sectionName(of: entry).uppercased())
-                    .font(DarkFantasyTheme.loreLabel)
-                    .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                Text(entry.title ?? "")
-                    .font(language.titleFont)
-                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-
-                if let recording = voice.recording { listenButton(recording) }
-
-                if entry.hasPicture {
-                    LorePicture(id: entryId)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 220)
-                } else if let figure = home?.figureAsset {
-                    Image(figure)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 190)
-                        .shadow(color: DarkFantasyTheme.loreInkSoft.opacity(0.45), radius: 6, y: 5)
-                        .accessibilityHidden(true)
-                }
-
-                Text(entry.lead ?? "")
-                    .font(language.italicFont)
-                    .foregroundStyle(DarkFantasyTheme.loreInkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                // The place this page is about: the way there, before the story.
-                if let home { seal(home, caption: goThere(home)) }
-
-                ForEach(Array((entry.text ?? []).enumerated()), id: \.offset) { index, paragraph in
-                    let here = clues.filter { LoreBookSource.plain(paragraph).contains($0.words(in: language)) }
-                    Text(LoreInk.text(paragraph, clues: here, isFirst: index == 0, language: language, open: model.openIds))
-                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(here.filter { $0.place != home }) { clue in
-                        seal(clue.place, caption: goThere(clue.place))
+        ScrollViewReader { reader in
+            ScrollView(showsIndicators: false) { page(home: home, clues: clues) }
+                .onChange(of: model.howToStep) { _, step in
+                    guard let step else { return }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: MotionConstants.reward)) {
+                        reader.scrollTo(LoreHowToSection.anchor(step), anchor: .top)
                     }
+                    model.howToStep = nil
                 }
-
-                if let quote = entry.quote, quote.count == 2 { quoted(quote) }
-
-                if let number = model.number(of: entryId), number.count > 1 {
-                    Text("\(number.place) / \(number.count)")
-                        .font(DarkFantasyTheme.loreLabel)
-                        .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, LayoutConstants.spaceSM)
-                        .accessibilityLabel(language("Page \(number.place) of \(number.count)", "Страница \(number.place) из \(number.count)"))
-                }
-
-                if !ribbons.isEmpty { ribbonList }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, LoreStage.pageFoot)
         }
         .tint(DarkFantasyTheme.loreRubric)
         .environment(\.openURL, OpenURLAction { url in
@@ -228,8 +182,69 @@ struct LoreEntryPage: View {
             model.turn(to: id)
             return .handled
         })
+        .task { howTo = await LoreHowTo.of(entryId) }
         .task { await voice.find(for: entry, in: language) }
         .onDisappear { voice.stop() }
+    }
+
+    private func page(home: LorePlace?, clues: [LoreClue]) -> some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
+            Text(model.sectionName(of: entry).uppercased())
+                .font(DarkFantasyTheme.loreLabel)
+                .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+            Text(entry.title ?? "")
+                .font(language.titleFont)
+                .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+
+            if let recording = voice.recording { listenButton(recording) }
+
+            if entry.hasPicture {
+                LorePicture(id: entryId)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 220)
+            } else if let figure = home?.figureAsset ?? LoreArt.figure(for: entry) {
+                Image(figure)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 190)
+                    .shadow(color: DarkFantasyTheme.loreInkSoft.opacity(0.45), radius: 6, y: 5)
+                    .accessibilityHidden(true)
+            }
+
+            Text(entry.lead ?? "")
+                .font(language.italicFont)
+                .foregroundStyle(DarkFantasyTheme.loreInkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // The place this page is about: the way there, before the story.
+            if let home { seal(home, caption: goThere(home)) }
+            if howTo != nil { LoreHowToLink(language: language) { model.howToStep = 0 } }
+
+            ForEach(Array((entry.text ?? []).enumerated()), id: \.offset) { index, paragraph in
+                let here = clues.filter { LoreBookSource.plain(paragraph).contains($0.words(in: language)) }
+                Text(LoreInk.text(paragraph, clues: here, isFirst: index == 0, language: language, open: model.openIds))
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(here.filter { $0.place != home }) { clue in
+                    seal(clue.place, caption: goThere(clue.place))
+                }
+            }
+
+            if let quote = entry.quote, quote.count == 2 { quoted(quote) }
+
+            if entry.cat == "beasts" { LoreBossSection(entryId: entryId, language: language) }
+
+            if let howTo { LoreHowToSection(game: howTo, language: language) }
+
+            if !ribbons.isEmpty { ribbonList }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, LoreStage.pageFoot)
     }
 
     // MARK: The way there
@@ -390,6 +405,88 @@ struct LoreEntryPage: View {
                 .font(DarkFantasyTheme.loreLabel)
                 .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
         }
+    }
+}
+
+// MARK: - A boss's powers and drops
+
+/// What the Book says a boss does in the fight and leaves behind, read from the
+/// same list his card is drawn from.
+struct LoreBossSection: View {
+    let entryId: String
+    let language: GameLanguage
+    @Environment(AppState.self) private var appState: AppState?
+    @Environment(GameDataCache.self) private var cache: GameDataCache?
+    /// For a Book opened where the cache is not handed down.
+    @State private var fetched: [DungeonInfo] = []
+
+    private var boss: BossInfo? {
+        let cached = cache?.dungeonList ?? []
+        let served = cached.isEmpty ? fetched : cached
+        return (served.isEmpty ? DungeonInfo.fallback : served)
+            .flatMap(\.bosses)
+            .first { LoreKnown.entryId(title: $0.name) == entryId }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            heading(language("His powers", "Что он умеет"))
+            ForEach(BossPower.all) { power in
+                VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                    Text(language(power.name.en, power.name.ru))
+                        .font(language.italicFont)
+                        .foregroundStyle(DarkFantasyTheme.loreRubric)
+                    Text(language(power.text.en, power.text.ru))
+                        .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+
+            let drops = boss.map { $0.trophies + [$0.randomGear].compactMap { $0 } } ?? []
+            if !drops.isEmpty {
+                heading(language("What he drops", "Что с него падает"))
+                ForEach(drops) { loot in row(loot) }
+            }
+        }
+        .task { await fetchDrops() }
+    }
+
+    private func heading(_ words: String) -> some View {
+        Text(words.uppercased())
+            .font(DarkFantasyTheme.loreLabel)
+            .foregroundStyle(DarkFantasyTheme.loreRubric)
+            .padding(.top, LayoutConstants.spaceSM)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func row(_ loot: LootPreview) -> some View {
+        HStack(spacing: LayoutConstants.spaceMS) {
+            if let key = loot.resolvedImageKey, UIImage(named: key) != nil {
+                Image(key)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(loot.name)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(loot.detail)
+                    .font(DarkFantasyTheme.loreLabel)
+                    .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func fetchDrops() async {
+        guard let appState, cache?.dungeonList.isEmpty ?? true,
+              let list = await DungeonService(appState: appState).listDungeons(), !list.isEmpty else { return }
+        fetched = list
+        cache?.cacheDungeonList(list)
     }
 }
 

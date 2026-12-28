@@ -22,7 +22,6 @@ enum APIEndpoints {
     static func buyStatPoints(_ id: String) -> String { "/api/characters/\(id)/buy-stat-points" }
     static func statPurchaseStatus(_ id: String) -> String { "/api/characters/\(id)/buy-stat-points" }
     static func setStance(_ id: String) -> String { "/api/characters/\(id)/stance" }
-    static func changeOrigin(_ id: String) -> String { "/api/characters/\(id)/origin" }
     static func changeAppearance(_ id: String) -> String { "/api/characters/\(id)/appearance" }
     /// GET the portrait frame catalog + ownership; PATCH { frame } to wear / buy one.
     static func characterFrame(_ id: String) -> String { "/api/characters/\(id)/frame" }
@@ -40,7 +39,6 @@ enum APIEndpoints {
     static let pvpResolve = "/api/pvp/resolve"
     static let pvpOpponents = "/api/pvp/opponents"
     static let pvpRevenge = "/api/pvp/revenge"
-    static func pvpRevengeMatch(_ matchId: String) -> String { "/api/pvp/revenge/\(matchId)" }
     static let pvpHistory = "/api/pvp/history"
     // Interactive Combat v1 — feature-flagged on server (INTERACTIVE_COMBAT_V1)
     static let pvpMatchStart = "/api/pvp/match/start"
@@ -70,6 +68,9 @@ enum APIEndpoints {
     static let stash = "/api/stash"
     static let stashDeposit = "/api/stash/deposit"
     static let stashWithdraw = "/api/stash/withdraw"
+    static let stashBuy = "/api/stash/buy"
+    /// The Brood sets of the hero's class: pieces, bonuses, who drops them.
+    static let sets = "/api/sets"
 
     // MARK: - Shop
     static let shopItems = "/api/shop/items"
@@ -99,6 +100,9 @@ enum APIEndpoints {
     static let dungeons = "/api/dungeons"
     static let dungeonsList = "/api/dungeons/list"
     static let worldBeasts = "/api/world/beasts"
+    static let worldDeeds = "/api/world/deeds"
+    static let worldDeedsStart = "/api/world/deeds/start"
+    static let worldDeedsFinish = "/api/world/deeds/finish"
     static let dungeonsStart = "/api/dungeons/start"
     static let dungeonsFight = "/api/dungeons/fight"
     static let dungeonsAbandon = "/api/dungeons/abandon"

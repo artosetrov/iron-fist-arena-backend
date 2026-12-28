@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomInt } from 'crypto'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 const MIN_BET = 50
 const MAX_BET = 1000
@@ -16,6 +18,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const body = await req.json()
     const { character_id, bet_amount } = body
 
@@ -90,7 +95,7 @@ export async function POST(req: NextRequest) {
 
         await tx.user.update({
           where: { id: user.id },
-          data: { gold: { decrement: bet_amount } },
+          data: { gold: { decrement: bet_amount }, ...walletNote('shell_game', character_id) },
         })
 
         const session = await tx.minigameSession.create({

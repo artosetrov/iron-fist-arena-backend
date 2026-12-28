@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
 
 /**
  * GET /api/social/relationship?character_id=xxx&target_id=yyy
@@ -53,6 +54,8 @@ export async function GET(req: NextRequest) {
             { player1Id: characterId, player2Id: targetId },
             { player1Id: targetId, player2Id: characterId },
           ],
+          // The Crossroads has no witnesses: its fights are in nobody's record.
+          matchType: { not: DEED_MATCH_TYPE },
         },
         select: {
           winnerId: true,

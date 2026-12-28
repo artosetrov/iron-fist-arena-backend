@@ -29,37 +29,6 @@ struct HubLogoButton: View {
 
 // MARK: - Screen Layout (uses HubLogoButton)
 
-struct ScreenLayout<Content: View>: View {
-    let title: String
-    let content: Content
-    @Environment(AppState.self) private var appState
-
-    init(title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        ZStack {
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
-            content
-        }
-        .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                HubLogoButton()
-            }
-            .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                Text(title)
-                    .font(DarkFantasyTheme.cardTitle)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-            }
-        }
-    }
-}
-
 // MARK: - Screen Backdrop (a painted room behind a whole screen)
 
 /// The room a screen happens in, painted in the house pen-and-ink style
@@ -75,6 +44,9 @@ struct ScreenBackdrop: View {
         case standard
         /// Free text on the scene (a message thread): a darker middle.
         case text
+        /// A short list over a scene worth seeing (the pigeon loft behind the
+        /// mail): the middle stays open, the rows sit on their own plates.
+        case open
     }
 
     let image: String
@@ -104,6 +76,7 @@ struct ScreenBackdrop: View {
         let o: [Double] = switch scrim {
         case .standard: [0.74, 0.34, 0.40, 0.70, 0.86, 0.94]
         case .text: [0.76, 0.42, 0.56, 0.74, 0.88, 0.95]
+        case .open: [0.76, 0.40, 0.30, 0.40, 0.74, 0.92]
         }
         let at: [CGFloat] = [0, 0.15, 0.36, 0.58, 0.80, 1]
         return zip(o, at).map { Gradient.Stop(color: base.opacity($0), location: $1) }

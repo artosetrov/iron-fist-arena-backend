@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getInventoryConfig } from '@/lib/game/live-config'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: INVENTORY.EXPAND_COST_GOLD } },
+        data: { gold: { decrement: INVENTORY.EXPAND_COST_GOLD }, ...walletNote('inventory_slots', character_id) },
       })
 
       const updatedCharacter = await tx.character.update({

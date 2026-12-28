@@ -7,7 +7,7 @@ Output: Hexbound/Hexbound/Resources/Audio/NPC/<line_id>.m4a + manifest.
 
 Per-speaker treatment: male voices are pitched down and warmed (the art
 direction is grimdark; the stock TTS voices read too clean), every line is
-loudness-normalized to -16 LUFS so NPCs sit at the same level, mono AAC 64k.
+set to -16 LUFS so NPCs sit at the same level, mono AAC 64k.
 """
 import base64, json, os, re, subprocess, sys, tempfile
 
@@ -21,16 +21,27 @@ PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "du
          # The city's residents and the narrator speak raw; the cultist is lowered away from
          # the narrator, the rat is small.
          "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 2.5}
-# Grothmund (Caspian, 2026-12-25): already low, so no pitch-down; more chest, less
-# sparkle and a short cellar echo.
-CELLAR = ("equalizer=f=120:t=q:w=1.1:g=3,equalizer=f=3400:t=q:w=1.4:g=-3,lowpass=f=9000,"
-          "aecho=0.9:0.6:31|53:0.12|0.07")
+# Grotmund is Holden since 2026-12-26: low and dry, and heard on a phone. Caspian before him
+# kept nearly all his level at a 77 Hz fundamental that a phone speaker does not play (Art:
+# «скелета вообще не слышно»). No pitch-down; the rumble off, and the short cellar echo he had.
+CELLAR = "highpass=f=80,lowpass=f=9000,aecho=0.9:0.6:31|53:0.12|0.07"
 WARM = "equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=10000"
 
-def true_peak(path):
-    said = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+# What a phone speaker plays, and how far under the whole line a speaker's speech may sit
+# before a low shelf takes the rest. Only for the voices named here: the others keep their sound.
+SPEECH_BAND = "highpass=f=300,highpass=f=300,"
+SPEECH_UNDER_DB = {"tavern": 6.0}
+TARGET_LUFS = -16.0
+
+
+def loudness(path, before=""):
+    """(integrated LUFS or None for a clip too short to have one, true peak dBFS)."""
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", before + "ebur128=peak=true", "-f", "null", "-"],
                           capture_output=True, text=True).stderr
-    return float(re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", said)[-1])
+    lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", said)
+    peak = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", said)
+    return (float(lufs[-1]) if lufs and float(lufs[-1]) > -70 else None,
+            float(peak[-1]) if peak and peak[-1] != "-inf" else -99.0)
 
 
 def main(src):
@@ -46,23 +57,36 @@ def main(src):
             if lid not in catalog:
                 print("skip unknown", lid); continue
             raw = os.path.join(tmp, lid + ".mp3"); open(raw, "wb").write(data)
-            st = PITCH[catalog[lid]["speaker"]]
+            speaker = catalog[lid]["speaker"]
+            st = PITCH[speaker]
             chain = []
             if st:
                 chain.append(f"rubberband=pitch={2 ** (st / 12):.5f}:formant=preserved")
                 if st < 0: chain.append(WARM)
-            if catalog[lid]["speaker"] == "tavern":
+            if speaker == "tavern":
                 chain.append(CELLAR)
-            chain.append("loudnorm=I=-16:TP=-1.5:LRA=11")
             chain.append("silenceremove=start_periods=1:start_threshold=-50dB")
-            # AAC overshoots the loudnorm ceiling: keep under check_audio_levels' -1 dBFS.
-            chain.append("aresample=44100,alimiter=limit=0.63:level=false")
+            chain.append("aresample=44100")
+            toned = os.path.join(tmp, lid + ".wav")
+            for _ in range(3):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(chain),
+                                "-ac", "1", "-ar", "44100", toned], check=True)
+                lufs = loudness(toned)[0]
+                speech = loudness(toned, SPEECH_BAND)[0]
+                limit = SPEECH_UNDER_DB.get(speaker)
+                if limit is None or lufs is None or speech is None or lufs - speech <= limit + 0.5: break
+                chain.append(f"lowshelf=f=250:g={limit - (lufs - speech):.1f}")
+            # The level is measured and set, not left to one-pass loudnorm: on a line of a second
+            # or two that landed anywhere from -19 to -16 LUFS. A clip too short to measure keeps loudnorm.
+            level = f"volume={TARGET_LUFS - lufs:.2f}dB" if lufs is not None else "loudnorm=I=-16:TP=-1.5:LRA=11"
             out = os.path.join(OUT, lid + ".m4a")
-            # The encoder still pokes through the limiter on some lines: turn those down.
-            for trim in (0, -1, -2, -3):
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", ",".join(chain + [f"volume={trim}dB"]),
+            # AAC overshoots the limiter on some lines: those get a lower ceiling,
+            # to stay under check_audio_levels' -1 dBFS.
+            for ceiling in (0.84, 0.75, 0.67, 0.6, 0.53, 0.47):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", toned, "-af",
+                                f"{level},alimiter=limit={ceiling}:level=false",
                                 "-ac", "1", "-ar", "44100", "-c:a", "aac", "-b:a", "64k", out], check=True)
-                if true_peak(out) <= -1.05: break
+                if loudness(out)[1] <= -1.05: break
     manifest = {}
     for o in catalog.values():
         if os.path.exists(os.path.join(OUT, o["id"] + ".m4a")):

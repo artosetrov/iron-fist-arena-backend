@@ -8,6 +8,7 @@ import { verifyAppleTransaction, internalProductIdFromApple } from '@/lib/apple-
 import { track as trackAnalytics } from '@/lib/analytics'
 import { startOrExtendGemCard } from '@/lib/game/gem-card'
 import { hasPurchased } from '@/lib/game/iap-offers'
+import { walletNote } from '@/lib/wallet-ledger'
 
 function isDuplicateTransactionError(error: unknown): boolean {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
@@ -275,7 +276,7 @@ export async function POST(req: NextRequest) {
       operations.push(
         prisma.user.update({
           where: { id: user.id },
-          data: userUpdate,
+          data: { ...userUpdate, ...walletNote('iap') },
         })
       )
     }

@@ -588,6 +588,9 @@ export const DICE = {
    * shield of this share of his full health. Not in PvP (MAGE_WARD_2026-12-25.md).
    */
   MAGE_WARD: 0.2,
+  /** The same for a rogue: against monsters he had a warrior's fight without his
+   *  armor or healing (WARRIOR_ROGUE_VS_BOSSES_2026-12-27.md). */
+  ROGUE_WARD: 0.15,
 } as const;
 
 // --- Dungeon laps (2026-12-25) ---
@@ -805,6 +808,22 @@ export const GEM_COSTS = {
   UPGRADE_PROTECTION: 40,       // v3: 50 → 40. With downgrade-on-fail at +9/+10 (UPGRADE_DOWNGRADE_LEVELS) the scroll has higher utility, so the price drop keeps the EV positive for the player.
 } as const;
 
+// --- Binding a guest's hero to an account (Art, 2026-12-27; rules in guest-bind.ts) ---
+export const GUEST_BIND = {
+  /** About ten arena wins: a hero of level 3 dresses in five uncommon pieces. */
+  GIFT_GOLD: 1500,
+  /** The day's first full stamina refill, or a second slot in the mine. */
+  GIFT_GEMS: 50,
+  /** The game offers the gift by itself from this level. */
+  INVITE_LEVEL: 3,
+  /** From this level a guest goes no further, and there is no gift. */
+  WALL_LEVEL: 5,
+  /** YYYYMMDD the wall stands from; 0 = no wall. Set once the app that shows it is out. */
+  WALL_FROM_DAY: 0,
+  /** Days the guests from before the wall keep the gift and the road. */
+  GRACE_DAYS: 7,
+} as const;
+
 // --- Stat Point Purchase (escalating daily cost) ---
 export const STAT_PURCHASE = {
   ESCALATION: [15, 20, 30, 45, 65] as readonly number[],
@@ -824,6 +843,17 @@ export const INVENTORY = {
   /** Derived hard ceiling — equals the maximum any character can ever reach. */
   MAX_SLOTS: 28 + 3 * 10, // = 58
 } as const;
+
+// --- The shared chest (Art, 2026-12-27) ---
+// One per account, bought for gold. A bigger one costs the difference: what was
+// paid for the old one counts. Tier = index + 1 (`stash_chests.tier`). The
+// migration 20261227_bought_chest knows these sizes.
+export const STASH_CHESTS = [
+  { key: 'pauper', name: "Pauper's Crate", slots: 20, price: 1500 },
+  { key: 'traveler', name: "Traveler's Case", slots: 40, price: 6000 },
+  { key: 'bone', name: 'Bone Chest', slots: 70, price: 18000 },
+  { key: 'gem', name: 'Gem Vault', slots: 100, price: 45000 },
+] as const;
 
 // --- Extra PvP combat ---
 export const EXTRA_PVP = {

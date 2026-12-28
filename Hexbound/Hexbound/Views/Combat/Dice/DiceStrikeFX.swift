@@ -418,11 +418,6 @@ struct DiceShieldShatter: View {
     }
 }
 
-/// Shield shades, named for what they do here.
-private enum DiceFXColors {
-    static let shieldDeep = DarkFantasyTheme.diceGuardBottom
-}
-
 // MARK: - Throw cue
 
 /// Three big gold chevrons that stay put while a light wave runs up them

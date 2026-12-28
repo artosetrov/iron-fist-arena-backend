@@ -277,6 +277,7 @@ struct SettingsGraphicsPage: View {
             sharpness
             SettingsLeverRow(icon: "icon-flame", title: language("Weather, sparks", "Погода и искры"),
                              note: language("Rain, fog, embers", "Дождь, туман, угли"), isOn: $vm.graphics.weather)
+            skyPlate
             SettingsLeverRow(icon: "icon-losses", title: language("Screen shake", "Тряска экрана"),
                              note: language("On heavy hits", "От ударов"), isOn: $vm.graphics.shake)
             SettingsLeverRow(icon: "icon-frost", title: language("Ease off when hot", "Беречь при нагреве"),
@@ -305,6 +306,63 @@ struct SettingsGraphicsPage: View {
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceMS)
         .background { Image("settings-key-tall").resizable() }
+    }
+
+    /// Which sky hangs over the city and the land outside its wall: the hour's
+    /// own, or one the player keeps. Asleep while the weather is off.
+    private var skyPlate: some View {
+        let title = language("Sky", "Небо")
+        let kept = vm.graphics.sky
+        let rows: [[CityWeather?]] = [[nil, .skullMoon, .storm], [.bloodMoon, .hexFog, .boneAsh]]
+        return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
+            HStack(spacing: LayoutConstants.spaceMS) {
+                SettingsPorthole(icon: "icon-bolt")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .font(language.machineText)
+                        .foregroundStyle(DarkFantasyTheme.machineIvory)
+                    Text(skyName(kept) + language(" · city and world", " · город и мир"))
+                        .font(language.machineNote)
+                        .foregroundStyle(DarkFantasyTheme.machineNote)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            ForEach(rows.indices, id: \.self) { row in
+                HStack(spacing: LayoutConstants.space2XS) {
+                    ForEach(rows[row].indices, id: \.self) { column in
+                        let choice = rows[row][column]
+                        SettingsOptionKey(title: skyKey(choice), font: language.machineText, sinks: false,
+                                          isOn: kept == choice) { vm.graphics.sky = choice }
+                            .accessibilityLabel(title + ", " + skyName(choice))
+                    }
+                }
+            }
+        }
+        .padding(LayoutConstants.spaceMS)
+        .background {
+            // The plate is taller than it was forged: its rim keeps its width.
+            Image("settings-key-tall")
+                .resizable(capInsets: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20), resizingMode: .stretch)
+        }
+        .colorMultiply(vm.graphics.weather ? DarkFantasyTheme.machineLit : DarkFantasyTheme.machineAsleep)
+        .disabled(!vm.graphics.weather)
+    }
+
+    /// What fits on a key.
+    private func skyKey(_ sky: CityWeather?) -> String {
+        switch sky {
+        case .none: language("By hour", "По часам")
+        case .skullMoon: language("Moon", "Луна")
+        case .storm: language("Storm", "Гроза")
+        case .bloodMoon: language("Blood", "Кровь")
+        case .hexFog: language("Fog", "Туман")
+        case .boneAsh: language("Ash", "Пепел")
+        }
+    }
+
+    /// The sky's whole name, as the city says it.
+    private func skyName(_ sky: CityWeather?) -> String {
+        sky.map { language.city($0.name) } ?? language("By the hour", "По часам")
     }
 
     private func name(_ preset: SettingsViewModel.Preset) -> String {

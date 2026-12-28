@@ -2,14 +2,15 @@ import SwiftUI
 
 /// What the hero steps into (Art, 2026-12-22: the old backdrop was a 768 px
 /// landscape blown up 3.4×, "пиксельный и размытый"). A painted scene in
-/// layers, native at @3x: the avenue to the coliseum under the blood moon,
-/// the city gate the camera walks through, and two braziers. Everything that
-/// moves or shines is code: the camera, fire, crows, mist, embers, light.
+/// layers, native at @3x: the avenue to the coliseum under the blood moon and
+/// two braziers. The city gate is behind us by now: the hero select stands
+/// before it and ENTER walks through it (`GateScene`, 2026-12-26). Everything
+/// that moves or shines is code: the camera, fire, crows, mist, embers, light.
 ///
 /// Equatable: until the veil closes it is handed a clock that stands still, so
 /// the rift in front of it does not pay for a scene nobody sees.
 struct GateArrivalBackdrop: View, Equatable {
-    /// Seconds since ENTER (the rift's clock).
+    /// Seconds since the gate started to open (the rift's clock).
     let s: Double
     let veilStart: Double
     /// When the hero touches the dais.
@@ -23,8 +24,9 @@ struct GateArrivalBackdrop: View, Equatable {
     private static let moon = CGPoint(x: 0.5, y: 0.262)
     private static let lanterns = [CGPoint(x: 0.364, y: 0.577), CGPoint(x: 0.604, y: 0.568)]
 
-    /// The painting fills the screen, centred.
-    private static func paintingRect(in size: CGSize) -> CGRect {
+    /// The painting fills the screen, centred. `GateScene` shows it through the gate
+    /// in the same place, so nothing jumps when the veil closes.
+    static func paintingRect(in size: CGSize) -> CGRect {
         let h = max(size.height, size.width / imageAspect)
         let w = h * imageAspect
         return CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)
@@ -77,13 +79,6 @@ struct GateArrivalBackdrop: View, Equatable {
             brazier(side: 1)
 
             Canvas { ctx, _ in drawEmbers(&ctx) }
-
-            // The arch is painted wider than the screen. Pinned to the screen's
-            // size so it can't widen the stack: while it showed, every layer
-            // drawn in screen points (the class ring, the braziers, the embers)
-            // sat half that overflow to the left of the hero (Art, 2026-12-22).
-            gate(age: age)
-                .frame(width: size.width, height: size.height)
         }
         .frame(width: size.width, height: size.height)
         .clipped()
@@ -137,24 +132,6 @@ struct GateArrivalBackdrop: View, Equatable {
             .frame(width: h * 1.9, height: h * 1.9)
             .blendMode(.plusLighter)
             .position(x: coal.x, y: coal.y - h * 0.3)
-        }
-    }
-
-    // MARK: The gate
-
-    /// The arch slides past the camera as the hero walks in.
-    @ViewBuilder
-    private func gate(age: Double) -> some View {
-        let p = GateRift.clamp01(age / 1.9)
-        if p < 1 {
-            let h = max(size.height, size.width * 2720 / 1530)
-            GateArt.image("arrival-gate-arch")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: h * 1530 / 2720, height: h)
-                .scaleEffect(CGFloat(1 + 1.15 * p * p), anchor: UnitPoint(x: 0.5, y: 0.62))
-                .brightness(-0.12 - 0.3 * p)
-                .opacity(1 - GateRift.clamp01((p - 0.82) / 0.18))
         }
     }
 
@@ -289,10 +266,11 @@ struct GateArrivalBackdrop: View, Equatable {
 /// What ENTER needs, made ready while the player still looks at the gate (Art,
 /// 2026-12-25: "the portal, then the city gate, and the game stutters"). The
 /// paintings used to be unpacked on the main thread on their first frame, and the
-/// shaders compiled in the middle of the rift.
+/// shaders compiled in the middle of the ceremony. The gate's own layers
+/// (`CityGate/citygate-*`) are on the screen from the start and need no warming.
 @MainActor
 enum GateArt {
-    private static let names = ["bg-arrival-city", "arrival-gate-arch", "arrival-brazier",
+    private static let names = ["bg-arrival-city", "arrival-brazier",
                                 "arrival-crow-1", "arrival-crow-2", "arrival-crow-3", "arrival-crow-4",
                                 "fx-ring", "fx-dust-1", "fx-dust-2", "fx-sparks"]
     private static var ready: [String: UIImage] = [:]
@@ -307,12 +285,12 @@ enum GateArt {
                 ready[name] = unpacked
             }
             guard #available(iOS 18.0, *) else { return }
-            let color = DarkFantasyTheme.gold
-            try? await ShaderLibrary.gatePortal(.float2(0, 0), .float(1), .float(0), .color(color)).compile(as: .colorEffect)
-            try? await ShaderLibrary.gateSwirl(.float2(0, 0), .float(1), .float(0), .float2(0, 0)).compile(as: .distortionEffect)
             try? await ShaderLibrary.brazierFire(.float2(1, 1), .float(0), .float(0)).compile(as: .colorEffect)
         }
     }
+
+    /// The gate does not open before these are in (`CharacterSelectionViewModel.beginLoading`).
+    static func finishLoading() async { await loading?.value }
 
     /// About 40 MB unpacked: gone as soon as the hero is in the city.
     static func release() {
@@ -344,5 +322,326 @@ private struct BrazierNearSide: Shape {
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         p.closeSubpath()
         return p
+    }
+}
+
+// MARK: - The city gate (hero select, and ENTER)
+
+/// Everything of the gate that ENTER moves (`CharacterSelectionView.openGate`). Each
+/// beat flips a value here inside `withAnimation`: nothing is computed per frame.
+struct GateMotion: Equatable {
+    /// The portcullis: 0 on the threshold, 1 where it is painted, up in its slot.
+    var rise: CGFloat = 0
+    /// The lock letting go, in points.
+    var jolt: CGFloat = 0
+    /// The door leaves, degrees inwards.
+    var doors: Double = 0
+    /// The dark of the hero select lifting as the light comes through.
+    var light: Double = 0
+    /// What the eye gets first between the leaves, before it can see the city.
+    var glare: Double = 0
+    var rays: Double = 0
+    /// The hero's card has left its seat.
+    var cardGone = false
+    /// The city is behind shut doors until ENTER: drawn only from then on.
+    var cityShown = false
+    /// The camera going through the arch, and the arch gone past it.
+    var push: CGFloat = 0
+    var gone = false
+    var bloom: Double = 0
+    /// The gate shaking, in points.
+    var kick: CGFloat = 0
+    /// Sparks where the portcullis catches on the jambs: at which height (a share of
+    /// the way up), on the screen at all, and burnt out.
+    var sparksAt: CGFloat = 0
+    var sparksLit = false
+    var sparksSpent = true
+    var crowsOut = false
+    var crowsGone = false
+}
+
+/// Where the city gate's layers lie on the screen (the Gate of Trials has its own
+/// `GateLayout`, in `TutorialView`). The painting is 1530×2720 px and is
+/// drawn as tall as the screen, centred; the numbers are printed by
+/// `scripts/gate_portcullis_assets.py`.
+struct CityGateLayout {
+    let size: CGSize
+    /// Points per pixel of the painting.
+    private let unit: CGFloat
+    private let origin: CGPoint
+
+    init(size: CGSize) {
+        self.size = size
+        let height = max(size.height, size.width * 2720 / 1530)
+        unit = height / 2720
+        origin = CGPoint(x: (size.width - 1530 * unit) / 2, y: (size.height - height) / 2)
+    }
+
+    private func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+        CGRect(x: origin.x + x * unit, y: origin.y + y * unit, width: width * unit, height: height * unit)
+    }
+
+    var arch: CGRect { rect(0, 0, 1530, 2720) }
+    var soffit: CGRect { rect(300, 240, 930, 500) }
+    /// Lowered. Raised it hangs `travel` higher, where it was painted.
+    var portcullis: CGRect { rect(287, 140, 955, 2550) }
+    var travel: CGFloat { 2112 * unit }
+    /// The leaves are wider than the doorway: their hinge side stands behind the jamb.
+    var leftLeaf: CGRect { rect(221, 286, 543, 2434) }
+    var rightLeaf: CGRect { rect(764, 286, 543, 2434) }
+    /// Where the hinge is across a leaf, from its outer edge: at the jamb's own edge.
+    static let hinge: CGFloat = 0.2
+    /// The middle of the doorway: where the light comes from.
+    var doorway: CGPoint { CGPoint(x: origin.x + 764.5 * unit, y: origin.y + 1300 * unit) }
+}
+
+/// The city gate the hero select stands before (Art, 2026-12-26: "не каменная стена, а
+/// решётка ворот… или ворота"; it replaced the crypt wall and the rift): the arch the
+/// arrival used to walk through, now shut — door leaves and a portcullis painted for
+/// it, the arch's soffit, the stonework in front. ENTER hauls the portcullis up and swings the
+/// leaves in (`GateMotion`); behind them is the arrival's own avenue, in the same
+/// place, so the gate we stand before is the gate we come out of. No shader and no
+/// per-frame drawing: painted layers moved by offset, rotation, scale and opacity.
+struct GateScene: View {
+    let size: CGSize
+    let motion: GateMotion
+
+    var body: some View {
+        let layout = CityGateLayout(size: size)
+        ZStack {
+            DarkFantasyTheme.bgAbyss
+
+            // Far away, the avenue does not grow as we walk up to the arch: it stays
+            // where `GateArrivalBackdrop` takes it over.
+            if motion.cityShown { beyond }
+
+            ZStack {
+                leaf("citygate-leaf-left", layout.leftLeaf, isLeft: true)
+                leaf("citygate-leaf-right", layout.rightLeaf, isLeft: false)
+                piece("citygate-soffit", layout.soffit)
+                // Iron in its slot: darker than the stone it hangs in.
+                piece("citygate-portcullis", layout.portcullis)
+                    .colorMultiply(Color(white: 0.8))
+                    .offset(y: -(motion.rise * layout.travel + motion.jolt))
+                piece("citygate-arch", layout.arch)
+                sparks(layout)
+            }
+            .frame(width: size.width, height: size.height)
+            // The arch slides past the camera as we walk in.
+            .scaleEffect(1 + 2.6 * motion.push, anchor: UnitPoint(x: 0.5, y: 0.62))
+            .opacity(motion.gone ? 0 : 1)
+
+            // The hero select's dark ("not so bright — all the focus on the card",
+            // Art, 2026-12-20), lifting as the light comes through the gate.
+            DarkFantasyTheme.bgAbyss.opacity(0.5 * (1 - 0.8 * motion.light))
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.1), location: 0.22),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.35), location: 0.48),
+                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.74),
+                    .init(color: DarkFantasyTheme.bgAbyss, location: 1)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .opacity(1 - 0.75 * motion.light)
+
+            light(layout)
+        }
+        .frame(width: size.width, height: size.height)
+        .offset(x: motion.kick * 0.6, y: motion.kick)
+        .clipped()
+    }
+
+    /// One painted layer in its place.
+    private func piece(_ name: String, _ rect: CGRect) -> some View {
+        Image(decorative: name)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: rect.width, height: rect.height)
+            .position(x: rect.midX, y: rect.midY)
+    }
+
+    /// One leaf on its hinge; it swings away from the viewer and into shadow
+    /// (as the Gate of Trials' doors do, `TutorialView.leaf`). The hinge is at the
+    /// jamb, not at the leaf's edge: open, the leaf is seen edge-on along the passage.
+    private func leaf(_ name: String, _ rect: CGRect, isLeft: Bool) -> some View {
+        Image(decorative: name)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: rect.width, height: rect.height)
+            .brightness(-0.3 * motion.doors / GateRift.doorsOpen)
+            .rotation3DEffect(.degrees(isLeft ? motion.doors : -motion.doors),
+                              axis: (x: 0, y: 1, z: 0),
+                              anchor: UnitPoint(x: isLeft ? CityGateLayout.hinge : 1 - CityGateLayout.hinge, y: 0.5),
+                              perspective: 0.55)
+            .position(x: rect.midX, y: rect.midY)
+    }
+
+    /// The avenue behind the doors, where `GateArrivalBackdrop` will show it, under
+    /// the light that blinds before the eye can see it.
+    private var beyond: some View {
+        let rect = GateArrivalBackdrop.paintingRect(in: size)
+        return ZStack {
+            GateArt.image("bg-arrival-city")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: rect.width, height: rect.height)
+                .position(x: rect.midX, y: rect.midY)
+            DarkFantasyTheme.bgAbyss.opacity(0.26)
+            RadialGradient(
+                colors: [DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateEmber, DarkFantasyTheme.danger.opacity(0.9)],
+                center: UnitPoint(x: 0.5, y: 0.4),
+                startRadius: 0,
+                endRadius: size.height * 0.62
+            )
+            .opacity(motion.glare)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    /// What the open gate throws into the air in front of it.
+    @ViewBuilder
+    private func light(_ layout: CityGateLayout) -> some View {
+        let side = size.height * 0.9
+        RadialGradient(
+            colors: [DarkFantasyTheme.gateSealLight.opacity(0.5), DarkFantasyTheme.gateEmber.opacity(0.18), .clear],
+            center: UnitPoint(x: 0.5, y: layout.doorway.y / max(size.height, 1)),
+            startRadius: 0,
+            endRadius: size.height * 0.5
+        )
+        .blendMode(.plusLighter)
+        .opacity(motion.rays)
+        GateRays(side: side)
+            .frame(width: side, height: side)
+            .position(x: size.width / 2, y: layout.doorway.y - size.height * 0.1)
+            .blendMode(.plusLighter)
+            .opacity(0.5 * motion.rays)
+    }
+
+    /// Iron on stone: a spark at each jamb where the frame catches.
+    @ViewBuilder
+    private func sparks(_ layout: CityGateLayout) -> some View {
+        if motion.sparksLit {
+            let grille = layout.portcullis
+            let y = max(grille.maxY - motion.sparksAt * layout.travel - grille.width * 0.2, layout.soffit.maxY)
+            ForEach([-1.0, 1.0], id: \.self) { side in
+                GateArt.image("fx-sparks")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 44, height: 44)
+                    .scaleEffect(motion.sparksSpent ? 1.3 : 0.4)
+                    .opacity(motion.sparksSpent ? 0 : 1)
+                    .position(x: grille.midX + CGFloat(side) * grille.width * 0.47, y: y)
+            }
+        }
+    }
+}
+
+/// Shafts of light through the gate: one angular gradient under a round mask. Still.
+private struct GateRays: View {
+    let side: CGFloat
+
+    private static let stops: [Gradient.Stop] = {
+        var stops: [Gradient.Stop] = []
+        let count = 22
+        let step = 1.0 / Double(count)
+        for i in 0..<count {
+            let from = Double(i) * step
+            let width = 0.25 + 0.5 * GateRift.hash(i, 51)
+            let strength = 0.35 + 0.65 * GateRift.hash(i, 52)
+            stops.append(Gradient.Stop(color: .clear, location: from))
+            stops.append(Gradient.Stop(color: DarkFantasyTheme.gateSealLight.opacity(strength), location: from + step * width * 0.5))
+            stops.append(Gradient.Stop(color: .clear, location: from + step * width))
+        }
+        stops.append(Gradient.Stop(color: .clear, location: 1))
+        return stops
+    }()
+
+    var body: some View {
+        AngularGradient(gradient: Gradient(stops: Self.stops), center: .center)
+            .mask(
+                RadialGradient(
+                    stops: [
+                        Gradient.Stop(color: .clear, location: 0),
+                        Gradient.Stop(color: .white, location: 0.22),
+                        Gradient.Stop(color: .clear, location: 1)
+                    ],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: side / 2
+                )
+            )
+    }
+}
+
+/// What ENTER puts in front of the hero: the crows that burst out of the gate over
+/// our heads, and the light we walk into. Blocks the screen while the gate opens.
+struct GateOpeningOverlay: View {
+    let motion: GateMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let nest = CGPoint(x: size.width / 2, y: CityGateLayout(size: size).doorway.y - size.height * 0.1)
+            ZStack {
+                ForEach(0..<7, id: \.self) { index in
+                    crow(index, from: nest)
+                }
+                RadialGradient(
+                    colors: [.white, DarkFantasyTheme.gateSealLight, DarkFantasyTheme.gateEmber.opacity(0)],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: size.height * 0.75
+                )
+                .opacity(motion.bloom)
+            }
+            .frame(width: size.width, height: size.height)
+        }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .allowsHitTesting(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The gate opens.")
+    }
+
+    /// One crow: out of the doorway, fanning up and past the camera, bigger all the way.
+    private func crow(_ index: Int, from nest: CGPoint) -> some View {
+        let h1 = GateRift.hash(index, 31), h2 = GateRift.hash(index, 32)
+        let angle: Double = (-165 + 150 * Double(index) / 6 + (h1 - 0.5) * 16) * .pi / 180
+        let reach: Double = motion.crowsOut ? 670 : 30
+        let grown: CGFloat = motion.crowsOut ? 5.5 : 0.28
+        let x = nest.x + CGFloat(cos(angle) * reach)
+        let y = nest.y + CGFloat((h2 - 0.5) * 60 + sin(angle) * reach * 0.8)
+        let delay = Double(index) * 0.045
+        let seen = motion.crowsOut && !motion.crowsGone
+        // The 60 pt frames are drawn bigger than they were painted only in the last
+        // moments, fading, right at the camera: the size the prototype was approved at.
+        return GateCrow(index: index, flying: seen)
+            .frame(width: 60, height: 60)
+            .scaleEffect(x: cos(angle) < 0 ? -grown : grown, y: grown)
+            .position(x: x, y: y)
+            .animation(.timingCurve(0.55, 0, 0.9, 0.5, duration: 0.8).delay(delay), value: motion.crowsOut)
+            // In at once, out slowly: not on the flight's curve.
+            .opacity(seen ? 1 : 0)
+            .animation(seen ? Animation.easeOut(duration: 0.08).delay(delay) : Animation.easeIn(duration: 0.22).delay(delay), value: seen)
+    }
+}
+
+/// A crow beating its wings, dark against the light (the arrival's own four frames).
+private struct GateCrow: View {
+    let index: Int
+    /// The wings beat only while the crow is on the screen.
+    let flying: Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 12, paused: !flying)) { timeline in
+            let beat = Int(timeline.date.timeIntervalSinceReferenceDate * 12) + index
+            GateArt.image("arrival-crow-\(beat % 4 + 1)")
+                .resizable()
+                .interpolation(.high)
+                .colorMultiply(Color(white: 0.5))
+        }
     }
 }

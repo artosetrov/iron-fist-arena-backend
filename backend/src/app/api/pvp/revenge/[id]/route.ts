@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
@@ -27,6 +28,7 @@ import { goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { claimRevenge, REVENGE_USED } from '@/lib/game/revenge-claim'
+import { walletNote } from '@/lib/wallet-ledger'
 
 function isFirstWinOfDay(firstWinDate: Date | null): boolean {
   if (!firstWinDate) return true
@@ -54,6 +56,9 @@ export async function POST(
   }
 
   try {
+    const walled = await refuseWalledGuest(user.id)
+    if (walled) return walled
+
     const [STAMINA, GOLD_REWARDS, XP_REWARDS, FIRST_WIN_BONUS] = await Promise.all([
       getStaminaConfig(),
       getGoldRewardsConfig(),
@@ -251,8 +256,8 @@ export async function POST(
       })
       await tx.character.update({ where: { id: defender.id }, data: defenderUpdate })
       // Gold rewards on user level (shared wallet)
-      await tx.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward } } })
-      await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward } } })
+      await tx.user.update({ where: { id: attacker.userId }, data: { gold: { increment: goldReward }, ...walletNote('fight_revenge', attacker.id) } })
+      await tx.user.update({ where: { id: defender.userId }, data: { gold: { increment: defenderGoldReward }, ...walletNote('fight_defense', defender.id) } })
       const pvpMatch = await tx.pvpMatch.create({
         data: {
           player1Id: attacker.id,

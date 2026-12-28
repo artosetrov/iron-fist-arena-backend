@@ -30,6 +30,9 @@ struct CombatResultDetailView: View {
     @State private var fightCounted = false
     /// This fight's reward went on the hero (once, when the result is the server's).
     @State private var rewardsSettled = false
+    /// The hero has come back from the server since this fight: only then does
+    /// "Next fight" say what it costs (the free fights used are the server's count).
+    @State private var heroIsServers = false
 
     /// Where this fight's reward went, for the reward cells: the gold balance
     /// and the level bar the XP fills. Read once, right after the reward is on
@@ -51,6 +54,12 @@ struct CombatResultDetailView: View {
 
     private var source: String {
         combatData?.source ?? "training"
+    }
+
+    /// A duel against another player's hero: the arena's, a challenge, or the
+    /// fight of a place beyond the wall ("deed", the Crossroads).
+    private var isDuel: Bool {
+        source == "arena" || source == "pvp" || source == "challenge" || source == "deed"
     }
 
     /// Estimate enemy remaining HP from combat log to detect near-miss losses.
@@ -77,7 +86,7 @@ struct CombatResultDetailView: View {
         if hpPercent < 0.10 {
             return "So close! Enemy had \(estimatedEnemyHp) HP left"
         } else if hpPercent < 0.25 {
-            return "Almost there! A bit more and you'd win"
+            return "Almost there! One more push"
         }
         return nil
     }
@@ -102,12 +111,19 @@ struct CombatResultDetailView: View {
             if !fightCounted {
                 fightCounted = true
                 appState.fightsSinceSessionSummary += 1
+                // The result's sound and the musical sting over it (M4/M5 in
+                // SOUND_CATALOG.md), once for the card: they used to play again
+                // every time it came back from under another screen. A win on
+                // the dice table has had its horn under the emblem a moment
+                // ago, and the card says nothing over it.
+                if !isWin {
+                    SFXManager.shared.play(.battleDefeat)
+                    AudioManager.shared.playSting("defeat-sting.mp3")
+                } else if !AudioManager.shared.victoryHasJustSounded {
+                    SFXManager.shared.play(.battleVictory)
+                    AudioManager.shared.playVictorySting()
+                }
             }
-            // Play victory/defeat SFX
-            SFXManager.shared.play(isWin ? .battleVictory : .battleDefeat)
-            // ...and the musical sting over it. Both tracks were written for
-            // this screen (M4/M5 in SOUND_CATALOG.md) and had never played.
-            AudioManager.shared.playSting(isWin ? "victory-fanfare.mp3" : "defeat-sting.mp3")
             // A dice duel opens on a provisional result while the server
             // settles it; its reward goes on the hero when the answer lands.
             if !appState.combatSettling { settleRewards() }
@@ -189,6 +205,7 @@ struct CombatResultDetailView: View {
         Task {
             let charService = CharacterService(appState: appState)
             await charService.loadCharacter()
+            heroIsServers = charService.loadedFromServer
         }
         runXpBarAnimation()
     }
@@ -228,6 +245,12 @@ struct CombatResultDetailView: View {
                         appState.mainPath.append(AppRoute.guildHall)
                     }
                 }))
+            } else if isWin {
+                // A win asks for the next one, and says what it costs: the
+                // same way back to the opponents (the spoils card, 2026-12-26).
+                buttons.append(ResultButton(title: "Next fight", caption: nextFightNote, style: .primary, action: {
+                    goBack()
+                }))
             } else {
                 buttons.append(ResultButton(title: "Back to Arena", icon: GameIcon.battle, style: .primary, action: {
                     goBack()
@@ -244,11 +267,12 @@ struct CombatResultDetailView: View {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
             buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
-                if source == "dungeon" {
+                if source == "dungeon" || source == "deed" {
                     // A hunt on the world map (the server files it under "dungeon";
-                    // bosses go back to their own room and never come here): the
-                    // map it started from is still under this screen. It used to
-                    // throw the hunter out to the city (audit 2026-12-25).
+                    // bosses go back to their own room and never come here), or the
+                    // fight of a place there ("deed"): the map it started from is
+                    // still under this screen. It used to throw the hunter out to
+                    // the city (audit 2026-12-25).
                     backToWhereItStarted()
                 } else if appState.currentCharacter != nil {
                     appState.leaveCombatToHub()
@@ -310,7 +334,7 @@ struct CombatResultDetailView: View {
 
         // Build combat log entries (PvP / Arena only — dungeon rewards hide it)
         let combatLogEntries: [CombatLogSummaryEntry] = {
-            guard let data = combatData, source == "arena" || source == "pvp" || source == "challenge" else {
+            guard let data = combatData, isDuel else {
                 return []
             }
             let playerId = data.player.id
@@ -337,6 +361,9 @@ struct CombatResultDetailView: View {
         // panel laid out as it will be (gold, XP, rating, the level bar), hidden
         // until the real amounts count up. (`after` needs a gain to draw a bar.)
         let pending = appState.combatSettling
+        // A won fight on the arena's frame: the spoils card. Its notice stands
+        // in for the illustration's subject and the title, and it has no stars.
+        let spoils = spoilsInfo(res, family: card.family, pending: pending)
         let pendingLevel: RewardCellLevel? = pending
             ? appState.currentCharacter.flatMap { RewardCellLevel.after(level: $0.level, xp: $0.experience ?? 0, gained: 1) }
             : nil
@@ -346,10 +373,11 @@ struct CombatResultDetailView: View {
             title: isWin ? "Victory!" : "Defeat",
             subtitle: nearMissSubtitle,
             illustrationImage: nil,
-            starConditions: starConditions,
+            starConditions: spoils == nil ? starConditions : nil,
             goldReward: res.goldReward ?? (pending ? 1 : nil),
             xpReward: res.xpReward ?? (pending ? 1 : nil),
-            ratingChange: res.ratingChange ?? (pending ? 1 : nil),
+            // A place beyond the wall has no rating: no cell is kept for it.
+            ratingChange: source == "deed" ? nil : res.ratingChange ?? (pending ? 1 : nil),
             firstWinBonus: res.firstWinBonus == true,
             xpBefore: xpBeforeValue,
             xpNeeded: xpNeededValue,
@@ -373,16 +401,20 @@ struct CombatResultDetailView: View {
             duel: duelInfo(res),
             cardFamily: card.family,
             cardTier: card.tier,
-            cardArt: card.art,
-            rewardsPending: pending
+            cardArt: spoils == nil ? card.art : RewardCardArt(subject: .none),
+            rewardsPending: pending,
+            spoils: spoils
         )
     }
 
     // MARK: - Reward card
 
     /// Where the fight was, what it was worth, who won it.
-    /// Arena / PvP / challenge: the arena frame in the player's ladder tier, the
-    /// winner painted big: your hero on a victory (Art, 2026-12-24), the rival on a defeat. Dungeon fights (boss and rush fights show their own
+    /// Arena / PvP / challenge: the arena frame in the player's ladder tier. A
+    /// defeat shows the winner painted big, the rival. A victory is the spoils
+    /// card (`spoilsInfo`, 2026-12-26): the beaten rival on a bounty notice, and
+    /// the art returned here is not drawn (until then it was your own hero,
+    /// Art, 2026-12-24). Dungeon fights (boss and rush fights show their own
     /// result screens now; kept for any that still land here): the dungeon frame
     /// at the enemy's level, the boss on its lair.
     /// Anything else (training, bots): the arena frame, the gold and XP set the tier.
@@ -399,7 +431,7 @@ struct CombatResultDetailView: View {
             : rival
 
         switch source {
-        case "arena", "pvp", "challenge":
+        case "arena", "pvp", "challenge", "deed":
             let rating: Int? = res.ratingAfter ?? appState.currentCharacter?.pvpRating
             let tier: RewardCardTier? = rating.map { RewardCardTier(rankKey: PvPLadder.current.rank(for: $0).key) }
             return (.arena, tier, winner)
@@ -415,15 +447,69 @@ struct CombatResultDetailView: View {
         }
     }
 
+    // MARK: - Spoils card
+
+    /// A won fight on the arena's frame (arena, PvP, a challenge, training):
+    /// who was beaten and where the rating stands now. Nil for a loss and for
+    /// dungeon fights, which keep their own cards.
+    /// `pending`: the server is still counting (a dice duel). The medallion and,
+    /// when the hero's record says this is the day's first win, the ribbon keep
+    /// their room, hidden, so the card does not grow when the answer lands.
+    private func spoilsInfo(_ res: CombatResultInfo, family: RewardCardFamily, pending: Bool) -> ArenaSpoilsInfo? {
+        guard isWin, family == .arena, let data = combatData else { return nil }
+        let enemy = data.enemy
+        let hero = appState.currentCharacter
+        let ranked = source == "arena" || source == "pvp"
+        let change = res.ratingChange ?? 0
+        // The server's own figure first; the hero already carries the change
+        // for arena / pvp fights (see `duelInfo`).
+        let ratingAfter: Int?
+        if change != 0 {
+            ratingAfter = res.ratingAfter ?? hero?.pvpRating
+        } else if pending, ranked {
+            ratingAfter = hero?.pvpRating
+        } else {
+            ratingAfter = nil
+        }
+        return ArenaSpoilsInfo(
+            rivalName: enemy.characterName,
+            rivalLevel: enemy.level,
+            rivalClass: enemy.characterClass,
+            rivalSkinKey: enemy.avatar,
+            rivalSeed: enemy.id,
+            ratingAfter: ratingAfter,
+            firstWin: FirstWinMultipliers(
+                gold: cache.gameConfig?.firstWinGoldMult ?? AppConstants.firstWinMultiplier,
+                xp: cache.gameConfig?.firstWinXpMult ?? AppConstants.firstWinMultiplier
+            ),
+            holdsFirstWinRoom: pending && ranked && hero?.firstWinToday == false,
+            onViewRival: duelInfo(res)?.onViewRival
+        )
+    }
+
+    /// What the next arena fight costs, under "Next fight": the free fights
+    /// left today as the arena words them, else the stamina. Both figures are
+    /// the server's (the hero, the game config). Until the hero has come back
+    /// from the server after this fight the count of free fights is the one
+    /// from before it, so nothing is said.
+    private var nextFightNote: String? {
+        guard heroIsServers, let hero = appState.currentCharacter else { return nil }
+        let limit = cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay
+        let left = limit - (hero.freePvpToday ?? 0)
+        if left > 0 {
+            return "\(left) of \(limit) free today"
+        }
+        let cost = cache.gameConfig?.pvpStaminaCost ?? AppConstants.pvpStaminaCost
+        return "\(cost) stamina"
+    }
+
     // MARK: - Duel (PvP header)
 
     /// You vs the rival for arena / pvp / challenge fights; nil for everything
     /// else (the classic card). The rival's profile and message actions moved
     /// here from the old VIEW OPPONENT / SEND MESSAGE buttons.
     private func duelInfo(_ res: CombatResultInfo) -> DuelResultInfo? {
-        guard let data = combatData,
-              source == "arena" || source == "pvp" || source == "challenge"
-        else { return nil }
+        guard let data = combatData, isDuel else { return nil }
 
         let enemy = data.enemy
         // Arena / pvp already added the rating change to the character

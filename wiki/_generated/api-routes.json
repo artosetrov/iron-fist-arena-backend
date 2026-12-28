@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 220,
-    "withAuth": 159,
+    "total": 225,
+    "withAuth": 164,
     "admin": 34,
-    "rateLimited": 107,
-    "transactional": 88,
-    "namespaces": 43
+    "rateLimited": 112,
+    "transactional": 91,
+    "namespaces": 44
   },
   "routes": {
     "achievements": [
@@ -2290,6 +2290,20 @@
         "hasTransaction": false
       }
     ],
+    "sets": [
+      {
+        "url": "/api/sets",
+        "file": "backend/src/app/api/sets/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      }
+    ],
     "shop": [
       {
         "url": "/api/shop/buy-consumable",
@@ -2594,6 +2608,18 @@
     ],
     "stash": [
       {
+        "url": "/api/stash/buy",
+        "file": "backend/src/app/api/stash/buy/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/stash/deposit",
         "file": "backend/src/app/api/stash/deposit/route.ts",
         "methods": [
@@ -2768,6 +2794,42 @@
         "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": false
+      },
+      {
+        "url": "/api/world/deeds/finish",
+        "file": "backend/src/app/api/world/deeds/finish/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/world/deeds",
+        "file": "backend/src/app/api/world/deeds/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/world/deeds/start",
+        "file": "backend/src/app/api/world/deeds/start/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
       }
     ]
   }

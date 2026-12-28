@@ -6,7 +6,7 @@ import SwiftUI
 /// The runed gate from the title art fills the screen and glows in the
 /// selected hero's class colour. Heroes are a swipeable deck of big cards
 /// (neighbours peek at the sides, the last card forges a new hero), mirrored
-/// by a strip of medallions for quick jumps. ENTER sends the card flying into
+/// by a shelf of wooden pieces for quick jumps (`GateRosterShelf`). ENTER sends the card flying into
 /// the gate, then the hub loads. Rename/delete live behind "…" — no trash can
 /// on the card any more.
 struct CharacterSelectionView: View {
@@ -18,9 +18,17 @@ struct CharacterSelectionView: View {
     @State private var showExitConfirm = false
     @State private var deckPosition: String?
     @State private var entering = false
-    /// When ENTER was pressed: drives the rift (`GateRift`).
-    @State private var enterStart: Date?
+    /// ENTER was pressed and the gate is to open (not with Reduce Motion).
+    @State private var gateInPlay = false
+    /// The load is taking long enough to say so.
+    @State private var gateWaits = false
+    /// The city gate behind the deck, and what ENTER has moved of it so far.
+    @State private var gate = GateMotion()
+    @State private var gateCues: Task<Void, Never>?
     @State private var gatePulse = false
+    /// Knocks, rats and onlookers around the shut gate (`liveAtGate`).
+    @State private var life = GateLife()
+    @AppStorage(GraphicsLoad.weatherKey) private var drawsLife = true
     /// Bumped when a hero settles into the slot: its rim flares.
     @State private var seatTick = 0
 
@@ -53,13 +61,13 @@ struct CharacterSelectionView: View {
                 }
 
                 if entering {
-                    if reduceMotion || enterStart == nil {
+                    if reduceMotion || !gateInPlay {
                         gateFlash
                             .transition(.opacity)
                             .zIndex(10)
-                    } else if let enterStart {
-                        GatePortalOverlay(start: enterStart, accent: accent)
-                        .zIndex(10)
+                    } else {
+                        GateOpeningOverlay(motion: gate)
+                            .zIndex(10)
                     }
                 }
             }
@@ -143,8 +151,14 @@ struct CharacterSelectionView: View {
             AudioManager.shared.playBGM("main-theme.mp3")
             if !reduceMotion { gatePulse = true }
         }
+        .task(id: gateIsLively) {
+            if gateIsLively { await liveAtGate() }
+        }
         // Left for the title screen, not through the gate.
-        .onDisappear { if appState.gateArrival == nil { GateArt.release() } }
+        .onDisappear {
+            gateCues?.cancel()
+            if appState.gateArrival == nil { GateArt.release() }
+        }
         .task {
             async let skinsTask: Void = {
                 if await cache.skins.isEmpty {
@@ -159,6 +173,11 @@ struct CharacterSelectionView: View {
             prepareEntrance()
             #if DEBUG
             DuelPreviewView.enterGate { primaryAction() }
+            DuelPreviewView.walkRoster(forge: Self.forgeCardID, select: { select($0) }) { heroes in
+                vm.characters = heroes
+                vm.selectedCharacterId = heroes.first?.id
+                deckPosition = heroes.first?.id
+            }
             #endif
 
             // Guest with no heroes → skip empty state, go straight to hero creation
@@ -183,7 +202,7 @@ struct CharacterSelectionView: View {
     }
 
     /// Behind ENTER wait the city gate and the city itself: unpacked in the
-    /// background while the player chooses, not while the rift plays.
+    /// background while the player chooses, not while the gate opens.
     private func prepareEntrance() {
         guard !vm.characters.isEmpty else { return }
         if !reduceMotion { GateArt.prewarm() }
@@ -210,56 +229,96 @@ struct CharacterSelectionView: View {
 
     // MARK: - Backdrop (the gate)
 
+    /// The city gate, shut (2026-12-26, Art: "не каменная стена, а решётка ворот… или
+    /// ворота"): `GateScene`. ENTER opens it, beat by beat (`openGate`).
     private var gateBackdrop: some View {
         GeometryReader { geo in
-          TimelineView(.animation(paused: enterStart == nil)) { timeline in
-            let s = enterStart.map { timeline.date.timeIntervalSince($0) } ?? 0
-            let center = GateRift.center(in: geo.size)
             ZStack {
-                // The crypt sanctum (2026-12-20, Art: "another background, a slot
-                // for the card, not so bright — all the focus on the card").
-                Image("bg-gate-crypt")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-                    .clipped()
-                    .overlay(DarkFantasyTheme.bgAbyss.opacity(0.5))
-
-                // No class-coloured light in the arch: the whole wall went green or
-                // orange behind the card (Art, 2026-12-22, "убери свечение").
-
-                LinearGradient(
-                    stops: [
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.55), location: 0),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.1), location: 0.22),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.35), location: 0.48),
-                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.9), location: 0.74),
-                        .init(color: DarkFantasyTheme.bgAbyss, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-
+                GateScene(size: geo.size, motion: gate)
+                GateLifeScene(size: geo.size, life: life)
                 if !reduceMotion {
                     GateEmbers(color: accent)
                 }
             }
-            // ENTER: the painting twists around the rift and is pulled in.
-            .distortionEffect(
-                ShaderLibrary.gateSwirl(
-                    .float2(center),
-                    .float(Float(GateRift.radius(at: s, size: geo.size))),
-                    .float(Float(GateRift.swirl(at: s))),
-                    .float2(GateRift.shake(at: s))
-                ),
-                maxSampleOffset: CGSize(width: geo.size.width, height: geo.size.height),
-                isEnabled: enterStart != nil && s < GateRift.through && !reduceMotion
-            )
-          }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    // MARK: - Life at the gate
+
+    /// Only over the still deck: not with Reduce Motion or "Weather" off, not under
+    /// another page, and never once ENTER is pressed.
+    private var gateIsLively: Bool {
+        !entering && !reduceMotion && drawsLife && !vm.characters.isEmpty && appState.authPath.isEmpty
+    }
+
+    /// Rats on the shelf; then somebody pounds on the gate, a rat bolts along a bar and
+    /// one of the townsfolk leans out to look; a rest, and again (`GateLife`).
+    /// Cancelled by ENTER: it leaves the gate as it found it.
+    private func liveAtGate() async {
+        defer {
+            life = GateLife()
+        }
+        func rest(_ seconds: Double) async -> Bool {
+            try? await Task.sleep(for: .seconds(seconds))
+            return !Task.isCancelled
+        }
+
+        var round = Int.random(in: 0..<GateLife.folk.count)
+        var knocks = 0
+        guard await rest(2.5) else { return }
+        while true {
+            life.shelfRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: Bool.random())
+            guard await rest(4.5) else { return }
+            life.shelfRun = nil
+
+            // Heard three times, then only seen: a player may stand here for long.
+            for blow in 0..<3 {
+                pound(heard: knocks < 3, last: blow == 2)
+                try? await Task.sleep(for: .milliseconds(70))
+                // ENTER starts from a gate at rest, also when it cuts a blow short.
+                withAnimation(.interpolatingSpring(stiffness: 700, damping: 14)) {
+                    gate.doors = 0
+                    gate.jolt = 0
+                    gate.kick = 0
+                }
+                guard await rest(blow == 1 ? 0.42 : 0.24) else { return }
+            }
+            knocks += 1
+
+            life.barRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: false)
+            guard await rest(0.6) else { return }
+            life.peek = GateLife.folk[round % GateLife.folk.count]
+            round += 1
+            // One frame behind the wall, or he would be out at once.
+            guard await rest(0.05) else { return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { life.isOut = true }
+            guard await rest(2.3) else { return }
+            withAnimation(.easeIn(duration: 0.28)) { life.isOut = false }
+            guard await rest(0.4) else { return }
+            life.peek = nil
+            guard await rest(1.5) else { return }
+            life.barRun = nil
+            life.blow = nil
+            guard await rest(Double.random(in: 5...9)) else { return }
+        }
+    }
+
+    /// One blow on the doors from the city side: the leaves bulge towards us, the
+    /// portcullis in front of them jumps, mortar falls. No haptic: nobody touched it.
+    private func pound(heard: Bool, last: Bool) {
+        if heard {
+            SFXManager.shared.play(filename: SFX.bodyThud.filename, gain: last ? 0.6 : 0.42)
+            SFXManager.shared.play(filename: SFX.footstepWood.filename, gain: last ? 0.8 : 0.6)
+        }
+        life.blow = .now
+        withAnimation(.easeOut(duration: 0.05)) {
+            gate.doors = last ? -2.2 : -1.5
+            gate.jolt = last ? 3 : 2
+            if GraphicsLoad.shakes { gate.kick = last ? 2.5 : 1.5 }
+        }
     }
 
     // MARK: - Content Area
@@ -282,7 +341,7 @@ struct CharacterSelectionView: View {
     private var gateDeck: some View {
         GeometryReader { geo in
             // The card takes whatever height is really left between the header
-            // and the medallions (Art, 2026-12-22: "on big phones the card can be
+            // and the shelf of pieces (Art, 2026-12-22: "on big phones the card can be
             // bigger, too much air"). It used to be sized from a guess of the
             // other rows, which left big phones with a small card. A guest's
             // "Save your progress" banner still shrinks it, so the CTA never
@@ -297,12 +356,22 @@ struct CharacterSelectionView: View {
                         .frame(width: slot.size.width, height: slot.size.height)
                 }
                 .frame(minHeight: 200)
-                medallions
+                roster(compact: geo.size.height < Self.shortScreen)
+                    // The pieces stand in the room under the card (the deck's float
+                    // padding), not below it: the card keeps its size.
+                    .padding(.top, -(LayoutConstants.spaceMD + Self.rosterRise))
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 24 : 0)
                 bottomBar
+                    .padding(.top, -LayoutConstants.spaceXS)
                     .opacity(entering ? 0 : 1)
                     .offset(y: entering ? 40 : 0)
+                    .overlay {
+                        if gateWaits {
+                            HeroNameRibbon(text: "Raising the gate", width: Self.captionWidth)
+                                .transition(.opacity)
+                        }
+                    }
             }
         }
     }
@@ -323,9 +392,17 @@ struct CharacterSelectionView: View {
 
     /// Height over width of `gate-title-crest`.
     private static let crestAspect: CGFloat = 382.0 / 1258.0
+    /// The caption's ribbon: its width, and how far it is tucked under the crest's
+    /// plaque (the crest's lower quarter is filigree and hanging chains).
+    private static let captionWidth: CGFloat = 300
+    private static let captionTuck: CGFloat = 27
+    /// How far the shelf's pieces rise into the deck's float padding.
+    private static let rosterRise: CGFloat = 18
+    /// Below this height of the deck's area the shelf takes its smaller pieces.
+    private static let shortScreen: CGFloat = 660
 
     private var deckHeader: some View {
-        VStack(spacing: LayoutConstants.space2XS) {
+        VStack(spacing: 0) {
             // The skull crest is painted; the title is typeset on its plaque
             // in the Descent's inked gothic (2026-12-19, Art: "something custom").
             Image("gate-title-crest")
@@ -343,11 +420,14 @@ struct CharacterSelectionView: View {
                 .padding(.horizontal, LayoutConstants.spaceXS)
                 .accessibilityElement()
                 .accessibilityLabel("The Gate Awaits")
-            Text(isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through")
-                .font(DarkFantasyTheme.uiLabel)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .contentTransition(.opacity)
-                .animation(MotionConstants.snappy, value: isForgeCardSelected)
+            // The caption hangs under the crest on the painted iron ribbon, the one a
+            // hero's name sits on (2026-12-26, Art: the plain line "looks like a system one").
+            HeroNameRibbon(
+                text: isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through",
+                width: Self.captionWidth
+            )
+            .padding(.top, -Self.captionTuck)
+            .animation(MotionConstants.snappy, value: isForgeCardSelected)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -362,7 +442,7 @@ struct CharacterSelectionView: View {
                         GateHeroCard(
                             character: hero,
                             isSelected: deckPosition == hero.id,
-                            isEntering: entering && deckPosition == hero.id
+                            isGone: gate.cardGone && deckPosition == hero.id
                         )
                         .frame(width: cardWidth, height: cardHeight)
                         .opacity(entering && deckPosition != hero.id ? 0 : 1)
@@ -421,52 +501,24 @@ struct CharacterSelectionView: View {
         }
     }
 
-    private var medallions: some View {
-        HStack(spacing: LayoutConstants.spaceSM) {
-            ForEach(vm.characters) { hero in
-                let on = deckPosition == hero.id
-                Button { select(hero.id) } label: {
-                    AvatarImageView(skinKey: hero.avatar, characterClass: hero.characterClass, size: on ? 52 : 44)
-                        .frame(width: on ? 52 : 44, height: on ? 52 : 44)
-                        .clipShape(Circle())
-                        .opacity(on ? 1 : 0.8)
-                        // A dark socket under each face so it reads over the iron.
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss).padding(-3))
-                        .overlay(
-                            Circle().stroke(on ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim,
-                                            lineWidth: on ? 2 : 1.5)
-                        )
-                        .shadow(color: on ? DarkFantasyTheme.classColor(for: hero.characterClass).opacity(0.85) : .clear,
-                                radius: 8)
-                        .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(hero.characterName), level \(hero.level)")
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-            if vm.canCreateNewHero {
-                Button { select(Self.forgeCardID) } label: {
-                    Image(systemName: "plus")
-                        .font(DarkFantasyTheme.iconMedium)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(DarkFantasyTheme.bgAbyss))
-                        .overlay(
-                            Circle().strokeBorder(DarkFantasyTheme.goldDim,
-                                                  style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        )
-                        .frame(width: LayoutConstants.touchComfortable, height: LayoutConstants.touchComfortable)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Forge a new hero")
-            }
+    /// The heroes as wooden pieces on a stone shelf, the way to the forge last
+    /// (`GateRosterShelf`; 2026-12-26, in place of the round faces on a smoked plate).
+    private func roster(compact: Bool) -> some View {
+        GateRosterShelf(
+            heroes: vm.characters,
+            showsForge: vm.canCreateNewHero,
+            selection: deckPosition,
+            forgeID: Self.forgeCardID,
+            compact: compact,
+            onSelect: { select($0) }
+        )
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        // Rats run on the stone behind the pieces, glass to glass.
+        .background(alignment: .bottom) {
+            GateRatLane(run: life.shelfRun)
+                .colorMultiply(Color(white: 0.8))
+                .padding(.bottom, GateRosterMetrics.shelfFoot + GateRosterMetrics.plateHeight + GateRosterMetrics.shelfLip - 3)
         }
-        // The row sits on a smoked plate of its own (2026-12-20, Art: the faces got
-        // lost over the slot's iron).
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceXS)
-        .background(ForgedPlate(family: .smoke))
-        .animation(MotionConstants.spring, value: deckPosition)
     }
 
     private var bottomBar: some View {
@@ -532,14 +584,13 @@ struct CharacterSelectionView: View {
             SFXManager.shared.play(.uiConfirm)
             withAnimation(.easeIn(duration: 0.2)) { entering = true }
         } else {
-            // The rift: chains snap, the arch tears open, the card is sucked
-            // in, the camera dives through — and the hero comes back out of
-            // the light into the hub (`GateArrivalOverlay`). See `GateRift`.
-            let start = Date.now
-            enterStart = start
+            // The gate stays shut, the hero in his seat, until the hub's data and
+            // paintings are in. Then it opens (`openGate`) and he is seen once
+            // more, in the city, on his way to the medallion (`GateArrivalOverlay`).
+            // The arrival is up from now on: it takes every touch.
+            gateInPlay = true
             if let hero = vm.selectedCharacter {
                 appState.gateArrival = GateArrival(
-                    start: start,
                     name: hero.characterName,
                     characterClass: hero.characterClass,
                     avatar: hero.avatar,
@@ -548,31 +599,202 @@ struct CharacterSelectionView: View {
                     accent: accent
                 )
             }
-            SFXManager.shared.play(.chainBreak)
-            withAnimation(.timingCurve(0.6, 0, 0.9, 0.4, duration: GateRift.cardFlight)) { entering = true }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(250))
-                SFXManager.shared.play(.magicShimmer)
-                HapticManager.medium()
-                try? await Task.sleep(for: .milliseconds(800))
-                SFXManager.shared.play(.torchIgnite)
-                HapticManager.heavy()
-                try? await Task.sleep(for: .milliseconds(380))
-                SFXManager.shared.play(.gongHit)
-                HapticManager.success()
-            }
+            SFXManager.shared.play(.chainRattle)
+            withAnimation(.easeOut(duration: 0.26)) { entering = true }
+            strainAtGate()
         }
         Task {
-            // Let the rift finish before the hub replaces this screen.
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 250 : GateRift.holdMs))
-            await vm.selectAndEnter(characterId: charId, appState: appState, cache: cache)
-            // If entering did not happen (the hero vanished from the list),
-            // drop the rift and the arrival: they block every touch and would
+            if let load = vm.beginLoading(characterId: charId, appState: appState, cache: cache) {
+                if reduceMotion {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    vm.enter(appState: appState)
+                } else if await vm.waitForWorld(load, appState: appState) {
+                    let start = Date.now
+                    appState.gateArrival?.start = start
+                    openGate(from: start)
+                    // Let the gate open before the hub replaces this screen.
+                    try? await Task.sleep(for: .milliseconds(GateRift.holdMs))
+                    vm.enter(appState: appState)
+                }
+            }
+            // If entering did not happen (the hero vanished, the session ended),
+            // drop the opening and the arrival: they block every touch and would
             // leave the screen stuck in the light.
             if appState.currentScreen != .game {
                 appState.gateArrival = nil
-                enterStart = nil
-                withAnimation(.easeOut(duration: 0.2)) { entering = false }
+                gateCues?.cancel()
+                gate = GateMotion()
+                withAnimation(.easeOut(duration: 0.2)) {
+                    entering = false
+                    gateWaits = false
+                }
+                gateInPlay = false
+            }
+        }
+    }
+
+    /// The wait: the chains are pulled and the shut portcullis jumps on its lock, over
+    /// and over, until `openGate` takes over (it cancels this).
+    private func strainAtGate() {
+        gateCues?.cancel()
+        gateCues = Task { @MainActor in
+            var pulls = 0
+            while true {
+                try? await Task.sleep(for: .milliseconds(pulls == 0 ? 350 : 1000))
+                guard !Task.isCancelled else { return }
+                if pulls > 0 { SFXManager.shared.play(.chainRattle) }
+                withAnimation(.easeOut(duration: 0.08)) { gate.jolt = 4 }
+                try? await Task.sleep(for: .milliseconds(90))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeIn(duration: 0.09)) { gate.jolt = 0 }
+                pulls += 1
+                if pulls == 1 { withAnimation(.easeOut(duration: 0.25)) { gateWaits = true } }
+            }
+        }
+    }
+
+    /// ENTER, beat by beat (`GateRift`). Each beat flips a value of `gate` inside
+    /// `withAnimation`: the layers are moved by the animation, never by a per-frame body.
+    private func openGate(from start: Date) {
+        var beats: [GateBeat] = []
+        func add(_ at: Double, _ run: @escaping @MainActor () -> Void) {
+            beats.append(GateBeat(at: at, run: run))
+        }
+        // A kick dies on a spring one frame later (`settle`).
+        func kick(_ size: CGFloat) {
+            guard GraphicsLoad.shakes else { return }
+            withAnimation(.linear(duration: 0.03)) { gate.kick = size }
+        }
+        func settle() {
+            withAnimation(.interpolatingSpring(stiffness: 1400, damping: 16)) { gate.kick = 0 }
+        }
+
+        // The lock lets go: the portcullis jumps and sits back.
+        add(GateRift.jolt) {
+            SFXManager.shared.play(.dungeonUnlock)
+            HapticManager.medium()
+            withAnimation(.easeOut(duration: 0.07)) { gate.jolt = 5 }
+        }
+        add(GateRift.jolt + 0.07) {
+            withAnimation(.easeIn(duration: 0.07)) { gate.jolt = 0 }
+        }
+
+        // Hauled up on the ratchet, heave by heave; it catches after each.
+        let heave = (GateRift.hauled - GateRift.haul) / Double(GateRift.heaves)
+        for i in 0..<GateRift.heaves {
+            let from = GateRift.haul + Double(i) * heave
+            let caught = from + heave * 0.8
+            let height = CGFloat(i + 1) / CGFloat(GateRift.heaves)
+            let last = i == GateRift.heaves - 1
+            let sparks = i % 2 == 1
+            add(from) {
+                SFXManager.shared.play(.chainRattle)
+                withAnimation(.easeInOut(duration: heave * 0.8)) { gate.rise = height }
+            }
+            add(caught) {
+                SFXManager.shared.play(last ? .dungeonGateClose : .armorClink)
+                if last { HapticManager.heavy() } else { HapticManager.light() }
+                kick(last ? 4 : 2)
+                if sparks {
+                    gate.sparksAt = height
+                    gate.sparksSpent = false
+                    gate.sparksLit = true
+                }
+            }
+            add(caught + 0.03) {
+                settle()
+            }
+            if sparks {
+                add(caught + 0.05) {
+                    withAnimation(.easeOut(duration: 0.22)) { gate.sparksSpent = true }
+                }
+            }
+        }
+
+        // The doors behind it: off the bar, a blade of light, then inwards.
+        let swing = GateRift.swung - GateRift.swing
+        add(GateRift.unbar) {
+            SFXManager.shared.play(.bossLand)
+            HapticManager.heavy()
+            gate.glare = 1
+            withAnimation(.easeOut(duration: 0.05)) { gate.doors = 1.6 }
+        }
+        add(GateRift.swing) {
+            SFXManager.shared.play(.doorCreak)
+            withAnimation(.easeInOut(duration: swing)) { gate.doors = GateRift.doorsOpen }
+        }
+        // The eye is blinded first, then adjusts: the city stands in the gate.
+        add(GateRift.swing + 0.02) {
+            withAnimation(.easeOut(duration: 0.45)) { gate.light = 1 }
+        }
+        add(GateRift.swing + 0.04) {
+            withAnimation(.easeInOut(duration: swing * 0.75)) { gate.glare = 0 }
+        }
+        add(GateRift.swing + 0.06) {
+            withAnimation(.easeOut(duration: 0.3)) { gate.rays = 1 }
+        }
+        add(GateRift.swing + 0.4) {
+            withAnimation(.easeInOut(duration: 0.4)) { gate.rays = 0.4 }
+        }
+        add(GateRift.swung) {
+            kick(3)
+        }
+        add(GateRift.swung + 0.03) {
+            settle()
+        }
+
+        // The arena is heard, the crows come out over our heads.
+        add(GateRift.crows - 0.03) {
+            SFXManager.shared.play(.crowdRoar)
+        }
+        add(GateRift.crows) {
+            gate.crowsOut = true
+        }
+        add(GateRift.crows + 0.55) {
+            gate.crowsGone = true
+        }
+
+        // We go in, under the spikes, into the light.
+        add(GateRift.push - 0.06) {
+            SFXManager.shared.play(.warDrums)
+        }
+        let push = GateRift.flash - GateRift.push
+        add(GateRift.push) {
+            withAnimation(.timingCurve(0.6, 0, 0.9, 0.4, duration: push)) { gate.push = 1 }
+        }
+        add(GateRift.push + 0.02) {
+            withAnimation(.easeOut(duration: 0.25)) { gate.rays = 0 }
+        }
+        add(GateRift.push + push * 0.62) {
+            withAnimation(.easeIn(duration: push * 0.3)) { gate.gone = true }
+        }
+        add(GateRift.bloom - 0.12) {
+            SFXManager.shared.play(.swingWhoosh)
+        }
+        add(GateRift.bloom) {
+            withAnimation(.easeIn(duration: GateRift.flash - GateRift.bloom)) { gate.bloom = 1 }
+        }
+        add(GateRift.flash) {
+            HapticManager.success()
+        }
+
+        let schedule = beats.sorted { $0.at < $1.at }
+        gateCues?.cancel()
+        gate = GateMotion()
+        // Behind shut doors till now: drawn from here on.
+        gate.cityShown = true
+        // He leaves his seat without a flight: the one flight is in the city (Art,
+        // 2026-12-27: he flew into the gate, then came back as another card).
+        withAnimation(.easeOut(duration: GateRift.cardFade)) {
+            gate.cardGone = true
+            gateWaits = false
+        }
+        gateCues = Task { @MainActor in
+            for beat in schedule {
+                let wait = beat.at - Date.now.timeIntervalSince(start)
+                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                guard !Task.isCancelled else { return }
+                beat.run()
             }
         }
     }
@@ -684,7 +906,8 @@ struct CharacterSelectionView: View {
 struct GateHeroCard: View {
     let character: Character
     let isSelected: Bool
-    var isEntering: Bool = false
+    /// ENTER: the gate is opening, he has left his seat (`GateMotion.cardGone`).
+    var isGone = false
 
     /// Card art is 300×402 pt (generated frames, `CardFrames/card-frame-N`).
     static let aspect: CGFloat = 402.0 / 300.0
@@ -805,15 +1028,7 @@ struct GateHeroCard: View {
             // A dark shadow on the wall, no coloured glow (Art, 2026-12-22).
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 18, y: 10)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.6), radius: 4, y: 3)
-            // ENTER: the rift sucks the card in — it spins, shrinks into the
-            // arch and burns out in the class colour.
-            .brightness(isEntering ? 0.5 : 0)
-            .blur(radius: isEntering ? 3 : 0)
-            .rotation3DEffect(.degrees(isEntering ? 55 : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
-            .rotationEffect(.degrees(isEntering ? 300 : 0))
-            .scaleEffect(isEntering ? 0.04 : 1)
-            .offset(y: isEntering ? -h * 0.62 : 0)
-            .opacity(isEntering ? 0 : 1)
+            .opacity(isGone ? 0 : 1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
@@ -1177,215 +1392,66 @@ private struct GateEmbers: View {
     }
 }
 
-// MARK: - The rift (ENTER)
+// MARK: - The gate opens (ENTER)
 
-/// Timeline of the ENTER sequence, in seconds from the tap. Shared by the
-/// painting's swirl (`gateBackdrop`) and the overlay (`GatePortalOverlay`),
-/// so the rift sits in the same place in both. Shaders: `GatePortal.metal`.
+/// Timeline of ENTER, in seconds from the moment the gate starts to open. That is not
+/// the tap: from the tap until everything the hub shows is loaded the gate stays shut
+/// and the hero in his seat (`strainAtGate`, `waitForWorld`). (`CharacterSelectionView.openGate` plays
+/// it on `GateMotion`; the layers are `GateScene` and `GateOpeningOverlay`).
 ///
-///  0.00  chains on the gate snap (shards fly), embers turn inward
-///  0.12  the rift tears open in the arch, the painting starts to twist
-///  0.00–1.0  the card spins into the rift
-///  1.10  dive: the rift grows past the screen, we fall through it
-///  1.42  flash, and the picture is held on it: the hub is built now, behind the
+///  0.00  the hero's card fades from its seat, the gate is clear
+///  0.10  the lock lets go, the portcullis jumps and sits back
+///  0.28–1.14  it is hauled up on the ratchet, four heaves; sparks where it catches
+///  0.56  the doors behind it come off the bar: a blade of light between the leaves
+///  0.66–1.40  they swing inwards; the light blinds, then settles, and the city is there
+///  0.98  crows burst out over our heads
+///  1.26  the camera goes in, under the spikes
+///  1.88  the light, and the picture is held on it: the hub is built now, behind the
 ///        light, where a busy main thread has nothing to freeze. Then the hero
 ///        comes back out of it (`GateArrivalOverlay`)
 enum GateRift {
-    static let cardFlight: Double = 1.0
-    static let flash: Double = 1.42
+    static let cardFade: Double = 0.28
+    static let jolt: Double = 0.10
+    static let haul: Double = 0.28
+    static let hauled: Double = 1.14
+    static let heaves = 4
+    static let unbar: Double = 0.56
+    static let swing: Double = 0.66
+    static let swung: Double = 1.40
+    static let doorsOpen: Double = 82
+    static let crows: Double = 0.98
+    static let push: Double = 1.26
+    static let bloom: Double = 1.64
+    static let flash: Double = 1.88
     /// A few frames past the flash: the light is on the screen before the hub loads.
-    static let holdMs = 1470
-    /// The veil is closed: the rift behind it stops drawing.
-    static let through: Double = 1.5
+    static let holdMs = 1930
 
-    /// The arch's centre in the title painting, as a fraction of the screen.
+    /// Where the hero comes back out of the light, as a fraction of the screen.
     static func center(in size: CGSize) -> CGPoint {
         CGPoint(x: size.width * 0.5, y: size.height * 0.31)
-    }
-
-    static func radius(at s: Double, size: CGSize) -> CGFloat {
-        let open = easeOutBack(clamp01((s - 0.12) / 0.8))
-        let dive = pow(clamp01((s - 1.1) / 0.45), 2.2)
-        let diag = hypot(size.width, size.height)
-        return size.width * 0.34 * open + diag * 1.3 * dive
-    }
-
-    static func swirl(at s: Double) -> Double {
-        1.25 * easeInOut(clamp01(s / 1.1))
-    }
-
-    static func shake(at s: Double) -> CGPoint {
-        guard GraphicsLoad.shakes else { return .zero }
-        // Two kicks: the chains snapping, then the dive.
-        let a = 7 * exp(-s * 6) + 9 * exp(-pow((s - 1.12) / 0.08, 2))
-        return CGPoint(x: sin(s * 93) * a, y: cos(s * 71) * a)
     }
 
     static func clamp01(_ x: Double) -> Double { min(max(x, 0), 1) }
     static func easeInOut(_ x: Double) -> Double { x * x * (3 - 2 * x) }
     static func easeOutCubic(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
-    static func easeOutBack(_ x: Double) -> Double {
-        let c1 = 1.9, c3 = c1 + 1
-        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
-    }
     static func hash(_ i: Int, _ k: Double) -> Double {
         let v = sin(Double(i) * 12.9898 + k * 78.233) * 43758.5453
         return v - floor(v)
     }
 }
 
-/// The rift over the gate: vignette, chain shards, sparks pulled inward, a
-/// rune ring, the portal shader and the dive flash. What comes after the
-/// flash is `GateArrivalOverlay` (the title text went, 2026-12-19).
-private struct GatePortalOverlay: View {
-    let start: Date
-    let accent: Color
-
-    var body: some View {
-        GeometryReader { geo in
-            TimelineView(.animation) { timeline in
-                let s = timeline.date.timeIntervalSince(start)
-                if s < GateRift.through { rift(s: s, size: geo.size) }
-            }
-        }
-        .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .allowsHitTesting(true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("The gate opens.")
-    }
-
-    private func rift(s: Double, size: CGSize) -> some View {
-        let c = GateRift.center(in: size)
-        let r = GateRift.radius(at: s, size: size)
-        let dive = GateRift.clamp01((s - 1.1) / 0.45)
-        let flash = exp(-pow((s - GateRift.flash) / 0.09, 2))
-
-        return ZStack {
-            // The world darkens around the rift.
-            RadialGradient(
-                colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.92)],
-                center: UnitPoint(x: c.x / size.width, y: c.y / size.height),
-                startRadius: r * 1.1,
-                endRadius: max(size.height * 0.75, r * 1.6)
-            )
-            .opacity(0.9 * GateRift.clamp01(s / 0.8))
-
-            Canvas { ctx, _ in
-                drawChainShards(&ctx, s: s, center: c, size: size)
-                drawSparks(&ctx, s: s, center: c, radius: r, size: size, fade: 1 - dive)
-                drawRuneRing(&ctx, s: s, center: c, radius: r, fade: 1 - dive)
-            }
-
-            Rectangle()
-                .colorEffect(
-                    ShaderLibrary.gatePortal(
-                        .float2(c),
-                        .float(Float(r)),
-                        .float(Float(s)),
-                        .color(accent)
-                    )
-                )
-
-            // Through the rift.
-            Color.white.opacity(0.85 * flash)
-            accent.opacity(0.35 * flash).blendMode(.screen)
-        }
-    }
-
-    /// Links of the gate's chains, burst outward by the snap and falling.
-    private func drawChainShards(_ ctx: inout GraphicsContext, s: Double, center: CGPoint, size: CGSize) {
-        guard s < 1.2 else { return }
-        let span = size.width * 0.36
-        for i in 0..<18 {
-            let h1 = GateRift.hash(i, 1), h2 = GateRift.hash(i, 2), h3 = GateRift.hash(i, 3)
-            // Along the two diagonals of the chained X.
-            let u = (h1 * 2 - 1) * span
-            let diag = i.isMultiple(of: 2) ? 1.0 : -1.0
-            let origin = CGPoint(x: center.x + u * 0.75, y: center.y + u * 0.95 * diag)
-            var dir = CGVector(dx: origin.x - center.x, dy: origin.y - center.y)
-            let len = max(hypot(dir.dx, dir.dy), 1)
-            dir = CGVector(dx: dir.dx / len, dy: dir.dy / len)
-            let speed = 260 + 320 * h2
-            let t = s
-            let x = origin.x + dir.dx * speed * t
-            let y = origin.y + (dir.dy * speed - 220) * t + 0.5 * 1400 * t * t
-            let alpha = max(0, 1 - t / 1.1)
-
-            var link = ctx
-            link.opacity = alpha
-            link.translateBy(x: x, y: y)
-            link.rotate(by: .radians(h3 * 6.28 + t * (h2 > 0.5 ? 9 : -9)))
-            let w = 6 + 4 * h3, hgt = w * 1.9
-            let rect = CGRect(x: -w / 2, y: -hgt / 2, width: w, height: hgt)
-            let path = Path(roundedRect: rect, cornerRadius: w / 2)
-            link.stroke(path, with: .color(Color(white: 0.55)), lineWidth: 2.4)
-            link.stroke(path, with: .color(DarkFantasyTheme.goldBright.opacity(0.7)), lineWidth: 0.8)
-        }
-    }
-
-    /// Embers and motes spiralling into the rift.
-    private func drawSparks(_ ctx: inout GraphicsContext, s: Double, center: CGPoint, radius: CGFloat, size: CGSize, fade: Double) {
-        let far = hypot(size.width, size.height) * 0.6
-        let ramp = GateRift.clamp01(s / 0.35) * fade
-        guard ramp > 0 else { return }
-        for i in 0..<70 {
-            let h1 = GateRift.hash(i, 4), h2 = GateRift.hash(i, 5)
-            let period = 0.7 + 0.5 * h2
-            func point(_ phase: Double) -> CGPoint {
-                let rho = radius * 0.85 + (far * (0.45 + 0.55 * h1)) * pow(1 - phase, 1.6)
-                let theta = h1 * 6.283 + phase * 3.2 + s * 0.8
-                return CGPoint(x: center.x + CGFloat(cos(theta)) * CGFloat(rho), y: center.y + CGFloat(sin(theta)) * CGFloat(rho))
-            }
-            let phase = (s / period + h2).truncatingRemainder(dividingBy: 1)
-            let a = point(phase), b = point(max(0, phase - 0.06))
-            var line = Path()
-            line.move(to: b)
-            line.addLine(to: a)
-            ctx.opacity = ramp * min(1, phase * 4) * 0.9
-            ctx.stroke(line, with: .color(i.isMultiple(of: 3) ? DarkFantasyTheme.goldBright : accent),
-                       style: StrokeStyle(lineWidth: 1.2 + 1.6 * phase, lineCap: .round))
-        }
-        ctx.opacity = 1
-    }
-
-    /// A ring of rune marks around the rift, drawn on as it opens.
-    private func drawRuneRing(_ ctx: inout GraphicsContext, s: Double, center: CGPoint, radius: CGFloat, fade: Double) {
-        let appear = GateRift.clamp01((s - 0.1) / 0.45)
-        guard appear > 0, fade > 0 else { return }
-        let ringR = radius * 1.2 + 10
-        let count = 28
-        let shown = Int(Double(count) * appear)
-        for i in 0..<shown {
-            let theta = Double(i) / Double(count) * 6.283 - s * 0.9
-            // theta is Double, ringR CGFloat: convert, or cos/sin are ambiguous.
-            let p = CGPoint(x: center.x + CGFloat(cos(theta)) * ringR, y: center.y + CGFloat(sin(theta)) * ringR)
-            var mark = ctx
-            mark.opacity = fade * (0.55 + 0.45 * sin(s * 8 + Double(i)))
-            mark.translateBy(x: p.x, y: p.y)
-            mark.rotate(by: .radians(theta + .pi / 2))
-            var path = Path()
-            let k = i % 3
-            if k == 0 {
-                path.move(to: CGPoint(x: 0, y: -6)); path.addLine(to: CGPoint(x: 0, y: 6))
-                path.move(to: CGPoint(x: 0, y: -2)); path.addLine(to: CGPoint(x: 4, y: -6))
-            } else if k == 1 {
-                path.move(to: CGPoint(x: -3, y: 6)); path.addLine(to: CGPoint(x: 0, y: -6))
-                path.addLine(to: CGPoint(x: 3, y: 6))
-            } else {
-                path.addRoundedRect(in: CGRect(x: -2.5, y: -2.5, width: 5, height: 5), cornerSize: CGSize(width: 1, height: 1))
-            }
-            mark.stroke(path, with: .color(accent), lineWidth: 1.6)
-            mark.stroke(path, with: .color(.white.opacity(0.5)), lineWidth: 0.5)
-        }
-    }
+/// One beat of ENTER: when, in seconds on `GateRift`'s clock, and what it flips.
+private struct GateBeat {
+    let at: Double
+    let run: @MainActor () -> Void
 }
 
 // MARK: - The arrival (ENTER, second half — portal P2)
 
-/// Who comes out of the rift, and when ENTER was tapped (the rift's clock).
+/// Who comes out of the light, and when the gate started to open (`GateRift`'s clock).
 struct GateArrival: Equatable {
-    let start: Date
+    /// Nil while the gate is shut and the hub's data is loading.
+    var start: Date?
     let name: String
     let characterClass: CharacterClass
     let avatar: String?
@@ -1413,14 +1479,15 @@ struct GateArrival: Equatable {
 /// under the veil, he flies into the hub's medallion while the veil lifts.
 /// Root-owned (HexboundApp): the hero select → hub switch happens under it.
 ///
-///  1.32  the veil closes under the rift's flash (1.42 peak, same curve): the
-///        camera walks through the city gate (`GateArrivalBackdrop`)
-///  1.42–2.02  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
-///  1.42  the clock stops on the flash until the hub is mounted and the main
+/// Seconds from `GateRift.flash` (1.88 s after the gate starts to open):
+///  −0.1  the veil closes under the flash: the avenue past the gate
+///        (`GateArrivalBackdrop`)
+///  0–0.6  the card spins out of the light: −540° → 0°, ×0.08 → ×1.1
+///  0     the clock stops on the flash until the hub is mounted and the main
 ///        thread is free again; every beat below is counted from there
-///  2.02  it lands — settles ×1.1 → ×0.97 → ×1 (the slam pattern), ring,
+///  0.6   it lands — settles ×1.1 → ×0.97 → ×1 (the slam pattern), ring,
 ///        dust, sparks, a kick
-///  2.6   a 0.6 s flight into the medallion, the veil lifts over its first
+///  1.18  a 0.6 s flight into the medallion, the veil lifts over its first
 ///        0.5 s, a ring flashes on arrival
 struct GateArrivalOverlay: View {
     let arrival: GateArrival
@@ -1435,10 +1502,10 @@ struct GateArrivalOverlay: View {
     @State private var heroImage: UIImage?
 
     private enum T {
-        static let veil = 1.32
+        static let veil = GateRift.flash - 0.1
         static let emerge = GateRift.flash
-        static let land = 2.02
-        static let hold = 2.6
+        static let land = GateRift.flash + 0.6
+        static let hold = GateRift.flash + 1.18
         static let flight = 0.6
         static let lift = 0.5
         static let linger = 0.35
@@ -1469,7 +1536,8 @@ struct GateArrivalOverlay: View {
     /// Seconds on the rift's clock, which waits on the flash for the hub.
     private func clock(_ now: Date) -> Double {
         if let emergedAt { return T.emerge + now.timeIntervalSince(emergedAt) }
-        return min(now.timeIntervalSince(arrival.start), T.emerge)
+        guard let start = arrival.start else { return 0 }
+        return min(now.timeIntervalSince(start), T.emerge)
     }
 
     // MARK: Scene
@@ -1655,13 +1723,20 @@ struct GateArrivalOverlay: View {
     // MARK: Timeline side effects
 
     private func run() async {
+        // The gate is shut until the hub's data is in. Read off `appState`: this
+        // task keeps the `arrival` it started with.
+        while appState.gateArrival?.start == nil, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        guard !Task.isCancelled, let start = appState.gateArrival?.start else { return }
+
         func wait(until t: Double) async {
-            let delay = t - Date.now.timeIntervalSince(emergedAt ?? arrival.start)
+            let delay = t - Date.now.timeIntervalSince(emergedAt ?? start)
                 - (emergedAt == nil ? 0 : T.emerge)
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
         }
 
-        // The light holds while the hub is built (`selectAndEnter`). It used to be
+        // The light holds while the hub is built (`CharacterSelectionViewModel.enter`). It used to be
         // built at 1.6 s, with the hero spinning in the air: the main thread was
         // gone for a third of a second and he hung there.
         await wait(until: T.emerge)
@@ -1734,61 +1809,3 @@ struct GateCardGlow: View {
     }
 }
 
-struct GateCardSlot: View {
-    let accent: Color
-    let seat: Int
-
-    /// Painted art: height ÷ width, the void's rect as shares of the image, and
-    /// the slot's width per card width (the void a little wider than the card).
-    static let aspect: CGFloat = SlotArt.aspect
-    static let voidCenterY: CGFloat = (SlotArt.voidTop + SlotArt.voidBottom) / 2
-    /// The card covers the void's inner bevel a little: a slimmer frame around it.
-    static let widthPerCard: CGFloat = 1.0 / (SlotArt.voidRight - SlotArt.voidLeft)
-    /// Room the slot needs, top to bottom, per card width (its void centred on the card).
-    static let heightPerCard: CGFloat = widthPerCard * aspect * (1 + 2 * abs(0.5 - voidCenterY))
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var flare: Double = 0
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            let void = CGRect(x: SlotArt.voidLeft * w, y: SlotArt.voidTop * h,
-                              width: (SlotArt.voidRight - SlotArt.voidLeft) * w,
-                              height: (SlotArt.voidBottom - SlotArt.voidTop) * h)
-            ZStack(alignment: .topLeading) {
-                Image("gate-card-slot")
-                    .resizable()
-                    .frame(width: w, height: h)
-                    // Dimmed: the card carries the light, not the wall.
-                    // A darkening that keeps the frame's own silhouette (an overlay
-                    // would paint the transparent corners into a box).
-                    .colorMultiply(Color(white: 0.72))
-                // The class light leaking round the card's edges.
-                RoundedRectangle(cornerRadius: LayoutConstants.radiusSM)
-                    .stroke(accent, lineWidth: 6)
-                    .blur(radius: 10)
-                    .opacity(0.35 + 0.65 * flare)
-                    .frame(width: void.width, height: void.height)
-                    .offset(x: void.minX, y: void.minY)
-            }
-            .frame(width: w, height: h, alignment: .topLeading)
-        }
-        .onChange(of: seat) { _, _ in
-            guard !reduceMotion else { return }
-            flare = 1
-            withAnimation(.easeOut(duration: 0.7)) { flare = 0 }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Measured from `gate-card-slot` (2026-12-20): the image's height ÷ width and
-/// the dark void's edges as shares of the image.
-private enum SlotArt {
-    static let aspect: CGFloat = 1.4365
-    static let voidLeft: CGFloat = 0.1350
-    static let voidRight: CGFloat = 0.8380
-    static let voidTop: CGFloat = 0.1995
-    static let voidBottom: CGFloat = 0.8493
-}

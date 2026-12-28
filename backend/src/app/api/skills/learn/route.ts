@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { getSkillsConfig } from '@/lib/game/live-config'
 import { cacheDelete } from '@/lib/cache'
 import { rateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 // POST — Learn a new skill
 export async function POST(req: NextRequest) {
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
       // Deduct gold
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: SKILLS.LEARN_GOLD_COST } },
+        data: { gold: { decrement: SKILLS.LEARN_GOLD_COST }, ...walletNote('skill_learn', character_id) },
       })
 
       // Create character skill

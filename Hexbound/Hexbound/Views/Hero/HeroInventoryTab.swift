@@ -13,18 +13,8 @@ extension HeroDetailView {
         } ?? false
 
         if lowHP {
-            if hasHealthPotion {
-                lowResourceBanner(
-                    icon: "health_potion_small",
-                    sfFallback: "heart.fill",
-                    title: "Health is low",
-                    subtitle: "You have a health potion — use it!",
-                    accentColor: DarkFantasyTheme.hpBlood,
-                    ctaText: "Heal"
-                ) {
-                    Task { await useHealthPotion() }
-                }
-            } else {
+            // With a potion the flask at the end of his HP bar says it.
+            if !hasHealthPotion {
                 lowResourceBanner(
                     icon: "health_potion_small",
                     sfFallback: "heart.fill",
@@ -165,52 +155,45 @@ extension HeroDetailView {
         }
     }
 
-    // ========================================
-    // MARK: - Stamina Inline Label (⚡ 120/120)
-
-    @ViewBuilder
-    func staminaInlineLabel(_ char: Character) -> some View {
-        let isLow = char.maxStamina > 0 && Double(char.currentStamina) / Double(char.maxStamina) < 0.15
-        // Match CurrencyDisplay .standard size: icon 36, font .title, spacing .spaceXS
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Image("icon-stamina")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 36, height: 36)
-
-            Text("\(char.currentStamina)")
-                .font(DarkFantasyTheme.numeralHuge)
-                .foregroundStyle(isLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina)
-                .monospacedDigit()
-        }
-    }
-
     // MARK: - INVENTORY (inline in Equipment tab)
     // ========================================
 
     @ViewBuilder
     func inventoryInlineContent(_ vm: InventoryViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            // Header + count
-            HStack(spacing: LayoutConstants.spaceSM) {
-                // The screen's wallet: a sale's coins fly into it.
-                CurrencyDisplay(
-                    gold: vm.gold,
-                    gems: appState.currentCharacter?.gems ?? 0,
-                    animated: false
+            // Gold, gems and stamina stand in the widget on top (2026-12-27).
+            if let slot = pickedSlot {
+                HeroFilterBar(
+                    title: Self.shelfName(slot),
+                    note: shelfNote(slot, vm: vm)
+                ) { pick(slot) }
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+                    .transition(.opacity)
+            } else {
+                // One slot's things take the place of the shelves until its bar is closed.
+                TabSwitcher(
+                    tabs: HeroShelf.allCases.map(\.label),
+                    selectedIndex: Binding(get: { shelf.rawValue }, set: { shelf = HeroShelf(rawValue: $0) ?? .bag })
                 )
-                .wallet()
-
-                // Stamina inline (number display)
-                if let char = appState.currentCharacter {
-                    staminaInlineLabel(char)
-                }
-
-                Spacer()
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
 
-            // Item grid — always show all 28 slots
+            switch shelf {
+            case .bag:
+                if pickedSlot == nil { SetBagStrip(vm: vm) { openSet = $0 } }
+                bagGrid(vm)
+            case .chest:
+                if let chestVM { ChestSection(vm: chestVM) }
+            case .sets:
+                SetBookSection(onOpen: { openSet = $0 }, onHunts: { showsHunts = true })
+            }
+        }
+    }
+
+    /// The bag itself — always all its slots.
+    @ViewBuilder
+    func bagGrid(_ vm: InventoryViewModel) -> some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
             if vm.showsErrorState {
                 ErrorStateView.loadFailed(message: vm.errorMessage) { let _ = Task { await vm.loadInventory() } }
             } else if vm.isLoading && vm.items.isEmpty {
@@ -231,7 +214,7 @@ extension HeroDetailView {
                 // With stable IDs, SwiftUI correctly recognises "item A
                 // removed, others unchanged" and does a single clean diff.
                 let equipped = vm.equippedBySlot
-                let slots = vm.gridSlots
+                let slots = pickedSlot.map { vm.slots(for: $0) } ?? vm.gridSlots
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.inventoryGap), count: LayoutConstants.inventoryCols),
                     spacing: LayoutConstants.inventoryRowGap
@@ -262,7 +245,7 @@ extension HeroDetailView {
                 .padding(.horizontal, LayoutConstants.screenPadding)
 
                 // Expand inventory button — secondary style, full width
-                if vm.canExpand {
+                if vm.canExpand, pickedSlot == nil {
                     Button {
                         vm.expandInventory()
                     } label: {
@@ -278,6 +261,28 @@ extension HeroDetailView {
                 }
             }
         }
+    }
+
+    private static func shelfName(_ slot: String) -> String {
+        switch slot {
+        case "helmet": "Helmets"
+        case "chest": "Chest Armor"
+        case "legs": "Leggings"
+        case "amulet": "Amulets"
+        case "gloves": "Gloves"
+        case "boots": "Boots"
+        case "ring": "Rings"
+        case "weapon": "Weapons"
+        case "relic": "Off-hand"
+        case "belt": "Belts"
+        default: slot.capitalized
+        }
+    }
+
+    private func shelfNote(_ slot: String, vm: InventoryViewModel) -> String {
+        if vm.betterSlots.contains(slot) { return "Best first" }
+        let spare = vm.shelf(for: slot).contains { $0.isEquipped != true }
+        return spare ? "Yours is the best" : "Nothing else in the bag"
     }
 
     // MARK: - Inventory Loading Grid
@@ -296,70 +301,4 @@ extension HeroDetailView {
 
     // MARK: - Inventory Search & Sort Bar
 
-    @ViewBuilder
-    func inventorySearchBar(_ vm: InventoryViewModel) -> some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            // Search field
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(systemName: "magnifyingglass")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-
-                TextField("", text: Binding(
-                    get: { vm.searchText },
-                    set: { vm.searchText = $0 }
-                ))
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-                .placeholder(when: vm.searchText.isEmpty) {
-                    Text("Search items...")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-
-                if !vm.searchText.isEmpty {
-                    Button { vm.searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    }
-                    .buttonStyle(.scalePress)
-                    .accessibilityLabel("Clear search")
-                }
-
-                // Sort picker
-                Menu {
-                    ForEach(InventorySortMode.allCases, id: \.self) { mode in
-                        Button {
-                            vm.sortMode = mode
-                        } label: {
-                            Label(mode.rawValue, systemImage: mode.icon)
-                        }
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.gold)
-                        .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
-                }
-            }
-            .padding(.horizontal, LayoutConstants.spaceSM)
-            .frame(height: LayoutConstants.buttonHeightSM)
-            .background(
-                RadialGlowBackground(
-                    baseColor: DarkFantasyTheme.bgTertiary,
-                    glowColor: DarkFantasyTheme.bgSecondary,
-                    glowIntensity: 0.2,
-                    cornerRadius: LayoutConstants.panelRadius
-                )
-            )
-            .innerBorder(cornerRadius: LayoutConstants.panelRadius - 1, inset: 1, color: DarkFantasyTheme.borderMedium.opacity(0.08))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.panelRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
-
-        }
-        .padding(.horizontal, LayoutConstants.screenPadding)
-    }
 }

@@ -6,6 +6,7 @@ import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { isTrophyItem } from '@/lib/game/dungeon-loot'
 import { isBroodItem } from '@/lib/game/brood-sets'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
+import { walletNote } from '@/lib/wallet-ledger'
 
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: item.buyPrice } },
+        data: { gold: { decrement: item.buyPrice }, ...walletNote('shop_item', character_id) },
       })
 
       const inventoryItem = await tx.equipmentInventory.create({

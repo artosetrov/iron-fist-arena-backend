@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.0 (2026-04-13)
+**Version:** 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -427,6 +427,13 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
+### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
+
+- **Gift:** 1,500 gold + 50 gems, once per account (`ACCOUNT_ONCE.bindGift`), for a guest who binds to Apple, Google or an email. The app offers it from level 3, where the first uncommon gear can be worn: five pieces cost 1,330 in the catalog. 50 gems are one full stamina refill. It stays under the Starter Bundle in both currencies (test: `tests/lib/guest-bind.test.ts`).
+- **Wall:** from level 5 a guest starts nothing new (arena, dungeons, Descent, mine, shell game, deeds) until the hero is bound, and there is no gift any more. What is under way is finished. The server refuses with 403 `GUEST_BIND_REQUIRED`; purchases, settings, support and deleting the account stay open.
+- **Switch:** `guest_bind.wall_from_day` (YYYYMMDD, UTC) is 0, no wall. Set it only when the app that shows the wall is out. Guests from before that day keep the gift and the road for `guest_bind.grace_days` (7), whatever their level.
+- All six numbers are in the admin panel under Rewards. Code: `lib/game/guest-bind.ts`, `BindHeroModal.swift`.
+
 ---
 
 ## R16 — Live-tuning safety
@@ -488,6 +495,37 @@ These metrics are checked weekly by the analytics-lens agent. Crossing any tripw
 
 ---
 
+## R20 — Deeds beyond the wall
+
+**Shipped (2026-12-26, `world-deeds.ts`), shut behind the `world_deeds` flag.** Every spot of the open world has a mini-game of its own. The app plays it and reports how it went, so the server cannot tell a played win from a claimed one. The economy is therefore held by the day's sum, never by trust in a single result.
+
+- A place pays **gold and XP only**, **once per UTC day per account** (all its heroes together). Once it has paid, playing it again that day is free and pays nothing.
+- A go at a place that still pays costs its stamina (0, 5 or 10), win or lose. Nothing is sold inside a deed: no hint for gold, no retry for gems, no ransom, until each has a rule here.
+- Pay is counted in arena wins at the hero's level (`levelScaledReward`, R3): a place's share × how well it went (the reported share is bounded to 0.1–1). XP is half of that share (`DEED_XP_PART`): fights stay the way to level.
+
+**Rules** (guard: `tests/economy/world-deeds-share.test.ts`):
+
+1. A full clean round, every place an Active player's hero can reach, stays **under 25% of that player's daily gold**, by both readings: of the day with the deeds, and of the day without them. Measured at level 30: 1,115 gold for 80 stamina, 17% and 21%.
+2. The whole map is worth **no more than 4.25 arena wins of gold** a day (now 4.2).
+3. A paid place never pays more than **half an arena win per stamina** (now at most 0.05 of a win per point, against 0.1 for a won fight).
+4. The free places together pay **no more than 1.25 arena wins** (now 1.1).
+5. A full round takes **no more than half the stamina bar** (now 90 of 180).
+6. A full round a day never teaches more than **15% of the hero's current level** (now at most 13.9%, at level 20).
+
+7. The sums above are counted on the first notch. **The ten notches** (2026-12-27, Art: "the mini-games must get harder, say ten levels") add **no more than a fifth of the gold** (`DEED_NOTCH_GOLD`: 2% a notch, +18% on the tenth) and no XP. The tenth notch at every place still stays under the quarter of rule 1 by both readings and above the sink floor of R4. Measured 2026-12-27 at level 30: 1,300 gold, 19% and 24%. That is as high as it goes: rule 1 leaves no room for more.
+
+A notch is opened by a win on the highest open one that is worth at least half of the place's pay (`DEED_NOTCH_SHARE`), at most one a UTC day at a place, for the whole account; so nobody plays the tenth before the tenth day. Nothing opens a notch but playing: it is not sold.
+
+**The one place that is a fight** (2026-12-26, the Crossroads, `deed-duel.ts`): there the server does see the result. Its go is opened and priced like any other, but it is spent on a dice duel against another player's hero, and only a duel the server saw won pays (`/world/deeds/finish` refuses it). Its pay, its once-a-day and its share in the sums above are unchanged. The fight moves nothing of the arena (no rating, no record, and it uses up no paid defense of the one who waited) and costs no HP or wear: the go's stamina is its whole price.
+
+**Known and watched:** the deeds add gold and no gold sink. The Active player's simulated sink ratio (R4) goes from 0.69 to 0.56 with a full round every day, and to about 0.45 with the Gold Mine at its own cap as well: the very floor `sink-ratio.test.ts` holds for a day with neither. A Casual hero (level 15) who did the whole round every day would take 26% of his day from it; the rule is written for the Active player, as R13 is. Raise a share only together with a sink.
+
+### R21. The shared chest is a gold sink
+
+One per account, four sizes: 1 500 / 6 000 / 18 000 / 45 000 gold for 20 / 40 / 70 / 100 places (Art, 2026-12-27). A bigger one costs the difference, so buying step by step is never dearer. Never sold for gems. Things in the chest are never lost: a chest only grows. Accounts that kept things in the old free chest were given the smallest one that holds them (migration `20261227_bought_chest`).
+
+---
+
 ## Appendix — rule → constant map
 
 Quick reference for code reviewers:
@@ -507,6 +545,8 @@ Quick reference for code reviewers:
 | R11 | `premium.ts` (PREMIUM_GOLD_MULTIPLIER, PREMIUM_DAILY_GEMS) |
 | R12 | `BATTLE_PASS`, `BP_WEEKLY`, `bpXpForLevel()` |
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
+| R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
+| R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |

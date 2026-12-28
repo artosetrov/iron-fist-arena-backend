@@ -1,34 +1,55 @@
 import SwiftUI
 
-/// The hero header: one forged-iron medallion layout in every context
-/// (hub, arena, dungeon, hero) since 2026-12-17.
+/// The hero header: one widget, the same size and place on every screen that has
+/// it (hub, open world, hero, arena, dungeon). Since 2026-12-27 (Art: "the widget
+/// as on the hub, only instead of the avatar the hub or the map") it is laid out
+/// as a medallion, a row of counters beside it and the hero's forged HP bar under
+/// them, as wide as the row.
 ///
-/// The portrait sits in a medallion whose ring is the XP bar, the level on a
-/// shield under it, a red dot for unspent stat points; name + the hero's forged
-/// HP bar beside it (its number only while wounded); gold / gems / stamina as chips on
-/// the right (gems on hub and hero only, as before): the kit's smoke plates, one
-/// width for the column, the icon standing over each plate's left end. Near a
-/// level-up (≥90% XP) the ring glows. No card: on the hub it sits on the
-/// screen's `bgPrimary`, the city map fading in from halfway down it
-/// (`HubView`); in the other contexts the widget draws
-/// `DarkFantasyTheme.hudFade` behind itself.
+/// - **Medallion:** the hero (the ring is his XP, the level on a shield, a red dot
+///   for unspent stat points); a tap opens him. On his own screen (`place`) it is
+///   the place he came from, named on a plate with the way back; a tap goes there.
+/// - **Counters:** gold / gems / stamina on the kit's smoke plates.
+/// - **HP bar:** while he is wounded and has a potion, the flask stands at its end;
+///   a tap drinks it (`HeroPotion`).
+///
+/// No card: on the hub the city shows behind it, over the open world the map's own
+/// shade (`OpenWorldView.scrims`), on the hero's screen his stage; elsewhere the
+/// widget draws `DarkFantasyTheme.hudFade` behind itself.
+///
+/// Over the open world and on the hero's screen it is the wallet: coins
+/// land on its counters (`CurrencyFlightCenter`), everything else on the medallion
+/// (`FlightAnchors.hero`).
 @MainActor
 struct UnifiedHeroWidget: View {
     let character: Character
     let context: WidgetContext
     var showCurrencies: Bool = true
+    /// The hero's own screen: the place the medallion leads back to.
+    var place: HeroPlace? = nil
     var onTap: (() -> Void)? = nil
 
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lowHPPulse = false
     @State private var levelReadyPulse = false
+    /// A spoil has just landed on the medallion.
+    @State private var catches = false
 
     enum WidgetContext {
         case hub
         case arena
         case dungeon
         case hero
+        /// The open world, the hub's other half: every counter, no shade of its
+        /// own, and what the hero wins out there flies into it.
+        case world
     }
+
+    /// Coins and spoils fly to this widget.
+    private var isHome: Bool { context == .world || context == .hero }
+    /// The screen shades the widget itself and has room for every counter.
+    private var isFull: Bool { isHome || context == .hub }
 
     private var hpPercent: Double { character.hpPercentage }
     private var isCriticalHP: Bool { hpPercent < 0.25 }
@@ -43,8 +64,7 @@ struct UnifiedHeroWidget: View {
     }
 
     var body: some View {
-        if context == .hub {
-            // HubView: bgPrimary behind it, the city map fading in from its middle.
+        if isFull {
             hubMedallionLayout
         } else {
             hubMedallionLayout
@@ -63,63 +83,14 @@ struct UnifiedHeroWidget: View {
     private var isNearLevelUp: Bool { character.xpPercentage >= 0.9 }
 
     private var hubMedallionLayout: some View {
-        HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-            Button {
-                onTap?()
-            } label: {
-                medallion
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(character.characterName), level \(character.level)")
-            .accessibilityValue(isNearLevelUp ? "Almost at the next level" : "\(Int(character.xpPercentage * 100)) percent to next level")
-            .accessibilityHint(statPointsAvailable > 0 ? "\(statPointsAvailable) stat points to spend. Opens your hero." : "Opens your hero.")
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+            medallionButton
 
-            VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-                Text(character.characterName)
-                    .font(DarkFantasyTheme.section)
-                    .foregroundStyle(DarkFantasyTheme.medallionParchment)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-
-                medallionHpBar
+            VStack(spacing: LayoutConstants.space2XS) {
+                counters
+                healthRow
             }
-            .padding(.top, LayoutConstants.spaceSM)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .onTapGesture { onTap?() }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Health \(character.currentHp) of \(character.maxHp)")
-            .accessibilityHint(isInjured ? "Wounded — use a health potion to recover" : "Health at full")
-
-            VStack(alignment: .trailing, spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
-                if showCurrencies {
-                    medallionChip(
-                        icon: "icon-gold",
-                        text: compactAmount(character.gold),
-                        color: DarkFantasyTheme.textGold,
-                        label: "Gold \(formatGold(character.gold))",
-                        word: "gold"
-                    )
-                    if context == .hub || context == .hero {
-                    medallionChip(
-                        icon: "icon-gems",
-                        text: compactAmount(character.gems ?? 0),
-                        color: DarkFantasyTheme.cyan,
-                        label: "Gems \(character.gems ?? 0)",
-                        word: "gems"
-                    )
-                    }
-                }
-                medallionChip(
-                    icon: "icon-stamina",
-                    text: "\(character.currentStamina)",
-                    color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
-                    label: "Stamina \(character.currentStamina) of \(character.maxStamina)",
-                    word: "stamina"
-                )
-            }
-            // One width for the column: the widest chip sets it.
-            .fixedSize(horizontal: true, vertical: false)
+            .padding(.top, LayoutConstants.spaceXS)
         }
         .animation(MotionConstants.smooth, value: hpPercent)
         .onAppear {
@@ -145,6 +116,76 @@ struct UnifiedHeroWidget: View {
             levelReadyPulse = false
             lowHPPulse = false
         }
+    }
+
+    private var medallionButton: some View {
+        Button {
+            onTap?()
+        } label: {
+            medallion
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(place.map { "Back to the \($0.spokenName)" } ?? "\(character.characterName), level \(character.level)")
+        .accessibilityValue(isNearLevelUp ? "Almost at the next level" : "\(Int(character.xpPercentage * 100)) percent to next level")
+        .accessibilityHint(place != nil ? "" : statPointsAvailable > 0 ? "\(statPointsAvailable) stat points to spend. Opens your hero." : "Opens your hero.")
+    }
+
+    // MARK: - Counters
+
+    private var showsGems: Bool { showCurrencies && isFull }
+
+    /// Every counter takes the room its number needs, the rest is shared.
+    private var counters: some View {
+        HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
+            if showCurrencies {
+                MedallionCounter(
+                    icon: "icon-gold",
+                    text: compactAmount(inPurse(.gold, character.gold)),
+                    color: DarkFantasyTheme.textGold,
+                    label: "Gold \(formatGold(character.gold))",
+                    purse: isHome ? .gold : nil
+                )
+            }
+            if showsGems {
+                MedallionCounter(
+                    icon: "icon-gems",
+                    text: compactAmount(inPurse(.gems, character.gems ?? 0)),
+                    color: DarkFantasyTheme.cyan,
+                    label: "Gems \(character.gems ?? 0)",
+                    purse: isHome ? .gems : nil
+                )
+            }
+            MedallionCounter(
+                icon: "icon-stamina",
+                text: "\(character.currentStamina)",
+                color: isStaminaLow ? DarkFantasyTheme.danger : DarkFantasyTheme.stamina,
+                label: "Stamina \(character.currentStamina) of \(character.maxStamina)"
+            )
+            // Alone in the row it stays a counter, not a rail.
+            .frame(maxWidth: showCurrencies ? .infinity : LayoutConstants.medallionChipAloneWidth)
+            if !showCurrencies { Spacer(minLength: 0) }
+        }
+    }
+
+    // MARK: - Health
+
+    private var potions: Int { HeroPotion.count(in: appState.cachedInventory) }
+    private var canDrink: Bool { isInjured && potions > 0 }
+
+    /// The hero's forged bar (heart ruby), the same as in the fight; low HP darkens,
+    /// cracks and pulses on its own.
+    private var healthRow: some View {
+        HStack(spacing: LayoutConstants.spaceXS) {
+            ForgedHPBar(current: character.currentHp, maximum: character.maxHp, style: .hero)
+                .contentShape(Rectangle())
+                .onTapGesture { if place == nil { onTap?() } }
+                .accessibilityHint(isInjured ? "Wounded" : "Health at full")
+            if canDrink {
+                HeroPotionButton(count: potions) { HeroPotion.drink(appState) }
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : MotionConstants.smooth, value: canDrink)
     }
 
     private var medallion: some View {
@@ -174,16 +215,30 @@ struct UnifiedHeroWidget: View {
             Circle()
                 .stroke(DarkFantasyTheme.medallionRim, lineWidth: 1.5)
 
-            AvatarImageView(
-                skinKey: character.avatar,
-                characterClass: character.characterClass,
-                size: portrait,
-                deterministicSeed: character.id
-            )
+            Group {
+                if let place {
+                    ZStack {
+                        DarkFantasyTheme.bgAbyss
+                        Image(decorative: place.art)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .padding(portrait * 0.1)
+                    }
+                    .frame(width: portrait, height: portrait)
+                } else {
+                    AvatarImageView(
+                        skinKey: character.avatar,
+                        characterClass: character.characterClass,
+                        size: portrait,
+                        deterministicSeed: character.id
+                    )
+                }
+            }
             .clipShape(Circle())
             .overlay(Circle().stroke(DarkFantasyTheme.medallionRim, lineWidth: 1.5))
 
-            if isCriticalHP {
+            if isCriticalHP && place == nil {
                 Circle()
                     .fill(DarkFantasyTheme.danger.opacity(lowHPPulse ? 0.3 : 0))
                     .frame(width: portrait, height: portrait)
@@ -206,12 +261,19 @@ struct UnifiedHeroWidget: View {
         }
         // The guided tutorial lights the hub's medallion (and starts there).
         .guideAnchor(context == .hub ? GuideAnchorID.hubHero : nil)
+        // What the hero carries off in the open world lands here.
+        .landing(isHome ? FlightAnchors.hero : nil)
         .overlay(alignment: .bottom) {
-            levelShield
-                .offset(y: LayoutConstants.medallionShieldOverhang)
+            if let place {
+                placePlate(place)
+                    .offset(y: LayoutConstants.medallionShieldOverhang - LayoutConstants.space2XS)
+            } else {
+                levelShield
+                    .offset(y: LayoutConstants.medallionShieldOverhang)
+            }
         }
         .overlay(alignment: .topTrailing) {
-            if statPointsAvailable > 0 {
+            if statPointsAvailable > 0 && place == nil {
                 Text("\(statPointsAvailable)")
                     .font(DarkFantasyTheme.body.bold())
                     .monospacedDigit()
@@ -226,6 +288,25 @@ struct UnifiedHeroWidget: View {
         }
         .padding(.bottom, LayoutConstants.medallionShieldOverhang)
         .compositingGroup()
+        .scaleEffect(catches && !reduceMotion ? 1.06 : 1)
+        .brightness(catches ? 0.14 : 0)
+        .onChange(of: isHome ? appState.currencyFlights.heroBeat : 0) { _, _ in catchSpoil() }
+    }
+
+    /// A spoil landed: the medallion swells and lights up for a moment.
+    private func catchSpoil() {
+        withAnimation(.easeOut(duration: MotionConstants.heroCatch * 0.5)) { catches = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(MotionConstants.heroCatch))
+            withAnimation(.easeIn(duration: MotionConstants.heroCatch)) { catches = false }
+        }
+    }
+
+    /// What a counter shows. Where the widget is the wallet the number waits for
+    /// the coins still in the air (`CurrencyFlightCenter.offset`).
+    private func inPurse(_ currency: FlightCurrency, _ amount: Int) -> Int {
+        guard isHome else { return amount }
+        return max(0, amount + (appState.currencyFlights.offset[currency] ?? 0))
     }
 
     private var levelShield: some View {
@@ -243,72 +324,26 @@ struct UnifiedHeroWidget: View {
         .frame(width: LayoutConstants.medallionShieldWidth, height: LayoutConstants.medallionShieldHeight)
     }
 
-    /// The hero's forged bar (heart ruby) under the name — the same bar as in the
-    /// fight. Its number sits in the window, only while the hero is wounded; low
-    /// HP darkens, cracks and pulses on its own.
-    private var medallionHpBar: some View {
-        ForgedHPBar(
-            current: character.currentHp,
-            maximum: character.maxHp,
-            style: .hero,
-            showsNumber: isInjured
-        )
-        .frame(maxWidth: LayoutConstants.medallionHpBarMaxWidth)
-    }
-
-    /// A counter on the kit's smoke plate (Art, 2026-12-26: "в стиле игры"; it was
-    /// a code-drawn capsule). The icon is bigger than the plate and hangs over its
-    /// left end; the number stands at the right end, so the column reads as a
-    /// ledger. While the words are shown they sit between the two.
-    private func medallionChip(icon: String, text: String, color: Color, label: String, word: String? = nil) -> some View {
-        let iconSize = LayoutConstants.medallionChipIcon
-        let overhang = LayoutConstants.medallionChipIconOverhang
-
-        return HStack(spacing: LayoutConstants.spaceXS) {
-            // The part of the icon that lies on the plate.
-            Color.clear
-                .frame(width: iconSize - overhang, height: 1)
-            if let word, showsCurrencyWords {
-                Text(word)
-                    .font(DarkFantasyTheme.caption)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            Spacer(minLength: LayoutConstants.space2XS)
-            Text(text)
-                .font(DarkFantasyTheme.numeral)
-                .monospacedDigit()
-                .foregroundStyle(color)
+    /// Where the medallion leads, with the arrow of the way back.
+    private func placePlate(_ place: HeroPlace) -> some View {
+        HStack(spacing: LayoutConstants.space2XS) {
+            Image(decorative: "ui-back-gold")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 16, height: 14)
+            Text(place.name)
+                .font(DarkFantasyTheme.heroRibbonName)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
                 .fixedSize()
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
         }
-        .padding(.trailing, LayoutConstants.spaceMS + LayoutConstants.space2XS)
-        .frame(minWidth: LayoutConstants.medallionChipMinWidth, maxWidth: .infinity)
-        .frame(height: LayoutConstants.medallionChipHeight)
+        .frame(width: LayoutConstants.medallionPlaceWidth, height: LayoutConstants.medallionPlaceHeight)
         .background {
             ForgedPlate(family: .smoke)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
-        .overlay(alignment: .leading) {
-            Image(icon)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: iconSize, height: iconSize)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1.5, y: 1)
-                .offset(x: -overhang)
-        }
-        // The overhang is part of the chip, so the name beside it keeps its gap.
-        .padding(.leading, overhang)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
     }
-
-    /// New heroes read the chips as three unlabeled numbers (gold vs stamina
-    /// vs gems — QA 2026-12-16); the words go once the icons are familiar.
-    private var showsCurrencyWords: Bool { character.level < 5 }
 
     /// 28712 → "28.7K", 1_250_000 → "1.2M", 3_400_000_000 → "3.4B"; below 10,000
     /// stays exact ("9,840"). Gold and gems have no ceiling (stamina has: its
@@ -334,6 +369,106 @@ struct UnifiedHeroWidget: View {
     }
 
     // Pills removed — contextual actions now shown via NPC widget
+}
+
+// MARK: - Counter
+
+/// A counter on the kit's smoke plate (Art, 2026-12-26: "в стиле игры"). The icon is
+/// bigger than the plate and hangs over its left end; the number stands at the right
+/// end. `purse`: this counter is the screen's wallet for that currency: coins land on
+/// its icon, and when the hero can't pay it shakes and turns red, as `WalletCounter`.
+private struct MedallionCounter: View {
+    let icon: String
+    let text: String
+    let color: Color
+    let label: String
+    var purse: FlightCurrency? = nil
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shakes = false
+
+    private var isRefused: Bool { purse != nil && appState.currencyFlights.refusal?.currency == purse }
+
+    var body: some View {
+        let iconSize = LayoutConstants.medallionChipIcon
+        let overhang = LayoutConstants.medallionChipIconOverhang
+
+        HStack(spacing: 0) {
+            // The part of the icon that lies on the plate.
+            Color.clear
+                .frame(width: iconSize - overhang, height: 1)
+            Spacer(minLength: LayoutConstants.space2XS)
+            Text(text)
+                .font(DarkFantasyTheme.numeral)
+                .monospacedDigit()
+                .foregroundStyle(isRefused ? DarkFantasyTheme.itemSlotPriceShort : color)
+                .lineLimit(1)
+                .fixedSize()
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
+        }
+        .padding(.trailing, LayoutConstants.medallionChipTrailing)
+        .frame(minWidth: LayoutConstants.medallionChipMinWidth, maxWidth: .infinity)
+        .frame(height: LayoutConstants.medallionChipHeight)
+        .background {
+            ForgedPlate(family: .smoke)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
+        }
+        .overlay(alignment: .leading) {
+            MedallionChipIcon(icon: icon, size: iconSize, purse: purse)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1.5, y: 1)
+                .offset(x: -overhang)
+        }
+        // The overhang is part of the counter, so its neighbour keeps its gap.
+        .padding(.leading, overhang)
+        .screenShake(trigger: $shakes, intensity: 6)
+        .landing(purse?.walletFrameAnchor)
+        .onChange(of: appState.currencyFlights.refusal?.id) { _, _ in
+            if isRefused && !reduceMotion { shakes = true }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+}
+
+/// The picture on a counter's plate. Where the counter is the wallet, coins land
+/// on it: it says where it is and hops with every coin, as `WalletCounter` does.
+private struct MedallionChipIcon: View {
+    let icon: String
+    let size: CGFloat
+    let purse: FlightCurrency?
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hops = false
+
+    var body: some View {
+        Image(icon)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .brightness(hops ? 0.3 : 0)
+            .offset(y: hops && !reduceMotion ? -3 : 0)
+            .landing(purse?.walletAnchor)
+            .onChange(of: purse.map { appState.currencyFlights.beat[$0] ?? 0 } ?? 0) { _, _ in hop() }
+    }
+
+    private func hop() {
+        withAnimation(.easeOut(duration: MotionConstants.walletHop * 0.5)) { hops = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(MotionConstants.walletHop))
+            withAnimation(.easeIn(duration: MotionConstants.walletHop)) { hops = false }
+        }
+    }
+}
+
+private extension View {
+    /// A place things fly to (`FlightAnchors`), only where the widget is one.
+    @ViewBuilder
+    func landing(_ id: String?) -> some View {
+        if let id { flightAnchor(id) } else { self }
+    }
 }
 
 // MARK: - Medallion level shield
