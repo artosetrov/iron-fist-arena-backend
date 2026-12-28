@@ -101,7 +101,7 @@ struct TavernDetailView: View {
             if let card { cardView(card) }
 
             if isStamping {
-                QuestTakenStamp(quest: language("The Door with a Face", "Дверь с лицом")) {
+                QuestTakenStamp(quest: language("The Door with a Face", "Дверь с лицом"), art: "door-face-shut") {
                     withAnimation(.easeOut(duration: MotionConstants.fast)) { isStamping = false }
                     // She goes on from where the quest stands now.
                     open(TavernTalk.host("gretta", hero: hero))
@@ -139,6 +139,7 @@ struct TavernDetailView: View {
                         .subtleShadow()
                 }
                 .buttonStyle(.plain)
+                .steppedAside(isStamping)
                 .accessibilityHint(place == .hall ? language("About the tavern", "Про таверну") : "")
             }
         }

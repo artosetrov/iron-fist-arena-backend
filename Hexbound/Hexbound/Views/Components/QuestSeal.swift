@@ -85,9 +85,12 @@ struct QuestPlateButton: View {
 
 // MARK: - The quest is taken
 
-/// The seal comes down on the dark and the quest is the hero's. A tap or a moment closes it.
+/// The seal comes down under a painting of what the quest is about, and the quest is the
+/// hero's. A tap or a moment closes it. Never on a bare dark (Art, 2026-12-28: "no background").
 struct QuestTakenStamp: View {
     let quest: String
+    /// The painting: its subject in the upper half, the seal takes the lower.
+    let art: String
     let onClose: () -> Void
 
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
@@ -98,9 +101,10 @@ struct QuestTakenStamp: View {
 
     var body: some View {
         ZStack {
-            DarkFantasyTheme.bgAbyss.opacity(0.9).ignoresSafeArea()
-            VStack(spacing: LayoutConstants.spaceMD) {
-                QuestSeal(side: 180)
+            painting
+            VStack(spacing: LayoutConstants.spaceSM) {
+                Spacer()
+                QuestSeal(side: 168)
                     .scaleEffect(isDown || reduceMotion ? 1 : 2.4)
                     .opacity(isDown ? 1 : 0)
                 VStack(spacing: LayoutConstants.spaceXS) {
@@ -115,6 +119,7 @@ struct QuestTakenStamp: View {
                 .opacity(isNamed ? 1 : 0)
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
+            .padding(.bottom, LayoutConstants.space2XL)
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: close)
@@ -136,6 +141,30 @@ struct QuestTakenStamp: View {
             try? await Task.sleep(for: .seconds(1.9))
             if !Task.isCancelled { close() }
         }
+    }
+
+    private var painting: some View {
+        GeometryReader { geo in
+            Image(art)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
+                .frame(width: geo.size.width, height: geo.size.height * 0.86)
+                .clipped()
+                .frame(height: geo.size.height, alignment: .top)
+                .background(DarkFantasyTheme.bgAbyss)
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.45), location: 0),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.1), location: 0.25),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.25), location: 0.5),
+                        .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.78),
+                        .init(color: DarkFantasyTheme.bgAbyss, location: 0.86),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     private func close() {
