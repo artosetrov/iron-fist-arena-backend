@@ -177,6 +177,10 @@ struct HeroDetailView: View {
             ]
         )
         .onAppear {
+            if let tab = appState.heroTabToOpen {
+                appState.heroTabToOpen = nil
+                selectedTab = tab
+            }
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
             if chestVM == nil { chestVM = StashViewModel(appState: appState) }

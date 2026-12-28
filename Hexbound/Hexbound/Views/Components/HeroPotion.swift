@@ -5,12 +5,15 @@ enum HeroPlace: Equatable, Sendable {
     case city
     /// The open world.
     case map
+    /// The card of a fight just ended, with its reward still on it.
+    case fight
 
     /// On the plate under the medallion.
     var name: String {
         switch self {
         case .city: "City"
         case .map: "Map"
+        case .fight: "Fight"
         }
     }
 
@@ -18,6 +21,7 @@ enum HeroPlace: Equatable, Sendable {
         switch self {
         case .city: "city"
         case .map: "map"
+        case .fight: "fight"
         }
     }
 
@@ -25,6 +29,7 @@ enum HeroPlace: Equatable, Sendable {
         switch self {
         case .city: "icon-city"
         case .map: "hud-circle-map"
+        case .fight: "building-arena"
         }
     }
 }
@@ -32,8 +37,10 @@ enum HeroPlace: Equatable, Sendable {
 extension AppState {
     /// Opens the hero's screen and remembers where from. Anywhere but the open world
     /// the way back is the city (Art, 2026-12-27).
-    func openHero(from place: HeroPlace = .city) {
+    /// `tab`: the one he opens on, once; nil is his things.
+    func openHero(from place: HeroPlace = .city, tab: HeroTab? = nil) {
         heroPlace = place
+        heroTabToOpen = tab
         mainPath.append(AppRoute.hero)
     }
 
@@ -41,7 +48,7 @@ extension AppState {
     func leaveHero() {
         guard !mainPath.isEmpty else { return }
         switch heroPlace {
-        case .map: mainPath.removeLast(1)
+        case .map, .fight: mainPath.removeLast(1)
         case .city: mainPath = NavigationPath()
         }
     }

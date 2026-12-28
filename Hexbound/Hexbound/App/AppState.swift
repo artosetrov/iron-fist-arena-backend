@@ -83,6 +83,8 @@ final class AppState {
     var mainPath = NavigationPath()
     /// Where the hero's screen leads back to (`openHero(from:)`).
     var heroPlace: HeroPlace = .city
+    /// The tab the hero's screen opens on; it takes it and clears it.
+    @ObservationIgnored var heroTabToOpen: HeroTab?
     /// Where a seal in the Book sends the hero: the world map rides there and clears it.
     var worldGoal: LorePlace?
     /// Goes up when the Book takes the hero somewhere: a sheet it was opened from closes.

@@ -233,7 +233,9 @@ struct DailyLoginDetailView: View {
 
     @ViewBuilder
     private func tomorrowLine(vm: DailyLoginPopupViewModel) -> some View {
-        if let next = vm.nextDayReward {
+        if let ahead = vm.giftAhead {
+            TributeGiftLine(gift: ahead.gift, isToday: ahead.isToday, chest: TributeChest(day: 2))
+        } else if let next = vm.nextDayReward {
             HStack(spacing: LayoutConstants.spaceXS) {
                 Text("Tomorrow:")
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)

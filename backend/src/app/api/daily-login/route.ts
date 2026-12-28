@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canClaimDailyLogin, loadTribute } from '@/lib/game/daily-login'
+import { giftAhead } from '@/lib/game/day-two-gift'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -28,7 +29,11 @@ export async function GET(req: NextRequest) {
 
     // The account's, not the hero's (lib/game/daily-login.ts).
     const tribute = await loadTribute(prisma, user.id)
-    return NextResponse.json({ ...tribute, canClaim: canClaimDailyLogin(tribute.lastClaimDate) })
+    return NextResponse.json({
+      ...tribute,
+      canClaim: canClaimDailyLogin(tribute.lastClaimDate),
+      dayTwoGift: await giftAhead(prisma, user.id, tribute),
+    })
   } catch (error) {
     console.error('get daily login status error:', error)
     return NextResponse.json(

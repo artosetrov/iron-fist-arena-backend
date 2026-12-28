@@ -112,7 +112,7 @@ struct LevelUpModalView: View {
                     artRatio: artRatio,
                     header: { cardHeader },
                     content: { cardContent },
-                    actions: { continueButton }
+                    actions: { actionButtons }
                 )
             }
             .opacity(showRays ? 1 : 0)
@@ -203,18 +203,52 @@ struct LevelUpModalView: View {
         }
     }
 
-    private var continueButton: some View {
-        Button {
-            HapticManager.medium()
-            appState.dismissLevelUpModal()
-        } label: {
-            Text("Continue")
-                .font(DarkFantasyTheme.buttonLabel)
-                .frame(maxWidth: .infinity)
+    /// Points to place, and a place to go from: the card of a fight just ended, or
+    /// the city. In a dungeon or a fight the way to the hero would leave it.
+    private var canSpend: Bool {
+        statPoints > 0 && (appState.mainPath.isEmpty || (appState.combatResult != nil && !appState.combatSettling))
+    }
+
+    /// The way on, and beside it the way to the points (2026-12-28): the card said
+    /// "+3 Stat Points" and left a newcomer to find where they go.
+    private var actionButtons: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if canSpend {
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                } label: {
+                    Text("Later")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.secondary)
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                    appState.openHero(from: appState.mainPath.isEmpty ? .city : .fight, tab: .stats)
+                } label: {
+                    Text("Spend Points")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+                .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
+                .shimmer(color: DarkFantasyTheme.gold, duration: 3)
+            } else {
+                Button {
+                    HapticManager.medium()
+                    appState.dismissLevelUpModal()
+                } label: {
+                    Text("Continue")
+                        .font(DarkFantasyTheme.buttonLabel)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.primary)
+                .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
+                .shimmer(color: DarkFantasyTheme.gold, duration: 3)
+            }
         }
-        .buttonStyle(.primary)
-        .glowPulse(color: DarkFantasyTheme.goldBright, intensity: 0.4, isActive: showButton)
-        .shimmer(color: DarkFantasyTheme.gold, duration: 3)
         .opacity(showButton ? 1 : 0)
         .offset(y: showButton ? 0 : 15)
         .allowsHitTesting(showButton)

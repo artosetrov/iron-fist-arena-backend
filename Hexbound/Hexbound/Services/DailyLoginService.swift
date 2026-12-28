@@ -37,7 +37,7 @@ final class DailyLoginService {
                 gold: response.gold,
                 gems: response.gems
             )
-            if response.reward.type == "consumable" {
+            if response.reward.type == "consumable" || response.gift != nil {
                 appState.cachedInventory = nil
             }
 

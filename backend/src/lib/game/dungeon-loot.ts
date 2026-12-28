@@ -202,62 +202,69 @@ export async function grantCatalogItem(
   characterId: string,
   catalogId: string,
 ): Promise<LootResponseItem | null> {
-  const item = await prisma.item.findUnique({ where: { catalogId } })
+  return prisma.$transaction((tx) => putCatalogItem(tx, characterId, catalogId), { maxWait: 5_000, timeout: 10_000 })
+}
+
+/** The same inside a transaction the caller already has open. */
+export async function putCatalogItem(
+  tx: Prisma.TransactionClient,
+  characterId: string,
+  catalogId: string,
+): Promise<LootResponseItem | null> {
+  const item = await tx.item.findUnique({ where: { catalogId } })
   if (!item) {
     console.error(`drop ${catalogId} is not in the catalog`)
     return null
   }
   const rolledStats = rollItemStats(item.baseStats, item.rarity)
 
-  return prisma.$transaction(async (tx) => {
-    // The hero's row is locked so two drops cannot share the last free slot.
-    const [hero] = await tx.$queryRaw<Array<{ inventory_slots: number }>>`
-      SELECT inventory_slots FROM characters WHERE id = ${characterId} FOR UPDATE`
-    if (!hero) return null
-    const used = await tx.equipmentInventory.count({ where: { characterId } })
+  // The hero's row is locked so two drops cannot share the last free slot.
+  const [hero] = await tx.$queryRaw<Array<{ inventory_slots: number }>>`
+    SELECT inventory_slots FROM characters WHERE id = ${characterId} FOR UPDATE`
+  if (!hero) return null
+  const used = await tx.equipmentInventory.count({ where: { characterId } })
 
-    if (used >= hero.inventory_slots) {
-      const tier = item.rarity === 'uncommon' ? 'common' : item.rarity
-      const column = {
-        common: 'shardsCommon', rare: 'shardsRare', epic: 'shardsEpic', legendary: 'shardsLegendary',
-      }[tier] as 'shardsCommon' | 'shardsRare' | 'shardsEpic' | 'shardsLegendary'
-      await tx.character.update({ where: { id: characterId }, data: { [column]: { increment: 1 } } })
-      return {
-        id: `shard-${tier}-trophy-${Date.now()}`,
-        name: `${tier.charAt(0).toUpperCase() + tier.slice(1)} Shard`,
-        type: 'shard', item_type: 'shard', rarity: tier, item_level: item.itemLevel, upgrade_level: 0,
-        base_stats: {}, rolled_stats: {}, image_key: null, image_url: null, sell_price: 0,
-        shard: { tier, amount: 1 },
-      }
-    }
-
-    const row = await tx.equipmentInventory.create({
-      data: {
-        characterId,
-        itemId: item.id,
-        upgradeLevel: 0,
-        durability: 100,
-        maxDurability: 100,
-        isEquipped: false,
-        rolledStats: Object.keys(rolledStats).length > 0 ? rolledStats : Prisma.JsonNull,
-      },
-    })
+  if (used >= hero.inventory_slots) {
+    const tier = item.rarity === 'uncommon' ? 'common' : item.rarity
+    const column = {
+      common: 'shardsCommon', rare: 'shardsRare', epic: 'shardsEpic', legendary: 'shardsLegendary',
+    }[tier] as 'shardsCommon' | 'shardsRare' | 'shardsEpic' | 'shardsLegendary'
+    await tx.character.update({ where: { id: characterId }, data: { [column]: { increment: 1 } } })
     return {
-      id: row.id,
-      name: item.itemName,
-      type: item.itemType,
-      item_type: item.itemType,
-      rarity: item.rarity,
-      item_level: item.itemLevel,
-      upgrade_level: 0,
-      base_stats: (item.baseStats as Record<string, number>) ?? {},
-      rolled_stats: rolledStats,
-      image_key: item.imageKey,
-      image_url: item.imageUrl,
-      sell_price: item.sellPrice,
-      shard: null,
+      id: `shard-${tier}-trophy-${Date.now()}`,
+      name: `${tier.charAt(0).toUpperCase() + tier.slice(1)} Shard`,
+      type: 'shard', item_type: 'shard', rarity: tier, item_level: item.itemLevel, upgrade_level: 0,
+      base_stats: {}, rolled_stats: {}, image_key: null, image_url: null, sell_price: 0,
+      shard: { tier, amount: 1 },
     }
-  }, { maxWait: 5_000, timeout: 10_000 })
+  }
+
+  const row = await tx.equipmentInventory.create({
+    data: {
+      characterId,
+      itemId: item.id,
+      upgradeLevel: 0,
+      durability: 100,
+      maxDurability: 100,
+      isEquipped: false,
+      rolledStats: Object.keys(rolledStats).length > 0 ? rolledStats : Prisma.JsonNull,
+    },
+  })
+  return {
+    id: row.id,
+    name: item.itemName,
+    type: item.itemType,
+    item_type: item.itemType,
+    rarity: item.rarity,
+    item_level: item.itemLevel,
+    upgrade_level: 0,
+    base_stats: (item.baseStats as Record<string, number>) ?? {},
+    rolled_stats: rolledStats,
+    image_key: item.imageKey,
+    image_url: item.imageUrl,
+    sell_price: item.sellPrice,
+    shard: null,
+  }
 }
 
 /**

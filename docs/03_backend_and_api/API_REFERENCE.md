@@ -318,9 +318,9 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /daily-login | Yes | The tribute as the account stands, whichever hero asks: `{currentDay, streak, totalClaims, lastClaimDate, canClaim}` |
-| POST | /daily-login/claim | Yes | Take today's tribute for the account (ECONOMY_RULES R6.7); a potion goes to the hero named. 400 when it was taken less than 20 h ago |
-| GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened |
+| GET | /daily-login | Yes | The tribute as the account stands, whichever hero asks: `{currentDay, streak, totalClaims, lastClaimDate, canClaim, dayTwoGift}`; `dayTwoGift` is `{name, rarity, imageKey, isShard}` while the ring of R6.8 is still ahead, else null |
+| POST | /daily-login/claim | Yes | Take today's tribute for the account (ECONOMY_RULES R6.7); a potion goes to the hero named. `gift` is what came on top today (R6.8) or null. 400 when it was taken less than 20 h ago |
+| GET | /quests/daily | Yes | Quest list; the first call of a UTC day draws three quests the hero's level has opened, one of them about won fights below level 5 |
 | POST | /quests/daily/bonus | Yes | Claim bonus |
 
 ## Mail

@@ -8,9 +8,12 @@ import SwiftUI
 /// itself only after a series of fights (`AppState.leaveCombatToHub`).
 struct SessionSummaryView: View {
     let characterId: String
+    /// For the pictures (`DuelPreviewView`): this one, and no server asked.
+    var shown: SessionSummaryData? = nil
     let onDismiss: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
     @State private var vm: SessionSummaryViewModel?
     @State private var showLoot = false
 
@@ -27,9 +30,9 @@ struct SessionSummaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(backdrop)
         .task {
-            let newVM = SessionSummaryViewModel(characterId: characterId)
+            let newVM = SessionSummaryViewModel(characterId: characterId, summary: shown)
             vm = newVM
-            await newVM.load()
+            if shown == nil { await newVM.load() }
         }
     }
 
@@ -172,6 +175,11 @@ struct SessionSummaryView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+            // The run is still going: what leaving now leaves on the table.
+            if let run = appState.currentCharacter?.pvpWinStreak, run > 0,
+               let hook = WinStreakHook(run: run, bonuses: cache.gameConfig?.winStreakBonuses ?? AppConstants.winStreakBonuses) {
+                WinStreakLine(hook: hook)
+            }
         }
         .padding(LayoutConstants.spaceMD)
         .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.25))
