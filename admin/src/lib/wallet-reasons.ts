@@ -62,6 +62,7 @@ export const WALLET_REASON_RU: Record<string, string> = {
   appearance: 'Внешность',
   frame: 'Рамки',
   hall: 'Залы',
+  nest: 'Гнёзда под кубики',
   stamina_refill: 'Восполнить стамину',
   battle_pass_premium: 'Премиум Battle Pass',
   iap: 'Покупки за деньги',

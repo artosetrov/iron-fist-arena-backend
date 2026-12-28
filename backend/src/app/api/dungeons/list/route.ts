@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { getStaminaConfig } from '@/lib/game/live-config'
+import { bossNestTable } from '@/lib/game/dice-nests'
 import { dungeonLootTables } from '@/lib/game/dungeon-loot'
 
 /**
@@ -103,7 +104,7 @@ export async function GET(req: NextRequest) {
       })),
     }))
 
-    return NextResponse.json({ dungeons: result, loot_tables: lootTables })
+    return NextResponse.json({ dungeons: result, loot_tables: lootTables, nests: bossNestTable() })
   } catch (error) {
     console.error('list dungeons error:', error)
     return NextResponse.json(

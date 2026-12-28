@@ -186,6 +186,7 @@ private struct DungeonRushFightRequest: Encodable {
 private struct DungeonListResponse: Decodable {
     let dungeons: [DungeonCatalogEntry]
     let lootTables: [DungeonLootTable]?
+    let nests: [BossNest]?
 }
 
 private struct DungeonCatalogEntry: Decodable {
@@ -306,7 +307,7 @@ final class DungeonService {
         ), !result.dungeons.isEmpty else { return nil }
         let tables = result.lootTables ?? []
         return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })
-            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }) }
+            .map { dungeon in dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id }).withNests(result.nests ?? []) }
     }
 
     // MARK: - World Beasts

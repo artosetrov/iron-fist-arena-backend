@@ -2,6 +2,7 @@ import { isFirstWinOfDay, rollBeastDrop } from '@/lib/game/world-beasts'
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
 import { HIDES_CHANCE, foughtUnderBloodMoon, grantDungeonClearHall, grantFeatHall, type WonHall } from '@/lib/game/hero-halls'
+import { rollBossNest } from '@/lib/game/dice-nests'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
@@ -968,6 +969,11 @@ export async function POST(req: NextRequest) {
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
 
+    // The boss's dice nest. After the trophy, never beside it: both write one note.
+    const nestWon = attackerWon && isDungeonBoss && dungeonRun
+      ? await afterCommit('boss nest', rollBossNest(prisma, attacker, dungeonRun.dungeonId, dungeonRun.currentFloor), null)
+      : null
+
     // Halls that hang on luck or on the sky (hero-halls.ts). Best-effort, like the drops.
     if (attackerWon && isBeast && Math.random() * 100 < HIDES_CHANCE) {
       hallsWon.push(...await afterCommit('hall of hides',
@@ -1158,6 +1164,8 @@ export async function POST(req: NextRequest) {
       loot,
       // Halls this win brought: [{ key, name }].
       halls_won: hallsWon,
+      // The nest that fell out of the boss, or null.
+      nest_won: nestWon,
       source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
       match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,

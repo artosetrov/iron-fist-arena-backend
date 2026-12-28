@@ -80,7 +80,7 @@ struct LivingCityView: View {
             CityStageView(stage: stage, signs: CitySigns(
                 stage: stage, signs: signs, pressed: pressed,
                 onTap: { tapped(at: $0) },
-                onOpen: { open($0) }
+                onOpen: { $0 == CityMap.gateID ? leave() : open($0) }
             ))
             // The guided tutorial lights the arena: this reports its frame.
             if let frame = stage.arenaFrame {
@@ -133,9 +133,7 @@ struct LivingCityView: View {
         CityPreviewView.ask = { show($0) }
         #endif
         // Half a sign: letters of about 10 pt, the iron straps.
-        stage.signs = cityBuildings.compactMap { building in
-            CityMap.sign(of: building.id).map { ($0.x, CGFloat(building.label.count) * 5 + 26) }
-        }
+        stage.signs = signs.map { ($0.hook.x, CGFloat($0.label.count) * 5 + 26) }
         refreshMist(lifts: false)
         let isFirst = !Self.hasArrived
         Self.hasArrived = true
@@ -213,14 +211,21 @@ struct LivingCityView: View {
         case .spot(let spot):
             tell(spot.name, spot.line, picture: .place(spot))
         case .gate:
-            hideNote()
-            onGate()
+            leave()
         case .moon:
             stage.turnWeather()
             tell(stage.weather.name, stage.weather.line)
         case nil:
             hideNote()
         }
+    }
+
+    /// Out through the gate, by its sign or by the gate itself.
+    private func leave() {
+        hideNote()
+        endTalk()
+        press(CityMap.gateID)
+        onGate()
     }
 
     private func open(_ id: String) {
@@ -242,8 +247,13 @@ struct LivingCityView: View {
         }
         HapticManager.medium()
         SFXManager.shared.play(.doorCreak)
-        pressed = id
+        press(id)
         onOpen(building)
+    }
+
+    /// The sign lights up under the finger.
+    private func press(_ id: String) {
+        pressed = id
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(500))
             pressed = nil
@@ -368,7 +378,7 @@ struct LivingCityView: View {
     /// A resident over the wall; the hub's own things step aside meanwhile (`CityStage.isTalking`).
     private func talkView(_ talk: Talk) -> some View {
         NPCTalkPanel(portrait: CityTalk.portrait(ofWalker: talk.walker), name: talk.name, greeting: talk.line,
-                     isNarrated: true, topics: { CityTalk.topics(for: talk.walker) },
+                     topics: { CityTalk.topics(for: talk.walker) },
                      bottomInset: LayoutConstants.safeAreaBottom,
                      onBook: { bookLink = LoreLink(id: $0) })
             .id(talk.turn)
@@ -381,7 +391,7 @@ struct LivingCityView: View {
         let buildings = cityBuildings
         let badges = filteredBadges(for: buildings)
         let questTarget = questTargetBuildingId
-        return buildings.compactMap { building in
+        let places: [CitySign] = buildings.compactMap { building in
             guard let hook = CityMap.sign(of: building.id), let body = CityMap.body(of: building.id) else { return nil }
             let locked = isLocked(building)
             let level = BuildingUnlockConfig.requiredLevel(for: building.id)
@@ -392,6 +402,10 @@ struct LivingCityView: View {
                 hasQuest: !locked && building.id == questTarget
             )
         }
+        // The way out is never closed and nothing waits there.
+        let gate = CitySign(id: CityMap.gateID, label: "Adventures", hook: CityMap.gateSign, body: CityMap.gateBody,
+                            badge: .none, lockedLine: nil, hasQuest: false)
+        return places + [gate]
     }
 
     // MARK: - Quest → Building mapping (matches backend TUTORIAL_QUESTS)
@@ -707,7 +721,7 @@ struct KeeperTalkSheet: View {
             .accessibilityLabel(language("End the talk", "Закончить разговор"))
 
             NPCTalkPanel(portrait: keeper.portrait, name: keeper.name, greeting: keeper.line,
-                         isNarrated: !keeper.speaksFirst, topics: { CityTalk.topics(forKeeper: keeper.id) },
+                         topics: { CityTalk.topics(forKeeper: keeper.id) },
                          bottomInset: LayoutConstants.spaceSM,
                          onBook: { bookLink = LoreLink(id: $0) })
                 .opacity(isShown ? 1 : 0)

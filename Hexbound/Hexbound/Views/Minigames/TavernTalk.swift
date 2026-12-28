@@ -70,9 +70,9 @@ enum TavernTalk {
     static func remarks(_ id: String) -> [String] {
         switch id {
         case "mort": [t("Hear that? Knocking.", "Стучит. Слышишь?"), t("The city is dying. Business is up.", "Город умирает. У меня дела идут в гору.")]
-        case "thief": [t("I took nothing. Yet.", "Я ничего не брал. Пока."), t("What falls belongs to nobody.", "Чьё упало, того нет.")]
+        case "thief": [t("I took nothing. Yet.", "Я ничего не брал. Пока."), t("What falls belongs to nobody.", "Что упало, то ничьё.")]
         case "groth": [t("I am not topping you up.", "Доливать не буду."), t("I take bets. I do not make them.", "Ставки принимаю. Сам не ставлю.")]
-        case "gretta": [t("The lamp smokes.", "Фонарь чадит."), t("How far have they heard of you? Not far.", "Докуда о тебе слышали? Недалеко.")]
+        case "gretta": [t("The lamp smokes.", "Фонарь чадит."), t("How far have they heard of you? Not far.", "Думаешь, о тебе далеко слышали? Недалеко.")]
         case "thorgul": [t("Quota.", "Норма."), t("The cart is full again.", "Вагонетка опять полная.")]
         default: [t("To the ones on ice!", "За тех, кто во льду!"), t("The leg is knocking. Let it.", "Нога стучит. Пусть.")]
         }
@@ -92,7 +92,7 @@ enum TavernTalk {
     private static func mort(_ hero: Hero) -> Who {
         Who(id: "mort", portrait: "npc-city-digger",
             name: t("Mort the Gravedigger", "Морт, могильщик"),
-            greeting: t("Forty years digging. Buries deeper than usual.", "Копает сорок лет. Хоронит глубже обычного.")) {
+            greeting: t("Forty years I have been digging. I bury deeper than most.", "Сорок лет копаю. Хороню глубже других.")) {
             [
                 CityTalk.Topic(
                     id: "tavern.mort.lock",
@@ -113,8 +113,7 @@ enum TavernTalk {
                 CityTalk.Topic(
                     id: "tavern.mort.leg",
                     question: t("What is knocking?", "Что у тебя стучит?"),
-                    answers: [t("In the fresh grave. Sir Osric's leg. Bury it shallow, it is on top by morning. Deep, by spring.",
-                                "В свежей могиле. Нога сэра Осрика. Мелко зароешь, к утру сверху. Глубоко, к весне.")]),
+                    answers: [t("In the fresh grave. Sir Osric's leg. Bury it shallow, it is on top by morning. Deep, by spring.", "Нога сэра Осрика, в свежей могиле. Мелко зароешь, к утру вылезет. Глубоко, к весне.")]),
                 CityTalk.Topic(
                     id: "tavern.mort.trade",
                     question: t("How is business?", "Как дела идут?"),
@@ -128,8 +127,7 @@ enum TavernTalk {
     private static func thief(_ hero: Hero) -> Who {
         Who(id: "thief", portrait: "npc-city-thief",
             name: t("The Thief", "Вор"),
-            greeting: t("He drops the bag: buttons, teeth and your own glove. He swears he found it.",
-                        "Он роняет мешок: пуговицы, зубы и твоя перчатка. Клянётся, что нашёл.")) {
+            greeting: t("This bag? Not mine. That is, mine. The glove in it is yours, but I found it.", "Мешок? Не мой. То есть мой. Перчатка в нём твоя, но я её нашёл.")) {
             let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.thief.bag",
@@ -157,7 +155,7 @@ enum TavernTalk {
     private static func groth(_ hero: Hero) -> Who {
         Who(id: "groth", portrait: "npc-tavern",
             name: t("Grotmund", "Гротмунд"),
-            greeting: t("He pours exactly and counts in his head.", "Наливает ровно, считает в уме.")) {
+            greeting: t("I pour exactly. I count in my head.", "Наливаю ровно. Считаю в уме.")) {
             let room: CityTalk.Topic = hero.hasChest
                     ? CityTalk.Topic(
                         id: "tavern.groth.room",
@@ -199,7 +197,7 @@ enum TavernTalk {
     private static func vialTopic(_ hero: Hero) -> [CityTalk.Topic] {
         switch hero.vial {
         case true?:
-            [CityTalk.Topic(id: "tavern.groth.vial", question: t("A vial for the day", "Склянку на день"),
+            [CityTalk.Topic(id: "tavern.groth.vial", question: t("A vial for the day", "Налей склянку на сегодня"),
                             answers: [t("One. On the house. What is in it, ask Snirk.", "Одна. За счёт дома. Что в ней, знает Снирк.")],
                             deed: Deed.vial.rawValue, isDeed: true)]
         case false?:
@@ -220,7 +218,7 @@ enum TavernTalk {
                             deed: Deed.find.rawValue, isDeed: true)]
         case false?:
             [CityTalk.Topic(id: "tavern.thief.find-wait",
-                            question: t("He looks again in \(hero.nextGift)", "Поищет ещё через \(hero.nextGift)"),
+                            question: t("Look again in \(hero.nextGift)", "Поищи ещё через \(hero.nextGift)"),
                             answers: [t("Nothing today. I will look tomorrow. On you.", "Сегодня ничего. Завтра поищу. У тебя.")])]
         case nil:
             []
@@ -230,17 +228,17 @@ enum TavernTalk {
     private static func gretta() -> Who {
         Who(id: "gretta", portrait: "npc-dungeon",
             name: t("Gretta", "Гретта"),
-            greeting: t("An old woman with a lantern. Not unkind and not kind: tired.", "Старуха с фонарём. Не злая и не добрая: усталая.")) {
+            greeting: t("I am not unkind and not kind. I am tired. Speak.", "Я не злая и не добрая. Я усталая. Говори.")) {
             [
                 CityTalk.Topic(
                     id: "tavern.gretta.errands",
                     question: t("Any errands?", "Есть поручение?"),
                     answers: [t("There is always something down there. Go down, and come back with what you find.",
                                 "Внизу всегда что-то есть. Спускайся и возвращайся с тем, что найдёшь.")],
-                    deed: Deed.descent.rawValue, deedTitle: t("Down into the Descent", "Спуститься в Спуск")),
+                    deed: Deed.descent.rawValue, deedTitle: t("Down into the Descent", "Отправиться в Спуск")),
                 CityTalk.Topic(
                     id: "tavern.gretta.known",
-                    question: t("How far do they know me?", "Докуда меня знают?"),
+                    question: t("How far do they know me?", "Далеко обо мне знают?"),
                     answers: [t("They know you as far as the catacombs. Past that you are just meat with a smell.",
                                 "Тебя знают до катакомб. Дальше ты просто мясо с запахом.")]),
                 CityTalk.Topic(
@@ -260,7 +258,7 @@ enum TavernTalk {
     private static func thorgul() -> Who {
         Who(id: "thorgul", portrait: "npc-mine",
             name: t("Thorgul", "Торгул"),
-            greeting: "He talks about the quota. Only the quota.") {
+            greeting: "Quota first. Talk after.") {
             [
                 CityTalk.Topic(
                     id: "tavern.thorgul.hands",
@@ -285,7 +283,7 @@ enum TavernTalk {
     private static func osric() -> Who {
         Who(id: "osric", portrait: "npc-city-knight",
             name: "Sir Osric the Legless",
-            greeting: t("He refused to bleed for a year. It cost him a leg.", "Он год отказывался пролить кровь. Это стоило ему ноги.")) {
+            greeting: t("I refused to bleed for a year. It cost me a leg.", "Я целый год отказывался проливать кровь. Это стоило мне ноги.")) {
             [
                 CityTalk.Topic(
                     id: "tavern.osric.lock",
@@ -376,8 +374,7 @@ enum TavernTalk {
             }
         case "rat":
             return Who(id: id, portrait: "npc-city-rat", name: "The Rat",
-                       greeting: t("You step on its tail. It spits out a tooth. You count yours, just in case.",
-                                   "Ты наступаешь ей на хвост. Она выплёвывает зуб. На всякий случай ты считаешь свои.")) {
+                       greeting: t("Squeak! That was my tail.", "Пи! Это был мой хвост.")) {
                 [CityTalk.Topic(id: "tavern.rat.know", question: t("What do you know?", "Что ты знаешь?"),
                                 answers: [t("Squeak.", "Пи."), t("Squeak.", "Пи."), t("Squeak.", "Пи."),
                                           t("I drink from the puddle under the castle. Look at me. I am grey.", "Я пью из лужи под замком. Посмотри на меня. Я серая.")],

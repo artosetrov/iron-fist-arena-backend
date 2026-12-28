@@ -113,6 +113,9 @@ struct BindHeroLayer: View {
 struct BindHeroModal: View {
     @Environment(AppState.self) private var appState
     @State private var vm = UpgradeGuestViewModel()
+    #if DEBUG
+    var pose: UpgradeGuestViewModel.Pose?
+    #endif
 
     private var isWalled: Bool { appState.isGuestWalled }
     private var offer: GuestBindOffer? { appState.guestGift }
@@ -130,13 +133,43 @@ struct BindHeroModal: View {
                 maxWidth: 360,
                 onDismiss: notNow
             ) {
-                card(rise: rise)
+                face(rise: rise)
             }
         }
         .onAppear {
+            vm.saysBoundItself = true
+            #if DEBUG
+            if let pose { vm.pose(pose) }
+            #endif
             vm.onSuccess = { state in
                 if state.activeModal?.kind == .bindHero { state.dismissActiveModal() }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func face(rise: CGFloat) -> some View {
+        if vm.isBound {
+            NoticeCard(
+                art: .figure("npc-chronicler-yes"), rise: rise, title: "\(heroName) is in the book",
+                words: "The road is open again. Sign in the same way on any device, and he will be there."
+            ) {
+                Button("Go on") { vm.goOn(appState) }.buttonStyle(.primary)
+            }
+        } else if let conflict = vm.conflict {
+            BindConflictCard(vm: vm, conflict: conflict, heroName: heroName, rise: rise)
+        } else if vm.errorMessage != nil, !vm.isLoading {
+            NoticeCard(
+                art: .medal("icon-padlock"), title: "\(heroName) isn't \(isWalled ? "in the book" : "bound") yet",
+                words: "The link didn't go through. He is still on this phone, nothing is lost."
+            ) {
+                Button("Try again") { vm.tryAgain(appState) }.buttonStyle(.primary)
+                Button("Bind another way") { vm.errorMessage = nil }.buttonStyle(.ghost)
+                if isWalled { SupportLine(question: "Still stuck?") }
+            }
+            .opensSiteInside()
+        } else {
+            card(rise: rise)
         }
     }
 
@@ -157,14 +190,6 @@ struct BindHeroModal: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if let offer { BindGiftPurses(offer: offer) }
-
-            if let error = vm.errorMessage {
-                Text(error)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textDanger)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
 
             SocialSignInButtons(
                 purpose: .continue,
@@ -234,6 +259,29 @@ struct BindHeroModal: View {
     private func leave(to route: AppRoute) {
         appState.dismissActiveModal()
         appState.mainPath.append(route)
+    }
+}
+
+/// "This Google account has a hero": two rosters can't become one.
+struct BindConflictCard: View {
+    @Environment(AppState.self) private var appState
+    let vm: UpgradeGuestViewModel
+    let conflict: UpgradeGuestViewModel.Conflict
+    let heroName: String
+    var rise: CGFloat = 150
+
+    var body: some View {
+        NoticeCard(
+            art: .figure("npc-chronicler-check"), rise: rise, title: "This \(conflict.way.name) account has a hero",
+            words: "\(conflict.hero), level \(conflict.level). Two rosters can't become one, so choose who you play. \(heroName) stays on this phone."
+        ) {
+            Button("Play as \(conflict.hero)") { Task { await vm.playTheOther(appState) } }
+                .buttonStyle(.primary)
+                .buttonLoading(vm.isLoading)
+            Button("Bind \(heroName) another way") { vm.conflict = nil }
+                .buttonStyle(.ghost)
+        }
+        .disabled(vm.isLoading)
     }
 }
 

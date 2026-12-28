@@ -32,5 +32,10 @@ for name in re.findall(r'WorldSpot\("([^"]+)"', world):
     # The Crossroads is the arena's duel, and shows its rules.
     if page not in pages and page != 'the-crossroads': wrong.append(f'{name}: no rules in the Book')
 
+# The hero's Dice tab opens the Book at the runes.
+at = int(re.search(r'runesStep = (\d+)', (APP / 'Views/Achievements/Library/LoreHowTo.swift').read_text())[1])
+duel = json.loads((APP / 'Resources/HowTo/howto.json').read_text())['arena']['steps']
+if at > len(duel) or duel[at - 1]['pic'] != 'duel-5': wrong.append(f'runesStep {at} is not the step about runes')
+
 print('\n'.join(wrong) if wrong else f'ok: {len(pages)} games explained')
 sys.exit(bool(wrong))

@@ -208,6 +208,12 @@ struct DiceBattleView: View {
                     .zIndex(25)
                 }
 
+                if let nest = vm.nestDrop {
+                    NestDropView(nest: nest, characterClass: vm.attackerProfile?.characterClass ?? .warrior) { vm.answerNest($0) }
+                        .transition(.opacity)
+                        .zIndex(28)
+                }
+
                 if confirmLeave {
                     DuelLeaveConfirm(
                         isUnrated: vm.friendCode != nil || vm.deedSessionId != nil,
@@ -385,7 +391,7 @@ struct DiceBattleView: View {
             .allowsHitTesting(false)
 
         if tableMounted {
-            DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true, halls: halls)
+            DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true, nests: duelNests)
                 // The board goes with the last blow: the winner's hall is what is left.
                 .opacity(vm.finale == nil ? 1 : 0)
                 .animation(.easeInOut(duration: 0.6).delay(0.3), value: vm.finale == nil)
@@ -449,6 +455,12 @@ struct DiceBattleView: View {
             foe: DuelHall.place(vm.opponentType, dungeonId: bossDungeonId) ?? DuelHall.key(of: vm.defenderProfile),
             mine: DuelHall.key(of: vm.attackerProfile)
         )
+    }
+
+    /// The nests round each side's dice: his own, else the ones of the hall he stands in.
+    private var duelNests: DuelHallPair {
+        let halls = duelHalls
+        return DuelHallPair(foe: vm.defenderProfile?.nest ?? halls.foe, mine: vm.attackerProfile?.nest ?? halls.mine)
     }
 
     /// What stands there until a hall's pack is on the phone.
