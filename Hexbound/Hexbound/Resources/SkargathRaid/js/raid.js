@@ -23,7 +23,7 @@ const ROW = { mage: 0, tank: 2, warrior: 4, rogue: 6 }, R_BREATH = 8, R_COVER = 
 // the grate and the stone lock: how the view goes up to it, and where a bone of the hand lies on the screen then
 const LOCK = { x: 201, y: 747, near: 322, k: 2.55 }, lockAt = (bx, by) => [201 + (144.75 + bx * .375 - 201) * LOCK.k, LOCK.near + (672 + by * .375 - LOCK.y) * LOCK.k];
 // the ones who went in before you: a round of ten seconds, as in the lair of the game
-const PARTY = { warrior: { c: 2, x: 84, y: 632, hx: 96, hy: 520, l: 0 }, tank: { c: 1, x: 178, y: 618, hx: 178, hy: 506, l: 0 }, mage: { c: 0, x: 268, y: 636, hx: 262, hy: 524, l: 1 }, rogue: { c: 3, x: 336, y: 626, hx: 326, hy: 526, l: 1 } };
+const PARTY = { warrior: { c: 2, x: 84, y: 610, hx: 96, hy: 498, l: 0 }, tank: { c: 1, x: 178, y: 596, hx: 178, hy: 484, l: 0 }, mage: { c: 0, x: 268, y: 614, hx: 262, hy: 502, l: 1 }, rogue: { c: 3, x: 336, y: 604, hx: 326, hy: 504, l: 1 } };
 const VOLLEY = [['warrior', .3, 1.2, 1.55, 202, 372], ['mage', 1.5, 2.4, 2.8, 290, 300], ['rogue', 2.7, 3.6, 3.95, 104, 420], ['tank', 7, 7.9, 8.3, 202, 392], ['warrior', 7.1, 8, 8.35, 150, 350], ['rogue', 7.2, 8.1, 8.45, 262, 350], ['mage', 7.3, 8.2, 8.6, 300, 290]];
 const ORI = [[0, 0], [0, Math.PI], [0, -Math.PI / 2], [0, Math.PI / 2], [Math.PI / 2, 0], [-Math.PI / 2, 0]];
 const CUBE = [[[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]];
@@ -75,12 +75,15 @@ const snap = (s) => ({ circle: s.circle, phase: s.phase, chain: s.chain, read: s
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `
 precision highp float;
-varying vec2 v; uniform sampler2D S,A; uniform float t,eyes,eyes2,front,jaw,lum,flash,roar,hit,dead,cast; uniform vec2 ptr; uniform vec4 cam;
+varying vec2 v; uniform sampler2D S,A; uniform float t,eyes,eyes2,front,jaw,lum,flash,roar,hit,dead,spell; uniform vec2 ptr; uniform vec4 cam,pose,limb;
 float blob(vec2 u,vec2 c,vec2 r){vec2 d=(u-c)/r;return exp(-dot(d,d)*1.6);}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 float cage(vec2 u,float x,float w,float y){return smoothstep(w,w*.35,abs(u.x-x))*smoothstep(y,y-.03,u.y);}
+// a rigid middle and a soft rim: what is inside turns whole, the rim gives
+float part(vec2 u,vec2 c,vec2 r,float k){return 1.-smoothstep(k,1.,length((u-c)/r));}
+vec2 turn(vec2 u,vec2 p,float a){vec2 d=(u-p)*vec2(1.,1.78);float c=cos(a),s=sin(a);return p+vec2(c*d.x+s*d.y,c*d.y-s*d.x)/vec2(1.,1.78);}
 void main(){
   vec2 px=vec2(v.x*402.,v.y*874.);
   vec2 u=(px-cam.xy)/cam.zw;
@@ -90,9 +93,18 @@ void main(){
   float WL=blob(u,vec2(.08,.3),vec2(.2,.2)), WR=blob(u,vec2(.95,.28),vec2(.2,.2));
   vec2 o=vec2(0.);
   o+=(u-vec2(.56,.46))*vec2(.022,.03)*b*B;
-  o+=(u-vec2(.5,.47))*H*(roar*.17+.008*hb);
+  o+=(u-vec2(.5,.47))*H*(roar*.08+.008*hb);
   o+=H*vec2(ptr.x*.014,ptr.y*.008+.0045*hb+roar*.006-dead*.02);
-  o.y+=J*(roar*.022+.003*hb); o+=H*hit*vec2(.006*sin(t*60.),-.016);
+  // pose: where the head hangs, its turn, how near it comes. limb: wings, jaw, his two paws
+  float HW=part(u,vec2(.5,.47),vec2(.42,.29),.42), NW=part(u,vec2(.54,.3),vec2(.24,.2),.2)*(1.-HW);
+  vec2 hq=turn(u-pose.xy,vec2(.52,.36),pose.z); hq=vec2(.52,.4)+(hq-vec2(.52,.4))/(1.+pose.w);
+  o+=(u-hq)*HW+pose.xy*NW*.55;
+  float low=smoothstep(.553,.6,hq.y)*smoothstep(.17,.09,abs(hq.x-.495))*smoothstep(.71,.655,hq.y);
+  o.y+=limb.y*low;
+  float wl=part(u,vec2(.06,.27),vec2(.24,.25),.35), wr=part(u,vec2(.95,.27),vec2(.2,.25),.35);
+  o+=(u-turn(u,vec2(.27,.34),-limb.x))*wl+(u-turn(u,vec2(.74,.32),limb.x))*wr;
+  o.y-=limb.z*part(u,vec2(.27,.6),vec2(.17,.12),.3)*(1.-HW)+limb.w*part(u,vec2(.75,.55),vec2(.2,.14),.3)*(1.-HW);
+  o.y+=J*(roar*.01+.003*hb); o+=H*hit*vec2(.006*sin(t*60.),-.016);
   o.y-=(WL+WR)*(.007*b+roar*.016-dead*.02); o.x+=(WR-WL)*(.006*b+roar*.012);
   o.x+=cage(u,.306,.075,.33)*u.y*.026*sin(t*.9);
   o.x+=cage(u,.763,.05,.31)*u.y*.018*sin(t*.8+2.);
@@ -113,19 +125,19 @@ void main(){
   float wave=pow(.5+.5*sin(ds*13.-t*2.3),3.);
   c*=lum*(1.+flash*vec3(1.5,1.6,2.1)*(.35+smoothstep(.7,.05,u.y)));
   float gate=max(run*step(q.y,.62),max(max(E*eyes,E2*eyes2),M*jaw));
-  c+=vi*k*gate*vec3(.75,.32,1.)*(wave*.9+roar*1.1+cast*2.6);
+  c+=vi*k*gate*vec3(.75,.32,1.)*(wave*.9+roar*.55+spell*2.6);
   c+=a*k*max(max(E*eyes,E2*eyes2),run*smoothstep(.12,.5,vi))*(1.-lum)*.95;
   float edge=exp(-pow((ds-front+.05)/.05,2.))*smoothstep(1.35,.9,front)*step(.01,front);
   c+=vi*edge*vec3(1.2,.8,1.6);
   vec2 g=q; float fl=.85+.15*sin(t*7.)+.1*sin(t*11.3);
   float ge=exp(-length((g-e1)*vec2(1.,asp))*26.)+exp(-length((g-e2)*vec2(1.,asp))*26.);
-  c+=vec3(.55,.16,.95)*ge*eyes*(.55+roar*.8)*fl;
+  c+=vec3(.55,.16,.95)*ge*eyes*(.5+roar*.3)*fl;
   c+=vec3(.5,.16,.9)*eyes2*.45*fl*(exp(-length((g-e3)*vec2(1.,asp))*44.)+exp(-length((g-e4)*vec2(1.,asp))*44.));
   c+=vec3(.55,.8,1.)*hit*exp(-length((q-vec2(.5,.5))*vec2(1.,asp))*7.)*.55;
   c+=vec3(.42,.1,.75)*exp(-length((g-m)*vec2(1.,asp))*9.)*jaw*(.3+roar*.9)*fl;
   float f=fbm(vec2(px.x*.011+t*.06,px.y*.014-t*.05)+fbm(px*.008-t*.04));
   c+=vec3(.27,.13,.4)*smoothstep(.45,.95,f)*smoothstep(.45,.9,u.y)*(.25+.35*jaw)*(.4+.6*lum);
-  vec2 r=(u-m)*vec2(1.,asp);float ang=atan(r.x,r.y),rr=length(r);
+  vec2 r=(u-m-pose.xy-vec2(-pose.z*.3,pose.w*.16))*vec2(1.,asp);float ang=atan(r.x,r.y),rr=length(r);
   float cone=smoothstep(.85,.1,abs(ang))*smoothstep(.02,.08,rr)*smoothstep(.75,.1,rr);
   c+=vec3(.6,.22,1.)*cone*roar*smoothstep(.35,.8,fbm(vec2(ang*4.,rr*9.-t*7.)))*.85;
   float vg=length((v-vec2(.5,.38))*vec2(.95,.8)); c*=(smoothstep(1.,.3,vg)*.8+.2)*(1.+.45*lum*smoothstep(.42,.05,u.y));
@@ -160,7 +172,7 @@ class Component extends DCLogic {
     this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     window.addEventListener('pointermove', this.move); window.addEventListener('pointermove', this.drag1); window.addEventListener('pointerup', this.drag2); window.addEventListener('pointercancel', this.drag2); if (this.rootEl) this.rootEl.addEventListener('pointerdown', this.drag0);
     if (window.IntersectionObserver && this.rootEl) { this.io = new IntersectionObserver((es) => { this.vis = es[0].isIntersecting; }); this.io.observe(this.rootEl); }
-    ['figs', 'dice', 'fx', 'hand', 'claw', 'tail', 'head', 'party'].forEach((k) => this.img(A[k]).then((i) => { if (this.dead) return; this.im[k] = i; if (k === 'party') this.im.ghost = this.tint(i, 'rgba(96,128,235,.5)'); if (k === 'figs') { this.im.figsDim = this.tint(i, 'rgba(6,3,10,.5)'); this.im.figsDark = this.tint(i, 'rgba(8,6,14,.74)'); } }).catch(() => {}));
+    ['figs', 'dice', 'fx', 'hand', 'claw', 'tail', 'head', 'party'].forEach((k) => this.img(A[k]).then((i) => { if (this.dead) return; this.im[k] = i; if (k === 'party') this.im.partyLit = this.tint(i, 'rgba(110,40,190,.86)'); if (k === 'figs') { this.im.figsDim = this.tint(i, 'rgba(6,3,10,.5)'); this.im.figsDark = this.tint(i, 'rgba(8,6,14,.74)'); } }).catch(() => {}));
     if (document.fonts && document.fonts.load) { document.fonts.load('30px Pirata'); document.fonts.load('14px OswaldG'); }
     this.loadGL().then((ok) => { if (this.dead) return; this.ok = ok; this.setState({ live: ok }, () => native({ type: 'ready' })); });
 
@@ -181,9 +193,9 @@ class Component extends DCLogic {
       g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
       const l = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
       [s, a].forEach((im, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); });
-      this.U = {}; ['S', 'A', 't', 'eyes', 'eyes2', 'hit', 'front', 'jaw', 'lum', 'flash', 'roar', 'ptr', 'dead', 'cam', 'cast'].forEach((k) => { this.U[k] = g.getUniformLocation(pr, k); });
+      this.U = {}; ['S', 'A', 't', 'eyes', 'eyes2', 'hit', 'front', 'jaw', 'lum', 'flash', 'roar', 'ptr', 'dead', 'cam', 'spell', 'pose', 'limb'].forEach((k) => { this.U[k] = g.getUniformLocation(pr, k); });
       g.uniform1i(this.U.S, 0); g.uniform1i(this.U.A, 1); this.g = g; return true;
-    } catch (e) { return false; }
+    } catch (e) { console.error('Skargath stands still:', e); return false; }
   }
   // sound: the app plays its own
   play(k, v) { if (this.vis) native({ type: 'sfx', name: k, level: v == null ? .8 : v }); }
@@ -620,7 +632,8 @@ class Component extends DCLogic {
     if (this.ok) {
       const g = this.g, U = this.U; g.viewport(0, 0, 804, 1748);
       g.uniform1f(U.t, still ? 1 : now % 1000); g.uniform1f(U.eyes, a.eyes * blink); g.uniform1f(U.eyes2, a.eyes2 * (!still && a.eyes2 > .9 && (now + 2.1) % 4.1 < .16 ? 0 : 1)); g.uniform1f(U.hit, hit); g.uniform1f(U.front, a.front);
-      g.uniform1f(U.jaw, a.jaw); g.uniform1f(U.lum, a.lum); g.uniform1f(U.flash, flash); g.uniform1f(U.roar, roar); g.uniform1f(U.dead, a.deadK); g.uniform1f(U.cast, cast); g.uniform2f(U.ptr, this.ptr[0], this.ptr[1]); g.uniform4f(U.cam, P.x, P.y, P.w, P.h);
+      g.uniform1f(U.jaw, a.jaw); g.uniform1f(U.lum, a.lum); g.uniform1f(U.flash, flash); g.uniform1f(U.roar, roar); g.uniform1f(U.dead, a.deadK); g.uniform1f(U.spell, cast); g.uniform2f(U.ptr, this.ptr[0], this.ptr[1]); g.uniform4f(U.cam, P.x, P.y, P.w, P.h);
+      const b = this.body(now, still, roar, hit, dt); g.uniform4f(U.pose, b[0], b[1], b[2], b[3]); g.uniform4f(U.limb, b[4], b[5], b[6], b[7]);
       g.drawArrays(g.TRIANGLES, 0, 3);
     } else if (this.awakeEl && this.sleepEl) {
       const w = Math.max(a.eyes, a.jaw, Math.min(1, a.front / 1.5)) * (1 - a.deadK), br = 'brightness(' + (.3 + .7 * a.lum + flash * .5).toFixed(3) + ')' + (a.deadK > .01 ? ' grayscale(' + a.deadK.toFixed(2) + ')' : '');
@@ -640,35 +653,72 @@ class Component extends DCLogic {
     if (this.partyEl && (this.state.stage === 'door' || this.state.stage === 'hand')) this.party(this.partyEl.getContext('2d'), now, still, roar);
     const x = this.fxEl && this.fxEl.getContext('2d'); if (x) this.scene(x, now, still, roar, dt);
   };
+  // How he holds himself: head aside and down, its turn, how near; wings, jaw, left paw, right paw.
+  body(now, still, roar, hit, dt) {
+    const a = this.a, S = Math.sin, q = this.pose || (this.pose = [0, 0, 0, 0, 0, 0, 0, 0]), alive = still ? 0 : Math.min(1, a.eyes) * (1 - a.deadK);
+    let w = [0, 0, 0, 0, 0, 0, 0, 0], quick = 5;
+    if (still) return w;
+    const bump = (t, t0, len) => t > t0 && t < t0 + len ? S(Math.PI * (t - t0) / len) : 0, slow = .25 + .75 * alive, add = (v) => { w = w.map((n, i) => n + (v[i] || 0)); };
+    // he is never still: the head hunts from side to side, the wings row, the jaw works
+    add([(.03 * S(now * .83) + .014 * S(now * 1.9 + 1)) * slow, (.011 * S(now * 1.31 + .6) + .005 * S(now * 2.7)) * slow, (.075 * S(now * .83 + .5) + .03 * S(now * 1.7 + 2)) * slow, .025 * S(now * 1.05) * slow,
+      (.085 * S(now * 1.5) + .03 * S(now * 3.1)) * slow, (.006 + .008 * S(now * 1.7 + 1)) * alive, 0, 0]);
+    const door = (this.state.stage === 'door' || this.state.stage === 'hand') && a.partyAt && !a.partyOut;
+    if (door) {
+      const b = (now - a.partyAt) % 10, look = (x) => (x - 201) / 402 * .19;
+      // whoever threw last has his attention; then his jaws, his fire, his paw
+      const at = b < 1.2 ? 0 : b < 2.6 ? 84 : b < 3.7 ? 268 : b < 4.7 ? 336 : 0; if (at) add([look(at), .004, -look(at) * 1.6]);
+      const bite = bump(b, 3.95, .72); if (bite) { add([.055 * bite, .026 * bite, -.09 * bite, .2 * bite, .16 * bite, b < 4.32 ? .034 : -.012]); quick = 16; }
+      const fill = bump(b, 4.35, .7); add([0, -.026 * fill, 0, -.05 * fill, -.3 * fill]);
+      if (b > 4.75 && b < 6.7) { w[0] *= .35; w[2] = .05 * S(now * 7); add([0, -.034, 0, -.03, .22 + .05 * S(now * 17), .004]); quick = 10; }
+      const up = b > 8.5 && b < 9.25 ? Math.min(1, (b - 8.5) / .5) : 0; if (up) { add([-.03, -.012, .08, .03, -.12, .012, .062 * up]); quick = 9; }
+      if (b >= 9.25 && b < 9.5) { add([-.045, .02, .1, .06, .2, .026, -.012]); quick = 26; if (a.slam !== Math.floor((now - a.partyAt) / 10)) { a.slam = Math.floor((now - a.partyAt) / 10); a.slamAt = now; if (!this.state.near) { this.shakeIt(4); this.play('body_thud', .45); } } }
+      const right = bump(b, 6.75, .6); add([0, 0, 0, 0, 0, 0, 0, .045 * right]);
+    } else if (this.state.stage === 'fight') {
+      // at the table his paws drum when he is bored, and he leans over whoever throws
+      const i = this.state.turn ? ORDER.indexOf(this.state.turn) : -1; if (i >= 0) add([(i - 1.5) * .026, .006, -(i - 1.5) * .045]);
+      const c = now % 7.3; add([0, 0, 0, 0, 0, 0, .03 * bump(c, 1.2, .5) + .02 * bump(c, 1.75, .35), .034 * bump(c, 4.4, .55)]);
+      if (a.atk) { w = w.map((n) => n * .3); w[4] += .2 * S(now * 9); }
+    }
+    add([0, -.02 * hit, (now % 2 > 1 ? 1 : -1) * .07 * hit, -.05 * hit, .12 * hit, .02 * hit]); if (hit > .3) quick = 22;
+    add([0, .012 * roar, .03 * S(now * 31) * roar, .1 * roar, .18 * roar, .03 * roar]); if (roar > .2) quick = Math.max(quick, 12);
+    const k = 1 - Math.exp(-dt * quick); for (let i = 0; i < 8; i++) q[i] += (w[i] - q[i]) * k; q[5] = Math.max(-.018, Math.min(.02, q[5])); return q;
+  }
+  // where his mouth is now, on the screen
+  maw() { const P = this.P, q = this.pose || [0, 0, 0, 0]; return [P.x + (.502 + q[0] - q[2] * .3) * P.w, P.y + (.575 + q[1] + q[3] * .16) * P.h]; }
   party(x, now, still, roar) {   // the fight behind the grate
     const a = this.a, im = this.im; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 402, 874);
     if (!a.partyAt || !im.party) return; const out = a.partyOut ? Math.min(1, (now - a.partyOut) / 1.3) : 0; if (out >= 1) return;
     const b = still ? -1 : (now - a.partyAt) % 10, S = Math.sin, lunge = (k) => { for (const v of VOLLEY) { const q = b - v[2] + .1; if (v[0] === k && q >= 0 && q < .5) return S(Math.PI * q / .5); } return 0; }, up = (k) => VOLLEY.some((v) => v[0] === k && b >= v[1] && b < v[2]);
     const breath = b > 4.7 && b < 6.7, brace = breath ? Math.min(1, (b - 4.7) / .3, (6.7 - b) / .3) : 0;
     if (breath && now - a.roarAt > 5 && !this.state.whole) { a.roarAt = now; a.roarLen = 1.1; this.play('dragon_breath', .3); }
-    x.globalAlpha = 1 - out; const g = x.createRadialGradient(201, 0, 40, 201, 0, 230); g.addColorStop(0, 'rgba(5,3,8,.78)'); g.addColorStop(.6, 'rgba(5,3,8,.5)'); g.addColorStop(1, 'rgba(5,3,8,0)'); x.save(); x.translate(0, 592); x.scale(1, .42); x.fillStyle = g; x.fillRect(-30, -230, 462, 460); x.restore();
+    x.globalAlpha = 1 - out; const g = x.createRadialGradient(201, 0, 40, 201, 0, 230); g.addColorStop(0, 'rgba(5,3,8,.78)'); g.addColorStop(.6, 'rgba(5,3,8,.5)'); g.addColorStop(1, 'rgba(5,3,8,0)'); x.save(); x.translate(0, 570); x.scale(1, .42); x.fillStyle = g; x.fillRect(-30, -230, 462, 460); x.restore();
+    const bump = (t0, len) => b > t0 && b < t0 + len ? S(Math.PI * (b - t0) / len) : 0, [mx, my] = this.maw(), mx0 = this.P.x + .502 * this.P.w, my0 = this.P.y + .575 * this.P.h, fire = brace * (.75 + .25 * S(now * 23));
     ['mage', 'warrior', 'rogue', 'tank'].forEach((k, i) => {
-      const p = PARTY[k], l = lunge(k), dir = p.l ? -1 : 1, hit = k === 'tank' ? brace > .3 || l > 0 || up(k) : l > 0 || up(k), px = p.x + dir * l * 26 + (k === 'tank' ? 0 : (182 - p.x) * .28 * brace), py = p.y - l * 30 + (still ? 0 : S(now * 3.1 + i * 1.7) * 1.1) + (k === 'tank' && brace > .3 ? 2 + S(now * 40) * roar * 1.4 : 0);
-      x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(px, p.y - 2, 34, 8, 0, 0, 7); x.fill();
-      x.save(); x.translate(px, py); x.scale(dir, 1); x.rotate(l * .2 * (k === 'tank' || k === 'mage' ? 0 : 1)); const gh = im.ghost || im.party, fl = still ? .84 : .8 + .1 * S(now * 2.3 + i * 2.1) - (S(now * 1.3 + i * 5) > .93 ? .4 : 0), up2 = out * 46;
-      const put = (ox, oy, al, add) => { x.globalAlpha = Math.max(0, al * (1 - out)); x.globalCompositeOperation = add ? 'lighter' : 'source-over'; x.drawImage(gh, p.c * 408, hit ? 360 : 0, 408, 360, -68 + ox, -117.6 + oy - up2, 136, 120); };
-      put(0, 0, fl, false); put(-4 - 2 * S(now * 1.7 + i), -3, .16, true); put(5 + 3 * S(now * 1.1 + i), -9 - out * 30, .12, true); x.restore(); x.globalAlpha = 1 - out;
-      if (!still) for (let n = 0; n < 5; n++) { const u = (now * .28 + n * .2 + i * .13) % 1; x.save(); x.globalCompositeOperation = 'lighter'; this.light(x, px + S(now * .8 + n * 2.4 + i) * 22, p.y - 8 - u * 104, 15 - u * 7, 'rgba(110,140,255,1)', .3 * S(Math.PI * u) * (1 - out)); x.restore(); }
+      const p = PARTY[k], l = lunge(k), dir = p.l ? -1 : 1, hit = k === 'tank' ? brace > .3 || l > 0 || up(k) : l > 0 || up(k), foot = still ? 0 : now * 1.35 + i * 1.7;
+      // each has his own way to stay alive: the Warrior springs back from the jaws, the Assassin from the paw
+      const jump = k === 'rogue' ? bump(4.15, .6) : k === 'warrior' ? bump(9.05, .65) : 0, back = k === 'mage' ? bump(4.2, .5) * 10 : 0, walk = still || hit ? 0 : S(foot) * (k === 'tank' ? 3 : 7), step = still || hit ? 0 : Math.abs(S(foot * 2.2)) * 2.4;
+      const px = p.x + dir * l * 28 + walk + (k === 'tank' ? S(now * 38) * brace * 1.2 : (182 - p.x) * .3 * brace) + (k === 'rogue' ? 24 : -20) * jump + back, py = p.y - l * 32 - step - jump * 30 + (k === 'tank' ? brace * 4 : 0), go = out * out;
+      const gx = px + (px < 201 ? -1 : 1) * go * 190, gy = py + go * 34 - Math.abs(S(out * 14)) * 7 * (out > 0 ? 1 : 0), al = 1 - ss(.55, 1, out);
+      x.globalAlpha = al; const sh = x.createRadialGradient(0, 0, 4, 0, 0, 40); sh.addColorStop(0, 'rgba(0,0,0,.8)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); x.save(); x.translate(gx, p.y + go * 34 - 2); x.scale(1 - .3 * jump, .26); x.fillStyle = sh; x.fillRect(-44, -44, 88, 88); x.restore();
+      const run = out > 0 ? (px < 201 ? -1 : 1) : dir, br = still ? 0 : S(now * 2.6 + i * 1.3) * .012, tilt = l * .2 * (k === 'tank' || k === 'mage' ? 0 : 1) + (still ? 0 : S(foot) * .03) - jump * .22 + out * .12 - (k === 'tank' ? brace * .05 : 0);
+      const put = (im2, o2, add) => { x.save(); x.translate(gx, gy); x.scale(run * (1 - br), 1 + br); x.rotate(tilt); x.globalAlpha = o2 * al; if (add) x.globalCompositeOperation = 'lighter'; x.drawImage(im2, p.c * 408, hit ? 360 : 0, 408, 360, -72, -124.6, 144, 127); x.restore(); };
+      put(im.party, 1); if (im.partyLit) put(im.partyLit, still ? .1 : .05 + .5 * fire + .16 * l, true);
     });
     if (brace > 0) {   // his fire splits on the Guardian's shield
-      x.save(); x.globalCompositeOperation = 'lighter'; const hw = (y) => 8 + (y - 416) * .32;
-      if (im.fx) for (let n = 0; n < 16; n++) { const u = (now * 1.9 + n * .618) % 1, yy = 416 + u * 122, z = 30 + u * 74; x.globalAlpha = brace * .6 * S(Math.PI * u) * (1 - out); x.drawImage(im.fx, 0, 256, 256, 256, 200 - u * 22 + (((n * 7.13) % 1) * 2 - 1) * hw(yy) - z / 2, yy - z / 2, z, z); }
-      for (let r = 0; r < 3; r++) { x.globalAlpha = brace * (.8 - r * .22) * (1 - out); x.strokeStyle = r ? '#8A5BFF' : '#E8F0FF'; x.lineWidth = r ? 5 + r * 3 : 2.2; x.lineCap = 'round'; x.beginPath(); x.arc(176, 586, 84 + r * 3 + S(now * 50 + r) * 1.5, Math.PI * 1.12, Math.PI * 1.88); x.stroke(); }
-      this.light(x, 172, 520, 90, 'rgba(120,120,255,1)', brace * .4); x.restore();
+      x.save(); x.globalCompositeOperation = 'lighter'; const hw = (y) => 8 + (y - my) * .32, run = 518 - my;
+      if (im.fx) for (let n = 0; n < 22; n++) { const u = (now * 1.9 + n * .618) % 1, yy = my + u * run, z = 34 + u * 84; x.globalAlpha = brace * .6 * S(Math.PI * u) * (1 - out); x.drawImage(im.fx, 0, 256, 256, 256, mx + (178 - mx) * u + (((n * 7.13) % 1) * 2 - 1) * hw(yy) - z / 2, yy - z / 2, z, z); }
+      for (let r = 0; r < 3; r++) { x.globalAlpha = brace * (.8 - r * .22) * (1 - out); x.strokeStyle = r ? '#8A5BFF' : '#E8F0FF'; x.lineWidth = r ? 5 + r * 3 : 2.2; x.lineCap = 'round'; x.beginPath(); x.arc(176, 564, 84 + r * 3 + S(now * 50 + r) * 1.5, Math.PI * 1.12, Math.PI * 1.88); x.stroke(); }
+      this.light(x, 172, 498, 90, 'rgba(120,120,255,1)', brace * .4); x.restore();
     }
+    const sl = now - (a.slamAt || -9); if (!still && sl < .7 && im.fx) for (let n = 0; n < 9; n++) { const u = sl / .7, an = Math.PI * (1.08 + n * .105), r = 14 + 58 * (1 - (1 - u) * (1 - u)); x.globalAlpha = (1 - u) * .55 * (1 - out); x.fillStyle = '#6E6259'; x.beginPath(); x.arc(92 + Math.cos(an) * r, 480 + Math.sin(an) * r * .5 + u * u * 26, 3.4 - u * 2, 0, 7); x.fill(); }
     x.globalAlpha = 1;
     VOLLEY.forEach((v, n) => {
-      const p = PARTY[v[0]], q = b; if (q < v[1] || q > v[3] + .6 || !im.dice) return; const col = 'rgba(' + GLOW[v[0]] + ',1)', al = 1 - out;
+      const near = Math.abs(v[4] - 202) < 70, tx = v[4] + (near ? mx - mx0 : 0), ty = v[5] + (near ? my - my0 : 0), p = PARTY[v[0]], q = b; if (q < v[1] || q > v[3] + .6 || !im.dice) return; const col = 'rgba(' + GLOW[v[0]] + ',1)', al = 1 - out;
       if (q < v[3]) {
-        const r = Math.min(1, (q - v[1]) / (v[2] - v[1])), f = q < v[2] ? 0 : (q - v[2]) / (v[3] - v[2]), cx = p.hx + (v[4] - p.hx) * f, cy = p.hy + 18 * (1 - r) + (v[5] - p.hy) * f - S(Math.PI * f) * 34, sp = r * r * 9 + f * 9, sz = (34 * Math.min(1, r * 3)) * (1 - .3 * f);
+        const r = Math.min(1, (q - v[1]) / (v[2] - v[1])), f = q < v[2] ? 0 : (q - v[2]) / (v[3] - v[2]), cx = p.hx + (tx - p.hx) * f, cy = p.hy + 18 * (1 - r) + (ty - p.hy) * f - S(Math.PI * f) * 34, sp = r * r * 9 + f * 9, sz = (34 * Math.min(1, r * 3)) * (1 - .3 * f);
         x.save(); x.globalCompositeOperation = 'lighter'; this.light(x, cx, cy, 30 + 26 * r, col, (.3 + .5 * r) * al); x.restore(); this.die(x, ROW[v[0]], cx, cy, sz, .6 + sp, n + sp * 1.3, .2, al, 0);
       } else if (im.fx) {
-        const u = (q - v[3]) / .6, z = 40 + 74 * (1 - (1 - u) * (1 - u)); x.save(); x.globalAlpha = (1 - u * u) * al; x.drawImage(im.fx, (v[0] === 'mage' ? 1 : 0) * 256, 0, 256, 256, v[4] - z / 2, v[5] - z / 2, z, z); x.globalCompositeOperation = 'lighter'; this.light(x, v[4], v[5], 54, col, .8 * (1 - u)); x.restore(); if (u < .1) a.hitAt = now;
+        const u = (q - v[3]) / .6, z = 40 + 74 * (1 - (1 - u) * (1 - u)); x.save(); x.globalAlpha = (1 - u * u) * al; x.drawImage(im.fx, (v[0] === 'mage' ? 1 : 0) * 256, 0, 256, 256, tx - z / 2, ty - z / 2, z, z); x.globalCompositeOperation = 'lighter'; this.light(x, tx, ty, 54, col, .8 * (1 - u)); x.restore(); if (u < .1) a.hitAt = now;
       }
     });
     x.globalAlpha = 1;
