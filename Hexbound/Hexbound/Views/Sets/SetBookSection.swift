@@ -197,7 +197,7 @@ struct SetBagStrip: View {
                 }
             }
             .padding(.horizontal, LayoutConstants.spaceMS)
-            .padding(.vertical, LayoutConstants.spaceSM)
+            .padding(.vertical, LayoutConstants.spaceMS)
             .forgedWell(tint: best.set.tier.ink)
             .padding(.horizontal, LayoutConstants.screenPadding)
         }

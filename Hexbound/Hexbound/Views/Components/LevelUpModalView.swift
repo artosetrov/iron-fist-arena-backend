@@ -325,7 +325,7 @@ struct LevelUpModalView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedPanel(small: true)
         .accessibilityElement(children: .combine)
     }

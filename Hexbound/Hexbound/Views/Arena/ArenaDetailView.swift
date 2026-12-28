@@ -857,7 +857,7 @@ struct ArenaDetailView: View {
             .accessibilityLabel("Fight \(entry.attackerName) for revenge")
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
@@ -950,7 +950,7 @@ struct ArenaDetailView: View {
             .fixedSize()
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedWell(tint: ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

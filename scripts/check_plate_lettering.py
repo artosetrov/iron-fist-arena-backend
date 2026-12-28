@@ -32,6 +32,10 @@ the least and compares it with the room:
 Text is measured with the game's own font files (ascent, descent and cap
 height from `Resources/Fonts`), the sizes come from `Theme/*.swift`.
 
+4. Two lines or more on a forged panel or well of any height: its rim takes 7 pt
+   (8 on the big one), so words 8 pt from its edge touch it. PANEL_AIR points
+   must stay between the last baseline (or the first capital) and the rim.
+
 How it reads the code
 ---------------------
 A label or a style that a function of the same file makes (`buttonLabel(button)`,
@@ -71,6 +75,9 @@ PLATE_AIR = 5.0
 FRAME_AIR = 2.0
 # Points between the ink of two lines or more and the plate's rim, at each edge.
 RIM_AIR = 4.0
+# The same for a panel or a well, measured on `fk-panel-sm` and `fk-panel`.
+PANEL_AIR = 7.0
+PANEL_RIM_SMALL, PANEL_RIM_BIG = 6.7, 8.3
 # What the rim takes of a kit plate's height, and how much of that is on top.
 PLATE_RIM = 0.235
 PLATE_RIM_TOP = 0.115
@@ -515,6 +522,8 @@ def measure(src, s, e, ctx):
 
     blob = ' '.join(a + ' ' + ' '.join(src[x:y] for x, y in cls) for _, a, cls, _ in mods)
     painted = bool(PLATE_WORDS.search(blob))
+    # Free space over and under the content, as paddings and heights add it.
+    words, over, under = need, 0.0, 0.0
     for name, a, _, pos in mods:
         if name == 'padding' and need.h:
             a = a.strip()
@@ -527,17 +536,33 @@ def measure(src, s, e, ctx):
                 add = (value or 0.0) * sides
             else:
                 add = 2 * (SCOPE.value(a) or 0.0)
+            sides = edges[1] if edges else '.vertical'
+            step = (SCOPE.value(edges[2]) if edges[2] else 16.0) if edges else (SCOPE.value(a) if a else 16.0)
+            over += (step or 0.0) * ('.vertical' in sides or '.top' in sides or sides == '.all')
+            under += (step or 0.0) * ('.vertical' in sides or '.bottom' in sides or sides == '.all')
             if add > 0:
                 need = Need(need.h + add, need.why + f' + padding {add:g}', need.lines, need.top, need.bottom, need.button)
         elif name == 'frame':
             fixed = re.search(r'(?<![a-zA-Z])height:\s*([^,]+(?:\?[^,]+:[^,]+)?)', a)
             least = re.search(r'minHeight:\s*([^,]+)', a)
             room = SCOPE.value(fixed[1]) if fixed else None
+            tall = room if room is not None else (SCOPE.value(least[1]) if least else None)
+            if tall and tall > need.h:
+                over, under = over + (tall - need.h) / 2, under + (tall - need.h) / 2
             if room is not None:
                 judge(ctx, pos, need, room, painted, 'frame')
                 need = need.boxed(room, f'[{room:g}]')
             elif least and (SCOPE.value(least[1]) or 0) > need.h:
                 need = need.boxed(SCOPE.value(least[1]), f'[at least {SCOPE.value(least[1]):g}]')
+        elif name in ('forgedPanel', 'forgedWell') or (name == 'background' and 'ForgedPanel(' in a):
+            if words.lines > 1 and words.top is not None and words.bottom is not None:
+                small = name == 'forgedWell' or 'small: true' in a
+                rim = PANEL_RIM_SMALL if small else PANEL_RIM_BIG
+                top, bottom = over + words.top - rim, under + words.bottom - rim
+                spare = min(top, bottom)
+                FINDINGS.append(dict(file=ctx['file'], pos=pos, bad=spare < PANEL_AIR, spare=spare, why=words.why, what=name,
+                                     lines=words.lines, says=f'{top:.1f} pt between the rim and the first capitals, '
+                                     f'{bottom:.1f} under the last baseline, {PANEL_AIR:g} wanted'))
         elif name == 'buttonStyle':
             style = re.match(r'\s*\.?(\w+)', a)
             key = style_of(src, a, ctx)
@@ -638,11 +663,11 @@ def main():
     for f in sorted(bad, key=lambda f: f['spare']):
         print(f"{f['file']}:{f['line']}  {f['what']}: {f['says']}\n    {f['why']}")
     if bad:
-        print(f'\n{len(bad)} place(s) where the content does not fit its fixed height.\n'
+        print(f'\n{len(bad)} place(s) where the words do not fit the piece they stand on.\n'
               'Give the piece the room, or set the lines by their ink (`.inkLine`, Theme/ForgedKit.swift).\n'
               'If the script is wrong about a place: `// lettering: fits — why` on that line.')
         return 1
-    print(f'Lettering fits: {len(unique)} fixed heights measured.')
+    print(f'Lettering fits: {len(unique)} places measured.')
     return 0
 
 

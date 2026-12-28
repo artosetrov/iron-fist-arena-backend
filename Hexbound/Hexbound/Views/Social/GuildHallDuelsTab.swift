@@ -222,7 +222,7 @@ extension GuildHallDetailView {
                 )
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell(tint: DarkFantasyTheme.danger)
     }
 
@@ -313,7 +313,7 @@ extension GuildHallDetailView {
                 .padding(.top, LayoutConstants.spaceSM)
             }
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .opacity(isDimmed ? 0.7 : 1.0)
         .forgedWell()
     }
@@ -402,7 +402,7 @@ extension GuildHallDetailView {
 
             Spacer()
         }
-        .padding(LayoutConstants.spaceSM)
+        .padding(LayoutConstants.spaceMS)
         .forgedWell(tint: accentColor)
     }
 

@@ -228,6 +228,7 @@ struct WorldBookLink: View {
                 .foregroundStyle(isPale ? DarkFantasyTheme.bgAbyss : DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(isPale ? 0 : 0.7), radius: 1, y: 1)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 // Ruslan sits high in its line.
                 .padding(.top, language == .en ? 0 : LayoutConstants.spaceXS)
                 .padding(.leading, side - Self.overhang + (isCompact ? LayoutConstants.spaceXS : LayoutConstants.spaceSM))

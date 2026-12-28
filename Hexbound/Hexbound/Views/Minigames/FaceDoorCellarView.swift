@@ -52,6 +52,7 @@ struct FaceDoorCellarView: View {
                     .font(language.sectionFont)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .subtleShadow()
             }
         }

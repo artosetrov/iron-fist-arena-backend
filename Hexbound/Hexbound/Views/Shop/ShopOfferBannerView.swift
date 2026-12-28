@@ -80,8 +80,8 @@ private struct OfferCard: View {
             footerRow
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.top, LayoutConstants.spaceMS)
-        .padding(.bottom, LayoutConstants.spaceMS)
+        .padding(.top, LayoutConstants.spaceMD)
+        .padding(.bottom, LayoutConstants.spaceMD)
         .forgedPanel(glow: accent.opacity(0.25))
     }
 
