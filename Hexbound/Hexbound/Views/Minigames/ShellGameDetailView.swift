@@ -61,7 +61,7 @@ struct ShellGameDetailView: View {
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                MinigameGoldPill(gold: vm?.gold ?? appState.currentCharacter?.gold ?? 0)
+                HeroPurse(gold: vm?.gold ?? appState.currentCharacter?.gold ?? 0)
             }
             .noGlassPlatter()
         }

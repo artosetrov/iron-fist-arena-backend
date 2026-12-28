@@ -238,11 +238,7 @@ struct GoldMineDetailView: View {
                     Button {
                         appState.mainPath.append(AppRoute.currencyPurchase())
                     } label: {
-                        CurrencyDisplay(gold: vm.gold, gems: vm.gems, size: .widget)
-                            .wallet()
-                            .padding(.horizontal, LayoutConstants.spaceMS)
-                            .padding(.vertical, LayoutConstants.spaceXS)
-                            .background(DarkFantasyTheme.bgAbyss.opacity(0.78), in: Capsule())
+                        HeroPurse(gold: vm.gold, gems: vm.gems, isWallet: true)
                             .frame(minHeight: LayoutConstants.touchMin)
                             .contentShape(Rectangle())
                     }

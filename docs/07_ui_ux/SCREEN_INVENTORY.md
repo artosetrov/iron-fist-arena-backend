@@ -162,7 +162,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `ActiveQuestBanner` | `ActiveQuestBanner.swift` | Quest type indicators in Hub |
 | `AvatarImageView` | `AvatarImageView.swift` | Character avatar with async loading + caching |
 | `BattleResultCardView` | `BattleResultCardView.swift` | Combat result summary card (win/loss/rewards) |
-| `CurrencyDisplay` | `CurrencyDisplay.swift` | Gold/gems amount display with icon |
+| `CurrencyDisplay` | `CurrencyDisplay.swift` | Gold/gems price or reward with icon |
 | `GuestGateView` | `GuestGateView.swift` | Full-screen guest upgrade prompt |
 | `GuestNudgeBanner` | `GuestNudgeBanner.swift` | Inline banner prompting guest → full account |
 | `HPBarView` / `ForgedHPBar` | `HPBarView.swift` | Painted forged HP bars (hero / foe / boss / compact) with fight effects and `HPStatusBadges` |
@@ -176,7 +176,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | `TabSwitcher` | `TabSwitcher.swift` | Multi-tab segment selector |
 | `ToastOverlayView` | `ToastOverlayView.swift` | Holds the notification ribbon at the root (`HeraldRibbonView`, drops from under the header; 8 `ToastType`s) |
 | `CurrencyFlightOverlay` | `CurrencyFlightOverlay.swift` | Coins flying to and from the wallet, "+75", "NEED 320 MORE" (root overlay) |
-| `WalletCounter` | `WalletCounter.swift` | A counter of the screen's wallet (`CurrencyDisplay(...).wallet()`) |
+| `HeroPurse`, `MedallionCounter` | `WalletCounter.swift` | What the hero has: the header's gold and gems counters on screens without the header |
 | `VictoryParticlesView` | `VictoryParticlesView.swift` | Particle confetti for victory screens |
 
 ### Theme-Level Components (`Theme/CardStyles.swift`)

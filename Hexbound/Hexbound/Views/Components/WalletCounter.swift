@@ -1,76 +1,168 @@
 import SwiftUI
 
-/// One counter of the screen's wallet: the icon coins land on, and the number
-/// that catches up as they do. `CurrencyDisplay` draws it in place of its plain
-/// icon and number once it is marked `.wallet()`.
+/// What the hero has, on a screen without his header: the same gold and gems
+/// counters as on `UnifiedHeroWidget` (Art, 2026-12-28: "money and resources are
+/// shown as on the hero's widget"). The one way to show a balance: prices and
+/// rewards stay `CurrencyDisplay`.
 ///
-/// - Coins in the air: the number shows the balance without them and rolls a step
-///   with every coin that lands (or leaves); the icon hops and flashes.
-/// - The hero can't pay: the number turns red and the counter shakes; the overlay
-///   hangs "NEED 320 MORE" under it.
-struct WalletCounter: View {
+/// `isWallet`: the hero pays from it here. Coins of a sale fly into it, a purchase's
+/// coins leave it, and it answers when he can't pay (`CurrencyFlightCenter`). One per screen.
+struct HeroPurse: View {
+    let gold: Int
+    /// `nil`: a game that is played for gold only.
+    var gems: Int? = nil
+    var isWallet = false
+
     @Environment(AppState.self) private var appState
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    let currency: FlightCurrency
-    let icon: String
-    let value: Int
-    let color: Color
-    let iconSize: CGFloat
-    let font: Font
-    let spacing: CGFloat
-    let label: String
-
-    @State private var hops = false
-    @State private var shakes = false
 
     var body: some View {
-        let center = appState.currencyFlights
-        let shown = max(0, value + (center.offset[currency] ?? 0))
-        let refused = center.refusal?.currency == currency
-
-        HStack(spacing: spacing) {
-            Image(icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: iconSize, height: iconSize)
-                .brightness(hops ? 0.3 : 0)
-                .offset(y: hops && !reduceMotion ? -3 : 0)
-                .flightAnchor(currency.walletAnchor)
-            Text(shown.formatted())
-                .font(font)
-                .foregroundStyle(refused ? DarkFantasyTheme.itemSlotPriceShort : color)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .contentTransition(.numericText(value: Double(shown)))
-                .animation(.easeOut(duration: MotionConstants.walletRoll), value: shown)
-                .animation(.easeOut(duration: MotionConstants.fast), value: refused)
-        }
-        .screenShake(trigger: $shakes, intensity: 6)
-        .flightAnchor(currency.walletFrameAnchor)
-        .onChange(of: center.beat[currency] ?? 0) { _, _ in
-            hop()
-        }
-        .onChange(of: center.refusal?.id) { _, _ in
-            if center.refusal?.currency == currency && !reduceMotion {
-                shakes = true
+        HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
+            counter(.gold, gold, icon: "icon-gold", color: DarkFantasyTheme.textGold, name: "Gold")
+            if let gems {
+                counter(.gems, gems, icon: "icon-gems", color: DarkFantasyTheme.cyan, name: "Gems")
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value)")
+        // As wide as its numbers: in the header the counters share out the row.
+        .fixedSize()
     }
 
-    /// A coin landed (or left): the icon lights up and hops.
-    private func hop() {
-        withAnimation(.easeOut(duration: MotionConstants.walletHop * 0.5)) {
-            hops = true
+    private func counter(_ currency: FlightCurrency, _ amount: Int, icon: String, color: Color, name: String) -> some View {
+        // The number waits for the coins still in the air.
+        let shown = isWallet ? max(0, amount + (appState.currencyFlights.offset[currency] ?? 0)) : amount
+        return MedallionCounter(
+            icon: icon,
+            text: MedallionCounter.short(shown),
+            color: color,
+            label: "\(name) \(amount.formatted())",
+            purse: isWallet ? currency : nil,
+            rolls: true
+        )
+    }
+}
+
+// MARK: - Counter
+
+/// A counter on the kit's smoke plate (Art, 2026-12-26: "в стиле игры"). The icon is
+/// bigger than the plate and hangs over its left end; the number stands at the right
+/// end. `purse`: this counter is the screen's wallet for that currency: coins land on
+/// its icon, and when the hero can't pay it shakes and turns red.
+struct MedallionCounter: View {
+    let icon: String
+    let text: String
+    let color: Color
+    let label: String
+    var purse: FlightCurrency? = nil
+    /// The number rolls when it changes.
+    var rolls = false
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shakes = false
+
+    private var isRefused: Bool { purse != nil && appState.currencyFlights.refusal?.currency == purse }
+
+    var body: some View {
+        let iconSize = LayoutConstants.medallionChipIcon
+        let overhang = LayoutConstants.medallionChipIconOverhang
+
+        HStack(spacing: 0) {
+            // The part of the icon that lies on the plate.
+            Color.clear
+                .frame(width: iconSize - overhang, height: 1)
+            Spacer(minLength: LayoutConstants.space2XS)
+            Text(text)
+                .font(DarkFantasyTheme.numeral)
+                .monospacedDigit()
+                .contentTransition(rolls ? .numericText() : .identity)
+                .animation(rolls ? .easeOut(duration: MotionConstants.walletRoll) : nil, value: text)
+                .foregroundStyle(isRefused ? DarkFantasyTheme.itemSlotPriceShort : color)
+                .lineLimit(1)
+                .fixedSize()
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 0, y: 1)
         }
+        .padding(.trailing, LayoutConstants.medallionChipTrailing)
+        .frame(minWidth: LayoutConstants.medallionChipMinWidth, maxWidth: .infinity)
+        .frame(height: LayoutConstants.medallionChipHeight)
+        .background {
+            ForgedPlate(family: .smoke)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
+        }
+        .overlay(alignment: .leading) {
+            MedallionChipIcon(icon: icon, size: iconSize, purse: purse)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 1.5, y: 1)
+                .offset(x: -overhang)
+        }
+        // The overhang is part of the counter, so its neighbour keeps its gap.
+        .padding(.leading, overhang)
+        .screenShake(trigger: $shakes, intensity: 6)
+        .landing(purse?.walletFrameAnchor)
+        .onChange(of: appState.currencyFlights.refusal?.id) { _, _ in
+            if isRefused && !reduceMotion { shakes = true }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    /// 28712 → "28.7K", 1_250_000 → "1.2M", 3_400_000_000 → "3.4B"; below 10,000
+    /// stays exact ("9,840"). Gold and gems have no ceiling (stamina has: its
+    /// maximum), so the number never takes more than six characters and the
+    /// plates keep their width. Cut, not rounded: the purse never shows more than it holds.
+    static func short(_ n: Int) -> String {
+        func cut(_ unit: Int, _ suffix: String) -> String {
+            let tenths = n / (unit / 10)
+            let whole = tenths / 10
+            let part = tenths % 10
+            return part == 0 ? "\(whole)\(suffix)" : "\(whole).\(part)\(suffix)"
+        }
+        switch n {
+        case 1_000_000_000...:
+            return cut(1_000_000_000, "B")
+        case 1_000_000...:
+            return cut(1_000_000, "M")
+        case 10_000...:
+            return cut(1_000, "K")
+        default:
+            return n.formatted()
+        }
+    }
+}
+
+/// The picture on a counter's plate. Where the counter is the wallet, coins land
+/// on it: it says where it is and hops with every coin.
+private struct MedallionChipIcon: View {
+    let icon: String
+    let size: CGFloat
+    let purse: FlightCurrency?
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hops = false
+
+    var body: some View {
+        Image(icon)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .brightness(hops ? 0.3 : 0)
+            .offset(y: hops && !reduceMotion ? -3 : 0)
+            .landing(purse?.walletAnchor)
+            .onChange(of: purse.map { appState.currencyFlights.beat[$0] ?? 0 } ?? 0) { _, _ in hop() }
+    }
+
+    private func hop() {
+        withAnimation(.easeOut(duration: MotionConstants.walletHop * 0.5)) { hops = true }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(MotionConstants.walletHop))
-            withAnimation(.easeIn(duration: MotionConstants.walletHop)) {
-                hops = false
-            }
+            withAnimation(.easeIn(duration: MotionConstants.walletHop)) { hops = false }
         }
+    }
+}
+
+extension View {
+    /// A place things fly to (`FlightAnchors`), only where the widget is one.
+    @ViewBuilder
+    func landing(_ id: String?) -> some View {
+        if let id { flightAnchor(id) } else { self }
     }
 }
