@@ -238,6 +238,9 @@ final class DiceBattleViewModel {
     var lairDuel: Bool
 
     var finalCombatData: CombatData?
+    /// A nest fell out of the boss: `NestDropView` holds the way out until it is answered.
+    private(set) var nestDrop: DiceNestWon?
+    @ObservationIgnored private var nestAnswer: CheckedContinuation<Void, Never>?
     private(set) var stats = (dealt: 0, taken: 0, spent: 0)
 
     // VFX — same managers / popups the classic interactive screen uses.
@@ -570,6 +573,10 @@ final class DiceBattleViewModel {
         flowTask?.cancel()
         completeTask?.cancel()
         stands?.clear()
+        // The fight is left while a nest lies on the screen: nobody will answer it.
+        nestDrop = nil
+        nestAnswer?.resume()
+        nestAnswer = nil
     }
 
     private func performStart() async {
@@ -1626,6 +1633,12 @@ final class DiceBattleViewModel {
         case .success(let data):
             finalCombatData = data
             appState.announceHalls(data.hallsWon)
+            if let nest = data.nestWon, DiceNest.canDraw(nest.key) {
+                await withCheckedContinuation { answered in
+                    nestAnswer = answered
+                    nestDrop = nest
+                }
+            }
             phase = .finished(winnerId: data.result.winnerId ?? winnerId ?? defenderCharacterId)
         case .failure(let error):
             if case APIError.clientError(let status, _, _) = error, status == 404 {
@@ -1634,6 +1647,30 @@ final class DiceBattleViewModel {
                 phase = .error(message: (error as? APIError)?.errorDescription ?? "Failed to complete match")
             }
         }
+    }
+
+    /// The player has seen the nest: laid down at once, or left for the Appearance screen.
+    func answerNest(_ wears: Bool) {
+        if wears, let nest = nestDrop, let hero = appState.currentCharacter {
+            let before = hero.diceNest
+            let state = appState
+            state.currentCharacter?.diceNest = nest.key
+            SFXManager.shared.play(.diceHit)
+            Task { @MainActor in
+                do {
+                    let res: DiceNestChangeResponse = try await APIClient.shared.patch(
+                        APIEndpoints.characterNest(hero.id), body: DiceNestChangeRequest(nest: nest.key)
+                    )
+                    state.currentCharacter?.diceNest = res.equipped
+                } catch {
+                    state.currentCharacter?.diceNest = before
+                    state.showToast("The nest is yours, but not laid down", subtitle: "Try it in Appearance, Nests", type: .info)
+                }
+            }
+        }
+        nestDrop = nil
+        nestAnswer?.resume()
+        nestAnswer = nil
     }
 
     /// Arena fights (pvp / bot) settle behind the result screen.

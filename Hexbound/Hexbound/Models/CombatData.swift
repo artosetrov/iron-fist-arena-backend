@@ -17,6 +17,8 @@ struct CombatData: Codable {
     let dungeon: CombatDungeonResult?
     /// Halls this fight opened for the hero (`/pvp/match/complete`).
     var hallsWon: [HallWon]?
+    /// The dice nest that fell out of the boss.
+    var nestWon: DiceNestWon?
 
     // Memberwise init
     init(player: CombatFighter, enemy: CombatFighter, combatLog: [CombatLog], result: CombatResultInfo, rewards: CombatRewards? = nil, loot: [CombatLootItem]? = nil, source: String? = nil, matchId: String? = nil, stamina: StaminaInfo? = nil, postCombatHp: PostCombatHp? = nil, dungeon: CombatDungeonResult? = nil) {

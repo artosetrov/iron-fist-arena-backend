@@ -1036,6 +1036,242 @@
         }
       }
     ],
+    "nests": [
+      {
+        "key": "sewers",
+        "name": "Sewer Pipe",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 500
+        },
+        "lore": "What drips from it was somebody. The rats say several."
+      },
+      {
+        "key": "butcher",
+        "name": "Butcher's Hooks",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 800
+        },
+        "lore": "The hooks are clean. The butcher licks them himself."
+      },
+      {
+        "key": "chapel",
+        "name": "Chapel Glass",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 800
+        },
+        "lore": "Blue is for mercy. There was only so much blue."
+      },
+      {
+        "key": "plague",
+        "name": "Sickbed Planks",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1200
+        },
+        "lore": "Bound with what came off the patients. Do not unwind it."
+      },
+      {
+        "key": "tavern",
+        "name": "Barrel Hoop",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1300
+        },
+        "lore": "The ale was thin. Then they found who was in the barrel."
+      },
+      {
+        "key": "witch",
+        "name": "Crow Nest",
+        "rarity": "uncommon",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1500
+        },
+        "lore": "The crows brought the twigs. The skulls were in the hut already."
+      },
+      {
+        "key": "warcamp",
+        "name": "Warlord's Tusks",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 1700
+        },
+        "lore": "Four chiefs came to talk. Four tusks were enough."
+      },
+      {
+        "key": "crypt",
+        "name": "Frozen Masonry",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 2700
+        },
+        "lore": "Breathe on it. The one inside breathes back."
+      },
+      {
+        "key": "n-teeth",
+        "name": "Debtor's Teeth",
+        "rarity": "rare",
+        "source": {
+          "kind": "shop",
+          "currency": "gold",
+          "price": 3000
+        },
+        "lore": "The tavern takes what a man has on him. Then what he has in him."
+      },
+      {
+        "key": "inferno",
+        "name": "Smelter Iron",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 100
+        },
+        "lore": "It has never cooled. Neither has the hand stuck to it."
+      },
+      {
+        "key": "thorns",
+        "name": "Thorn Bed",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 120
+        },
+        "lore": "The roses are red only where someone has reached for them."
+      },
+      {
+        "key": "sanctum",
+        "name": "Star Lattice",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 170
+        },
+        "lore": "Each star was a watcher. Each watcher looked too long."
+      },
+      {
+        "key": "n-axe",
+        "name": "Headsman's Tally",
+        "rarity": "epic",
+        "source": {
+          "kind": "shop",
+          "currency": "gems",
+          "price": 250
+        },
+        "lore": "A notch for every neck. He ran out of steel before he ran out of necks."
+      },
+      {
+        "key": "n-spider",
+        "name": "Venom Snare",
+        "rarity": "rare",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "training_camp",
+          "dungeonName": "Training Camp",
+          "floor": 3,
+          "boss": "Cave Spider"
+        },
+        "lore": "Low sold venom and milked her alive for it. She kept the vials. And Low."
+      },
+      {
+        "key": "n-rat",
+        "name": "The King's Tails",
+        "rarity": "rare",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 1,
+          "boss": "Tomb Rat King"
+        },
+        "lore": "The treasurer's ring was found on a tail. The finger was not found."
+      },
+      {
+        "key": "n-weaver",
+        "name": "The Widow's Seam",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 6,
+          "boss": "Corpse Weaver"
+        },
+        "lore": "Ingrid came for her husband's body. He offered to sew them together. She agreed."
+      },
+      {
+        "key": "n-spears",
+        "name": "Ruud's Hundred",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "desecrated_catacombs",
+          "dungeonName": "Desecrated Catacombs",
+          "floor": 8,
+          "boss": "Bone Colossus"
+        },
+        "lore": "A hundred spearmen marched in, in step. They still stand in rank, inside it."
+      },
+      {
+        "key": "n-obsidian",
+        "name": "Caspar's Proof",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge",
+          "floor": 6,
+          "boss": "Obsidian Knight"
+        },
+        "lore": "Caspar made a blade that never dulls. The Knight tried it on Caspar."
+      },
+      {
+        "key": "n-worm",
+        "name": "Down the Throat",
+        "rarity": "legendary",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "volcanic_forge",
+          "dungeonName": "Volcanic Forge",
+          "floor": 7,
+          "boss": "Furnace Worm"
+        },
+        "lore": "Juna jumped in with a crowbar. She got as far as the heart. Not back."
+      },
+      {
+        "key": "n-rope",
+        "name": "Sisters' Rope",
+        "rarity": "epic",
+        "source": {
+          "kind": "boss",
+          "dungeonSlug": "fungal_grotto",
+          "dungeonName": "Fungal Grotto",
+          "floor": 3,
+          "boss": "Vine Strangler"
+        },
+        "lore": "Iva and Via tied themselves together, so as not to be lost. They were not."
+      }
+    ],
     "frames": [
       {
         "key": "iron-warden",

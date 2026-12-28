@@ -364,42 +364,53 @@ struct BossDetailSheet: View {
                 ForEach(boss.loot) { loot in
                     lootTile(loot)
                 }
+                if let nest = boss.nest {
+                    tile(nest.name, detail: "Dice nest · \(nest.chance)%", rarity: nest.itemRarity) {
+                        DiceNestImage(key: nest.key, side: 36)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
     }
 
     private func lootTile(_ loot: LootPreview) -> some View {
-        let rarityColor = DarkFantasyTheme.rarityColor(for: loot.rarity)
-
-        return Button {
+        Button {
             selectedLootForModal = loot
             withAnimation(MotionConstants.snappy) { showLootModal = true }
         } label: {
-            HStack(spacing: LayoutConstants.spaceSM) {
+            tile(loot.name, detail: loot.detail, rarity: loot.rarity) {
                 lootIcon(loot)
                     .frame(width: 36, height: 36)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(loot.name)
-                        .font(DarkFantasyTheme.body.weight(.semibold))
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text(loot.detail)
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(loot.rarity == .common ? DarkFantasyTheme.textSecondary : rarityColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, LayoutConstants.spaceMS)
-            .frame(height: Self.tileHeight + 6)
-            .background(ForgedPanel(small: true))
-            .shadow(color: loot.rarity == .common ? .clear : rarityColor.opacity(0.25), radius: 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(loot.name), \(loot.detail)"))
+    }
+
+    private func tile(_ name: String, detail: String, rarity: ItemRarity, @ViewBuilder icon: () -> some View) -> some View {
+        let rarityColor = DarkFantasyTheme.rarityColor(for: rarity)
+        return HStack(spacing: LayoutConstants.spaceSM) {
+            icon()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name)
+                    .font(DarkFantasyTheme.body.weight(.semibold))
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(detail)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(rarity == .common ? DarkFantasyTheme.textSecondary : rarityColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, LayoutConstants.spaceMS)
+        .frame(height: Self.tileHeight + 6)
+        .background(ForgedPanel(small: true))
+        .shadow(color: rarity == .common ? .clear : rarityColor.opacity(0.25), radius: 8)
     }
 
     @ViewBuilder
