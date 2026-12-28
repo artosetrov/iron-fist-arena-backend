@@ -746,6 +746,8 @@ enum DarkFantasyTheme {
     /// it, not by the line box: see `View.inkLine`.
     static let displayCapHeight: CGFloat = 0.793
     static let numeralCapHeight: CGFloat = 0.81
+    /// Inter's, the reading face (`body`, `uiLabel`, `caption`).
+    static let bodyCapHeight: CGFloat = 0.727
     /// Ruslan Display's, the Russian lettering.
     static let cyrillicCapHeight: CGFloat = 0.5
     // Oswald — numerals and tabular figures (see `displayFace` for words)

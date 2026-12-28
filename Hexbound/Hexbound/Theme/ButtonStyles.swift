@@ -432,7 +432,8 @@ struct DangerCompactButtonStyle: ButtonStyle {
         ForgedButtonChrome(
             configuration: configuration,
             family: .crimson,
-            layout: .hug(minHeight: 32, horizontal: LayoutConstants.spaceMS),
+            // "Reset · 50 Gems" ran from rivet to rivet at 12.
+            layout: .hug(minHeight: 32, horizontal: LayoutConstants.spaceMD),
             font: DarkFantasyTheme.buttonLabelCompact,
             fontSize: 16,
             tracking: 0,

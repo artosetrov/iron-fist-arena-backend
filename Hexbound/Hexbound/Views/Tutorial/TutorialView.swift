@@ -221,7 +221,10 @@ struct TutorialView: View {
                 rewardNote(spoils)
             }
         }
-        .padding(LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.top, LayoutConstants.spaceMD)
+        // The last line stood between the panel's iron corners (Art, 2026-12-28).
+        .padding(.bottom, LayoutConstants.spaceLG)
         .background(gateCardBackground)
         .id(objective.id)
         .transition(.opacity)
@@ -247,7 +250,10 @@ struct TutorialView: View {
                 rewardNote("Claim it from your quest in the city.")
             }
         }
-        .padding(LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceLG)
+        .padding(.top, LayoutConstants.spaceMD)
+        // The last line stood between the panel's iron corners (Art, 2026-12-28).
+        .padding(.bottom, LayoutConstants.spaceLG)
         .background(gateCardBackground)
         .transition(.opacity)
         .accessibilityElement(children: .combine)

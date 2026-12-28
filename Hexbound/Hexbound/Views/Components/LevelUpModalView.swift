@@ -314,7 +314,7 @@ struct LevelUpModalView: View {
                     .frame(width: side, height: side)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 Text("Next at level \(level)")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -333,7 +333,8 @@ struct LevelUpModalView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
+        // Three lines stood on the panel's rim at 8 pt (Art, 2026-12-28).
+        .padding(.vertical, LayoutConstants.spaceMS)
         .forgedPanel(small: true)
         .accessibilityElement(children: .combine)
     }

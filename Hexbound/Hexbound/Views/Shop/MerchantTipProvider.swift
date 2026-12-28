@@ -13,7 +13,8 @@ struct MerchantTip: Equatable, Hashable {
         case gem(String)     // Rendered in cyan, semibold
     }
 
-    /// Build an AttributedString for display.
+    /// Build an AttributedString for display. A marked word keeps the size of the
+    /// line it stands in: with a font of its own it was half as tall.
     var attributedText: AttributedString {
         var result = AttributedString()
         for segment in segments {
@@ -25,11 +26,11 @@ struct MerchantTip: Equatable, Hashable {
             case .gold(let text):
                 part = AttributedString(text)
                 part.foregroundColor = DarkFantasyTheme.goldBright
-                part.font = DarkFantasyTheme.caption.bold()
+                part.inlinePresentationIntent = .stronglyEmphasized
             case .gem(let text):
                 part = AttributedString(text)
                 part.foregroundColor = DarkFantasyTheme.cyan
-                part.font = DarkFantasyTheme.caption.bold()
+                part.inlinePresentationIntent = .stronglyEmphasized
             }
             result.append(part)
         }

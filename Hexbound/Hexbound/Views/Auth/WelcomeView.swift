@@ -335,17 +335,18 @@ private struct LastHeroPlate: View {
                 .scaledToFit()
                 .frame(height: 84)
                 .padding(.top, -28)
-            VStack(alignment: .leading, spacing: 0) {
+            // By their ink: as line boxes the lower one stood on the rim.
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 Text(hero.name)
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .inkLine(21 * DarkFantasyTheme.displayCapHeight)
                 Text("Level \(hero.level) · \(hero.kind)")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .inkLine(16 * DarkFantasyTheme.bodyCapHeight)
             }
             Spacer(minLength: 0)
         }

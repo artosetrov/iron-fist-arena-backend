@@ -411,7 +411,8 @@ struct ShopDetailView: View {
                 .font(DarkFantasyTheme.caption.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                // "Medium Stamina Potion" was cut at 0.85.
+                .minimumScaleFactor(0.7)
                 .accessibilityHidden(true)
             if let line = Self.statLine(item) {
                 Text(line)

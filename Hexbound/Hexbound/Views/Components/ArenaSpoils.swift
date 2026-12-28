@@ -415,7 +415,7 @@ struct SpoilsPanel: View {
             }
         }
         .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.top, firstWin == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceLG)
+        .padding(.top, firstWin == nil ? LayoutConstants.spaceMS : LayoutConstants.spaceXL)
         .padding(.bottom, LayoutConstants.spaceMS)
         .frame(maxWidth: .infinity)
         .forgedPanel(small: true)
