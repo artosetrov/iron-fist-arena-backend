@@ -25,12 +25,12 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 
 ### Routes (all under `/api/pvp/`)
 
-- `POST /fight`                 — `backend/src/app/api/pvp/fight/route.ts` — classic auto-resolve combat
+- `POST /fight`                 — `backend/src/app/api/pvp/fight/route.ts` — closed 2026-12-28, 410
 - `POST /find-match`            — `backend/src/app/api/pvp/find-match/route.ts` — matchmaking search
 - `GET  /history`               — `backend/src/app/api/pvp/history/route.ts` — recent matches for player
 - `POST /match/start`           — `backend/src/app/api/pvp/match/start/route.ts` — start interactive match
 - `GET  /opponents`             — `backend/src/app/api/pvp/opponents/route.ts` — carousel opponent list
-- `POST /prepare`               — `backend/src/app/api/pvp/prepare/route.ts` — pre-fight state lock
+- `POST /prepare`               — `backend/src/app/api/pvp/prepare/route.ts` — pre-fight state lock of the old fights: with `/resolve` and `/revenge/[id]` it answers only while dice combat is off, else 410 `OLD_FIGHT` (`backend/src/lib/game/old-fights.ts`)
 - `POST /resolve`               — `backend/src/app/api/pvp/resolve/route.ts` — final match resolution; emits `rating_change` plus absolute `rating_before` / `rating_after` for both PvP and bot fights (Combat V2 D-1, 2026-04-29)
 - `POST /revenge`               — `backend/src/app/api/pvp/revenge/route.ts` — rematch against recent opponent (`GET` lists open revenges with the rating the victim really lost; it was a hard 0)
 - Revenge and guild-hall challenges are dice duels since 2026-12-20: `/pvp/match/start` with `revenge_id` / `challenge_id`, settled by `/pvp/match/complete`; rules in `backend/src/lib/game/pvp-match-kind.ts`. The old auto-combat paths (`/pvp/prepare` + `/pvp/resolve` with `revenge_id`, the challenge accept) stay for older app builds and as the fallback when dice combat is off.
@@ -152,7 +152,7 @@ None of these touch resolution. Crit/block/dodge decisions still come from `/pvp
 - **Server-authoritative only.** Client MUST NOT compute combat results, damage, or ratings. See CLAUDE.md architecture rules.
 - **UUID vs Int IDs.** PvpMatch ids are UUIDs — iOS must decode as `String`. A past `as number` assumption around `/match/start` broke this path.
 - **Matchmaking widened 2026-03-23.** Live search now uses the broader ±10 level / ±80% gear-score / 3-phase cascade fallback model; don't quietly narrow one axis without rechecking queue health.
-- **Fight 404 fallback.** Client still carries a classic fallback when `/pvp/fight` is unavailable; keep that compatibility path in mind when touching Arena routing.
+- **A 404 switches dice combat off in the app.** After a 404 from `/pvp/match/start` or `/pvp/match/complete` the client uses the old fights (`/pvp/prepare` + `/pvp/resolve`) till it is restarted. Answer 404 there only when `INTERACTIVE_COMBAT_V1` is off; whatever is missing is a 409.
 - **`/pvp/history` now skips snapshot-less rows with no resolved opponent relation.** Old bot/non-PvP residue with `player2Id = null` no longer crashes the whole history response.
 - **Interactive `strike` and `match/complete` now explicitly reject missing PvP opponents.** If an Interactive Combat v1 row is incomplete and `player2Id` is absent, both routes now return `409 Player-vs-player opponent missing` instead of falling into nullability/type drift.
 - **Prisma migration on `pvp_matches.status`.** Must run ALTER TABLE via Supabase MCP before deploy; Interactive Combat already paid this failure tax once.

@@ -3,6 +3,7 @@ import { getHealth } from '@/lib/stats'
 import { callBackendAdminJson } from '@/lib/backend-admin'
 import { count, dateTime, dayLabel, fmt } from '@/lib/ru'
 import { PageHead } from '@/components/hx/page'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Здоровье' }
 
@@ -16,6 +17,7 @@ async function ping(): Promise<{ ok: boolean; ms: number }> {
 }
 
 export default async function HealthPage() {
+  await requireAdmin()
   const [h, server] = await Promise.all([getHealth(), ping()])
   const silent = !h.analytics.last || Date.now() - h.analytics.last.getTime() > 86_400_000
   const seasonDays = h.season ? Math.ceil((h.season.endAt.getTime() - Date.now()) / 86_400_000) : 0

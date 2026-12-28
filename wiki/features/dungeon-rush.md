@@ -119,7 +119,7 @@ in the project, unrouted, and the v1 routes ignore descent runs (`dungeonId: { n
 
 ### Routes
 
-- `POST /api/dungeon-rush/start`      — `backend/src/app/api/dungeon-rush/start/route.ts` — begin run, seed 12-room layout
+- `POST /api/dungeon-rush/start`      — `backend/src/app/api/dungeon-rush/start/route.ts` — closed 2026-12-28, 410; the routes below settle runs begun before
 - `GET  /api/dungeon-rush/status`     — `backend/src/app/api/dungeon-rush/status/route.ts` — current run state
 - `POST /api/dungeon-rush/fight`      — `backend/src/app/api/dungeon-rush/fight/route.ts` — resolve combat room
 - `POST /api/dungeon-rush/resolve`    — `backend/src/app/api/dungeon-rush/resolve/route.ts` — resolve non-combat room (event/treasure/shop)

@@ -462,6 +462,7 @@ model Character {
   battlePasses      BattlePass[]
   battlePassClaims  BattlePassClaim[]
   dungeonProgress   DungeonProgress[]
+  skargathHand      SkargathHand?
   dungeonRuns       DungeonRun[]
   legendaryShards   LegendaryShard?
   dailyLoginReward  DailyLoginReward?
@@ -691,6 +692,26 @@ model PvpMatch {
   @@index([status], map: "pvp_matches_status_idx")
   @@index([opponentType, status])
   @@map("pvp_matches")
+}
+
+/// The bones of Hexar's hand a hero has gathered, and the wins left in the hand
+/// he put together from them (lib/game/skargath/raid.ts).
+model SkargathHand {
+  characterId String   @id @map("character_id")
+  pinky       Int      @default(0)
+  ring        Int      @default(0)
+  middle      Int      @default(0)
+  forefinger  Int      @default(0)
+  thumb       Int      @default(0)
+  winsLeft    Int      @default(0) @map("wins_left")
+  /// Per finger: whether it ever dropped, the wins since, the day of the last (skargath/fingers.ts).
+  fingerNotes Json     @default("{}") @map("finger_notes")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@map("skargath_hands")
 }
 
 model DungeonProgress {

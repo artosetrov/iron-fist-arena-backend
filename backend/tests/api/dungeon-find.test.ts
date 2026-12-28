@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 import { DUNGEON_LAPS } from '@/lib/game/balance'
 
-const { prismaMock } = vi.hoisted(() => ({ prismaMock: { $transaction: vi.fn() } }))
+const { prismaMock, gate } = vi.hoisted(() => ({ prismaMock: { $transaction: vi.fn() }, gate: vi.fn() }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'user-1' })) }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
@@ -10,6 +10,7 @@ vi.mock('@/lib/game/live-config', () => ({
   getDungeonLapsConfig: vi.fn(async () => ({ ...DUNGEON_LAPS })),
   getGoldRewardsConfig: vi.fn(async () => ({ PVP_WIN_BASE: 150 })),
 }))
+vi.mock('@/lib/game/dungeon-access', () => ({ dungeonGate: gate }))
 
 import { POST } from '@/app/api/dungeons/find/route'
 
@@ -35,7 +36,16 @@ const find = (place: unknown, dungeon = 'training_camp') =>
   }))
 
 describe('POST /api/dungeons/find', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => { vi.clearAllMocks(); gate.mockResolvedValue('open') })
+
+  it('gives nothing in a dungeon the hero has not opened', async () => {
+    setup({ state: null })
+    for (const answer of ['locked', 'unknown']) {
+      gate.mockResolvedValue(answer)
+      expect((await find(1)).status).toBe(400)
+    }
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
+  })
 
   it('gives coins and marks them for this lap', async () => {
     const tx = setup()

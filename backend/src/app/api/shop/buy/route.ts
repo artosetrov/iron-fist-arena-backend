@@ -32,7 +32,12 @@ export async function POST(req: NextRequest) {
       where: { catalogId: item_catalog_id },
     })
 
-    if (!item || isTrophyItem(item.catalogId) || isBroodItem(item.catalogId)) {
+    // Gear with a price. What is won in fights is never sold, a potion is bought
+    // with /shop/buy-consumable at the live price, and nothing is had for free.
+    if (
+      !item || item.itemType === 'consumable' || item.buyPrice <= 0 ||
+      isTrophyItem(item.catalogId) || isBroodItem(item.catalogId)
+    ) {
       return NextResponse.json({ error: 'Item not found in catalog' }, { status: 404 })
     }
 

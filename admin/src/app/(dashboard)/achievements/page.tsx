@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { AchievementsClient } from './achievements-client'
 import { getAchievementDefinitions } from '@/actions/achievement-definitions'
+import { requireAdmin } from '@/lib/auth'
 
 async function getAchievementStats() {
   const results: { achievement_key: string; total_count: string; completed_count: string }[] = await prisma.$queryRaw`
@@ -42,6 +43,7 @@ async function getOverallStats() {
 }
 
 export default async function AchievementsPage() {
+  await requireAdmin()
   const [stats, overall, definitions] = await Promise.all([
     getAchievementStats(),
     getOverallStats(),

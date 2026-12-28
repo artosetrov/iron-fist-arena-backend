@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
+import { refuseOldFight } from '@/lib/game/old-fights'
 import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { prisma } from '@/lib/prisma'
 import { minFightHp } from '@/lib/game/fight-hp'
@@ -34,6 +35,9 @@ const BATTLE_TICKET_TTL_MS = 5 * 60_000
  * Does NOT run combat or update any state — that happens in /api/pvp/resolve.
  */
 export async function POST(req: NextRequest) {
+  const old = refuseOldFight()
+  if (old) return old
+
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

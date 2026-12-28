@@ -296,4 +296,20 @@ describe('POST /api/shop/buy', () => {
       error: 'Forbidden',
     })
   })
+
+  it.each([
+    ['a thing without a price', { catalogId: 'sword-1', itemType: 'weapon', buyPrice: 0 }],
+    ['a potion: it has its own counter', { catalogId: 'health_potion_small', itemType: 'consumable', buyPrice: 150 }],
+    ['a trophy, whatever its price', { catalogId: 'fallen_practice_wraps', itemType: 'gloves', buyPrice: 10 }],
+  ])('does not sell %s', async (_name, item) => {
+    prismaMock.item.findUnique.mockResolvedValue({ id: 'item-1', sellPrice: 1, ...item })
+    const response = await POST(
+      makeNextRequest('http://localhost/api/shop/buy', {
+        method: 'POST',
+        body: JSON.stringify({ character_id: 'char-1', item_catalog_id: item.catalogId }),
+      }),
+    )
+    expect(response.status).toBe(404)
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
+  })
 })

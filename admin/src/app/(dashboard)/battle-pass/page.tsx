@@ -1,7 +1,9 @@
 import { getBattlePassRewards, getSeasons } from '@/actions/battle-pass-rewards'
 import { BattlePassClient } from './battle-pass-client'
+import { requireAdmin } from '@/lib/auth'
 
 export default async function BattlePassPage() {
+  await requireAdmin()
   const [rewards, seasons] = await Promise.all([
     getBattlePassRewards(),
     getSeasons(),

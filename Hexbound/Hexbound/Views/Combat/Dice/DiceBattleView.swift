@@ -214,6 +214,12 @@ struct DiceBattleView: View {
                         .zIndex(28)
                 }
 
+                if let bone = vm.boneDrop {
+                    FingerDropView(won: bone) { vm.answerBone() }
+                        .transition(.opacity)
+                        .zIndex(28)
+                }
+
                 if confirmLeave {
                     DuelLeaveConfirm(
                         isUnrated: vm.friendCode != nil || vm.deedSessionId != nil,

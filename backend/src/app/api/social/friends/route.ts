@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { isBlockedPair } from '@/lib/game/blocks'
 
 const MAX_FRIENDS = 50
 const MAX_REQUESTS_PER_DAY = 20
@@ -141,12 +142,15 @@ export async function POST(req: NextRequest) {
     // Verify target exists
     const target = await prisma.character.findUnique({
       where: { id: target_id },
-      select: { id: true, characterName: true },
+      select: { id: true, characterName: true, userId: true },
     })
     if (!target) return NextResponse.json({ error: 'Target not found' }, { status: 404 })
 
     switch (action) {
       case 'request':
+        if (await isBlockedPair(prisma, character, target)) {
+          return NextResponse.json({ error: 'Cannot send request' }, { status: 403 })
+        }
         return await handleRequest(character_id, target_id)
       case 'accept':
         return await handleAccept(character_id, target_id)
@@ -170,14 +174,6 @@ export async function POST(req: NextRequest) {
 // ──── Action Handlers ────
 
 async function handleRequest(userId: string, friendId: string) {
-  // Check if blocked by target
-  const blockedByTarget = await prisma.friendship.findUnique({
-    where: { userId_friendId: { userId: friendId, friendId: userId } },
-  })
-  if (blockedByTarget?.status === 'blocked') {
-    return NextResponse.json({ error: 'Cannot send request' }, { status: 403 })
-  }
-
   // Check if already friends or pending
   const existing = await prisma.friendship.findFirst({
     where: {
@@ -299,20 +295,17 @@ async function handleRemove(characterId: string, friendId: string) {
 }
 
 async function handleBlock(characterId: string, targetId: string) {
-  // Remove any existing friendship first
-  await prisma.friendship.deleteMany({
-    where: {
-      OR: [
-        { userId: characterId, friendId: targetId },
-        { userId: targetId, friendId: characterId },
-      ],
-    },
-  })
-
-  // Create block entry
-  await prisma.friendship.create({
-    data: { userId: characterId, friendId: targetId, status: 'blocked' },
-  })
+  await prisma.$transaction([
+    // Whatever was between them goes, except his own block of me: that one is his to lift.
+    prisma.friendship.deleteMany({
+      where: { userId: targetId, friendId: characterId, status: { not: 'blocked' } },
+    }),
+    prisma.friendship.upsert({
+      where: { userId_friendId: { userId: characterId, friendId: targetId } },
+      create: { userId: characterId, friendId: targetId, status: 'blocked' },
+      update: { status: 'blocked' },
+    }),
+  ])
 
   return NextResponse.json({ message: 'User blocked' })
 }

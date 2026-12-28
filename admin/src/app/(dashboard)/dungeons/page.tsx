@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { DungeonsClient } from './dungeons-client'
+import { requireAdmin } from '@/lib/auth'
 
 async function getDungeons() {
   return prisma.dungeon.findMany({
@@ -12,6 +13,7 @@ async function getDungeons() {
 }
 
 export default async function DungeonsPage() {
+  await requireAdmin()
   const dungeons = await getDungeons()
 
   return (

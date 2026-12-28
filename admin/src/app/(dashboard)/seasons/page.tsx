@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { SeasonsClient } from './seasons-client'
+import { requireAdmin } from '@/lib/auth'
 
 async function getSeasons() {
   return prisma.season.findMany({
@@ -8,6 +9,7 @@ async function getSeasons() {
 }
 
 export default async function SeasonsPage() {
+  await requireAdmin()
   const seasons = await getSeasons()
 
   return (

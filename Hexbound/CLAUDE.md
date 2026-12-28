@@ -528,6 +528,13 @@ Config: `CityBuildingConfig.swift` → `defaultCityBuildings` (name, route, port
 - Exceptions to the motion rules, on purpose: the whole screen runs all the time (nothing is read through it), and entering leans the camera into the cave. Reduce Motion: he is awake and still, no sounds.
 - Prompts and job ids: `docs/08_prompts/DRAGON_LAIR_PROMPTS.md`.
 
+**The raid** (`SkargathRaidView`, `Resources/SkargathRaid`, 2026-12-27; canvas "Hexbound: рейд на Скаргата"). `AppRoute.dragonLair` opens `SkargathLairView`: the raid in debug builds, the picture above in the store build. This is the dragon's own board, the one exception to "every fight is the arena's dice duel".
+- **The way in** (Art): the fight goes on behind a grate; a tap on the stone in it brings it near, the five bones go in, the grate goes up. The four behind it are shades of those who went in before.
+- **The server decides** (`/api/world/skargath`, ECONOMY_RULES R24). It sends dice, not results: the page plays them through its own copy of the rules. `js/rules.js` and `backend/src/lib/game/skargath/rules.ts` change together; `skargath-rules.test.ts` plays 400 fights through both. While the lair is shut the page plays alone: all five bones, any seat, nothing kept.
+- **The page** is served from `hexbound-raid://` (`SkargathFiles`): from `file://` WebKit lets no picture into WebGL. It talks through one channel that answers (`raid`); its sounds are the app's own (`SFX` by raw name), so `seal_stamp`, the fanfare, is never one of them.
+- **Five bosses hold the bones** (Art, 2026-12-28; `skargath/fingers.ts`): Mycora, Magroth, the Rime Scavenger, the Nameless Drowned, Malachar (Nyxul while the Throne is shut). `HandFinger.swift`: the finger on a boss's card and the scene where it drops (`bone_won`). The same five stand in the Book, on the lock (`raid.js`), in the tavern's receipt (`TavernFinger`) and in `LoreTrail`: change them together.
+- `js/view.js` reads the markup in `index.html` ({{value}}, `sc-if`, `sc-for`) into React; the drawing is 402 × 874 and is scaled whole.
+
 ### The Library (the Book)
 
 `Views/Achievements/Library` (2026-12-26, replaced the list): eleven volumes on two shelves, one flies to the table and opens, pages turn by swipe, a candle lights the shelves. The same room stands on the site (`wiki.html` in hexbound-landing); the text always comes from there.

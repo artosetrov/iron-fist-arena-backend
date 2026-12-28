@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
         chest_gold: EXPEDITION_CHEST_GOLD,
         chest_gems: EXPEDITION_CHEST_GEMS,
         // The Runaway Cart (2026-12-24). The bonus_* terms below belong to the
-        // falling-coins round that app versions up to 1.0.6 still play.
+        // falling-coins round before it: retired, but older apps read the numbers.
         ride: rideEconomyJson(effectiveGearLevel(character.level, character.prestigeLevel), rideHistory, {
           limit: mineConfig.RIDES_PER_DAY,
           taken: ridesTaken,

@@ -14,8 +14,6 @@
  * holds the economy: carts can go 18 times a day per hero, an account can have
  * five heroes on one wallet, and ECONOMY_RULES R13 keeps the whole mine under a
  * quarter of an active player's gold (tests/economy/gold-mine-share.test.ts).
- * Legacy app versions still play the old round through /slot-minigame
- * (shaft-catalog.ts).
  */
 
 export const RIDE_GAME_TYPE = 'gold_mine_cart' as const

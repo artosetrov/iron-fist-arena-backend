@@ -5,10 +5,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-const { prismaMock, mockBossCount, mockFloor, state } = vi.hoisted(() => ({
+const { prismaMock, mockBossCount, mockFloor, gate, state } = vi.hoisted(() => ({
   prismaMock: { $transaction: vi.fn(), dungeonProgress: { findUnique: vi.fn() } },
   mockBossCount: vi.fn(),
   mockFloor: vi.fn(),
+  gate: vi.fn(),
   state: { locked: false, readsWhileLocked: 0 },
 }))
 
@@ -20,6 +21,7 @@ vi.mock('@/lib/game/live-config', () => ({
 }))
 vi.mock('@/lib/game/stamina', () => ({ calculateCurrentStamina: vi.fn(async (s: number) => ({ stamina: s, updated: false })) }))
 vi.mock('@/lib/game/dungeon', () => ({ getDungeonBossCountFromDB: mockBossCount, generateDungeonFloorFromDB: mockFloor }))
+vi.mock('@/lib/game/dungeon-access', () => ({ dungeonGate: gate }))
 
 import { POST } from '@/app/api/dungeons/start/route'
 
@@ -52,6 +54,7 @@ describe('POST /api/dungeons/start', () => {
     vi.clearAllMocks()
     state.locked = false
     state.readsWhileLocked = 0
+    gate.mockResolvedValue('open')
     const read = <T,>(value: T) => { if (state.locked) state.readsWhileLocked++; return value }
     mockBossCount.mockImplementation(async () => read(10))
     mockFloor.mockImplementation(async (floor: number) => read({ enemies: [{ name: `boss-${floor}` }], isBoss: true }))
@@ -73,6 +76,24 @@ describe('POST /api/dungeons/start', () => {
     const tx = setup({ before: 10, locked: 10 })
     expect((await start()).status).toBe(400)
     expect(tx.character.update).not.toHaveBeenCalled()
+  })
+
+  it('begins nothing in a dungeon that is not there or not open yet, and charges nothing', async () => {
+    setup({ before: null, locked: null })
+    for (const [answer, status] of [['unknown', 404], ['locked', 403]] as const) {
+      gate.mockResolvedValue(answer)
+      expect((await start()).status).toBe(status)
+    }
+    expect(gate).toHaveBeenCalledWith(prismaMock, 'char-1', 'training_camp')
+    expect(prismaMock.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('knows one difficulty, whatever the body asks for', async () => {
+    const tx = setup({ before: null, locked: null })
+    expect((await start()).status).toBe(201)
+    expect(mockFloor).toHaveBeenCalledWith(1, 'normal', 'training_camp')
+    expect(tx.dungeonRun.create).toHaveBeenCalledWith({ data: expect.objectContaining({ difficulty: 'normal' }) })
+    expect(tx.character.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ currentStamina: 85 }) }))
   })
 
   it('trusts the locked progress when it moved in between', async () => {
@@ -98,7 +119,7 @@ describe('POST /api/dungeons/start', () => {
       return Object.assign(tx, { dungeonRun: Object.assign(tx.dungeonRun, { update: vi.fn() }) })
     }
     const run = (floor: number, dungeonId = 'training_camp') =>
-      ({ id: 'run-7', dungeonId, difficulty: 'easy', currentFloor: floor, state: { enemies: [{ name: `boss-${floor}` }], totalGoldEarned: 5 } })
+      ({ id: 'run-7', dungeonId, difficulty: 'normal', currentFloor: floor, state: { enemies: [{ name: `boss-${floor}` }], totalGoldEarned: 5 } })
 
     it('opens on the boss the hero picked', async () => {
       open(0)

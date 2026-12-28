@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getPlayers, getPeopleCounts, isOwnAccount, type PlayerSegment } from '@/lib/stats'
 import { getPlayerDetails } from '@/actions/players'
-import { getAdminUser, canModifyConfig } from '@/lib/auth'
+import { requireAdmin, canModifyConfig } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { CLASS_RU, ORIGIN_RU, count, dayLabel, fmt } from '@/lib/ru'
 import { PageHead } from '@/components/hx/page'
@@ -15,12 +15,13 @@ const SEGMENTS: [PlayerSegment, string][] = [
 ]
 
 export default async function PlayersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const admin = await requireAdmin()
   const params = await searchParams
   const segment = SEGMENTS.find(([id]) => id === params.seg)?.[0] ?? 'all'
   const q = (params.q ?? '').slice(0, 80)
   const page = Math.max(1, Math.min(10_000, Number.parseInt(params.page ?? '1', 10) || 1))
 
-  const [admin, counts, list] = await Promise.all([getAdminUser(), getPeopleCounts(), getPlayers({ q, segment, page })])
+  const [counts, list] = await Promise.all([getPeopleCounts(), getPlayers({ q, segment, page })])
   const selectedId = params.id ?? list.rows[0]?.id
   const [player, fights, purchases, own] = selectedId
     ? await Promise.all([
@@ -85,7 +86,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </div>
         <div id="player" className="min-w-0 flex-1 scroll-mt-20">
           {player
-            ? <PlayerCard key={player.id} player={JSON.parse(JSON.stringify(player))} fights={JSON.parse(JSON.stringify(fights))} purchases={JSON.parse(JSON.stringify(purchases))} own={own} canGrant={!!admin && canModifyConfig(admin.role)} />
+            ? <PlayerCard key={player.id} player={JSON.parse(JSON.stringify(player))} fights={JSON.parse(JSON.stringify(fights))} purchases={JSON.parse(JSON.stringify(purchases))} own={own} canGrant={canModifyConfig(admin.role)} />
             : selectedId && <p className="text-muted-foreground">Такого игрока нет. Возможно, аккаунт удалён.</p>}
         </div>
       </div>

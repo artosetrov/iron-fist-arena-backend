@@ -84,10 +84,10 @@ describe('checkDuelGo', () => {
   })
 
   it('refuses a missing go, another hero\'s, another game\'s, and a place that is no fight', () => {
-    expect(checkDuelGo(null, 'hero', 'rival', now)).toMatchObject({ ok: false, status: 404 })
-    expect(checkDuelGo(row({ characterId: 'someone' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 404 })
-    expect(checkDuelGo(row({ gameType: 'gold_mine_cart' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 404 })
-    expect(checkDuelGo(row({}, { deed: 'camp' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 404 })
+    expect(checkDuelGo(null, 'hero', 'rival', now)).toMatchObject({ ok: false, status: 409 })
+    expect(checkDuelGo(row({ characterId: 'someone' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 409 })
+    expect(checkDuelGo(row({ gameType: 'gold_mine_cart' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 409 })
+    expect(checkDuelGo(row({}, { deed: 'camp' }), 'hero', 'rival', now)).toMatchObject({ ok: false, status: 409 })
   })
 
   it('refuses a go that is over, ran out, or was fought already', () => {

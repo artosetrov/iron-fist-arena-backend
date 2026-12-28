@@ -4,8 +4,23 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { giftForBinding, payBindGift, type BindGift } from '@/lib/game/guest-bind'
-import { moveAccountBelongings } from '@/lib/game/account-transfer'
+import { ACCOUNT_DAY, claimAccountDay } from '@/lib/game/account-day'
+import { moveAccountBelongings, purseToJoin } from '@/lib/game/account-transfer'
 import { walletNote } from '@/lib/wallet-ledger'
+
+interface LockedWallet {
+  id: string
+  gold: number
+  gems: number
+  premiumUntil: Date | null
+  premiumGemClaimDate: Date | null
+}
+
+/** What the transaction may find that the look before it did not. */
+const REFUSALS: Record<string, string> = {
+  HAS_HERO: 'This account has a hero already. Sign in with it instead.',
+  JOINED_TODAY: 'This account has taken in a hero today. Try again tomorrow.',
+}
 
 function maxDate(a: Date | null, b: Date | null): Date | null {
   if (!a) return b
@@ -70,10 +85,6 @@ export async function POST(req: NextRequest) {
       select: {
         id: true,
         authProvider: true,
-        gold: true,
-        gems: true,
-        premiumUntil: true,
-        premiumGemClaimDate: true,
         createdAt: true,
       },
     })
@@ -171,15 +182,15 @@ export async function POST(req: NextRequest) {
     // 4. Transfer all data from guest user to OAuth user inside a transaction
     try {
       await prisma.$transaction(async (tx) => {
-        const existingOAuthDbUserWallet = await tx.user.findUnique({
-          where: { id: oauthUserId },
-          select: {
-            gold: true,
-            gems: true,
-            premiumUntil: true,
-            premiumGemClaimDate: true,
-          },
-        })
+        // Both wallets, locked: Apple or Google has taken its time since the
+        // guest's was read, and what he has spent meanwhile is spent.
+        const wallets = await tx.$queryRaw<LockedWallet[]>`
+          SELECT id, gold, gems, premium_until AS "premiumUntil", premium_gem_claim_date AS "premiumGemClaimDate"
+            FROM users WHERE id IN (${guestUser.id}, ${oauthUserId}) ORDER BY id FOR UPDATE`
+        const guestWallet = wallets.find((w) => w.id === guestUser.id)
+        const existingOAuthDbUserWallet = wallets.find((w) => w.id === oauthUserId)
+        if (!guestWallet) throw new Error('The guest is gone')
+        const purse = await purseToJoin(tx, guestWallet, oauthUserId)
 
         // Ensure OAuth user record exists in Prisma
         const displayName =
@@ -197,15 +208,15 @@ export async function POST(req: NextRequest) {
             lastLogin: new Date(),
             // Merge wallet state conservatively so guest upgrade never drops
             // already-owned balance from either side.
-            gold: sumInt(existingOAuthDbUserWallet?.gold, guestDbUser.gold),
-            gems: sumInt(existingOAuthDbUserWallet?.gems, guestDbUser.gems),
+            gold: sumInt(existingOAuthDbUserWallet?.gold, purse.gold),
+            gems: sumInt(existingOAuthDbUserWallet?.gems, purse.gems),
             premiumUntil: maxDate(
               existingOAuthDbUserWallet?.premiumUntil ?? null,
-              guestDbUser.premiumUntil,
+              guestWallet.premiumUntil,
             ),
             premiumGemClaimDate: maxDate(
               existingOAuthDbUserWallet?.premiumGemClaimDate ?? null,
-              guestDbUser.premiumGemClaimDate,
+              guestWallet.premiumGemClaimDate,
             ),
           },
           create: {
@@ -213,13 +224,18 @@ export async function POST(req: NextRequest) {
             email: oauthEmail,
             username: displayName,
             authProvider: provider,
-            gold: guestDbUser.gold,
-            gems: guestDbUser.gems,
-            premiumUntil: guestDbUser.premiumUntil,
-            premiumGemClaimDate: guestDbUser.premiumGemClaimDate,
+            gold: purse.gold,
+            gems: purse.gems,
+            premiumUntil: guestWallet.premiumUntil,
+            premiumGemClaimDate: guestWallet.premiumGemClaimDate,
             lastLogin: new Date(),
           },
         })
+        // Another guest may have moved in while Apple or Google was answering.
+        // The upsert above has waited for him, so he is seen here.
+        if ((await tx.character.count({ where: { userId: oauthUserId } })) > 0) throw new Error('HAS_HERO')
+        // A guest brings what he was paid today, and the account has had its own.
+        if (!(await claimAccountDay(tx, oauthUserId, ACCOUNT_DAY.guestJoined, new Date()))) throw new Error('JOINED_TODAY')
 
         // Transfer characters
         await tx.character.updateMany({
@@ -331,16 +347,22 @@ export async function POST(req: NextRequest) {
     } catch (txError) {
       console.error('upgrade-guest-oauth transaction error:', txError)
 
-      if (!existingOAuthDbUser) {
+      // The identity made for this call goes, unless somebody lives behind it by
+      // now: of two taps on the button the second fails here, and the first has
+      // just moved the heroes to that very account.
+      const isAttached = existingOAuthDbUser
+        ?? await prisma.user.findUnique({ where: { id: oauthUserId }, select: { id: true } })
+      if (!isAttached) {
         const { error: deleteError } = await supabase.auth.admin.deleteUser(oauthUserId)
         if (deleteError) {
           console.warn('upgrade-guest-oauth: failed to delete fresh oauth user after transaction error:', deleteError)
         }
       }
 
+      const refusal = txError instanceof Error ? REFUSALS[txError.message] : undefined
       return NextResponse.json(
-        { error: 'Failed to link account. Please try again.' },
-        { status: 500 }
+        { error: refusal ?? 'Failed to link account. Please try again.' },
+        { status: refusal ? 409 : 500 }
       )
     }
 

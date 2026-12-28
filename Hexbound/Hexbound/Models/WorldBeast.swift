@@ -28,6 +28,8 @@ struct WorldBeast: Decodable, Identifiable, Hashable {
     let dropChance: Int
     let setName: String
     let drops: [Drop]
+    /// The finger of the Right Hand it holds; nil for most, and while the raid is shut.
+    var finger: FingerHolder?
 
     /// "Seven Scars armour, 40%".
     var dropTitle: String {

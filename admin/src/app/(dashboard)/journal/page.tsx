@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { PARAM_BY_ID } from '@/lib/balance-schema'
 import { ACTION_RU, dateTime, fmt } from '@/lib/ru'
 import { PageHead } from '@/components/hx/page'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Журнал' }
 
@@ -26,6 +27,7 @@ function describe(action: string, target: string | null, d: Details) {
 }
 
 export default async function JournalPage({ searchParams }: { searchParams: Promise<{ f?: string; page?: string }> }) {
+  await requireAdmin()
   const params = await searchParams
   const [id, , actions] = FILTERS.find(([k]) => k === (params.f ?? '')) ?? FILTERS[0]
   const page = Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1)

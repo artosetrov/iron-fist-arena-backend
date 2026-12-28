@@ -1,7 +1,9 @@
 import { getEvents } from '@/actions/events'
 import { EventsClient } from './events-client'
+import { requireAdmin } from '@/lib/auth'
 
 export default async function EventsPage() {
+  await requireAdmin()
   const events = await getEvents()
 
   return (

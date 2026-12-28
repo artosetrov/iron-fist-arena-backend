@@ -24,6 +24,10 @@ export const ACCOUNT_DAY = {
   tavernFind: -10_002,
   /** The daily tribute (daily-login.ts). */
   tribute: -10_003,
+  /** The gem of the week beyond the wall (world-finds.ts): taken again from Monday. */
+  weekGem: -10_004,
+  /** A guest joined to this account (account-transfer.ts). */
+  guestJoined: -10_005,
 } as const
 
 /** What an account does a few times a day: the first mark of each; the day's next ones lie below it. */
@@ -50,6 +54,11 @@ export function readNotchMark(mark: number): { place: number; notch: number } {
   const n = DEED_NOTCH - mark
   return { place: Math.floor(n / NOTCH_ROOM), notch: n % NOTCH_ROOM }
 }
+
+// What lies about beyond the wall (world-finds.ts): one mark for every place of every kind.
+const ROAD_FIND = -14_000
+const PLACES_ROOM = 10
+export const roadFindMark = (kind: number, place: number): number => ROAD_FIND - kind * PLACES_ROOM - place
 
 export function utcDayStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))

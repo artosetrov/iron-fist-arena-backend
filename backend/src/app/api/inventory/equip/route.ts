@@ -84,7 +84,9 @@ export async function POST(req: NextRequest) {
     // Atomic read-validate-write in interactive transaction with FOR UPDATE
     // Prevents TOCTOU race: double-slot exploit, broken item equip, stale occupancy
     const equippedType = await prisma.$transaction(async (tx) => {
-      // Step 1: Lock character + verify ownership
+      // Step 1: Lock character + verify ownership. The hero's row is the lock for
+      // all his slots: an empty one has no row of its own to wait on.
+      await tx.$queryRawUnsafe(`SELECT id FROM characters WHERE id = $1 FOR UPDATE`, charId)
       const character = await tx.character.findUnique({
         where: { id: charId },
         select: { userId: true, level: true, prestigeLevel: true, class: true },

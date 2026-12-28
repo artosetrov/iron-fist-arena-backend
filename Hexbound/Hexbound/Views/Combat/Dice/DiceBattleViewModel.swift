@@ -241,6 +241,9 @@ final class DiceBattleViewModel {
     /// A nest fell out of the boss: `NestDropView` holds the way out until it is answered.
     private(set) var nestDrop: DiceNestWon?
     @ObservationIgnored private var nestAnswer: CheckedContinuation<Void, Never>?
+    /// A finger of the Right Hand fell out of it: `FingerDropView`, after the nest.
+    private(set) var boneDrop: FingerWon?
+    @ObservationIgnored private var boneAnswer: CheckedContinuation<Void, Never>?
     private(set) var stats = (dealt: 0, taken: 0, spent: 0)
 
     // VFX — same managers / popups the classic interactive screen uses.
@@ -581,6 +584,7 @@ final class DiceBattleViewModel {
         nestDrop = nil
         nestAnswer?.resume()
         nestAnswer = nil
+        answerBone()
     }
 
     private func performStart() async {
@@ -1644,6 +1648,12 @@ final class DiceBattleViewModel {
                     nestDrop = nest
                 }
             }
+            if let bone = data.boneWon, !Task.isCancelled {
+                await withCheckedContinuation { answered in
+                    boneAnswer = answered
+                    boneDrop = bone
+                }
+            }
             phase = .finished(winnerId: data.result.winnerId ?? winnerId ?? defenderCharacterId)
         case .failure(let error):
             if case APIError.clientError(let status, _, _) = error, status == 404 {
@@ -1652,6 +1662,13 @@ final class DiceBattleViewModel {
                 phase = .error(message: (error as? APIError)?.errorDescription ?? "Failed to complete match")
             }
         }
+    }
+
+    /// The player has seen the finger. It is in the hand already.
+    func answerBone() {
+        boneDrop = nil
+        boneAnswer?.resume()
+        boneAnswer = nil
     }
 
     /// The player has seen the nest: laid down at once, or left for the Appearance screen.

@@ -120,14 +120,14 @@ describe('POST /api/pvp/match/start with a go of the Crossroads', () => {
     state.go = goRow({ status: 'claimed' })
     expect((await open()).status).toBe(409)
     state.go = goRow({ characterId: 'someone' })
-    expect((await open()).status).toBe(404)
+    expect((await open()).status).toBe(409)
     state.go = null
-    expect((await open()).status).toBe(404)
+    expect((await open()).status).toBe(409)
   })
 
   it('refuses a go of a place that is no fight', async () => {
     state.go = goRow({}, { deed: 'camp' })
-    expect((await open()).status).toBe(404)
+    expect((await open()).status).toBe(409)
   })
 
   it('is one kind of duel at a time, and only against a player', async () => {
