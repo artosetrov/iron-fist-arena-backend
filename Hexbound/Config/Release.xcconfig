@@ -2,6 +2,3 @@
 
 HEXBOUND_APP_ENV = production
 HEXBOUND_API_BASE_URL = $(HEXBOUND_PRODUCTION_API_BASE_URL)
-
-// The world's deeds are a playable prototype (Resources/Deeds): debug builds only, so the store build does not carry it.
-EXCLUDED_SOURCE_FILE_NAMES = Deeds

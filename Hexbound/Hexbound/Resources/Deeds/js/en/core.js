@@ -542,7 +542,7 @@
     draw();
     if (window.HX_EMBED) {
       // One deed, always open. What it costs and pays is the server's to decide (SRV), not this page's.
-      document.documentElement.classList.add('embed'); S.tries = {}; S.st = 180; S.lvl = 50; S.scraps = 0;
+      document.documentElement.classList.add('embed'); S.tries = {}; S.st = 180; S.lvl = 50; S.scraps = 0; S.sound = !window.HX_EMBED.silent;
       const e = spot(window.HX_EMBED.spot); S.done = e && !SRV.pays ? { [e.id]: 1 } : {};
       if (e) play(e, 'g'); else HX.host({ type: 'close' });
       return;

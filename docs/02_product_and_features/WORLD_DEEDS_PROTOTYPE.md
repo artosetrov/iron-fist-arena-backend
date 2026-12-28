@@ -1,6 +1,6 @@
 # World Deeds (prototype in the app)
 
-Status: the games are the prototype, the reward is the server's. Debug builds only. Added 2026-12-26.
+Status: the games are the prototype, the reward is the server's. In every build since 1.0.6 (Art, 2026-12-27). Added 2026-12-26.
 
 ## What it is
 
@@ -193,19 +193,18 @@ Art: "the mini-games must get harder, say ten levels". Every place but the Lante
 
 ## What it is not
 
-- Not in Release: `WorldDeed.isAvailable` is false outside `DEBUG`, and `Release.xcconfig` leaves the folder
-  out of the bundle (`EXCLUDED_SOURCE_FILE_NAMES = Deeds`).
+- Not a wager: a go costs stamina at most. What the page calls the stake (the Bridge Camp) is a share of the pay
+  that is still to come, never the hero's own gold. `review_information/notes.txt` says so to App Review: keep it true.
 - The page promises nothing the game does not keep: in the app the lantern says nothing of an extra cache in the
   dungeons and the sword nothing of the Church's barrel (both are the standalone prototype's). What the pool shows
   of the wreck's lock does work: the page remembers it.
 - The app's music keeps playing; the page adds its own effects and air.
-- The page's sound switch does not follow the app's settings yet.
+- The page has no sound switch in the app: `HX_EMBED.silent` says whether the game's effects are off (`WorldDeedView`).
 
 ## Next
 
 1. Rebuild the deeds natively, one by one, starting with the dice games. The Crossroads' duel is done (above).
 2. A gold sink to go with the gold the deeds add (the hint for gold is the prototype's answer), then the other
    paid buttons, each with its own rule in ECONOMY_RULES.
-3. The app's sound settings.
 
 The prototype's source of truth for rules and balance: project docs `OPEN_WORLD_*_2026-12-26` (claude.ai Project).
