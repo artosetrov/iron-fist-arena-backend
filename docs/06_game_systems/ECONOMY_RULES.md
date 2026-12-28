@@ -517,6 +517,14 @@ A notch is opened by a win on the highest open one that is worth at least half o
 
 One per account, four sizes: 1 500 / 6 000 / 18 000 / 45 000 gold for 20 / 40 / 70 / 100 places (Art, 2026-12-27). A bigger one costs the difference, so buying step by step is never dearer. Never sold for gems. Things in the chest are never lost: a chest only grows. Accounts that kept things in the old free chest were given the smallest one that holds them (migration `20261227_bought_chest`).
 
+### R22. The hand pays for Skargath
+
+Art, 2026-12-26: a piece of Skargath's Hide on every win, never the same one again; one hand serves several wins; **no daily limit**. The bones are the limit (`skargath/raid.ts`), shut behind the `skargath_raid` flag.
+
+- Five bones make a hand (`HAND_WINS` 6: a whole set for one hero). A win burns one, a defeat burns nothing, a raid costs no stamina.
+- A win gives one piece and nothing else: no gold, no XP. Shades take nothing. With all six pieces he gets one of them again (sells for 3,500 gold).
+- Bones are never sold, for gold or gems. **Nothing gives them yet**: before the flag opens, each of the five needs a source that repeats, and its pace is the pace of these legendaries.
+
 ---
 
 ## Appendix — rule → constant map
@@ -540,6 +548,7 @@ Quick reference for code reviewers:
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
+| R22 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts`, `daily-login.ts` |

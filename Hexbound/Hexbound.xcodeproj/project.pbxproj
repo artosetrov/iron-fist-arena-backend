@@ -48,6 +48,7 @@
 		9EA74DEE377470A6F458CAC7 /* LivingWorlds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */; };
 		85994389B468E19A955060BE /* LivingWorlds in Resources */ = {isa = PBXBuildFile; fileRef = E414D292A1F428053E90D29B /* LivingWorlds */; };
 		DEED00000000000000000004 /* Deeds in Resources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000003 /* Deeds */; };
+		5CA26A740000000000000004 /* SkargathRaid in Resources */ = {isa = PBXBuildFile; fileRef = 5CA26A740000000000000003 /* SkargathRaid */; };
 		940E5DE36C10EC46FEC06A43 /* CartRideFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */; };
 		CA0EFBD166AF4DAC07F06763 /* cart_coin_6.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2EB76276637E11A30F8A3389 /* cart_coin_6.caf */; };
 		8214402CC37FF4858FAC16B0 /* cart_coin_5.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1F01AB1411505E58C88B716C /* cart_coin_5.caf */; };
@@ -253,6 +254,7 @@
 		421D36EB28AA6E911F63030B /* DungeonRoomDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D5F6595D6C57E4ACFD70E88 /* DungeonRoomDetailView.swift */; };
 		4236971B4E0C682A88FE6540 /* chest_open.caf in Resources */ = {isa = PBXBuildFile; fileRef = 533606A46A6E5464E2DEB2A1 /* chest_open.caf */; };
 		10CC88876949BA5EB01C6966 /* DragonLairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */; };
+		5CA26A740000000000000002 /* SkargathRaidView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA26A740000000000000001 /* SkargathRaidView.swift */; };
 		D12BEEF8CC652D9D6871C95A /* DragonLairParty.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693F3154F2CD3D94E9950232 /* DragonLairParty.swift */; };
 		E9429F01D5233A5ED2741D6E /* DragonLairScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AB49431626F4C3415433F8 /* DragonLairScript.swift */; };
 		5758A85AC37328D20ECC107D /* OpenWorldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8374939A5ABC0CC001C0D355 /* OpenWorldView.swift */; };
@@ -846,6 +848,7 @@
 		2A30BA6DE8AF848E56FF602B /* LivingWorlds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Living/LivingWorlds.swift; sourceTree = "<group>"; };
 		E414D292A1F428053E90D29B /* LivingWorlds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LivingWorlds; sourceTree = "<group>"; };
 		DEED00000000000000000003 /* Deeds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Deeds; sourceTree = "<group>"; };
+		5CA26A740000000000000003 /* SkargathRaid */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SkargathRaid; sourceTree = "<group>"; };
 		CE6DB51D5A6013F78EC32FBE /* CartRideFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartRide/CartRideFrame.swift; sourceTree = "<group>"; };
 		2EB76276637E11A30F8A3389 /* cart_coin_6.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_6.caf; sourceTree = "<group>"; };
 		1F01AB1411505E58C88B716C /* cart_coin_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = cart_coin_5.caf; sourceTree = "<group>"; };
@@ -1055,6 +1058,7 @@
 		41D739E061B444DC46FF0A6E /* SFXCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFXCatalog.swift; sourceTree = "<group>"; };
 		4207BE33FB8C08DAEF7E2385 /* CharacterClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterClass.swift; sourceTree = "<group>"; };
 		B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairView.swift; sourceTree = "<group>"; };
+		5CA26A740000000000000001 /* SkargathRaidView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/SkargathRaidView.swift; sourceTree = "<group>"; };
 		693F3154F2CD3D94E9950232 /* DragonLairParty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairParty.swift; sourceTree = "<group>"; };
 		12AB49431626F4C3415433F8 /* DragonLairScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonLair/DragonLairScript.swift; sourceTree = "<group>"; };
 		8374939A5ABC0CC001C0D355 /* OpenWorldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/OpenWorldView.swift; sourceTree = "<group>"; };
@@ -2672,6 +2676,7 @@
 				7578E454F669C83D2951E3EF /* NextDungeon.swift */,
 				A1B2C3D4E5F60001AABB0002 /* DungeonInfoSheet.swift */,
 				B97BC1995AE4DD05BA4AF6A8 /* DragonLairView.swift */,
+				5CA26A740000000000000001 /* SkargathRaidView.swift */,
 				693F3154F2CD3D94E9950232 /* DragonLairParty.swift */,
 				12AB49431626F4C3415433F8 /* DragonLairScript.swift */,
 				8374939A5ABC0CC001C0D355 /* OpenWorldView.swift */,
@@ -2792,6 +2797,7 @@
 				5E9F432E444EE871124DC12E /* Assets.xcassets */,
 				E414D292A1F428053E90D29B /* LivingWorlds */,
 				DEED00000000000000000003 /* Deeds */,
+				5CA26A740000000000000003 /* SkargathRaid */,
 				40770000000000000000A003 /* HowTo */,
 				7A5996A3C80D4FFB97C3B531 /* Audio */,
 				5034CCCB6705B69EBA9EE717 /* Fonts */,
@@ -2925,6 +2931,7 @@
 			files = (
 				85994389B468E19A955060BE /* LivingWorlds in Resources */,
 				DEED00000000000000000004 /* Deeds in Resources */,
+				5CA26A740000000000000004 /* SkargathRaid in Resources */,
 				40770000000000000000A004 /* HowTo in Resources */,
 				7F2B29DE95EE00C146B1F70E /* amb_anvil_ambient.mp3 in Resources */,
 				BA5CFA1B83EA38F2EDB81532 /* amb_bone_rattle.mp3 in Resources */,
@@ -3454,6 +3461,7 @@
 				344D18B10A763711E50984A6 /* FortuneTableViewModel.swift in Sources */,
 				4C0C369D3EDD8070E9D3F31A /* FortuneTableModels.swift in Sources */,
 				10CC88876949BA5EB01C6966 /* DragonLairView.swift in Sources */,
+				5CA26A740000000000000002 /* SkargathRaidView.swift in Sources */,
 				D12BEEF8CC652D9D6871C95A /* DragonLairParty.swift in Sources */,
 				E9429F01D5233A5ED2741D6E /* DragonLairScript.swift in Sources */,
 				5758A85AC37328D20ECC107D /* OpenWorldView.swift in Sources */,

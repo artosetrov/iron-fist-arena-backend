@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Skargath's lair</title>
+<style>
+@font-face{font-family:Pirata;src:url(a/pirata.woff2) format("woff2")}
+@font-face{font-family:OswaldG;src:url(a/oswald.woff2) format("woff2")}
+@font-face{font-family:InterG;src:url(a/inter.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#050407;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#r{position:absolute;width:402px;height:874px;transform-origin:0 0}
+.hx{border:0;padding:0;margin:0;background-color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
+.hx:active{filter:brightness(.78)}
+.hx:disabled{cursor:default;filter:none}
+.hx:focus-visible{outline:2px solid #FFD75E;outline-offset:2px}
+.k{background-image:url(a/kit.webp);background-repeat:no-repeat;background-size:1024px 832px}
+.hd{background-image:url(a/hand.webp);background-repeat:no-repeat}
+.dt{background-image:url(a/dice.jpg);background-repeat:no-repeat;background-size:600% 1300%}
+.ml{position:absolute;width:64px;margin-left:-2px;padding:1px 0 2px;border-radius:9px;background:radial-gradient(closest-side,rgba(6,5,12,.92) 45%,rgba(6,5,12,0));text-align:center;font:400 10px/12px OswaldG,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#D5DAF5;text-shadow:0 1px 2px #000,0 0 4px #000}
+.pn{border:30px solid transparent;border-image:url(a/panel.webp) 60 fill/30px round}
+.ps{border:22px solid transparent;border-image:url(a/panel-small.webp) 44 fill/22px round}
+.cap{display:flex;align-items:center;justify-content:center;gap:6px;font:400 16px/1 OswaldG,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes banA{from{opacity:0;transform:scale(1.25)}}
+@keyframes banB{from{opacity:0;transform:scale(1.25)}}
+@keyframes got{0%{filter:brightness(2.4) drop-shadow(0 0 12px rgba(120,170,255,1))}100%{filter:none}}
+@keyframes waitk{50%{opacity:.35}}
+@keyframes pulse{50%{filter:brightness(1.35) drop-shadow(0 0 9px rgba(120,170,255,.95))}}
+@media (prefers-reduced-motion:reduce){.an{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="r"></div>
+<template id="t">
+<div ref="{{rootRef}}" style="position: relative; width: 402px; height: 874px; overflow: clip; background: #050407; font-family: InterG, sans-serif; color: #F5F5F5; user-select: none">
+
+<div ref="{{worldRef}}" style="position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0">
+<div ref="{{shakeRef}}" style="position: absolute; inset: 0">
+<img ref="{{sleepRef}}" src="a/dragon-asleep.jpg" alt="Skargath on a mound of bones, under the ribs of something older" style="position: absolute; left: -19px; top: -28px; width: 440px; height: 782px">
+<img ref="{{awakeRef}}" src="a/dragon-awake.jpg" alt="" aria-hidden="true" style="position: absolute; left: -19px; top: -28px; width: 440px; height: 782px; opacity: 0">
+<canvas ref="{{glRef}}" width="804" height="1748" aria-hidden="true" style="position: absolute; inset: 0; width: 402px; height: 874px; visibility: {{glV}}"></canvas>
+</div>
+<canvas ref="{{partyRef}}" width="804" height="1748" aria-hidden="true" style="position: absolute; inset: 0; width: 402px; height: 874px; visibility: {{plateV}}"></canvas>
+<div ref="{{plateRef}}" style="position: absolute; left: 0; top: 0; width: 402px; height: 874px; visibility: {{plateV}}">
+<img src="a/grate.webp" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 402px; height: 874px; filter: brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.7))">
+<img src="a/lock.webp" alt="" aria-hidden="true" style="position: absolute; left: 56px; top: 626px; width: 290px; height: 248px">
+<svg aria-hidden="true" viewBox="0 0 402 34" width="402" height="34" style="position: absolute; left: 0; top: 872px"><path d="M25 0h18v12l-9 20-9-20zM109 0h18v12l-9 20-9-20zM275 0h18v12l-9 20-9-20zM359 0h18v12l-9 20-9-20z" fill="#3a3539" stroke="#0a080b" stroke-width="2.4" stroke-linejoin="round"></path><path d="M29 2v11l5 12M113 2v11l5 12M279 2v11l5 12M363 2v11l5 12" fill="none" stroke="#6d5f58" stroke-width="1.6"></path></svg>
+<div style="position: absolute; left: 144.75px; top: 672px; width: 112.5px; height: 149.6px; filter: {{handGlow}}; transition: filter .6s">
+<div class="hd" role="img" aria-label="{{handAlt}}" style="position: absolute; inset: 0; background-size: 787.5px 149.6px; background-position: 0 0; filter: {{palmTone}}; opacity: {{palmO}}; transition: filter .8s, opacity 1s"></div>
+<sc-for list="{{fingers}}" as="f" hint-placeholder-count="5"><div class="hd" aria-hidden="true" style="position: absolute; inset: 0; background-size: 787.5px 149.6px; background-position: {{f.bp}}; opacity: {{f.on}}; transition: opacity {{fingT}}"></div></sc-for>
+<div class="dt" aria-hidden="true" style="position: absolute; left: 28px; top: 80px; width: 43px; height: 43px; border-radius: 7px; background-position: 0% 91.667%; box-shadow: 0 0 16px rgba(120,170,255,.9); opacity: {{boneO}}; transform: {{boneT}}; transition: opacity .5s, transform .5s cubic-bezier(.2,.9,.3,1.3)"></div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 290px; background: linear-gradient(transparent, rgba(6,4,8,.74) 42%, #060408 80%); pointer-events: none; opacity: {{lowO}}; transition: opacity .3s"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 344px; background: linear-gradient(transparent, rgba(6,4,8,.86) 28%, #060408 48%); pointer-events: none; opacity: {{trayO}}; transition: opacity .35s"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 170px; background: linear-gradient(rgba(6,4,8,.9), rgba(6,4,8,.45) 60%, transparent); pointer-events: none"></div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; opacity: {{tableO}}; visibility: {{tableV}}; transition: opacity .9s .3s; pointer-events: none">
+<img src="a/table.jpg" alt="" style="position: absolute; left: -52px; top: 264px; width: 507px; height: 609px; -webkit-mask-image: linear-gradient(transparent, #000 104px); mask-image: linear-gradient(transparent, #000 104px)">
+<div style="position: absolute; left: 29px; top: 320px; width: 344px; height: 300px; transform: perspective(900px) rotateX(16deg); filter: drop-shadow(0 14px 12px rgba(0,0,0,.9))">
+<img src="{{boardSrc}}" alt="" style="position: absolute; left: -28px; top: -10px; width: 400px; height: 320px; max-width: none; filter: brightness(.86)">
+<div style="position: absolute; left: -28px; top: -10px; width: 400px; height: 320px; background: radial-gradient(ellipse at 50% 39%, transparent 11%, {{matTint}} 15%, transparent 30%, transparent 58%, {{matTint}} 98%); -webkit-mask-image: url({{boardSrc}}); mask-image: url({{boardSrc}}); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: screen; opacity: {{matGlow}}; transition: opacity 1.2s"></div>
+<div class="hd" style="position: absolute; left: 145.7px; top: 77px; width: 52.6px; height: 70px; background-size: 368.4px 70px; background-position: -315.8px 0; filter: brightness(.82) drop-shadow(0 2px 3px rgba(0,0,0,.8))"></div>
+<span class="ml" style="left: 40px; top: 78px; opacity: {{hisO}}">{{coverName}}<br><span style="letter-spacing: .04em; color: #FFD75E">{{coverZone}}</span></span>
+<sc-for list="{{hisDice}}" as="o" hint-placeholder-count="1"><span class="ml" style="left: {{o.x}}px; top: 78px">{{o.name}}<br><span style="letter-spacing: .04em; color: #FFD75E">{{o.zone}}</span></span></sc-for>
+<span style="position: absolute; left: 282px; top: 20px; width: 48px; height: 48px; text-align: center; font: 400 22px/48px Pirata, serif; color: #AEB6E8; opacity: {{lockII}}; transition: opacity .4s">II</span>
+</div>
+</div>
+
+<canvas ref="{{fxRef}}" width="804" height="1748" aria-hidden="true" style="position: absolute; inset: 0; width: 402px; height: 874px; pointer-events: none"></canvas>
+
+<header style="position: absolute; left: 0; right: 0; top: 54px; height: 48px; visibility: {{headV}}">
+<button class="hx k" onClick="{{back}}" aria-label="Back" style="background-position: -424px -648px; width: 48px; height: 48px; position: absolute; left: 14px; top: 0; visibility: {{backV}}"><svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" style="display: block"><path d="M27 15l-9 9 9 9" fill="none" stroke="#FFD75E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<h1 style="position: absolute; left: 66px; right: 66px; top: 0; margin: 0; text-align: center; font: 400 30px/48px Pirata, serif; color: #FFD75E; text-shadow: 0 2px 4px #000">{{title}}</h1>
+<button class="hx k" onClick="{{openInfo}}" aria-label="How this works" style="background-position: -424px -648px; width: 48px; height: 48px; position: absolute; right: 14px; top: 0"><svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" style="display: block"><path d="M24 12.5l3.2 3.2-3.2 3.2-3.2-3.2z M19.5 22h7.6v10h2.4v3.4h-11V32h2.6v-6.6h-1.6z" fill="#FFD75E" stroke="#2b1706" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke"></path></svg></button>
+</header>
+
+<sc-if value="{{isFar}}" hint-placeholder-val="{{true}}">
+<button class="hx" onClick="{{lookIn}}" aria-label="Look at the lock" style="position: absolute; left: 60px; top: 632px; width: 282px; height: 236px"></button>
+<div class="k an" aria-hidden="true" style="background-position: -532px -752px; width: 216px; height: 30px; position: absolute; left: 93px; top: 596px; display: flex; align-items: center; justify-content: center; animation: rise .4s .2s both; pointer-events: none"><span style="font: 400 14px/16px OswaldG, sans-serif; letter-spacing: .03em; color: #FFD75E; text-shadow: 0 1px 0 #1b1b22">{{lockSays}}</span></div>
+</sc-if>
+<sc-if value="{{isDoor}}" hint-placeholder-val="{{false}}">
+<div class="an" style="position: absolute; left: 30px; top: 624px; display: flex; gap: 8px; touch-action: none; animation: rise .35s .25s both">
+<sc-for list="{{pouch}}" as="b" hint-placeholder-count="5">
+<button class="hx k" onClick="{{b.put}}" aria-label="{{b.label}}" style="position: relative; width: 62px; height: 66px; background-position: {{b.slot}}">
+<div class="hd" aria-hidden="true" style="position: absolute; left: {{b.l}}px; top: {{b.t}}px; width: {{b.w}}px; height: {{b.h}}px; background-size: {{b.bs}}; background-position: {{b.bp}}; opacity: {{b.show}}; filter: drop-shadow(0 2px 2px rgba(0,0,0,.7))"></div>
+<div class="k" aria-hidden="true" style="background-position: -914px -752px; width: 26px; height: 26px; position: absolute; left: 18px; top: 18px; opacity: {{b.lock}}"></div>
+</button>
+</sc-for>
+</div>
+<div class="ps" style="position: absolute; left: 20px; top: 702px; width: 362px; box-sizing: border-box; min-height: 88px">
+<p aria-live="polite" style="margin: -8px -6px; text-align: center; font-size: 15px; line-height: 21px; color: #E8DECB">{{hint}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isHand}}" hint-placeholder-val="{{false}}">
+<div role="img" aria-label="{{pipsAlt}}" style="position: absolute; left: 0; right: 0; top: 620px; height: 30px; display: flex; justify-content: center; gap: 9px">
+<sc-for list="{{pips}}" as="p" hint-placeholder-count="6"><div class="k" aria-hidden="true" style="width: 13px; height: 29px; background-size: {{p.bs}}; background-position: {{p.bp}}"></div></sc-for>
+</div>
+<div class="ps" style="position: absolute; left: 20px; top: 658px; width: 362px; box-sizing: border-box; min-height: 112px">
+<h2 style="margin: -10px -6px 0; text-align: center; font: 400 26px/30px Pirata, serif; color: #FFD75E">{{handTitle}}</h2>
+<p aria-live="polite" style="margin: 3px -8px -10px; text-align: center; font-size: 15px; line-height: 21px; color: #E8DECB">{{handLine}}</p>
+</div>
+<sc-if value="{{handGo}}" hint-placeholder-val="{{true}}">
+<button class="hx k cap" onClick="{{handNext}}" style="background-position: -0px -590px; width: 240px; height: 56px; position: absolute; left: 81px; top: 776px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">{{handWord}}</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isCircle}}" hint-placeholder-val="{{false}}">
+<div class="ps an" style="position: absolute; left: 20px; top: 476px; width: 362px; box-sizing: border-box; animation: rise .4s both">
+<h2 style="margin: -10px -6px 0; text-align: center; font: 400 24px/28px Pirata, serif; color: #FFD75E">{{craftName}}</h2>
+<p style="margin: 4px -8px -8px; text-align: center; font-size: 14px; line-height: 20px; color: #E8DECB">{{craftLine}}</p>
+</div>
+<sc-for list="{{plates}}" as="h" hint-placeholder-count="4">
+<button class="hx" onClick="{{h.open}}" aria-label="{{h.seatAlt}}" style="position: absolute; left: {{h.left}}px; top: 606px; width: 94px; height: 152px; visibility: {{h.tapV}}">
+<div class="k" aria-hidden="true" style="background-position: -424px -648px; width: 48px; height: 48px; position: absolute; left: 23px; top: 34px; opacity: {{h.plus}}; transition: opacity .3s"><svg viewBox="0 0 48 48" width="48" height="48" style="display: block"><path d="M24 14v20M14 24h20" fill="none" stroke="#FFD75E" stroke-width="4" stroke-linecap="round"></path></svg></div>
+</button>
+</sc-for>
+<button class="hx k cap" onClick="{{enter}}" disabled="{{entering}}" style="background-position: -0px -590px; width: 240px; height: 56px; position: absolute; left: 81px; top: 766px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">{{enterWord}}</button>
+<p style="position: absolute; left: 24px; right: 24px; top: 824px; margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: #CFC8BA">{{enterLine}}</p>
+</sc-if>
+
+<sc-if value="{{showPlates}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{plates}}" as="h" hint-placeholder-count="4">
+<div style="position: absolute; left: {{h.left}}px; top: 706px; width: 94px; height: 54px; opacity: {{h.o}}; pointer-events: none">
+<div style="height: 15px; text-align: center; font: 400 12px/15px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: {{h.col}}; text-shadow: 0 1px 2px #000">{{h.name}}</div>
+<sc-if value="{{inCircle}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 3px; text-align: center; font: 400 14px/18px OswaldG, sans-serif; color: {{h.whoCol}}; text-shadow: 0 1px 2px #000; white-space: nowrap">{{h.who}}</div>
+<div style="margin-top: 1px; text-align: center; font: 400 11px/14px OswaldG, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: {{h.kindCol}}; text-shadow: 0 1px 2px #000; white-space: nowrap">{{h.kind}}</div>
+</sc-if>
+<sc-if value="{{inFight}}" hint-placeholder-val="{{false}}">
+<div style="position: relative; width: 86px; height: 18px; margin: 1px 4px 0">
+<div class="k" aria-hidden="true" style="position: absolute; left: 8px; top: 4px; width: 70px; height: 10px; background-position: -376px -820px"></div>
+<div class="k" aria-hidden="true" style="position: absolute; left: 8px; top: 4px; width: {{h.hpw}}px; height: 10px; background-position: -302px -820px; transition: width .35s"></div>
+<div class="k" aria-hidden="true" style="background-position: -644px -794px; width: 86px; height: 18px; position: absolute; left: 0; top: 0"></div>
+<span style="position: absolute; inset: 0; text-align: center; font: 400 11px/18px OswaldG, sans-serif; color: #fff; text-shadow: 0 1px 1px #000, 0 0 3px #000">{{h.hp}}</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 2px; height: 19px; margin-top: 1px">
+<sc-for list="{{h.focus}}" as="c" hint-placeholder-count="5"><div class="k" aria-hidden="true" style="width: 8px; height: 18px; background-position: {{c}}"></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isFight}}" hint-placeholder-val="{{false}}">
+<div class="k" aria-live="polite" style="background-position: -532px -752px; width: 216px; height: 30px; position: absolute; left: 93px; top: 461px; display: flex; align-items: center; justify-content: center; opacity: {{newsO}}; transition: opacity .2s">
+<span style="max-width: 200px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/16px OswaldG, sans-serif; letter-spacing: .02em; color: #F2EEE2; text-shadow: 0 1px 0 #1b1b22">{{news}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isFight}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 65px; top: 94px; width: 272px; height: 60px">
+<div class="k" aria-hidden="true" style="position: absolute; left: 46px; top: 24px; width: 192px; height: 20px; background-position: -450px -794px"></div>
+<div class="k" aria-hidden="true" style="position: absolute; left: 46px; top: 24px; width: {{bossW}}px; height: 20px; background-position: {{bossFill}}; transition: width .5s"></div>
+<div class="k" aria-hidden="true" style="background-position: -902px -752px; width: 10px; height: 30px; position: absolute; left: 156px; top: 19px"></div>
+<div class="k" aria-hidden="true" style="background-position: -902px -752px; width: 10px; height: 30px; position: absolute; left: 89px; top: 19px"></div>
+<div class="k" role="img" aria-label="{{bossAlt}}" style="position: absolute; left: 0; top: 0; width: 272px; height: 60px; background-position: {{bossFrame}}"></div>
+<span aria-hidden="true" style="position: absolute; left: 46px; top: 24px; width: 192px; text-align: center; font: 400 13px/20px OswaldG, sans-serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000">{{bossHp}}</span>
+</div>
+<p style="position: absolute; left: 0; right: 0; top: 148px; margin: 0; text-align: center; font: 400 12px/16px OswaldG, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #E4D3A6; text-shadow: 0 1px 2px #000, 0 0 6px #000, 0 0 10px #000">{{phaseName}}</p>
+<sc-if value="{{uiThrow}}" hint-placeholder-val="{{false}}">
+<button class="hx k cap" onClick="{{doThrow}}" style="background-position: -0px -590px; width: 240px; height: 56px; position: absolute; left: 81px; top: 780px; color: #1A1A2E; font-size: 22px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Throw</button>
+</sc-if>
+<sc-if value="{{uiThrowBone}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 10px; top: 780px; width: 382px; display: flex; gap: 10px">
+<button class="hx k cap" onClick="{{doThrow}}" style="background-position: -726px -590px; width: 186px; height: 56px; color: #1A1A2E; font-size: 20px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Throw</button>
+<button class="hx k cap an" onClick="{{doBone}}" style="background-position: -0px -648px; width: 186px; height: 56px; color: #EAF1FA; font-size: 17px; text-shadow: 0 1px 0 rgba(8,8,12,.7); animation: pulse 1.4s infinite">Hexar's Bone</button>
+</div>
+</sc-if>
+<sc-if value="{{uiDecide}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 10px; top: 762px; width: 382px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px">
+<button class="hx k cap" onClick="{{rerollA}}" disabled="{{noReroll}}" style="width: 186px; height: 44px; background-position: {{plReroll}}; color: {{inkReroll}}; font-size: 14px">{{rerollAWord}}<div class="k" aria-hidden="true" style="background-position: -732px -794px; width: 8px; height: 18px; flex: none; opacity: {{fcR}}"></div>2</button>
+<button class="hx k cap" onClick="{{rerollG}}" disabled="{{noReroll}}" style="width: 186px; height: 44px; background-position: {{plReroll}}; color: {{inkReroll}}; font-size: 14px">Reroll guard<div class="k" aria-hidden="true" style="background-position: -732px -794px; width: 8px; height: 18px; flex: none; opacity: {{fcR}}"></div>2</button>
+<button class="hx k cap" onClick="{{openPick}}" disabled="{{noSet}}" style="width: 186px; height: 44px; background-position: {{plSet}}; color: {{inkSet}}; font-size: 14px">Choose a face<div class="k" aria-hidden="true" style="background-position: -732px -794px; width: 8px; height: 18px; flex: none; opacity: {{fcS}}"></div>4</button>
+<button class="hx k cap" onClick="{{doStrike}}" style="background-position: -522px -648px; width: 186px; height: 44px; color: #1A1A2E; font-size: 18px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">{{strikeWord}}</button>
+</div>
+</sc-if>
+<sc-if value="{{uiPick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 10px; top: 760px; width: 382px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="cap" style="width: 60px; justify-content: flex-start; font-size: 13px; color: #E4DFD0">Strike</span>
+<sc-for list="{{pickA}}" as="p" hint-placeholder-count="3"><button class="hx dt" onClick="{{p.go}}" aria-label="{{p.alt}}" style="width: 46px; height: 46px; border-radius: 7px; background-position: {{p.bp}}"></button></sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="cap" style="width: 60px; justify-content: flex-start; font-size: 13px; color: #E4DFD0">Guard</span>
+<sc-for list="{{pickG}}" as="p" hint-placeholder-count="3"><button class="hx dt" onClick="{{p.go}}" aria-label="{{p.alt}}" style="width: 46px; height: 46px; border-radius: 7px; background-position: {{p.bp}}"></button></sc-for>
+<div style="flex: 1"></div>
+<button class="hx k cap" onClick="{{closePick}}" style="background-position: -188px -706px; width: 116px; height: 44px; color: #E4DFD0; font-size: 14px">Back</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{uiWait}}" hint-placeholder-val="{{false}}">
+<p style="position: absolute; left: 20px; right: 20px; top: 798px; margin: 0; text-align: center; font: 400 14px/20px OswaldG, sans-serif; letter-spacing: .04em; color: #CFC8BA">{{waitLine}}</p>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}">
+<div class="an" role="status" style="position: absolute; left: 0; right: 0; top: 256px; text-align: center; pointer-events: none; animation: {{banAnim}} .4s both">
+<p style="margin: 0; font: 400 48px/52px Pirata, serif; color: #FFD75E; text-shadow: 0 2px 0 #2b1706, 0 4px 10px #000, 0 0 26px #000">{{banner.title}}</p>
+<p style="margin: 4px 34px 0; font: 500 15px/21px InterG, sans-serif; color: #F4EBD8; text-shadow: 0 1px 3px #000, 0 0 12px #000, 0 0 12px #000">{{banner.sub}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isCut}}" hint-placeholder-val="{{false}}">
+<div role="alertdialog" aria-modal="true" aria-labelledby="cut-t" style="position: absolute; inset: 0; background: rgba(5,4,7,.78)">
+<div class="pn an" style="position: absolute; left: 31px; top: 300px; width: 340px; box-sizing: border-box; animation: rise .35s both">
+<h2 id="cut-t" style="margin: -6px -10px 0; text-align: center; font: 400 30px/34px Pirata, serif; color: #FFD75E">{{cutTitle}}</h2>
+<p style="margin: 8px -10px 0; text-align: center; font-size: 15px; line-height: 21px; color: #E8DECB">{{cutLine}}</p>
+<button class="hx k cap" onClick="{{cutGo}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 16px auto -8px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">{{cutWord}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLost}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-labelledby="lost-t" style="position: absolute; inset: 0; background: rgba(5,4,7,.78)">
+<div class="pn an" style="position: absolute; left: 31px; top: 300px; width: 340px; box-sizing: border-box; animation: rise .35s both">
+<h2 id="lost-t" style="margin: -6px -10px 0; text-align: center; font: 400 30px/34px Pirata, serif; color: #FFD75E">{{lostTitle}}</h2>
+<p style="margin: 8px -10px 0; text-align: center; font-size: 15px; line-height: 21px; color: #E8DECB">{{lostLine}}</p>
+<button class="hx k cap" onClick="{{again}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 16px auto -8px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Stand up again</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSpoils}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; background: rgba(5,4,7,.74)">
+<div class="k an" role="img" aria-label="Victory" style="background-position: -508px -0px; width: 300px; height: 135px; position: absolute; left: 51px; top: 92px; animation: banA .5s both"></div>
+<div class="pn an" style="position: absolute; left: 20px; top: 232px; width: 362px; box-sizing: border-box; animation: rise .5s .15s both">
+<p class="cap" style="margin: -10px 0 0; font-size: 13px; color: #E4D3A6">Torn from him</p>
+<div style="display: flex; align-items: center; gap: 12px; margin: 6px -12px 0">
+<div class="k" style="background-position: -810px -0px; width: 112px; height: 119px; position: relative; flex: none"><div class="k" role="img" aria-label="{{lootName}}" style="position: absolute; left: 14px; top: 20px; width: 84px; height: 84px; background-size: {{lootBs}}; background-position: {{lootBp}}"></div></div>
+<div>
+<h2 style="margin: 0; font: 400 27px/30px Pirata, serif; color: #FFB03B">{{lootName}}</h2>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 19px; font-style: italic; color: #E8DECB">{{lootLine}}</p>
+<p style="margin: 6px 0 0; font: 400 12px/15px OswaldG, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #FFB03B">Legendary · level 50</p>
+</div>
+</div>
+<div class="k" aria-hidden="true" style="background-position: -0px -820px; width: 300px; height: 12px; margin: 12px 1px 10px"></div>
+<p class="cap" style="justify-content: flex-start; margin: 0 -8px; font-size: 13px; color: #E4D3A6">Skargath's Hide · {{setN}} of 6</p>
+<div style="display: flex; justify-content: space-between; margin: 8px -8px 0">
+<sc-for list="{{setRow}}" as="s" hint-placeholder-count="6">
+<div class="k" aria-hidden="true" style="position: relative; width: 46px; height: 49px; background-position: {{s.frame}}"><div class="k" style="position: absolute; left: 6px; top: 7px; width: 34px; height: 34px; background-size: {{s.bs}}; background-position: {{s.bp}}; opacity: {{s.o}}; filter: {{s.f}}"></div></div>
+</sc-for>
+</div>
+<p style="margin: 10px -8px 0; font-size: 14px; line-height: 21px; color: #E8DECB">Two pieces: your strikes land 8% harder.<br>Four: you take 8% less.<br>Five: your strikes feed you 5% of what they deal. With your class weapon, 10%.</p>
+<div class="k" aria-hidden="true" style="background-position: -0px -820px; width: 300px; height: 12px; margin: 10px 1px 8px"></div>
+<p style="margin: 8px -8px 0; text-align: center; font-size: 13px; line-height: 19px; color: #CFC8BA">A piece every time. Never one you have, while there is one you lack.<br>Shades take nothing.</p>
+<button class="hx k cap" onClick="{{spoilsNext}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 12px auto -10px; color: #1A1A2E; font-size: {{spoilsSize}}px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">{{spoilsWord}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGate}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; background: #050407">
+<img src="a/dry-cities.jpg" alt="Dead cities under a red moon, seen through a gate of bone" style="position: absolute; left: -34px; top: 60px; width: 470px; height: 618px">
+<div class="k" aria-hidden="true" style="background-position: -36px -0px; width: 113px; height: 296px; position: absolute; left: 88px; top: 302px; transform-origin: 0 50%; transform: {{doorLT}}; transition: transform 1.5s cubic-bezier(.5,0,.2,1)"></div>
+<div class="k" aria-hidden="true" style="background-position: -151px -0px; width: 113px; height: 296px; position: absolute; left: 201px; top: 302px; transform-origin: 100% 50%; transform: {{doorRT}}; transition: transform 1.5s cubic-bezier(.5,0,.2,1)"></div>
+<img src="a/bone-gate.webp" alt="" aria-hidden="true" style="position: absolute; left: -34px; top: 60px; width: 470px; height: 618px">
+<div class="k" aria-hidden="true" style="position: absolute; left: 157px; top: 404px; width: 88px; height: 88px; background-position: {{sealPos}}; opacity: {{sealO}}; transform: {{sealT}}; transition: opacity .5s, transform .5s"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(#050407 40%, transparent)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(transparent, #050407 62%)"></div>
+<h2 style="position: absolute; left: 0; right: 0; top: 54px; margin: 0; text-align: center; font: 400 30px/48px Pirata, serif; color: #FFD75E; text-shadow: 0 2px 4px #000">The gate behind the mound</h2>
+<sc-if value="{{gateText}}" hint-placeholder-val="{{false}}">
+<div class="pn an" style="position: absolute; left: 12px; top: 606px; width: 378px; box-sizing: border-box; animation: rise .5s both">
+<h3 style="margin: -10px -10px 0; font: 400 25px/28px Pirata, serif; color: #FFD75E">The Dry Cities</h3>
+<p style="margin: 4px -10px 0; font-size: 14px; line-height: 20px; color: #E8DECB">Five of them, west of the wall. He drank them in one night and lay down across the road. Each season one opens, with whatever came there for the smell of your blood.</p>
+<p style="margin: 6px -10px 0; font-size: 13px; line-height: 19px; color: #CFC8BA">Killing him was not enough. The blood is still in you.</p>
+<button class="hx k cap" onClick="{{toHand}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 12px auto -10px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Back to the door</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{hasSeat}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-labelledby="seat-t" style="position: absolute; inset: 0; background: rgba(5,4,7,.84)">
+<div class="pn an" style="position: absolute; left: 14px; top: {{seatTop}}px; width: 374px; box-sizing: border-box; animation: rise .3s both">
+<h2 id="seat-t" style="margin: -10px -10px 0; text-align: center; font: 400 30px/34px Pirata, serif; color: #FFD75E">{{seatTitle}}</h2>
+<div style="margin: 8px -14px 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{seatRows}}" as="r" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 48px">
+<div class="k" aria-hidden="true" style="position: relative; flex: none; width: 46px; height: 46px; background-position: -474px -648px"><div class="k" style="position: absolute; left: {{r.il}}px; top: {{r.it}}px; width: {{r.iw}}px; height: {{r.ih}}px; background-size: {{r.bs}}; background-position: {{r.bp}}; opacity: {{r.o}}"></div></div>
+<div style="flex: 1; min-width: 0">
+<div style="font: 400 16px/20px OswaldG, sans-serif; color: {{r.col}}">{{r.name}}</div>
+<div style="font-size: 13px; line-height: 17px; color: #CFC8BA">{{r.note}}</div>
+</div>
+<sc-if value="{{r.can}}" hint-placeholder-val="{{true}}"><button class="hx k cap" onClick="{{r.go}}" aria-label="{{r.alt}}" style="flex: none; background-position: -188px -706px; width: 116px; height: 44px; color: #E4DFD0; font-size: 15px">{{r.word}}</button></sc-if>
+</div>
+</sc-for>
+</div>
+<button class="hx k cap" onClick="{{closeSeat}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 14px auto -12px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Close</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{infoDoor}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-labelledby="info-d" style="position: absolute; inset: 0; background: rgba(5,4,7,.82)">
+<div class="pn an" style="position: absolute; left: 14px; top: 104px; width: 374px; box-sizing: border-box; animation: rise .3s both">
+<h2 id="info-d" style="margin: -8px -10px 0; text-align: center; font: 400 32px/36px Pirata, serif; color: #FFD75E">Skargath</h2>
+<p style="margin: 8px -10px 0; font-size: 15px; line-height: 22px; color: #E8DECB">He lay in the blue under the city like a thing in a womb. The blood of the Remembering woke him. He did not burn five cities. He drank them. He lies here because the city bleeds for him every day.</p>
+<div class="k" aria-hidden="true" style="background-position: -0px -820px; width: 300px; height: 12px; margin: 12px 7px"></div>
+<h3 style="margin: 0 -10px; font: 400 23px/28px Pirata, serif; color: #FFD75E">The door</h3>
+<p style="margin: 2px -10px 0; font-size: 15px; line-height: 22px; color: #E8DECB">A hand too big for a mortal, cut into five and carried off. The little finger went down with a ship. The ring finger is locked in a gallery. The middle one is for sale. Something swallowed the forefinger. Malachar drinks with the thumb. One hand is enough for four. It opens the way for six wins, and each win burns a piece of it. A defeat burns nothing.</p>
+<div class="k" aria-hidden="true" style="background-position: -0px -820px; width: 300px; height: 12px; margin: 12px 7px"></div>
+<h3 style="margin: 0 -10px; font: 400 23px/28px Pirata, serif; color: #FFD75E">Four, or nobody</h3>
+<p style="margin: 2px -10px 0; font-size: 15px; line-height: 22px; color: #E8DECB">Warrior, Guardian, Warlock, Assassin. The blood sits in each of them differently, and one way does not take him. The four behind the grate went in before you. They are dead. Nobody told them, and it is always their throw.</p>
+<button class="hx k cap" onClick="{{closeInfo}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 16px auto -10px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Close</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{infoFight}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-labelledby="info-f" style="position: absolute; inset: 0; background: rgba(5,4,7,.84)">
+<div class="pn an" style="position: absolute; left: 14px; top: 44px; width: 374px; box-sizing: border-box; animation: rise .3s both">
+<h2 id="info-f" style="margin: -14px -10px 0; text-align: center; font: 400 30px/34px Pirata, serif; color: #FFD75E">The Circle of Four</h2>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">His table.</b> His dice lie on the far side. The Scale die covers one place. Wrath and Hunger are the answer he owes you. Your column is under them: strike die, then guard die.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">A circle.</b> He rolls. Four throws, left to right. Then he answers with his body.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Wrath</b> falls on all four: blue fire on the head, runes on the chest, the tail on the legs. <b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Hunger</b> takes one, the Guardian while he stands: a bite on the head, claws on the chest, bile on the legs. A guard die on that place blocks it. A hit on the legs sweeps your guard for a circle.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">The chain.</b> Each strike that lands makes the next one harder: ×1.2, ×1.4, ×1.6. A caught strike breaks it.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Warlock</b> reads his scales: where the strike lands, every later strike is half again as hard. <b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Guardian</b> catches: a guard die on the place his Wrath falls on saves all four. <b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Warrior</b> burns through his cover at half force and breaks it. <b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Assassin</b> is not smelled: never caught, and into the cover it is a crit.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Focus.</b> Two to reroll a die, four to choose a face. Once a circle.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Hexar's Bone.</b> It lies in the Hand in the middle. Eight strikes that land fill it. Thrown in place of a strike die. The Hand face holds his answer for the circle and tears a piece off him.</p>
+<p style="margin: 4px -14px 0; font-size: 13px; line-height: 18px; color: #E8DECB"><b style="font: 400 13px/19px OswaldG, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #FFD75E">Three stages.</b> At 60% the second eyes open: he rolls both dice and answers twice. At 25% he swaps the Scale die for the Maw die. On the Maw he eats strikes, and only the Hand finishes him.</p>
+<button class="hx k cap" onClick="{{closeInfo}}" style="background-position: -0px -590px; width: 240px; height: 56px; margin: 14px auto -12px; color: #1A1A2E; font-size: 19px; text-shadow: 0 1px 0 rgba(255,236,170,.45)">Close</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script src="js/lib/react.min.js"></script>
+<script src="js/lib/react-dom.min.js"></script>
+<script src="js/view.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/raid.js"></script>
+<script>
+// The drawing is one size; the screen shows all of it.
+const room = document.getElementById('r');
+const fit = () => { const k = Math.min(innerWidth / 402, innerHeight / 874); room.style.transform = 'translate(' + (innerWidth - 402 * k) / 2 + 'px,' + (innerHeight - 874 * k) / 2 + 'px) scale(' + k + ')'; };
+addEventListener('resize', fit); fit();
+window.__tpl = HXView(document.getElementById('t'));
+ReactDOM.createRoot(room).render(React.createElement(Component));
+</script>
+</body>
+</html>

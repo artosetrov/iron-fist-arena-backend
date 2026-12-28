@@ -394,6 +394,62 @@ final class DungeonService {
         let share: Double
     }
 
+    // MARK: - Skargath's Lair
+
+    /// What the lair's lock shows this hero. nil when the server is older than
+    /// the lair or did not answer: then the page plays by itself.
+    func skargathLair() async -> SkargathLair? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return try? await APIClient.shared.get(APIEndpoints.skargathLair, params: ["character_id": charId])
+    }
+
+    enum SkargathReply {
+        case word(SkargathAnswer)
+        case refused(String)
+        case silence
+    }
+
+    /// Asks the raid's server. An action goes twice before it is given up: the
+    /// server answers a repeated step with what it brought the first time.
+    func askSkargath(_ question: SkargathQuestion) async -> SkargathReply {
+        guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
+        let endpoint: String
+        var body = SkargathBody(characterId: charId)
+        var isSafeToRepeat = false
+        switch question {
+        case .hand:
+            endpoint = APIEndpoints.skargathHand
+        case .start:
+            endpoint = APIEndpoints.skargathStart
+            isSafeToRepeat = true
+        case .act(let raid, let step, let action):
+            endpoint = APIEndpoints.skargathAct
+            body.raidId = raid
+            body.step = step
+            body.action = action
+            isSafeToRepeat = true
+        }
+        for wait in isSafeToRepeat ? [0.0, 1.0] : [0.0] {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            do {
+                let word: SkargathAnswer = try await APIClient.shared.post(endpoint, body: body)
+                return .word(word)
+            } catch let error as APIError {
+                if case .clientError = error { return .refused(error.userMessage) }
+            } catch {
+                continue
+            }
+        }
+        return .silence
+    }
+
+    private struct SkargathBody: Encodable {
+        let characterId: String
+        var raidId: String?
+        var step: Int?
+        var action: SkargathAction?
+    }
+
     // MARK: - Dungeon Progress
 
     func getProgress() async -> DungeonProgressSnapshot? {
