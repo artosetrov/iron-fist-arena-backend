@@ -4,7 +4,7 @@ Cut the race faces and the class weapons (hero creation tiles, hero cards,
 round studs, lists) into Assets.xcassets/HeroIcons.
 
 Masters are the raw Higgsfield PNGs (transparent, 1024 x 1024) named
-race-<origin>.png and class-<class>.png, enum raw values; job ids:
+race-<origin>.png, class-<class>.png (enum raw values) and fights.png; job ids:
 docs/08_prompts/HERO_ICONS_PROMPTS.md. Every icon is trimmed to its ink and
 fitted into the same square, so a face and a sword weigh the same in a tile.
 
@@ -20,6 +20,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "Hexbound", "Hexbound", "Resources", "Assets.xcassets", "HeroIcons")
 NAMES = {f"race-face-{o}": f"race-{o}" for o in "human orc skeleton demon dogfolk".split()}
 NAMES |= {f"class-arms-{c}": f"class-{c}" for c in "warrior rogue mage tank".split()}
+NAMES |= {"icon-fights": "fights"}     # the sign of a fight: it was the Warrior's crest
 
 POINTS = 120        # the largest it is drawn is about 90 pt
 MARGIN = 0.015      # of the square, each side

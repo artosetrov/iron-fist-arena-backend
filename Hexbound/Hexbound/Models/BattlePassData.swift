@@ -68,7 +68,7 @@ struct BPReward: Codable, Identifiable {
         case "item": "icon-chest"
         case "xp": "icon-xp"
         case "chest": "icon-chest"
-        case "skin": "icon-rogue"
+        case "skin": "race-face-human"
         case "stamina": "icon-stamina"
         default: nil
         }

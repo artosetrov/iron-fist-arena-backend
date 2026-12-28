@@ -13,9 +13,9 @@ const ICONS = [
   'dice-emblem-warrior-head', 'dice-emblem-warrior-legs', 'focus-crystal', 'glove_cloth_wraps', 'icon-backpack',
   'icon-balance', 'icon-bolt', 'icon-chest', 'icon-dungeon-rush', 'icon-fights',
   'icon-flame', 'icon-gems', 'icon-gold', 'icon-guild', 'icon-legendary-shard',
-  'icon-lobby', 'icon-mage', 'icon-map', 'icon-medal', 'icon-potion',
-  'icon-protection-scroll', 'icon-pvp-rating', 'icon-rogue', 'icon-settings', 'icon-shield',
-  'icon-stamina', 'icon-strength', 'icon-sword', 'icon-tank', 'icon-training',
+  'icon-lobby', 'class-arms-mage', 'icon-map', 'icon-medal', 'icon-potion',
+  'icon-protection-scroll', 'icon-pvp-rating', 'class-arms-rogue', 'icon-settings', 'icon-shield',
+  'icon-stamina', 'icon-strength', 'icon-sword', 'class-arms-tank', 'icon-training',
   'icon-weapon-offhand', 'icon-wins', 'icon-xp', 'legs_chain_leggings', 'legs_cloth_pants',
   'neck_bone_charm', 'npc-herald-face', 'npc-merchant-face', 'npc-sage-face', 'npc-smith-face',
   'portrait-frame-arena-diamond', 'portrait-frame-arena-gold', 'portrait-frame-arena-grandmaster', 'portrait-frame-bone-carver', 'portrait-frame-dragon-hoard',
@@ -29,7 +29,7 @@ const ICONS = [
   'rune-tank-ram', 'rune-tank-stone', 'rune-tank-thorns', 'rune-tank-unbreakable', 'rune-tank-wall',
   'rune-warrior-beast', 'rune-warrior-blade', 'rune-warrior-bulwark', 'rune-warrior-endurance', 'rune-warrior-frenzy',
   'rune-warrior-headsman', 'rune-warrior-mail', 'rune-warrior-oath', 'rune-warrior-wrath', 'ui-dice',
-  'wpn_ascendant_blade', 'wpn_crystalcore_staff', 'wpn_rusty_sword',
+  'wpn_ascendant_blade', 'wpn_crystalcore_staff', 'wpn_rusty_sword', 'class-arms-warrior',
 ] as const
 const SCENES = [
   'bg-arena', 'bg-gold-mine', 'bg-pit-abyssal-depths', 'bg-pit-clockwork-citadel', 'bg-pit-desecrated-catacombs',

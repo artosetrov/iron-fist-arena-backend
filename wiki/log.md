@@ -4,7 +4,8 @@
 
 Art: "мне не нравятся значки расы и класса, они мелкие и не читабельные". The crests are gone: nine new icons, drawn over the forged tile's top rim on hero creation, and everywhere `CharacterOrigin.iconAsset` / `CharacterClass.iconAsset` stand.
 - **New:** `Assets.xcassets/HeroIcons` (9), `scripts/hero_icon_assets.py`, `docs/08_prompts/HERO_ICONS_PROMPTS.md`, token `forgeTileShade`.
-- **Removed:** `race-icon-*`, `icon-mage`, `icon-tank`. `icon-fights` and `icon-rogue` stay: other screens use them as signs of a fight and of a skin.
+- **Redrawn:** `icon-fights`, the sign of a fight, was the Warrior's crest: two crossed swords now. The admin's sheet carries the same class icons.
+- **Removed:** `race-icon-*`, `icon-mage`, `icon-tank`, `icon-rogue`, and their raw copies in `sidebar/`.
 
 ## [2026-12-25] feature | A figurine for every race and class
 
