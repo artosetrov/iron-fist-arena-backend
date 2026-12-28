@@ -156,6 +156,12 @@ jobs:
     # project.pbxproj was found by whoever next opened Xcode.
     runs-on: macos-15
     timeout-minutes: 40
+    # Free Macs are scarce, one or two an hour on a busy day: a newer push takes the place
+    # of an older one's build that still waits. On main the build ahead of it is let to
+    # finish, or a day of merges would never get a verdict.
+    concurrency:
+      group: ios-build-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     defaults:
       run:
         working-directory: Hexbound
