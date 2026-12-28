@@ -8,6 +8,7 @@ import { calculateCurrentHp } from '@/lib/game/hp-regen'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { baseStatsFor, calculateMaxHp, STAT_KEYS } from '@/lib/game/creation-stats'
 import { withFreshDailyPvp } from '@/lib/game/daily-counter'
+import { HERO_SLOTS, takeHeroSlot } from '@/lib/game/hero-slots'
 
 // Avatar validation is done against the appearance_skins DB table at runtime
 
@@ -357,44 +358,46 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Enforce maximum character limit per user
-    const existingCount = await prisma.character.count({
-      where: { userId: user.id },
-    })
-    if (existingCount >= 5) {
-      return NextResponse.json(
-        { error: 'Maximum characters reached (5)' },
-        { status: 400 }
-      )
-    }
-
     // Base 10 + origin bonus + class bonus (lib/game/creation-stats.ts).
     const stats: Record<string, number> = baseStatsFor(charClass as CharacterClass, origin as CharacterOrigin)
 
     const maxHp = calculateMaxHp(stats.vit, stats.end)
 
-    const character = await prisma.character.create({
-      data: {
-        userId: user.id,
-        characterName: character_name,
-        class: charClass as CharacterClass,
-        origin: origin as CharacterOrigin,
-        gender: charGender,
-        avatar: charAvatar ?? undefined,
-        classBonusApplied: true,
-        str: stats.str,
-        agi: stats.agi,
-        vit: stats.vit,
-        end: stats.end,
-        int: stats.int,
-        wis: stats.wis,
-        luk: stats.luk,
-        cha: stats.cha,
-        maxHp,
-        currentHp: maxHp,
-        statPointsAvailable: 5,
-      },
+    const made = await prisma.$transaction(async (tx) => {
+      const slot = await takeHeroSlot(tx, user.id, new Date())
+      if (slot !== 'ok') return slot
+      return tx.character.create({
+        data: {
+          userId: user.id,
+          characterName: character_name,
+          class: charClass as CharacterClass,
+          origin: origin as CharacterOrigin,
+          gender: charGender,
+          avatar: charAvatar ?? undefined,
+          classBonusApplied: true,
+          str: stats.str,
+          agi: stats.agi,
+          vit: stats.vit,
+          end: stats.end,
+          int: stats.int,
+          wis: stats.wis,
+          luk: stats.luk,
+          cha: stats.cha,
+          maxHp,
+          currentHp: maxHp,
+          statPointsAvailable: 5,
+        },
+      })
     })
+    if (made === 'full') {
+      return NextResponse.json({ error: `Maximum characters reached (${HERO_SLOTS})` }, { status: 400 })
+    }
+    if (made === 'enough_today') {
+      return NextResponse.json(
+        { error: 'You have made enough heroes for one day. Come back tomorrow.', code: 'HEROES_TODAY' },
+        { status: 429 }
+      )
+    }
 
     // Attach account-level gold/gems for iOS compatibility
     const userWallet = await prisma.user.findUnique({
@@ -403,7 +406,7 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({
-      character: { ...character, gold: userWallet?.gold ?? 0, gems: userWallet?.gems ?? 0 },
+      character: { ...made, gold: userWallet?.gold ?? 0, gems: userWallet?.gems ?? 0 },
     }, { status: 201 })
   } catch (error: unknown) {
     console.error('create character error:', error)

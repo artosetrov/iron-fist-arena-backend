@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -167,6 +167,18 @@ Hidden on the way (`lib/game/dungeon-finds.ts`), one thing at each place, seen o
 A repeated lap's finds are 7% of what waking the dungeon costs.
 
 A lap without a trophy the hero has never had adds 5 points to its chance on the next lap. The sheet that wakes a dungeon shows the chance as it is now.
+
+### R6.7 — A day's reward is the account's
+Gold and gems live on the account, so whatever pays them once or a few times a UTC day is counted on the account and remembered by it, never by the hero who took it (`lib/game/account-day.ts`, 2026-12-28):
+
+- the daily tribute: one a day whichever hero opens the chest, one ladder of seven days and one streak for all of them (it used to be one for each hero);
+- the tavern's vial and find (R22);
+- a deed's pay and its notches (R20);
+- the rides of the Runaway Cart (R13).
+
+A new hero comes with a full bar of stamina, quests of his own and the Scavenger's first crate for nothing, so an account makes at most **10 heroes a UTC day** (`HEROES_A_DAY`), five at once as before.
+
+Anything new that pays by the day takes a mark there; a row that belongs to a hero is not a memory.
 
 ---
 
@@ -537,7 +549,7 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The day's claim is a `minigame_sessions` row whose id is `tavern_<gift>:<user>:<day>`, so the primary key is the guard. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
 ### R23. What lies about beyond the wall
 
@@ -571,6 +583,7 @@ Quick reference for code reviewers:
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
+| R6.7 | `ACCOUNT_DAY`, `ACCOUNT_USES` (`account-day.ts`), `HERO_SLOTS`, `HEROES_A_DAY` (`hero-slots.ts`) |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
 | R7.3 | `UPGRADE_CHANCES`, `UPGRADE_FAILURE_MODE` (M-backlog) |

@@ -36,14 +36,27 @@ export async function moveAccountBelongings(tx: Prisma.TransactionClient, fromUs
     })
   }
 
-  // What the account was paid once: milestones, welcome gold, starter quests, crystals.
-  const paid = await tx.milestoneClaim.findMany({ where: { userId: fromUserId } })
+  // What the account was paid: the rewards of a kind that comes once (milestones,
+  // welcome gold, starter quests, crystals) and when it last took each daily one.
+  // Of two dates of a daily one the later stands, or joining would give the day back.
+  const [paid, theirs] = await Promise.all([
+    tx.milestoneClaim.findMany({ where: { userId: fromUserId } }),
+    tx.milestoneClaim.findMany({ where: { userId: toUserId }, select: { milestoneLevel: true, claimedAt: true } }),
+  ])
   if (paid.length > 0) {
     await tx.milestoneClaim.createMany({
       data: paid.map((p) => ({
         userId: toUserId, characterId: p.characterId, milestoneLevel: p.milestoneLevel, claimedAt: p.claimedAt,
       })),
       skipDuplicates: true,
+    })
+  }
+  const takenAt = new Map(theirs.map((t) => [t.milestoneLevel, t.claimedAt]))
+  for (const p of paid) {
+    const theirDate = takenAt.get(p.milestoneLevel)
+    if (theirDate === undefined || theirDate >= p.claimedAt) continue
+    await tx.milestoneClaim.updateMany({
+      where: { userId: toUserId, milestoneLevel: p.milestoneLevel }, data: { claimedAt: p.claimedAt },
     })
   }
 }

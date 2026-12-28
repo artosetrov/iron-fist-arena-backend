@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { markTable } from '../helpers/account-marks'
 import { makeNextRequest } from '../helpers/next-request'
 
 const { auth, open, grant, prismaMock } = vi.hoisted(() => ({
@@ -9,6 +10,7 @@ const { auth, open, grant, prismaMock } = vi.hoisted(() => ({
     $transaction: vi.fn(),
     character: { findUnique: vi.fn() },
     minigameSession: { findMany: vi.fn() },
+    milestoneClaim: { findMany: vi.fn() },
   },
 }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: auth }))
@@ -25,6 +27,7 @@ vi.mock('@/lib/game/combat-loader', () => ({ invalidateSkillCache: vi.fn(), inva
 import { GET as table } from '@/app/api/world/deeds/route'
 import { POST as start } from '@/app/api/world/deeds/start/route'
 import { POST as finish } from '@/app/api/world/deeds/finish/route'
+import { deedNotchMark, deedPaidMark } from '@/lib/game/account-day'
 import { deedPay, worldDeed } from '@/lib/game/world-deeds'
 
 // A game the page reports. The Crossroads is a fight and has its own block below.
@@ -46,13 +49,20 @@ const waiting = {
 function makeTx(options: {
   hero?: Record<string, unknown> | null; go?: Record<string, unknown> | null; paidToday?: string[]
   rivals?: Array<Record<string, unknown>>
-  /** Wins that opened a notch: the place, the notch, when. */
+  /** Notches the account has opened: the place, the notch, when. */
   climbed?: Array<[string, number, Date]>
+  /** The same, from before the account kept them: in the rows of the wins. */
+  climbedOnce?: Array<[string, number, Date]>
 } = {}) {
   const hero = options.hero === undefined
     ? { user_id: 'me', level: 30, current_stamina: 50, max_stamina: 180, last_stamina_update: new Date() }
     : options.hero
+  const marks = markTable([
+    ...(options.paidToday ?? []).map((deed) => ({ userId: 'me', milestoneLevel: deedPaidMark(worldDeed(deed)!.mark), claimedAt: new Date() })),
+    ...(options.climbed ?? []).map(([deed, notch, claimedAt]) => ({ userId: 'me', milestoneLevel: deedNotchMark(worldDeed(deed)!.mark, notch), claimedAt })),
+  ])
   return {
+    milestoneClaim: marks,
     $queryRawUnsafe: vi.fn(async (sql: string) => (sql.includes('current_stamina') ? (hero ? [hero] : []) : [{ id: 'row' }])),
     character: {
       findUnique: vi.fn(async () => (hero ? { userId: hero.user_id, level: hero.level } : null)),
@@ -62,9 +72,8 @@ function makeTx(options: {
     },
     user: { findUniqueOrThrow: vi.fn(async () => ({ gold: 5000 })) },
     minigameSession: {
-      findMany: vi.fn(async ({ where }: { where: { result?: unknown } }) => (where.result ? (options.climbed ?? []).map(
-        ([deed, opened, claimedAt]) => ({ secretData: { deed, pays: true, level: 30, stamina: 0 }, result: { win: true, opened }, claimedAt }),
-      ) : options.paidToday ?? []).map((row) => (typeof row !== 'string' ? row : { deed: row })).map((row) => ('secretData' in row ? row : ({ secretData: { deed: row.deed, pays: true, level: 30, stamina: 0 } })))),
+      findMany: vi.fn(async () => (options.climbedOnce ?? []).map(([deed, opened, claimedAt]) => (
+        { secretData: { deed, pays: true, level: 30, stamina: 0 }, result: { win: true, opened }, claimedAt }))),
       findUnique: vi.fn(async () => (options.go === undefined ? goRow() : options.go)),
       updateMany: vi.fn(),
       update: vi.fn(),
@@ -99,7 +108,11 @@ describe('GET /api/world/deeds', () => {
 
   it('lists what each place costs and pays, and marks the ones that have paid', async () => {
     prismaMock.character.findUnique.mockResolvedValue({ userId: 'me', level: 30 })
-    prismaMock.minigameSession.findMany.mockResolvedValue([{ secretData: { deed: 'cross', pays: true, level: 30, stamina: 10 } }])
+    prismaMock.minigameSession.findMany.mockResolvedValue([])
+    prismaMock.milestoneClaim.findMany.mockImplementation(markTable([
+      { userId: 'me', milestoneLevel: deedPaidMark(worldDeed('cross')!.mark), claimedAt: new Date() },
+      { userId: 'me', milestoneLevel: deedPaidMark(camp.mark), claimedAt: ago(86_400) },
+    ]).findMany)
     const body = await (await get()).json()
     expect(body.open).toBe(true)
     expect(body.deeds).toHaveLength(23)
@@ -180,6 +193,7 @@ describe('POST /api/world/deeds/finish', () => {
       rewards: [{ type: 'gold', quantity: pay.gold }, { type: 'xp', quantity: pay.xp }],
     })
     expect(tx.minigameSession.update.mock.calls[0][0].data).toMatchObject({ status: 'claimed', claimedGold: pay.gold })
+    expect(tx.milestoneClaim.rows).toEqual([{ userId: 'me', milestoneLevel: deedPaidMark(camp.mark), claimedAt: expect.any(Date) }])
   })
 
   it('pays a banked win its share, and never more than a clean one', async () => {
@@ -335,6 +349,14 @@ describe('the ten notches of a place', () => {
     const body = await (await post(finish, settle())).json()
     expect(body).toMatchObject({ notch_opened: 4, deed_gold: deedPay(camp, 30, 1, 3).gold })
     expect(tx.minigameSession.update.mock.calls[0][0].data.result).toMatchObject({ win: true, opened: 4 })
+    expect(tx.milestoneClaim.rows.map((r) => r.milestoneLevel)).toContain(deedNotchMark(camp.mark, 4))
+  })
+
+  it('knows the notches opened before the account kept them', async () => {
+    use(makeTx({ climbedOnce: [climbed(2), climbed(3)] }))
+    expect((await post(start, { character_id: 'hero', deed_id: 'camp', notch: 3 })).status).toBe(200)
+    use(makeTx({ climbedOnce: [climbed(2)] }))
+    expect((await post(start, { character_id: 'hero', deed_id: 'camp', notch: 3 })).status).toBe(409)
   })
 
   it('opens it at a place that has already paid too', async () => {

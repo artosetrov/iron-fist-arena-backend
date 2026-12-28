@@ -8,8 +8,9 @@
 // what a go costs, whether the place still pays today, and how much.
 //
 // A place pays gold and XP once per UTC day per account (its heroes share one
-// wallet). A go at a place that still pays costs its stamina; once the place
-// has paid, playing it again that day is free and pays nothing. Nothing here
+// wallet, and the account remembers it, not the hero: account-day.ts). A go at
+// a place that still pays costs its stamina; once the place has paid, playing
+// it again that day is free and pays nothing. Nothing here
 // can tell a played win from a claimed one, so the day's sum is what holds the
 // economy: ECONOMY_RULES R20, tests/economy/world-deeds-share.test.ts.
 //
@@ -17,8 +18,7 @@
 //
 // Every game has ten notches of difficulty (`DEED_NOTCHES`, 2026-12-27). A win
 // on the highest open one opens the next, at most one a day at a place. What is
-// open is kept in the row of the win that opened it (`result.opened`), so the
-// ladder is the account's, like the pay, and needs no table of its own.
+// open is the account's, like the pay: a mark for every notch opened.
 //
 // One kind of place is not a game but a fight (`duel`): the Crossroads, where
 // another player's hero waits. It is fought on the arena's dice board like
@@ -26,6 +26,7 @@
 // opened here like any other, and settled by the fight: lib/game/deed-duel.ts.
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { ANY_NOTCH_MARK, deedPaidMark, readNotchMark, takenToday, utcDayStart } from './account-day'
 import { GOLD_REWARDS, levelScaledReward, XP_REWARDS } from './balance'
 
 export const DEED_FLAG = 'world_deeds'
@@ -47,6 +48,8 @@ export const DEED_NOTCH_SHARE = 0.5
 export interface WorldDeed {
   /** The spot's id on the deeds page (`WorldDeed.id` in the app). */
   id: string
+  /** Its number in the account's marks (account-day.ts), 1 to 99: a new place takes the next one, none is ever reused. */
+  mark: number
   /** `WorldSpot.name` in the app (WorldMap.swift). */
   spot: string
   /** Hero level the place opens at. */
@@ -68,29 +71,29 @@ export interface WorldDeed {
 // The sums these numbers must keep are ECONOMY_RULES R20; change them only
 // together with tests/economy/world-deeds-share.test.ts.
 export const WORLD_DEEDS: readonly WorldDeed[] = [
-  { id: 'stones', spot: 'Standing Stones', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'sword', spot: "The Giant's Sword", level: 1, stamina: 0, gold: 0.05, xp: 0.1 },
-  { id: 'pines', spot: 'Pine Trail', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'lantern', spot: 'The Hanged Lantern', level: 1, stamina: 0, gold: 0, xp: 0.05, plain: true },
-  { id: 'bones', spot: 'Beast Bones', level: 4, stamina: 5, gold: 0.25, xp: 0.15 },
-  { id: 'wreck', spot: 'The Wreck', level: 4, stamina: 0, gold: 0.3, xp: 0.3 },
-  { id: 'rock', spot: 'The Lone Rock', level: 4, stamina: 0, gold: 0.05, xp: 0.05, plain: true },
-  { id: 'shallows', spot: 'The Shallows', level: 4, stamina: 0, gold: 0.1, xp: 0.1 },
-  { id: 'burrow', spot: 'Root Burrow', level: 4, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'cart', spot: 'The Lost Cart', level: 6, stamina: 0, gold: 0.15, xp: 0.1 },
-  { id: 'colossus', spot: 'The Fallen Colossus', level: 10, stamina: 5, gold: 0.2, xp: 0.15 },
-  { id: 'ice', spot: 'Glacier Edge', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'graves', spot: 'The Drowned Yard', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'cross', spot: 'The Crossroads', level: 10, stamina: 10, gold: 0.4, xp: 0.4, duel: true },
-  { id: 'mill', spot: 'The Old Mill', level: 20, stamina: 5, gold: 0.2, xp: 0.15 },
-  { id: 'camp', spot: 'The Bridge Camp', level: 20, stamina: 10, gold: 0.5, xp: 0.25 },
-  { id: 'skull', spot: 'Horned Skull', level: 20, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'shore', spot: 'Cracked Shore', level: 20, stamina: 5, gold: 0.25, xp: 0.2 },
-  { id: 'pool', spot: 'Glow Pool', level: 30, stamina: 10, gold: 0.1, xp: 0.2 },
-  { id: 'gallery', spot: 'The Old Gallery', level: 35, stamina: 0, gold: 0.35, xp: 0.35 },
-  { id: 'wheel', spot: 'The Great Wheel', level: 42, stamina: 0, gold: 0.1, xp: 0.1 },
-  { id: 'tower', spot: 'The Watchtower', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
-  { id: 'bell', spot: 'Buried Bell', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'stones', mark: 1, spot: 'Standing Stones', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'sword', mark: 2, spot: "The Giant's Sword", level: 1, stamina: 0, gold: 0.05, xp: 0.1 },
+  { id: 'pines', mark: 3, spot: 'Pine Trail', level: 1, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'lantern', mark: 4, spot: 'The Hanged Lantern', level: 1, stamina: 0, gold: 0, xp: 0.05, plain: true },
+  { id: 'bones', mark: 5, spot: 'Beast Bones', level: 4, stamina: 5, gold: 0.25, xp: 0.15 },
+  { id: 'wreck', mark: 6, spot: 'The Wreck', level: 4, stamina: 0, gold: 0.3, xp: 0.3 },
+  { id: 'rock', mark: 7, spot: 'The Lone Rock', level: 4, stamina: 0, gold: 0.05, xp: 0.05, plain: true },
+  { id: 'shallows', mark: 8, spot: 'The Shallows', level: 4, stamina: 0, gold: 0.1, xp: 0.1 },
+  { id: 'burrow', mark: 9, spot: 'Root Burrow', level: 4, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'cart', mark: 10, spot: 'The Lost Cart', level: 6, stamina: 0, gold: 0.15, xp: 0.1 },
+  { id: 'colossus', mark: 11, spot: 'The Fallen Colossus', level: 10, stamina: 5, gold: 0.2, xp: 0.15 },
+  { id: 'ice', mark: 12, spot: 'Glacier Edge', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'graves', mark: 13, spot: 'The Drowned Yard', level: 10, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'cross', mark: 14, spot: 'The Crossroads', level: 10, stamina: 10, gold: 0.4, xp: 0.4, duel: true },
+  { id: 'mill', mark: 15, spot: 'The Old Mill', level: 20, stamina: 5, gold: 0.2, xp: 0.15 },
+  { id: 'camp', mark: 16, spot: 'The Bridge Camp', level: 20, stamina: 10, gold: 0.5, xp: 0.25 },
+  { id: 'skull', mark: 17, spot: 'Horned Skull', level: 20, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'shore', mark: 18, spot: 'Cracked Shore', level: 20, stamina: 5, gold: 0.25, xp: 0.2 },
+  { id: 'pool', mark: 19, spot: 'Glow Pool', level: 30, stamina: 10, gold: 0.1, xp: 0.2 },
+  { id: 'gallery', mark: 20, spot: 'The Old Gallery', level: 35, stamina: 0, gold: 0.35, xp: 0.35 },
+  { id: 'wheel', mark: 21, spot: 'The Great Wheel', level: 42, stamina: 0, gold: 0.1, xp: 0.1 },
+  { id: 'tower', mark: 22, spot: 'The Watchtower', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
+  { id: 'bell', mark: 23, spot: 'Buried Bell', level: 45, stamina: 5, gold: 0.15, xp: 0.15 },
 ]
 
 export const worldDeed = (id: string): WorldDeed | undefined => WORLD_DEEDS.find((d) => d.id === id)
@@ -161,24 +164,12 @@ export function deedRound(level: number, notch = 1): { gold: number; xp: number;
   }, { gold: 0, xp: 0, stamina: 0 })
 }
 
-export function deedDayStart(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
-}
-
 type Reader = PrismaClient | Prisma.TransactionClient
 
-/** The places that have paid this account today, all its heroes together. */
+/** The places that have paid this account today, whichever of its heroes was there. */
 export async function deedsPaidToday(db: Reader, userId: string, now: Date = new Date()): Promise<Set<string>> {
-  const rows = await db.minigameSession.findMany({
-    where: {
-      gameType: DEED_GAME_TYPE,
-      status: 'claimed',
-      claimedAt: { gte: deedDayStart(now) },
-      character: { userId },
-    },
-    select: { secretData: true },
-  })
-  return new Set(rows.flatMap((r) => parseDeedGo(r.secretData)?.deed ?? []))
+  const taken = await takenToday(db, userId, WORLD_DEEDS.map((d) => deedPaidMark(d.mark)), now)
+  return new Set(WORLD_DEEDS.filter((d) => taken.has(deedPaidMark(d.mark))).map((d) => d.id))
 }
 
 /** How far up its notches this account is at a place. */
@@ -198,25 +189,35 @@ export const canClimb = (climb: DeedClimb, notch: number | undefined): boolean =
   notch !== undefined && notch === climb.open && notch < DEED_NOTCHES && !climb.climbedToday
 
 /**
- * The open notches of this account's places, all its heroes together. Only the
- * wins that opened one are read: nine a place at the very most.
+ * The open notches of this account's places. Those opened before 2026-12-28 are
+ * only in the rows of the wins that opened them, so those are read as well.
  */
 export async function deedClimbs(db: Reader, userId: string, now: Date = new Date()): Promise<Map<string, DeedClimb>> {
-  const rows = await db.minigameSession.findMany({
-    where: { gameType: DEED_GAME_TYPE, character: { userId }, result: { path: ['opened'], gte: 2 } },
-    select: { secretData: true, result: true, claimedAt: true },
-  })
-  const today = deedDayStart(now)
+  const [marks, wins] = await Promise.all([
+    db.milestoneClaim.findMany({
+      where: { userId, milestoneLevel: ANY_NOTCH_MARK },
+      select: { milestoneLevel: true, claimedAt: true },
+    }),
+    db.minigameSession.findMany({
+      where: { gameType: DEED_GAME_TYPE, character: { userId }, result: { path: ['opened'], gte: 2 } },
+      select: { secretData: true, result: true, claimedAt: true },
+    }),
+  ])
   const climbs = new Map<string, DeedClimb>()
-  for (const row of rows) {
-    const id = parseDeedGo(row.secretData)?.deed
-    const opened = (row.result as { opened?: unknown } | null)?.opened
-    if (!id || !isNotch(opened)) continue
+  const climbed = (id: string | undefined, opened: unknown, at: Date | null) => {
+    if (!id || !isNotch(opened)) return
     const was = climbAt(climbs, id)
     climbs.set(id, {
       open: Math.max(was.open, opened),
-      climbedToday: was.climbedToday || (row.claimedAt !== null && row.claimedAt >= today),
+      climbedToday: was.climbedToday || (at !== null && at >= utcDayStart(now)),
     })
+  }
+  for (const row of marks) {
+    const { place, notch } = readNotchMark(row.milestoneLevel)
+    climbed(WORLD_DEEDS.find((d) => d.mark === place)?.id, notch, row.claimedAt)
+  }
+  for (const row of wins) {
+    climbed(parseDeedGo(row.secretData)?.deed, (row.result as { opened?: unknown } | null)?.opened, row.claimedAt)
   }
   return climbs
 }

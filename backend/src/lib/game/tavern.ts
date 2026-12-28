@@ -4,11 +4,14 @@
 //
 // Grotmund pours one vial a day, on the house; the Thief "finds" one thing a day
 // that was yours. Once per ACCOUNT per UTC day, whichever hero asks: gold lives
-// on the account, and five heroes must not mean five gifts.
+// on the account, and five heroes must not mean five gifts. The account's mark
+// is the guard (account-day.ts): two taps at once give one gift, and a hero who
+// is gone does not take the memory of it with him.
 //
-// The day's claim is a minigame_sessions row whose id is the mark
-// `tavern_<gift>:<user>:<day>`: the primary key is the guard, so two taps at
-// once give one gift and no migration is needed.
+// What was given, and to whom, is a minigame_sessions row with the id
+// `tavern_<gift>:<user>:<day>`.
+
+import { ACCOUNT_DAY } from './account-day'
 
 export type TavernGift = 'vial' | 'find'
 
@@ -29,7 +32,11 @@ export function utcDay(now: Date): string {
   return now.toISOString().slice(0, 10)
 }
 
-export function giftMark(gift: TavernGift, userId: string, now: Date): string {
+/** The account's mark of a gift. */
+export const GIFT_MARKS: Record<TavernGift, number> = { vial: ACCOUNT_DAY.tavernVial, find: ACCOUNT_DAY.tavernFind }
+
+/** The id of the row that tells what was given that day. */
+export function giftRowId(gift: TavernGift, userId: string, now: Date): string {
   return `tavern_${gift}:${userId}:${utcDay(now)}`
 }
 
