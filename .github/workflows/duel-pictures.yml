@@ -23,7 +23,12 @@ on:
 jobs:
   pictures:
     name: The choice window on the simulator
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    # Whichever pool answers first takes the pictures.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     env:
       SIMCTL_CHILD_DUEL_PREVIEW: ${{ inputs.scenes || 'open,broken,empty,crowd,boss' }}
@@ -62,10 +67,8 @@ jobs:
         if: failure()
         run: grep -n -A12 -E "error:|Stack dump|While |Please submit a bug report" "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160 || true
 
-      - name: Pictures on a Pro
-        env:
-          TOUR_SECONDS: 1200
-        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/pro"
+      - name: The smallest phone, if this Mac came without it
+        run: xcrun simctl list devices available | grep -q "iPhone SE" || xcrun simctl create "iPhone SE (3rd generation)" "iPhone SE (3rd generation)"
 
       - name: Pictures on the smallest phone
         continue-on-error: true
@@ -88,5 +91,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: duel
+          name: duel-${{ matrix.mac }}
           path: ${{ runner.temp }}/tour
