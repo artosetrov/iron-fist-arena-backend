@@ -70,6 +70,10 @@ enum APIEndpoints {
     static let stashDeposit = "/api/stash/deposit"
     static let stashWithdraw = "/api/stash/withdraw"
     static let stashBuy = "/api/stash/buy"
+    /// The tavern's daily gifts: Grotmund's vial, the Thief's find (once per account per UTC day).
+    static let tavern = "/api/tavern"
+    static let tavernVial = "/api/tavern/vial"
+    static let tavernFind = "/api/tavern/find"
     /// The Brood sets of the hero's class: pieces, bonuses, who drops them.
     static let sets = "/api/sets"
 

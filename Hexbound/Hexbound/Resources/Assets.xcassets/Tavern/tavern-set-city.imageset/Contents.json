@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "tavern-set-city.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "tavern-set-city@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "tavern-set-city@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -754,6 +754,8 @@ struct TalkPortrait: View {
     var fade: CGFloat = TalkPortrait.waistFade
     /// A place neither breathes nor nods: it only rises.
     var isAlive = true
+    /// A close-up cut out of a painting: it melts into the dark all round, not only at the foot.
+    var isClose = false
     /// Sways while his words are being typed.
     var isSpeaking = false
 
@@ -802,7 +804,13 @@ struct TalkPortrait: View {
 
     /// Whole above, gone at the lower edge.
     @ViewBuilder private var foot: some View {
-        if fade > 0 {
+        if isClose {
+            EllipticalGradient(stops: [
+                .init(color: .black, location: 0),
+                .init(color: .black, location: 0.6),
+                .init(color: .clear, location: 1),
+            ], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+        } else if fade > 0 {
             LinearGradient(stops: [
                 .init(color: .black, location: 0),
                 .init(color: .black, location: 1 - fade),

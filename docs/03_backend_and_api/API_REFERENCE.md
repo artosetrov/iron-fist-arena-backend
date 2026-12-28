@@ -286,6 +286,14 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /minigames/fortune-table/topup | Yes | `{character_id, round_id, amount}` — add to your seat. Errors: `LOCKED`, `BELOW_MIN`, `OVER_MAX`, `NOT_OPEN`, `NOT_ENOUGH_GOLD` |
 | GET | /minigames/fortune-table/state | Yes | `?character_id&round_id` — seats so far; after the lobby the first call draws + pays; `seed` revealed once settled |
 
+## Tavern
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}}`, once per account per UTC day (ECONOMY_RULES R22) |
+| POST | /tavern/vial | Yes | `{character_id}` — Grotmund's vial: +1 `health_potion_small`. Answers `{gift, consumable_type, quantity, next_at}`; 409 `ALREADY_TAKEN` |
+| POST | /tavern/find | Yes | `{character_id}` — the Thief's find: 150 gold (`tavern_find`) or one small health or stamina potion. Answers `{gift, gold?, consumable_type?, quantity?, next_at}`; 409 `ALREADY_TAKEN` |
+
 ## Daily Systems
 
 | Method | Path | Auth | Purpose |
