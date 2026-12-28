@@ -13,6 +13,7 @@ import {
 } from '@/lib/game/descent/engine'
 import { applyDescentEffects, previewBagEntry, serializeState, type AppliedEffects } from '@/lib/game/descent/server'
 import { loadLootRollContext } from '@/lib/game/loot'
+import { grantFeatHall, type WonHall } from '@/lib/game/hero-halls'
 import { buildDescentView } from '@/lib/game/descent/view'
 import type { DiceState } from '@/lib/game/dice'
 import { afterResponse } from '@/lib/after-response'
@@ -122,6 +123,8 @@ export async function POST(req: NextRequest) {
       await resolvePendingLoot(state, () => previewBagEntry(tx, characterId, character.level, lootCtx))
       const applied = await applyDescentEffects(tx, { userId: user.id, characterId, effects })
 
+      // The last guardian dead: the hall of ribs, once per account.
+      const halls: WonHall[] = applied.ended && state.outcome === 'victory' ? await grantFeatHall(tx, user.id, 'rush') : []
       if (applied.ended) {
         await tx.dungeonRun.delete({ where: { id: runId } })
       } else {
@@ -130,7 +133,7 @@ export async function POST(req: NextRequest) {
           data: { currentFloor: state.depth + 1, state: serializeState(state) },
         })
       }
-      return { state, fx, applied }
+      return { state, fx, applied, halls }
     }, { timeout: 15_000, maxWait: 10_000 })
 
     fireAndForgetProgress(characterId, result.applied)
@@ -148,6 +151,7 @@ export async function POST(req: NextRequest) {
         items: result.applied.itemsGranted,
       },
       character: result.applied.character,
+      halls_won: result.halls,
     })
   } catch (error) {
     if (error instanceof StaleRunError) {

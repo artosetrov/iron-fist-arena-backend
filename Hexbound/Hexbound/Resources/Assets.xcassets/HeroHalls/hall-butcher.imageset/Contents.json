@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hall-butcher.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hall-butcher@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hall-butcher@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

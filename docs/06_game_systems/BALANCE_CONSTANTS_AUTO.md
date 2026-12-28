@@ -217,6 +217,12 @@ Formula: `xpForLevel(level) = 100 * level + 20 * level²`
 | `starter_bundle` | 200 | 3000 | — | — | $2.99 |
 | `premium_forever` | 0 | 0 | yes | — | $9.99 |
 | `premium_pass_monthly` | 0 | 0 | — | — | $4.99 |
+| `hall_weavers_lair` | 0 | 0 | — | — | $1.99 |
+| `hall_burnt_library` | 0 | 0 | — | — | $1.99 |
+| `hall_sand_kings_tomb` | 0 | 0 | — | — | $2.99 |
+| `hall_crimson_baths` | 0 | 0 | — | — | $2.99 |
+| `hall_storm_spire` | 0 | 0 | — | — | $4.99 |
+| `hall_black_mirrors` | 0 | 0 | — | — | $4.99 |
 
 ## Battle pass
 

@@ -36,6 +36,8 @@ enum AppearanceOffer: Equatable {
     case owned
     case gold(Int)
     case gems(Int)
+    /// Real money: the App Store's price; nil until StoreKit answers.
+    case money(String?)
     /// Earned, not bought: how, short enough for the button.
     case locked(String)
 
@@ -50,6 +52,7 @@ enum AppearanceOffer: Equatable {
         case .owned: "owned"
         case .gold(let price): "\(price) gold"
         case .gems(let price): "\(price) gems"
+        case .money(let price): price ?? "for sale"
         case .locked(let how): how
         }
     }
@@ -273,7 +276,7 @@ private struct AppearanceSlot: View {
                 .clipped()
                 .opacity(item.offer.isLocked ? 0.6 : 1)
 
-            if let price {
+            if hasPrice {
                 Image(decorative: "slot-shelf")
                     .resizable(capInsets: EdgeInsets(top: 6, leading: 8, bottom: 4, trailing: 8), resizingMode: .stretch)
                     .frame(width: opening + side * 0.04, height: shelf)
@@ -319,14 +322,28 @@ private struct AppearanceSlot: View {
         }
     }
 
-    private var price: CurrencyDisplay? {
+    private var hasPrice: Bool {
+        switch item.offer {
+        case .gold, .gems, .money: true
+        case .worn, .owned, .locked: false
+        }
+    }
+
+    @ViewBuilder
+    private var price: some View {
         switch item.offer {
         case .gold(let price):
             CurrencyDisplay(gold: price, size: .mini, currencyType: .gold, animated: false)
         case .gems(let price):
             CurrencyDisplay(gold: 0, gems: price, size: .mini, currencyType: .gems, animated: false)
+        case .money(let price):
+            Text(price ?? "Buy")
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         case .worn, .owned, .locked:
-            nil
+            EmptyView()
         }
     }
 }

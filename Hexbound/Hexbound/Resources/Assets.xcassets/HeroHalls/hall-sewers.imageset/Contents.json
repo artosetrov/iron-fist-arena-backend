@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "hall-sewers.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "hall-sewers@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "hall-sewers@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -330,6 +330,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // 3a. A hero hall: the account's for good. Bought again (another device, a
+    //     race) it is already there; the receipt is recorded either way.
+    if (product.hall) {
+      const has = await prisma.cosmetic.findFirst({
+        where: { userId: user.id, type: 'hall', refId: product.hall },
+        select: { id: true },
+      })
+      if (!has) {
+        operations.push(prisma.cosmetic.create({ data: { userId: user.id, type: 'hall', refId: product.hall } }))
+      }
+    }
+
     // 3b. Premium Pass subscription row — upsert so repeat purchases (new
     //     original_transaction_id) replace the previous record. The webhook
     //     is the authority for renewals; initial purchase seeds the row.
@@ -387,6 +399,7 @@ export async function POST(req: NextRequest) {
 
     if (product.gems > 0) response.gemsAwarded = product.gems
     if (product.gold > 0) response.goldAwarded = product.gold
+    if (product.hall) response.hallAwarded = product.hall
     if (product.premium) response.premiumUntil = '2099-12-31T23:59:59Z'
     if (product.monthlyGemCard) response.gemCardActivated = true
     if (product.items && product.items.length > 0) response.itemsAwarded = product.items

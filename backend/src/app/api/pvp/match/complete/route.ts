@@ -1,6 +1,7 @@
-import { rollBeastDrop } from '@/lib/game/world-beasts'
+import { isFirstWinOfDay, rollBeastDrop } from '@/lib/game/world-beasts'
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame, grantRankFrames } from '@/lib/game/portrait-frames'
+import { HIDES_CHANCE, foughtUnderBloodMoon, grantDungeonClearHall, grantFeatHall, type WonHall } from '@/lib/game/hero-halls'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { defenseIsPaid } from '@/lib/game/defender-reward'
@@ -582,6 +583,7 @@ export async function POST(req: NextRequest) {
     // An empty chest holds a handful of the boss's gold (paid after the commit).
     let chestGold = 0
     let crystals = 0
+    let hallsWon: WonHall[] = []
     let bossWin: Awaited<ReturnType<typeof recordBossWin>> | null = null
     if (isDungeonBoss && !dungeonRun) {
       return NextResponse.json(
@@ -890,8 +892,9 @@ export async function POST(req: NextRequest) {
             await tx.user.update({ where: { id: attacker.userId }, data: { gems: { increment: 1 }, ...walletNote('boss_crystal', attacker.id) } })
           }
           if (dungeonIsComplete) {
-            // A full clear pays the dungeon's portrait frame (once per account).
+            // A full clear pays the dungeon's portrait frame and its lair as a hall (once per account).
             await grantDungeonClearFrame(tx, attacker.userId, dungeonRun.dungeonId)
+            hallsWon = await grantDungeonClearHall(tx, attacker.userId, dungeonRun.dungeonId)
           }
           if (dungeonIsComplete) {
             await tx.dungeonRun.delete({ where: { id: dungeonRun.id } })
@@ -963,6 +966,15 @@ export async function POST(req: NextRequest) {
           : Promise.resolve(null),
       afterCommit('durability', degradeEquipment(prisma, attacker.id), { degraded: [], anyBroken: false }),
     ])
+
+    // Halls that hang on luck or on the sky (hero-halls.ts). Best-effort, like the drops.
+    if (attackerWon && isBeast && Math.random() * 100 < HIDES_CHANCE) {
+      hallsWon.push(...await afterCommit('hall of hides',
+        isFirstWinOfDay(prisma, attacker.id, match).then((first) => (first ? grantFeatHall(prisma, attacker.userId, 'beast') : [])), []))
+    }
+    if (attackerWon && !isPve && !isChallengeMatch && foughtUnderBloodMoon(match.playedAt, now)) {
+      hallsWon.push(...await afterCommit('blood moon hall', grantFeatHall(prisma, attacker.userId, 'blood-moon'), []))
+    }
 
     // Nothing in the chest: gold instead. If it cannot be paid, it is not shown.
     if (chest?.length === 0 && chestGold > 0) {
@@ -1136,6 +1148,8 @@ export async function POST(req: NextRequest) {
       rewards: { gold: goldTotal, xp: xpReward },
       activeEvents: eventMultipliers.activeEvents,
       loot,
+      // Halls this win brought: [{ key, name }].
+      halls_won: hallsWon,
       source: isBot ? 'bot' : isPve ? 'dungeon' : isChallengeMatch ? 'challenge' : 'pvp',
       match_kind: isPvp ? matchKind : null,
       opponent_type: opponentType,

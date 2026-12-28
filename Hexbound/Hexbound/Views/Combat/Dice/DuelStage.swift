@@ -514,8 +514,8 @@ struct DuelFinaleOverlay: View {
                     .offset(x: sin(t * 91) * push, y: cos(t * 79) * push)
                     .opacity(StageEase.phase(t, 0, 0.3))
             } else {
-                // The table darkens under the verdict.
-                DarkFantasyTheme.bgAbyss.opacity(0.72 * StageEase.phase(t, 0, 0.45))
+                // The winner's hall darkens under the verdict.
+                DarkFantasyTheme.bgAbyss.opacity((reduceMotion ? 0.72 : 0.5) * StageEase.phase(t, 0, 0.45))
             }
             // The stands, behind everything. The monsters at the lower edge come only for a
             // boss since the arena has its own people at the sides (Art, 2026-12-25).

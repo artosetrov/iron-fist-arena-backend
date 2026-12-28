@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { grantDungeonClearFrame } from '@/lib/game/portrait-frames'
+import { grantDungeonClearHall } from '@/lib/game/hero-halls'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
@@ -263,8 +264,9 @@ export async function POST(
       await recordBossWin(tx, { characterId: character_id, dungeonId, floor: bossIndex, isComplete: isDungeonComplete, now })
 
       if (isDungeonComplete) {
-        // A full clear pays the dungeon's portrait frame (once per account).
+        // A full clear pays the dungeon's portrait frame and its lair as a hall (once per account).
         await grantDungeonClearFrame(tx, user.id, dungeonId)
+        await grantDungeonClearHall(tx, user.id, dungeonId)
         await tx.dungeonRun.delete({ where: { id: run.id } })
         return
       }

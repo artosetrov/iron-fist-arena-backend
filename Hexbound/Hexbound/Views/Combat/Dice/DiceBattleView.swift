@@ -279,10 +279,15 @@ struct DiceBattleView: View {
     /// Duel portraits: height ÷ width of the arched tile.
     static let portraitAspect: CGFloat = 1.14
     /// The mat's far border slides this far under their column (its last thing there is
-    /// the round's ribbon): the strip past their waiting dice is bare felt.
-    private static let matUnderColumn: CGFloat = 50
-    /// …and the near border this far under yours: more room for the dice (Art, 2026-12-25).
-    private static let matUnderMine: CGFloat = 25
+    /// the round's ribbon): the strip past their waiting dice is bare felt. The bar over
+    /// it lies on the hall's slab, so the board starts under that.
+    /// On the smallest phone the dice need every point: there the board runs under both
+    /// columns, or the verdicts between the dice climb over each other.
+    private static func matUnderColumn(_ height: CGFloat) -> CGFloat { height < 700 ? 50 : 40 }
+    /// …and the near border this far under yours, whose name lies on a slab too.
+    private static func matUnderMine(_ height: CGFloat) -> CGFloat { height < 700 ? 25 : -2 }
+    /// The slabs of the two halls reach this far past the columns on them.
+    private static let slabPad: CGFloat = 8
     /// Bare table left on each side of the mat (Art, 2026-12-25: "the board a bit bigger,
     /// closer to the edges"). The stands cover it and the mat's very rim.
     private static let matSide: CGFloat = 14
@@ -328,24 +333,26 @@ struct DiceBattleView: View {
 
     /// The mat's far and near borders, from the top and the bottom of the safe area. The
     /// columns set them, not the portraits: those reach over the mat.
-    private var matTop: CGFloat {
-        LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn
+    private func matTop(_ height: CGFloat) -> CGFloat {
+        LayoutConstants.spaceSM + Self.theirColumnHeight(boss: boss != nil) - Self.matUnderColumn(height)
     }
-    private static var matBottom: CGFloat { LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine }
+    private static func matBottom(_ height: CGFloat) -> CGFloat {
+        LayoutConstants.spaceSM + controlsBlock + columnHeight(.hero) - matUnderMine(height)
+    }
 
     /// Portrait edge for the duel: as tall as the mat lets them reach over it, between
     /// 84 and min(112, 28 % of the width): 150 crowded the dice (Art, 2026-12-25: "the
     /// avatars are too big in the fight").
     private func duelPortraitSize(_ size: CGSize) -> CGFloat {
-        let mat = size.height - matTop - Self.matBottom
-        let theirs = matTop - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
-        let mine = Self.columnHeight(.hero) - Self.matUnderMine + mat * Self.reachOverNear
+        let mat = size.height - matTop(size.height) - Self.matBottom(size.height)
+        let theirs = matTop(size.height) - LayoutConstants.spaceSM - Self.frameOverhang + mat * Self.reachOverFar
+        let mine = Self.columnHeight(.hero) - Self.matUnderMine(size.height) + mat * Self.reachOverNear
         return max(84, min(112, size.width * 0.28, (min(theirs, mine) / Self.portraitAspect).rounded(.down)))
     }
 
-    /// The duel: the 3D table fills the screen; their portrait and the round sit
-    /// over the top on a dark fade, yours over the bottom with AUTO / FIGHT under
-    /// it; the mat is framed edge to edge between them and both portraits reach
+    /// The duel: the two halls fill the screen and the 3D table lies over them; their
+    /// portrait and the round sit at the top on their hall's wall, yours at the bottom on
+    /// yours with AUTO / FIGHT under it; the mat is framed edge to edge between them and both portraits reach
     /// over its border.
     @ViewBuilder
     private func duelTableScreen(_ geo: GeometryProxy) -> some View {
@@ -355,37 +362,37 @@ struct DiceBattleView: View {
         let lowerZone = max(tall, Self.columnHeight(.hero))
         let column = geo.size.width - Self.duelEdge - edge - Self.sideGap - LayoutConstants.spaceMS
         let barWidth = (column * Self.barShare).rounded()
-        let insets = EdgeInsets(top: safe.top + matTop, leading: Self.matSide,
-                                bottom: safe.bottom + Self.matBottom, trailing: Self.matSide)
-        Group {
-            if tableMounted {
-                DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true)
-            } else {
-                DarkFantasyTheme.bgAbyss
+        let insets = EdgeInsets(top: safe.top + matTop(geo.size.height), leading: Self.matSide,
+                                bottom: safe.bottom + Self.matBottom(geo.size.height), trailing: Self.matSide)
+        let screen = CGSize(width: geo.size.width + safe.leading + safe.trailing,
+                            height: geo.size.height + safe.top + safe.bottom)
+        let halls = duelHalls
+        // The two halls, and the board over them (Art, 2026-12-27: "the board goes on
+        // top of the background").
+        Color.clear
+            .overlay(alignment: .topLeading) {
+                DuelHallsView(
+                    halls: halls,
+                    standIns: standInHalls,
+                    layout: hallLayout(screen, safe: safe, columnX: Self.duelEdge + edge + Self.sideGap),
+                    seam: (insets.top + screen.height - insets.bottom) / 2,
+                    winner: vm.finale.map { $0.loser == .player ? .enemy : .player },
+                    foeHit: vm.enemyFlash,
+                    mineHit: vm.playerFlash
+                )
             }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+        if tableMounted {
+            DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true, halls: halls)
+                // The board goes with the last blow: the winner's hall is what is left.
+                .opacity(vm.finale == nil ? 1 : 0)
+                .animation(.easeInOut(duration: 0.6).delay(0.3), value: vm.finale == nil)
+                .ignoresSafeArea()
         }
-        .ignoresSafeArea()
 
         if let stands = vm.stands { standsLayer(stands, insets: insets) }
-
-        VStack(spacing: 0) {
-            topShade(height: boss != nil
-                     ? safe.top + LayoutConstants.spaceSM + max(tall, Self.theirColumnHeight(boss: true)) + 26
-                     : insets.top + 66)
-            Spacer(minLength: 0)
-            // The near end of the mat, mirrored: darkest under the controls.
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.42),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.98), location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: insets.bottom + 65)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
 
         // The choice covers the table and your own corner, never their portrait: you
         // see whom you strike. The controls stay where they always are.
@@ -436,12 +443,37 @@ struct DiceBattleView: View {
         }
     }
 
-    /// The townsfolk on both sides of the mat, from under the top shade down into the
-    /// bottom one. A tap makes somebody jerk, but not while the dice wait: every touch
+    /// The two fighters' halls: a boss's lair, a hero's own.
+    private var duelHalls: DuelHallPair {
+        DuelHallPair(
+            foe: DuelHall.place(vm.opponentType, dungeonId: bossDungeonId) ?? DuelHall.key(of: vm.defenderProfile),
+            mine: DuelHall.key(of: vm.attackerProfile)
+        )
+    }
+
+    /// What stands there until a hall's pack is on the phone.
+    private var standInHalls: DuelHallPair {
+        DuelHallPair(foe: DuelHall.standIn(for: vm.opponentType, fighter: vm.defenderProfile),
+                     mine: DuelHall.room(of: vm.attackerProfile?.characterClass))
+    }
+
+    /// The halls' slabs under the two columns.
+    private func hallLayout(_ screen: CGSize, safe: EdgeInsets, columnX: CGFloat) -> DuelHallLayout {
+        let far = safe.top + LayoutConstants.spaceSM
+        let near = screen.height - safe.bottom - LayoutConstants.spaceSM - Self.controlsBlock
+        return DuelHallLayout(
+            size: screen,
+            slabX: columnX - Self.slabPad - LayoutConstants.spaceXS,
+            far: max(0, far - Self.slabPad)...(far + Self.columnHeight(boss != nil ? .boss : .foe) + Self.slabPad),
+            near: (near - Self.columnHeight(.hero) - Self.slabPad)...(near + Self.slabPad)
+        )
+    }
+
+    /// The townsfolk on both sides of the mat, melting into the halls above and below. A tap makes somebody jerk, but not while the dice wait: every touch
     /// is the throw's then.
     private func standsLayer(_ stands: DuelStands, insets: EdgeInsets) -> some View {
         GeometryReader { full in
-            let top = insets.top - 4, bottom = full.size.height - insets.bottom + 25
+            let top = insets.top - 4, bottom = full.size.height - insets.bottom + 12
             ZStack {
                 // The finale draws them itself, over its own dark.
                 if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
@@ -455,49 +487,6 @@ struct DiceBattleView: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
-    }
-
-    /// The dark fade over the far end of the mat, behind their portrait. A boss
-    /// stands in its own corner of the dungeon there instead (Art, 2026-12-16),
-    /// darkened enough to read its column and faded out over the mat.
-    @ViewBuilder
-    private func topShade(height: CGFloat) -> some View {
-        if let boss {
-            BossLairBackdrop(dungeonId: bossDungeonId, bossIndex: boss.id,
-                             embers: bossEnraged ? DarkFantasyTheme.danger : DarkFantasyTheme.diceForgeGoldLight)
-                .frame(height: height)
-                .overlay(
-                    LinearGradient(
-                        stops: [
-                            .init(color: DarkFantasyTheme.bgAbyss.opacity(0.6), location: 0),
-                            .init(color: DarkFantasyTheme.bgAbyss.opacity(0.35), location: 0.45),
-                            .init(color: DarkFantasyTheme.bgAbyss.opacity(0.85), location: 0.85),
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                )
-                .mask {
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black, location: 0),
-                            .init(color: .black, location: 0.8),
-                            .init(color: .clear, location: 1),
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                }
-                .clipped()
-        } else {
-            LinearGradient(
-                stops: [
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.98), location: 0),
-                    .init(color: DarkFantasyTheme.bgAbyss.opacity(0.92), location: 0.58),
-                    .init(color: .clear, location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: height)
-        }
     }
 
     /// Their portrait; beside it, top to bottom, the name, Focus, what is on them

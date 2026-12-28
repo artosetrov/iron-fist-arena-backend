@@ -250,6 +250,11 @@ struct DuelPreviewView: View {
         ),
     ]
 
+    private static let moneyHall = HeroHallEntry(
+        key: "storm", name: "Storm Spire", owned: false,
+        source: .init(kind: "iap", level: nil, currency: nil, price: nil, productId: "hall_storm_spire")
+    )
+
     private static let questions: [(String, AppearanceEditorDetailView.Question)] = [
         ("look for gems", .look("orc_m_berserker")),
         ("frame for gems", .frame(PortraitFrameEntry(
@@ -264,6 +269,20 @@ struct DuelPreviewView: View {
             key: "sanctum", name: "Celestial Sanctum", owned: false,
             source: .init(kind: "shop", level: nil, currency: "gems", price: 500)
         ))),
+        ("hall for money", .hall(moneyHall)),
+        ("halls shelf", .shelf([
+            moneyHall,
+            HeroHallEntry(key: "spider", name: "Weaver's Lair", owned: false,
+                          source: .init(kind: "iap", level: nil, currency: nil, price: nil, productId: "hall_weavers_lair")),
+            HeroHallEntry(key: "volcanic-forge", name: "Volcanic Forge", owned: true,
+                          source: .init(kind: "dungeon", level: nil, currency: nil, price: nil, how: "Clear Volcanic Forge")),
+            HeroHallEntry(key: "hides", name: "Hall of Hides", owned: false,
+                          source: .init(kind: "feat", level: nil, currency: nil, price: nil, how: "Dropped by the beasts beyond the wall")),
+        ])),
+        ("hall to earn", .shelf([
+            HeroHallEntry(key: "hides", name: "Hall of Hides", owned: false,
+                          source: .init(kind: "feat", level: nil, currency: nil, price: nil, how: "Dropped by the beasts beyond the wall")),
+        ])),
     ]
 
     private static func write(_ line: String) {
@@ -320,6 +339,10 @@ struct DuelPreviewView: View {
         var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
                                    characterClass: name == "broken" ? .tank : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
+        // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
+        let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
+        hero.hall = halls?.0
+        rival.hall = halls?.1
         let model = DiceBattleViewModel(
             appState: appState, attackerCharacterId: "p", defenderCharacterId: "o",
             attackerMaxHp: 220, defenderMaxHp: 210,
@@ -514,7 +537,8 @@ struct DuelPreviewView: View {
         model.finale = .init(won: true, loser: .enemy)
         await wait(3)
         stop("crowd victory")
-        await wait(3)
+        // A slow runner takes its picture ten seconds and more after the word.
+        await wait(20)
     }
 
     /// The clock stands still until the slow camera has taken its picture.
