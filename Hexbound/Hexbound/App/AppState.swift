@@ -427,7 +427,8 @@ final class AppState {
         guard toLevel > fromLevel else { return }
         var newUnlocks: [String] = []
         for lvl in (fromLevel + 1)...toLevel {
-            let ids = BuildingUnlockConfig.buildingsUnlocking(at: lvl)
+            // The Descent does not open by itself: Gretta's quest opens it (`FaceDoorQuest`).
+            let ids = BuildingUnlockConfig.buildingsUnlocking(at: lvl).filter { $0 != "dungeon" }
             for id in ids where !pendingBuildingUnlocks.contains(id) && !newUnlocks.contains(id) {
                 newUnlocks.append(id)
             }

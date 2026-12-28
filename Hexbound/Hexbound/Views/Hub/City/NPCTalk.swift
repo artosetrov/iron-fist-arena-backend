@@ -24,6 +24,8 @@ struct NPCTalkPanel: View {
     var heroLevel: Int = .max
     /// A thing, not a person: the narrator says everything, and its picture is a close-up.
     var isThing = false
+    /// His first words are about a quest: the bubble wears its seal.
+    var isQuest = false
     /// Does what a question offers (`CityTalk.Topic.deed`).
     var onDeed: (String) -> Void = { _ in }
 
@@ -49,6 +51,8 @@ struct NPCTalkPanel: View {
     private var tale: [String] { topic?.tale ?? [] }
     private var hasMore: Bool { told < tale.count }
     private var isTyping: Bool { typing.isBusy(with: line) }
+    /// What is said now is about a quest.
+    private var isOnQuest: Bool { answer == nil ? isQuest : topic?.isQuest == true && !isAside }
     /// His own words, not the narrator's.
     private var isHisWord: Bool { !isThing && !isAside }
 
@@ -113,6 +117,12 @@ struct NPCTalkPanel: View {
                 .frame(height: 28)
             }
             .npcBubble(name: language.city(name), tail: isHisWord ? .top(62) : .none)
+            // On the corner of the frame: the words begin clear of it.
+            .overlay(alignment: .topLeading) {
+                if isOnQuest {
+                    QuestSeal(side: 44).offset(x: -10, y: -20)
+                }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(language.city(name)): \(line.plain)")
@@ -138,7 +148,7 @@ struct NPCTalkPanel: View {
                     }
                 } else if let deed = question.deed, question.isDeed || ready.contains(question.id) {
                     TalkChoice(title: language.city(question.isDeed ? question.question : question.deedTitle ?? question.question),
-                               kind: .deed, hint: language("Do it", "Сделать")) {
+                               kind: question.isQuest ? .quest(isDeed: true) : .deed, hint: language("Do it", "Сделать")) {
                         if question.isDeed, !question.answers.isEmpty {
                             ask(question)
                         } else {
@@ -148,7 +158,7 @@ struct NPCTalkPanel: View {
                     }
                 } else {
                     let wasAsked = asked.contains(question.id)
-                    TalkChoice(title: language.city(question.question), kind: wasAsked ? .asked : .question,
+                    TalkChoice(title: language.city(question.question), kind: wasAsked ? .asked : question.isQuest ? .quest(isDeed: false) : .question,
                                hasTale: !question.tale.isEmpty,
                                hint: wasAsked ? language("Asked already", "Уже спрашивали") : language("Ask", "Спросить")) {
                         ask(question)
@@ -239,7 +249,8 @@ struct NPCTalkPanel: View {
 
 /// One thing to ask, on the kit's plate. The painted Book at its end: a tale, and a page for it.
 private struct TalkChoice: View {
-    enum Kind { case question, asked, book, deed }
+    /// `quest`: a question about a quest, or its step to take, on crimson with the seal.
+    enum Kind: Equatable { case question, asked, book, deed, quest(isDeed: Bool) }
 
     static let gap: CGFloat = 5
 
@@ -258,21 +269,26 @@ private struct TalkChoice: View {
         case .question: DarkFantasyTheme.worldLine
         case .asked: DarkFantasyTheme.worldInkClosed
         case .book, .deed: DarkFantasyTheme.textOnGold
+        case .quest: DarkFantasyTheme.forgedInkCrimson
         }
     }
 
     private var isGold: Bool { kind == .book || kind == .deed }
+    private var isQuest: Bool { if case .quest = kind { true } else { false } }
+    private var isCentred: Bool { isGold || kind == .quest(isDeed: true) }
+    private var family: ForgedPlateFamily { isGold ? .gold : isQuest ? .crimson : .smoke }
 
     var body: some View {
         let isLong = Self.isLong(title)
         Button(action: action) {
             HStack(spacing: LayoutConstants.spaceSM) {
+                if isQuest { QuestSeal(side: 36) }
                 Text(title)
                     .font(isLong ? DarkFantasyTheme.worldLevel : DarkFantasyTheme.npcChoice)
                     .foregroundStyle(ink)
                     .lineLimit(2)
-                    .multilineTextAlignment(isGold ? .center : .leading)
-                    .frame(maxWidth: .infinity, alignment: isGold ? .center : .leading)
+                    .multilineTextAlignment(isCentred ? .center : .leading)
+                    .frame(maxWidth: isCentred && isQuest ? nil : .infinity, alignment: isCentred ? .center : .leading)
                 if hasTale || kind == .book {
                     Image("lore-book")
                         .resizable()
@@ -283,15 +299,16 @@ private struct TalkChoice: View {
             }
             // Clear of the gold plate's rivets.
             .padding(.horizontal, isGold ? 34 : 22)
+            .frame(maxWidth: .infinity)
             .frame(height: Self.height(of: title))
         }
-        .buttonStyle(TalkChoiceStyle(family: isGold ? .gold : .smoke))
+        .buttonStyle(TalkChoiceStyle(family: family))
         .opacity(kind == .asked ? 0.65 : 1)
         .accessibilityHint(hint)
     }
 }
 
-private struct TalkChoiceStyle: ButtonStyle {
+struct TalkChoiceStyle: ButtonStyle {
     let family: ForgedPlateFamily
 
     func makeBody(configuration: Configuration) -> some View {

@@ -253,7 +253,7 @@ final class DescentViewModel {
             if let stamina = res.currentStamina {
                 appState.currentCharacter?.currentStamina = stamina
             }
-            staminaCost = res.staminaCost
+            FaceDoorStore.shared.spendFreeDescent()
             resetFx()
             apply(res.view, playFx: false)
             phase = .playing
@@ -261,6 +261,9 @@ final class DescentViewModel {
             HapticManager.medium()
         case .failure(.noStamina(_)):
             CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache?.gameConfig?.staminaRefillGems)
+        case .failure(.doorShut(_)):
+            // The quest could not be loaded before: now the screen shows the door.
+            await FaceDoorStore.shared.load(for: appState.currentCharacter)
         case .failure(let failure):
             appState.showToast(
                 "Could not start the descent",
