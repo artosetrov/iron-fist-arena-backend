@@ -17,8 +17,6 @@ STRING = r'"((?:[^"\\]|\\.)*)"'
 # Who speaks as whom: the voices of the buildings' keepers are the ones they already have.
 KEEPERS = {"arena": "arena", "shop": "merchant", "market": "scavenger", "tavern": "tavern", "mine": "mine",
            "chronicle": "chronicler", "herald": "herald", "finch": "finch", "fortuna": "fortuna", "umber": "sage"}
-# What the narrator says of them before anything is asked. These keepers say it themselves.
-OWN_WORDS = {"shop", "market", "finch"}
 # Whose words the functions of `TavernTalk` hold. In all the others the narrator speaks.
 HOSTS = {"mort": "digger", "thief": "thief", "findTopic": "thief", "groth": "tavern", "vialTopic": "tavern",
          "gretta": "dungeon", "thorgul": "mine", "osric": "knight"}
@@ -43,7 +41,7 @@ def tavern():
         for part in re.split(r'\n        case "', body):
             who = "rat" if part.startswith("rat") else HOSTS.get(name, "narrator")
             for english, _, bare, page in re.findall(r"greeting:\s*(?:" + PAIR + "|" + STRING + r'|lead\("([\w-]+)"\))', part):
-                out.append(("narrator", plain(english or bare) or leads[page]))
+                out.append((who, plain(english or bare) or leads[page]))
             for block in re.findall(r"(?:answers|tale):\s*\[(.*?)\](?=\s*[,)])", part, re.S):
                 out += [(who, plain(english or bare)) for english, _, bare in re.findall(PAIR + "|" + STRING, block)]
             # A page of the Book: its first line has a voice, the paragraphs after it have none.
@@ -68,7 +66,7 @@ def spoken():
     source = read("CityLife.swift")
     out = []
     for who, line in re.findall(r'Keeper\(id: "(\w+)".*?line: ' + STRING, source):
-        out.append((KEEPERS[who] if who in OWN_WORDS else "narrator", line))
+        out.append((KEEPERS[who], line))
     for topic in re.split(r"\bTopic\(", source)[1:]:
         who = re.match(r'id: "(\w+)\.', topic)
         if not who:
@@ -78,8 +76,7 @@ def spoken():
             block = re.search(field + r":\s*\[(.*?)\](?=[,)])", topic, re.S)
             if block:
                 out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
-    for line in re.findall(r'CityWalker\("\w+".*?line: ' + STRING, source, re.S):
-        out.append(("narrator", line))
+    out += re.findall(r'CityWalker\("(\w+)".*?line: ' + STRING, source, re.S)
     # The painted things and the skies: the narrator too.
     out += [("narrator", line) for line in re.findall(r"\bline: " + STRING, read("CityMap.swift"))]
     weather = read("CityWeather.swift")

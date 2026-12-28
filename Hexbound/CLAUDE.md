@@ -386,7 +386,7 @@ The forged tree (2026-12-18, Art's "Talent tree" canvas) in `Views/Hero/Talents/
 - **Three uses**: a talk, 22 pt (`NPCTalkPanel`: a resident on the hub, a keeper over his house) · a remark beside a host in his scene, 20 pt (`NPCRemark`; `NPCSpeechBubble` = his round face + a remark) · a coach with one button, 22 pt (`NPCGuideWidget`, in `NPCGuideOverlay`; the guided tutorial's box, 20 pt). `note`, 18 pt, only on the Gate of Trials.
 - **Typing** goes in the time of the recording that is playing (`NPCVoice.seconds(ofPlaying:)`), 30 ms a letter without one. Start the voice in the same turn as the line. The line has its full room from the first letter. A tap finishes it, the next tap goes on. Reduce Motion and VoiceOver: at once.
 - **What may be pressed waits** for the last letter, dim and in its place: nothing jumps.
-- **The narrator** (places, skies, the first line about most people) is slanted, paler and has no tail.
+- **The narrator** (places, skies, things) is slanted, paler and has no tail. **People always speak for themselves, from the first line** (2026-12-28, Art: "why in the third person and not in his own name"): a greeting is "I …", never "He …".
 - **Names**: `NPCSpeaker.name`, one person, one name. "Arena Master" and the like stay in the hint catalogue only, because the voices are filed under them.
 - **A talk takes the screen**: `CityStage.isTalking` sends the hub's HUD away.
 - **The hub's quest is a talk too** (`QuestTalk`, 2026-12-27, Art on the forged sheet it was: "what is this modal inside a modal"): Grotmund over his bubble, the quest's row under it. Never put a bubble or a framed row inside another framed panel.

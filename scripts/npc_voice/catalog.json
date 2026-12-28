@@ -1539,24 +1539,6 @@
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {
-  "id": "npc_narrator_498f1e12",
-  "speaker": "narrator",
-  "text": "He reads the list. He does not write it.",
-  "key": "hereadsthelisthedoesnotwriteit",
-  "source": "city",
-  "tts": "He reads the list. He does not write it.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_498f1e12_ru",
-  "speaker": "narrator",
-  "text": "He reads the list. He does not write it.",
-  "key": "ru:hereadsthelisthedoesnotwriteit",
-  "source": "city:ru",
-  "tts": "Он читает список. Составляет его не он.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
   "id": "npc_merchant_15e7c919",
   "speaker": "merchant",
   "text": "Everything here belonged to somebody. No complaints so far.",
@@ -1593,78 +1575,6 @@
   "voice": "bd072316-f77c-588b-b6e5-e46b9b03d008"
  },
  {
-  "id": "npc_narrator_827ff2c9",
-  "speaker": "narrator",
-  "text": "He pours exactly and counts in his head.",
-  "key": "hepoursexactlyandcountsinhishead",
-  "source": "city",
-  "tts": "He pours exactly and counts in his head.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_827ff2c9_ru",
-  "speaker": "narrator",
-  "text": "He pours exactly and counts in his head.",
-  "key": "ru:hepoursexactlyandcountsinhishead",
-  "source": "city:ru",
-  "tts": "Наливает ровно, считает в уме.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_265aad8d",
-  "speaker": "narrator",
-  "text": "He talks about the quota. Only the quota.",
-  "key": "hetalksaboutthequotaonlythequota",
-  "source": "city",
-  "tts": "He talks about the quota. Only the quota.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_265aad8d_ru",
-  "speaker": "narrator",
-  "text": "He talks about the quota. Only the quota.",
-  "key": "ru:hetalksaboutthequotaonlythequota",
-  "source": "city:ru",
-  "tts": "Говорит о норме. Только о норме.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_006a31e5",
-  "speaker": "narrator",
-  "text": "Ink under his claws. One year missing.",
-  "key": "inkunderhisclawsoneyearmissing",
-  "source": "city",
-  "tts": "Ink under his claws. One year missing.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_006a31e5_ru",
-  "speaker": "narrator",
-  "text": "Ink under his claws. One year missing.",
-  "key": "ru:inkunderhisclawsoneyearmissing",
-  "source": "city:ru",
-  "tts": "Чернила под когтями. Одного года не хватает.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_fe606d10",
-  "speaker": "narrator",
-  "text": "He can say it in a cheerful voice.",
-  "key": "hecansayitinacheerfulvoice",
-  "source": "city",
-  "tts": "He can say it in a cheerful voice.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_fe606d10_ru",
-  "speaker": "narrator",
-  "text": "He can say it in a cheerful voice.",
-  "key": "ru:hecansayitinacheerfulvoice",
-  "source": "city:ru",
-  "tts": "Он умеет говорить об этом весёлым голосом.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
   "id": "npc_finch_b0329ae1",
   "speaker": "finch",
   "text": "Three shells, one bone. Watch closely.",
@@ -1681,42 +1591,6 @@
   "source": "city:ru",
   "tts": "Три скорлупки, одна кость. Смотри внимательно.",
   "voice": "858499d9-fef5-40e1-bc29-b4dc661dc283"
- },
- {
-  "id": "npc_narrator_918c4ec4",
-  "speaker": "narrator",
-  "text": "She wishes you luck. Check your pockets.",
-  "key": "shewishesyouluckcheckyourpockets",
-  "source": "city",
-  "tts": "She wishes you luck. Check your pockets.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_918c4ec4_ru",
-  "speaker": "narrator",
-  "text": "She wishes you luck. Check your pockets.",
-  "key": "ru:shewishesyouluckcheckyourpockets",
-  "source": "city:ru",
-  "tts": "Она желает тебе удачи. Проверь карманы.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_531fdd2e",
-  "speaker": "narrator",
-  "text": "He reads the board as if it were a will.",
-  "key": "hereadstheboardasifitwereawill",
-  "source": "city",
-  "tts": "He reads the board as if it were a will.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_531fdd2e_ru",
-  "speaker": "narrator",
-  "text": "He reads the board as if it were a will.",
-  "key": "ru:hereadstheboardasifitwereawill",
-  "source": "city:ru",
-  "tts": "Он читает доску имён как завещание.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
   "id": "npc_arena_f494a687",
@@ -3591,132 +3465,6 @@
   "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
  },
  {
-  "id": "npc_narrator_441a2688",
-  "speaker": "narrator",
-  "text": "He counts your fingers as he passes. One of the bodies waves.",
-  "key": "hecountsyourfingersashepassesoneofthebodieswaves",
-  "source": "city",
-  "tts": "He counts your fingers as he passes. One of the bodies waves.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_441a2688_ru",
-  "speaker": "narrator",
-  "text": "He counts your fingers as he passes. One of the bodies waves.",
-  "key": "ru:hecountsyourfingersashepassesoneofthebodieswaves",
-  "source": "city:ru",
-  "tts": "Проезжая мимо, он считает твои пальцы. Один из покойников машет рукой.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_c30e6937",
-  "speaker": "narrator",
-  "text": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
-  "key": "hedropsthebagbuttonsteethandyourowngloveheswearshefoundit",
-  "source": "city",
-  "tts": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_c30e6937_ru",
-  "speaker": "narrator",
-  "text": "He drops the bag: buttons, teeth and your own glove. He swears he found it.",
-  "key": "ru:hedropsthebagbuttonsteethandyourowngloveheswearshefoundit",
-  "source": "city:ru",
-  "tts": "Он роняет мешок: пуговицы, зубы и твоя перчатка. Клянётся, что нашёл.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_6cd0c6d6",
-  "speaker": "narrator",
-  "text": "You step on its tail. It spits out a tooth. You count yours, just in case.",
-  "key": "yousteponitstailitspitsoutatoothyoucountyoursjustincase",
-  "source": "city",
-  "tts": "You step on its tail. It spits out a tooth. You count yours, just in case.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_6cd0c6d6_ru",
-  "speaker": "narrator",
-  "text": "You step on its tail. It spits out a tooth. You count yours, just in case.",
-  "key": "ru:yousteponitstailitspitsoutatoothyoucountyoursjustincase",
-  "source": "city:ru",
-  "tts": "Ты наступаешь ей на хвост. Она выплёвывает зуб. На всякий случай ты считаешь свои.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_e474d0df",
-  "speaker": "narrator",
-  "text": "He refused to bleed for a year. It cost him a leg.",
-  "key": "herefusedtobleedforayearitcosthimaleg",
-  "source": "city",
-  "tts": "He refused to bleed for a year. It cost him a leg.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_e474d0df_ru",
-  "speaker": "narrator",
-  "text": "He refused to bleed for a year. It cost him a leg.",
-  "key": "ru:herefusedtobleedforayearitcosthimaleg",
-  "source": "city:ru",
-  "tts": "Он год отказывался пролить кровь. Это стоило ему ноги.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_be436122",
-  "speaker": "narrator",
-  "text": "Something down there is knocking. He keeps digging.",
-  "key": "somethingdownthereisknockinghekeepsdigging",
-  "source": "city",
-  "tts": "Something down there is knocking. He keeps digging.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_be436122_ru",
-  "speaker": "narrator",
-  "text": "Something down there is knocking. He keeps digging.",
-  "key": "ru:somethingdownthereisknockinghekeepsdigging",
-  "source": "city:ru",
-  "tts": "Внизу что-то стучит. Он продолжает копать.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_29f89f9d",
-  "speaker": "narrator",
-  "text": "Fresh today. He will not say what it was yesterday.",
-  "key": "freshtodayhewillnotsaywhatitwasyesterday",
-  "source": "city",
-  "tts": "Fresh today. He will not say what it was yesterday.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_29f89f9d_ru",
-  "speaker": "narrator",
-  "text": "Fresh today. He will not say what it was yesterday.",
-  "key": "ru:freshtodayhewillnotsaywhatitwasyesterday",
-  "source": "city:ru",
-  "tts": "Сегодня свежее. Чем оно было вчера, он не скажет.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_bbb0df76",
-  "speaker": "narrator",
-  "text": "They feed the hand every night. Tonight it closed one finger.",
-  "key": "theyfeedthehandeverynighttonightitclosedonefinger",
-  "source": "city",
-  "tts": "They feed the hand every night. Tonight it closed one finger.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_bbb0df76_ru",
-  "speaker": "narrator",
-  "text": "They feed the hand every night. Tonight it closed one finger.",
-  "key": "ru:theyfeedthehandeverynighttonightitclosedonefinger",
-  "source": "city:ru",
-  "tts": "Руку кормят каждую ночь. Сегодня она согнула палец.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
   "id": "npc_narrator_cea274a9",
   "speaker": "narrator",
   "text": "One finger is bent today. Yesterday it was not.",
@@ -3897,24 +3645,6 @@
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
-  "id": "npc_narrator_daa2ef6a",
-  "speaker": "narrator",
-  "text": "Forty years digging. Buries deeper than usual.",
-  "key": "fortyyearsdiggingburiesdeeperthanusual",
-  "source": "city",
-  "tts": "Forty years digging. Buries deeper than usual.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_daa2ef6a_ru",
-  "speaker": "narrator",
-  "text": "Forty years digging. Buries deeper than usual.",
-  "key": "ru:fortyyearsdiggingburiesdeeperthanusual",
-  "source": "city:ru",
-  "tts": "Копает сорок лет. Хоронит глубже обычного.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
   "id": "npc_digger_e7e2177b",
   "speaker": "digger",
   "text": "Dug it up by the old burial pit. A lock of four bones, three tries. Those who buried remember the order. I buried.",
@@ -4001,7 +3731,7 @@
   "text": "In the fresh grave. Sir Osric's leg. Bury it shallow, it is on top by morning. Deep, by spring.",
   "key": "ru:inthefreshgravesirosricslegburyitshallowitisontopbymorningdeepbyspring",
   "source": "city:ru",
-  "tts": "В свежей могиле. Нога сэра Осрика. Мелко зароешь, к утру сверху. Глубоко, к весне.",
+  "tts": "Нога сэра Осрика, в свежей могиле. Мелко зароешь, к утру вылезет. Глубоко, к весне.",
   "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
  },
  {
@@ -4883,7 +4613,7 @@
   "text": "Bragg explained the rules with this. Painfully. Now you do.",
   "key": "ru:braggexplainedtheruleswiththispainfullynowyoudo",
   "source": "city:ru",
-  "tts": "Брагг объяснял правила этим. Больно. Теперь объясняешь ты.",
+  "tts": "Этим Брагг объяснял правила. Больно. Теперь объясняешь ты.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
@@ -4973,7 +4703,7 @@
   "text": "Iskarn kept those who refused to bleed. There is someone in this piece of ice.",
   "key": "ru:iskarnkeptthosewhorefusedtobleedthereissomeoneinthispieceofice",
   "source": "city:ru",
-  "tts": "Искарн хранил тех, кто отказался течь. В этом куске льда кто-то есть.",
+  "tts": "Искарн хранил тех, кто отказался проливать кровь. В этом куске льда кто-то есть.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
@@ -5281,5 +5011,293 @@
   "source": "city:ru",
   "tts": "Кровопускание по расписанию. Пускают всех.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_arena_6adedfe4",
+  "speaker": "arena",
+  "text": "I read the list. I do not write it.",
+  "key": "ireadthelistidonotwriteit",
+  "source": "city",
+  "tts": "I read the list. I do not write it.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_arena_6adedfe4_ru",
+  "speaker": "arena",
+  "text": "I read the list. I do not write it.",
+  "key": "ru:ireadthelistidonotwriteit",
+  "source": "city:ru",
+  "tts": "Я читаю список. Составляю его не я.",
+  "voice": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ {
+  "id": "npc_tavern_471cf7cf",
+  "speaker": "tavern",
+  "text": "I pour exactly. I count in my head.",
+  "key": "ipourexactlyicountinmyhead",
+  "source": "city",
+  "tts": "I pour exactly. I count in my head.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_471cf7cf_ru",
+  "speaker": "tavern",
+  "text": "I pour exactly. I count in my head.",
+  "key": "ru:ipourexactlyicountinmyhead",
+  "source": "city:ru",
+  "tts": "Наливаю ровно. Считаю в уме.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_mine_bc871ade",
+  "speaker": "mine",
+  "text": "Quota first. Talk after.",
+  "key": "quotafirsttalkafter",
+  "source": "city",
+  "tts": "Quota first. Talk after.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_bc871ade_ru",
+  "speaker": "mine",
+  "text": "Quota first. Talk after.",
+  "key": "ru:quotafirsttalkafter",
+  "source": "city:ru",
+  "tts": "Сначала норма. Потом разговоры.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_chronicler_3b10c253",
+  "speaker": "chronicler",
+  "text": "Ink under my claws. One year missing from my books.",
+  "key": "inkundermyclawsoneyearmissingfrommybooks",
+  "source": "city",
+  "tts": "Ink under my claws. One year missing from my books.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_chronicler_3b10c253_ru",
+  "speaker": "chronicler",
+  "text": "Ink under my claws. One year missing from my books.",
+  "key": "ru:inkundermyclawsoneyearmissingfrommybooks",
+  "source": "city:ru",
+  "tts": "Когти у меня в чернилах. А одного года в книгах нет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_herald_dddf6069",
+  "speaker": "herald",
+  "text": "I can say anything in a cheerful voice. Even this.",
+  "key": "icansayanythinginacheerfulvoiceeventhis",
+  "source": "city",
+  "tts": "I can say anything in a cheerful voice. Even this.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_herald_dddf6069_ru",
+  "speaker": "herald",
+  "text": "I can say anything in a cheerful voice. Even this.",
+  "key": "ru:icansayanythinginacheerfulvoiceeventhis",
+  "source": "city:ru",
+  "tts": "Я что угодно скажу весёлым голосом. Даже это.",
+  "voice": "573e5163-59b3-4926-aab1-951ef2985f81"
+ },
+ {
+  "id": "npc_fortuna_1c4141dc",
+  "speaker": "fortuna",
+  "text": "I wish you luck. Now check your pockets.",
+  "key": "iwishyoulucknowcheckyourpockets",
+  "source": "city",
+  "tts": "I wish you luck. Now check your pockets.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_fortuna_1c4141dc_ru",
+  "speaker": "fortuna",
+  "text": "I wish you luck. Now check your pockets.",
+  "key": "ru:iwishyoulucknowcheckyourpockets",
+  "source": "city:ru",
+  "tts": "Желаю удачи. А теперь проверь карманы.",
+  "voice": "c3204739-4084-41a3-9dc5-c805b307ec18"
+ },
+ {
+  "id": "npc_sage_1822d940",
+  "speaker": "sage",
+  "text": "I read this board as if it were a will.",
+  "key": "ireadthisboardasifitwereawill",
+  "source": "city",
+  "tts": "I read this board as if it were a will.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_sage_1822d940_ru",
+  "speaker": "sage",
+  "text": "I read this board as if it were a will.",
+  "key": "ru:ireadthisboardasifitwereawill",
+  "source": "city:ru",
+  "tts": "Я читаю эту доску имён как завещание.",
+  "voice": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+ },
+ {
+  "id": "npc_doctor_f217c31c",
+  "speaker": "doctor",
+  "text": "Ten fingers. Good. Ignore the one waving from the cart: he waves at everybody.",
+  "key": "tenfingersgoodignoretheonewavingfromthecarthewavesateverybody",
+  "source": "city",
+  "tts": "Ten fingers. Good. Ignore the one waving from the cart: he waves at everybody.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_doctor_f217c31c_ru",
+  "speaker": "doctor",
+  "text": "Ten fingers. Good. Ignore the one waving from the cart: he waves at everybody.",
+  "key": "ru:tenfingersgoodignoretheonewavingfromthecarthewavesateverybody",
+  "source": "city:ru",
+  "tts": "Десять пальцев. Хорошо. А на того, что машет с телеги, не смотри: он всем машет.",
+  "voice": "472a562a-4c33-5114-8210-d6ffa1e4e2c5"
+ },
+ {
+  "id": "npc_thief_b1478ee3",
+  "speaker": "thief",
+  "text": "This bag? Not mine. That is, mine. The glove in it is yours, but I found it.",
+  "key": "thisbagnotminethatisminethegloveinitisyoursbutifoundit",
+  "source": "city",
+  "tts": "This bag? Not mine. That is, mine. The glove in it is yours, but I found it.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_b1478ee3_ru",
+  "speaker": "thief",
+  "text": "This bag? Not mine. That is, mine. The glove in it is yours, but I found it.",
+  "key": "ru:thisbagnotminethatisminethegloveinitisyoursbutifoundit",
+  "source": "city:ru",
+  "tts": "Мешок? Не мой. То есть мой. Перчатка в нём твоя, но я её нашёл.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_rat_05e89746",
+  "speaker": "rat",
+  "text": "Squeak! That was my tail.",
+  "key": "squeakthatwasmytail",
+  "source": "city",
+  "tts": "Squeak! That was my tail.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_rat_05e89746_ru",
+  "speaker": "rat",
+  "text": "Squeak! That was my tail.",
+  "key": "ru:squeakthatwasmytail",
+  "source": "city:ru",
+  "tts": "Пи! Это был мой хвост.",
+  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+ },
+ {
+  "id": "npc_knight_b69ff815",
+  "speaker": "knight",
+  "text": "I refused to bleed for a year. It cost me a leg.",
+  "key": "irefusedtobleedforayearitcostmealeg",
+  "source": "city",
+  "tts": "I refused to bleed for a year. It cost me a leg.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_b69ff815_ru",
+  "speaker": "knight",
+  "text": "I refused to bleed for a year. It cost me a leg.",
+  "key": "ru:irefusedtobleedforayearitcostmealeg",
+  "source": "city:ru",
+  "tts": "Я целый год отказывался проливать кровь. Это стоило мне ноги.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_digger_1e3fabff",
+  "speaker": "digger",
+  "text": "Hear the knocking down there? Ignore it. I do.",
+  "key": "heartheknockingdownthereignoreitido",
+  "source": "city",
+  "tts": "Hear the knocking down there? Ignore it. I do.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_1e3fabff_ru",
+  "speaker": "digger",
+  "text": "Hear the knocking down there? Ignore it. I do.",
+  "key": "ru:heartheknockingdownthereignoreitido",
+  "source": "city:ru",
+  "tts": "Слышишь, внизу стучит? Не обращай внимания. Я не обращаю.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_butcher_439ba53d",
+  "speaker": "butcher",
+  "text": "Buy or step aside. The meat is looking at you.",
+  "key": "buyorstepasidethemeatislookingatyou",
+  "source": "city",
+  "tts": "Buy or step aside. The meat is looking at you.",
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+ },
+ {
+  "id": "npc_butcher_439ba53d_ru",
+  "speaker": "butcher",
+  "text": "Buy or step aside. The meat is looking at you.",
+  "key": "ru:buyorstepasidethemeatislookingatyou",
+  "source": "city:ru",
+  "tts": "Бери или отойди. Мясо на тебя смотрит.",
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+ },
+ {
+  "id": "npc_cultist_096af10d",
+  "speaker": "cultist",
+  "text": "We feed the hand every night. Tonight it closed one finger.",
+  "key": "wefeedthehandeverynighttonightitclosedonefinger",
+  "source": "city",
+  "tts": "We feed the hand every night. Tonight it closed one finger.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_cultist_096af10d_ru",
+  "speaker": "cultist",
+  "text": "We feed the hand every night. Tonight it closed one finger.",
+  "key": "ru:wefeedthehandeverynighttonightitclosedonefinger",
+  "source": "city:ru",
+  "tts": "Мы кормим руку каждую ночь. Сегодня она согнула палец.",
+  "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+ },
+ {
+  "id": "npc_digger_fd015ce9",
+  "speaker": "digger",
+  "text": "Forty years I have been digging. I bury deeper than most.",
+  "key": "fortyyearsihavebeendiggingiburydeeperthanmost",
+  "source": "city",
+  "tts": "Forty years I have been digging. I bury deeper than most.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_fd015ce9_ru",
+  "speaker": "digger",
+  "text": "Forty years I have been digging. I bury deeper than most.",
+  "key": "ru:fortyyearsihavebeendiggingiburydeeperthanmost",
+  "source": "city:ru",
+  "tts": "Сорок лет копаю. Хороню глубже других.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_dungeon_44bd8ded",
+  "speaker": "dungeon",
+  "text": "I am not unkind and not kind. I am tired. Speak.",
+  "key": "iamnotunkindandnotkindiamtiredspeak",
+  "source": "city",
+  "tts": "I am not unkind and not kind. I am tired. Speak.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_dungeon_44bd8ded_ru",
+  "speaker": "dungeon",
+  "text": "I am not unkind and not kind. I am tired. Speak.",
+  "key": "ru:iamnotunkindandnotkindiamtiredspeak",
+  "source": "city:ru",
+  "tts": "Я не злая и не добрая. Я усталая. Говори.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
  }
 ]

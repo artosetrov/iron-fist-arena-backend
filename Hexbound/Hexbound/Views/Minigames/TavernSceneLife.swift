@@ -197,7 +197,7 @@ struct TavernKeeper {
 
     static let all: [TavernKeeper] = [
         TavernKeeper(id: "bragg-bonebreaker", dungeon: "training_camp", trophy: TavernTalk.t("Bragg's knuckle-duster", "Кастет Брагга"),
-                     line: TavernTalk.t("Bragg explained the rules with this. Painfully. Now you do.", "Брагг объяснял правила этим. Больно. Теперь объясняешь ты.")),
+                     line: TavernTalk.t("Bragg explained the rules with this. Painfully. Now you do.", "Этим Брагг объяснял правила. Больно. Теперь объясняешь ты.")),
         TavernKeeper(id: "lich-king-verath", dungeon: "desecrated_catacombs", trophy: TavernTalk.t("Verath's bone crown", "Костяная корона Верата"),
                      line: TavernTalk.t("Verath lay under the Remembering's feet and waited for thanks. He got you.", "Верат лёг под ноги Помнящему и ждал благодарности. Дождался тебя.")),
         TavernKeeper(id: "pyrox-the-eternal", dungeon: "volcanic_forge", trophy: TavernTalk.t("Pyrox's unfinished bone", "Недорезанная кость Пирокса"),
@@ -207,7 +207,7 @@ struct TavernKeeper {
         TavernKeeper(id: "magroth-the-molten-king", dungeon: "scorched_mines", trophy: TavernTalk.t("Magroth's helmet", "Каска Магрота"),
                      line: TavernTalk.t("Magroth stepped into the melt and never signed off. The helmet gave up first.", "Магрот шагнул в расплав и не сдал смену. Каска сдалась раньше.")),
         TavernKeeper(id: "iskarn-the-eternal", dungeon: "frozen_abyss", trophy: TavernTalk.t("Iskarn's ice", "Лёд Искарна"),
-                     line: TavernTalk.t("Iskarn kept those who refused to bleed. There is someone in this piece of ice.", "Искарн хранил тех, кто отказался течь. В этом куске льда кто-то есть.")),
+                     line: TavernTalk.t("Iskarn kept those who refused to bleed. There is someone in this piece of ice.", "Искарн хранил тех, кто отказался проливать кровь. В этом куске льда кто-то есть.")),
         TavernKeeper(id: "gyrrax-the-grand-engine", dungeon: "clockwork_citadel", trophy: TavernTalk.t("Gyrrax's cog", "Шестерня Гирракса"),
                      line: TavernTalk.t("Every turn of Gyrrax was one more day on the sand. This cog turns no more.", "Каждый оборот Гирракса был ещё одним днём на песке. Эта шестерня больше не крутится.")),
         TavernKeeper(id: "lumenar-the-heart-of-the-ray", dungeon: "realm_of_light", trophy: TavernTalk.t("Lumenar's lens", "Линза Люменара"),
