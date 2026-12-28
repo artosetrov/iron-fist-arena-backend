@@ -387,7 +387,7 @@ struct HubView: View {
                 case "hub_first_mine", "hub_mine_ready":
                     appState.mainPath.append(AppRoute.goldMine)
                 case "hub_unclaimed_rewards":
-                    appState.mainPath.append(AppRoute.dailyQuests)
+                    appState.openQuests()
                 default:
                     break
                 }

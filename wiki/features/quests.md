@@ -51,6 +51,8 @@ Daily-rotated quest set (e.g. "win 3 PvP, clear 2 dungeons") with progress track
 
 - `Hexbound/Hexbound/Views/Quests/DailyQuestsDetailView.swift` — quest list screen (2026-12-20: forged cards over `bg-quest-board`, the chest pinned on a forged panel — `Hexbound/CLAUDE.md` → *Daily quests*)
 
+- `Hexbound/Hexbound/Views/Quests/QuestBoardDone.swift` — the same screen once every quest and the chest are claimed (2026-12-28): the board with the paid notices, the sealed chest, the day's haul, the way to the Arena; pictures: `Views/Dev/QuestBoardPreviewView.swift`
+
 ### ViewModel
 
 - `Hexbound/Hexbound/Views/Quests/DailyQuestsViewModel.swift` — list state, claim action, bonus-unlock state

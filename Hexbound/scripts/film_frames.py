@@ -119,6 +119,36 @@ def life(folder: Path) -> None:
             picture(f"{folder.name}/life-{sheet + 1}.jpg", np.hstack([image for _, image in row]))
 
 
+# A ceremony that starts with its stop, and how many seconds of it are wanted.
+CEREMONIES = {"the board plays": 8.4}
+
+
+def ceremony(folder: Path) -> None:
+    marks_file, film = folder / "marks.json", folder / "walk.mp4"
+    if not marks_file.exists() or not film.exists():
+        return
+    clock = json.loads(marks_file.read_text())
+    for name, at in clock.get("marks", []):
+        if name not in CEREMONIES or "film" not in clock:
+            continue
+        start = at - clock["film"]
+        shot = frames(film, max(0.0, start - 0.5), start + CEREMONIES[name] + 1)
+        if not shot:
+            print(f"{folder.name}: no frames of {name} at {start:.1f} s of the film", flush=True)
+            continue
+        picked = []
+        for index in range(24):
+            wanted = start + index * CEREMONIES[name] / 23
+            _, image = min(shot, key=lambda one: abs(one[0] - wanted))
+            image = image.copy()
+            cv2.rectangle(image, (0, 0), (70, 30), (0, 0, 0), -1)
+            cv2.putText(image, f"{wanted - start:.1f}", (6, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.66, (255, 255, 255), 2, cv2.LINE_AA)
+            picked.append(image)
+        slug = name.replace(" ", "-")
+        for sheet in range(4):
+            picture(f"{folder.name}/{slug}-{sheet + 1}.jpg", np.hstack(picked[sheet * 6:(sheet + 1) * 6]))
+
+
 def stills(folder: Path) -> None:
     for file in sorted(folder.glob("*.jpg")):
         if file.name.startswith("00-"):
@@ -132,4 +162,5 @@ for phone_folder in sorted(Path(sys.argv[1]).iterdir()):
     if phone_folder.is_dir():
         life(phone_folder)
         gate(phone_folder)
+        ceremony(phone_folder)
         stills(phone_folder)

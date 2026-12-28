@@ -226,6 +226,8 @@ struct ForgedTag: View {
     var icon: String? = nil
     var ink: Color = DarkFantasyTheme.textSecondary
     var height: CGFloat = 26
+    /// For art with air of its own round it (the hourglass): a bigger square, the same tag.
+    var iconSide: CGFloat = 18
     /// A gem set before the word, in this colour (a look's rarity).
     var dot: Color? = nil
 
@@ -248,7 +250,7 @@ struct ForgedTag: View {
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: 18, height: 18)
+                    .frame(width: iconSide, height: iconSide)
             }
             Text(text)
                 .font(DarkFantasyTheme.itemSlotTab)
