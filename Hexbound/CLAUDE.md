@@ -371,6 +371,12 @@ The forged tree (2026-12-18, Art's "Talent tree" canvas) in `Views/Hero/Talents/
 - **Respec**: free once a week — `/passives/character` sends `free_respec_available` / `next_free_respec_at`; a free respec answers `gemsRemaining: 0`, so only the paid path updates gems.
 - **Art**: `python3 scripts/talent_tree_assets.py <masters>` cuts frames, banners and the backdrop (prompts and job ids: `docs/08_prompts/TALENT_TREE_PROMPTS.md`); glows, veins and the forge flash are code.
 
+### The dice (Hero → DICE)
+`Views/Hero/Dice/` (2026-12-28, Art: the tutorial on top belongs in the Book, and it must be seen that a rune is set).
+- **No rules on the tab**: one ribbon, "How Dice Work" (`WorldBookLink`), opens the Library on the Arena's page at the runes (`LoreHowTo.runesStep`). The sockets' line under each die stays: it says what to do next.
+- **A set rune is seen at once**: the stone falls on the face (`DiceTabViewModel.drop`), strikes with a ring and sparks, and the face stays lit in gold while a rune is in it. It lands on the tap when the server is sure to take it (`fits`, the same rules as `/api/dice/socket`), otherwise after the answer.
+- Pictures without a server: `DUEL_PREVIEW=dice`.
+
 ### Guided tutorial (за ручку)
 `GuideManager` + `GuideOverlayView` (`Tutorial/`, 2026-12-21, Art's canvas "Hexbound — Туториал за ручку"). Chapter I walks a new hero (no fights yet) hub → Arena → round 1 of the dice duel → shop. The overlay is a root layer (`HexboundApp`, over the ribbon, under the blocking overlays) and hides itself while a ceremony, a loader or the gate arrival is up.
 - **Anchors**: mark what a step lights with `.guideAnchor(GuideAnchorID.x)` (reports its global frame). Ids live in `GuideAnchorID`; a new step adds its anchor there. Put anchors on laid-out frames (not `offset`). An anchor that is also a `scrollTo` target is placed with spacers, never `.padding`: the scroll centres the padded box and misses. Anchors go outside `drawingGroup()` (the hub map's arena mark sits in an overlay over the flattened map).

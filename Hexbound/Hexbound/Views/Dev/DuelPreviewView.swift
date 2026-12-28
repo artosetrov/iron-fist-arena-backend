@@ -20,6 +20,7 @@ import SwiftUI
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
+/// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
 /// last seconds; empty = no Focus, so no window; crowd = the stands beside the table: a crit,
@@ -42,6 +43,8 @@ struct DuelPreviewView: View {
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
+    @State private var diceTab: DiceTabViewModel?
+    @State private var diceRules = false
 
     var body: some View {
         ZStack {
@@ -59,6 +62,11 @@ struct DuelPreviewView: View {
             }
             if let asks = statPoints {
                 NavigationStack { BuyStatPointsView(asksAtOnce: asks) }.id(asks)
+            }
+            if diceRules {
+                LoreLibraryView(opening: "arena", openingRule: LoreHowTo.runesStep)
+            } else if let diceTab {
+                ScrollView { DiceTabView(vm: diceTab).padding(.vertical, LayoutConstants.spaceMD) }
             }
             if let bindScreen {
                 NavigationStack {
@@ -92,6 +100,20 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("dice"), let character = appState.currentCharacter {
+                let tab = DiceTabViewModel(appState: appState, characterId: character.id)
+                tab.data = Self.diceLoadout(head: nil)
+                diceTab = tab
+                await Self.lateScreen("dice tab")
+                tab.data = Self.diceLoadout(head: "blade")
+                if let rune = tab.data?.rune("blade") { tab.drop(rune, kind: .attack, face: 0) }
+                try? await Task.sleep(for: .milliseconds(400))
+                Self.write("[tour] dice rune lands")
+                await Self.lateScreen("dice rune set")
+                diceRules = true
+                await Self.lateScreen("dice rules in the Book")
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("bind") {
@@ -234,6 +256,21 @@ struct DuelPreviewView: View {
                 pvpRating: 1000, pvpWins: 4, pvpLosses: 2
             )
         }
+    }
+
+    /// A warrior's dice at level 14: two sockets each, `head` on the first face of the attack die.
+    private static func diceLoadout(head: String?) -> DiceLoadoutResponse? {
+        let blade = head.map { "\"\($0)\"" } ?? "null"
+        let used = head == nil ? 1 : 2
+        let json = """
+        {"characterId":"mock","level":14,"class":"warrior","inMatch":false,
+         "faces":["head","head","chest","chest","legs","legs"],
+         "dice":{"atk":{"runes":[\(blade),null,"wrath",null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":20,"used":\(used),"landChance":\(Double(used) / 6)},
+                 "grd":{"runes":[null,null,null,null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":25,"used":0,"landChance":0}},
+         "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"nodeKey":"a"},
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"}]}
+        """
+        return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
     }
 
     /// Two bundled looks at made-up prices.

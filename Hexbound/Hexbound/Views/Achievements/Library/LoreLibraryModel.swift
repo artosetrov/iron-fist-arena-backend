@@ -175,6 +175,8 @@ final class LoreLibraryModel {
     var isStill = false
     /// A step of the rules the open page is asked to show (`LoreHowToSection`); 0 is their heading.
     var howToStep: Int?
+    /// The same, asked for from outside the Book: waits until the page has its rules.
+    var waitingRule: Int?
 
     private static let turned: Double = 104
 
