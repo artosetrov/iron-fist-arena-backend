@@ -933,7 +933,7 @@ struct OpenWorldView: View {
             if let boss, let asset = EnemyPortraitResolver.bossAsset(named: boss.asset) {
                 Image(asset).resizable().interpolation(.high).scaledToFit()
                     .colorMultiply(DarkFantasyTheme.worldChained)
-                    .shadow(color: tint.opacity(0.8), radius: 2)
+                    .shadow(color: tint.opacity(0.6), radius: 10)
             }
         } window: {
             WorldHallWindow(asset: WorldMap.windowAsset(for: id))
