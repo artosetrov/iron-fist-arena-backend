@@ -41,7 +41,7 @@ enum TavernLore {
             "Sometimes a cart rolls out of the old workings that nobody loaded.",
         ]),
         "gretta-the-gate-guard": Page(title: "Gretta, the Gate Guard", lead: "An old woman with a lantern. Not unkind and not kind: tired.", text: [
-            "She does not forbid and does not advise. ‘They know you as far as the catacombs. Past that you are just meat with a smell.’ Has anyone ever left for good? They have. He followed them, and then came back here. Angry. The belongings of the unidentified she takes to Snirk. It is not theft, it is procedure.",
+            "Look for her in the tavern, not at the gates. The gates are not locked: there is no need. She does not forbid and does not advise. ‘They know you as far as the catacombs. Past that you are just meat with a smell.’ Has anyone ever left for good? They have. He followed them, and then came back here. Angry. The belongings of the unidentified she takes to Snirk. It is not theft, it is procedure.",
         ]),
         "grotmund": Page(title: "Grotmund", lead: "Attendant to the Remembering. Innkeeper now. Takes bets on everyone and places none.", text: [
             "For forty Harvests he washed his fists and held his bone. For forty Harvests he watched people being broken and said nothing. At the forty-first he put the bone in the wrong palm.",
@@ -113,7 +113,8 @@ enum TavernLore {
         "tavern": Page(title: "Tavern", lead: "Kept by the man who washed the Remembering’s fists for forty Harvests.", text: [
             "Grotmund lets in those who are already being bet on. Until the sixth level the door is shut, and it is not rudeness: nobody bets on the nameless.",
             "His table is the slab he carried off from the Standing Stones by himself. On the top shelf is the bowl.",
-            "Finch sits here with his shells and Fortuna with her wheel. Both pay the landlord for the corner and both are sure they are cheating him.",
+            "Finch and Fortuna used to pay him for a corner, and both were sure they were cheating him. They have moved out. Now he lets the rooms upstairs: whoever has a bigger chest gets a bigger room. What is in the chest he does not count.",
+            "At the slab sits Gretta: the gates are not locked, there is no need, and the beer is here. Across from her Thorgul looks for hands. By the fire Sir Osric drinks to those nobody pours for.",
         ]),
         "the-age-of-the-fist": Page(title: "The Age of the Fist", lead: "Before people. Six of the First, and one who did not forget.", text: [
             "The First did not rule and did not create. They fought, because they had nothing else to do, and the world still carries the marks: a ridge in the north that used to be a spine, and a sea that remembers being beaten.",
@@ -233,7 +234,7 @@ enum TavernLore {
         "Sometimes a cart rolls out of the old workings that nobody loaded.": "Иногда из старых выработок выкатывается вагонетка, которую никто не грузил.",
         "Gretta, the Gate Guard": "Гретта, страж ворот",
         "An old woman with a lantern. Not unkind and not kind: tired.": "Старуха с фонарём. Не злая и не добрая: усталая.",
-        "She does not forbid and does not advise. ‘They know you as far as the catacombs. Past that you are just meat with a smell.’ Has anyone ever left for good? They have. He followed them, and then came back here. Angry. The belongings of the unidentified she takes to Snirk. It is not theft, it is procedure.": "Она не запрещает и не советует. «Тебя знают до катакомб. Дальше ты просто мясо с запахом». Уходил ли кто-нибудь насовсем? Уходили. Он шёл за ними, а потом возвращался сюда. Злой. Вещи неопознанных она относит Снирку. Это не воровство, это порядок.",
+        "Look for her in the tavern, not at the gates. The gates are not locked: there is no need. She does not forbid and does not advise. ‘They know you as far as the catacombs. Past that you are just meat with a smell.’ Has anyone ever left for good? They have. He followed them, and then came back here. Angry. The belongings of the unidentified she takes to Snirk. It is not theft, it is procedure.": "Искать её надо в таверне, а не у ворот. Ворота не заперты: незачем. Она не запрещает и не советует. «Тебя знают до катакомб. Дальше ты просто мясо с запахом». Уходил ли кто-нибудь насовсем? Уходили. Он шёл за ними, а потом возвращался сюда. Злой. Вещи неопознанных она относит Снирку. Это не воровство, это порядок.",
         "Grotmund": "Гротмунд",
         "Attendant to the Remembering. Innkeeper now. Takes bets on everyone and places none.": "Служка Помнящего. Теперь трактирщик. Принимает ставки на всех и не ставит ни на кого.",
         "For forty Harvests he washed his fists and held his bone. For forty Harvests he watched people being broken and said nothing. At the forty-first he put the bone in the wrong palm.": "Сорок Жатв он мыл ему кулаки и держал его кость. Сорок Жатв смотрел, как ломают людей, и молчал. На сорок первой положил кость не в ту ладонь.",
@@ -305,7 +306,8 @@ enum TavernLore {
         "Kept by the man who washed the Remembering’s fists for forty Harvests.": "Её держит тот, кто сорок Жатв мыл Помнящему кулаки.",
         "Grotmund lets in those who are already being bet on. Until the sixth level the door is shut, and it is not rudeness: nobody bets on the nameless.": "Гротмунд пускает тех, на кого уже ставят. До шестого уровня дверь закрыта, и это не грубость: на безымянных не ставит никто.",
         "His table is the slab he carried off from the Standing Stones by himself. On the top shelf is the bowl.": "Столом у него служит плита, которую он один унёс от Стоячих камней. На верхней полке стоит чаша.",
-        "Finch sits here with his shells and Fortuna with her wheel. Both pay the landlord for the corner and both are sure they are cheating him.": "Здесь сидят Финч со своими скорлупками и Фортуна с колесом. Оба платят хозяину за угол, и оба уверены, что его обманывают.",
+        "Finch and Fortuna used to pay him for a corner, and both were sure they were cheating him. They have moved out. Now he lets the rooms upstairs: whoever has a bigger chest gets a bigger room. What is in the chest he does not count.": "Финч и Фортуна раньше платили ему за угол, и оба были уверены, что его обманывают. Съехали. Теперь он сдаёт комнаты наверху: у кого больше сундук, у того больше комната. Что в сундуке, он не считает.",
+        "At the slab sits Gretta: the gates are not locked, there is no need, and the beer is here. Across from her Thorgul looks for hands. By the fire Sir Osric drinks to those nobody pours for.": "За плитой сидит Гретта: ворота не заперты, незачем, а пиво здесь. Напротив Торгул ищет руки. У огня сэр Осрик пьёт за тех, кому не наливают.",
         "The Age of the Fist": "Век Кулака",
         "Before people. Six of the First, and one who did not forget.": "До людей. Шестеро Первых и один, который не забывал.",
         "The First did not rule and did not create. They fought, because they had nothing else to do, and the world still carries the marks: a ridge in the north that used to be a spine, and a sea that remembers being beaten.": "Первые не правили и не творили. Они дрались, потому что больше им было нечем заняться, и мир до сих пор носит следы: хребет на севере, который был спиной, и море, которое помнит, как его били.",
