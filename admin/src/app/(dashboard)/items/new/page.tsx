@@ -1,6 +1,8 @@
 import { ItemEditorClient } from '../_components/item-editor-client'
+import { requireAdmin } from '@/lib/auth'
 
-export default function NewItemPage() {
+export default async function NewItemPage() {
+  await requireAdmin()
   return (
     <div className="space-y-6">
       <div>

@@ -3,8 +3,10 @@ import { getTablesSummary } from '@/actions/schema'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Database, ArrowRight } from 'lucide-react'
+import { requireAdmin } from '@/lib/auth'
 
 export default async function TablesPage() {
+  await requireAdmin()
   const tables = await getTablesSummary()
 
   return (

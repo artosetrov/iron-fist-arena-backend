@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Swords, Trophy, Zap } from 'lucide-react'
 import Link from 'next/link'
+import { requireAdmin } from '@/lib/auth'
 
 async function getMatchStats() {
   const now = new Date()
@@ -52,6 +53,7 @@ function formatDate(date: Date | string) {
 }
 
 export default async function MatchesPage() {
+  await requireAdmin()
   const [stats, matches] = await Promise.all([getMatchStats(), getMatches()])
 
   return (

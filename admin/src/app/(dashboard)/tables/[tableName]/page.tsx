@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { ArrowLeft } from 'lucide-react'
 import { TableClient } from './table-client'
 import { mapColumnToFieldType } from '@/types/schema'
+import { requireAdmin } from '@/lib/auth'
 
 interface PageProps {
   params: Promise<{ tableName: string }>
@@ -19,6 +20,7 @@ interface PageProps {
 }
 
 export default async function TablePage({ params, searchParams }: PageProps) {
+  await requireAdmin()
   const { tableName } = await params
   const sp = await searchParams
 

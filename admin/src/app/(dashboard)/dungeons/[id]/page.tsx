@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { DungeonEditor } from './dungeon-editor'
+import { requireAdmin } from '@/lib/auth'
 
 async function getDungeon(id: string) {
   return prisma.dungeon.findUnique({
@@ -25,6 +26,7 @@ export default async function DungeonEditorPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await requireAdmin()
   const { id } = await params
   const [dungeon, items] = await Promise.all([getDungeon(id), getItems()])
 

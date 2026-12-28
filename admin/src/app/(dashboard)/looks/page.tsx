@@ -4,12 +4,14 @@ import { getRealPlayerIds } from '@/lib/stats'
 import { count, fmt } from '@/lib/ru'
 import { Block, PageHead } from '@/components/hx/page'
 import { Sprite } from '@/components/hx/sprite'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Залы и рамки' }
 
 type Source = { kind: string; boss?: string; level?: number; currency?: string; price?: number; dungeonName?: string; dungeonSlug?: string; tierName?: string }
 
 export default async function LooksPage() {
+  await requireAdmin()
   const [owned, hidden] = await Promise.all([
     prisma.cosmetic.groupBy({ by: ['type', 'refId'], where: { userId: { in: await getRealPlayerIds() } }, _count: { _all: true } }),
     prisma.dungeon.findMany({ where: { isActive: false }, select: { slug: true } }),

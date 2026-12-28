@@ -4,12 +4,14 @@ import { prisma } from '@/lib/prisma'
 import { getRealPlayerIds } from '@/lib/stats'
 import { PageHead } from '@/components/hx/page'
 import { Sprite } from '@/components/hx/sprite'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Руны' }
 
 const TIER: Record<string, string> = { lesser: 'Малая', path: 'Руна пути', great: 'Великая' }
 
 export default async function RunesPage() {
+  await requireAdmin()
   const placed = await prisma.characterDieRune.groupBy({ by: ['runeKey'], _count: { _all: true }, where: { character: { userId: { in: await getRealPlayerIds() } } } })
   const uses = new Map(placed.map((p) => [p.runeKey, p._count._all]))
   const runes = GAME_FACTS.runes

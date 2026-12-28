@@ -154,6 +154,7 @@ python3 scripts/check_audio_levels.py  # take spread, true peak, level drift (ne
 git diff --check
 grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts' --include='*.prisma' | grep -v node_modules
 python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
+python3 scripts/check_admin_guards.py  # every admin page, route and action asks who is calling
 ```
 
 Then run the appropriate domain builds/tests for the surfaces you touched.

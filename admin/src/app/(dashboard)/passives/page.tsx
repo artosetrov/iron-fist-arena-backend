@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { PassivesClient } from './passives-client'
+import { requireAdmin } from '@/lib/auth'
 
 async function getPassiveData() {
   const [nodes, connections] = await Promise.all([
@@ -17,6 +18,7 @@ async function getPassiveData() {
 }
 
 export default async function PassivesPage() {
+  await requireAdmin()
   const { nodes, connections } = await getPassiveData()
   return (
     <div className="space-y-6">

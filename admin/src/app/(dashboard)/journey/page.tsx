@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getJourney, getScreens } from '@/lib/stats'
 import { SCREEN_RU, count, fmt } from '@/lib/ru'
 import { Bars, Block, PageHead } from '@/components/hx/page'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Путь новичка' }
 
@@ -11,6 +12,7 @@ const GOALS: Record<number, number> = { 1: 30, 7: 6, 30: 1.6 }
 const DAY_RU: Record<number, string> = { 1: 'На следующий день', 7: 'На 7-й день', 30: 'На 30-й день' }
 
 export default async function JourneyPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  await requireAdmin()
   const { p } = await searchParams
   const period = PERIODS.find(([id]) => id === p)?.[0] ?? '90'
   const [{ funnel, retention }, screens] = await Promise.all([getJourney(period === 'all' ? null : Number(period)), getScreens(30)])

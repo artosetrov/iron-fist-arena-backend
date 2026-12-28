@@ -2,8 +2,10 @@ import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { resolveImageForItem } from '@/lib/item-image-resolver'
 import { ItemEditorClient } from '../../_components/item-editor-client'
+import { requireAdmin } from '@/lib/auth'
 
 export default async function EditItemPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin()
   const { id } = await params
   const item = await prisma.item.findUnique({ where: { id } })
   if (!item) notFound()

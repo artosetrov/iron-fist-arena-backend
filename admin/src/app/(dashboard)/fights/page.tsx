@@ -5,6 +5,7 @@ import { CLASS_RU, count, fmt } from '@/lib/ru'
 import { Block } from '@/components/hx/page'
 import { Banner } from '@/components/hx/banner'
 import { hasSprite, Sprite } from '@/components/hx/sprite'
+import { requireAdmin } from '@/lib/auth'
 
 export const metadata = { title: 'Бои' }
 
@@ -17,6 +18,7 @@ const IN_CODE = [
 const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'grandmaster']
 
 export default async function FightsPage() {
+  await requireAdmin()
   const [{ arena, classes, ranks, stuck, dungeons }, { values }] = await Promise.all([getFights(), getBalanceState()])
   const bots = arena.total - arena.people
   const floor = (t: string) => (t === 'bronze' ? 0 : values[`pvp_ranks.${t}`])
