@@ -76,6 +76,30 @@
      "ru": "Их учат в Talents (1). Первое гнездо на кости атаки откроется на уровне 2, на кости защиты на уровне 4, всего до трёх на каждой. Переставить руну на другую грань можно даром (2), когда ты не в бою."
     },
     "ratio": 1.34
+   },
+   {
+    "pic": "duel-7",
+    "head": {
+     "en": "The colour is its power",
+     "ru": "Цвет говорит о силе"
+    },
+    "text": {
+     "en": "Nine powers: Ember burns and angers, Blood hits hard, Venom poisons, Shadow slips past, Arcane feeds Focus, Frost freezes, Stone holds the blow, Life heals and pricks, Storm strikes like lightning. The face shines in the colour of its rune, on the enemy's dice too: one look, and you know what is coming.",
+     "ru": "Стихий девять: Жар жжёт и злит, Кровь бьёт сильнее, Яд травит, Тень проскальзывает, Чары кормят Фокус, Иней морозит, Камень держит удар, Жизнь лечит и колет, Гроза бьёт как молния. Грань светится цветом своей руны, и у врага тоже: один взгляд, и ясно, чего ждать."
+    },
+    "ratio": 1.34
+   },
+   {
+    "pic": "duel-8",
+    "head": {
+     "en": "The mount is its rank",
+     "ru": "Оправа говорит о ранге"
+    },
+    "text": {
+     "en": "A raw crystal is a Lesser rune (1). A cut gem in bronze is a Path rune (2). Horns, claws and a skull are a Great rune (3): the strongest, and only one of them fits on a die.",
+     "ru": "Сырой кристалл: Малая руна (1). Огранённый камень в бронзе: руна Пути (2). Рога, когти и череп: Великая руна (3), самая сильная, и на кость встаёт только одна такая."
+    },
+    "ratio": 1.34
    }
   ],
   "tips": [
