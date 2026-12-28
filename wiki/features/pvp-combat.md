@@ -29,7 +29,7 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `POST /find-match`            — `backend/src/app/api/pvp/find-match/route.ts` — matchmaking search
 - `GET  /history`               — `backend/src/app/api/pvp/history/route.ts` — recent matches for player
 - `POST /match/start`           — `backend/src/app/api/pvp/match/start/route.ts` — start interactive match
-- `GET  /opponents`             — `backend/src/app/api/pvp/opponents/route.ts` — carousel opponent list
+- `GET  /opponents`             — `backend/src/app/api/pvp/opponents/route.ts` — carousel opponent list; rivals whose rated fights are over today stand behind the fresh ones
 - `POST /prepare`               — `backend/src/app/api/pvp/prepare/route.ts` — pre-fight state lock of the old fights: with `/resolve` and `/revenge/[id]` it answers only while dice combat is off, else 410 `OLD_FIGHT` (`backend/src/lib/game/old-fights.ts`)
 - `POST /resolve`               — `backend/src/app/api/pvp/resolve/route.ts` — final match resolution; emits `rating_change` plus absolute `rating_before` / `rating_after` for both PvP and bot fights (Combat V2 D-1, 2026-04-29)
 - `POST /revenge`               — `backend/src/app/api/pvp/revenge/route.ts` — rematch against recent opponent (`GET` lists open revenges with the rating the victim really lost; it was a hard 0)
@@ -42,6 +42,7 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `backend/src/lib/game/combat-simulator.ts` — round-by-round simulation
 - `backend/src/lib/game/combat-loader.ts` — load combat context (stats, actives, passives)
 - `backend/src/lib/game/elo.ts` — rating deltas
+- `backend/src/lib/game/rated-fights.ts` — how many fights a day with one rival move the rating; whom the arena offers last
 - `backend/src/lib/game/balance.ts` — combat constants (damage formulas, crit chance, etc.)
 
 ### Prisma models touched

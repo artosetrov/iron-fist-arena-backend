@@ -35,6 +35,7 @@ describe('a free rematch at the stamina gate', () => {
     prismaMock.character.findUnique.mockResolvedValue({
       id: 'c1', userId: 'u1', class: 'warrior', level: 2, maxHp: 200, currentHp: 200, lastHpUpdate: new Date(),
       currentStamina: 0, maxStamina: 180, lastStaminaUpdate: new Date(), freePvpToday: 3, freePvpDate: new Date(), user: {},
+      pvpWins: 1, pvpLosses: 1,
     })
     prismaMock.pvpMatch.findFirst.mockResolvedValue(null)
     prismaMock.pvpMatch.findUnique.mockResolvedValue({

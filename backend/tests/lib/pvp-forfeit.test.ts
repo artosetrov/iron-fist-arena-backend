@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/game/live-config', () => ({
-  getEloConfig: vi.fn(async () => ({ CALIBRATION_GAMES: 10, K_CALIBRATION: 48, K_DEFAULT: 32, MIN_RATING: 0 })),
+  getEloConfig: vi.fn(async () => ({ CALIBRATION_GAMES: 10, K_CALIBRATION: 48, K_DEFAULT: 32, MIN_RATING: 0, RATED_PER_RIVAL_PER_DAY: 3 })),
 }))
 
 import { FORFEIT_SINCE, forfeitAbandonedMatches, forfeitMatchNow } from '@/lib/game/pvp-forfeit'
 
-function makeDb(matches: unknown[]) {
+const OPENED = new Date('2026-12-28T09:00:00Z')
+/** `openedBefore`: fights with the same rival opened earlier that day. */
+function makeDb(matches: object[], openedBefore = 0) {
   const tx = {
-    $queryRaw: vi.fn(async () => [{ pvp_rating: 1000, pvp_calibration_games: 20 }]),
-    pvpMatch: { updateMany: vi.fn(async () => ({ count: 1 })) },
+    $queryRaw: vi.fn(async () => [{ pvp_rating: 1000, pvp_calibration_games: 20, user_id: 'user-1' }]),
+    pvpMatch: { updateMany: vi.fn(async () => ({ count: 1 })), count: vi.fn(async () => openedBefore) },
     character: { update: vi.fn(async () => ({})) },
     challenge: { updateMany: vi.fn(async () => ({ count: 1 })) },
     minigameSession: {
@@ -18,7 +20,7 @@ function makeDb(matches: unknown[]) {
     },
   }
   const db = {
-    pvpMatch: { findMany: vi.fn(async () => matches) },
+    pvpMatch: { findMany: vi.fn(async () => matches.map((match) => ({ playedAt: OPENED, player2: { userId: 'def-user' }, ...match }))) },
     $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
   }
   return { db: db as never, tx, raw: db }
@@ -101,6 +103,22 @@ describe('forfeitAbandonedMatches', () => {
     })
   })
 
+  it('costs the record and not the rating once the day\u2019s rated fights with the rival are over', async () => {
+    const { db, tx } = makeDb([{
+      id: 'm8', opponentType: 'pvp', matchType: 'ranked', player2Id: 'def-1', player2RatingBefore: 1000,
+      interactiveActives: { dice: { finished: false } },
+    }], 3)
+
+    expect(await forfeitAbandonedMatches(db, 'char-1')).toBe(1)
+    const closed = tx.pvpMatch.updateMany.mock.calls[0] as unknown as [{ data: Record<string, unknown> }]
+    expect(closed[0].data).toMatchObject({ status: 'completed', winnerId: 'def-1', loserId: 'char-1' })
+    expect(closed[0].data).not.toHaveProperty('player1RatingAfter')
+    expect(tx.character.update).toHaveBeenCalledWith({
+      where: { id: 'char-1' },
+      data: { pvpLosses: { increment: 1 }, pvpLossStreak: { increment: 1 }, pvpWinStreak: 0 },
+    })
+  })
+
   it('leaves a finished duel for /complete to settle with the real winner', async () => {
     const { db, raw } = makeDb([{
       id: 'm3', opponentType: 'pvp', player2Id: 'def-1', player2RatingBefore: 1000,
@@ -131,9 +149,9 @@ describe('forfeitAbandonedMatches', () => {
 })
 
 describe('forfeitMatchNow', () => {
-  function nowDb(match: unknown) {
+  function nowDb(match: object | null) {
     const { tx, raw } = makeDb([])
-    ;(raw.pvpMatch as Record<string, unknown>).findFirst = vi.fn(async () => match)
+    ;(raw.pvpMatch as Record<string, unknown>).findFirst = vi.fn(async () => match && { playedAt: OPENED, player2: { userId: 'def-user' }, ...match })
     return { db: raw as never, tx }
   }
 

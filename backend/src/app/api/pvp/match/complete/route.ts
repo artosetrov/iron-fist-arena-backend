@@ -10,6 +10,7 @@ import { freeRematchSpentToday, isCloseLoss, isRematchKind } from '@/lib/game/fr
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { rateLimit } from '@/lib/rate-limit'
 import { getKFactor } from '@/lib/game/elo'
+import { ratingMoves } from '@/lib/game/rated-fights'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
@@ -22,6 +23,7 @@ import {
   getBattlePassConfig,
   getTrainingXpDRConfig,
   getDungeonLapsConfig,
+  getEloConfig,
   getPvpLadderRanges,
 } from '@/lib/game/live-config'
 import {
@@ -540,6 +542,12 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       })
     }
 
+    // The day's first fights with one rival move the rating; the rest leave both where they are.
+    const rated = !isPve && await ratingMoves(prisma, {
+      id: match.id, playedAt: match.playedAt, player1Id: attacker.id,
+      attackerUserId: attacker.userId, rivalUserId: defender?.userId ?? null,
+    }, (await getEloConfig()).RATED_PER_RIVAL_PER_DAY)
+
     // ELO: for PvP, full K-factor symmetric calc. For bots, use a scaled-down
     // asymmetric change so grinding bots doesn't pump rating (matches the
     // original /pvp/resolve bot path: +30%k on win, -10%k on loss).
@@ -551,6 +559,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       // sitting at the player's own rating — +16 for every training dummy.
       newWinnerRating = attacker.pvpRating
       newLoserRating = attacker.pvpRating
+    } else if (!rated) {
+      newWinnerRating = attackerWon ? attacker.pvpRating : defenderProxy.pvpRating
+      newLoserRating  = attackerWon ? defenderProxy.pvpRating : attacker.pvpRating
     } else if (isBot) {
       const kFactor = await getKFactor(attacker.pvpCalibrationGames)
       const delta = attackerWon
@@ -731,7 +742,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     }
     // Dungeon bosses leave the PvP record alone: rating, calibration, wins,
     // losses, streaks and best rank are arena numbers.
-    if (!isPve) {
+    if (rated) {
       baseAttackerUpdate.pvpRating = attackerNewRating
       baseAttackerUpdate.pvpCalibrationGames = { increment: 1 }
     }
@@ -767,9 +778,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     // The defender's HP is left alone: they did not play this fight, and an
     // attack while they were away used to leave them unable to start one.
     const defenderUpdate: Record<string, unknown> = {
-      pvpCalibrationGames: { increment: 1 },
       currentXp: { increment: defenderPay.xp },
     }
+    if (rated) defenderUpdate.pvpCalibrationGames = { increment: 1 }
     if (!attackerWon) {
       defenderUpdate.pvpWins = { increment: 1 }
       defenderUpdate.pvpWinStreak = { increment: 1 }
@@ -820,14 +831,15 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     const finalizeResult = await prisma.$transaction(async (tx) => {
       // Both heroes' rows first, in one order whoever attacked whom. NO KEY: the
       // match row below points at them, and a stronger lock would wait for that.
-      const locked = await tx.$queryRaw<Array<{ id: string; first_win_date: Date | null }>>`
-        SELECT id, first_win_date FROM characters
+      const locked = await tx.$queryRaw<Array<{ id: string; first_win_date: Date | null; pvp_rating: number }>>`
+        SELECT id, first_win_date, pvp_rating FROM characters
          WHERE id IN (${attacker.id}, ${defender?.id ?? attacker.id}) ORDER BY id FOR NO KEY UPDATE`
+      const me = locked.find((row) => row.id === attacker.id)
       const res = await tx.pvpMatch.updateMany({
         where: { id: match_id, status: 'in_progress' },
         data: {
-          player1RatingAfter: attackerNewRating,
-          player2RatingAfter: defenderNewRating,
+          // A fight that left the ratings alone keeps the ones it was opened with: the history shows no change.
+          ...(rated || isPve ? { player1RatingAfter: attackerNewRating, player2RatingAfter: defenderNewRating } : {}),
           winnerId: winnerCharacterId,
           loserId: loserCharacterId,
           combatLog: JSON.parse(JSON.stringify(combat_log)) as Prisma.InputJsonValue,
@@ -845,7 +857,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       // match is among today's already, hence `alreadyIn`.
       const alreadyIn = 1
       if (
-        (firstWin && !isNewUtcDay(locked.find((row) => row.id === attacker.id)?.first_win_date ?? null)) ||
+        (firstWin && !isNewUtcDay(me?.first_win_date ?? null)) ||
+        // His rating moved while this fight was being counted: another fight of his, or an attack on him.
+        (rated && me && me.pvp_rating !== attacker.pvpRating) ||
         (defender && defenderShare > 0 && !(await defenseIsPaid(tx, defender.id, now, GOLD_REWARDS.DEFENDER_PAID_PER_DAY + alreadyIn))) ||
         (defender && isChallengeMatch && goldReward > 0 && !(await challengeIsPaid(tx, attacker.id, now, alreadyIn))) ||
         (defender && isChallengeMatch && defenderPay.gold > 0 && !(await challengeIsPaid(tx, defender.id, now, alreadyIn)))
@@ -1182,6 +1196,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         // the iOS view doesn't need to branch on opponent type.
         rating_before: attacker.pvpRating,
         rating_after: attackerNewRating,
+        // True: today's rated fights with this rival are over, so nobody's rating moved.
+        rating_rests: !isPve && !rated,
         first_win_bonus: firstWin,
         leveled_up: levelUpResult?.leveledUp ?? false,
         new_level: levelUpResult?.newLevel,

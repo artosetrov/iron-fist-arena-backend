@@ -6,8 +6,10 @@
 // Bots are virtual — they do NOT exist in the database.
 // =============================================================================
 
+import type { PrismaClient } from '@prisma/client'
 import type { CharacterStats, CharacterClassType } from './combat'
 import { emptyPassiveBonuses } from './passives'
+import { excludeOwnCharacters } from './pvp-opponent'
 import {
   BOT_ROSTER,
   rosterForClass,
@@ -30,6 +32,23 @@ export function isNpcBot(opponentId: string): boolean {
 /** Check if a player still qualifies for bot matches */
 export function shouldFaceBots(pvpWins: number, pvpLosses: number): boolean {
   return (pvpWins + pvpLosses) < NPC_FIGHT_THRESHOLD
+}
+
+/** Fewer real rivals than this, and /pvp/opponents fills the list with bots. */
+export const MIN_OPPONENTS = 3
+/** A newcomer's list lives on the phone while he fights through it: its last bot still answers. */
+const FIGHTS_FROM_ONE_LIST = 5
+
+/** Whether /pvp/opponents puts bots before this hero, or did a list ago. Nobody else can fight one. */
+export async function facesBots(
+  db: Pick<PrismaClient, 'character'>,
+  hero: { id: string; userId: string; pvpWins: number; pvpLosses: number },
+): Promise<boolean> {
+  if (hero.pvpWins + hero.pvpLosses < NPC_FIGHT_THRESHOLD + FIGHTS_FROM_ONE_LIST) return true
+  const rivals = await db.character.findMany({
+    where: excludeOwnCharacters(hero.id, hero.userId), select: { id: true }, take: MIN_OPPONENTS,
+  })
+  return rivals.length < MIN_OPPONENTS
 }
 
 // --- Bot stat scaling per fight number ---
