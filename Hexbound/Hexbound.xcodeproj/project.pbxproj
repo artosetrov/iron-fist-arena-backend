@@ -273,6 +273,9 @@
 		913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */; };
 		1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B9D87EF09A44C7431947A2 /* WorldStage.swift */; };
 		F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D4F /* WorldPins.swift */; };
+		F01CF01C0000000000000002 /* WorldFolk.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000001 /* WorldFolk.swift */; };
+		F01CF01C0000000000000004 /* WorldFolkKinds.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000003 /* WorldFolkKinds.swift */; };
+		F01CF01C0000000000000006 /* WorldFolkCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CF01C0000000000000005 /* WorldFolkCard.swift */; };
 		DEED00000000000000000002 /* WorldDeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEED00000000000000000001 /* WorldDeeds.swift */; };
 		CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4D00000000000000000001 /* WorldPlaceCard.swift */; };
 		F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94155929F5A6B6784683D50 /* WorldPointCard.swift */; };
@@ -1091,6 +1094,9 @@
 		C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldMap.swift; sourceTree = "<group>"; };
 		B5B9D87EF09A44C7431947A2 /* WorldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldStage.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D4F /* WorldPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPins.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000001 /* WorldFolk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolk.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000003 /* WorldFolkKinds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolkKinds.swift; sourceTree = "<group>"; };
+		F01CF01C0000000000000005 /* WorldFolkCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldFolkCard.swift; sourceTree = "<group>"; };
 		DEED00000000000000000001 /* WorldDeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldDeeds.swift; sourceTree = "<group>"; };
 		CA4D00000000000000000001 /* WorldPlaceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPlaceCard.swift; sourceTree = "<group>"; };
 		B94155929F5A6B6784683D50 /* WorldPointCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWorld/WorldPointCard.swift; sourceTree = "<group>"; };
@@ -2744,6 +2750,9 @@
 				C4BAFBC2A504D16DC99CA1B2 /* WorldMap.swift */,
 				B5B9D87EF09A44C7431947A2 /* WorldStage.swift */,
 				B94155929F5A6B6784683D4F /* WorldPins.swift */,
+				F01CF01C0000000000000001 /* WorldFolk.swift */,
+				F01CF01C0000000000000003 /* WorldFolkKinds.swift */,
+				F01CF01C0000000000000005 /* WorldFolkCard.swift */,
 				DEED00000000000000000001 /* WorldDeeds.swift */,
 				CA4D00000000000000000001 /* WorldPlaceCard.swift */,
 				B94155929F5A6B6784683D50 /* WorldPointCard.swift */,
@@ -3529,6 +3538,9 @@
 				913A7F6352EAD3FD5B8D472D /* WorldMap.swift in Sources */,
 				1BA836363198B7408BF568C6 /* WorldStage.swift in Sources */,
 				F7BD3A782217F1FF70C0C57C /* WorldPins.swift in Sources */,
+				F01CF01C0000000000000002 /* WorldFolk.swift in Sources */,
+				F01CF01C0000000000000004 /* WorldFolkKinds.swift in Sources */,
+				F01CF01C0000000000000006 /* WorldFolkCard.swift in Sources */,
 				DEED00000000000000000002 /* WorldDeeds.swift in Sources */,
 				CA4D00000000000000000002 /* WorldPlaceCard.swift in Sources */,
 				F7BD3A782217F1FF70C0C57D /* WorldPointCard.swift in Sources */,

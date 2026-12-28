@@ -5,6 +5,7 @@ using namespace metal;
 // `WorldRenderer`. Positions are world units: 1500 × 2000 over the painting.
 //
 // ground   map (colour) · mask (r water, g lava, b hex) · relief (r height, g waterfalls)
+// folk     whoever walks there and what lies about (`WorldFolk`): frames of `world-folk`
 // sprites  fires, snow, spores, embers, smoke, crows: one quad each
 //
 // The sky is the city's own (`WeatherClock`): its light, rain, ash and fog lie
@@ -254,4 +255,73 @@ fragment float4 worldSpriteFragment(SpriteVertex in [[stage_in]]) {
     // A flake of ash.
     float a = strength * (1 - smoothstep(0.7, 1.0, max(abs(in.local.x), abs(in.local.y))));
     return float4(rgb * a, a);
+}
+
+// MARK: - Whoever walks there
+
+// Mirrors `FolkSprite` in WorldFolk.swift.
+struct FolkSprite {
+    float2 position;    // the middle, world units
+    float2 half_;       // half its width and height, world units
+    float4 source;      // on the page, px: x, y, width, height; a width below 0 turns it round
+    float4 color;       // rgb, strength
+    float kind;         // 0 picture, 1 soft blot, 2 dot, 3 glow, 4 ring on the water
+    float angle;
+    float2 spare;
+};
+
+struct FolkVertex {
+    float4 position [[position]];
+    float2 local;
+    float2 uv;
+    float4 color [[flat]];
+    float4 light [[flat]];
+    float kind [[flat]];
+};
+
+vertex FolkVertex worldFolkVertex(uint id [[vertex_id]], uint index [[instance_id]],
+                                  constant WorldFrame &frame [[buffer(0)]],
+                                  constant FolkSprite *sprites [[buffer(1)]],
+                                  constant float2 &page [[buffer(2)]]) {
+    FolkSprite sprite = sprites[index];
+    float2 local = float2(id & 1 ? 1 : -1, id & 2 ? 1 : -1);
+    float2 arm = local * sprite.half_ * frame.zoom;
+    float c = cos(sprite.angle), s = sin(sprite.angle);
+    float2 screen = (sprite.position - frame.camera) * frame.zoom + frame.view * 0.5
+                    + float2(arm.x * c - arm.y * s, arm.x * s + arm.y * c);
+    float2 side = local * 0.5 + 0.5;
+    if (sprite.source.z < 0) { side.x = 1 - side.x; }
+    FolkVertex out;
+    out.position = float4(screen.x / frame.view.x * 2 - 1, 1 - screen.y / frame.view.y * 2, 0, 1);
+    out.local = local;
+    out.uv = (sprite.source.xy + side * abs(sprite.source.zw)) / page;
+    out.color = sprite.color;
+    // The light the land lies in, and the lightning: 1 on a clear night.
+    out.light = float4(frame.tint.rgb * (1 + 1.2 * frame.tint.a), 0);
+    out.kind = sprite.kind;
+    return out;
+}
+
+// Premultiplied: alpha 0 adds light, alpha 1 covers.
+fragment float4 worldFolkFragment(FolkVertex in [[stage_in]], texture2d<float> page [[texture(0)]]) {
+    // Sampled before any branch: the small copies need the neighbours. A shade sharper than
+    // the plain choice, or thin limbs melt at the everyday zoom.
+    float4 picture = page.sample(paint, in.uv, bias(-0.4));
+    float r = length(in.local);
+    float strength = in.color.a;
+    if (in.kind < 0.5) { return float4(picture.rgb * in.light.rgb, picture.a) * strength; }
+    if (in.kind < 1.5) {
+        float a = strength * max(0.0, 1 - r);
+        return float4(in.color.rgb * a, a);
+    }
+    if (in.kind < 2.5) {
+        float a = strength * (1 - smoothstep(0.7, 1.0, r));
+        return float4(in.color.rgb * in.light.rgb * a, a);
+    }
+    if (in.kind < 3.5) {
+        float glow = max(0.0, 1 - r);
+        return float4(in.color.rgb * strength * glow * glow, 0);
+    }
+    float a = strength * (1 - smoothstep(0.0, 0.09, abs(r - 0.9)));
+    return float4(in.color.rgb * a, a);
 }

@@ -45,6 +45,9 @@ struct WorldPins: View {
     let onPick: (WorldPin) -> Void
     let onPickSpot: (WorldSpot) -> Void
     let onGround: () -> Void
+    /// A finger on the land, world units, before anything else hears of it: somebody walks
+    /// there (`WorldFolk`), over a building's ground too. True when he has answered.
+    let onFolk: (CGPoint) -> Bool
     /// Back into the city through the painted gate.
     let onGate: () -> Void
 
@@ -52,13 +55,13 @@ struct WorldPins: View {
         ZStack(alignment: .topLeading) {
             Color.clear
                 .contentShape(Rectangle())
-                .onTapGesture(perform: onGround)
+                .onTapGesture { tap($0, from: .zero, else: onGround) }
                 .accessibilityHidden(true)
 
             Color.clear
                 .frame(width: WorldMap.gateBody.width * WorldStage.unit, height: WorldMap.gateBody.height * WorldStage.unit)
                 .contentShape(Rectangle())
-                .onTapGesture(perform: onGate)
+                .onTapGesture { tap($0, from: WorldMap.gateBody.origin, else: onGate) }
                 .position(ground(CGPoint(x: WorldMap.gateBody.midX, y: WorldMap.gateBody.midY)))
                 // VoiceOver has the "To the city" button.
                 .accessibilityHidden(true)
@@ -68,16 +71,18 @@ struct WorldPins: View {
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
                     // The thing itself stands on the card. A tap here meets the land and closes it.
-                    .opacity("spot-" + spot.id == selectedId ? 0 : 1)
+                    .opacity("spot-" + spot.id == selectedId ? 0 : 1 - 0.45 * closeness)
             }
 
             ForEach(pins) { pin in
-                Button { onPick(pin) } label: {
-                    Color.clear
-                        .frame(width: 190, height: 200)
-                        .contentShape(Rectangle())
+                Color.clear
+                .frame(width: Self.building.width, height: Self.building.height)
+                .contentShape(Rectangle())
+                .onTapGesture { point in
+                    let corner = CGPoint(x: pin.foot.x - Self.building.width / 2 / WorldStage.unit,
+                                         y: pin.foot.y - 60 - Self.building.height / 2 / WorldStage.unit)
+                    tap(point, from: corner) { onPick(pin) }
                 }
-                .buttonStyle(.plain)
                 // The building itself; the plate under it speaks for both.
                 .accessibilityHidden(true)
                 .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y - 60)))
@@ -85,7 +90,7 @@ struct WorldPins: View {
                 DungeonPlate(pin: pin, isFar: stage.isFar) { onPick(pin) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y + DungeonPlate.height / 2 / WorldStage.unit)))
-                    .opacity(pin.id == selectedId ? 0 : 1)
+                    .opacity(pin.id == selectedId ? 0 : 1 - 0.25 * closeness)
                     .allowsHitTesting(pin.id != selectedId)
 
                 if pin.isNext {
@@ -100,6 +105,18 @@ struct WorldPins: View {
         .frame(width: WorldMap.size.width * WorldStage.unit, height: WorldMap.size.height * WorldStage.unit)
         .opacity(stage.showsPins ? 1 : 0)
         .animation(.easeOut(duration: MotionConstants.normal), value: stage.showsPins)
+    }
+
+    /// The ground a dungeon's building stands on, pt.
+    private static let building = CGSize(width: 190, height: 200)
+
+    /// How close he has come to look at the small things: the names give way to them.
+    private var closeness: Double { WorldFolk.smooth(1.4, 1.9, Double(stage.zoom * WorldStage.unit)) }
+
+    /// `point` in a piece of the ground whose corner is at `corner`, world units.
+    private func tap(_ point: CGPoint, from corner: CGPoint, else action: () -> Void) {
+        let world = CGPoint(x: corner.x + point.x / WorldStage.unit, y: corner.y + point.y / WorldStage.unit)
+        if !onFolk(world) { action() }
     }
 
     private func ground(_ point: CGPoint) -> CGPoint {

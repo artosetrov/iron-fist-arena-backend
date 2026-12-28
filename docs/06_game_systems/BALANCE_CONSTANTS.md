@@ -393,6 +393,17 @@ A bot of middling skill (400 rides per plan): haul up at the first lift ≈ 45 g
 
 ---
 
+## Finds Beyond the Wall (2026-12-28)
+
+Shut until the `world_finds` feature flag opens it. Constants: `world-finds.ts`. Rules: ECONOMY_RULES R23.
+
+| Property | Value | Details |
+|----------|-------|---------|
+| Finds a day | 8 (`FINDS_A_DAY`) of 26 places | per account, dealt from the account and the UTC day |
+| A find | 0.05 arena wins of gold (`FIND_GOLD`) | 8 at level 1, 16 at level 30, 22 at level 50 |
+| A walker's coin | 0.03 (`WALKER_GOLD`) | the snag, the beetle, the crows: once a day each |
+| Gem | 1 a week per account | the week's first nest or block of ice, instead of gold |
+
 ## Deeds Beyond the Wall (2026-12-26)
 
 The mini-game every spot of the open world has (`WORLD_DEEDS_PROTOTYPE.md`). Shut until the `world_deeds` feature flag opens it; debug builds of the app only. Constants: `world-deeds.ts`. Rules: ECONOMY_RULES R20. Guard: `tests/economy/world-deeds-share.test.ts`.
