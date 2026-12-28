@@ -195,6 +195,18 @@ struct HeroDetailView: View {
             updateHeroHint()
             await SetBookStore.shared.load(appState)
         }
+        .task {
+            // Talents took seconds to appear when they were asked for only on
+            // their own tab (QA 2026-12-28).
+            guard talentVM == nil, let id = appState.currentCharacter?.id else { return }
+            let vm = PassiveTreeViewModel(
+                service: PassiveTreeService(appState: appState),
+                appState: appState,
+                characterId: id
+            )
+            talentVM = vm
+            await vm.load()
+        }
         .onChange(of: inventoryVM?.items.count) { _, _ in updateHeroHint() }
         .onChange(of: HeroPotion.count(in: appState.cachedInventory)) { _, _ in
             // A potion drunk from the widget leaves the bag too.

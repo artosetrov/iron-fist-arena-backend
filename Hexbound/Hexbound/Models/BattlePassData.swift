@@ -8,6 +8,8 @@ struct BattlePassData: Codable {
     var hasPremium: Bool
     var freeRewards: [BPReward]
     var premiumRewards: [BPReward]
+    /// Gems for this season's premium track (the server's price).
+    var premiumCostGems: Int? = nil
 
     var xpProgress: Double {
         guard xpToNext > 0 else { return 0 }

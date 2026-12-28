@@ -100,7 +100,15 @@ extension HeroDetailView {
             return dur < maxDur
         }
 
-        if !damagedItems.isEmpty {
+        // A thing works in full until it breaks at 0 and loses 1–3 of 100 a fight:
+        // the row asked for gold after every couple of fights (QA 2026-12-28). It
+        // waits for the first thing worn as far as the item card calls worn.
+        let isDue = damagedItems.contains { item in
+            guard let dur = item.durability, let maxDur = item.maxDurability, maxDur > 0 else { return false }
+            return Double(dur) / Double(maxDur) <= ItemDetailSheet.wornFraction
+        }
+
+        if isDue {
             let totalCost = damagedItems.reduce(0) { $0 + ($1.repairCost ?? 0) }
             let playerGold = char.gold
             let canAfford = playerGold >= totalCost

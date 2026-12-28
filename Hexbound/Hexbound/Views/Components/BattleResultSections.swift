@@ -632,17 +632,32 @@ extension BattleResultCardView {
         let m = RewardCardFrameMetrics.of(config.cardFamily, config.resolvedCardTier)
         let windowW = width * (1 - m.insetL - m.insetR)
         let artH = (windowW * artRatio).rounded()
-        return Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: ArenaSpoilsLayout.headerHeight)
-            .overlay(alignment: .bottom) {
-                BountyNotice(
-                    info: spoils,
-                    height: ArenaSpoilsLayout.noticeHeight(artHeight: artH),
-                    hung: showTitle,
-                    struck: showCross
-                )
+        let noticeH = ArenaSpoilsLayout.noticeHeight(artHeight: artH)
+        return VStack(spacing: LayoutConstants.spaceXS) {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: ArenaSpoilsLayout.headerHeight)
+                .overlay(alignment: .bottom) {
+                    BountyNotice(
+                        info: spoils,
+                        height: noticeH,
+                        hung: showTitle,
+                        struck: showCross
+                    )
+                }
+            // A win with loot on a small phone leaves the paper no room for the
+            // name: it stands under the notice instead (QA 2026-12-28).
+            if noticeH < ArenaSpoilsLayout.roomForName {
+                Text(spoils.rivalName)
+                    .font(DarkFantasyTheme.cardTitle)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .opacity(showTitle ? 1 : 0)
+                    // The notice speaks it already.
+                    .accessibilityHidden(true)
             }
+        }
     }
 
     @ViewBuilder

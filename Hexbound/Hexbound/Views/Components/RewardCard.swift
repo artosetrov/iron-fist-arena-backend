@@ -325,15 +325,20 @@ struct RewardCardArtPanel: View {
                     .offset(y: h * art.sink)
             }
         case let .avatar(skinKey, characterClass, seed):
-            AvatarImageView(
-                skinKey: skinKey,
-                characterClass: characterClass,
-                size: subjectHeight(h),
-                deterministicSeed: seed,
-                showsFallbackPlate: false
-            )
-                .scaleEffect(x: art.mirrored ? -1 : 1, y: 1)
-                .offset(y: h * art.sink)
+            // On a short card the crest and the title left a crumb of a hero
+            // between them, the top of a head (QA 2026-12-28): the scene alone
+            // reads better.
+            if h * (1 + art.sink) - crestReach >= RewardCardLayout.minimalHero {
+                AvatarImageView(
+                    skinKey: skinKey,
+                    characterClass: characterClass,
+                    size: subjectHeight(h),
+                    deterministicSeed: seed,
+                    showsFallbackPlate: false
+                )
+                    .scaleEffect(x: art.mirrored ? -1 : 1, y: 1)
+                    .offset(y: h * art.sink)
+            }
         case .none:
             EmptyView()
         }
