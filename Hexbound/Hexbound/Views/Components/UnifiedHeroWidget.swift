@@ -9,7 +9,8 @@ import SwiftUI
 /// - **Medallion:** the hero (the ring is his XP, the level on a shield, a red dot
 ///   for unspent stat points); a tap opens him. On his own screen (`place`) it is
 ///   the place he came from, named on a plate with the way back; a tap goes there.
-/// - **Counters:** gold / gems / stamina on the kit's smoke plates.
+/// - **Counters:** gold / gems / stamina on the kit's smoke plates; a tap opens the
+///   place where more is sold (`SoldCounter`).
 /// - **HP bar:** while he is wounded and has a potion, the flask stands at its end;
 ///   a tap drinks it (`HeroPotion`).
 ///
@@ -131,24 +132,24 @@ struct UnifiedHeroWidget: View {
     private var counters: some View {
         HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
             if showCurrencies {
-                MedallionCounter(
+                SoldCounter(goods: .gold, counter: MedallionCounter(
                     icon: "icon-gold",
                     text: MedallionCounter.short(inPurse(.gold, character.gold)),
                     color: DarkFantasyTheme.textGold,
                     label: "Gold \(character.gold.formatted())",
                     purse: isHome ? .gold : nil
-                )
+                ))
             }
             if showsGems {
-                MedallionCounter(
+                SoldCounter(goods: .gems, counter: MedallionCounter(
                     icon: "icon-gems",
                     text: MedallionCounter.short(inPurse(.gems, character.gems ?? 0)),
                     color: DarkFantasyTheme.cyan,
                     label: "Gems \(character.gems ?? 0)",
                     purse: isHome ? .gems : nil
-                )
+                ))
             }
-            MedallionCounter.stamina(of: character)
+            SoldCounter(goods: .stamina, counter: .stamina(of: character))
             // Alone in the row it stays a counter, not a rail.
             .frame(maxWidth: showCurrencies ? .infinity : LayoutConstants.medallionChipAloneWidth)
             if !showCurrencies { Spacer(minLength: 0) }

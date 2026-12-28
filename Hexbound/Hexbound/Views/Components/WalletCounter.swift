@@ -14,8 +14,7 @@ struct HeroPurse: View {
     var isWallet = false
     /// The hero whose stamina stands third in the row, where there is room for it.
     var staminaOf: Character? = nil
-    /// A tap leads to where more is sold: gold and gems to their shelves in The Hoard,
-    /// stamina to the shop's potions (Art, 2026-12-28).
+    /// A tap leads to where more is sold (`SoldCounter`).
     var opensShop = false
 
     @Environment(AppState.self) private var appState
@@ -27,16 +26,15 @@ struct HeroPurse: View {
                 counter(.gems, gems, icon: "icon-gems", color: DarkFantasyTheme.cyan, name: "Gems")
             }
             if let staminaOf {
-                sold(MedallionCounter.stamina(of: staminaOf), hint: "Opens the shop's potions") {
-                    appState.shopInitialTab = 3 // Potions
-                    appState.mainPath.append(AppRoute.shop)
-                }
+                let counter = MedallionCounter.stamina(of: staminaOf)
+                if opensShop { SoldCounter(goods: .stamina, counter: counter) } else { counter }
             }
         }
         // As wide as its numbers: in the header the counters share out the row.
         .fixedSize()
     }
 
+    @ViewBuilder
     private func counter(_ currency: FlightCurrency, _ amount: Int, icon: String, color: Color, name: String) -> some View {
         // The number waits for the coins still in the air.
         let shown = isWallet ? max(0, amount + (appState.currencyFlights.offset[currency] ?? 0)) : amount
@@ -48,31 +46,51 @@ struct HeroPurse: View {
             purse: isWallet ? currency : nil,
             rolls: true
         )
-        return sold(counter, hint: "Get more gold and gems") {
-            appState.mainPath.append(AppRoute.currencyPurchase(initialTab: currency == .gems ? 1 : 0))
-        }
-    }
-
-    @ViewBuilder
-    private func sold(_ counter: MedallionCounter, hint: String, open: @escaping () -> Void) -> some View {
         if opensShop {
-            // The plate is 30 pt, a finger needs `touchMin`: the touch reaches past it, the layout doesn't.
-            let reach = max(0, (LayoutConstants.touchMin - LayoutConstants.medallionChipHeight) / 2)
-            Button {
-                HapticManager.light()
-                SFXManager.shared.play(.uiTap)
-                open()
-            } label: {
-                counter
-                    .padding(.vertical, reach)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.vertical, -reach)
-            .accessibilityLabel(counter.label)
-            .accessibilityHint(hint)
+            SoldCounter(goods: currency == .gems ? .gems : .gold, counter: counter)
         } else {
             counter
+        }
+    }
+}
+
+// MARK: - A counter that leads to a purchase
+
+/// A tap on a counter opens the place where more of it is sold: gold and gems their
+/// shelves in The Hoard, stamina the shop's potions (Art, 2026-12-28).
+struct SoldCounter: View {
+    enum Goods { case gold, gems, stamina }
+
+    let goods: Goods
+    let counter: MedallionCounter
+
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        // The plate is 30 pt, a finger needs `touchMin`: the touch reaches past it, the layout doesn't.
+        let reach = max(0, (LayoutConstants.touchMin - LayoutConstants.medallionChipHeight) / 2)
+        Button(action: open) {
+            counter
+                .padding(.vertical, reach)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -reach)
+        .accessibilityLabel(counter.label)
+        .accessibilityHint(goods == .stamina ? "Opens the shop's potions" : "Get more gold and gems")
+    }
+
+    private func open() {
+        HapticManager.light()
+        SFXManager.shared.play(.uiTap)
+        switch goods {
+        case .gold:
+            appState.mainPath.append(AppRoute.currencyPurchase())
+        case .gems:
+            appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 1))
+        case .stamina:
+            appState.shopInitialTab = 3 // Potions
+            appState.mainPath.append(AppRoute.shop)
         }
     }
 }
