@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 from playwright.sync_api import sync_playwright
 from scipy.ndimage import gaussian_filter, zoom
 
@@ -572,6 +572,9 @@ def lit_veins(power, colour):
     layers = [((20, 6, 6), mask.point(lambda v: v * .75)), (colour, mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, v * 1.3)))]
     for ink, alpha in layers + [(tuple(int(c + (255 - c) * .3) for c in colour), mask)]:
         out.alpha_composite(Image.merge('RGBA', [Image.new('L', (side, side), c) for c in ink] + [alpha.convert('L')]))
+    # Only on the metal: the tile's corners are round and it does not fill its square.
+    tile = Image.open(art('dice-face-attack')[7:]).convert('RGBA').getchannel('A').resize((side, side))
+    out.putalpha(ImageChops.multiply(out.getchannel('A'), tile))
     b = io.BytesIO(); out.save(b, 'PNG')
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
