@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { GOLD_REWARDS, levelScaledReward } from '../../src/lib/game/balance'
 import {
-  DEED_MIN_SHARE, DEED_NOTCHES, WORLD_DEEDS, deedDayStart, deedPay, deedRound, deedShare, deedTable, parseDeedGo, worldDeed,
+  DEED_MIN_SHARE, DEED_NOTCHES, WORLD_DEEDS, deedPay, deedRound, deedShare, deedTable, parseDeedGo, worldDeed,
 } from '../../src/lib/game/world-deeds'
 
 const repo = path.resolve(__dirname, '../../..')
@@ -127,10 +127,6 @@ describe('the table the app is shown', () => {
     const shown = (level: number) => deedTable(level, new Set()).find((r) => r.id === 'tower')!
     expect(shown(20)).toMatchObject({ unlocked: false, ...deedPay(tower, 45) })
     expect(shown(50)).toMatchObject({ unlocked: true, ...deedPay(tower, 50) })
-  })
-
-  it('starts the day at UTC midnight', () => {
-    expect(deedDayStart(new Date('2026-12-26T23:59:59Z')).toISOString()).toBe('2026-12-26T00:00:00.000Z')
   })
 })
 

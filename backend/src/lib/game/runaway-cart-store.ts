@@ -3,12 +3,12 @@
  * Rules and numbers live in runaway-cart.ts.
  */
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { ACCOUNT_USES, claimAccountUse, MOST_USES_A_DAY, usesToday } from './account-day'
 import { grantRewardEntries } from './reward-grants'
 import { grantChestGear, type LootResponseItem } from './loot'
 import type { ItemPowerContext } from './item-balance'
 import {
   isGearTier,
-  rideDay,
   RIDE_GAME_TYPE,
   SECRET_CHEST_PITY,
   SECRET_CHEST_POTION,
@@ -57,8 +57,8 @@ export async function loadRideHistory(db: Reader, characterId: string): Promise<
 }
 
 /**
- * Rides the account has used today, all its heroes together: they share one
- * wallet. With `open`, rides still running count too, so several tunnels
+ * Rides the account has used today, whichever of its heroes rode: they share
+ * one wallet. With `open`, rides still running count too, so several tunnels
  * cannot be opened at once to get past the limit. A dropped ride costs nothing.
  */
 export async function countRidesToday(
@@ -67,14 +67,20 @@ export async function countRidesToday(
   now: Date,
   options: { open: boolean }
 ): Promise<number> {
-  const paid: Prisma.MinigameSessionWhereInput = { status: 'claimed', claimedAt: { gte: rideDay(now).start } }
-  return db.minigameSession.count({
-    where: {
-      gameType: RIDE_GAME_TYPE,
-      character: { userId },
-      OR: options.open ? [paid, { status: 'pending', expiresAt: { gt: now } }] : [paid],
-    },
+  const paid = await usesToday(db, userId, ACCOUNT_USES.mineRide, now)
+  if (!options.open) return paid
+  return paid + await db.minigameSession.count({
+    where: { gameType: RIDE_GAME_TYPE, character: { userId }, status: 'pending', expiresAt: { gt: now } },
   })
+}
+
+/**
+ * Writes a ride down against the account's day. The day's limit is asked when a
+ * ride opens; one that was let in is paid even if the day has turned since.
+ */
+export async function markRideUsed(tx: Prisma.TransactionClient, userId: string, now: Date): Promise<void> {
+  await tx.$queryRawUnsafe(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, userId)
+  await claimAccountUse(tx, userId, ACCOUNT_USES.mineRide, MOST_USES_A_DAY, now)
 }
 
 export interface SecretChest {

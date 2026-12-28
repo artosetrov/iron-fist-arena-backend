@@ -4,7 +4,7 @@
 
 ## One-liner
 
-On first launch of each new game-day, players see a popup awarding the day's reward and advancing their streak position.
+On first launch of each new game-day, players see a popup awarding the day's reward and advancing their streak position. The tribute is the account's: one a day, one ladder for all its heroes (2026-12-28).
 
 ## Status
 
@@ -27,13 +27,14 @@ On first launch of each new game-day, players see a popup awarding the day's rew
 
 ### Business logic
 
-- `backend/src/lib/game/daily-login.ts` — streak rotation, day-boundary check, reward grant
-- Day-boundary reference: server UTC midnight (or configured zone) — NOT client time
+- `backend/src/lib/game/daily-login.ts` — the 20 h claim window, the 48 h streak, `loadTribute` (where the account stands, for whichever hero asks) and `takeTribute` (claims it and moves every hero's row on)
+- `backend/src/lib/game/account-day.ts` — the account's mark of the last claim
+- Time reference: the server's clock, hours since the last claim — NOT client time
 
 ### Prisma models touched
 
-- `DailyLoginReward` (line 877) — per-character streak state: position in calendar, last claim date
-- `Character` back-relation → `dailyLoginRewards`
+- `DailyLoginReward` — a row per hero, all of an account's kept alike: position in the calendar, streak, last claim date
+- `MilestoneClaim` — the account's mark (`ACCOUNT_DAY.tribute`): when the tribute was last taken
 
 ### Balance constants
 
@@ -82,7 +83,8 @@ On first launch of each new game-day, players see a popup awarding the day's rew
 
 ## Tests / fixtures
 
-- No dedicated backend daily-login test file is checked in today; verify runtime behavior against the two live routes plus `daily-login.ts`.
+- `backend/tests/api/daily-login.test.ts` — one tribute per account, one ladder, claims after a hero is gone
+- `backend/tests/lib/account-day.test.ts` — the account's daily marks
 
 ## Related features
 
