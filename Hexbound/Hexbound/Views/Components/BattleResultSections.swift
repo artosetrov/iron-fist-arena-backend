@@ -580,9 +580,12 @@ extension BattleResultCardView {
         } label: {
             if let caption = button.caption {
                 VStack(spacing: 0) {
+                    // Two lines on a plate made for one: both a step smaller,
+                    // or the lower one stands on the plate's rim.
                     Text(button.title)
+                        .font(DarkFantasyTheme.buttonLabelCompact)
                     Text(caption)
-                        .font(DarkFantasyTheme.body)
+                        .font(DarkFantasyTheme.uiLabel)
                         .tracking(0)
                         .opacity(0.8)
                 }
