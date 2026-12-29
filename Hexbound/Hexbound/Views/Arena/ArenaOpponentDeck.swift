@@ -29,6 +29,7 @@ protocol ArenaRival {
     var pvpWins: Int { get }
     var pvpLosses: Int { get }
     var odds: RivalOdds? { get }
+    var isBot: Bool? { get }
 }
 
 extension Opponent: ArenaRival {}
@@ -105,6 +106,7 @@ struct ArenaOpponentDeck: View {
     /// Tap on the card in the middle (opens the comparison).
     let onTapCurrent: () -> Void
 
+    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let space = "arena-deck"
 
@@ -132,6 +134,9 @@ struct ArenaOpponentDeck: View {
                         .onTapGesture { tap(opponent.id) }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
+                        .accessibilityActions {
+                            if opponent.isBot == true { Button("What the eye means") { appState.openBotEyePage() } }
+                        }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
                                 .scaleEffect(phase.isIdentity ? 1 : 0.84)
@@ -318,8 +323,10 @@ struct ArenaDeckCard: View {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
-                // 6. A bot or a living player, on the frame's lower rail.
-                OwnerTag(isBot: opponent.isBot)
+                // 6. A bot's eye, on the frame's lower rail.
+                BotEyeButton(isBot: opponent.isBot, size: 34)
+                    // On a card at the side a tap brings the card to the middle.
+                    .allowsHitTesting(isCurrent)
                     .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
@@ -329,7 +336,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName)\(OwnerTag.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(BotEye.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -383,6 +390,8 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // The deck's card has only the eye; a profile says it on its own line.
+            if onClose != nil, opponent.isBot == true { BotEyeNote() }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)

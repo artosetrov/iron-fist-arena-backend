@@ -31,7 +31,7 @@ import SwiftUI
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
-/// `owners`, the same way: BOT and PLAYER on the arena's cards, the duel's, the ladder and a profile.
+/// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -66,6 +66,7 @@ struct DuelPreviewView: View {
     @State private var title: TitlePose?
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
+    @State private var eyePage = false
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -109,6 +110,7 @@ struct DuelPreviewView: View {
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if eyePage { LoreLibraryView(opening: BotEye.page) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -156,7 +158,7 @@ struct DuelPreviewView: View {
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("owners") {
-                for page in 0..<3 {
+                for page in 0..<4 {
                     ownerPage = page
                     await wait(4)
                     await hold("owners \(page)")
@@ -169,6 +171,10 @@ struct DuelPreviewView: View {
                     await hold("owners \(id)")
                 }
                 rival = nil
+                // The page is read from the live site.
+                eyePage = true
+                await wait(10)
+                await hold("owners page")
                 return stop("end")
             }
             if Self.scenes.contains("purse-low") {
@@ -936,17 +942,22 @@ struct DuelPreviewView: View {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
                 Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
             }
-            LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
-                ForEach(rivals) { rival in
-                    if page == 0 {
-                        ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
-                            .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
-                    } else {
-                        DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+            if page == 3, let bot = rivals.first {
+                ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+            } else {
+                LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
+                    ForEach(rivals) { rival in
+                        if page == 0 {
+                            ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
+                                .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
+                        } else {
+                            DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+                        }
                     }
                 }
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
         }
     }
 
