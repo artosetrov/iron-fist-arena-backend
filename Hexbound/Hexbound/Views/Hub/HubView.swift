@@ -260,9 +260,12 @@ struct HubView: View {
 
                 // One banner at a time: two of them hid the moon and the roofs
                 // (QA 2026-12-24). A rival waiting for an answer goes first, then
-                // a reward ready to take, then the day's bonus.
+                // a reward ready to take, then the day's bonus. Before all of them:
+                // a call to a live duel, which rings only while its fuse burns.
                 Group {
-                    if !cache.incomingChallenges.isEmpty {
+                    if let call = LiveDuelCenter.shared.call {
+                        LiveCallBanner(call: call)
+                    } else if !cache.incomingChallenges.isEmpty {
                         BattleInviteBanner()
                     } else if appState.cachedTypedQuests?.contains(where: \.canClaim) == true {
                         QuestRewardWidget()

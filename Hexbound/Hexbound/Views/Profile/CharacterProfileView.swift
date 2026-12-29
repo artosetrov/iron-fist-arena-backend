@@ -430,11 +430,25 @@ struct CharacterProfileView: View {
         let targetId = characterId
         Task {
             do {
-                _ = try await ChallengeService.shared.sendChallenge(
+                let sent = try await ChallengeService.shared.sendChallenge(
                     characterId: charId,
                     targetId: targetId,
                     message: nil
                 )
+                // In the game right now: the call rings on their screen. Wait for
+                // the answer at the curtain; taken up, the duel is fought live.
+                if sent.defenderOnline == true {
+                    LiveDuelCenter.waitForAnswer(
+                        appState: appState,
+                        isDiceOn: cache.interactiveCombatEnabled,
+                        challengeId: sent.id,
+                        rivalId: targetId,
+                        rival: DuelRivalHint(name: profile?.characterName ?? characterName,
+                                             level: profile?.level ?? 1,
+                                             characterClass: profile?.characterClass ?? .warrior,
+                                             avatar: profile?.avatar)
+                    )
+                }
             } catch {
                 self.challengeSent = false
                 self.appState.showToast(

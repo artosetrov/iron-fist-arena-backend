@@ -50,6 +50,16 @@
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |
 | POST | /pvp/match/forfeit | Yes | Leave an arena duel: settled as a loss now (rating down, no rewards) |
+| POST | /pvp/live/presence | Yes | Live duels: "I am in the game"; who calls me now, and what became of a challenge I wait on |
+| POST | /pvp/live/join | Yes | Live duels: sit down at a table that keeps my chair |
+| POST | /pvp/live/decline | Yes | Live duels: not now; the caller fights my shadow at once |
+| POST | /pvp/live/solo | Yes | Live duels: the owner stops waiting; the shadow takes the chair |
+| GET | /pvp/live/state?match_id= | Yes | Live duels: the table from my seat (shape of `/pvp/match/start`) |
+| POST | /pvp/live/act | Yes | Live duels: the round's one die change, hidden until the clash |
+| POST | /pvp/live/lock | Yes | Live duels: FIGHT; the round is fought when both have said it |
+| GET | /pvp/live/round?match_id=&round= | Yes | Live duels: what became of a round |
+| POST | /pvp/live/leave | Yes | Live duels: the far seat gets up; its shadow fights on |
+| POST | /pvp/live/result | Yes | Live duels: how it ended, from my seat |
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
 
@@ -107,6 +117,27 @@ Resolves ONE round: the player's attack against the opponent, then (if opponent 
 - **Contract note**: `/pvp/strike` now returns `409 Player-vs-player opponent missing` if the row does not actually have a `player2Id`, instead of falling through a null-opponent path.
 - **Rate limit**: IP-based via `rateLimit('pvp:strike:' + ip, ...)`.
 - **Round cap**: `MAX_ROUNDS = 15` — match auto-finishes at round cap if neither player has fallen.
+
+#### Live duels (`/pvp/live/*`)
+
+A challenge or a friend's duel fought by both players. What it is and why: `docs/06_game_systems/LIVE_DUELS.md`. Rules: `lib/game/live-duel.ts`. Every answer is read from the caller's own seat: he is `attacker` and `dice.p`, whoever opened the duel.
+
+- **Opening one**: `/pvp/match/start` with `live: true` beside `challenge_id` or `friend_code`. If the rival was seen in the last 15 s a chair is kept and the answer carries `live`; otherwise the duel is the plain one and `live` is absent. Any other fight ignores the flag.
+- **`live`** in every answer: `{ seat: "p" | "o", joined, shadow: null | "absent" | "declined" | "left", locked, rival_locked, round_ms, join_ms, over: null | "finished" | "walkout" | "expired" }`. `p` opened the duel, `o` was called to it. `shadow`: the server throws for the far seat.
+- **`POST /pvp/live/presence`** `{ character_id, watch_challenge? }` → `{ calls, watch, every_ms }`. Marks the hero in the game (written at most once in 4 s). `calls[]`: `{ id, type: "table" | "challenge", kind: "friendly" | "challenge", match_id, challenge_id, from: { id, character_name, class, origin, level, avatar, pvp_rating }, ms_left }`. `table`: a duel keeps his chair, join it. `challenge`: sent in the last 45 s by somebody still in the game; accept it with `/pvp/match/start { challenge_id, live: true }`. `watch`: `{ status, match_id, rival_online }` for a challenge the caller sent, null for anybody else's. 90/min.
+- **`POST /pvp/live/join`** `{ match_id }` → the table (shape of `/pvp/match/start` plus `live`). Far seat only. `409 LIVE_GONE`: the shadow has the chair.
+- **`POST /pvp/live/decline`** `{ match_id }` → `{ declined: true }`. Far seat, before sitting down.
+- **`POST /pvp/live/solo`** `{ match_id }` → the table. Owner only, while the chair is kept.
+- **`GET /pvp/live/state?match_id=`** → the table. Also moves the clock: a chair kept too long goes to the shadow.
+- **`POST /pvp/live/act`** `{ match_id, round, action }` → `{ face, dice, live }`. As `/pvp/dice/act`, but the change is the caller's alone until the clash. `409` with `dice`: refused, or the round has moved on.
+- **`POST /pvp/live/lock`** `{ match_id, round, action? }` → `{ resolved: false, round, live }` while the other one chooses, else `{ resolved: true, round, events, dice, match_finished, winner_id, resync, live }` (shape of `/pvp/dice/resolve`). The rival's change comes first among `events`, as `{ t: "act", side: "o" }`. `resync: true`: the table has gone further than this round, show `dice` and replay nothing. Repeating it for a fought round answers that round.
+- **`GET /pvp/live/round?match_id=&round=`** → the same two answers. Moves the clock: a round out of time is fought for whoever asks.
+- **`POST /pvp/live/leave`** `{ match_id }` → `{ left: true }`. Far seat only; the owner leaves with `/pvp/match/forfeit`.
+- **`POST /pvp/live/result`** `{ match_id }` → `{ pending: true }` until the duel is settled and the caller's letter written, then the `CombatData` of `/pvp/match/complete` with the caller as `player`. Pays nothing: it reads.
+- **Settling**: `/pvp/match/complete` as always. Called from the far seat it settles in the owner's name and answers `{ settled: true }`.
+- **`/pvp/dice/act`, `/pvp/dice/resolve`, `/pvp/dice/focus-potion`** refuse a live duel: `409 LIVE_MATCH`.
+- **`409 LIVE_BUSY`**: both fighters wrote at once four times over; ask again.
+- **Also**: `POST /social/challenges` (send) answers `challenge.defenderOnline`; `GET /social/duel-link` answers `hero.online`.
 
 #### `POST /pvp/match/forfeit`
 The player left an arena duel (pvp / bot): it is closed as a loss at once — same Elo as `/complete` (bot loss 10 %), losses and loss streak up, win streak reset, no gold or XP (`lib/game/pvp-forfeit.ts`, `forfeitMatchNow`).

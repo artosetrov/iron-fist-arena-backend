@@ -757,7 +757,9 @@ class GuildHallViewModel {
 
     private var sendingChallengeTargetId: String?
 
-    func sendChallenge(targetId: String, message: String? = nil) -> ActionResult {
+    /// `rival`: who is called, for the wait at the curtain when they are in the
+    /// game right now (a live duel); without it the challenge is only sent.
+    func sendChallenge(targetId: String, message: String? = nil, rival: DuelRivalHint? = nil) -> ActionResult {
         guard sendingChallengeTargetId == nil else { return .success } // prevent double-tap
         sendingChallengeTargetId = targetId
         HapticManager.light()
@@ -766,16 +768,30 @@ class GuildHallViewModel {
             guard let self else { return }
             defer { self.sendingChallengeTargetId = nil }
             do {
-                _ = try await self.challengeService.sendChallenge(
+                let sent = try await self.challengeService.sendChallenge(
                     characterId: self.characterId,
                     targetId: targetId,
                     message: message
                 )
+                self.waitIfOnline(sent, rivalId: targetId, rival: rival)
             } catch {
                 self.actionError = "Failed to send challenge"
             }
         }
         return .success
+    }
+
+    /// The one called is in the game right now: wait for the answer at the
+    /// curtain. Taken up, the duel is fought live (`LiveDuelCenter`).
+    private func waitIfOnline(_ sent: SentChallengeInfo, rivalId: String, rival: DuelRivalHint?) {
+        guard sent.defenderOnline == true, let rival else { return }
+        LiveDuelCenter.waitForAnswer(
+            appState: appState,
+            isDiceOn: cache?.interactiveCombatEnabled ?? true,
+            challengeId: sent.id,
+            rivalId: rivalId,
+            rival: rival
+        )
     }
 
     /// Count of pending outgoing challenges (for daily limit display)
@@ -905,7 +921,7 @@ class GuildHallViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.challengeService.sendChallenge(
+                let sent = try await self.challengeService.sendChallenge(
                     characterId: self.characterId,
                     targetId: warrior.id,
                     message: nil
@@ -913,6 +929,9 @@ class GuildHallViewModel {
                 if let stamina = self.appState.currentCharacter?.currentStamina {
                     self.appState.currentCharacter?.currentStamina = max(0, stamina - staminaCost)
                 }
+                self.waitIfOnline(sent, rivalId: warrior.id, rival: DuelRivalHint(
+                    name: warrior.name, level: max(1, warrior.level),
+                    characterClass: warrior.characterClass, avatar: warrior.avatar))
                 self.appState.showToast(
                     "Challenge Sent",
                     subtitle: "\(warrior.name) has 24h to respond",

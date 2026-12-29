@@ -21,6 +21,7 @@ import { TRAITS, TRAIT_ROUNDS, type TraitKey, type WeaponTrait } from './weapon-
 import type { GearPower, GearSlot } from './gear-effects'
 import { broodSet, NOBODY_DAMAGE, ROT_ROUNDS, type BroodEffect, type SetPower } from './brood-sets'
 import type { SeededRng } from './combat'
+import type { LiveDuel } from './live-duel'
 import { RUNE_PARAMS as RP, runeSlug } from './runes'
 
 export type Zone = 'head' | 'chest' | 'legs'
@@ -135,6 +136,11 @@ export interface DiceState {
   focusPotion?: { price: number; used: boolean } | null
   /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
   courage?: { hero_blow: number; foe_blow: number }
+  /**
+   * Both fighters sit at this table and throw for themselves (live-duel.ts).
+   * Absent in every other fight: there `o` is thrown by the server.
+   */
+  live?: LiveDuel
 }
 
 export interface SideInit {
@@ -551,15 +557,18 @@ const FACES = [0, 1, 2, 3, 4, 5]
  * player's guard die showed face f. Same math as `previewStrike` on the
  * visible roll with one face swapped (Omen re-checked), so the client never
  * re-derives the rules. The AI's hidden action is not in `s.roll`, so this
- * shows nothing the plain preview doesn't.
+ * shows nothing the plain preview doesn't. `seat` is whose dice are "the
+ * player's": the second fighter of a live duel reads the same grid from the
+ * far side of the table.
  */
-export function previewFaces(s: DiceState) {
-  const withP = (die: 'a' | 'd', face: number): DiceState => ({ ...s, roll: { ...s.roll, p: { ...s.roll.p, [die]: face } } })
+export function previewFaces(s: DiceState, seat: SideId = 'p') {
+  const withMine = (die: 'a' | 'd', face: number): DiceState =>
+    ({ ...s, roll: { ...s.roll, [seat]: { ...s.roll[seat], [die]: face } } })
   return {
-    a: FACES.map((f) => previewStrike(withP('a', f), 'p')),
-    d: FACES.map((f) => previewStrike(withP('d', f), 'o')),
+    a: FACES.map((f) => previewStrike(withMine('a', f), seat)),
+    d: FACES.map((f) => previewStrike(withMine('d', f), other(seat))),
     /** The boss's second strike per guard face; null without a second die. */
-    d2: s.roll.o.a2 == null ? null : FACES.map((f) => previewSecondStrike(withP('d', f))),
+    d2: seat === 'o' || s.roll.o.a2 == null ? null : FACES.map((f) => previewSecondStrike(withMine('d', f))),
   }
 }
 
@@ -616,8 +625,14 @@ function finish(s: DiceState, winner: SideId) {
  * Resolve the current round. `rng` drives the AI's reroll, misses and variance;
  * `nextRng` rolls the next round (pass separate seeded streams so a reroll in
  * this round can't shift next round's dice).
+ *
+ * `table.oActLanded`: the far side's change of the round is on the dice already
+ * (a live duel lays both fighters' changes itself, live-duel.ts). `s.acted.o`
+ * still names it, for the runes that ask what was changed.
  */
-export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): DiceEvent[] {
+export function resolveRound(
+  s: DiceState, rng: SeededRng, nextRng: SeededRng, table: { oActLanded?: boolean } = {},
+): DiceEvent[] {
   if (s.finished) return []
   const ev: DiceEvent[] = []
   const hp = (): HpSnap => ({ p: s.p.hp, o: s.o.hp })
@@ -625,7 +640,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
 
   // 0. the opponent's simultaneous action lands
   const oAct = s.acted.o
-  if (oAct && !validateAction(s, 'o', oAct)) {
+  if (oAct && !table.oActLanded && !validateAction(s, 'o', oAct)) {
     const face = applyAction(s, 'o', oAct, rng)
     ev.push({ t: 'act', side: 'o', action: oAct, face, focus: s.o.focus, hp: hp() })
   }
@@ -927,8 +942,15 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
 
 // --- client view ----------------------------------------------------------------
 
-/** What the client may see: everything except the AI's hidden pending action. */
-export function publicView(s: DiceState) {
+/**
+ * What the client may see: everything except the AI's hidden pending action.
+ *
+ * `seat` is who is looking. The fight is stored once, with the one who opened
+ * it as `p`; the second fighter of a live duel (live-duel.ts) gets the same
+ * table turned round, so in every answer `p` is the reader and `o` his rival.
+ */
+export function publicView(s: DiceState, seat: SideId = 'p') {
+  const rival = other(seat)
   const side = (x: DiceSide) => ({
     id: x.id,
     hp: x.hp,
@@ -945,30 +967,33 @@ export function publicView(s: DiceState) {
     trait: x.trait ? { key: x.trait.key, name: TRAITS[x.trait.key].name } : null,
     set: x.set?.effect ? { key: x.set.effect, name: broodSet(x.set.effect).name } : null,
   })
-  const pPrev = s.finished ? null : previewStrike(s, 'p')
-  const oPrev = s.finished ? null : previewStrike(s, 'o')
+  const pPrev = s.finished ? null : previewStrike(s, seat)
+  const oPrev = s.finished ? null : previewStrike(s, rival)
   const chip = (c: ReturnType<typeof previewStrike> | null) =>
     c ? { out: c.out, expected: c.expected, miss_chance: c.missChance, opens: c.opens > 0, halved: c.halved } : null
-  const faces = s.finished ? null : previewFaces(s)
+  const faces = s.finished ? null : previewFaces(s, seat)
+  const winner: SideId | null = s.winner === null ? null : s.winner === seat ? 'p' : 'o'
   return {
     round: s.round,
     max_rounds: s.cfg.MAX_ROUNDS,
     finished: s.finished,
-    winner: s.winner,
-    player_first: playerStrikesFirst(s),
+    winner,
+    player_first: playerStrikesFirst(s) === (seat === 'p'),
     omen: !s.finished && isOmen(s),
     roll: {
-      p: { a: s.roll.p.a, d: s.roll.p.d },
-      o: { a: s.roll.o.a, d: s.roll.o.d, a2: s.roll.o.a2 ?? null },
+      p: { a: s.roll[seat].a, d: s.roll[seat].d },
+      // Only a boss rolls a second die, and a boss never sits at `p`.
+      o: { a: s.roll[rival].a, d: s.roll[rival].d, a2: seat === 'p' ? s.roll.o.a2 ?? null : null },
     },
-    acted: s.acted.p,
+    // The far seat's own change of the round is kept by the live duel, not here.
+    acted: seat === 'p' ? s.acted.p : null,
     boss_next: s.bossNext,
     courage: s.courage ?? null,
     focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
-    p: side(s.p),
-    o: side(s.o),
+    p: side(s[seat]),
+    o: side(s[rival]),
     // o2: the enraged boss's second strike (null while it has one die).
-    preview: { p: chip(pPrev), o: chip(oPrev), o2: chip(s.finished ? null : previewSecondStrike(s)) },
+    preview: { p: chip(pPrev), o: chip(oPrev), o2: chip(s.finished || seat === 'o' ? null : previewSecondStrike(s)) },
     // The round choice modal: what each face of the player's attack / guard die would do.
     face_preview: faces ? { a: faces.a.map(chip), d: faces.d.map(chip), d2: faces.d2?.map(chip) ?? null } : null,
     rules: {

@@ -177,7 +177,43 @@ export async function POST(req: NextRequest) {
 
   for (let tries = 0; tries < 3; tries++) {
     const settled = await settleMatch(user, match_id)
-    if (settled) return settled
+    if (!settled) continue
+    // Not his match: unless it is a live duel and he sat in its far seat.
+    if (settled.status === 403) {
+      const owner = await liveDuelOwner(user.id, match_id)
+      if (owner) return settleForGuest(owner, match_id)
+    }
+    return settled
+  }
+  return NextResponse.json({ error: 'Another fight is being settled. Try again.' }, { status: 409 })
+}
+
+/** The owner of a live duel (lib/game/live-duel.ts) whose far seat is this user's; null otherwise. */
+async function liveDuelOwner(userId: string, matchId: string): Promise<{ id: string } | null> {
+  const match = await prisma.pvpMatch.findUnique({
+    where: { id: matchId },
+    select: {
+      interactiveActives: true,
+      player1: { select: { userId: true } },
+      player2: { select: { userId: true } },
+    },
+  })
+  const live = (match?.interactiveActives as unknown as { dice?: { live?: unknown } } | null)?.dice?.live
+  return match && live && match.player2?.userId === userId ? { id: match.player1.userId } : null
+}
+
+/**
+ * A live duel is over for both fighters at once, and either may be the one whose
+ * app is still there. The far seat settles it in the owner's name, by the same
+ * rules and for the same pay, and reads his own side at /pvp/live/result.
+ */
+async function settleForGuest(owner: { id: string }, matchId: string): Promise<NextResponse> {
+  for (let tries = 0; tries < 3; tries++) {
+    const settled = await settleMatch(owner, matchId)
+    if (!settled) continue
+    // The owner's own result is not the guest's to read.
+    if (settled.ok) return NextResponse.json({ settled: true })
+    return settled
   }
   return NextResponse.json({ error: 'Another fight is being settled. Try again.' }, { status: 409 })
 }

@@ -50,6 +50,17 @@ enum APIEndpoints {
     static let pvpDiceAct = "/api/pvp/dice/act"
     static let pvpDiceFocusPotion = "/api/pvp/dice/focus-potion"
     static let pvpDiceResolve = "/api/pvp/dice/resolve"
+    // Live duels: both players throw for themselves (docs/06_game_systems/LIVE_DUELS.md)
+    static let pvpLivePresence = "/api/pvp/live/presence"
+    static let pvpLiveJoin = "/api/pvp/live/join"
+    static let pvpLiveDecline = "/api/pvp/live/decline"
+    static let pvpLiveSolo = "/api/pvp/live/solo"
+    static let pvpLiveState = "/api/pvp/live/state"
+    static let pvpLiveAct = "/api/pvp/live/act"
+    static let pvpLiveLock = "/api/pvp/live/lock"
+    static let pvpLiveRound = "/api/pvp/live/round"
+    static let pvpLiveLeave = "/api/pvp/live/leave"
+    static let pvpLiveResult = "/api/pvp/live/result"
     static let dice = "/api/dice"
     static let diceSocket = "/api/dice/socket"
 

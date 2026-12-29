@@ -123,6 +123,9 @@ struct SentChallengeInfo: Codable {
     let status: String
     let message: String?
     let expiresAt: String
+    /// The one called is in the game right now: the call rings on his screen.
+    /// Nil from an older server.
+    let defenderOnline: Bool?
     // No CodingKeys — all keys are camelCase from backend.
 }
 
