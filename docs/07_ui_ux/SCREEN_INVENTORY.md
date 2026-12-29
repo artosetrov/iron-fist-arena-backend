@@ -79,7 +79,7 @@ This page is a coded screen map of the iOS app. Use it together with `wiki/`, `A
 | Shop | `ShopDetailView.swift` | equipment, consumables, premium tabs | Purchase items/consumables |
 | Shop Offer Banner | `ShopOfferBannerView.swift` | default, active, expired | Limited-time offer banners (daily deal, flash sale) |
 | Currency Purchase | `CurrencyPurchaseView.swift` | The Hoard (painted shelves) | Goblin shop: every IAP on a shelf, `Views/Shop/Hoard/` |
-| Premium Purchase | `PremiumPurchaseView.swift` | default | Premium/cosmetic items |
+| Premium Purchase | `PremiumPurchaseView.swift` | default, no price, purchasing, failed, success | Monthly pass: gems, three bonuses, pinned buy button |
 
 ### Shop Sub-components
 | File | Purpose |

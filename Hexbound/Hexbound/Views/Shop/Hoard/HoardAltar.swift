@@ -563,7 +563,7 @@ private struct HoardGemDays: View {
     }
 }
 
-/// Only what the server grants: keep in step with `PremiumPurchaseView.features`.
+/// Only what the server grants: keep in step with `PremiumPurchaseView`.
 private struct HoardPerks: View {
     private static let perks: [(icon: String, value: String, text: String)] = [
         ("icon-xp", "+20%", "XP from arena fights"),
@@ -636,8 +636,9 @@ private struct HoardJoy: View {
 
 // MARK: - Rays
 
-/// The light behind the thing. Drawn once; the altar turns it.
-private struct HoardRays: View {
+/// The light behind the thing (and behind the crown of `PremiumPurchaseView`).
+/// Drawn once; the screen turns it.
+struct HoardRays: View {
     let color: Color
 
     var body: some View {
