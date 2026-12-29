@@ -200,6 +200,19 @@ struct BossLair<Spoils: View>: View {
     /// What the hero's level weighs against him, when he stands above the hero.
     private var gap: LevelGapLine? { boss.door?.levelGap }
 
+    /// What VoiceOver says of him: who he is, slain or what his level costs, his tale.
+    /// Built in steps: one long sum of strings is more than the compiler will weigh.
+    private var spokenWords: String {
+        var said = "\(boss.name), boss \(boss.id), level \(boss.level)"
+        if state == .defeated {
+            said += ", slain"
+        } else if let gap {
+            said += ". " + gap.spoken
+        }
+        let tale: String = place?.lore ?? boss.description
+        return said + ". " + tale
+    }
+
     private var words: some View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text([place?.place, "Level \(boss.level)"].compactMap { $0 }.joined(separator: " · "))
@@ -229,8 +242,7 @@ struct BossLair<Spoils: View>: View {
         .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
         .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(boss.name), boss \(boss.id), level \(boss.level)"
-            + (state == .defeated ? ", slain" : gap.map { ". " + $0.spoken } ?? "") + ". " + (place?.lore ?? boss.description)))
+        .accessibilityLabel(Text(spokenWords))
         .accessibilityAddTraits(.isHeader)
     }
 
