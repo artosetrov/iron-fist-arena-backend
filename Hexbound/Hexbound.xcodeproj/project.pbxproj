@@ -133,6 +133,7 @@
 		0EB1233ED881658291934D66 /* DiceSummaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B245646D9D7B4D16600DFEA /* DiceSummaryButton.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */; };
 		A5E0A1B2C3D4E5F6A7B8C9D2 /* ArenaSpoils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */; };
+		C0FF1A5E0000000000000002 /* RivalCoffin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1A5E0000000000000001 /* RivalCoffin.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */; };
 		0045A1B2C3D4E5F6A7B8C9D6 /* BattleResultSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */; };
@@ -973,6 +974,7 @@
 		0B245646D9D7B4D16600DFEA /* DiceSummaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceSummaryButton.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultCardView.swift; sourceTree = "<group>"; };
 		A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArenaSpoils.swift; sourceTree = "<group>"; };
+		C0FF1A5E0000000000000001 /* RivalCoffin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalCoffin.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultAnimations.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultModels.swift; sourceTree = "<group>"; };
 		0045A1B2C3D4E5F6A7B8C9D7 /* BattleResultSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleResultSections.swift; sourceTree = "<group>"; };
@@ -2175,6 +2177,7 @@
 				4C53D1206C8E11514A29D168 /* ActiveSlotTile.swift */,
 				660D282C9061E69CDF418A66 /* AssetPlaceholderView.swift */,
 				A5E0A1B2C3D4E5F6A7B8C9D3 /* ArenaSpoils.swift */,
+				C0FF1A5E0000000000000001 /* RivalCoffin.swift */,
 				0045A1B2C3D4E5F6A7B8C9D3 /* BattleResultAnimations.swift */,
 				0045A1B2C3D4E5F6A7B8C9D1 /* BattleResultCardView.swift */,
 				0045A1B2C3D4E5F6A7B8C9D5 /* BattleResultModels.swift */,
@@ -3724,6 +3727,7 @@
 				2D654CD5D6D1D03ABB73E552 /* ItemSlotFrame.swift in Sources */,
 				60AA3C7D4E914FAF3DBA1D9B /* ItemImageView.swift in Sources */,
 				A5E0A1B2C3D4E5F6A7B8C9D2 /* ArenaSpoils.swift in Sources */,
+				C0FF1A5E0000000000000002 /* RivalCoffin.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D2 /* BattleResultAnimations.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D0 /* BattleResultCardView.swift in Sources */,
 				0045A1B2C3D4E5F6A7B8C9D4 /* BattleResultModels.swift in Sources */,

@@ -85,10 +85,10 @@ Art on the victory card: "the stars are extra, and all of it could be cooler". C
 ```
         crest
   ┌───────┴───────┐
-  │  ┌─────────┐  │   ← the beaten rival on a bounty notice (`BountyNotice`): printed in ink,
-  │  │ (rival) │  │     crossed out in blood; name and "Lv 12 · Warlock" under the window;
-  │  │    ╳    │  │     a tap opens their profile. It stands in for the title.
-  │  └─ Name ──┘  │
+  │    /‾‾‾‾‾\    │   ← the beaten rival's coffin (`RivalCoffin`): nailed shut, an eight-pointed
+  │   │   ☦   │   │     cross on the lid, his name and "Lv 12 · Warlock" on the grave board;
+  │    \     /    │     a tap opens their profile. It stands in for the title.
+  │  [ Name ]     │
   │ (crest) 1254 ▲+14      ← `SpoilsRatingMedallion`: the tier's crest in a ring, the gain drawn
   │  Silver II · 236 to Silver I     on the ring in green; what is left turns gold when one more
   │ ┌─ First win (×2) ─┐      win like this one takes the rank
@@ -101,13 +101,14 @@ Art on the victory card: "the stars are extra, and all of it could be cooler". C
 ```
 
 - **When.** Every won fight on the arena's frame: arena, PvP, a challenge, training. A defeat keeps the card with the winner painted big; dungeon fights keep their own cards.
-- **The notice replaces the title and the illustration's subject** (`cardArt` is the scene alone). It hangs from the header's bottom edge up over the illustration, under the crest (`ArenaSpoilsLayout`). On a short card it drops the class line, then the name.
-- **Ceremony** (`runSpoilsPhase`): the notice drops onto its nails → the cross slams (`stamp_slam`, a light shake) → the rating counts → gold and XP count; on a first win they stop at an ordinary win's amounts, the ribbon comes in, the seal is stamped (`wax_stamp`) and both run on. The cross and the seal are the card's two scales, the stamp pattern, on purpose (Art approved the prototype). Reduce Motion: no drop, no scale.
+- **The coffin replaces the title and the illustration's subject** (`cardArt` is the scene alone). It stands on the header's bottom edge, over the illustration, under the crest (`ArenaSpoilsLayout`, `RivalCoffinLayout`). On a short card the board drops the class line, then goes, and the name stands under the coffin.
+- **Ceremony** (`runSpoilsPhase`): the coffin (`playCoffin`, beats in `CoffinBeat`, 2.2 s to the cross) drops in open with the rival in his shroud → the lid creaks and slams → one hammer drives four nails → the board with his name lands → the cross slams (`stamp_slam`, a shake) → the rating counts → gold and XP count; on a first win they stop at an ordinary win's amounts, the ribbon comes in, the seal is stamped (`wax_stamp`) and both run on. The board, the cross and the seal scale, the stamp pattern, on purpose. Reduce Motion: the coffin stands there shut.
 - **The numbers are the server's.** The first win's multipliers come with `/game/init` (`firstWinGoldMult`, `firstWinXpMult`, the live config `first_win_bonus.*`; `AppConstants.firstWinMultiplier` only until the first init). The seal carries a number only when gold and XP are multiplied alike. The struck-out amount is the paid amount divided by its multiplier, rounded down: what the server would have paid without the bonus.
 - **"Next fight"** goes back to the opponents. Its second line appears only once the hero has come back from the server after this fight: the free fights used are the server's count, and the one from before the fight would be one too many.
 - **Rewards still being counted**: the medallion keeps its room (hidden), and so does the ribbon when the hero's own record says this is the day's first win, so the card does not grow when the answer lands.
-- The rival's profile is a tap on the notice; the message button of the old duel row is on the profile.
-- Art and prompts: `docs/08_prompts/ARENA_SPOILS_PROMPTS.md`, `scripts/arena_spoils_assets.py`.
+- The rival's profile is a tap on the coffin; the message button of the old duel row is on the profile.
+- Until 2026-12-28 the rival hung on a bounty notice, crossed out in blood. The notice's paper lives on in the quest board (`QuestBoardDone`).
+- Art and prompts: the coffin `docs/08_prompts/ARENA_COFFIN_PROMPTS.md`, `scripts/arena_coffin_assets.py`; the seal and the ribbon `docs/08_prompts/ARENA_SPOILS_PROMPTS.md`, `scripts/arena_spoils_assets.py`.
 
 ## Boss victory: the drop first (2026-12-24)
 

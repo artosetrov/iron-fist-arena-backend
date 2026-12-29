@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "reward-bounty-cross.png",
+      "filename": "reward-coffin-shroud.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "reward-bounty-cross@2x.png",
+      "filename": "reward-coffin-shroud@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "reward-bounty-cross@3x.png",
+      "filename": "reward-coffin-shroud@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

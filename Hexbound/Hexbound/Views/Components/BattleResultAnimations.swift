@@ -6,7 +6,6 @@ extension BattleResultCardView {
         goldItemVisible = false
         xpItemVisible = false
         ratingItemVisible = false
-        showCross = false
         showFirstWinRibbon = false
         showFirstWinSeal = false
         showFirstWinStruck = false
@@ -45,14 +44,8 @@ extension BattleResultCardView {
             }
         }
 
-        // ── 0.85s — Spoils card: the cross slams onto the notice once it hangs ──
-        if config.spoils != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.spoilsCrossTime) {
-                showCross = true
-                SFXManager.shared.play(.stampSlam)
-                shakeSequence(strength: 0.5)
-            }
-        }
+        // ── 0.25s — Spoils card: the rival's coffin falls, is nailed shut, the cross slams ──
+        if config.spoils != nil { playCoffin() }
 
         // ── 0.5s — Victory stars stagger reveal ──
         // Reveal all slots (earned + missed) so players see what they missed.
@@ -86,7 +79,7 @@ extension BattleResultCardView {
         let starsDelay: Double = Double(starSlotCount) * 0.28
         // The spoils card has no stars; its rewards wait for the cross to land.
         let rewardsTime = config.spoils != nil
-            ? Self.spoilsCrossTime + MotionConstants.normal
+            ? Self.coffinDelay + (reduceMotion ? 0 : CoffinBeat.cross) + MotionConstants.fast
             : 0.8 + starsDelay
         DispatchQueue.main.asyncAfter(deadline: .now() + rewardsTime) {
             withAnimation(.easeOut(duration: MotionConstants.fast)) {
@@ -255,9 +248,56 @@ extension BattleResultCardView {
 
     // MARK: - Spoils card (ArenaSpoils.swift)
 
-    /// When the cross lands on the bounty notice: after the notice has dropped
-    /// onto its nails (`showTitle`, at `MotionConstants.fast`) and settled.
-    static let spoilsCrossTime: Double = MotionConstants.fast + MotionConstants.reward
+    /// The coffin starts to fall when the card stands (`showTitle`'s moment).
+    static let coffinDelay: Double = MotionConstants.fast
+
+    /// The coffin's clock and its blows. They live here and not in `RivalCoffin`:
+    /// the stage may change that view for a smaller one while it plays.
+    func playCoffin() {
+        guard coffinStart == nil else { return }
+        let sfx = SFXManager.shared
+        sfx.preloadData([.bodyThud, .doorCreak, .chestClose, .anvilStrike, .footstepWood, .woodSplinter, .stampSlam])
+        let start = Date.now.addingTimeInterval(Self.coffinDelay)
+        coffinBlows = Task { @MainActor in
+            func wait(until beat: Double) async -> Bool {
+                let left = start.addingTimeInterval(beat).timeIntervalSinceNow
+                if left > 0 { try? await Task.sleep(for: .seconds(left)) }
+                return !Task.isCancelled
+            }
+            guard await wait(until: 0) else { return }
+            coffinStart = start
+            if reduceMotion {
+                // It stands there shut: one blow for all of them.
+                sfx.play(.stampSlam)
+                isCoffinShut = true
+                return
+            }
+            guard await wait(until: CoffinBeat.landed) else { return }
+            sfx.play(.bodyThud)
+            HapticManager.medium()
+            guard await wait(until: CoffinBeat.creak) else { return }
+            sfx.play(.doorCreak, level: 0.7)
+            guard await wait(until: CoffinBeat.shut) else { return }
+            sfx.play(.chestClose)
+            HapticManager.heavy()
+            shakeSequence(strength: 0.3)
+            for nail in CoffinBeat.nails {
+                guard await wait(until: nail) else { return }
+                sfx.play(.anvilStrike, level: 0.55)
+                sfx.play(.footstepWood)
+                HapticManager.light()
+            }
+            guard await wait(until: CoffinBeat.board) else { return }
+            sfx.play(.woodSplinter, level: 0.5)
+            HapticManager.medium()
+            guard await wait(until: CoffinBeat.cross) else { return }
+            sfx.play(.stampSlam)
+            HapticManager.heavy()
+            shakeSequence(strength: 0.5)
+            guard await wait(until: CoffinBeat.end) else { return }
+            isCoffinShut = true
+        }
+    }
 
     /// The spoils card's count: the rating first (the arena's own reward), then
     /// gold and XP. On the first win of the day they stop at what an ordinary
@@ -342,8 +382,8 @@ extension BattleResultCardView {
 
     // MARK: - Shake Effect (defeat)
 
-    /// `strength` scales the jolt: 1 for a defeat, less for the cross landing
-    /// on the spoils card's notice.
+    /// `strength` scales the jolt: 1 for a defeat, less for the lid and the
+    /// cross of the spoils card's coffin.
     func shakeSequence(strength: CGFloat = 1) {
         guard GraphicsLoad.shakes else { return }
         let offsets: [CGFloat] = [12, -10, 8, -6, 4, -2, 0]
