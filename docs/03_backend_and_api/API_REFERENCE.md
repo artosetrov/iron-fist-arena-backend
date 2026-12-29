@@ -59,6 +59,7 @@
 | POST | /pvp/live/lock | Yes | Live duels: FIGHT; the round is fought when both have said it |
 | GET | /pvp/live/round?match_id=&round= | Yes | Live duels: what became of a round |
 | POST | /pvp/live/leave | Yes | Live duels: the far seat gets up; its shadow fights on |
+| POST | /pvp/live/ready | Yes | Live duels: Ready, in the hall; the fight begins when both have said it |
 | POST | /pvp/live/result | Yes | Live duels: how it ended, from my seat |
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
@@ -133,6 +134,9 @@ A challenge or a friend's duel fought by both players. What it is and why: `docs
 - **`POST /pvp/live/lock`** `{ match_id, round, action? }` → `{ resolved: false, round, live }` while the other one chooses, else `{ resolved: true, round, events, dice, match_finished, winner_id, resync, live }` (shape of `/pvp/dice/resolve`). The rival's change comes first among `events`, as `{ t: "act", side: "o" }`. `resync: true`: the table has gone further than this round, show `dice` and replay nothing. Repeating it for a fought round answers that round.
 - **`GET /pvp/live/round?match_id=&round=`** → the same two answers. Moves the clock: a round out of time is fought for whoever asks.
 - **`POST /pvp/live/leave`** `{ match_id }` → `{ left: true }`. Far seat only; the owner leaves with `/pvp/match/forfeit`.
+- **`POST /pvp/live/ready`** `{ match_id }` → `{ ready: true, live }`. The hall: once the one called has sat down, both say it; when both have, `live.ready_ms` turns null and the first round's clock starts. Said twice, or once the fight is on: the same answer, nothing written. `409 LIVE_EARLY`: nobody has sat down yet. `409 LIVE_GONE` (with `live`): the caller's seat is his shadow's, or the duel is over. Whoever has not said it when the hall's 28 s are up is taken and his shadow fights in his place, the owner's too; if neither has, the table is lost as a walkout.
+- **The hall is there only when both apps know it**: `hall: true` in `/pvp/match/start` (beside `live: true`) and in `/pvp/live/join`. Without it on either side the fight begins as the far seat sits down.
+- **`live`, in every answer, is read from the caller's seat**: `{ seat, joined, shadow, gone, locked, rival_locked, round_ms, join_ms, ready_ms, ready, rival_ready, over }`. `shadow`: why the **rival's** shadow fights (`absent`, `declined`, `left`, `unready`), null while he is there himself. `gone`: why the caller's **own** seat is his shadow's, null while it is his; with it set, `act`, `lock` and `ready` answer `LIVE_GONE`, and so does `/pvp/match/forfeit` for an owner. `ready_ms`: the hall's time left, null outside the hall; `round_ms` is null in it. `act` and `lock` in the hall answer `409` with `error: "not_ready"`.
 - **`POST /pvp/live/result`** `{ match_id }` → `{ pending: true }` until the duel is settled and the caller's letter written, then the `CombatData` of `/pvp/match/complete` with the caller as `player`. Pays nothing: it reads.
 - **Settling**: `/pvp/match/complete` as always. Called from the far seat it settles in the owner's name and answers `{ settled: true }`.
 - **`/pvp/dice/act`, `/pvp/dice/resolve`, `/pvp/dice/focus-potion`** refuse a live duel: `409 LIVE_MATCH`.
