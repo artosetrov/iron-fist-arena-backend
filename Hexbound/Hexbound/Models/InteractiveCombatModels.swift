@@ -56,6 +56,9 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// Today's free rematch: the match just lost by a hair to this same rival.
     /// The server refuses it rather than charge for it.
     var rematchOf: String? = nil
+    /// A challenge or a friend's duel: keep a chair for the rival if he is in the
+    /// game right now (`LiveStatus` in the answer says whether one is kept).
+    var live: Bool? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers
@@ -88,6 +91,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let worn: FighterWorn?
     /// `male` / `female`; nil for monsters and old servers.
     let gender: String?
+    /// Whether that player is in the game now; nil for bots and old servers.
+    let isOnline: Bool?
     let maxHp: Int
     let currentHp: Int
 

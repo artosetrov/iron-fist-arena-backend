@@ -31,6 +31,7 @@ import { isBlockedPair } from '@/lib/game/blocks'
 import { containsBlockedWords } from '@/lib/moderation'
 import { afterResponse } from '@/lib/after-response'
 import { walletNote } from '@/lib/wallet-ledger'
+import { isOnline } from '@/lib/game/live-presence'
 
 const MAX_PENDING_CHALLENGES = 5
 const CHALLENGE_EXPIRY_HOURS = 24
@@ -319,7 +320,7 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
     where: { id: target_id },
     select: {
       id: true, userId: true, characterName: true, class: true,
-      level: true, pvpRating: true, avatar: true, ...OWNER_KIND,
+      level: true, pvpRating: true, avatar: true, lastActiveAt: true, ...OWNER_KIND,
     },
   })
   if (!target) {
@@ -449,6 +450,9 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
       status: 'pending',
       message: challenge.message,
       expiresAt: challenge.expiresAt,
+      // In the game right now: the challenge rings on their screen, and the duel
+      // can be fought live if they take it up at once (lib/game/live-duel.ts).
+      defenderOnline: isOnline(target.lastActiveAt, now.getTime()),
     },
   })
 }

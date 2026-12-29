@@ -39,6 +39,9 @@ import SwiftUI
 /// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
 /// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
+/// `live`, the same way: a live duel. The call on the hub (a friend's, a challenge, an
+/// answer to mine), the wait at the curtain (called out, and at my own table), the
+/// rival ready before me.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -788,6 +791,7 @@ struct DuelPreviewView: View {
         }
         if name == "rival" { return await rivals() }
         if name == "hud" { return await hudScreens() }
+        if name == "live" { return await liveScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
@@ -909,6 +913,92 @@ struct DuelPreviewView: View {
             await hold("hud \(place.spokenName)")
         }
         hud = nil
+    }
+
+    /// A live duel without a server: who calls on the hub, the wait at the curtain,
+    /// the rival ready first.
+    private func liveScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.statPoints = 0
+        appState.currentCharacter = hero
+        appState.dailyLoginCanClaim = false
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+
+        // The call under the hero's widget, in its three kinds.
+        let daria = LiveCaller(id: "live-daria", characterName: "Daria", characterClass: "warrior", origin: "human",
+                               level: 12, avatar: "human_f_knight", pvpRating: 1509)
+        let long = LiveCaller(id: "live-long", characterName: "Bloodtooth the Unbroken", characterClass: "rogue",
+                              origin: "orc", level: 27, avatar: nil, pvpRating: 1840)
+        let calls: [(String, LiveCall)] = [
+            ("live call friendly", LiveCall(id: "t1", type: "table", kind: "friendly", matchId: "m1", challengeId: nil, from: daria, msLeft: 18_000)),
+            ("live call challenge", LiveCall(id: "c1", type: "challenge", kind: "challenge", matchId: nil, challengeId: "c1", from: long, msLeft: 30_000)),
+            ("live call answered", LiveCall(id: "t2", type: "table", kind: "challenge", matchId: "m2", challengeId: nil, from: daria, msLeft: 4_000)),
+        ]
+        hud = .city
+        await wait(12)
+        for (name, call) in calls {
+            // The fuse stands still for as long as the picture takes.
+            let left = Double(call.msLeft) / 1000
+            let ringing = Task { @MainActor in
+                while !Task.isCancelled {
+                    LiveDuelCenter.shared.previewRing(call, left: left)
+                    try? await Task.sleep(for: .milliseconds(300))
+                }
+            }
+            await wait(1.5)
+            await hold(name)
+            ringing.cancel()
+        }
+        LiveDuelCenter.shared.previewRing(nil)
+        hud = nil
+
+        // The wait at the curtain: called out, then at my own table; then he sits down.
+        guard let match = Self.match("open") else { return stop("broken") }
+        var mine = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        mine.origin = .orc
+        let waits: [(String, DiceBattleViewModel.LiveWait)] = [("live wait answer", .answer), ("live wait rival", .rival)]
+        for (name, kind) in waits {
+            var rival = FighterProfile(id: "o", name: "Daria", level: 12, characterClass: .warrior, avatar: "human_f_knight")
+            rival.origin = .human
+            let model = DiceBattleViewModel(
+                appState: appState, attackerCharacterId: "p", defenderCharacterId: "o",
+                attackerMaxHp: 220, defenderMaxHp: 210,
+                opponentType: .pvp, dungeonRunId: nil,
+                attackerProfile: mine, defenderProfile: rival
+            )
+            model.previewMatch = match
+            model.previewWait = kind
+            scene = name
+            vm = model
+            await wait(6)
+            await hold(name)
+            guard kind == .rival else {
+                model.cancel()
+                vm = nil
+                await wait(0.6)
+                continue
+            }
+            // He sits down: his card flies in, the curtain parts, the duel is on.
+            model.previewArrive()
+            await wait(1.2)
+            stop("live rival arrives")
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+            model.table?.throwNow()
+            var waited = 0.0
+            while !model.choosing, waited < 15 { await wait(0.05); waited += 0.05 }
+            await wait(1)
+            model.previewRivalReady()
+            await wait(0.5)
+            await hold("live rival ready", model)
+            model.cancel()
+            vm = nil
+            await wait(0.6)
+        }
     }
 
     /// The hero's screen on a made-up bag.

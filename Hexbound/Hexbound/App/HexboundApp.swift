@@ -158,6 +158,8 @@ struct HexboundApp: App {
             // hub switch happens under its veil. Its own step, like the others.
             let arrived = layered
             .modifier(StaminaClock(appState: appState, cache: cache, isActive: scenePhase == .active))
+            // "I am in the city": whoever calls the hero to a live duel is told here.
+            .modifier(LivePresenceClock(appState: appState, cache: cache, isActive: scenePhase == .active))
             .overlay {
                 if let arrival = appState.gateArrival {
                     GateArrivalOverlay(arrival: arrival)

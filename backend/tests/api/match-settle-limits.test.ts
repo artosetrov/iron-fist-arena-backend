@@ -99,6 +99,7 @@ vi.mock('@/lib/game/config', () => ({
 vi.mock('@/lib/game/progression', async (original) => ({ ...(await original<object>()), applyLevelUp: vi.fn(async () => null) }))
 
 import { POST as complete } from '@/app/api/pvp/match/complete/route'
+import { getAuthUser } from '@/lib/auth'
 import { CHALLENGES_PAID_PER_DAY } from '@/lib/game/pvp-match-kind'
 import { chaGoldBonus } from '@/lib/game/balance'
 import { beastPay, bossPay } from '@/lib/game/dungeon-pay'
@@ -285,5 +286,50 @@ describe('what a monster pays (lib/game/dungeon-pay.ts)', () => {
     expect(room.chest.items.every((i: { type: string }) => i.type === 'shard')).toBe(true)
     expect(room.chest.gold).toBe(paid(pay.gold * 0.2))
     expect(body.dungeon.training_dr.xp_raw).toBe(pay.xp)
+  })
+})
+
+describe('a live duel, settled from the far seat', () => {
+  // Two fighters see it end at once, and either app may be the one still there (lib/game/live-duel.ts).
+  const live = {
+    matchType: 'challenge',
+    interactiveActives: { dice: { finished: true, winner: 'p', live: { v: 1 } } },
+    player1: { userId: 'my-user' }, player2: { userId: 'foe-user' },
+  }
+  const seatedAs = (id: string) => vi.mocked(getAuthUser).mockResolvedValue({ id } as never)
+
+  it('is settled in the owner\u2019s name, for the same pay, and his result is not the guest\u2019s to read', async () => {
+    seatedAs('foe-user')
+    const { status, body } = await settle(live)
+    expect(status, JSON.stringify(body)).toBe(200)
+    expect(body).toEqual({ settled: true })
+    expect(written('pvpMatch', 'm1')).toMatchObject({ status: 'completed', winnerId: 'me', loserId: 'foe' })
+    expect(goldTo('my-user')).toBeGreaterThan(0)
+    expect(goldTo('foe-user')).toBeGreaterThan(0)
+  })
+
+  it('pays what the owner\u2019s own settling pays', async () => {
+    const mine = await settle(live)
+    const [owner, guest] = [goldTo('my-user'), goldTo('foe-user')]
+    expect(mine.body.result.gold_reward).toBe(owner)
+    state.writes = []
+    seatedAs('foe-user')
+    await settle(live)
+    expect([goldTo('my-user'), goldTo('foe-user')]).toEqual([owner, guest])
+  })
+
+  it('stays shut to a stranger, and to the far seat of a duel fought alone', async () => {
+    seatedAs('somebody')
+    expect((await settle(live)).status).toBe(403)
+    seatedAs('foe-user')
+    expect((await settle({ ...live, interactiveActives: { dice: { finished: true, winner: 'p' } } })).status).toBe(403)
+    expect(state.writes).toEqual([])
+  })
+
+  it('cannot be settled before it is over', async () => {
+    seatedAs('foe-user')
+    const early = await settle({ ...live, interactiveActives: { dice: { finished: false, winner: null, live: { v: 1 } } } })
+    expect(early.status).toBe(409)
+    expect(state.writes).toEqual([])
   })
 })
