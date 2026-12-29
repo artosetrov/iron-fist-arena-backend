@@ -214,6 +214,8 @@ struct DungeonInfoSheet: View {
     }
 
     /// What he keeps, in one line at the card's foot: his own things, or the chance of any gear.
+    /// Before the server's list has come (or with no network): what he pays, never an empty foot
+    /// (Art, 2026-12-29).
     @ViewBuilder
     private func cardLoot(of boss: BossInfo, judge: LootJudge?) -> some View {
         let own = Array(boss.trophies.prefix(2))
@@ -244,6 +246,23 @@ struct DungeonInfoSheet: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 42, height: 42)
+            }
+            if own.isEmpty, boss.randomGear == nil {
+                ForEach(boss.loot) { pay in
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        if let key = pay.resolvedImageKey {
+                            Image(decorative: key)
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(width: 26, height: 26)
+                        }
+                        Text(pay.detail)
+                            .font(DarkFantasyTheme.itemCardLabel)
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                            .fixedSize()
+                    }
+                }
             }
             if own.count < 2, let chance = (own.first ?? boss.randomGear)?.chanceText {
                 Text(chance)

@@ -956,9 +956,23 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         case 1: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3)
         case 2: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 10)
-        default: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3, slainPlaces: [2, 5, 9])
+        default: DungeonInfoSheet(dungeon: dungeon.withLoot(Self.campLoot), defeatedCount: 3, slainPlaces: [2, 5, 9])
         }
     }
+
+    /// The camp's drops as the server sends them.
+    private static let campLoot: DungeonLootTable? = {
+        let things: [(Int, Int, String, String, String, String)] = [
+            (1, 25, "Practice Wraps", "gloves", "common", "glove_cloth_wraps"), (2, 25, "Rusty Blade", "weapon", "common", "wpn_rusty_sword"),
+            (3, 15, "Venom Vial", "relic", "uncommon", "loot-venom-vial"), (4, 20, "Bone Shield", "accessory", "uncommon", "loot-bone-shield"),
+            (5, 10, "Fire Scroll", "relic", "uncommon", "loot-fire-scroll"), (6, 15, "Mage Wand", "weapon", "rare", "loot-mage-wand"),
+            (6, 5, "Arcane Scroll", "relic", "rare", "loot-arcane-scroll"),
+        ]
+        let drops = things.map { floor, chance, name, type, rarity, art in
+            #"{"floor":\#(floor),"chance":\#(chance),"name":"\#(name)","type":"\#(type)","rarity":"\#(rarity)","level":\#(floor),"imageKey":"\#(art)"}"#
+        }
+        return decoded(#"{"dungeonId":"training_camp","gearChance":20,"finalGearChance":75,"drops":[\#(drops.joined(separator: ","))]}"#)
+    }()
 
     // MARK: Bot or player
 
