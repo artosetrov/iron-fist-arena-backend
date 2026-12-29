@@ -169,6 +169,12 @@ struct DiceBattleView: View {
                         .zIndex(13)
                 }
 
+                if let bolt = vm.strikeBolt, !vm.lairDuel {
+                    StrikeBoltLayer(bolt: bolt)
+                        .id(bolt.id)
+                        .zIndex(11)
+                }
+
                 if let impact = vm.impact, !vm.lairDuel {
                     DuelImpactLayer(impact: impact)
                         .id(impact.id)

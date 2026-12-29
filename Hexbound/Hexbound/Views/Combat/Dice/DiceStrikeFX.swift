@@ -92,6 +92,10 @@ struct DiceStrikeFXOverlay: View {
                 DiceShieldFXView(shield: shield, width: width * shield.art.span)
                     .id(shield.id)
             }
+            if let weapon = vm.strikeWeapon, weapon.side == side {
+                StrikeWeaponView(weapon: weapon, width: width)
+                    .id(weapon.id)
+            }
             ForEach(vm.splats.filter { $0.side == side }) { splat in
                 // your die flies up into their portrait, theirs down into yours
                 DiceImpactView(splat: splat, width: width, fromBelow: side == .enemy, leadingRoom: leadingRoom)
@@ -130,6 +134,26 @@ struct GuardShieldArt: Equatable {
     }
 }
 
+/// What stands on the shield: the thing that covers the zone (Art, 2026-12-29: "show the
+/// real item he wears; if there is none, a bare leg, body or head by his race").
+enum GuardCover: Equatable {
+    case gear(FighterWorn.Piece)
+    /// `bare-<race>[-female]-<zone>`.
+    case bare(String)
+    /// The class's emblem: monsters, bots without a hero, art that has not come yet.
+    case emblem(String)
+
+    @MainActor
+    init(of fighter: FighterProfile?, zone: DiceZone, emblem: String) {
+        guard let fighter, let worn = fighter.worn else { self = .emblem(emblem); return }
+        guard let piece = worn.piece(over: zone) else {
+            self = .bare("bare-\(fighter.race.rawValue)\(fighter.isFemale ? "-female" : "")-\(zone.rawValue)")
+            return
+        }
+        self = AssetManager.shared.image(forKey: piece.imageKey) == nil ? .emblem(emblem) : .gear(piece)
+    }
+}
+
 /// The guard die as its owner's painted shield (`GuardShieldArt`): it slams down
 /// onto the portrait, rings with sparks and a dent of cracks on a block, and
 /// when the strike goes through it cracks white-hot and bursts into iron and
@@ -150,7 +174,7 @@ struct DiceShieldFXView: View {
         ZStack {
             // Whole shield — until it breaks.
             if breakAt == nil {
-                DiceShieldFace(art: shield.art, emblem: shield.emblem, width: width)
+                DiceShieldFace(art: shield.art, cover: shield.cover, width: width)
                     .overlay {
                         if let clangAt {
                             DiceShieldClang(start: clangAt, width: width)
@@ -183,7 +207,7 @@ struct DiceShieldFXView: View {
                     .animation(.spring(response: 0.2, dampingFraction: 0.6), value: landed)
                     .animation(.easeOut(duration: 0.3), value: shield.stage)
             } else if let breakAt {
-                DiceShieldShatter(art: shield.art, emblem: shield.emblem, width: width, start: breakAt, calm: reduceMotion)
+                DiceShieldShatter(art: shield.art, cover: shield.cover, width: width, start: breakAt, calm: reduceMotion)
                     .frame(width: width * 3, height: height * 2.8)
             }
         }
@@ -205,7 +229,7 @@ struct DiceShieldFXView: View {
 /// The painted shield with the guard die's class emblem set on its field.
 private struct DiceShieldFace: View {
     let art: GuardShieldArt
-    let emblem: String
+    let cover: GuardCover
     let width: CGFloat
 
     var body: some View {
@@ -214,15 +238,27 @@ private struct DiceShieldFace: View {
             .interpolation(.high)
             .frame(width: width, height: width * art.aspect)
             .overlay {
-                Image(emblem)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: width * art.emblem)
+                covering
                     // A light rim: violet cloth on the violet ward would drown.
                     .shadow(color: DarkFantasyTheme.forgedGlowCore.opacity(0.7), radius: 2)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 1.5, y: 1.5)
             }
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 4)
+    }
+
+    @ViewBuilder
+    private var covering: some View {
+        switch cover {
+        case .gear(let piece):
+            // Item art comes trimmed, the painted emblems carry their own padding.
+            ItemImageView(imageKey: piece.imageKey, imageUrl: piece.imageUrl)
+                .frame(width: width * art.emblem * 0.84, height: width * art.emblem * 0.84)
+        case .bare(let name), .emblem(let name):
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width * art.emblem)
+        }
     }
 }
 
@@ -310,7 +346,7 @@ struct DiceShieldShatter: View {
     static let duration: Double = 1.1
 
     let art: GuardShieldArt
-    let emblem: String
+    let cover: GuardCover
     let width: CGFloat
     let start: Date
     var calm: Bool = false
@@ -323,9 +359,9 @@ struct DiceShieldShatter: View {
 
     private let shards: [Shard]
 
-    init(art: GuardShieldArt, emblem: String, width: CGFloat, start: Date, calm: Bool = false) {
+    init(art: GuardShieldArt, cover: GuardCover, width: CGFloat, start: Date, calm: Bool = false) {
         self.art = art
-        self.emblem = emblem
+        self.cover = cover
         self.width = width
         self.start = start
         self.calm = calm
@@ -372,7 +408,7 @@ struct DiceShieldShatter: View {
             Canvas { context, size in
                 draw(t: t, in: &context, size: size)
             } symbols: {
-                DiceShieldFace(art: art, emblem: emblem, width: width)
+                DiceShieldFace(art: art, cover: cover, width: width)
                     .tag(0)
             }
         }

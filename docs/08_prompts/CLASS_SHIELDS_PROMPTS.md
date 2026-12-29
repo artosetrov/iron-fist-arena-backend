@@ -16,3 +16,26 @@ first take each. The middle is a quiet field: the zone's emblem is set there in 
 
 Cut: `python3 scripts/ingest_generated_sprite.py <raw> duel-shield-<class> --pt 142|188|160|172 --key <key> --margin 3`.
 Measures in code: `GuardShieldArt` (`DiceStrikeFX.swift`). Pictures: `DUEL_PREVIEW=guards-one,guards-two`.
+
+## Bare parts (2026-12-29)
+
+Art: "in the defence show the real item he wears; if there is none, a bare leg, body or head by his race"; then
+"the man's face has to be goofy, and there is the female sex too". 30 pictures in `BareParts`:
+`bare-<race>[-female]-<head|chest|legs>`, one sheet of three per race and sex (gpt_image_2_6, 2k, line reference: the
+warrior's emblem sheet `f01639d2`). Torsos are bound in linen; no blood, no cut ends. The model tends to paint
+a dark halo instead of the key: such a sheet goes through one more edit, "change only the background".
+
+| Sheet | Job used | Key |
+|---|---|---|
+| human | `0ad683a3` (the fool's face; torso and leg of `f47b9c59`) | `FF00FF` |
+| orc | `660dfaf4` | `FF00FF` |
+| skeleton | `edb67b51` | `FF00FF` |
+| demon | `aed5f6d5` | `00FF00` |
+| dogfolk | `a61ae1e3` | `FF00FF` |
+| human, female | `801ca787` (background of `891ea8a2`) | `FF00FF` |
+| orc, female | `6d1d74f4` (background of `717a65fc`) | `FF00FF` |
+| skeleton, female | `3352ac4b` | `FF00FF` |
+| demon, female | `8bf2dd44` | `00FF00` |
+| dogfolk, female | `954354ba` | `FF00FF` |
+
+Cut: `python3 scripts/dice_emblems.py <sheet> <key> bare-<race>[-female] head,chest,legs`.

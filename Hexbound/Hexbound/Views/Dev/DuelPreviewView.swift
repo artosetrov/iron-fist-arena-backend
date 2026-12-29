@@ -9,7 +9,8 @@ import SwiftUI
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
 /// `guards-one`, `guards-two`: Stance's crystal falls into its socket (then into a full row),
-/// and every class's shield: a block, then a blow that breaks it.
+/// and every class's shield: a block, then a blow that breaks it, a block again (head, body, legs).
+/// Yours strikes and guards in his own things, theirs has a weapon and is bare: a man, then a mage's bolt and a woman.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -799,6 +800,21 @@ struct DuelPreviewView: View {
             opponentType: isBoss ? .dungeonBoss : .pvp, dungeonRunId: nil,
             attackerProfile: hero, defenderProfile: rival
         )
+        if name.hasPrefix("guards") {
+            func piece(_ key: String, _ title: String, _ rarity: ItemRarity) -> FighterWorn.Piece {
+                .init(name: title, rarity: rarity, imageKey: key, imageUrl: nil)
+            }
+            let isFirst = name == "guards-one"
+            // Yours in his own things; theirs with a weapon and nothing on.
+            model.attackerProfile?.worn = isFirst
+                ? .init(weapon: piece("wpn_steel_longsword", "Steel Longsword", .uncommon), head: piece("helm_iron_helm", "Iron Helm", .common),
+                        chest: piece("chest_plate_armor", "Plate Armor", .rare), legs: piece("legs_chain_leggings", "Chain Leggings", .common))
+                : .init(weapon: piece("wpn_nightreapers", "Nightreapers", .legendary), head: piece("helm_leather_cap", "Leather Cap", .common),
+                        chest: piece("chest_shadow_vest", "Shadow Vest", .epic), legs: piece("legs_shadow_pants", "Shadow Pants", .rare))
+            model.defenderProfile?.worn = .init(weapon: isFirst ? piece("wpn_war_hammer", "War Hammer", .rare)
+                                                    : piece("wpn_frostbite_staff", "Frostbite Staff", .epic))
+            model.defenderProfile?.isFemale = !isFirst
+        }
         model.previewMatch = match
         scene = name
         vm = model
@@ -1084,8 +1100,8 @@ struct DuelPreviewView: View {
         model.clockPaused = true
         let hp = #""hp":{"p":180,"o":170}"#
         func stance(_ side: String, _ focus: Int) -> String { #"{"t":"stance","side":"\#(side)","focus":\#(focus),\#(hp)}"# }
-        func blow(_ from: String, _ out: String) -> String {
-            #"{"t":"strike","from":"\#(from)","die":"a","out":"\#(out)","dmg":\#(out == "blocked" ? 0 : 24),"zone":"chest","guard":"chest","opens":false,"halved":false,"runes":[],"heal":0,\#(hp)}"#
+        func blow(_ from: String, _ out: String, _ zone: String = "chest") -> String {
+            #"{"t":"strike","from":"\#(from)","die":"a","out":"\#(out)","dmg":\#(out == "blocked" ? 0 : 24),"zone":"\#(zone)","guard":"\#(zone)","opens":false,"halved":false,"runes":[],"heal":0,\#(hp)}"#
         }
         await wait(2)
         stop("\(name) fall")
@@ -1095,9 +1111,11 @@ struct DuelPreviewView: View {
         await model.previewPlay("[\(stance("o", 5)),\(stance("p", 3))]")
         await wait(8)
         stop("\(name) blows")
-        await model.previewPlay("[\(blow("p", "blocked")),\(blow("o", "blocked"))]")
+        await model.previewPlay("[\(blow("p", "blocked", "head")),\(blow("o", "blocked", "head"))]")
         await wait(0.5)
         await model.previewPlay("[\(blow("p", "hit")),\(blow("o", "hit"))]")
+        await wait(0.5)
+        await model.previewPlay("[\(blow("p", "blocked", "legs")),\(blow("o", "blocked", "legs"))]")
         await wait(12)
     }
 
