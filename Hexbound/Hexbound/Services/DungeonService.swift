@@ -15,7 +15,10 @@ struct DungeonProgressSnapshot: Decodable {
     let laps: [DungeonLap]?
     /// Hidden things still lying in each dungeon; nil from an older server.
     let finds: [DungeonFinds]?
+    /// The newest run left open.
     let activeRun: DungeonActiveRunSnapshot?
+    /// All of them, one to a dungeon at most; nil from a server before 2026-12-29.
+    let activeRuns: [DungeonActiveRunSnapshot]?
 }
 
 struct DungeonStartEnemySnapshot: Decodable {
