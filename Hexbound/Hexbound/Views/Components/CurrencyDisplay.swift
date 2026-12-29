@@ -132,7 +132,7 @@ struct CurrencyDisplay: View {
                 Button {
                     onAdd?()
                 } label: {
-                    Image(systemName: "plus.circle.fill")
+                    GameGlyph("plus.circle.fill")
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.gold)
                 }

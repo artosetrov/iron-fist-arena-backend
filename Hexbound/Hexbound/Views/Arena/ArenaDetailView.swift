@@ -730,7 +730,7 @@ struct ArenaDetailView: View {
             }
             Task { await animatedRefresh(vm) }
         } label: {
-            Image(systemName: "arrow.clockwise")
+            GameGlyph("arrow.clockwise")
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .rotationEffect(.degrees(refreshRotation))

@@ -396,7 +396,7 @@ struct RewardCardStars: View {
         HStack(spacing: LayoutConstants.spaceMD) {
             ForEach(Array(stars.enumerated()), id: \.offset) { index, star in
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: star.earned ? "star.fill" : "star")
+                    GameGlyph(star.earned ? "star.fill" : "star")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(star.earned ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
                         .shadow(color: star.earned ? DarkFantasyTheme.gold.opacity(0.5) : .clear, radius: 4)

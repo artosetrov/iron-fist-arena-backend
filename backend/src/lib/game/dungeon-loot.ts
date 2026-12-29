@@ -267,16 +267,35 @@ export async function putCatalogItem(
   }
 }
 
+/** `loadTrophyMisses` for every dungeon at once. */
+async function allTrophyMisses(prisma: PrismaClient, characterId: string, catalogIds: string[]) {
+  const [rows, held] = await Promise.all([
+    prisma.dungeonProgress.findMany({ where: { characterId }, select: { dungeonId: true, trophyMisses: true } }),
+    prisma.equipmentInventory.findMany({
+      where: { characterId, item: { catalogId: { in: catalogIds } } },
+      select: { item: { select: { catalogId: true } } },
+    }),
+  ])
+  const had: TrophyMisses = Object.fromEntries(held.map((h) => [h.item.catalogId, HAD]))
+  const byDungeon = new Map(rows.map((r) => [r.dungeonId, (r.trophyMisses as TrophyMisses | null) ?? {}]))
+  return (dungeonId: string): TrophyMisses => ({ ...byDungeon.get(dungeonId), ...had })
+}
+
 /**
  * The table for the app: every dungeon with its bosses' trophies and the chance
  * of random gear. Trophies missing from the catalog are left out, so the card
  * never promises one the roll cannot give.
+ *
+ * With `characterId` the chances are that hero's own: the wake sheet sold a lap
+ * with a 13% blade, and the boss's card went on saying 8% (QA 2026-12-28).
  */
-export async function dungeonLootTables(prisma: PrismaClient) {
+export async function dungeonLootTables(prisma: PrismaClient, characterId?: string | null) {
   const ids = [...new Set(Object.values(DUNGEON_LOOT).flat().map((d) => d.catalogId))]
-  const [rows, chances] = await Promise.all([
+  const [rows, chances, misses, laps] = await Promise.all([
     prisma.item.findMany({ where: { catalogId: { in: ids } } }),
     getDropChancesConfig(),
+    characterId ? allTrophyMisses(prisma, characterId, ids) : null,
+    characterId ? getDungeonLapsConfig() : null,
   ])
   const byId = new Map(rows.map((r) => [r.catalogId, r]))
   const percent = (v: number) => Math.round(v * 100)
@@ -291,7 +310,7 @@ export async function dungeonLootTables(prisma: PrismaClient) {
       if (!item) return []
       return [{
         floor: d.floor,
-        chance: d.chance,
+        chance: misses && laps ? trophyChance(d, misses(dungeonId), laps.PITY_POINTS) : d.chance,
         catalog_id: d.catalogId,
         name: item.itemName,
         type: item.itemType,

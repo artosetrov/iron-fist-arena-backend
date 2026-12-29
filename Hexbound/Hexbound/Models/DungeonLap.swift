@@ -84,6 +84,8 @@ struct DungeonWakeOffer: Decodable {
     let price: Price
     /// Added to a trophy's chance for every lap without it.
     let pityPoints: Double
+    /// Stamina every fight of the next lap costs. nil: an older server.
+    let fightStamina: Int?
     let trophies: [Trophy]
 }
 

@@ -226,7 +226,7 @@ struct FortuneWheelDetailView: View {
                     .font(DarkFantasyTheme.cardTitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Image(systemName: "chevron.right")
+                GameGlyph("chevron.right")
                     .font(DarkFantasyTheme.body.weight(.semibold))
             }
             .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -570,7 +570,7 @@ private struct WheelWedge: Shape {
                     // Spins row
                     HStack {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "arrow.trianglehead.2.counterclockwise.rotate.90")
+                            GameGlyph("arrow.trianglehead.2.counterclockwise.rotate.90")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                             Text("8/10")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
@@ -612,7 +612,7 @@ private struct WheelWedge: Shape {
                     // SPIN CTA
                     Button {} label: {
                         HStack(spacing: LayoutConstants.spaceSM) {
-                            Image(systemName: "hurricane")
+                            GameGlyph("hurricane")
                                 .font(DarkFantasyTheme.cardTitle.bold())
                             Text("Spin — 100 Gold")
                         }

@@ -94,7 +94,7 @@ struct SettingsPlateButton: View {
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)
-                .background { Image(asset).resizable() }
+                .background { Image(decorative: asset).resizable() }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.settingsKey)
@@ -140,7 +140,7 @@ struct SettingsOptionKey: View {
                 .padding(.horizontal, LayoutConstants.spaceSM)
                 .frame(maxWidth: .infinity)
                 .frame(height: size == .half ? 54 : 50)
-                .background { Image(asset).resizable() }
+                .background { Image(decorative: asset).resizable() }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.settingsKey)
@@ -166,7 +166,7 @@ struct SettingsField: View {
             .focused(isFocused)
             .padding(.horizontal, LayoutConstants.spaceMD)
             .frame(height: 54)
-            .background { Image("settings-key-half").resizable() }
+            .background { Image(decorative: "settings-key-half").resizable() }
             .contentShape(Rectangle())
             .onTapGesture { isFocused.wrappedValue = true }
             .accessibilityLabel(prompt)
@@ -190,7 +190,7 @@ struct SettingsPorthole: View {
             .frame(width: 48, height: 48)
             .background {
                 Circle().fill(DarkFantasyTheme.titleInk).padding(2)
-                Image("settings-porthole").resizable()
+                Image(decorative: "settings-porthole").resizable()
             }
             .overlay { if isDead { SettingsCross().padding(11) } }
             .accessibilityHidden(true)
@@ -244,7 +244,7 @@ struct SettingsRowFace<Trailing: View>: View {
         // with the padding: every row is 70, with a note or without. The
         // lines keep their boxes (a row may wrap), nothing is squeezed.
         .frame(minHeight: 70)
-        .background { Image("settings-key-row").resizable() }
+        .background { Image(decorative: "settings-key-row").resizable() }
         .contentShape(Rectangle())
     }
 }
@@ -265,7 +265,7 @@ struct SettingsLinkRow: View {
             action()
         } label: {
             SettingsRowFace(icon: icon, title: title, note: note, ink: ink) {
-                Image(systemName: leavesGame ? "arrow.up.right" : "chevron.right")
+                GameGlyph(leavesGame ? "arrow.up.right" : "chevron.right")
                     .font(DarkFantasyTheme.iconMedium.weight(.heavy))
                     .foregroundStyle(DarkFantasyTheme.machineGilt)
                     .accessibilityHidden(true)
@@ -409,14 +409,14 @@ struct SettingsVolume: View {
         .padding(.horizontal, 14)
         .padding(.top, LayoutConstants.spaceSM)
         .padding(.bottom, LayoutConstants.spaceMS)
-        .background { Image("settings-key-tall").resizable() }
+        .background { Image(decorative: "settings-key-tall").resizable() }
     }
 
     private func tube(width: CGFloat) -> some View {
         let run = max(width - Self.wheel, 1)
         let filled = run * min(max(level, 0), 1)
         return ZStack(alignment: .leading) {
-            Image("settings-tube")
+            Image(decorative: "settings-tube")
                 .resizable()
                 .frame(width: width, height: 36)
             LinearGradient(colors: liquid, startPoint: .top, endPoint: .bottom)
@@ -424,7 +424,7 @@ struct SettingsVolume: View {
                 .frame(width: filled, height: 22)
                 .clipped()
                 .offset(x: Self.wheel / 2)
-            Image("settings-valve")
+            Image(decorative: "settings-valve")
                 .resizable()
                 .frame(width: Self.wheel, height: Self.wheel)
                 .rotationEffect(.degrees(level * 540))

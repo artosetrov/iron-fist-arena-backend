@@ -238,6 +238,12 @@ function getAutoAttackDamageType(cls: CharacterClassType): DamageType {
   }
 }
 
+/** A blow before dice, armor and talents: the number Status shows as attack power. */
+export async function attackPower(c: CharacterStats): Promise<number> {
+  await loadClassDamageConfig();
+  return Math.floor(baseDamage(c));
+}
+
 interface CombatConfigData {
   MAX_TURNS: number;
   MIN_DAMAGE: number;

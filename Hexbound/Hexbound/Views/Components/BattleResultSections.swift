@@ -422,7 +422,7 @@ extension BattleResultCardView {
                 Text("\(config.combatLog.count) \(config.combatLog.count == 1 ? "strike" : "strikes")")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Image(systemName: "chevron.right")
+                GameGlyph("chevron.right")
                     .font(DarkFantasyTheme.caption.bold())
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

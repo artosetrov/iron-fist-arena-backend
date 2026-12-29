@@ -159,11 +159,13 @@ struct LeaderboardRowView: View {
     let onTap: (() -> Void)?
     /// The hero's id, so a bot without a skin has one face on every screen.
     private var seed: String?
+    var isBot: Bool?
 
     init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
         self.place = entry.rank
         self.name = entry.characterName
         self.seed = entry.characterId
+        self.isBot = entry.isBot
         self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
         self.avatar = entry.avatar
         self.level = entry.level
@@ -175,8 +177,9 @@ struct LeaderboardRowView: View {
     }
 
     init(place: Int?, name: String, characterClass: CharacterClass, avatar: String?, level: Int?,
-         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, onTap: (() -> Void)?) {
+         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, isBot: Bool? = nil, onTap: (() -> Void)?) {
         self.place = place
+        self.isBot = isBot
         self.name = name
         self.characterClass = characterClass
         self.avatar = avatar
@@ -201,7 +204,7 @@ struct LeaderboardRowView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .monospacedDigit()
-                        .frame(width: (place ?? 0) > 99 ? 38 : 28)
+                        .frame(width: (place ?? 0) > 999 ? 50 : (place ?? 0) > 99 ? 38 : 28)
                 }
 
                 ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
@@ -215,7 +218,8 @@ struct LeaderboardRowView: View {
                             .minimumScaleFactor(0.8)
                         if isSelf { LadderYouTag() }
                     }
-                    Text(subline)
+                    // In the line, not on a tag: a tag leaves a small phone no room for the name.
+                    (owner + Text(subline))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                         .lineLimit(1)
@@ -250,6 +254,12 @@ struct LeaderboardRowView: View {
         return isSelf ? Text("Shows your place in the list") : Text("Opens the profile")
     }
 
+    private var owner: Text {
+        guard !isSelf, let isBot else { return Text("") }
+        return Text(isBot ? "Bot · " : "Player · ")
+            .foregroundStyle(isBot ? DarkFantasyTheme.ladderSub : DarkFantasyTheme.goldBright)
+    }
+
     private var subline: String {
         if let level { return "\(characterClass.displayName) · \(level)" }
         return characterClass.displayName
@@ -257,7 +267,7 @@ struct LeaderboardRowView: View {
 
     private var spoken: String {
         let at = place.map { "Place \($0)" } ?? "Not ranked yet"
-        return "\(at), \(name), \(subline), \(valueKind.spokenName) \(value)"
+        return "\(at), \(name)\(isSelf ? "" : OwnerTag.spoken(isBot)), \(subline), \(valueKind.spokenName) \(value)"
     }
 }
 
@@ -352,6 +362,7 @@ struct LeaderboardPodium: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .monospacedDigit()
                     }
+                    if !isMe { OwnerTag(isBot: entry.isBot, height: 22) }
                 }
                 .frame(maxWidth: .infinity)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 2)
@@ -360,7 +371,7 @@ struct LeaderboardPodium: View {
             .buttonStyle(.plain)
             .disabled(isMe)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Place \(place), \(entry.characterName), \(valueKind.spokenName) \(entry.value)"))
+            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(OwnerTag.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
             .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
         } else {
             Color.clear.frame(maxWidth: .infinity)

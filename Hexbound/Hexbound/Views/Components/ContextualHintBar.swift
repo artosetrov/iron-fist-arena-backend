@@ -62,7 +62,7 @@ struct ContextualHintBar: View {
             // Dismiss ✕
             if let dismiss = onDismiss {
                 Button(action: dismiss) {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }

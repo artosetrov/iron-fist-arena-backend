@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       }
       await tx.character.update({
         where: { id: characterId },
-        data: { currentStamina: stamina.stamina - cost, lastStaminaUpdate: new Date() },
+        data: { currentStamina: stamina.stamina - cost, lastStaminaUpdate: stamina.since },
       })
 
       const owner = await tx.user.findUnique({ where: { id: user.id }, select: PREMIUM_ENTITLEMENT_USER_SELECT })

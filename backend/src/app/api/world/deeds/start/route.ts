@@ -115,14 +115,14 @@ export async function POST(req: NextRequest) {
       const climb = notch === undefined ? null : climbAt(await deedClimbs(tx, user.id, now), deed.id)
       if (climb && notch! > climb.open) throw new Error('NOTCH_SHUT')
 
-      const stamina = (await calculateCurrentStamina(
+      const { stamina, since } = await calculateCurrentStamina(
         hero.current_stamina, hero.max_stamina, hero.last_stamina_update ?? now,
-      )).stamina
+      )
       if (stamina < cost) throw new OutOfStamina(stamina, cost)
       if (cost > 0) {
         await tx.character.update({
           where: { id: character_id },
-          data: { currentStamina: stamina - cost, lastStaminaUpdate: now },
+          data: { currentStamina: stamina - cost, lastStaminaUpdate: since },
         })
       }
 

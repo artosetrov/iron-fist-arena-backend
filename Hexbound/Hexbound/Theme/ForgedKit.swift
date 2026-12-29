@@ -175,7 +175,7 @@ struct ForgedIconPlate: View {
     }
 
     var body: some View {
-        Image(name)
+        Image(decorative: name)
             .resizable()
             .interpolation(.high)
             .accessibilityHidden(true)
@@ -193,7 +193,7 @@ struct ForgedPanel: View {
 
     var body: some View {
         let corner = small ? ForgedKitMetrics.panelCornerSmall : ForgedKitMetrics.panelCorner
-        Image(small ? "fk-panel-sm" : "fk-panel")
+        Image(decorative: small ? "fk-panel-sm" : "fk-panel")
             .resizable(
                 capInsets: EdgeInsets(top: corner, leading: corner, bottom: corner, trailing: corner),
                 resizingMode: .tile
@@ -269,6 +269,32 @@ struct ForgedTag: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
         .fixedSize()
+    }
+}
+
+// MARK: - Who stands behind a hero
+
+/// BOT for the arena's own fighters, PLAYER for the living (Art, 2026-12-28).
+/// Nothing when the server did not say.
+struct OwnerTag: View {
+    let isBot: Bool?
+    var height: CGFloat = 26
+
+    /// For VoiceOver, after the name.
+    static func spoken(_ isBot: Bool?) -> String {
+        isBot.map { $0 ? ", bot" : ", player" } ?? ""
+    }
+
+    var body: some View {
+        if let isBot {
+            ForgedTag(
+                text: isBot ? "BOT" : "PLAYER",
+                ink: isBot ? DarkFantasyTheme.ladderName : DarkFantasyTheme.goldBright,
+                height: height,
+                dot: isBot ? nil : DarkFantasyTheme.success
+            )
+            .accessibilityHidden(true)
+        }
     }
 }
 

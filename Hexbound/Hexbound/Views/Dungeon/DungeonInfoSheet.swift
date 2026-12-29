@@ -149,7 +149,7 @@ struct DungeonInfoSheet: View {
             }
             .overlay(alignment: .topTrailing) {
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .padding(LayoutConstants.spaceMD)
@@ -278,7 +278,7 @@ struct DungeonInfoSheet: View {
             Button {
                 withAnimation(MotionConstants.snappy) { openLair = nil }
             } label: {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .padding(LayoutConstants.spaceMD)

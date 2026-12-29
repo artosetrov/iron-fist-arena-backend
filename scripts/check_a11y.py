@@ -55,7 +55,7 @@ SKIP_DIRS = {"Dev"}
 
 BUTTON_RE = re.compile(r"(?<![A-Za-z0-9_])Button\s*[({]")
 LABEL_RE = re.compile(r"\.accessibility(?:Label|Hidden|Element)\b")
-IMAGE_RE = re.compile(r"(?<![A-Za-z0-9_])Image\s*\(")
+IMAGE_RE = re.compile(r"(?<![A-Za-z0-9_])(?:Image|GameGlyph)\s*\(")
 TEXT_RE = re.compile(r"(?<![A-Za-z0-9_])(?:Text|Label)\s*\(")
 
 

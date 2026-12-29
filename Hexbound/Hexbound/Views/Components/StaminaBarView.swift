@@ -69,7 +69,7 @@ struct StaminaBarView: View {
                 .monospacedDigit()
 
             if showPlus {
-                Image(systemName: "plus.circle.fill")
+                GameGlyph("plus.circle.fill")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

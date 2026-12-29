@@ -133,7 +133,7 @@ struct ShopDetailView: View {
                     style: .shop,
                     title: "Shop",
                     tagline: "Goblin trading post",
-                    keeperName: "Sterling the merchant",
+                    keeperName: "Snirk the merchant",
                     keeperImage: NPCSpeaker.merchant.portrait,
                     lines: ShopkeeperLines.merchant
                 )
@@ -232,7 +232,7 @@ struct ShopDetailView: View {
                 appState.mainPath.append(AppRoute.currencyPurchase())
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "plus")
+                    GameGlyph("plus")
                         .font(DarkFantasyTheme.body.bold())
                     Text("Get More")
                 }

@@ -130,7 +130,7 @@ extension GuildHallDetailView {
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
 
                         let rank = PvPLadder.current.rank(for: challenge.challenger.pvpRating)
-                        Image(systemName: rank.icon)
+                        GameGlyph(rank.icon)
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(rank.color)
                         Text("\(challenge.challenger.pvpRating)")
@@ -267,7 +267,7 @@ extension GuildHallDetailView {
                     let expiryText = Self.duelTimeRemaining(from: challenge.createdAt, addingHours: 24)
                     if !expiryText.isEmpty {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "clock")
+                            GameGlyph("clock")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                             Text("Expires in \(expiryText)")
@@ -288,7 +288,7 @@ extension GuildHallDetailView {
                                     .tint(DarkFantasyTheme.danger)
                                     .scaleEffect(0.6)
                             } else {
-                                Image(systemName: "xmark")
+                                GameGlyph("xmark")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                 Text("Cancel")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
@@ -364,7 +364,7 @@ extension GuildHallDetailView {
                         Circle()
                             .stroke(accentColor.opacity(0.2), lineWidth: 1)
                     )
-                Image(systemName: didWin ? "trophy.fill" : "xmark.shield.fill")
+                GameGlyph(didWin ? "trophy.fill" : "xmark.shield.fill")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(accentColor)
             }

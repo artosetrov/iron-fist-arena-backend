@@ -313,7 +313,7 @@ struct SignInBackButtonStyle: ButtonStyle {
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 2, y: 1)
             )
             .overlay(
-                Image(systemName: "chevron.left")
+                GameGlyph("chevron.left")
                     .font(.system(size: 14, weight: .black))
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .offset(y: pressed ? 1 : 0)

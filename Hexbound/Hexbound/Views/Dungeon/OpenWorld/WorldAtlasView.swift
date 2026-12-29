@@ -285,7 +285,7 @@ private struct AtlasCard: View {
         .forgedPanel()
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
                     .font(.system(size: 16, weight: .heavy))
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

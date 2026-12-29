@@ -110,7 +110,7 @@ struct BlackMarketDetailView: View {
                 appState.mainPath.append(AppRoute.currencyPurchase())
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "plus")
+                    GameGlyph("plus")
                         .font(DarkFantasyTheme.body.bold())
                     Text("Get More")
                 }

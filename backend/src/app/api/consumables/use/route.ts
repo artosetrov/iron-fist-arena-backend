@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
             where: { id: character_id },
             data: {
               currentStamina: newStamina,
-              lastStaminaUpdate: now,
+              lastStaminaUpdate: staminaResult.since,
               staminaPotionsToday: potionsUsedToday + 1,
               // Only stamp the date when the day rolled over, so the column
               // keeps marking the day the counter belongs to.

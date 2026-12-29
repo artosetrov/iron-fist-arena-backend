@@ -106,7 +106,7 @@ struct ReferralSectionView: View {
                     .padding(.horizontal, LayoutConstants.spaceMS)
                     .frame(maxWidth: .infinity)
                     .frame(height: 66)
-                    .background { Image("settings-brass-wide").resizable() }
+                    .background { Image(decorative: "settings-brass-wide").resizable() }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.settingsKey)
@@ -140,7 +140,12 @@ struct ReferralSectionView: View {
     @ViewBuilder
     private var friendCodeInput: some View {
         let prompt = language("Friend's code", "Код друга")
-        words(language("Enter your friend's code and get bonus gold.", "Введи код друга и получи золото."))
+        // Over the field: under it a refusal was below the fold and the button seemed dead.
+        if let trouble {
+            words(trouble, ink: DarkFantasyTheme.machineDanger)
+        } else {
+            words(language("Enter your friend's code and get bonus gold.", "Введи код друга и получи золото."))
+        }
         HStack(spacing: LayoutConstants.spaceSM) {
             SettingsField(prompt: prompt, text: $friendCode, isFocused: $friendCodeFocused)
                 .onChange(of: friendCode) { _, code in if !code.isEmpty { applyResult = nil } }
@@ -151,7 +156,6 @@ struct ReferralSectionView: View {
             .frame(width: 116)
             .disabled(friendCode.trimmingCharacters(in: .whitespaces).count < 4 || isApplying)
         }
-        if let trouble { words(trouble, ink: DarkFantasyTheme.machineDanger) }
     }
 
     private var appliedLine: String {

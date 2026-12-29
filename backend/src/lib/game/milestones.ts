@@ -261,6 +261,36 @@ export async function checkAndAwardMilestones(
   return isRootClient(db) ? db.$transaction(award) : award(db)
 }
 
+/** How long after a level-up its payment is still news. */
+const FRESH_MS = 10 * 60_000
+
+/**
+ * What this hero's last level-up has just paid the account: the milestones past
+ * `fromLevel` claimed by him within the last minutes. Null when it paid nothing,
+ * which is most levels, and every level of a second hero.
+ *
+ * The award itself happens inside whichever reward crossed the level (a fight, a
+ * quest, the pass, a letter: twenty routes). The Level Up card asks here, once
+ * for all of them: 1,000 gold and 20 gems used to land without a word.
+ */
+export async function freshMilestoneGift(
+  prisma: PrismaClient,
+  characterId: string,
+  fromLevel: number,
+  now: Date,
+): Promise<{ gold: number; gems: number } | null> {
+  const claims = await prisma.milestoneClaim.findMany({
+    where: { characterId, milestoneLevel: { gt: fromLevel }, claimedAt: { gte: new Date(now.getTime() - FRESH_MS) } },
+    select: { milestoneLevel: true },
+  })
+  const paid = MILESTONES.filter((m) => claims.some((c) => c.milestoneLevel === m.level))
+  if (paid.length === 0) return null
+  return {
+    gold: paid.reduce((sum, m) => sum + m.reward.gold, 0),
+    gems: paid.reduce((sum, m) => sum + m.reward.gems, 0),
+  }
+}
+
 /**
  * Get all milestones with claim status for a character.
  */

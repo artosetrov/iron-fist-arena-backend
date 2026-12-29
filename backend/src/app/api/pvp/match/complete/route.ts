@@ -54,6 +54,7 @@ import { Prisma } from '@prisma/client'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
+import { isBotAccount } from '@/lib/game/arena-bots'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
 import { findDuelGo, isOutlineMatch, outlineOf } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
@@ -284,7 +285,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       highestPvpRank: true,
       dungeonClearsToday: true, dungeonClearsDate: true,
       zoneProfile: true,
-      user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
+      user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
     } as const
     // Both fighters in one round trip; the checks below keep their order.
     const [attacker, found] = await Promise.all([
@@ -1137,10 +1138,12 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       goldReward > 0 && !isChallengeMatch
         ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldTotal), undefined)
         : Promise.resolve(),
-      // The challenger learns how their challenge went (the old accept wrote
-      // the same mail).
-      isChallengeMatch && defender
-        ? afterCommit('challenge mail', createBattleResultMail(prisma, {
+      // Every fight between two heroes writes to both (battle-mail.ts), the
+      // promise the empty Letters screen makes. The dice table kept it only for
+      // challenges, and no arena report had arrived since (QA 2026-12-28). Whoever
+      // just fought gets his letter read; the other learns he was attacked.
+      isPvp && !isDeedMatch && defender
+        ? afterCommit('battle mail', createBattleResultMail(prisma, {
             winnerId: attackerWon ? attacker.id : defender.id,
             loserId: attackerWon ? defender.id : attacker.id,
             winnerName: attackerWon ? attacker.characterName : defender.characterName,
@@ -1149,7 +1152,9 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
             loserAvatar: attackerWon ? defender.avatar : attacker.avatar,
             winnerClass: attackerWon ? attacker.class : defender.class,
             loserClass: attackerWon ? defender.class : attacker.class,
-            fightType: 'challenge',
+            fightType: isChallengeMatch ? 'challenge' : isRevengeMatch ? 'revenge' : 'arena',
+            botId: defender && isBotAccount(defender.user) ? defender.id : undefined,
+            readBy: isChallengeMatch ? undefined : attacker.id,
             matchId: match.id,
             totalTurns: combat_log.length,
             winnerRatingBefore: attackerWon ? attacker.pvpRating : defender.pvpRating,
@@ -1204,6 +1209,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         id: defenderProxy.id, character_name: defenderProxy.characterName,
         class: defenderProxy.class, origin: defenderProxy.origin, level: defenderProxy.level,
         max_hp: defenderProxy.maxHp, current_hp: defenderFinalHp, avatar: defenderProxy.avatar,
+        // Nobody to write to behind a bot: the result screen drops the letter.
+        is_bot: defender ? isBotAccount(defender.user) : (isBot ? true : null),
       },
       combat_log,
       result: {

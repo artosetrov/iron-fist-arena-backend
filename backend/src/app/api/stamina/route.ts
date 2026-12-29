@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
         where: { id: characterId },
         data: {
           currentStamina: result.stamina,
-          lastStaminaUpdate: now,
+          lastStaminaUpdate: result.since,
         },
       })
     }
@@ -54,8 +54,7 @@ export async function GET(req: NextRequest) {
     let nextRegenAt: string | null = null
     if (result.stamina < character.maxStamina) {
       const regenMs = STAMINA.REGEN_INTERVAL_MINUTES * 60 * 1000
-      const baseTime = result.updated ? now : lastUpdate
-      const elapsed = now.getTime() - baseTime.getTime()
+      const elapsed = now.getTime() - result.since.getTime()
       const remainder = elapsed % regenMs
       const msUntilNext = regenMs - remainder
       nextRegenAt = new Date(now.getTime() + msUntilNext).toISOString()

@@ -135,7 +135,7 @@ struct HeraldRibbonView: View {
                 .scaledToFit()
         } else {
             // No painted mark for plain news yet.
-            Image(systemName: "info")
+            GameGlyph("info")
                 .font(DarkFantasyTheme.iconMedium.weight(.bold))
                 .foregroundStyle(DarkFantasyTheme.heraldInk)
                 .accessibilityHidden(true)

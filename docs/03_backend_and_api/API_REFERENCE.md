@@ -43,7 +43,7 @@
 | POST | /pvp/prepare | Yes | Old fights: battle ticket (see *Old fights*) |
 | POST | /pvp/resolve | Yes | Old fights: finalize the ticket's battle |
 | POST | /pvp/fight | Yes | Closed: 410 `GONE` |
-| GET | /pvp/opponents | Yes | Five rivals for the arena; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
+| GET | /pvp/opponents | Yes | Five rivals for the arena, drawn from the 15 nearest by level; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
 | POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
 | GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
@@ -72,6 +72,8 @@ Creates a new live match row (`pvp_matches` with `status = in_progress`) and ret
 - **A place's fight (2026-12-26)**: optional `deed_session_id`, a go opened by `/world/deeds/start` at a place that is a fight (see *Open World*). The go must be the caller's, open, not fought yet, and `opponent_id` the hero it named: `409 / 400`, `409 He did not wait` when it went in a race. No stamina, no free fight and no HP gate: the go has paid. `match_kind: deed`; `/pvp/match/complete` answers with `source: "deed"`, `rating_change: 0` and the place's pay as `gold_reward` / `xp_reward`. Rules: `backend/src/lib/game/deed-duel.ts`.
 - **`attacker.hero_hall` / `defender.hero_hall`** (2026-12-24): the hall behind the fighter in the duel. Each one's worn hall, null = his class's room (bots and bosses too); it also picks his side of the duel screen and his dice nests (2026-12-27).
 - **Halls won** (2026-12-27): `/pvp/match/complete` and `/dungeon-rush/v2/act` answer `halls_won: [{key, name}]` with the halls this fight opened (a cleared dungeon's own, the feats of `hero-halls.ts`). `GET /characters/:id/hall` lists every hall with `source.kind` `level | shop | iap | dungeon | feat`; `iap` carries `productId`, `dungeon` and `feat` carry `how`. PATCH with a hall that is neither owned nor sold for gold or gems: `403 HALL_NOT_OWNED`.
+- **The chance** (2026-12-28): every hero of `/pvp/opponents` carries `odds: { win, attack, yourAttack }`, counted from both fighters whole (`arena-odds.ts`); `/characters/:id/profile?versus=<my hero>` adds the same. Left out when a hero could not be read.
+- **Bot or player** (2026-12-28): `isBot` comes with every hero of `/pvp/opponents`, `/leaderboard`, `/leaderboard/search` and `/characters/:id/profile`, and `defender.is_bot` with `/pvp/match/start` (null for monsters and the outline). True when the account's provider is `bot` or the rival is a generated `npc_` one (`lib/game/arena-bots.ts`). The app shows it with `OwnerTag`. `/pvp/history` sends `opponent.isBot`, `/pvp/match/complete` `enemy.is_bot`, the battle letter `opponentIsBot`. Nobody can write to such a hero, ask him to be an ally or challenge him: `/social/messages` (`send`, `send_quick`), `/social/friends` (`request`) and `/social/challenges` (`send`, before the stamina is taken) answer 403, and the app shows no buttons for it.
 - **Dice nests** (2026-12-28): `GET /characters/:id/nest` lists the nests on sale, the bosses' and those of the halls that are his (`rarity`, `lore`, `source.kind` `shop | boss | hall`). `PATCH { nest: key | null }` lays one down, buying it on the way if it is sold; null = his hall's. `/pvp/match/start` sends `dice_nest` for both fighters, `/pvp/match/complete` answers `nest_won` when one falls out of a dungeon boss. `/dungeons/list` sends `nests` (which boss leaves which, with the chance) for the boss's card, `/characters/:id/profile` sends `diceNestName`.
 - **Focus potion** (dungeon boss fights): `dice.focus_potion: { price, used } | null`; `POST /api/pvp/dice/focus-potion` `{ match_id, round }` → `{ gold, dice }`, 409 `potion_unavailable | potion_used | focus_full | not_enough_gold`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6], d2: chip[6] | null }` for the round's choice modal: the player's strike per attack face, the opponent's strike per player guard face, the enraged boss's second strike per player guard face (`preview.o2` is that strike on the current faces, `null` with one die); `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
@@ -149,10 +151,10 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /dungeons/list | Yes | Available dungeons. `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
+| GET | /dungeons/list | Yes | Available dungeons. With `character_id` the trophies' `chance` in `loot_tables` is that hero's own (it grows with every lap without one). `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
 | GET | /dungeons | Yes | Dungeon metadata |
 | POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps; 403 `DUNGEON_LOCKED` until the dungeon before it is cleared; 404 for a name the game does not know). There is one difficulty |
-| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
+| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, what a fight of the new lap costs (`fight_stamina`), and its trophies with their chance now |
 | POST | /dungeons/wake | Yes | Wake it: `pay` = free, gold or gems |
 | POST | /dungeons/find | Yes | Pick up the small thing hidden at a place (1…10) of a dungeon that is open to the hero |
 | POST | /dungeons/fight | Yes | Old fights: combat |
@@ -347,7 +349,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /leaderboard | Yes | Top 100 |
+| GET | /leaderboard | Yes | Top 100. With `character_id` also `mine`: that hero's place on each board (`rating`, `level`, `gold`), past the hundred too |
 | GET | /leaderboard/search | No | Search characters by name (IP-rate-limited) |
 | GET | /game/init | Yes | Full game state |
 | GET | /me | Yes | Current user |
@@ -424,7 +426,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /milestones | Yes | Milestone progress |
+| GET | /milestones | Yes | Milestone progress. With `from_level` also `just_paid` `{gold, gems}`: what the level-up past it paid in the last 10 minutes, or null |
 | POST | /milestones | Yes | Claim milestone reward |
 
 ## Guild Challenge

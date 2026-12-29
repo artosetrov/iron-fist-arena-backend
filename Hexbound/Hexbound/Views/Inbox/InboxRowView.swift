@@ -609,7 +609,7 @@ struct InboxRowView: View {
                     .disabled(isClaiming)
                 } else if message.isClaimed {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "checkmark")
+                        GameGlyph("checkmark")
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.goldDim)
                         Text("Rewards claimed")
@@ -621,7 +621,7 @@ struct InboxRowView: View {
                 }
 
                 // Write to the opponent from their battle report
-                if message.isBattleResult, let battle = message.battleData {
+                if message.isBattleResult, let battle = message.battleData, battle.opponentIsBot != true {
                     Button {
                         HapticManager.light()
                         appState.mainPath.append(

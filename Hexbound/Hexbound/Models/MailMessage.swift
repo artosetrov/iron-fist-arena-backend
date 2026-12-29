@@ -192,6 +192,8 @@ struct BattleResultData: Codable {
     let opponentId: String
     let opponentAvatar: String?
     let opponentClass: String?
+    /// Nobody reads his letters; nil in letters written before 2026-12-28.
+    var opponentIsBot: Bool? = nil
     let matchId: String
     let totalTurns: Int
     let ratingBefore: Int

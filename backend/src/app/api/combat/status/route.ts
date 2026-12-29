@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
         where: { id: characterId },
         data: {
           currentStamina: staminaResult.stamina,
-          lastStaminaUpdate: new Date(),
+          lastStaminaUpdate: staminaResult.since,
         },
       })
     }
@@ -65,8 +65,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Calculate time until next stamina regen
-    const lastUpdate = character.lastStaminaUpdate ?? new Date()
-    const msSinceUpdate = Date.now() - lastUpdate.getTime()
+    const msSinceUpdate = Date.now() - staminaResult.since.getTime()
     const msPerRegen = STAMINA.REGEN_INTERVAL_MINUTES * 60 * 1000
     const msUntilNextRegen =
       staminaResult.stamina >= character.maxStamina

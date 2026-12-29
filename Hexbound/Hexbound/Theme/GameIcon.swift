@@ -1,39 +1,22 @@
 import SwiftUI
 
-/// SF Symbol names that the game refers to by meaning rather than by symbol.
-///
-/// This exists because of one bug. `"swords"` is not an SF Symbol — it never
-/// has been — and thirteen surfaces passed it to `Image(systemName:)`: the
-/// arena empty state and opponent cards, both hub battle banners, the guild
-/// hall's duel list and its accept button, two inbox rows, the combat
-/// preparation screen, the BACK TO ARENA button on the result screen, the
-/// achievement card for the PvP category, the dungeon rush combat room and
-/// the combat NPC hint. Every one of them rendered nothing, and the only
-/// trace was a console line — `No symbol named 'swords' found in system
-/// symbol set` — which is easy to scroll past.
-///
-/// A name that does not resolve costs nothing at compile time, so the
-/// compiler cannot help here. Naming the few symbols the game picks by
-/// meaning at least puts the next wrong guess in one place.
+/// The names of the game's icons. Views ask for a meaning by the name the system's
+/// symbol for it has (`"xmark"`, `"bolt.fill"`); `GameGlyph` draws the game's own art.
+/// No system symbol is drawn on a player's screen (Art, 2026-12-28: "all icons are
+/// custom"): `scripts/check_painted_icons.py` fails on a new one.
 enum GameIcon {
-    /// Battle, duel, PvP. SF Symbols has no crossed swords; the fencing
-    /// figure is the closest thing that exists. Swap this one line if the
-    /// art team would rather use `icon-fights` from the asset catalogue —
-    /// note that an asset `Image` needs `.resizable()` and a frame, where
-    /// a symbol takes `.font()`.
+    /// Battle, duel, PvP.
     static let battle = "figure.fencing"
 }
 
 // MARK: - Painted art for content glyphs
 
 extension GameIcon {
-    /// Painted (pen-and-ink) asset for each SF Symbol the game uses as
-    /// *content*: currencies, items, stats, rewards, buildings, effects.
+    /// The painted asset for every symbol name the game uses.
     ///
-    /// UI chrome is deliberately absent — chevrons, close, checkmarks,
-    /// plus/minus, info, arrows, stars — so it stays a system glyph. So are
-    /// the PvP rank badges: they tell bronze from silver by tint, and
-    /// painted art ignores `.foregroundStyle`.
+    /// `mark-…` are signs cut from bone (close, plus, check, chevrons, arrows, stars):
+    /// templates, `.foregroundStyle` colours them. Everything else is a picture in its
+    /// own colours. Art and sources: `scripts/game_glyph_assets.py`.
     static let painted: [String: String] = [
         "coloncurrencysign.circle.fill": "icon-gold",
         "diamond.fill": "icon-gems",
@@ -80,6 +63,99 @@ extension GameIcon {
         "cup.and.saucer.fill": "icon-tavern",
         "bag.fill": "icon-shop",
         "backpack": "icon-backpack",
+        // Signs: they take the colour of the text beside them.
+        "xmark": "mark-cross",
+        "xmark.circle.fill": "mark-cross",
+        "plus": "mark-plus",
+        "plus.circle.fill": "mark-plus",
+        "plus.square.dashed": "mark-plus",
+        "minus": "mark-minus",
+        "checkmark": "mark-check",
+        "checkmark.circle.fill": "mark-check",
+        "chevron.left": "mark-chevron-left",
+        "chevron.right": "mark-chevron-right",
+        "chevron.up": "mark-chevron-up",
+        "chevron.down": "mark-chevron-down",
+        "arrow.left": "mark-arrow-left",
+        "arrow.right": "mark-arrow-right",
+        "arrow.down": "mark-arrow-down",
+        "arrowtriangle.down.fill": "mark-chevron-down",
+        "arrow.up.right": "mark-arrow-out",
+        "arrow.up.circle": "mark-arrow-up",
+        "arrow.up.circle.fill": "mark-arrow-up",
+        "chart.line.uptrend.xyaxis": "mark-arrow-up",
+        "arrow.clockwise": "mark-refresh",
+        "arrow.triangle.2.circlepath": "mark-refresh",
+        "arrow.trianglehead.2.counterclockwise.rotate.90": "mark-refresh",
+        "clock.arrow.circlepath": "mark-refresh",
+        "arrow.trianglehead.up.and.arrow.trianglehead.down": "mark-swap",
+        "ellipsis": "mark-dots",
+        "info": "mark-info",
+        "info.circle": "mark-info",
+        "info.circle.fill": "mark-info",
+        "questionmark.circle": "mark-question",
+        "magnifyingglass": "mark-search",
+        "eye": "mark-eye",
+        "eye.fill": "mark-eye",
+        "eye.slash": "mark-eye-shut",
+        "eye.slash.fill": "mark-eye-shut",
+        "star": "mark-star-empty",
+        "star.fill": "mark-star",
+        "star.circle.fill": "mark-star",
+        "circle.fill": "mark-star",
+        "flag": "mark-flag",
+        "flag.fill": "mark-flag",
+        "clock": "mark-clock",
+        "lock.fill": "mark-lock",
+        // Pictures.
+        "exclamationmark.triangle": "icon-warning",
+        "exclamationmark.triangle.fill": "icon-warning",
+        "wifi.slash": "icon-pigeon-dead",
+        "server.rack": "icon-gear-broken",
+        "bolt.slash": "icon-bolt-broken",
+        "bolt.slash.fill": "icon-bolt-broken",
+        "creditcard.trianglebadge.exclamationmark": "icon-purse-empty",
+        "clock.badge.exclamationmark": "icon-hourglass-broken",
+        "clock.badge.xmark": "icon-hourglass-broken",
+        "door.left.hand.open": "icon-door",
+        "trash": "icon-trash",
+        "person.fill": "icon-stranger",
+        "person.2.slash": "icon-stranger",
+        "person.crop.circle.fill": "icon-stranger",
+        "figure.stand": "icon-stranger",
+        "drop.fill": "icon-blood",
+        "leaf.fill": "icon-leaf",
+        "pawprint.fill": "icon-paw",
+        "ant.fill": "icon-spider",
+        "snake.fill": "icon-snake",
+        "moon.fill": "icon-moon",
+        "paintpalette.fill": "icon-paint",
+        "chair.lounge.fill": "icon-stool",
+        "tray": "icon-bowl-empty",
+        "hand.thumbsup.fill": "icon-thumbs-up",
+        "face.smiling.fill": "icon-skull-laugh",
+        "exclamationmark.circle.fill": "icon-skull-shock",
+        "hand.wave.fill": "icon-bone-wave",
+        "hand.raised.fill": "icon-gauntlet-stop",
+        "figure.walk": "icon-boot-kick",
+        "hurricane": "icon-whirlwind",
+        "bubble.left.fill": "icon-letter",
+        "envelope": "icon-letter",
+        "hammer.fill": "fx-forge-hammer",
+        "gearshape.fill": "icon-settings",
+        "building.2.fill": "icon-city",
+        "burst.fill": "icon-crit",
+        "brain.head.profile": "icon-helmet",
+        "book.closed.fill": "lore-book",
+        "banknote.fill": "icon-gold",
+        "chart.pie.fill": "ui-dice",
+        "square.grid.2x2": "icon-backpack",
+        "sparkles.rectangle.stack": "icon-magic",
+        "lock.shield": "icon-padlock",
+        "checkmark.seal": "slot-seal-claimed",
+        "checkmark.seal.fill": "slot-seal-claimed",
+        "xmark.seal.fill": "gate-seal-broken",
+        "xmark.shield.fill": "icon-losses",
     ]
 
     /// Meanings that one SF Symbol cannot carry on its own (`bolt.fill` is
@@ -89,21 +165,26 @@ extension GameIcon {
     static let poison = "icon-poison"
     static let shard = "icon-legendary-shard"
 
-    /// The painted asset for a symbol name, or the name itself when it
-    /// already is an asset (`icon-…`, `hud-…`, `reward-…`).
+    /// The painted asset for a symbol name, or the name itself when it already is
+    /// an asset: assets are written with hyphens (`icon-gold`), symbols never are.
     static func paintedAsset(for name: String) -> String? {
-        if name.hasPrefix("icon-") || name.hasPrefix("hud-") || name.hasPrefix("reward-") {
-            return name
-        }
-        return painted[name]
+        name.contains("-") ? name : painted[name]
+    }
+
+    /// An icon for a row of the system's menu (`Menu`, `.contextMenu`): it draws a
+    /// picture at its own size, so the asset is brought down to a row's.
+    static func menuIcon(_ asset: String) -> Image {
+        guard let source = UIImage(named: asset) else { return Image(asset) }
+        let size = CGSize(width: 24, height: 24)
+        let small = UIGraphicsImageRenderer(size: size).image { _ in source.draw(in: CGRect(origin: .zero, size: size)) }
+        return Image(uiImage: small.withRenderingMode(asset.hasPrefix("mark-") ? .alwaysTemplate : .alwaysOriginal))
     }
 }
 
-/// A game-content glyph: painted art when `GameIcon.painted` has it,
-/// the SF Symbol otherwise. A drop-in for `Image(systemName:)` — size it
-/// with `.font(...)` exactly as before, or call `.resizable()` and give it
-/// a frame. `.foregroundStyle` still tints the symbol fallback; painted
-/// art keeps its own colours.
+/// An icon of the game. A drop-in for `Image(systemName:)` — size it with
+/// `.font(...)` exactly as a symbol, or call `.resizable()` and give it a frame.
+/// `.foregroundStyle` colours the signs (`mark-…`); pictures keep their own colours.
+/// A name without art falls back to the system's symbol, so that nothing goes missing.
 struct GameGlyph: View {
     private let name: String
     private let asset: String?
@@ -137,7 +218,8 @@ struct GameGlyph: View {
                     .hidden()
                     .overlay {
                         GeometryReader { geo in
-                            let side = max(geo.size.width, geo.size.height) * 1.3
+                            // A bone sign fills its square better than a picture does.
+                            let side = max(geo.size.width, geo.size.height) * (asset.hasPrefix("mark-") ? 1.1 : 1.3)
                             Image(decorative: asset)
                                 .resizable()
                                 .interpolation(.high)

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { refuseOldFight } from '@/lib/game/old-fights'
+import { BOT_TAKES_NO_CHALLENGES, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
@@ -318,11 +319,15 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
     where: { id: target_id },
     select: {
       id: true, userId: true, characterName: true, class: true,
-      level: true, pvpRating: true, avatar: true,
+      level: true, pvpRating: true, avatar: true, ...OWNER_KIND,
     },
   })
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
+  }
+  // Before the stamina is touched.
+  if (isBotAccount(target.user)) {
+    return NextResponse.json({ error: BOT_TAKES_NO_CHALLENGES }, { status: 403 })
   }
   // Challenges pay BOTH sides and multiply the winner's gold, so a duel
   // between two of your own characters is a strictly better self-farm than
@@ -397,7 +402,7 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
       where: { id: character.id },
       data: {
         currentStamina: staminaResult.stamina - staminaCost,
-        lastStaminaUpdate: now,
+        lastStaminaUpdate: staminaResult.since,
       },
     })
     return challenge

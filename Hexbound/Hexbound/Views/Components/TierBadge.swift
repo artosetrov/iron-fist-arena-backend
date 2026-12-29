@@ -90,7 +90,7 @@ struct TierBadge: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Image(systemName: tierSymbol)
+            GameGlyph(tierSymbol)
                 .font(size.iconFont)
                 .foregroundStyle(iconColor)
                 .frame(width: size.iconSize, height: size.iconSize)

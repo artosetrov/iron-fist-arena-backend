@@ -640,7 +640,8 @@ struct DiceBattleView: View {
     private func nameAndFocus(_ side: DuelSide) -> some View {
         let player = side == .player
         let profile = player ? vm.attackerProfile : vm.defenderProfile
-        let subtitle = (player ? nil : boss).map { _ in "Boss" } ?? profile?.characterClass.displayName
+        let subtitle = (player ? nil : boss).map { _ in "Boss" }
+            ?? profile.map { $0.isBot == true ? "Bot \($0.characterClass.displayName)" : $0.characterClass.displayName }
         return VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS + 2) {
                 Text(profile?.name ?? "…")

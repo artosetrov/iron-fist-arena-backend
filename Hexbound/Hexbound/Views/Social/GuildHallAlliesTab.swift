@@ -80,7 +80,7 @@ extension GuildHallDetailView {
                         AppRoute.characterProfile(characterId: friend.id, characterName: friend.characterName)
                     )
                 } label: {
-                    Label("View Profile", systemImage: "person.text.rectangle")
+                    Label { Text("View Profile") } icon: { GameIcon.menuIcon("icon-stranger") }
                 }
 
                 Button {
@@ -91,7 +91,7 @@ extension GuildHallDetailView {
                         type: .info
                     )
                 } label: {
-                    Label("Challenge", systemImage: "flame.fill")
+                    Label { Text("Challenge") } icon: { GameIcon.menuIcon("icon-fights") }
                 }
 
                 Button {
@@ -104,7 +104,7 @@ extension GuildHallDetailView {
                         )
                     )
                 } label: {
-                    Label("Send Scroll", systemImage: "bubble.left.fill")
+                    Label { Text("Send Scroll") } icon: { GameIcon.menuIcon("icon-letter") }
                 }
 
                 Divider() // System menu separator — keep native
@@ -112,13 +112,13 @@ extension GuildHallDetailView {
                 Button(role: .destructive) {
                     _ = vm.removeFriend(friend)
                 } label: {
-                    Label("Remove Ally", systemImage: "person.badge.minus")
+                    Label { Text("Remove Ally") } icon: { GameIcon.menuIcon("mark-cross") }
                 }
 
                 Button(role: .destructive) {
                     _ = vm.blockUser(friend.id)
                 } label: {
-                    Label("Block", systemImage: "hand.raised.fill")
+                    Label { Text("Block") } icon: { GameIcon.menuIcon("icon-gauntlet-stop") }
                 }
             } label: {
                 AllyHeroCard(friend: friend)
@@ -182,7 +182,7 @@ extension GuildHallDetailView {
                     Button {
                         _ = vm.acceptRequest(request)
                     } label: {
-                        Image(systemName: "checkmark")
+                        GameGlyph("checkmark")
                             .font(DarkFantasyTheme.body.bold())
                             .foregroundStyle(DarkFantasyTheme.textOnGold)
                             .frame(width: 36, height: 36)
@@ -195,7 +195,7 @@ extension GuildHallDetailView {
                     Button {
                         _ = vm.declineRequest(request)
                     } label: {
-                        Image(systemName: "xmark")
+                        GameGlyph("xmark")
                             .font(DarkFantasyTheme.body.bold())
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .frame(width: 36, height: 36)

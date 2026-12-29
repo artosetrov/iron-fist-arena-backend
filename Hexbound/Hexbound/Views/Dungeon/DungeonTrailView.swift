@@ -81,7 +81,7 @@ struct DungeonTrailView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showDungeonInfo = true } label: {
-                    Image(systemName: "info.circle")
+                    GameGlyph("info.circle")
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -554,7 +554,7 @@ private struct TrailBossNode: View {
             )
             .overlay(alignment: .topTrailing) {
                 if !isCurrent {
-                    Image(systemName: "checkmark")
+                    GameGlyph("checkmark")
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.bgAbyss)
                         .frame(width: 20, height: 20)
@@ -590,7 +590,7 @@ private struct TrailNextMarker: View {
     @State private var bob = false
 
     var body: some View {
-        Image(systemName: "arrowtriangle.down.fill")
+        GameGlyph("arrowtriangle.down.fill")
             .font(DarkFantasyTheme.cardTitle)
             .foregroundStyle(DarkFantasyTheme.goldBright)
             .depthShadow(.text)

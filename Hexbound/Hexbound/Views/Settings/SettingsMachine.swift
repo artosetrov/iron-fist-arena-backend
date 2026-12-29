@@ -60,6 +60,8 @@ struct SettingsMachine: View {
 
     @Binding var tab: SettingsTab
     let hero: Character?
+    /// An inner page of the lit tab is open: its orb leads back to the tab.
+    var isInner = false
     /// A guest's profile orb carries a wax seal until the progress is saved.
     let marksProfile: Bool
     let language: GameLanguage
@@ -146,7 +148,7 @@ struct SettingsMachine: View {
     private func orb(_ item: SettingsTab) -> some View {
         let isOn = item == tab
         return Button {
-            guard !isOn else { return }
+            guard !isOn || isInner else { return }
             SFXManager.shared.play(.uiToggle)
             HapticManager.medium()
             tab = item
@@ -159,7 +161,7 @@ struct SettingsMachine: View {
                         .offset(y: -9)
                         .allowsHitTesting(false)
                 }
-                Image(item.orb)
+                Image(decorative: item.orb)
                     .resizable()
                     .colorMultiply(isOn ? DarkFantasyTheme.machineLit : DarkFantasyTheme.machineAsleep)
                     .overlay { if isOn { SettingsBubbles(count: 5).padding(20) } }
@@ -174,11 +176,11 @@ struct SettingsMachine: View {
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, LayoutConstants.spaceSM)
                     .frame(width: 86, height: 26)
-                    .background { Image("settings-brass-tag").resizable() }
+                    .background { Image(decorative: "settings-brass-tag").resizable() }
                     .brightness(isOn ? 0.08 : 0)
                     .offset(y: 39)
                 if item == .profile, marksProfile {
-                    Image("lore-seal")
+                    Image(decorative: "lore-seal")
                         .resizable()
                         .frame(width: 26, height: 26)
                         .offset(x: 29, y: -36)
