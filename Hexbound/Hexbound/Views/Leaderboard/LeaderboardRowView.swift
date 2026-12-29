@@ -220,7 +220,7 @@ struct LeaderboardRowView: View {
                     }
                     // In the lower line: beside the name it takes a small phone's room for it.
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        if !isSelf { BotEye(isBot: isBot, size: 20) }
+                        if !isSelf, isBot == true { BotEye(isBot: true, size: 20).botEyeSpot() }
                         Text(subline)
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.ladderSub)
@@ -250,6 +250,8 @@ struct LeaderboardRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(spoken))
         .accessibilityHint(hint)
+        // Narrower than a finger's usual room: the name above it opens the profile.
+        .opensBotEye(isSelf ? nil : isBot, reach: 36)
     }
 
     private var hint: Text {
@@ -364,6 +366,7 @@ struct LeaderboardPodium: View {
                     if entries.prefix(3).contains(where: { $0.isBot == true }) {
                         BotEye(isBot: isMe ? nil : entry.isBot, size: 26)
                             .frame(width: 26, height: 26)
+                            .botEyeSpot()
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -375,6 +378,7 @@ struct LeaderboardPodium: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(BotEye.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
             .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
+            .opensBotEye(isMe ? nil : entry.isBot)
         } else {
             Color.clear.frame(maxWidth: .infinity)
         }

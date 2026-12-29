@@ -106,6 +106,7 @@ struct ArenaOpponentDeck: View {
     /// Tap on the card in the middle (opens the comparison).
     let onTapCurrent: () -> Void
 
+    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let space = "arena-deck"
 
@@ -133,6 +134,9 @@ struct ArenaOpponentDeck: View {
                         .onTapGesture { tap(opponent.id) }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
+                        .accessibilityActions {
+                            if opponent.isBot == true { Button("What the eye means") { appState.openBotEyePage() } }
+                        }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
                                 .scaleEffect(phase.isIdentity ? 1 : 0.84)
@@ -315,7 +319,9 @@ struct ArenaDeckCard: View {
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
                 // 6. A bot's eye, on the frame's lower rail.
-                BotEye(isBot: opponent.isBot, size: 34)
+                BotEyeButton(isBot: opponent.isBot, size: 34)
+                    // On a card at the side a tap brings the card to the middle.
+                    .allowsHitTesting(isCurrent)
                     .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)

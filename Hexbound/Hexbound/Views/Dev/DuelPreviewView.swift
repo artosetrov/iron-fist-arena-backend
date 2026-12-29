@@ -66,6 +66,7 @@ struct DuelPreviewView: View {
     @State private var title: TitlePose?
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
+    @State private var eyePage = false
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -109,6 +110,7 @@ struct DuelPreviewView: View {
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if eyePage { LoreLibraryView(opening: BotEye.page) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -169,6 +171,10 @@ struct DuelPreviewView: View {
                     await hold("owners \(id)")
                 }
                 rival = nil
+                // The page is read from the live site.
+                eyePage = true
+                await wait(10)
+                await hold("owners page")
                 return stop("end")
             }
             if Self.scenes.contains("purse-low") {
