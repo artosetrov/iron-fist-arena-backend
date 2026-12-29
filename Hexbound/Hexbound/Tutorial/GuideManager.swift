@@ -493,7 +493,7 @@ enum GuideScript {
                     // Its sign hangs under it.
                     holePad: EdgeInsets(top: 8, leading: 24, bottom: 48, trailing: 24),
                     mode: .soft, advance: .appears(GuideAnchorID.shopScreen),
-                    line: { _ in "Well done! Now visit the Shop and equip something useful. Even the simplest armor is better than bare skin!" }
+                    line: { _ in "Alive? Good. Now go to the shop and put something on. Skin is poor armour." }
                 ),
                 step,
             ]
