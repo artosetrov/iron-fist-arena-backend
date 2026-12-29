@@ -606,19 +606,26 @@ struct DuelStatusRow: View {
     private struct Status: Identifiable, Equatable {
         let id: String
         let text: String
-        var count: Int? = nil
+        /// On the coin itself while its tag does not fit: the rounds left, the bonus.
+        var mark: String? = nil
         let ink: Color
+        /// For VoiceOver, where the tag leaves the word to the coin.
+        var spoken: String? = nil
     }
 
     private var statuses: [Status] {
         var list: [Status] = []
         if let next { list.append(Status(id: "next", text: "Next: \(next)", ink: DarkFantasyTheme.diceSheetRuneText)) }
         if enraged { list.append(Status(id: "rage", text: "+1 Strike", ink: DarkFantasyTheme.diceSheetHitText)) }
-        // The seal with the war mask, `hp-status-taunt`.
-        if let courage { list.append(Status(id: "taunt", text: "Courage +\(courage)%", ink: DarkFantasyTheme.goldBright)) }
+        // The seal with the war mask, `hp-status-taunt`. Only the number: "Courage +28%" never
+        // fits beside five crystals, and the comparison before the fight has said the word.
+        if let courage {
+            list.append(Status(id: "taunt", text: "+\(courage)%", mark: "+\(courage)", ink: DarkFantasyTheme.goldBright,
+                               spoken: "Courage, your blows \(courage) percent harder"))
+        }
         for (kind, word) in [("poison", "Poison"), ("bleed", "Bleed"), ("burn", "Burn")] where effects.has(kind) {
             let rounds = effects.rounds(kind)
-            list.append(Status(id: kind, text: "\(word) \(rounds)", count: rounds, ink: DarkFantasyTheme.diceSheetHitText))
+            list.append(Status(id: kind, text: "\(word) \(rounds)", mark: "\(rounds)", ink: DarkFantasyTheme.diceSheetHitText))
         }
         if effects.frozen { list.append(Status(id: "freeze", text: "Frozen", ink: DarkFantasyTheme.cyan)) }
         if effects.stunned { list.append(Status(id: "stun", text: "Stunned", ink: DarkFantasyTheme.gold)) }
@@ -636,7 +643,7 @@ struct DuelStatusRow: View {
         .animation(.easeInOut(duration: MotionConstants.fast), value: list)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(list.map(\.text).joined(separator: ", ")))
+        .accessibilityLabel(Text(list.map { $0.spoken ?? $0.text }.joined(separator: ", ")))
         .accessibilityHidden(list.isEmpty)
     }
 
@@ -650,7 +657,7 @@ struct DuelStatusRow: View {
                         .frame(width: Self.height, height: Self.height)
                         .zIndex(1)
                         .overlay(alignment: .bottomTrailing) {
-                            if index >= worded, let count = status.count { counter(count) }
+                            if index >= worded, let mark = status.mark { counter(mark) }
                         }
                     if index < worded {
                         ForgedTag(text: status.text.uppercased(), ink: status.ink)
@@ -662,8 +669,8 @@ struct DuelStatusRow: View {
         .fixedSize()
     }
 
-    private func counter(_ count: Int) -> some View {
-        Text("\(count)")
+    private func counter(_ mark: String) -> some View {
+        Text(mark)
             .font(DarkFantasyTheme.itemSlotTab)
             .monospacedDigit()
             .foregroundStyle(DarkFantasyTheme.hpBarText)
