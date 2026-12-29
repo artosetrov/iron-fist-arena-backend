@@ -609,7 +609,7 @@ struct InboxRowView: View {
                     .disabled(isClaiming)
                 } else if message.isClaimed {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Image(systemName: "checkmark")
+                        GameGlyph("checkmark")
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.goldDim)
                         Text("Rewards claimed")

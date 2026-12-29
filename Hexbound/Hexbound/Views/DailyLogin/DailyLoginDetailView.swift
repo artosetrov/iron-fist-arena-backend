@@ -163,7 +163,7 @@ struct DailyLoginDetailView: View {
             Button {
                 close()
             } label: {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close daily tribute")

@@ -166,7 +166,7 @@ struct ActiveSlotTile<Overlay: View>: View {
     private var iconLayer: some View {
         switch state {
         case .empty:
-            Image(systemName: "plus")
+            GameGlyph("plus")
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(DarkFantasyTheme.textDisabled)

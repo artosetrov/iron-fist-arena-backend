@@ -378,7 +378,7 @@ struct ArenaVersusPanel: View {
         .overlay(alignment: .topTrailing) {
             if let onClose {
                 Button(action: onClose) {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Close comparison")

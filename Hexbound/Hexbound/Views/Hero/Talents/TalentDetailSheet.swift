@@ -164,7 +164,7 @@ struct TalentDetailSheet: View {
             // broke in the middle of the word (QA, 2026-12-28).
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close")

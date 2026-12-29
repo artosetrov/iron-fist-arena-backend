@@ -143,7 +143,7 @@ struct GuestGateCTA: View {
                     withAnimation { dismissed = true }
                     onDismiss?()
                 } label: {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)

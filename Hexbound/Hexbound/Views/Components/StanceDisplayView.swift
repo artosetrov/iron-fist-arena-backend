@@ -85,7 +85,7 @@ struct StanceDisplayView: View {
         .overlay(alignment: .trailing) {
             // Interactive chevron indicator
             if isInteractive {
-                Image(systemName: "chevron.right")
+                GameGlyph("chevron.right")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .padding(.trailing, LayoutConstants.spaceSM)

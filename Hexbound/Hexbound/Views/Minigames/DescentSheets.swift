@@ -28,7 +28,7 @@ struct DescentMapSheet: View {
                         .minimumScaleFactor(0.7)
                     Spacer()
                     Button(action: onClose) {
-                        Image(systemName: "xmark")
+                        GameGlyph("xmark")
                     }
                     .buttonStyle(.closeButton)
                     .accessibilityLabel("Close the map")
@@ -403,7 +403,7 @@ struct DescentBagSheet: View {
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     Spacer()
                     Button(action: onClose) {
-                        Image(systemName: "xmark")
+                        GameGlyph("xmark")
                     }
                     .buttonStyle(.closeButton)
                     .accessibilityLabel("Close the bag")

@@ -401,7 +401,7 @@ struct LairDuelView: View {
                         if vm.focusRefusal == nil { self.changing = nil }
                     }
                 }
-                Button { self.changing = nil } label: { Image(systemName: "xmark") }
+                Button { self.changing = nil } label: { GameGlyph("xmark") }
                     .buttonStyle(.closeButton)
                     .accessibilityLabel("Back")
             }

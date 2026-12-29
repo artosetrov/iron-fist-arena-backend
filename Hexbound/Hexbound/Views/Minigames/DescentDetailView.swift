@@ -409,7 +409,7 @@ private struct DescentRulesSheet: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: LayoutConstants.spaceSM)
                     Button(action: onClose) {
-                        Image(systemName: "xmark")
+                        GameGlyph("xmark")
                     }
                     .buttonStyle(.closeButton)
                     .accessibilityLabel("Close the rules")

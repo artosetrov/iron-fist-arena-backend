@@ -84,7 +84,7 @@ struct MinePanel<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: LayoutConstants.spaceSM)
-                Button(action: onClose) { Image(systemName: "xmark") }
+                Button(action: onClose) { GameGlyph("xmark") }
                     .buttonStyle(.closeButton)
                     .accessibilityLabel("Close")
             }

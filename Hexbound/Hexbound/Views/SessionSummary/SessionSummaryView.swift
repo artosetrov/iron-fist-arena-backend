@@ -214,7 +214,7 @@ struct SessionSummaryView: View {
         } else if UIImage(named: "achievement-rank-\(key)") != nil {
             Image("achievement-rank-\(key)").resizable().scaledToFit()
         } else {
-            Image(systemName: "shield.lefthalf.filled")
+            GameGlyph("shield.lefthalf.filled")
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.gold)
         }

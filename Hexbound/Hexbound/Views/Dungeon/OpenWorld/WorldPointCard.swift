@@ -53,7 +53,7 @@ struct WorldPointCard<Figure: View, Window: View, Aside: View, Content: View>: V
     /// On the frame's corner, over the figure.
     private var closeButton: some View {
         Button(action: onClose) {
-            Image(systemName: "xmark")
+            GameGlyph("xmark")
                 .font(.system(size: 16, weight: .heavy))
                 .foregroundStyle(DarkFantasyTheme.goldBright)
         }

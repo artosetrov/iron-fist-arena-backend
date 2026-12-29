@@ -132,7 +132,7 @@ struct CombatColdOpenView: View {
                 .stroke(DarkFantasyTheme.gold.opacity(0.8), lineWidth: 2)
                 .frame(width: 180, height: 180)
 
-            Image(systemName: "figure.stand")
+            GameGlyph("figure.stand")
                 .font(.system(size: 72, weight: .bold))
                 .foregroundStyle(DarkFantasyTheme.danger.opacity(0.7))
         }

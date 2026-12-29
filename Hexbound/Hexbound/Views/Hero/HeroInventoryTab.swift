@@ -259,7 +259,7 @@ extension HeroDetailView {
                         vm.expandInventory()
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Image(systemName: "plus.square.dashed")
+                            GameGlyph("plus.square.dashed")
                             Text("+10 Slots (\(vm.expandCost) gold)")
                         }
                     }

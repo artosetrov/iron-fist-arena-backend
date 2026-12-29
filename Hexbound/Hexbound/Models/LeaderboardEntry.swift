@@ -29,13 +29,7 @@ struct LeaderboardEntry: Codable, Identifiable {
     }
 
     var classIcon: String {
-        switch characterClass {
-        case "warrior": "bolt.sword"
-        case "rogue": "arrow.trianglehead.up.and.arrow.trianglehead.down"
-        case "mage": "wand.and.stars"
-        case "tank": "shield.fill"
-        default: "person.fill"
-        }
+        CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
     }
 
     /// Portrait asset key derived from avatar string
@@ -64,13 +58,7 @@ struct LeaderboardSearchResult: Codable, Identifiable {
     }
 
     var classIcon: String {
-        switch characterClass {
-        case "warrior": "bolt.sword"
-        case "rogue": "arrow.trianglehead.up.and.arrow.trianglehead.down"
-        case "mage": "wand.and.stars"
-        case "tank": "shield.fill"
-        default: "person.fill"
-        }
+        CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
     }
 
 }

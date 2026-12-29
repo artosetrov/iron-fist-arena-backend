@@ -623,7 +623,7 @@ struct CombatDetailView: View {
                 Button {
                     showForfeitConfirmation = true
                 } label: {
-                    Image(systemName: "flag.fill")
+                    GameGlyph("flag.fill")
                         .font(DarkFantasyTheme.body)
                 }
                 .buttonStyle(.combatForfeit)

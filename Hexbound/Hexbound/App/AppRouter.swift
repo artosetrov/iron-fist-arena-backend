@@ -374,7 +374,7 @@ struct UnavailableRouteView: View {
             DarkFantasyTheme.bgPrimary.ignoresSafeArea()
             
             VStack(spacing: 16) {
-                Image(systemName: "hammer.fill")
+                GameGlyph("hammer.fill")
                     .font(.system(size: 48))
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .modifier(BounceEffectModifier())

@@ -169,7 +169,7 @@ struct TutorialFightView: View {
                         .stroke(accent.opacity(0.7), lineWidth: 2),
                 )
                 .overlay(
-                    Image(systemName: "person.fill")
+                    GameGlyph("person.fill")
                         .font(.system(size: 44, weight: .bold))
                         .foregroundStyle(accent.opacity(0.6)),
                 )
@@ -196,7 +196,7 @@ struct TutorialFightView: View {
     private func errorPanel(message: String, vm: TutorialFightViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceMD) {
             Spacer()
-            Image(systemName: "exclamationmark.triangle.fill")
+            GameGlyph("exclamationmark.triangle.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(DarkFantasyTheme.danger)
             Text(message)

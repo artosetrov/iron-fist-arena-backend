@@ -30,6 +30,7 @@ import SwiftUI
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
+/// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -62,6 +63,7 @@ struct DuelPreviewView: View {
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
+    @State private var iconPage: Int?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -103,6 +105,7 @@ struct DuelPreviewView: View {
                 }
             }
             if let hook { hookScreen(hook).id(hook) }
+            if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -140,6 +143,13 @@ struct DuelPreviewView: View {
                 cacheRivals()
                 rival = "r-horns"
                 await Self.lateScreen("nest of a rival")
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("icons") {
+                for page in 0..<Self.iconPages {
+                    iconPage = page
+                    await Self.lateScreen("icons \(page + 1)")
+                }
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("purse-low") {
@@ -369,6 +379,32 @@ struct DuelPreviewView: View {
             leveledUp: nil, newLevel: nil, statPointsAwarded: nil, passivePointsAwarded: nil, freeRematch: isFree)
         return CombatData(player: me, enemy: rival, combatLog: [blow("p", 195), blow(rival.id, 211)], result: result,
                           source: "bot", matchId: isFree ? "preview-1" : "preview-2")
+    }
+
+    // MARK: The icons
+
+    private static let iconPages = 5
+
+    @ViewBuilder
+    private func iconScreen(_ page: Int) -> some View {
+        switch page {
+        case 0, 1:
+            let names = Dictionary(GameIcon.painted.map { ($1, $0) }, uniquingKeysWith: { min($0, $1) })
+                .filter { $0.key.hasPrefix("mark-") == (page == 0) }.sorted { $0.key < $1.key }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: LayoutConstants.spaceMD) {
+                ForEach(names, id: \.key) { _, name in
+                    VStack(spacing: LayoutConstants.spaceXS) {
+                        GameGlyph(name).font(DarkFantasyTheme.title)
+                        GameGlyph(name).font(DarkFantasyTheme.body)
+                    }
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                }
+            }
+            .padding(LayoutConstants.screenPadding)
+        case 2: ErrorStateView.network {}
+        case 3: ErrorStateView.loadFailed {}
+        default: ErrorStateView.server {}
+        }
     }
 
     // MARK: The title screen

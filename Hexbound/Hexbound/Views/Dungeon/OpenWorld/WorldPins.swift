@@ -189,7 +189,7 @@ private struct DungeonPlate: View {
                 }
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
                 if !isFar {
-                    Image(systemName: "chevron.right")
+                    GameGlyph("chevron.right")
                         .font(.system(size: 14, weight: .heavy))
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }

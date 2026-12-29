@@ -21,7 +21,7 @@ struct StyledTextField: View {
                     .frame(width: 26, height: 26)
                     .accessibilityHidden(true)
             } else if !icon.isEmpty {
-                Image(systemName: icon)
+                GameGlyph(icon)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .frame(width: LayoutConstants.iconMD)
             }
@@ -59,7 +59,7 @@ struct StyledSecureField: View {
                     .frame(width: 26, height: 26)
                     .accessibilityHidden(true)
             } else if !icon.isEmpty {
-                Image(systemName: icon)
+                GameGlyph(icon)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                     .frame(width: LayoutConstants.iconMD)
             }
@@ -80,7 +80,7 @@ struct StyledSecureField: View {
             Button {
                 isVisible.toggle()
             } label: {
-                Image(systemName: isVisible ? "eye.slash" : "eye")
+                GameGlyph(isVisible ? "eye.slash" : "eye")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(isVisible ? DarkFantasyTheme.goldBright : DarkFantasyTheme.gold.opacity(0.7))
                     .frame(width: 44, height: 44)
