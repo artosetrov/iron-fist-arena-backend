@@ -88,8 +88,9 @@ export async function GET(req: NextRequest) {
     // Shape the response to indicate win/loss from this character's perspective
     const history = matches.flatMap((match) => {
       const isPlayer1 = match.player1Id === characterId
+      const hero = isPlayer1 ? match.player2 : match.player1
       const opponent =
-        (isPlayer1 ? match.player2 : match.player1) ??
+        hero ??
         (includeBots && match.opponentType === 'bot' ? botOpponent(match.opponentSnapshot) : null)
       if (!opponent) {
         return []
@@ -112,7 +113,7 @@ export async function GET(req: NextRequest) {
           level: opponent.level,
           avatar: opponent.avatar,
           // A generated rival carries no account: he is a bot by his kind.
-          isBot: 'user' in opponent ? isBotAccount(opponent.user) : match.opponentType === 'bot',
+          isBot: hero ? isBotAccount(hero.user) : match.opponentType === 'bot',
         },
         won,
         ratingBefore,
