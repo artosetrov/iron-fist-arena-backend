@@ -148,8 +148,8 @@ struct WorldFolkKind: Identifiable, Equatable {
                       "Идут кланяться мечу Хексара. Меча у Хексара никогда не было. Сказать им некому."),
             FolkWords("They bow to the sword. They bow to the barrel. They bow to you, to be safe.",
                       "Кланяются мечу. Кланяются бочке. Тебе тоже, на всякий случай."),
-            FolkWords("All three are missing a little finger. In church you do not ask about that.",
-                      "У всех троих нет мизинца. В церкви про это не спрашивают."),
+            FolkWords("All three are missing a little finger. You do not ask a pilgrim about that.",
+                      "У всех троих нет мизинца. Паломников про это не спрашивают."),
         ],
         book: "the-giants-sword"
     )
