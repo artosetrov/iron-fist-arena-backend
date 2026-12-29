@@ -78,7 +78,8 @@ struct CoffinLook {
         return min(0, angle + wobble(CoffinBeat.landed, 0.36, 7))
     }
     /// How dark the lid is: its face turns away from the light as it stands open.
-    var lidShade: Double { -0.3 * (1 - pow(max(0, cos(lidAngle * .pi / 180)), 0.7)) }
+    /// A multiplier: `.brightness` turned the brown planks red.
+    var lidLight: Double { 0.5 + 0.5 * pow(max(0, cos(lidAngle * .pi / 180)), 0.7) }
 
     /// A nail's blow moves the whole box a little.
     var knock: CGFloat { CGFloat(CoffinBeat.nails.reduce(0) { $0 + wobble($1, 0.09, 1.6) }) }
@@ -234,7 +235,7 @@ struct RivalCoffin: View {
                 painting("reward-coffin-rim")
             }
             painting("reward-coffin-lid")
-                .brightness(look.lidShade)
+                .colorMultiply(Color(white: look.lidLight))
                 .rotation3DEffect(.degrees(look.lidAngle), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.4)
             ForEach(Plan.nails.indices, id: \.self) { index in
                 sprite("reward-coffin-nail", CGSize(width: Plan.nail, height: Plan.nail), at: Plan.nails[index])
