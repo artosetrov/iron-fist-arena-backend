@@ -187,7 +187,7 @@ final class DungeonRoomViewModel {
 
         // The three starters are built into the app, so nothing above asks the
         // server for them: without this their cards have no drops.
-        let needsDrops = cache.dungeonList.isEmpty
+        let needsDrops = cache.cachedDungeonList() == nil
         async let served: [DungeonInfo]? = needsDrops ? service.listDungeons() : nil
         async let progress = service.getProgress()
         if let list = await served, !list.isEmpty {
@@ -300,6 +300,12 @@ final class DungeonRoomViewModel {
             runFloor = nil
             defeatedCount = answer.lap.slain
             selectedBossIndex = currentBossIndex
+            // A new lap raises the chances: the cards say what the wake sheet said.
+            Task {
+                guard let list = await service.listDungeons() else { return }
+                cache.cacheDungeonList(list)
+                dungeon = list.first { $0.id == id } ?? dungeon
+            }
             return true
         } catch {
             // The free one comes by itself: the player has not asked for anything.

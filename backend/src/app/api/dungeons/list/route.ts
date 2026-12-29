@@ -11,7 +11,8 @@ import { fingerTable } from '@/lib/game/skargath/fingers'
  * GET /api/dungeons/list
  * Returns all active dungeons with their bosses from the database.
  * This allows the iOS client to dynamically load dungeons
- * instead of relying solely on hardcoded data.
+ * instead of relying solely on hardcoded data. With `character_id` the trophies'
+ * chances are that hero's: every lap without one adds to them.
  */
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -22,12 +23,17 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const asked = req.nextUrl.searchParams.get('character_id')
+    const hero = asked
+      ? await prisma.character.findFirst({ where: { id: asked, userId: user.id }, select: { id: true } })
+      : null
+
     // The client opens every run on `normal`, and /dungeons/start charges by
     // difficulty, so this is what a run really costs. The table's own
     // `energy_cost` (10–30) was shown on the buttons and never charged
     // (audit 2026-12-23, H1).
     const [staminaConfig, lootTables, fingers] = await Promise.all([
-      getStaminaConfig(), dungeonLootTables(prisma), fingerTable(prisma, user.id),
+      getStaminaConfig(), dungeonLootTables(prisma, hero?.id), fingerTable(prisma, user.id),
     ])
     const runCost = staminaConfig.DUNGEON_NORMAL
 

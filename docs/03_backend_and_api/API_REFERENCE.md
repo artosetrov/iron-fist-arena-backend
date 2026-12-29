@@ -149,10 +149,10 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /dungeons/list | Yes | Available dungeons. `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
+| GET | /dungeons/list | Yes | Available dungeons. With `character_id` the trophies' `chance` in `loot_tables` is that hero's own (it grows with every lap without one). `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
 | GET | /dungeons | Yes | Dungeon metadata |
 | POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps; 403 `DUNGEON_LOCKED` until the dungeon before it is cleared; 404 for a name the game does not know). There is one difficulty |
-| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
+| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, what a fight of the new lap costs (`fight_stamina`), and its trophies with their chance now |
 | POST | /dungeons/wake | Yes | Wake it: `pay` = free, gold or gems |
 | POST | /dungeons/find | Yes | Pick up the small thing hidden at a place (1…10) of a dungeon that is open to the hero |
 | POST | /dungeons/fight | Yes | Old fights: combat |

@@ -466,6 +466,8 @@ final class GameDataCache {
         dungeonProgressFetchedAt = nil
         dungeonLaps = [:]
         dungeonFinds = [:]
+        // The list stays, but its trophies' chances are the other hero's.
+        dungeonListFetchedAt = nil
         goldMineSlots = []
         goldMineFetchedAt = nil
         goldMineEconomy = nil
