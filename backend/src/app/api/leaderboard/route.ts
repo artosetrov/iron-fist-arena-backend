@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 // W3.D5 — BAL-05 ladder: 8 tiers × 3 divisions + Master + GM + Challenger
 import { tierFromRating } from '@/lib/game/tier'
 import { getPvpLadderRanges } from '@/lib/game/live-config'
+import { RANKED_ACCOUNTS, RANKED_HEROES } from '@/lib/game/test-heroes'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 
@@ -58,9 +59,9 @@ export async function GET(req: NextRequest) {
     // round trip, and there is no reason to serialize it ahead of the queries.
     const [ladder, byRating, byLevel, byGold] = await Promise.all([
       getPvpLadderRanges(),
-      prisma.character.findMany({ select: baseSelect, orderBy: { pvpRating: 'desc' }, take: limit }),
-      prisma.character.findMany({ select: baseSelect, orderBy: { level: 'desc' }, take: limit }),
-      prisma.user.findMany({ select: { id: true, gold: true }, orderBy: { gold: 'desc' }, take: limit }),
+      prisma.character.findMany({ where: RANKED_HEROES, select: baseSelect, orderBy: { pvpRating: 'desc' }, take: limit }),
+      prisma.character.findMany({ where: RANKED_HEROES, select: baseSelect, orderBy: { level: 'desc' }, take: limit }),
+      prisma.user.findMany({ where: RANKED_ACCOUNTS, select: { id: true, gold: true }, orderBy: { gold: 'desc' }, take: limit }),
     ])
 
     // Fetch character data for gold leaderboard (we have user IDs)
