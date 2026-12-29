@@ -84,7 +84,7 @@ struct LivingPreviewView: View {
         }
         .task {
             MockData.injectIntoAppState(appState)
-            cache.cacheDungeonList(DungeonInfo.fallback + Self.laterDungeons)
+            cache.cacheDungeonList(Self.underLevel(DungeonInfo.fallback + Self.laterDungeons))
             appState.selectedDungeonId = id
             cache.cacheDungeonProgress([id: slain])
             hideThings(in: id)
@@ -345,6 +345,15 @@ struct LivingPreviewView: View {
         Self.stage?.strike()
         await wait(0.5)
         stop("he comes")
+        // The walk under level ends where it is lost: the card that says why.
+        if environment["PREVIEW_GAP"] != nil {
+            await wait(2.4)
+            settle(won: false)
+            await wait(4)
+            stop("defeat")
+            await wait(2)
+            return stop("end")
+        }
         await wait(1.4)
         stop("only his eyes")
         await wait(1)
@@ -425,3 +434,20 @@ private extension LivingPreviewView {
     }
 }
 #endif
+
+// MARK: - A hero under the bosses' level
+
+extension LivingPreviewView {
+    /// `PREVIEW_GAP=8`: every boss stands that many levels above the hero, so the
+    /// level gap's plate is in the pictures. The server counts it in the game.
+    static func underLevel(_ dungeons: [DungeonInfo]) -> [DungeonInfo] {
+        guard let levels = ProcessInfo.processInfo.environment["PREVIEW_GAP"].flatMap(Int.init), levels > 1 else { return dungeons }
+        let blow = min(50, 5 * (levels - 1))
+        return dungeons.map { dungeon in
+            dungeon.withDoors([DungeonDoors(dungeonId: dungeon.id, bosses: dungeon.bosses.map { boss in
+                BossDoor(floor: boss.id, level: boss.level, gold: 120, xp: 90,
+                         levelGap: LevelGapLine(levels: levels, heroBlow: -blow, bossBlow: blow, evenLevel: max(1, boss.level - 1)))
+            })])
+        }
+    }
+}

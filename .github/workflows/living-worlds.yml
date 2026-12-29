@@ -18,6 +18,9 @@ on:
       film:
         description: Play the first flight (1 or 0)
         default: '1'
+      gap:
+        description: Levels every boss stands above the hero (the level gap's plate, ends on the defeat card); empty for none
+        default: ''
       configuration:
         description: Debug walks through the world; Release only builds, as for the App Store
         default: Debug
@@ -77,7 +80,9 @@ jobs:
           SIMCTL_CHILD_LIVING_SLAIN: ${{ inputs.slain || '3' }}
           SIMCTL_CHILD_LIVING_FILM: ${{ inputs.film || '1' }}
           FREE: ${{ inputs.free }}
+          GAP: ${{ inputs.gap }}
         run: |
+          if [ -n "$GAP" ]; then export SIMCTL_CHILD_PREVIEW_GAP="$GAP"; fi
           if [ -n "$FREE" ]; then export SIMCTL_CHILD_LIVING_FREE="$FREE"; fi
           python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
 
