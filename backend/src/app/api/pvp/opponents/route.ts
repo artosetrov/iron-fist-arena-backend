@@ -1,3 +1,4 @@
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
@@ -84,6 +85,7 @@ export async function GET(req: NextRequest) {
       int: true,
       wis: true,
       luk: true,
+      ...OWNER_KIND,
     } as const
 
     // Run all 4 matchmaking phases in parallel (was: sequential, each waiting on the previous).
@@ -176,7 +178,7 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => queue(a) - queue(b) || a.levelDiff - b.levelDiff || a.ratingDiff - b.ratingDiff || a.gearDiff - b.gearDiff)
       .slice(0, MAX_OPPONENTS)
       // Whose account it is stays on the server: undefined is not sent.
-      .map((opp) => ({ ...opp, userId: undefined }))
+      .map((opp) => ({ ...opp, userId: undefined, user: undefined, isBot: isBotAccount(opp.user) }))
 
     // --- NPC Bot injection ---
     // Two independent reasons we mix in bots:

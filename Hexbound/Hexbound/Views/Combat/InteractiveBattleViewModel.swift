@@ -1185,6 +1185,8 @@ struct FighterProfile: Equatable, Sendable {
     var nest: String? = nil
     /// The hero's own copy (`WorldDeed.outline`, `OUTLINE_ID` on the server): his face, all in shadow.
     var isOutline: Bool { id == "npc_outline" }
+    /// No player stands behind him; nil = not a rival of the arena, or an old server.
+    var isBot: Bool? = nil
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
     /// His race, read off his skin when nobody sent it; a stranger counts as human.
@@ -1217,6 +1219,7 @@ struct FighterProfile: Equatable, Sendable {
         self.frame = snapshot.frame
         self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
         self.nest = DiceNest.worn(snapshot.diceNest)
+        self.isBot = snapshot.isBot
         self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
     }
 
@@ -1244,6 +1247,7 @@ struct FighterProfile: Equatable, Sendable {
         self.avatar = opponent.avatar
         self.frame = opponent.portraitFrame
         self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
+        self.isBot = opponent.isBot
         self.origin = opponent.origin
     }
 }

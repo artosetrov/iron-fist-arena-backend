@@ -1,3 +1,4 @@
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { diceNestByKey } from '@/lib/game/dice-nests'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
@@ -21,6 +22,7 @@ export async function GET(
     const raw = await prisma.character.findUnique({
       where: { id },
       include: {
+        ...OWNER_KIND,
         equipment: {
           where: { isEquipped: true },
           include: {
@@ -81,6 +83,7 @@ export async function GET(
     const profile = {
       id: raw.id,
       characterName: raw.characterName,
+      isBot: isBotAccount(raw.user),
       class: raw.class,
       origin: raw.origin,
       gender: raw.gender,

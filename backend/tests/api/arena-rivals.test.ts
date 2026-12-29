@@ -107,3 +107,20 @@ describe('a fight with one of the arena\u2019s bots', () => {
     expect(await fightBot()).toBe(PAST_THE_GATE)
   })
 })
+
+describe('bot or player', () => {
+  it('says who stands behind each rival, and never whose account it is', async () => {
+    state.others = [
+      { ...hero('made', 10), user: { authProvider: 'bot' } },
+      { ...hero('living', 10), user: { authProvider: 'email' } },
+    ]
+    const cards = await list()
+    const by = (id: string) => cards.find((c) => c.id === id)
+    expect(by('made')?.isBot).toBe(true)
+    expect(by('living')?.isBot).toBe(false)
+    for (const card of cards) {
+      expect(card).not.toHaveProperty('user')
+      expect(card).not.toHaveProperty('userId')
+    }
+  })
+})

@@ -7,6 +7,7 @@ import { getAuthUser } from '@/lib/auth'
 import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
+import { isBotAccount } from '@/lib/game/arena-bots'
 import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
@@ -227,7 +228,7 @@ export async function POST(req: NextRequest) {
       level: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
-      user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
+      user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
       pvpWins: true, pvpLosses: true, referralCode: true,
     } as const
 
@@ -801,6 +802,8 @@ export async function POST(req: NextRequest) {
           hero_hall: wornHall(defender.heroHall, defender.level),
           // The nests round his dice: the other player sees them. Null = his hall's.
           dice_nest: wornNest(defender.diceNest),
+          // The app marks a rival BOT or PLAYER.
+          is_bot: isBotAccount(defender.user),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -814,6 +817,8 @@ export async function POST(req: NextRequest) {
           frame: null as string | null, // bots and bosses wear no frame
           hero_hall: null as string | null, // nor a hall
           dice_nest: null as string | null,
+          // Null for monsters and the outline: nobody asks that of them.
+          is_bot: opponentType === 'bot' ? true : (null as boolean | null),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }

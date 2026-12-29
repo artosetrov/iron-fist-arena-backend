@@ -309,6 +309,10 @@ struct ArenaDeckCard: View {
                 // 5. Win chance on the opposite corner, in the difficulty's colour.
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
+
+                // 6. A bot or a living player, on the frame's lower rail.
+                OwnerTag(isBot: opponent.isBot)
+                    .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
@@ -317,7 +321,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(OwnerTag.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { rateLimit } from '@/lib/rate-limit'
 
 export async function GET(req: NextRequest) {
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
         avatar: true,
         pvpRating: true,
         level: true,
+        ...OWNER_KIND,
       },
       orderBy: { pvpRating: 'desc' },
       take: 20,
@@ -43,6 +45,7 @@ export async function GET(req: NextRequest) {
       avatar: c.avatar,
       rating: c.pvpRating,
       level: c.level,
+      isBot: isBotAccount(c.user),
     }))
 
     return NextResponse.json({ results })

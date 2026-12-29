@@ -272,6 +272,32 @@ struct ForgedTag: View {
     }
 }
 
+// MARK: - Who stands behind a hero
+
+/// BOT for the arena's own fighters, PLAYER for the living (Art, 2026-12-28).
+/// Nothing when the server did not say.
+struct OwnerTag: View {
+    let isBot: Bool?
+    var height: CGFloat = 26
+
+    /// For VoiceOver, after the name.
+    static func spoken(_ isBot: Bool?) -> String {
+        isBot.map { $0 ? ", bot" : ", player" } ?? ""
+    }
+
+    var body: some View {
+        if let isBot {
+            ForgedTag(
+                text: isBot ? "BOT" : "PLAYER",
+                ink: isBot ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright,
+                height: height,
+                dot: isBot ? nil : DarkFantasyTheme.success
+            )
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 // MARK: - Lettering on a plate
 
 extension View {

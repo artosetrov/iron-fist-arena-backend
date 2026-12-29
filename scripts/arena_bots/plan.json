@@ -19,7 +19,8 @@
     "chest_cloth_robe",
     1
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronBane",
@@ -41,7 +42,8 @@
     "chest_cloth_robe",
     0
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "IronEdge",
@@ -63,7 +65,8 @@
     "boot_sandals",
     0
    ]
-  }
+  },
+  "max_hp": 160
  },
  {
   "was": "IronBreaker",
@@ -85,7 +88,8 @@
     "chest_cloth_robe",
     1
    ]
-  }
+  },
+  "max_hp": 163
  },
  {
   "was": "IronThorn",
@@ -107,7 +111,8 @@
     "chest_cloth_robe",
     1
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronWalker",
@@ -129,7 +134,8 @@
     "chest_cloth_robe",
     0
    ]
-  }
+  },
+  "max_hp": 186
  },
  {
   "was": "IronPyre",
@@ -155,7 +161,8 @@
     "boot_sandals",
     0
    ]
-  }
+  },
+  "max_hp": 168
  },
  {
   "was": "IronClaw",
@@ -177,7 +184,8 @@
     "chest_cloth_robe",
     0
    ]
-  }
+  },
+  "max_hp": 196
  },
  {
   "was": "IronWarden",
@@ -199,7 +207,8 @@
     "chest_cloth_robe",
     0
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronVeil",
@@ -225,7 +234,8 @@
     "helm_iron_helm",
     1
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronStalker",
@@ -255,7 +265,8 @@
     "helm_iron_helm",
     1
    ]
-  }
+  },
+  "max_hp": 165
  },
  {
   "was": "IronRaider",
@@ -285,7 +296,8 @@
     "helm_iron_helm",
     0
    ]
-  }
+  },
+  "max_hp": 186
  },
  {
   "was": "IronCrusher",
@@ -315,7 +327,8 @@
     "helm_leather_cap",
     0
    ]
-  }
+  },
+  "max_hp": 191
  },
  {
   "was": "IronFury",
@@ -345,7 +358,8 @@
     "helm_iron_helm",
     1
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronForge",
@@ -371,7 +385,8 @@
     "helm_leather_cap",
     0
    ]
-  }
+  },
+  "max_hp": 207
  },
  {
   "was": "IronMark",
@@ -397,7 +412,8 @@
     "helm_iron_helm",
     0
    ]
-  }
+  },
+  "max_hp": 164
  },
  {
   "was": "IronFang",
@@ -427,7 +443,8 @@
     "helm_leather_cap",
     1
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "IronReaver",
@@ -453,7 +470,8 @@
     "helm_iron_helm",
     0
    ]
-  }
+  },
+  "max_hp": 219
  },
  {
   "was": "IronGuard",
@@ -483,7 +501,8 @@
     "fallen_practice_wraps",
     0
    ]
-  }
+  },
+  "max_hp": 217
  },
  {
   "was": "IronBlaze",
@@ -517,7 +536,8 @@
     "glove_assassin",
     1
    ]
-  }
+  },
+  "max_hp": 162
  },
  {
   "was": "IronStrike",
@@ -547,7 +567,8 @@
     "glove_inkstained",
     0
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "IronMaw",
@@ -577,7 +598,8 @@
     "glove_inkstained",
     0
    ]
-  }
+  },
+  "max_hp": 169
  },
  {
   "was": "IronBlade",
@@ -611,7 +633,8 @@
     "glove_iron_gauntlets",
     0
    ]
-  }
+  },
+  "max_hp": 197
  },
  {
   "was": "IronHorn",
@@ -645,7 +668,8 @@
     "glove_assassin",
     0
    ]
-  }
+  },
+  "max_hp": 158
  },
  {
   "was": "IronSkull",
@@ -675,7 +699,8 @@
     "glove_inkstained",
     0
    ]
-  }
+  },
+  "max_hp": 234
  },
  {
   "was": "IronHeart",
@@ -709,7 +734,8 @@
     "glove_iron_gauntlets",
     0
    ]
-  }
+  },
+  "max_hp": 215
  },
  {
   "was": "IronBite",
@@ -743,7 +769,8 @@
     "glove_assassin",
     1
    ]
-  }
+  },
+  "max_hp": 171
  },
  {
   "was": "IronSpark",
@@ -777,7 +804,8 @@
     "legs_chain_leggings",
     0
    ]
-  }
+  },
+  "max_hp": 245
  },
  {
   "was": "IronShade",
@@ -811,7 +839,8 @@
     "legs_cloth_pants",
     0
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "IronGrip",
@@ -849,7 +878,8 @@
     "legs_chain_leggings",
     0
    ]
-  }
+  },
+  "max_hp": 203
  },
  {
   "was": "ShadowFist",
@@ -887,7 +917,8 @@
     "legs_titan_greaves",
     0
    ]
-  }
+  },
+  "max_hp": 166
  },
  {
   "was": "ShadowEdge",
@@ -925,7 +956,8 @@
     "legs_chain_leggings",
     1
    ]
-  }
+  },
+  "max_hp": 236
  },
  {
   "was": "ShadowBane",
@@ -963,7 +995,8 @@
     "legs_rooftop",
     1
    ]
-  }
+  },
+  "max_hp": 166
  },
  {
   "was": "ShadowBreaker",
@@ -1001,7 +1034,8 @@
     "legs_shadow_pants",
     2
    ]
-  }
+  },
+  "max_hp": 192
  },
  {
   "was": "ShadowWalker",
@@ -1039,7 +1073,8 @@
     "legs_rooftop",
     0
    ]
-  }
+  },
+  "max_hp": 171
  },
  {
   "was": "ShadowThorn",
@@ -1077,7 +1112,8 @@
     "legs_titan_greaves",
     1
    ]
-  }
+  },
+  "max_hp": 172
  },
  {
   "was": "ShadowWarden",
@@ -1119,7 +1155,8 @@
     "belt_titan",
     1
    ]
-  }
+  },
+  "max_hp": 193
  },
  {
   "was": "ShadowPyre",
@@ -1161,7 +1198,8 @@
     "belt_leather",
     2
    ]
-  }
+  },
+  "max_hp": 249
  },
  {
   "was": "ShadowClaw",
@@ -1203,7 +1241,8 @@
     "belt_rope",
     0
    ]
-  }
+  },
+  "max_hp": 160
  },
  {
   "was": "ShadowRaider",
@@ -1245,7 +1284,8 @@
     "belt_leather",
     0
    ]
-  }
+  },
+  "max_hp": 175
  },
  {
   "was": "ShadowStalker",
@@ -1287,7 +1327,8 @@
     "belt_rope",
     1
    ]
-  }
+  },
+  "max_hp": 241
  },
  {
   "was": "ShadowVeil",
@@ -1329,7 +1370,8 @@
     "belt_leather",
     0
    ]
-  }
+  },
+  "max_hp": 204
  },
  {
   "was": "ShadowForge",
@@ -1371,7 +1413,8 @@
     "belt_leather",
     2
    ]
-  }
+  },
+  "max_hp": 178
  },
  {
   "was": "ShadowFury",
@@ -1413,7 +1456,8 @@
     "belt_warbrand",
     0
    ]
-  }
+  },
+  "max_hp": 244
  },
  {
   "was": "ShadowCrusher",
@@ -1455,7 +1499,8 @@
     "belt_rope",
     0
    ]
-  }
+  },
+  "max_hp": 184
  },
  {
   "was": "ShadowFang",
@@ -1501,7 +1546,8 @@
     "acc_magic_orb",
     0
    ]
-  }
+  },
+  "max_hp": 174
  },
  {
   "was": "ShadowReaver",
@@ -1547,7 +1593,8 @@
     "trophy_bone_shield",
     0
    ]
-  }
+  },
+  "max_hp": 168
  },
  {
   "was": "ShadowMark",
@@ -1593,7 +1640,8 @@
     "acc_wooden_shield",
     0
    ]
-  }
+  },
+  "max_hp": 220
  },
  {
   "was": "ShadowStrike",
@@ -1639,7 +1687,8 @@
     "trophy_bone_shield",
     0
    ]
-  }
+  },
+  "max_hp": 220
  },
  {
   "was": "ShadowGuard",
@@ -1685,7 +1734,8 @@
     "acc_aegis",
     0
    ]
-  }
+  },
+  "max_hp": 172
  },
  {
   "was": "ShadowBlaze",
@@ -1731,7 +1781,8 @@
     "trophy_bone_shield",
     1
    ]
-  }
+  },
+  "max_hp": 267
  },
  {
   "was": "ShadowBlade",
@@ -1777,7 +1828,8 @@
     "trophy_bone_shield",
     0
    ]
-  }
+  },
+  "max_hp": 174
  },
  {
   "was": "ShadowHorn",
@@ -1823,7 +1875,8 @@
     "trophy_bone_shield",
     0
    ]
-  }
+  },
+  "max_hp": 271
  },
  {
   "was": "ShadowMaw",
@@ -1869,7 +1922,8 @@
     "acc_aegis",
     1
    ]
-  }
+  },
+  "max_hp": 217
  },
  {
   "was": "ShadowHeart",
@@ -1915,7 +1969,8 @@
     "acc_magic_orb",
     3
    ]
-  }
+  },
+  "max_hp": 157
  },
  {
   "was": "ShadowBite",
@@ -1961,7 +2016,8 @@
     "trophy_bone_shield",
     0
    ]
-  }
+  },
+  "max_hp": 273
  },
  {
   "was": "ShadowSkull",
@@ -2007,7 +2063,8 @@
     "trophy_bone_shield",
     1
    ]
-  }
+  },
+  "max_hp": 165
  },
  {
   "was": "ShadowSpark",
@@ -2057,7 +2114,8 @@
     "ring_shadowfang",
     0
    ]
-  }
+  },
+  "max_hp": 170
  },
  {
   "was": "ShadowShade",
@@ -2107,7 +2165,8 @@
     "ring_shadowfang",
     2
    ]
-  }
+  },
+  "max_hp": 220
  },
  {
   "was": "ShadowGrip",
@@ -2157,7 +2216,8 @@
     "ring_void",
     2
    ]
-  }
+  },
+  "max_hp": 186
  },
  {
   "was": "CrimsonBane",
@@ -2207,7 +2267,8 @@
     "ring_blood_ruby",
     2
    ]
-  }
+  },
+  "max_hp": 279
  },
  {
   "was": "CrimsonEdge",
@@ -2257,7 +2318,8 @@
     "ring_shadowfang",
     1
    ]
-  }
+  },
+  "max_hp": 208
  },
  {
   "was": "CrimsonFist",
@@ -2307,7 +2369,8 @@
     "ring_blood_ruby",
     2
    ]
-  }
+  },
+  "max_hp": 239
  },
  {
   "was": "CrimsonWalker",
@@ -2357,7 +2420,8 @@
     "ring_blood_ruby",
     2
    ]
-  }
+  },
+  "max_hp": 294
  },
  {
   "was": "CrimsonBreaker",
@@ -2407,7 +2471,8 @@
     "ring_void",
     1
    ]
-  }
+  },
+  "max_hp": 197
  },
  {
   "was": "CrimsonThorn",
@@ -2457,7 +2522,8 @@
     "ring_blood_ruby",
     1
    ]
-  }
+  },
+  "max_hp": 242
  },
  {
   "was": "CrimsonWarden",
@@ -2511,7 +2577,8 @@
     "trophy_death_thread",
     1
    ]
-  }
+  },
+  "max_hp": 171
  },
  {
   "was": "CrimsonPyre",
@@ -2561,7 +2628,8 @@
     "ring_silver",
     2
    ]
-  }
+  },
+  "max_hp": 184
  },
  {
   "was": "CrimsonClaw",
@@ -2615,7 +2683,8 @@
     "neck_dragon_tooth",
     1
    ]
-  }
+  },
+  "max_hp": 288
  },
  {
   "was": "CrimsonRaider",
@@ -2669,7 +2738,8 @@
     "neck_bloodstone",
     2
    ]
-  }
+  },
+  "max_hp": 238
  },
  {
   "was": "CrimsonStalker",
@@ -2719,7 +2789,8 @@
     "ring_shadowfang",
     0
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "CrimsonVeil",
@@ -2773,7 +2844,8 @@
     "trophy_death_thread",
     1
    ]
-  }
+  },
+  "max_hp": 176
  },
  {
   "was": "CrimsonFury",
@@ -2823,7 +2895,8 @@
     "ring_silver",
     1
    ]
-  }
+  },
+  "max_hp": 182
  },
  {
   "was": "CrimsonForge",
@@ -2877,7 +2950,8 @@
     "neck_bloodstone",
     3
    ]
-  }
+  },
+  "max_hp": 293
  },
  {
   "was": "CrimsonCrusher",
@@ -2931,7 +3005,8 @@
     "neck_dreadstone",
     3
    ]
-  }
+  },
+  "max_hp": 242
  },
  {
   "was": "CrimsonFang",
@@ -2989,7 +3064,8 @@
     "trophy_magma_core",
     1
    ]
-  }
+  },
+  "max_hp": 237
  },
  {
   "was": "CrimsonReaver",
@@ -3047,7 +3123,8 @@
     "amu_doomward",
     0
    ]
-  }
+  },
+  "max_hp": 307
  },
  {
   "was": "CrimsonMark",
@@ -3105,7 +3182,8 @@
     "amu_doomward",
     0
    ]
-  }
+  },
+  "max_hp": 165
  },
  {
   "was": "CrimsonBlaze",
@@ -3155,7 +3233,8 @@
     "fallen_gnawed_signet",
     4
    ]
-  }
+  },
+  "max_hp": 187
  },
  {
   "was": "CrimsonGuard",
@@ -3213,7 +3292,8 @@
     "trophy_ember_rune",
     4
    ]
-  }
+  },
+  "max_hp": 296
  },
  {
   "was": "CrimsonStrike",
@@ -3271,7 +3351,8 @@
     "amu_phoenix_heart",
     4
    ]
-  }
+  },
+  "max_hp": 174
  },
  {
   "was": "CrimsonHorn",
@@ -3321,7 +3402,8 @@
     "ring_silver",
     2
    ]
-  }
+  },
+  "max_hp": 199
  },
  {
   "was": "CrimsonMaw",
@@ -3379,7 +3461,8 @@
     "amu_soulchain",
     3
    ]
-  }
+  },
+  "max_hp": 166
  },
  {
   "was": "CrimsonBlade",
@@ -3437,7 +3520,8 @@
     "trophy_ember_rune",
     3
    ]
-  }
+  },
+  "max_hp": 264
  },
  {
   "was": "CrimsonHeart",
@@ -3499,7 +3583,8 @@
     "trophy_plague_elixir",
     1
    ]
-  }
+  },
+  "max_hp": 227
  },
  {
   "was": "CrimsonSkull",
@@ -3557,7 +3642,8 @@
     "trophy_ember_rune",
     1
    ]
-  }
+  },
+  "max_hp": 318
  },
  {
   "was": "CrimsonBite",
@@ -3611,7 +3697,8 @@
     "trophy_plague_elixir",
     1
    ]
-  }
+  },
+  "max_hp": 198
  },
  {
   "was": "CrimsonShade",
@@ -3673,7 +3760,8 @@
     "relic_demon_eye",
     4
    ]
-  }
+  },
+  "max_hp": 173
  },
  {
   "was": "CrimsonGrip",
@@ -3735,7 +3823,8 @@
     "relic_warhorn",
     3
    ]
-  }
+  },
+  "max_hp": 193
  },
  {
   "was": "CrimsonSpark",
@@ -3797,7 +3886,8 @@
     "relic_warhorn",
     2
    ]
-  }
+  },
+  "max_hp": 276
  },
  {
   "was": "StormEdge",
@@ -3859,7 +3949,8 @@
     "relic_warhorn",
     1
    ]
-  }
+  },
+  "max_hp": 317
  },
  {
   "was": "StormFist",
@@ -3917,7 +4008,8 @@
     "amu_phoenix_heart",
     2
    ]
-  }
+  },
+  "max_hp": 186
  },
  {
   "was": "StormBane",
@@ -3971,7 +4063,8 @@
     "trophy_venom_vial",
     2
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "StormBreaker",
@@ -4037,7 +4130,8 @@
     "ring_shadowfang",
     2
    ]
-  }
+  },
+  "max_hp": 269
  },
  {
   "was": "StormThorn",
@@ -4103,7 +4197,8 @@
     "ring_void",
     3
    ]
-  }
+  },
+  "max_hp": 189
  },
  {
   "was": "StormWalker",
@@ -4161,7 +4256,8 @@
     "ring_shadowfang",
     2
    ]
-  }
+  },
+  "max_hp": 190
  },
  {
   "was": "StormWarden",
@@ -4227,7 +4323,8 @@
     "ring_blood_ruby",
     1
    ]
-  }
+  },
+  "max_hp": 273
  },
  {
   "was": "StormClaw",
@@ -4285,7 +4382,8 @@
     "fallen_gnawed_signet",
     2
    ]
-  }
+  },
+  "max_hp": 208
  },
  {
   "was": "StormPyre",
@@ -4347,7 +4445,8 @@
     "relic_warhorn",
     4
    ]
-  }
+  },
+  "max_hp": 325
  },
  {
   "was": "StormRaider",
@@ -4413,7 +4512,8 @@
     "ring_void",
     2
    ]
-  }
+  },
+  "max_hp": 181
  },
  {
   "was": "StormStalker",
@@ -4475,7 +4575,8 @@
     "relic_warhorn",
     2
    ]
-  }
+  },
+  "max_hp": 327
  },
  {
   "was": "StormVeil",
@@ -4537,7 +4638,8 @@
     "ring_blood_ruby",
     1
    ]
-  }
+  },
+  "max_hp": 261
  },
  {
   "was": "StormFury",
@@ -4599,7 +4701,8 @@
     "relic_warhorn",
     4
    ]
-  }
+  },
+  "max_hp": 338
  },
  {
   "was": "StormCrusher",
@@ -4665,7 +4768,8 @@
     "ring_oblivion",
     1
    ]
-  }
+  },
+  "max_hp": 200
  },
  {
   "was": "StormForge",
@@ -4723,7 +4827,8 @@
     "ring_blind_witness",
     1
    ]
-  }
+  },
+  "max_hp": 197
  },
  {
   "was": "StormReaver",
@@ -4781,7 +4886,8 @@
     "ring_silver",
     2
    ]
-  }
+  },
+  "max_hp": 213
  },
  {
   "was": "StormMark",
@@ -4847,7 +4953,8 @@
     "ring_blood_ruby",
     3
    ]
-  }
+  },
+  "max_hp": 266
  },
  {
   "was": "StormFang",
@@ -4913,7 +5020,8 @@
     "ring_eclipse",
     3
    ]
-  }
+  },
+  "max_hp": 192
  },
  {
   "was": "StormStrike",
@@ -4979,7 +5087,8 @@
     "ring_shadowfang",
     3
    ]
-  }
+  },
+  "max_hp": 296
  },
  {
   "was": "StormBlaze",
@@ -5041,7 +5150,8 @@
     "fallen_shift_whistle",
     5
    ]
-  }
+  },
+  "max_hp": 329
  },
  {
   "was": "StormGuard",
@@ -5099,7 +5209,8 @@
     "ring_silver",
     5
    ]
-  }
+  },
+  "max_hp": 220
  },
  {
   "was": "StormBlade",
@@ -5165,7 +5276,8 @@
     "ring_eclipse",
     5
    ]
-  }
+  },
+  "max_hp": 208
  },
  {
   "was": "StormMaw",
@@ -5231,7 +5343,8 @@
     "ring_shadowfang",
     4
    ]
-  }
+  },
+  "max_hp": 244
  },
  {
   "was": "StormHorn",
@@ -5293,7 +5406,8 @@
     "fallen_shift_whistle",
     5
    ]
-  }
+  },
+  "max_hp": 348
  },
  {
   "was": "StormBite",
@@ -5355,7 +5469,8 @@
     "relic_warhorn",
     3
    ]
-  }
+  },
+  "max_hp": 339
  },
  {
   "was": "StormSkull",
@@ -5413,7 +5528,8 @@
     "ring_blind_witness",
     4
    ]
-  }
+  },
+  "max_hp": 155
  },
  {
   "was": "StormHeart",
@@ -5475,7 +5591,8 @@
     "ring_oblivion",
     5
    ]
-  }
+  },
+  "max_hp": 199
  },
  {
   "was": "StormSpark",
@@ -5490,36 +5607,36 @@
   "nest": null,
   "gear": {
    "weapon": [
-    "brood_silent_snow_weapon",
-    2
-   ],
-   "helmet": [
-    "brood_silent_snow_helmet",
-    2
+    "wpn_nightreapers",
+    5
    ],
    "chest": [
-    "brood_silent_snow_chest",
-    2
-   ],
-   "gloves": [
-    "brood_silent_snow_gloves",
+    "trophy_cinder_mail",
     2
    ],
    "boots": [
-    "brood_silent_snow_boots",
+    "boot_stormstriders",
     2
    ],
-   "belt": [
-    "brood_silent_snow_belt",
-    3
+   "helmet": [
+    "helm_dread_visor",
+    4
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    2
    ],
    "legs": [
-    "fallen_toadproof_greaves",
+    "legs_voidwalker",
     5
    ],
-   "accessory": [
-    "fallen_carapace_buckler",
+   "belt": [
+    "belt_wyrmskin",
     2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
    ],
    "ring": [
     "ring_shadowfang",
@@ -5531,9 +5648,10 @@
    ],
    "ring2": [
     "ring_blind_witness",
-    5
+    4
    ]
-  }
+  },
+  "max_hp": 211
  },
  {
   "was": "StormShade",
@@ -5599,7 +5717,8 @@
     "ring_blood_ruby",
     3
    ]
-  }
+  },
+  "max_hp": 222
  },
  {
   "was": "StormGrip",
@@ -5665,7 +5784,8 @@
     "fallen_last_waltz",
     2
    ]
-  }
+  },
+  "max_hp": 178
  },
  {
   "was": "VoidEdge",
@@ -5723,7 +5843,8 @@
     "fallen_gnawed_signet",
     2
    ]
-  }
+  },
+  "max_hp": 219
  },
  {
   "was": "VoidFist",
@@ -5789,7 +5910,8 @@
     "ring_blood_ruby",
     5
    ]
-  }
+  },
+  "max_hp": 282
  },
  {
   "was": "VoidBane",
@@ -5851,7 +5973,8 @@
     "fallen_shift_whistle",
     3
    ]
-  }
+  },
+  "max_hp": 294
  },
  {
   "was": "VoidBreaker",
@@ -5917,7 +6040,8 @@
     "fallen_lamplighters_ring",
     3
    ]
-  }
+  },
+  "max_hp": 213
  },
  {
   "was": "VoidThorn",
@@ -5983,7 +6107,8 @@
     "ring_shadowfang",
     3
    ]
-  }
+  },
+  "max_hp": 283
  },
  {
   "was": "VoidWalker",
@@ -6041,7 +6166,8 @@
     "fallen_bandage_of_the_grove",
     3
    ]
-  }
+  },
+  "max_hp": 346
  },
  {
   "was": "VoidClaw",
@@ -6103,7 +6229,8 @@
     "fallen_shift_whistle",
     4
    ]
-  }
+  },
+  "max_hp": 381
  },
  {
   "was": "VoidPyre",
@@ -6165,7 +6292,8 @@
     "ring_silver",
     5
    ]
-  }
+  },
+  "max_hp": 232
  },
  {
   "was": "VoidWarden",
@@ -6231,7 +6359,8 @@
     "ring_void",
     3
    ]
-  }
+  },
+  "max_hp": 214
  },
  {
   "was": "VoidVeil",
@@ -6293,7 +6422,8 @@
     "ring_oblivion",
     3
    ]
-  }
+  },
+  "max_hp": 211
  },
  {
   "was": "VoidStalker",
@@ -6355,7 +6485,8 @@
     "fallen_gnawed_signet",
     5
    ]
-  }
+  },
+  "max_hp": 164
  },
  {
   "was": "VoidRaider",
@@ -6421,7 +6552,8 @@
     "ring_blood_ruby",
     3
    ]
-  }
+  },
+  "max_hp": 263
  },
  {
   "was": "VoidForge",
@@ -6483,7 +6615,8 @@
     "relic_warhorn",
     6
    ]
-  }
+  },
+  "max_hp": 369
  },
  {
   "was": "VoidFury",
@@ -6545,7 +6678,8 @@
     "ring_blind_witness",
     4
    ]
-  }
+  },
+  "max_hp": 231
  },
  {
   "was": "VoidCrusher",
@@ -6607,7 +6741,8 @@
     "ring_shadowfang",
     6
    ]
-  }
+  },
+  "max_hp": 310
  },
  {
   "was": "VoidReaver",
@@ -6669,7 +6804,8 @@
     "relic_warhorn",
     6
    ]
-  }
+  },
+  "max_hp": 373
  },
  {
   "was": "VoidMark",
@@ -6735,7 +6871,8 @@
     "ring_eclipse",
     4
    ]
-  }
+  },
+  "max_hp": 221
  },
  {
   "was": "VoidFang",
@@ -6801,7 +6938,8 @@
     "ring_blood_ruby",
     6
    ]
-  }
+  },
+  "max_hp": 301
  },
  {
   "was": "VoidGuard",
@@ -6863,7 +7001,8 @@
     "fallen_shift_whistle",
     4
    ]
-  }
+  },
+  "max_hp": 389
  },
  {
   "was": "VoidBlaze",
@@ -6925,7 +7064,8 @@
     "ring_blind_witness",
     6
    ]
-  }
+  },
+  "max_hp": 245
  },
  {
   "was": "VoidStrike",
@@ -6991,7 +7131,8 @@
     "fallen_lamplighters_ring",
     4
    ]
-  }
+  },
+  "max_hp": 229
  },
  {
   "was": "VoidMaw",
@@ -7057,7 +7198,8 @@
     "fallen_last_waltz",
     4
    ]
-  }
+  },
+  "max_hp": 220
  },
  {
   "was": "VoidBlade",
@@ -7123,7 +7265,8 @@
     "ring_blood_ruby",
     5
    ]
-  }
+  },
+  "max_hp": 328
  },
  {
   "was": "VoidHorn",
@@ -7185,7 +7328,8 @@
     "ring_blind_witness",
     5
    ]
-  }
+  },
+  "max_hp": 243
  },
  {
   "was": "VoidHeart",
@@ -7251,7 +7395,8 @@
     "ring_shadowfang",
     6
    ]
-  }
+  },
+  "max_hp": 312
  },
  {
   "was": "VoidSkull",
@@ -7313,7 +7458,8 @@
     "relic_warhorn",
     5
    ]
-  }
+  },
+  "max_hp": 385
  },
  {
   "was": "VoidBite",
@@ -7375,7 +7521,8 @@
     "ring_blind_witness",
     6
    ]
-  }
+  },
+  "max_hp": 248
  },
  {
   "was": "VoidGrip",
@@ -7441,7 +7588,8 @@
     "ring_shadowfang",
     6
    ]
-  }
+  },
+  "max_hp": 240
  },
  {
   "was": "VoidShade",
@@ -7507,7 +7655,8 @@
     "fallen_burnt_favour",
     3
    ]
-  }
+  },
+  "max_hp": 211
  },
  {
   "was": "VoidSpark",
@@ -7569,6 +7718,7 @@
     "fallen_shift_whistle",
     5
    ]
-  }
+  },
+  "max_hp": 304
  }
 ]

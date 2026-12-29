@@ -1,0 +1,12 @@
+/**
+ * The arena's own fighters: heroes in the database that no player stands behind.
+ * Their accounts were made with this provider. The app marks them BOT and the
+ * living PLAYER (Art, 2026-12-28).
+ */
+export const BOT_PROVIDER = 'bot'
+
+/** For a Prisma select of a character: enough to tell whose hero this is. */
+export const OWNER_KIND = { user: { select: { authProvider: true } } } as const
+
+export const isBotAccount = (user: { authProvider?: string | null } | null | undefined): boolean =>
+  user?.authProvider === BOT_PROVIDER

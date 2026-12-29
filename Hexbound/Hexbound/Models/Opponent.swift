@@ -17,6 +17,8 @@ struct Opponent: Codable, Identifiable {
     var heroHall: String? = nil
     /// The portrait frame he wears (`PortraitFrameArt` key); nil = the standard arch.
     var portraitFrame: String? = nil
+    /// No player stands behind him; nil from old servers.
+    var isBot: Bool? = nil
 
     // Base stats for preview
     let strength: Int?
@@ -39,7 +41,7 @@ struct Opponent: Codable, Identifiable {
         case gearScore
         case avatar
         case heroHall
-        case portraitFrame
+        case portraitFrame, isBot
         case strength = "str"               // JSON: "str" (Prisma 3-letter field)
         case agility = "agi"
         case vitality = "vit"

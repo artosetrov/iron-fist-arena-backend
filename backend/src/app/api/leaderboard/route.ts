@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { tierFromRating } from '@/lib/game/tier'
 import { getPvpLadderRanges } from '@/lib/game/live-config'
 import { RANKED_ACCOUNTS, RANKED_HEROES } from '@/lib/game/test-heroes'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
     const cached = await cacheGet<object>(cacheKey)
     if (cached) return NextResponse.json(cached)
 
-    const baseSelect = { id: true, characterName: true, class: true, pvpRating: true, level: true, avatar: true, heroHall: true, portraitFrame: true }
+    const baseSelect = { id: true, characterName: true, class: true, pvpRating: true, level: true, avatar: true, heroHall: true, portraitFrame: true, ...OWNER_KIND }
 
     // Tier floors are live-configurable (admin balance panel → `pvp_ranks.*`),
     // so the ladder is resolved per request rather than read off the frozen
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
     const goldCharacters = await prisma.character.findMany({
       where: { userId: { in: goldUserIds } },
       // W3.D5 — include pvpRating so we can surface the TierBadge on the gold list too.
-      select: { id: true, characterName: true, class: true, avatar: true, level: true, userId: true, pvpRating: true, heroHall: true, portraitFrame: true },
+      select: { id: true, characterName: true, class: true, avatar: true, level: true, userId: true, pvpRating: true, heroHall: true, portraitFrame: true, ...OWNER_KIND },
     })
 
     // W3.D5 — BAL-05: resolve tier server-side using rating + leaderboard rank
@@ -65,6 +66,7 @@ export async function GET(req: NextRequest) {
         // What he wears is for everyone to see: his room and his frame.
         heroHall: shownHall(c.heroHall, c.level),
         portraitFrame: wearableFrame(c.portraitFrame),
+        isBot: isBotAccount(c.user),
         level: c.level,
         value: c[valueKey as keyof typeof c],
         rank,
@@ -86,6 +88,7 @@ export async function GET(req: NextRequest) {
         avatar: char?.avatar || 'default',
         heroHall: char ? shownHall(char.heroHall, char.level) : null,
         portraitFrame: wearableFrame(char?.portraitFrame),
+        isBot: isBotAccount(char?.user),
         level: char?.level || 0,
         value: user.gold,
         rank: i + 1,
