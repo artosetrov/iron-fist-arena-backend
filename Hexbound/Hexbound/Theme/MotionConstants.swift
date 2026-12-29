@@ -258,9 +258,19 @@ extension MotionConstants {
     static let choiceCountdown = 3
     /// Not enough Focus: the price hangs on the zone, the empty sockets burn.
     static let focusRefusalHold: Double = 2.4
+    /// A Focus crystal won: it drops from over the row into its socket, hops, and
+    /// its light dies out. The next one of the same gain follows a beat later.
+    static let focusDrop: Double = 0.30
+    static let focusSettle: Double = 0.18
+    static let focusGlow: Double = 0.55
+    static let focusDropStagger: Double = 0.14
     /// The blow lands and everything holds: this is where its weight comes from.
     static let strikeHitStop: Double = 0.06
     static let strikeHitStopCrit: Double = 0.09
+    /// The strike die's way to the portrait (`DiceTableScene.throwStrike`): its lift, then
+    /// its flight. The weapon swings and the mage's bolt flies in the same time.
+    static let strikeWindup: Double = 0.15
+    static let strikeFlight: Double = 0.43
     /// The streak of the swing fades this fast once the hold is over.
     static let strikeSlashFade: Double = 0.10
     /// The element's burst springs open, settles, then thins out.

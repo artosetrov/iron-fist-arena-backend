@@ -169,6 +169,12 @@ struct DiceBattleView: View {
                         .zIndex(13)
                 }
 
+                if let bolt = vm.strikeBolt, !vm.lairDuel {
+                    StrikeBoltLayer(bolt: bolt)
+                        .id(bolt.id)
+                        .zIndex(11)
+                }
+
                 if let impact = vm.impact, !vm.lairDuel {
                     DuelImpactLayer(impact: impact)
                         .id(impact.id)
@@ -664,7 +670,8 @@ struct DiceBattleView: View {
             .frame(height: Self.nameHeight)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
             HStack(spacing: LayoutConstants.spaceSM) {
-                FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax)
+                FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax,
+                              brims: vm.focusBrims[side] ?? 0)
                 if player || boss == nil {
                     DuelStatusRow(
                         effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o),

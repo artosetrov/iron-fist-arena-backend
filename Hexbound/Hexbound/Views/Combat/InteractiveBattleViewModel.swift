@@ -1191,6 +1191,9 @@ struct FighterProfile: Equatable, Sendable {
     var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
+    /// The weapon in his hand and the armour over each zone; nil = nobody knows (monsters).
+    var worn: FighterWorn? = nil
+    var isFemale = false
     /// His race, read off his skin when nobody sent it; a stranger counts as human.
     var race: CharacterOrigin { origin ?? CharacterOrigin(inSkin: avatar) ?? .human }
 
@@ -1224,6 +1227,8 @@ struct FighterProfile: Equatable, Sendable {
         self.isBot = snapshot.isBot
         self.isOnline = snapshot.isOnline
         self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
+        self.worn = snapshot.worn
+        self.isFemale = snapshot.gender == "female"
     }
 
     /// Optimistic factory — build from the player's cached `Character` so the

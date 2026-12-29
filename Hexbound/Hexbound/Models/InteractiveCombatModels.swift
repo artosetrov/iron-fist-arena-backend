@@ -84,6 +84,10 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let isBot: Bool?
     /// Whether that player is in the game now; nil for bots and old servers.
     let isOnline: Bool?
+    /// What he is seen fighting with; nil for monsters, bots without a hero, old servers.
+    let worn: FighterWorn?
+    /// `male` / `female`; nil for monsters and old servers.
+    let gender: String?
     let maxHp: Int
     let currentHp: Int
 
@@ -91,9 +95,40 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame, heroHall, diceNest, isBot, isOnline
+        case origin, level, avatar, frame, heroHall, diceNest, isBot, isOnline, worn, gender
         case maxHp
         case currentHp
+    }
+}
+
+/// The weapon a fighter strikes with and the piece over each zone (`worn-look.ts`);
+/// a nil piece = nothing worn there.
+struct FighterWorn: Decodable, Equatable, Sendable {
+    struct Piece: Decodable, Equatable, Sendable {
+        let name: String
+        let rarity: ItemRarity?
+        let imageKey: String?
+        let imageUrl: String?
+    }
+
+    var weapon: Piece?
+    var head: Piece?
+    var chest: Piece?
+    var legs: Piece?
+
+    func piece(over zone: DiceZone) -> Piece? {
+        switch zone {
+        case .head: return head
+        case .chest: return chest
+        case .legs: return legs
+        }
+    }
+
+    /// The art is on the phone before the first blow asks for it.
+    @MainActor func prefetch() {
+        for piece in [weapon, head, chest, legs].compactMap({ $0 }) {
+            Task { _ = await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) }
+        }
     }
 }
 

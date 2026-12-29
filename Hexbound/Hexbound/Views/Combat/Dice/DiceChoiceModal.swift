@@ -948,29 +948,42 @@ struct FocusPipsView: View {
     /// of it burn red, the row shakes on every new `refusals`.
     var refusedCost: Int = 0
     var refusals: Int = 0
+    /// Bumped when a crystal is won and every socket is taken: the row flares.
+    var brims: Int = 0
 
     static let height: CGFloat = 26
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dim = false
+    /// Crystals sitting in their sockets; behind `focus` while the new ones fall.
+    @State private var seated: Int
+    /// The ones on their way, socket → how long each waits before it drops.
+    @State private var falling: [Int: Double] = [:]
 
     // Explicit init — the `@State private` var would make the memberwise one private.
     init(focus: Int, max: Int, spending: Int = 0, width: CGFloat = 11,
-         refusedCost: Int = 0, refusals: Int = 0) {
+         refusedCost: Int = 0, refusals: Int = 0, brims: Int = 0) {
         self.focus = focus
         self.max = max
         self.spending = spending
         self.width = width
         self.refusedCost = refusedCost
         self.refusals = refusals
+        self.brims = brims
+        _seated = State(initialValue: focus)
     }
 
     var body: some View {
         HStack(spacing: 5) {
             ForEach(0..<Swift.max(1, max), id: \.self) { i in
                 let leaving = spending > 0 && i < focus && i >= focus - spending
-                FocusCrystal(lit: i < focus, width: width)
+                FocusCrystal(lit: i < seated, width: width)
                     .opacity(leaving ? (reduceMotion ? 0.5 : dim ? 0.25 : 1) : 1)
+                    .overlay {
+                        if let delay = falling[i] {
+                            FallingCrystal(width: width, delay: delay) { seat(i) }
+                        }
+                    }
                     .overlay {
                         if i >= focus && i < refusedCost {
                             MissingCrystal(width: width, refusals: refusals)
@@ -979,11 +992,33 @@ struct FocusPipsView: View {
             }
         }
         .frame(height: Self.height)
+        .modifier(FocusBrim(trigger: brims))
         .focusShake(refusals)
-        .animation(.easeOut(duration: 0.2), value: focus)
+        .onChange(of: focus) { _, now in settle(now) }
         .task(id: spending) { await blink() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Focus \(focus) of \(max)" + (spending > 0 ? ", \(spending) to spend" : "")))
+    }
+
+    /// Spent crystals go out where they sit; won ones fall into their sockets.
+    private func settle(_ now: Int) {
+        falling = falling.filter { $0.key < now }
+        if now <= seated || reduceMotion {
+            withAnimation(MotionConstants.snappy) { seated = now }
+            falling = [:]
+            return
+        }
+        // A second gain in the same breath: the first ones keep falling.
+        let new = (seated..<now).filter { falling[$0] == nil }
+        for (order, socket) in new.enumerated() {
+            falling[socket] = Double(order) * MotionConstants.focusDropStagger
+        }
+    }
+
+    /// Not animated: the lit crystal takes the fallen one's place on the same frame.
+    private func seat(_ socket: Int) {
+        guard falling.removeValue(forKey: socket) != nil else { return }
+        seated = Swift.max(seated, socket + 1)
     }
 
     private func blink() async {
@@ -993,6 +1028,139 @@ struct FocusPipsView: View {
             try? await Task.sleep(for: .milliseconds(420))
             if Task.isCancelled { return }
             withAnimation(.easeInOut(duration: 0.35)) { dim.toggle() }
+        }
+    }
+}
+
+// MARK: - A crystal won (2026-12-29, Art: "it should fall into the Stance crystals, not
+// fly out of the avatar, and lock in, so you see that it was added")
+
+/// One new crystal: it drops out of the air over its socket, straightens as it knocks
+/// into place, hops, throws sparks and glows out. Tells when it may be replaced by the
+/// ordinary lit one.
+private struct FallingCrystal: View {
+    let width: CGFloat
+    let delay: Double
+    let onSeated: () -> Void
+
+    private static let sparks = 8
+
+    private struct Pose {
+        var y: CGFloat = -64
+        var tilt = -24.0
+        var shown = 0.0
+        var trail = 0.0
+        var flash = 0.0
+        /// 0…1, the sparks' way out.
+        var burst = 0.0
+    }
+
+    @State private var dropped = false
+
+    private var height: CGFloat { width * 84 / 37 }
+
+    var body: some View {
+        KeyframeAnimator(initialValue: Pose(), trigger: dropped) { pose in
+            ZStack {
+                Capsule()
+                    .fill(LinearGradient(colors: [DarkFantasyTheme.goldBright.opacity(0), DarkFantasyTheme.goldBright],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: width * 0.55, height: 42)
+                    .offset(y: pose.y - 21)
+                    .opacity(pose.trail)
+                sparks(pose.burst)
+                FocusCrystal(lit: true, width: width)
+                    .overlay {
+                        Image(decorative: "focus-crystal")
+                            .resizable()
+                            .scaledToFit()
+                            .brightness(0.7)
+                            .opacity(pose.flash)
+                    }
+                    .shadow(color: DarkFantasyTheme.goldBright.opacity(pose.flash), radius: 9)
+                    .rotationEffect(.degrees(pose.tilt))
+                    .offset(y: pose.y)
+                    .opacity(pose.shown)
+            }
+        } keyframes: { _ in
+            let drop = MotionConstants.focusDrop, hop = MotionConstants.focusSettle, glow = MotionConstants.focusGlow
+            let wait = max(0.001, delay)
+            KeyframeTrack(\.y) {
+                LinearKeyframe(-64, duration: wait)
+                LinearKeyframe(0, duration: drop, timingCurve: .easeIn)
+                LinearKeyframe(-7, duration: hop * 0.45, timingCurve: .easeOut)
+                LinearKeyframe(0, duration: hop * 0.55, timingCurve: .easeIn)
+                LinearKeyframe(0, duration: 1)
+            }
+            KeyframeTrack(\.tilt) {
+                LinearKeyframe(-24, duration: wait)
+                LinearKeyframe(8, duration: drop)
+                LinearKeyframe(-4, duration: hop * 0.45)
+                LinearKeyframe(0, duration: hop * 0.55)
+                LinearKeyframe(0, duration: 1)
+            }
+            KeyframeTrack(\.shown) {
+                LinearKeyframe(0, duration: wait)
+                LinearKeyframe(1, duration: 0.06)
+                LinearKeyframe(1, duration: 2)
+            }
+            KeyframeTrack(\.trail) {
+                LinearKeyframe(0, duration: wait)
+                LinearKeyframe(0.75, duration: drop * 0.6)
+                LinearKeyframe(0.6, duration: drop * 0.4)
+                LinearKeyframe(0, duration: 0.1)
+                LinearKeyframe(0, duration: 2)
+            }
+            KeyframeTrack(\.flash) {
+                LinearKeyframe(0, duration: wait + drop - 0.02)
+                LinearKeyframe(1, duration: 0.04)
+                LinearKeyframe(0, duration: glow, timingCurve: .easeOut)
+                LinearKeyframe(0, duration: 1)
+            }
+            KeyframeTrack(\.burst) {
+                LinearKeyframe(0, duration: wait + drop)
+                LinearKeyframe(1, duration: glow * 0.8, timingCurve: .easeOut)
+                LinearKeyframe(1, duration: 1)
+            }
+        }
+        .frame(width: width, height: height)
+        .allowsHitTesting(false)
+        .onAppear { dropped = true }
+        .task {
+            try? await Task.sleep(for: .seconds(delay + MotionConstants.focusDrop + MotionConstants.focusGlow + 0.05))
+            if !Task.isCancelled { onSeated() }
+        }
+    }
+
+    /// Off the socket's foot, up and to the sides.
+    private func sparks(_ way: Double) -> some View {
+        ForEach(0..<Self.sparks, id: \.self) { i in
+            let angle = Double.pi * (1.08 + 0.84 * Double(i) / Double(Self.sparks - 1))
+            let reach = CGFloat(way) * (i.isMultiple(of: 2) ? 24 : 16)
+            Circle()
+                .fill(i.isMultiple(of: 3) ? DarkFantasyTheme.forgedGlowCore : DarkFantasyTheme.goldBright)
+                .frame(width: 3, height: 3)
+                .offset(x: CGFloat(Foundation.cos(angle)) * reach,
+                        y: height * 0.4 + CGFloat(Foundation.sin(angle)) * reach)
+                .opacity(way > 0 ? 1 - way : 0)
+        }
+    }
+}
+
+/// A crystal won with nowhere to go: the full row flares once.
+private struct FocusBrim: ViewModifier {
+    let trigger: Int
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { row, light in
+            row
+                .brightness(light * 0.45)
+                .shadow(color: DarkFantasyTheme.goldBright.opacity(light), radius: 8)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(1, duration: MotionConstants.instant)
+                LinearKeyframe(0, duration: MotionConstants.focusGlow, timingCurve: .easeOut)
+            }
         }
     }
 }

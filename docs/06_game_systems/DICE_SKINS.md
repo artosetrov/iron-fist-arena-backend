@@ -38,6 +38,7 @@
 - Assets: `Assets.xcassets/DiceEmblems`, 12 imagesets (4 classes × head/chest/legs), 128 pt.
 - Every emblem sits on a square canvas with **the same opaque area, 36% of the canvas**. Tall boots stop at the canvas height (~28–30%).
 - Code draws every emblem at `DiceLook.emblemScale` = 0.60 of the face, with no per-asset tuning.
+- **Warrior and Guardian were told apart on 2026-12-29** (Art: "the armour of the warrior and the tank hardly differ"): the warrior's chest and leg are a barbarian's now (wolf fur, chainmail, leather, crimson rag; job `261421d6`, green key), the Guardian's three are a fortress of hammered steel (job `915d515e`, magenta key). The horned helm stays. Cut with `scripts/dice_emblems.py`, which also writes the deeds page's copies.
 - A new emblem needs:
   - the same ink style;
   - the warrior sheet as golden anchor;

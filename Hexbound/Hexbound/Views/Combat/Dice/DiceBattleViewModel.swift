@@ -56,8 +56,10 @@ final class DiceBattleViewModel {
         enum Stage: Equatable { case up, clang, broken, gone }
         let id = UUID()
         let side: DuelSide
-        /// The class emblem for the zone the guard die covers.
-        let emblem: String
+        /// What covers the zone the guard die shows.
+        let cover: GuardCover
+        /// The shield of the defender's class.
+        let art: GuardShieldArt
         var stage: Stage
     }
 
@@ -151,6 +153,8 @@ final class DiceBattleViewModel {
     var playerFocus: Int = 0
     var enemyFocus: Int = 0
     var focusMax: Int = 5
+    /// Focus won with every socket already taken, counted per side: the full row flares.
+    private(set) var focusBrims: [DuelSide: Int] = [:]
 
     var chipP = Chip(text: "—", style: .wait)
     var chipO = Chip(text: "—", style: .wait)
@@ -258,6 +262,9 @@ final class DiceBattleViewModel {
     var damagePopups: [DamagePopup] = []
     /// Duel on the full 3D table: strikes fly into the portraits.
     var strikeShield: StrikeShield?
+    /// The striker's own weapon over their portrait, and the mage's bolt on its way.
+    var strikeWeapon: StrikeWeapon?
+    var strikeBolt: StrikeBolt?
     /// What is landing on the portraits right now (each drops itself when it is over).
     var splats: [Splat] = []
     /// What the blows have left on each portrait: the last three marks.
@@ -626,6 +633,8 @@ final class DiceBattleViewModel {
             }
             attackerProfile = FighterProfile(snapshot: res.attacker)
             defenderProfile = FighterProfile(snapshot: res.defender)
+            res.attacker.worn?.prefetch()
+            res.defender.worn?.prefetch()
             tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
                                             defenderClass: defenderProfile?.characterClass)
             runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
@@ -1256,6 +1265,15 @@ final class DiceBattleViewModel {
 
     // MARK: - Event playback
 
+    #if DEBUG
+    /// Made-up events for `DuelPreviewView`, played like the server's.
+    func previewPlay(_ json: String) async {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do { await play(try decoder.decode([DiceEvent].self, from: Data(json.utf8))) } catch { print("[duel] \(error)") }
+    }
+    #endif
+
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
         for (index, e) in events.enumerated() {
@@ -1298,10 +1316,18 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
+                // Both dice on one zone. They light up, and the crystal falls into its
+                // socket beside the name (`FocusPipsView`): no words over the portrait.
                 let mine = e.side == "p"
+                let before = mine ? playerFocus : enemyFocus
+                pulse(mine ? .pa : .oa)
+                pulse(mine ? .pd : .od)
                 if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }
-                popup(text: "+1 ◆ Stance", color: DarkFantasyTheme.goldBright, crit: false, onEnemy: !mine)
-                try? await Task.sleep(for: .seconds(0.4 * sm))
+                if (e.focus ?? before) <= before { focusBrims[mine ? .player : .enemy, default: 0] += 1 }
+                try? await Task.sleep(for: .seconds(MotionConstants.focusDrop * sm))
+                SFXManager.shared.play(.armorClink)
+                if mine { HapticManager.light() }
+                try? await Task.sleep(for: .seconds(MotionConstants.fast * sm))
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
@@ -1495,15 +1521,33 @@ final class DiceBattleViewModel {
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
         lunging = slot
 
+        // The striker takes out what he wears.
+        let striker = mine ? attackerProfile : defenderProfile
+        if let piece = striker?.worn?.weapon, AssetManager.shared.image(forKey: piece.imageKey) != nil {
+            strikeWeapon = StrikeWeapon(side: mine ? .player : .enemy, piece: piece,
+                                        isMagic: striker?.characterClass == .mage, element: element)
+        }
+
         // 1. Guard die → shield.
         await table.raiseGuard(against: slot, to: target)
-        strikeShield = StrikeShield(side: defender, emblem: diceLook(guardSlot).emblemAsset(zone), stage: .up)
+        let look = diceLook(guardSlot)
+        let guarding = mine ? defenderProfile : attackerProfile
+        strikeShield = StrikeShield(side: defender,
+                                    cover: GuardCover(of: guarding, zone: zone, emblem: look.emblemAsset(zone)),
+                                    art: GuardShieldArt(look.characterClass), stage: .up)
         SFXManager.shared.play(.combatShield)
         try? await Task.sleep(for: .seconds(0.2 * sm))
 
         // 2. Strike die across the board — the swing cuts the air as it leaves.
         SFXManager.shared.play(.swingWhoosh)
+        strikeWeapon?.swings = true
+        if striker?.characterClass == .mage, let from = portraitFrames[mine ? .player : .enemy] {
+            strikeBolt = StrikeBolt(from: CGPoint(x: from.midX, y: from.midY), to: target, element: element)
+            SFXManager.shared.play(.magicShimmer)
+        }
         await table.throwStrike(from: slot, to: target)
+        strikeBolt = nil
+        strikeWeapon?.leaves = true
         stands?.react(from: mine ? .player : .enemy, landed: out != "miss" && out != "blocked", crit: out == "crit")
 
         switch out {
@@ -1568,6 +1612,7 @@ final class DiceBattleViewModel {
         if out == "blocked" { strikeShield?.stage = .gone }
         await table.returnHome(attacker: slot, from: target)
         if strikeShield?.side == defender { strikeShield = nil }
+        strikeWeapon = nil
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
         // Only a crit earns the rotten greens (Art, 2026-12-25), the last one too:
