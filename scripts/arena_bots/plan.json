@@ -1,0 +1,7574 @@
+[
+ {
+  "was": "IronFist",
+  "name": "Dry Nan",
+  "gender": "female",
+  "level": 1,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_f_bone_valkyrie",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_rusty_sword",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronBane",
+  "name": "Grub Shifthand",
+  "gender": "male",
+  "level": 1,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_m_brute",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    1
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronEdge",
+  "name": "Izzra Soot",
+  "gender": "female",
+  "level": 1,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_f_succubus",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_iron_dagger",
+    0
+   ],
+   "boots": [
+    "boot_sandals",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronBreaker",
+  "name": "Old Pim",
+  "gender": "male",
+  "level": 2,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_m_lich",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_wooden_staff",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronThorn",
+  "name": "Scrap",
+  "gender": "male",
+  "level": 2,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_m_alpha",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_rusty_blade",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronWalker",
+  "name": "Velka Downfall",
+  "gender": "female",
+  "level": 2,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_f_hellfire",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronPyre",
+  "name": "Ashkel Lowborn",
+  "gender": "male",
+  "level": 3,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_m_infernal",
+  "hall": "sewers",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_iron_dagger",
+    1
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "boots": [
+    "boot_sandals",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronClaw",
+  "name": "Forty-One",
+  "gender": "male",
+  "level": 3,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_m_knight",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronWarden",
+  "name": "Pip Burdock",
+  "gender": "female",
+  "level": 3,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_f_moon_dancer",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_wooden_staff",
+    1
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronVeil",
+  "name": "Mogg Nightshift",
+  "gender": "male",
+  "level": 4,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_m_shaman",
+  "hall": "sewers",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_wooden_staff",
+    1
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronStalker",
+  "name": "Sixty-Six",
+  "gender": "female",
+  "level": 4,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_f_archer",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_shadow_knife",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronRaider",
+  "name": "Tansy Cheapside",
+  "gender": "female",
+  "level": 4,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_f_feral",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_steel_longsword",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronCrusher",
+  "name": "Durk No-Nap",
+  "gender": "male",
+  "level": 5,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_m_berserker",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_rusty_blade",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    1
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronFury",
+  "name": "Granny Femur",
+  "gender": "female",
+  "level": 5,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_f_wraith",
+  "hall": "sewers",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_shadow_knife",
+    1
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronForge",
+  "name": "Nineteen",
+  "gender": "female",
+  "level": 5,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_f_priestess",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    1
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronMark",
+  "name": "Murga Shovel",
+  "gender": "female",
+  "level": 6,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_f_witch_doctor",
+  "hall": null,
+  "frame": null,
+  "nest": "sewers",
+  "gear": {
+   "weapon": [
+    "wpn_frostbite_staff",
+    0
+   ],
+   "chest": [
+    "chest_mage_robe",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronFang",
+  "name": "Nemri Ashfoot",
+  "gender": "female",
+  "level": 6,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_f_demoness",
+  "hall": null,
+  "frame": null,
+  "nest": "n-spider",
+  "gear": {
+   "weapon": [
+    "wpn_flamebrand",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    1
+   ],
+   "boots": [
+    "boot_iron_treads",
+    1
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronReaver",
+  "name": "Thrice-Dug Peg",
+  "gender": "female",
+  "level": 6,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_f_specter",
+  "hall": "chapel",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronGuard",
+  "name": "Moss Halfears",
+  "gender": "female",
+  "level": 7,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_f_she_wolf",
+  "hall": "sewers",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    1
+   ],
+   "chest": [
+    "chest_plate_armor",
+    1
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    0
+   ],
+   "gloves": [
+    "fallen_practice_wraps",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronBlaze",
+  "name": "Rattling Tom",
+  "gender": "male",
+  "level": 7,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_m_revenant",
+  "hall": "chapel",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_shadow_knife",
+    0
+   ],
+   "chest": [
+    "chest_shadow_vest",
+    1
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ],
+   "gloves": [
+    "glove_assassin",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronStrike",
+  "name": "Vezrik Grounded",
+  "gender": "male",
+  "level": 7,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_m_warlock",
+  "hall": "sewers",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_wooden_staff",
+    0
+   ],
+   "chest": [
+    "chest_cloth_robe",
+    0
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    0
+   ],
+   "gloves": [
+    "glove_inkstained",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronMaw",
+  "name": "Last of Eleven",
+  "gender": "female",
+  "level": 8,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_f_sorceress",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_frostbite_staff",
+    0
+   ],
+   "chest": [
+    "chest_plate_armor",
+    0
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    1
+   ],
+   "gloves": [
+    "glove_inkstained",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronBlade",
+  "name": "Nazz Cloudless",
+  "gender": "male",
+  "level": 8,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_m_fiend",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_rusty_blade",
+    0
+   ],
+   "chest": [
+    "chest_chain_mail",
+    0
+   ],
+   "boots": [
+    "boot_iron_treads",
+    1
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    0
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronHorn",
+  "name": "Rusk Halfprice",
+  "gender": "male",
+  "level": 8,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_m_tracker",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_shadow_dagger",
+    1
+   ],
+   "chest": [
+    "chest_plate_armor",
+    0
+   ],
+   "boots": [
+    "boot_windwalkers",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ],
+   "gloves": [
+    "glove_assassin",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronSkull",
+  "name": "Burr Rootfear",
+  "gender": "male",
+  "level": 9,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_m_guardian",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    1
+   ],
+   "chest": [
+    "trophy_iron_plate",
+    2
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ],
+   "gloves": [
+    "glove_inkstained",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronHeart",
+  "name": "Number Nine",
+  "gender": "male",
+  "level": 9,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_m_paladin",
+  "hall": "chapel",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_steel_longsword",
+    0
+   ],
+   "chest": [
+    "chest_shadow_vest",
+    1
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronBite",
+  "name": "Nurza No-Nap",
+  "gender": "female",
+  "level": 9,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_f_huntress",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_venom_fang",
+    0
+   ],
+   "chest": [
+    "chest_shadow_vest",
+    0
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ],
+   "gloves": [
+    "glove_assassin",
+    1
+   ]
+  }
+ },
+ {
+  "was": "IronSpark",
+  "name": "Rakka Coalhand",
+  "gender": "female",
+  "level": 10,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_f_warmaiden",
+  "hall": "witch",
+  "frame": null,
+  "nest": "plague",
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    0
+   ],
+   "chest": [
+    "chest_plate_armor",
+    1
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    2
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    0
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronShade",
+  "name": "Three Hundred",
+  "gender": "male",
+  "level": 10,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_m_nobleman",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_frostbite_staff",
+    1
+   ],
+   "chest": [
+    "chest_mage_robe",
+    2
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    2
+   ],
+   "gloves": [
+    "glove_inkstained",
+    1
+   ],
+   "legs": [
+    "legs_cloth_pants",
+    0
+   ]
+  }
+ },
+ {
+  "was": "IronGrip",
+  "name": "Twice-Dug Ned",
+  "gender": "male",
+  "level": 10,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_m_bone_warrior",
+  "hall": "plague",
+  "frame": null,
+  "nest": "sewers",
+  "gear": {
+   "weapon": [
+    "trophy_rusty_blade",
+    0
+   ],
+   "chest": [
+    "chest_shadow_vest",
+    1
+   ],
+   "boots": [
+    "boot_iron_treads",
+    0
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    0
+   ],
+   "gloves": [
+    "fallen_practice_wraps",
+    0
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowFist",
+  "name": "Aunt Clatter",
+  "gender": "female",
+  "level": 11,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_f_bone_witch",
+  "hall": null,
+  "frame": null,
+  "nest": "plague",
+  "gear": {
+   "weapon": [
+    "trophy_mage_wand",
+    0
+   ],
+   "chest": [
+    "chest_hedge_robe",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ],
+   "gloves": [
+    "glove_inkstained",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowEdge",
+  "name": "Orvex Cast-Off",
+  "gender": "male",
+  "level": 11,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_m_hellborn",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    1
+   ],
+   "chest": [
+    "chest_hedge_robe",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    0
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    2
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowBane",
+  "name": "Ruk Ninthyear",
+  "gender": "male",
+  "level": 11,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_m_sneak",
+  "hall": "butcher",
+  "frame": "iron-warden",
+  "nest": "butcher",
+  "gear": {
+   "weapon": [
+    "wpn_shadow_knife",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    2
+   ],
+   "boots": [
+    "boot_windwalkers",
+    2
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    0
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowBreaker",
+  "name": "Drowned Bess",
+  "gender": "female",
+  "level": 12,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_f_death_duchess",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_stormbringer",
+    1
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    0
+   ],
+   "gloves": [
+    "fallen_practice_wraps",
+    0
+   ],
+   "legs": [
+    "legs_shadow_pants",
+    2
+   ]
+  }
+ },
+ {
+  "was": "ShadowWalker",
+  "name": "Sythra Unlit",
+  "gender": "female",
+  "level": 12,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_f_trickster",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_shadow_dagger",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    0
+   ],
+   "boots": [
+    "boot_windwalkers",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ],
+   "gloves": [
+    "glove_assassin",
+    0
+   ],
+   "legs": [
+    "legs_rooftop",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowThorn",
+  "name": "Tobble Fleabit",
+  "gender": "male",
+  "level": 12,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_m_howler",
+  "hall": "butcher",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_void_scepter",
+    0
+   ],
+   "chest": [
+    "trophy_ghoul_hide",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    0
+   ],
+   "gloves": [
+    "glove_inkstained",
+    2
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowWarden",
+  "name": "Grizz Deadwood",
+  "gender": "male",
+  "level": 13,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_m_bulldog",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_crypt_sword",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    1
+   ],
+   "gloves": [
+    "glove_berserker",
+    2
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ],
+   "belt": [
+    "belt_titan",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowPyre",
+  "name": "Kharza Cinders",
+  "gender": "female",
+  "level": 13,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_f_brimstone_matron",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    0
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    2
+   ],
+   "legs": [
+    "legs_rooftop",
+    2
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ]
+  }
+ },
+ {
+  "was": "ShadowClaw",
+  "name": "Twelve Again",
+  "gender": "male",
+  "level": 13,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_m_ranger",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_gutter_kisses",
+    0
+   ],
+   "chest": [
+    "trophy_ghoul_hide",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    0
+   ],
+   "belt": [
+    "belt_rope",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowRaider",
+  "name": "Brindle Nettle",
+  "gender": "female",
+  "level": 14,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_f_poodle_enchantress",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_void_scepter",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    0
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_leather",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowStalker",
+  "name": "Cob Halfname",
+  "gender": "male",
+  "level": 14,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_m_shieldbearer",
+  "hall": "tavern",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    2
+   ],
+   "chest": [
+    "trophy_iron_plate",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    0
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    2
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_rope",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowVeil",
+  "name": "Ghita Deepwell",
+  "gender": "female",
+  "level": 14,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_f_savage",
+  "hall": "witch",
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_stormbringer",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    0
+   ],
+   "gloves": [
+    "glove_berserker",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ],
+   "belt": [
+    "belt_leather",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowForge",
+  "name": "Bet Nobody",
+  "gender": "female",
+  "level": 15,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_f_duelist",
+  "hall": "chapel",
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_shadow_dagger",
+    0
+   ],
+   "chest": [
+    "trophy_iron_plate",
+    2
+   ],
+   "boots": [
+    "boot_windwalkers",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    1
+   ],
+   "gloves": [
+    "glove_plaguegrip",
+    0
+   ],
+   "legs": [
+    "legs_nightstalker",
+    2
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ]
+  }
+ },
+ {
+  "was": "ShadowFury",
+  "name": "Gaffer Knuckle",
+  "gender": "male",
+  "level": 15,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_m_death_knight",
+  "hall": "tavern",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "trophy_iron_plate",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    2
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    0
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ],
+   "belt": [
+    "belt_warbrand",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowCrusher",
+  "name": "Gorb Pickaxe",
+  "gender": "male",
+  "level": 15,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_m_fire_shaman",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_arcane_wand",
+    2
+   ],
+   "chest": [
+    "chest_hedge_robe",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    1
+   ],
+   "gloves": [
+    "glove_inkstained",
+    2
+   ],
+   "legs": [
+    "legs_cloth_pants",
+    0
+   ],
+   "belt": [
+    "belt_rope",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowFang",
+  "name": "Lilveth Low",
+  "gender": "female",
+  "level": 16,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_f_shadow_witch",
+  "hall": null,
+  "frame": null,
+  "nest": "chapel",
+  "gear": {
+   "weapon": [
+    "wpn_frostbite_staff",
+    0
+   ],
+   "chest": [
+    "chest_hedge_robe",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    0
+   ],
+   "gloves": [
+    "glove_inkstained",
+    0
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    2
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ],
+   "accessory": [
+    "acc_magic_orb",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowReaver",
+  "name": "Miss Loosebone",
+  "gender": "female",
+  "level": 16,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_f_ghostthief",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_wraith_blade",
+    1
+   ],
+   "chest": [
+    "chest_bloodweave",
+    0
+   ],
+   "boots": [
+    "boot_wraithstep",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "glove_assassin",
+    1
+   ],
+   "legs": [
+    "legs_nightstalker",
+    0
+   ],
+   "belt": [
+    "belt_leather",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowMark",
+  "name": "Urgat Sleepless",
+  "gender": "male",
+  "level": 16,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_m_ironjaw",
+  "hall": null,
+  "frame": null,
+  "nest": "butcher",
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    0
+   ],
+   "chest": [
+    "trophy_iron_plate",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "glove_berserker",
+    1
+   ],
+   "legs": [
+    "legs_nightstalker",
+    2
+   ],
+   "belt": [
+    "belt_warbrand",
+    1
+   ],
+   "accessory": [
+    "acc_wooden_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowStrike",
+  "name": "Orzana Clipped",
+  "gender": "female",
+  "level": 17,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_f_fury",
+  "hall": "witch",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    2
+   ],
+   "chest": [
+    "chest_bloodweave",
+    2
+   ],
+   "boots": [
+    "boot_wraithstep",
+    0
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    0
+   ],
+   "gloves": [
+    "glove_berserker",
+    0
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowGuard",
+  "name": "Sorrel Barter",
+  "gender": "female",
+  "level": 17,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_f_swift_paw",
+  "hall": "witch",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_shadow_dagger",
+    2
+   ],
+   "chest": [
+    "trophy_ghoul_hide",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    0
+   ],
+   "gloves": [
+    "glove_assassin",
+    0
+   ],
+   "legs": [
+    "legs_nightstalker",
+    0
+   ],
+   "belt": [
+    "belt_leather",
+    0
+   ],
+   "accessory": [
+    "acc_aegis",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowBlaze",
+  "name": "Widow Rattle",
+  "gender": "female",
+  "level": 17,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_f_crypt_warden",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    2
+   ],
+   "chest": [
+    "chest_bloodweave",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    0
+   ],
+   "gloves": [
+    "fallen_practice_wraps",
+    0
+   ],
+   "legs": [
+    "legs_cloth_pants",
+    2
+   ],
+   "belt": [
+    "belt_warbrand",
+    0
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowBlade",
+  "name": "Ghemm Downcast",
+  "gender": "male",
+  "level": 18,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_m_hexer",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": "n-weaver",
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    0
+   ],
+   "chest": [
+    "trophy_ghoul_hide",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    3
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ],
+   "belt": [
+    "belt_rope",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowHorn",
+  "name": "Hazel Rootwary",
+  "gender": "female",
+  "level": 18,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_f_shepherd_guard",
+  "hall": null,
+  "frame": "bone-carver",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    2
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    2
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    3
+   ],
+   "legs": [
+    "legs_rooftop",
+    0
+   ],
+   "belt": [
+    "belt_titan",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowMaw",
+  "name": "Moll Halfname",
+  "gender": "female",
+  "level": 18,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_f_noblewoman",
+  "hall": "butcher",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    0
+   ],
+   "chest": [
+    "chest_titan_cuirass",
+    3
+   ],
+   "boots": [
+    "boot_wraithstep",
+    2
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    2
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    2
+   ],
+   "legs": [
+    "legs_rooftop",
+    0
+   ],
+   "belt": [
+    "belt_titan",
+    0
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowHeart",
+  "name": "Ada Inkthumb",
+  "gender": "female",
+  "level": 19,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_f_hedge_witch",
+  "hall": null,
+  "frame": "bone-carver",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_void_scepter",
+    2
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    3
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    0
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    3
+   ],
+   "belt": [
+    "belt_rope",
+    3
+   ],
+   "accessory": [
+    "acc_magic_orb",
+    3
+   ]
+  }
+ },
+ {
+  "was": "ShadowBite",
+  "name": "Bolg Busyhands",
+  "gender": "male",
+  "level": 19,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_m_boulder",
+  "hall": null,
+  "frame": null,
+  "nest": "witch",
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    2
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    3
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    0
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    3
+   ],
+   "belt": [
+    "belt_leather",
+    3
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowSkull",
+  "name": "Nub Threepaw",
+  "gender": "male",
+  "level": 19,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_m_jackal",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_wraith_blade",
+    0
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    1
+   ],
+   "gloves": [
+    "glove_assassin",
+    3
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ],
+   "belt": [
+    "belt_leather",
+    3
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    1
+   ]
+  }
+ },
+ {
+  "was": "ShadowSpark",
+  "name": "Orda Nightshift",
+  "gender": "female",
+  "level": 20,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_f_scout",
+  "hall": "witch",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_gutter_kisses",
+    1
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    0
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ],
+   "belt": [
+    "belt_leather",
+    3
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    0
+   ]
+  }
+ },
+ {
+  "was": "ShadowShade",
+  "name": "Wat Newname",
+  "gender": "male",
+  "level": 20,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_m_sellsword",
+  "hall": "thorns",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    3
+   ],
+   "chest": [
+    "chest_bloodweave",
+    2
+   ],
+   "boots": [
+    "boot_wraithstep",
+    3
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    2
+   ],
+   "legs": [
+    "legs_shadow_pants",
+    0
+   ],
+   "belt": [
+    "belt_leather",
+    0
+   ],
+   "accessory": [
+    "acc_iron_shield",
+    3
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ]
+  }
+ },
+ {
+  "was": "ShadowGrip",
+  "name": "Wet Barnaby",
+  "gender": "male",
+  "level": 20,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_m_necromancer",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    1
+   ],
+   "chest": [
+    "chest_spiritweave",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    2
+   ],
+   "gloves": [
+    "glove_inkstained",
+    3
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    2
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ],
+   "accessory": [
+    "acc_magic_orb",
+    0
+   ],
+   "ring": [
+    "ring_void",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonBane",
+  "name": "Bruka Redeye",
+  "gender": "female",
+  "level": 21,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_f_ironhide",
+  "hall": null,
+  "frame": null,
+  "nest": "n-rat",
+  "gear": {
+   "weapon": [
+    "wpn_training_mace",
+    0
+   ],
+   "chest": [
+    "chest_bloodweave",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    3
+   ],
+   "gloves": [
+    "glove_inkstained",
+    0
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ],
+   "belt": [
+    "belt_warbrand",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonEdge",
+  "name": "Izmoth Wingless",
+  "gender": "male",
+  "level": 21,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_m_imp_thief",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_gutter_kisses",
+    2
+   ],
+   "chest": [
+    "chest_bloodweave",
+    2
+   ],
+   "boots": [
+    "boot_wraithstep",
+    0
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    1
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    3
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_rope",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonFist",
+  "name": "Sir Loosejaw",
+  "gender": "male",
+  "level": 21,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_m_grave_knight",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    0
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    0
+   ],
+   "boots": [
+    "boot_wraithstep",
+    0
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    3
+   ],
+   "gloves": [
+    "glove_berserker",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    0
+   ],
+   "belt": [
+    "belt_warbrand",
+    1
+   ],
+   "accessory": [
+    "acc_iron_shield",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonWalker",
+  "name": "Kaldur Skyshorn",
+  "gender": "male",
+  "level": 22,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_m_brimstone_brute",
+  "hall": null,
+  "frame": null,
+  "nest": "plague",
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    3
+   ],
+   "chest": [
+    "chest_dragonhide",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    2
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    3
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    1
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    0
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonBreaker",
+  "name": "Nettie No-Skin",
+  "gender": "female",
+  "level": 22,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_f_grave_witch",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    3
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "legs_boneguard",
+    2
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    3
+   ],
+   "accessory": [
+    "acc_magic_orb",
+    2
+   ],
+   "ring": [
+    "ring_void",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonThorn",
+  "name": "Vex Thornpaw",
+  "gender": "female",
+  "level": 22,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_f_boxer",
+  "hall": null,
+  "frame": null,
+  "nest": "n-rat",
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    0
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    3
+   ],
+   "boots": [
+    "boot_wraithstep",
+    1
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    1
+   ],
+   "belt": [
+    "belt_warbrand",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonWarden",
+  "name": "Harrow Barkless",
+  "gender": "male",
+  "level": 23,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_m_beagle_scholar",
+  "hall": "plague",
+  "frame": null,
+  "nest": "n-weaver",
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    2
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    0
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    1
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    2
+   ],
+   "belt": [
+    "belt_rope",
+    2
+   ],
+   "accessory": [
+    "acc_aegis",
+    0
+   ],
+   "ring": [
+    "ring_void",
+    3
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonPyre",
+  "name": "Mavrith Skyless",
+  "gender": "female",
+  "level": 23,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_f_succubus",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_fey_bow",
+    3
+   ],
+   "chest": [
+    "chest_dragonhide",
+    3
+   ],
+   "boots": [
+    "boot_stormstriders",
+    0
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    3
+   ],
+   "belt": [
+    "belt_rope",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_silver",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonClaw",
+  "name": "Wenna Slate",
+  "gender": "female",
+  "level": 23,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_f_iron_matron",
+  "hall": null,
+  "frame": null,
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    2
+   ],
+   "chest": [
+    "chest_dragonhide",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_warskull",
+    0
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    3
+   ],
+   "legs": [
+    "legs_rooftop",
+    1
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    3
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ],
+   "necklace": [
+    "neck_dragon_tooth",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonRaider",
+  "name": "Brack Mudsnout",
+  "gender": "male",
+  "level": 24,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_m_alpha",
+  "hall": "sewers",
+  "frame": "bone-carver",
+  "nest": "n-teeth",
+  "gear": {
+   "weapon": [
+    "trophy_knights_edge",
+    2
+   ],
+   "chest": [
+    "chest_dragonhide",
+    1
+   ],
+   "boots": [
+    "boot_stormstriders",
+    3
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    2
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    0
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_titan",
+    0
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    1
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonStalker",
+  "name": "Harl Slateman",
+  "gender": "male",
+  "level": 24,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_m_cutpurse",
+  "hall": "crypt",
+  "frame": "bone-carver",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_fey_bow",
+    0
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    1
+   ],
+   "boots": [
+    "boot_stormstriders",
+    1
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    2
+   ],
+   "gloves": [
+    "glove_assassin",
+    1
+   ],
+   "legs": [
+    "legs_nightstalker",
+    3
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    0
+   ]
+  }
+ },
+ {
+  "was": "CrimsonVeil",
+  "name": "Yazda Restless",
+  "gender": "female",
+  "level": 24,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_f_bone_caller",
+  "hall": "plague",
+  "frame": null,
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "wpn_crystalcore_staff",
+    3
+   ],
+   "chest": [
+    "chest_battle_robe",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    0
+   ],
+   "legs": [
+    "legs_cloth_pants",
+    3
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    3
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_eclipse",
+    0
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonFury",
+  "name": "Colin No-Lid",
+  "gender": "male",
+  "level": 25,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_m_grinner",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_widowmakers",
+    1
+   ],
+   "chest": [
+    "chest_dragonhide",
+    0
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    1
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    0
+   ],
+   "legs": [
+    "legs_nightstalker",
+    3
+   ],
+   "belt": [
+    "belt_leather",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_silver",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonForge",
+  "name": "Jory Inkwater",
+  "gender": "male",
+  "level": 25,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_m_knight",
+  "hall": "tavern",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    0
+   ],
+   "chest": [
+    "chest_dragonhide",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_warskull",
+    0
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    2
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    3
+   ]
+  }
+ },
+ {
+  "was": "CrimsonCrusher",
+  "name": "Shulg Stonebelly",
+  "gender": "female",
+  "level": 25,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_f_axe_mother",
+  "hall": "butcher",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_hellfire_blade",
+    1
+   ],
+   "chest": [
+    "chest_dragonhide",
+    1
+   ],
+   "boots": [
+    "boot_wraithstep",
+    1
+   ],
+   "helmet": [
+    "helm_warskull",
+    2
+   ],
+   "gloves": [
+    "glove_irongrip",
+    2
+   ],
+   "legs": [
+    "legs_boneguard",
+    2
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    0
+   ],
+   "accessory": [
+    "acc_aegis",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    3
+   ]
+  }
+ },
+ {
+  "was": "CrimsonFang",
+  "name": "Belmagh Plunge",
+  "gender": "male",
+  "level": 26,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_m_pit_brawler",
+  "hall": "plague",
+  "frame": null,
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "trophy_obsidian_blade",
+    3
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    3
+   ],
+   "boots": [
+    "boot_stormstriders",
+    1
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    3
+   ],
+   "gloves": [
+    "glove_irongrip",
+    2
+   ],
+   "legs": [
+    "legs_rooftop",
+    0
+   ],
+   "belt": [
+    "belt_titan",
+    2
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "ring_shadowfang",
+    3
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    2
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonReaver",
+  "name": "Ferryless Hugh",
+  "gender": "male",
+  "level": 26,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_m_tombguard",
+  "hall": "thorns",
+  "frame": "dragon-hoard",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    3
+   ],
+   "chest": [
+    "chest_dragonhide",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_warskull",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    0
+   ],
+   "legs": [
+    "legs_rooftop",
+    0
+   ],
+   "belt": [
+    "belt_warbrand",
+    3
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    1
+   ],
+   "amulet": [
+    "amu_doomward",
+    0
+   ]
+  }
+ },
+ {
+  "was": "CrimsonMark",
+  "name": "Krag Underhill",
+  "gender": "male",
+  "level": 26,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_m_shaman",
+  "hall": null,
+  "frame": null,
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "wpn_void_scepter",
+    0
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_moonveil",
+    3
+   ],
+   "gloves": [
+    "glove_inkstained",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    0
+   ],
+   "belt": [
+    "belt_rope",
+    0
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_eclipse",
+    3
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    1
+   ],
+   "amulet": [
+    "amu_doomward",
+    0
+   ]
+  }
+ },
+ {
+  "was": "CrimsonBlaze",
+  "name": "Agnes Upright",
+  "gender": "female",
+  "level": 27,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_f_wraith",
+  "hall": "sanctum",
+  "frame": null,
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "wpn_widowmakers",
+    3
+   ],
+   "chest": [
+    "chest_dragonhide",
+    3
+   ],
+   "boots": [
+    "boot_wraithstep",
+    4
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "legs_shadow_pants",
+    4
+   ],
+   "belt": [
+    "belt_leather",
+    4
+   ],
+   "accessory": [
+    "acc_aegis",
+    3
+   ],
+   "ring": [
+    "fallen_gnawed_signet",
+    4
+   ]
+  }
+ },
+ {
+  "was": "CrimsonGuard",
+  "name": "Fen Quietstep",
+  "gender": "male",
+  "level": 27,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_m_mastiff",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_bell_ringer",
+    4
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_dragon_visage",
+    4
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "legs_rooftop",
+    3
+   ],
+   "belt": [
+    "belt_titan",
+    4
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_dragon_tooth",
+    2
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    4
+   ]
+  }
+ },
+ {
+  "was": "CrimsonStrike",
+  "name": "Threnna Plummet",
+  "gender": "female",
+  "level": 27,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_f_cinder_witch",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    3
+   ],
+   "chest": [
+    "chest_battle_robe",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_moonveil",
+    4
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    4
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    4
+   ],
+   "belt": [
+    "belt_rope",
+    2
+   ],
+   "accessory": [
+    "acc_magic_orb",
+    2
+   ],
+   "ring": [
+    "ring_eclipse",
+    2
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    3
+   ],
+   "amulet": [
+    "amu_phoenix_heart",
+    4
+   ]
+  }
+ },
+ {
+  "was": "CrimsonHorn",
+  "name": "Juniper Stray",
+  "gender": "female",
+  "level": 28,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_f_fox_thief",
+  "hall": null,
+  "frame": null,
+  "nest": "n-rope",
+  "gear": {
+   "weapon": [
+    "trophy_hound_fang",
+    4
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    4
+   ],
+   "boots": [
+    "boot_stormstriders",
+    4
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    2
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    2
+   ],
+   "legs": [
+    "legs_rooftop",
+    4
+   ],
+   "belt": [
+    "belt_rope",
+    1
+   ],
+   "accessory": [
+    "acc_iron_shield",
+    1
+   ],
+   "ring": [
+    "ring_silver",
+    2
+   ]
+  }
+ },
+ {
+  "was": "CrimsonMaw",
+  "name": "Osbert Crane",
+  "gender": "male",
+  "level": 28,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_m_alchemist",
+  "hall": null,
+  "frame": null,
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "wpn_crystalcore_staff",
+    1
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_mystic_hood",
+    4
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_rope",
+    1
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_void",
+    3
+   ],
+   "necklace": [
+    "neck_emerald",
+    2
+   ],
+   "amulet": [
+    "amu_soulchain",
+    3
+   ]
+  }
+ },
+ {
+  "was": "CrimsonBlade",
+  "name": "Zhura Cloudgrave",
+  "gender": "female",
+  "level": 28,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_f_demoness",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_titan_hammer",
+    3
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    3
+   ],
+   "boots": [
+    "boot_stormstriders",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    4
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    2
+   ],
+   "legs": [
+    "legs_boneguard",
+    4
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_dragon_tooth",
+    4
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    3
+   ]
+  }
+ },
+ {
+  "was": "CrimsonHeart",
+  "name": "Joan Boardless",
+  "gender": "female",
+  "level": 29,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_f_shieldmaiden",
+  "hall": "witch",
+  "frame": "bone-carver",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "trophy_titan_hammer",
+    2
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    4
+   ],
+   "boots": [
+    "boot_stormstriders",
+    1
+   ],
+   "helmet": [
+    "helm_crown_of_thorns",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    4
+   ],
+   "legs": [
+    "legs_boneguard",
+    4
+   ],
+   "belt": [
+    "belt_warbrand",
+    4
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    1
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    1
+   ],
+   "amulet": [
+    "amu_phoenix_heart",
+    1
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonSkull",
+  "name": "Maple Scar",
+  "gender": "female",
+  "level": 29,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_f_she_wolf",
+  "hall": null,
+  "frame": "iron-warden",
+  "nest": "witch",
+  "gear": {
+   "weapon": [
+    "wpn_war_hammer",
+    4
+   ],
+   "chest": [
+    "chest_dragonhide",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_warskull",
+    1
+   ],
+   "gloves": [
+    "glove_inkstained",
+    2
+   ],
+   "legs": [
+    "legs_boneguard",
+    1
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    4
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    4
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonBite",
+  "name": "Zog Bluewater",
+  "gender": "male",
+  "level": 29,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_m_venomfang",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_widowmakers",
+    4
+   ],
+   "chest": [
+    "chest_dragonhide",
+    2
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    2
+   ],
+   "legs": [
+    "legs_boneguard",
+    3
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    4
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "ring_shadowfang",
+    1
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    1
+   ]
+  }
+ },
+ {
+  "was": "CrimsonShade",
+  "name": "Marrow Kate",
+  "gender": "female",
+  "level": 30,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_f_sorceress",
+  "hall": null,
+  "frame": "fungal-grotto",
+  "nest": "n-worm",
+  "gear": {
+   "weapon": [
+    "brood_spore_whisper_weapon",
+    4
+   ],
+   "helmet": [
+    "brood_spore_whisper_helmet",
+    4
+   ],
+   "chest": [
+    "brood_spore_whisper_chest",
+    1
+   ],
+   "gloves": [
+    "brood_spore_whisper_gloves",
+    1
+   ],
+   "boots": [
+    "brood_spore_whisper_boots",
+    2
+   ],
+   "belt": [
+    "brood_spore_whisper_belt",
+    1
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    3
+   ],
+   "ring": [
+    "ring_eclipse",
+    2
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    4
+   ],
+   "amulet": [
+    "amu_doomward",
+    2
+   ],
+   "relic": [
+    "relic_demon_eye",
+    4
+   ]
+  }
+ },
+ {
+  "was": "CrimsonGrip",
+  "name": "Mother Sexton",
+  "gender": "female",
+  "level": 30,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_f_bone_valkyrie",
+  "hall": "thorns",
+  "frame": "fungal-grotto",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "brood_seven_scars_weapon",
+    2
+   ],
+   "helmet": [
+    "brood_seven_scars_helmet",
+    3
+   ],
+   "chest": [
+    "brood_seven_scars_chest",
+    3
+   ],
+   "gloves": [
+    "brood_seven_scars_gloves",
+    4
+   ],
+   "boots": [
+    "brood_seven_scars_boots",
+    1
+   ],
+   "belt": [
+    "brood_seven_scars_belt",
+    3
+   ],
+   "legs": [
+    "legs_nightstalker",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "necklace": [
+    "neck_dragon_tooth",
+    1
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    3
+   ],
+   "relic": [
+    "relic_warhorn",
+    3
+   ]
+  }
+ },
+ {
+  "was": "CrimsonSpark",
+  "name": "Throk Openeye",
+  "gender": "male",
+  "level": 30,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_m_brute",
+  "hall": null,
+  "frame": "bone-carver",
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "brood_living_palisade_weapon",
+    3
+   ],
+   "helmet": [
+    "brood_living_palisade_helmet",
+    3
+   ],
+   "chest": [
+    "brood_living_palisade_chest",
+    3
+   ],
+   "gloves": [
+    "brood_living_palisade_gloves",
+    1
+   ],
+   "boots": [
+    "brood_living_palisade_boots",
+    2
+   ],
+   "belt": [
+    "brood_living_palisade_belt",
+    3
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    3
+   ],
+   "accessory": [
+    "acc_aegis",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    1
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    3
+   ],
+   "relic": [
+    "relic_warhorn",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormEdge",
+  "name": "Belisra Incense",
+  "gender": "female",
+  "level": 31,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_f_hellfire",
+  "hall": "butcher",
+  "frame": null,
+  "nest": "n-weaver",
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    1
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    1
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    2
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    1
+   ],
+   "relic": [
+    "relic_warhorn",
+    1
+   ]
+  }
+ },
+ {
+  "was": "StormFist",
+  "name": "Lamb the Late",
+  "gender": "male",
+  "level": 31,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_m_lich",
+  "hall": "witch",
+  "frame": "arena-gold",
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "wpn_nightmare_staff",
+    3
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    2
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "ring_void",
+    1
+   ],
+   "necklace": [
+    "neck_emerald",
+    2
+   ],
+   "amulet": [
+    "amu_phoenix_heart",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormBane",
+  "name": "Urza Lampblack",
+  "gender": "female",
+  "level": 31,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_f_huntress",
+  "hall": "butcher",
+  "frame": "arena-gold",
+  "nest": "n-axe",
+  "gear": {
+   "weapon": [
+    "brood_rotshade_weapon",
+    2
+   ],
+   "helmet": [
+    "brood_rotshade_helmet",
+    2
+   ],
+   "chest": [
+    "brood_rotshade_chest",
+    1
+   ],
+   "gloves": [
+    "brood_rotshade_gloves",
+    3
+   ],
+   "boots": [
+    "brood_rotshade_boots",
+    4
+   ],
+   "belt": [
+    "brood_rotshade_belt",
+    1
+   ],
+   "legs": [
+    "legs_boneguard",
+    3
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "fallen_gnawed_signet",
+    4
+   ],
+   "relic": [
+    "trophy_venom_vial",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormBreaker",
+  "name": "Barrow Giles",
+  "gender": "male",
+  "level": 32,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_m_bone_warrior",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    2
+   ],
+   "chest": [
+    "chest_dragonhide",
+    4
+   ],
+   "boots": [
+    "boot_wraithstep",
+    1
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    3
+   ],
+   "gloves": [
+    "glove_irongrip",
+    2
+   ],
+   "legs": [
+    "legs_boneguard",
+    4
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    1
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    3
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    3
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    3
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormThorn",
+  "name": "Bramble Coinbite",
+  "gender": "female",
+  "level": 32,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_f_moon_dancer",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_stewmasters_ladle",
+    1
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_moonveil",
+    3
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    4
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    2
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_eclipse",
+    1
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    1
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    3
+   ],
+   "relic": [
+    "trophy_lava_scroll",
+    1
+   ],
+   "ring2": [
+    "ring_void",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormWalker",
+  "name": "Thazin Dirtcrown",
+  "gender": "male",
+  "level": 32,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_m_infernal",
+  "hall": "tavern",
+  "frame": "dragon-hoard",
+  "nest": "n-rope",
+  "gear": {
+   "weapon": [
+    "wpn_widowmakers",
+    1
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    1
+   ],
+   "boots": [
+    "boot_stormstriders",
+    4
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    1
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    1
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    1
+   ],
+   "belt": [
+    "belt_rope",
+    1
+   ],
+   "accessory": [
+    "acc_aegis",
+    1
+   ],
+   "ring": [
+    "ring_blind_witness",
+    3
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    1
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormWarden",
+  "name": "Ashka Deadleaf",
+  "gender": "female",
+  "level": 33,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_f_feral",
+  "hall": null,
+  "frame": null,
+  "nest": "n-teeth",
+  "gear": {
+   "weapon": [
+    "trophy_titan_hammer",
+    2
+   ],
+   "chest": [
+    "trophy_bone_armor",
+    1
+   ],
+   "boots": [
+    "boot_wraithstep",
+    3
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    2
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    2
+   ],
+   "legs": [
+    "legs_voidwalker",
+    4
+   ],
+   "belt": [
+    "belt_worldserpent",
+    4
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    1
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    3
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    1
+   ],
+   "relic": [
+    "relic_warhorn",
+    3
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    1
+   ]
+  }
+ },
+ {
+  "was": "StormClaw",
+  "name": "Hild Namewell",
+  "gender": "female",
+  "level": 33,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_f_archer",
+  "hall": "plague",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightreapers",
+    1
+   ],
+   "chest": [
+    "trophy_slag_plate",
+    1
+   ],
+   "boots": [
+    "boot_stormstriders",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    1
+   ],
+   "belt": [
+    "belt_worldserpent",
+    4
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_blind_witness",
+    2
+   ],
+   "relic": [
+    "trophy_venom_vial",
+    1
+   ],
+   "ring2": [
+    "fallen_gnawed_signet",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormPyre",
+  "name": "Rhazul Fallen",
+  "gender": "male",
+  "level": 33,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_m_abyss_warden",
+  "hall": "storm",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    4
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    1
+   ],
+   "gloves": [
+    "glove_inkstained",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "belt": [
+    "belt_worldserpent",
+    1
+   ],
+   "accessory": [
+    "acc_aegis",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    1
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    4
+   ],
+   "relic": [
+    "relic_warhorn",
+    4
+   ]
+  }
+ },
+ {
+  "was": "StormRaider",
+  "name": "Osk Leafless",
+  "gender": "male",
+  "level": 34,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_m_moon_seer",
+  "hall": "tavern",
+  "frame": "fungal-grotto",
+  "nest": "thorns",
+  "gear": {
+   "weapon": [
+    "wpn_captive_comet",
+    4
+   ],
+   "chest": [
+    "chest_spiritweave",
+    4
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "helm_moonveil",
+    3
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    4
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_eclipse",
+    2
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    1
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    1
+   ],
+   "relic": [
+    "fallen_listening_stone",
+    2
+   ],
+   "ring2": [
+    "ring_void",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormStalker",
+  "name": "Rowena Kept",
+  "gender": "female",
+  "level": 34,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_f_priestess",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_bell_ringer",
+    1
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    4
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    4
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    3
+   ],
+   "gloves": [
+    "glove_inkstained",
+    1
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_worldserpent",
+    3
+   ],
+   "accessory": [
+    "acc_iron_shield",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    1
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    3
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    4
+   ],
+   "relic": [
+    "relic_warhorn",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormVeil",
+  "name": "Varg Ironyawn",
+  "gender": "male",
+  "level": 34,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_m_berserker",
+  "hall": "sewers",
+  "frame": "fungal-grotto",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_worldbreaker",
+    1
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    4
+   ],
+   "boots": [
+    "boot_wraithstep",
+    4
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    4
+   ],
+   "gloves": [
+    "glove_berserker",
+    1
+   ],
+   "legs": [
+    "legs_voidwalker",
+    2
+   ],
+   "belt": [
+    "belt_worldserpent",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    3
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    4
+   ],
+   "amulet": [
+    "trophy_ember_rune",
+    1
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    1
+   ]
+  }
+ },
+ {
+  "was": "StormFury",
+  "name": "Dame Coffinless",
+  "gender": "female",
+  "level": 35,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_f_specter",
+  "hall": "crypt",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    1
+   ],
+   "chest": [
+    "chest_godplate",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    4
+   ],
+   "helmet": [
+    "helm_warskull",
+    1
+   ],
+   "gloves": [
+    "glove_iron_gauntlets",
+    1
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    4
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    1
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    2
+   ],
+   "relic": [
+    "relic_warhorn",
+    4
+   ]
+  }
+ },
+ {
+  "was": "StormCrusher",
+  "name": "Morka Tenthyear",
+  "gender": "female",
+  "level": 35,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_f_witch_doctor",
+  "hall": null,
+  "frame": null,
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "fallen_stewmasters_ladle",
+    3
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    1
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    1
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    1
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    2
+   ],
+   "accessory": [
+    "acc_aegis",
+    3
+   ],
+   "ring": [
+    "ring_eclipse",
+    1
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    3
+   ],
+   "amulet": [
+    "amu_doomward",
+    3
+   ],
+   "relic": [
+    "relic_demon_eye",
+    4
+   ],
+   "ring2": [
+    "ring_oblivion",
+    1
+   ]
+  }
+ },
+ {
+  "was": "StormForge",
+  "name": "Tam Twicesaid",
+  "gender": "male",
+  "level": 35,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_m_nightblade",
+  "hall": "chapel",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightreapers",
+    4
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    3
+   ],
+   "boots": [
+    "boot_stormstriders",
+    4
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    2
+   ],
+   "gloves": [
+    "glove_plaguegrip",
+    1
+   ],
+   "legs": [
+    "legs_nightstalker",
+    3
+   ],
+   "belt": [
+    "belt_worldserpent",
+    1
+   ],
+   "accessory": [
+    "trophy_bone_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    1
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    1
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    1
+   ]
+  }
+ },
+ {
+  "was": "StormReaver",
+  "name": "Deacon Marrow",
+  "gender": "male",
+  "level": 36,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_m_revenant",
+  "hall": "mirrors",
+  "frame": null,
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "wpn_nightreapers",
+    3
+   ],
+   "chest": [
+    "chest_godplate",
+    3
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    3
+   ],
+   "helmet": [
+    "helm_iron_helm",
+    5
+   ],
+   "gloves": [
+    "glove_plaguegrip",
+    5
+   ],
+   "legs": [
+    "legs_voidwalker",
+    5
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    3
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    3
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    3
+   ],
+   "ring2": [
+    "ring_silver",
+    2
+   ]
+  }
+ },
+ {
+  "was": "StormMark",
+  "name": "Kesh Firefound",
+  "gender": "female",
+  "level": 36,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_f_war_queen",
+  "hall": "warcamp",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_pyrox_greatsword",
+    5
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    2
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    2
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    5
+   ],
+   "gloves": [
+    "glove_irongrip",
+    5
+   ],
+   "legs": [
+    "legs_voidwalker",
+    2
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    3
+   ],
+   "amulet": [
+    "amu_phoenix_heart",
+    2
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    4
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormFang",
+  "name": "Urzeth No-Stair",
+  "gender": "male",
+  "level": 36,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_m_warlock",
+  "hall": null,
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_captive_comet",
+    3
+   ],
+   "chest": [
+    "chest_spiritweave",
+    3
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    5
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    5
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    2
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_oblivion",
+    3
+   ],
+   "necklace": [
+    "fallen_canary_charm",
+    2
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    2
+   ],
+   "relic": [
+    "relic_demon_eye",
+    5
+   ],
+   "ring2": [
+    "ring_eclipse",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormStrike",
+  "name": "Sarvok Censer",
+  "gender": "male",
+  "level": 37,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_m_fiend",
+  "hall": null,
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    3
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    3
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    5
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    4
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "belt": [
+    "belt_worldserpent",
+    4
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    5
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    4
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    5
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    4
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormBlaze",
+  "name": "Sexton Grim",
+  "gender": "male",
+  "level": 37,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_m_dread_bulwark",
+  "hall": "sewers",
+  "frame": "fungal-grotto",
+  "nest": "sanctum",
+  "gear": {
+   "weapon": [
+    "trophy_titan_hammer",
+    5
+   ],
+   "chest": [
+    "chest_godplate",
+    4
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    4
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    3
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "belt": [
+    "belt_warbrand",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    4
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    3
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormGuard",
+  "name": "Tusk Hagglejaw",
+  "gender": "male",
+  "level": 37,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_m_tracker",
+  "hall": "witch",
+  "frame": null,
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "trophy_hound_fang",
+    3
+   ],
+   "chest": [
+    "fallen_whelphide_jerkin",
+    2
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    4
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    3
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    3
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    3
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "fallen_gnawed_signet",
+    5
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    3
+   ],
+   "ring2": [
+    "ring_silver",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormBlade",
+  "name": "Ashmira Starfall",
+  "gender": "female",
+  "level": 38,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_f_hellfire_empress",
+  "hall": "storm",
+  "frame": "bone-carver",
+  "nest": "n-rope",
+  "gear": {
+   "weapon": [
+    "fallen_stewmasters_ladle",
+    2
+   ],
+   "chest": [
+    "chest_spiritweave",
+    4
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    3
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    4
+   ],
+   "gloves": [
+    "glove_inkstained",
+    5
+   ],
+   "legs": [
+    "legs_chain_leggings",
+    3
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "fallen_last_waltz",
+    5
+   ],
+   "necklace": [
+    "neck_soulbinder",
+    4
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    3
+   ],
+   "relic": [
+    "trophy_lava_scroll",
+    4
+   ],
+   "ring2": [
+    "ring_eclipse",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormMaw",
+  "name": "Corwin Kept",
+  "gender": "male",
+  "level": 38,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_m_paladin",
+  "hall": "sanctum",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_pyrox_greatsword",
+    4
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    5
+   ],
+   "boots": [
+    "boot_eternaltread",
+    5
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    4
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    5
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    5
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    5
+   ],
+   "relic": [
+    "relic_warhorn",
+    4
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    4
+   ]
+  }
+ },
+ {
+  "was": "StormHorn",
+  "name": "Rorik Stumpborn",
+  "gender": "male",
+  "level": 38,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_m_guardian",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": "inferno",
+  "gear": {
+   "weapon": [
+    "fallen_capsplitter",
+    5
+   ],
+   "chest": [
+    "chest_godplate",
+    4
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    5
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    5
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    2
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    3
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    4
+   ],
+   "necklace": [
+    "neck_dragon_tooth",
+    4
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    4
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormBite",
+  "name": "Grenda Idlebane",
+  "gender": "female",
+  "level": 39,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_f_warmaiden",
+  "hall": null,
+  "frame": "bone-carver",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_glassbreaker",
+    4
+   ],
+   "chest": [
+    "chest_dragonhide",
+    2
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    4
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    5
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    2
+   ],
+   "legs": [
+    "legs_voidwalker",
+    4
+   ],
+   "belt": [
+    "fallen_pressure_girdle",
+    3
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    5
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    5
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    5
+   ],
+   "relic": [
+    "relic_warhorn",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormSkull",
+  "name": "Rowan Stillear",
+  "gender": "female",
+  "level": 39,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_f_night_huntress",
+  "hall": "tavern",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightreapers",
+    5
+   ],
+   "chest": [
+    "trophy_cinder_mail",
+    2
+   ],
+   "boots": [
+    "boot_stormstriders",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    4
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    2
+   ],
+   "legs": [
+    "legs_voidwalker",
+    5
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    2
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "relic": [
+    "trophy_venom_vial",
+    4
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    4
+   ]
+  }
+ },
+ {
+  "was": "StormHeart",
+  "name": "Ulric Chalk",
+  "gender": "male",
+  "level": 39,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_m_nobleman",
+  "hall": "library",
+  "frame": "arena-gold",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "wpn_astral_codex",
+    4
+   ],
+   "chest": [
+    "chest_spiritweave",
+    3
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    5
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    4
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    2
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    2
+   ],
+   "ring": [
+    "fallen_last_waltz",
+    5
+   ],
+   "necklace": [
+    "trophy_death_thread",
+    3
+   ],
+   "amulet": [
+    "amu_doomward",
+    2
+   ],
+   "ring2": [
+    "ring_oblivion",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormSpark",
+  "name": "Druk Quotaman",
+  "gender": "male",
+  "level": 40,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_m_sneak",
+  "hall": "warcamp",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "brood_silent_snow_weapon",
+    2
+   ],
+   "helmet": [
+    "brood_silent_snow_helmet",
+    2
+   ],
+   "chest": [
+    "brood_silent_snow_chest",
+    2
+   ],
+   "gloves": [
+    "brood_silent_snow_gloves",
+    2
+   ],
+   "boots": [
+    "brood_silent_snow_boots",
+    2
+   ],
+   "belt": [
+    "brood_silent_snow_belt",
+    3
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "relic": [
+    "trophy_venom_vial",
+    4
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    5
+   ]
+  }
+ },
+ {
+  "was": "StormShade",
+  "name": "Isolde Chalk",
+  "gender": "female",
+  "level": 40,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_f_valkyrie",
+  "hall": "chapel",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "brood_frozen_wrath_weapon",
+    3
+   ],
+   "helmet": [
+    "brood_frozen_wrath_helmet",
+    5
+   ],
+   "chest": [
+    "brood_frozen_wrath_chest",
+    4
+   ],
+   "gloves": [
+    "brood_frozen_wrath_gloves",
+    4
+   ],
+   "boots": [
+    "brood_frozen_wrath_boots",
+    3
+   ],
+   "belt": [
+    "brood_frozen_wrath_belt",
+    5
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    5
+   ],
+   "ring": [
+    "ring_shadowfang",
+    5
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    3
+   ],
+   "amulet": [
+    "amu_phoenix_heart",
+    3
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    4
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    3
+   ]
+  }
+ },
+ {
+  "was": "StormGrip",
+  "name": "Lady Unrested",
+  "gender": "female",
+  "level": 40,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_f_lich_queen",
+  "hall": null,
+  "frame": null,
+  "nest": "inferno",
+  "gear": {
+   "weapon": [
+    "brood_stopped_hour_weapon",
+    5
+   ],
+   "helmet": [
+    "brood_stopped_hour_helmet",
+    4
+   ],
+   "chest": [
+    "brood_stopped_hour_chest",
+    5
+   ],
+   "gloves": [
+    "brood_stopped_hour_gloves",
+    3
+   ],
+   "boots": [
+    "brood_stopped_hour_boots",
+    3
+   ],
+   "belt": [
+    "brood_stopped_hour_belt",
+    3
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    5
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    4
+   ],
+   "ring": [
+    "fallen_lamplighters_ring",
+    4
+   ],
+   "necklace": [
+    "fallen_canary_charm",
+    5
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    4
+   ],
+   "relic": [
+    "trophy_lava_scroll",
+    2
+   ],
+   "ring2": [
+    "fallen_last_waltz",
+    2
+   ]
+  }
+ },
+ {
+  "was": "VoidEdge",
+  "name": "Rhavena Thrown",
+  "gender": "female",
+  "level": 41,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_f_night_temptress",
+  "hall": null,
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_nightreapers",
+    4
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    2
+   ],
+   "boots": [
+    "boot_eternaltread",
+    4
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    5
+   ],
+   "gloves": [
+    "glove_cutpurse",
+    5
+   ],
+   "legs": [
+    "legs_nightstalker",
+    4
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    3
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    3
+   ],
+   "ring2": [
+    "fallen_gnawed_signet",
+    2
+   ]
+  }
+ },
+ {
+  "was": "VoidFist",
+  "name": "Sister Ribcage",
+  "gender": "female",
+  "level": 41,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_f_death_duchess",
+  "hall": "crypt",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_pyrox_greatsword",
+    5
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    2
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    3
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    4
+   ],
+   "legs": [
+    "legs_voidwalker",
+    5
+   ],
+   "belt": [
+    "belt_worldserpent",
+    2
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    5
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    5
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    4
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidBane",
+  "name": "Skarn Firedigger",
+  "gender": "male",
+  "level": 41,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_m_warwall",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "brood_permafrost_weapon",
+    2
+   ],
+   "helmet": [
+    "brood_permafrost_helmet",
+    2
+   ],
+   "chest": [
+    "brood_permafrost_chest",
+    2
+   ],
+   "gloves": [
+    "brood_permafrost_gloves",
+    5
+   ],
+   "boots": [
+    "brood_permafrost_boots",
+    4
+   ],
+   "belt": [
+    "brood_permafrost_belt",
+    3
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    4
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    5
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidBreaker",
+  "name": "Lord Unburied",
+  "gender": "male",
+  "level": 42,
+  "origin": "skeleton",
+  "class": "mage",
+  "skin": "skeleton_m_soul_lich",
+  "hall": null,
+  "frame": "fungal-grotto",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "fallen_stewmasters_ladle",
+    3
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    5
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    2
+   ],
+   "helmet": [
+    "fallen_sporeproof_mask",
+    2
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    5
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    2
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    4
+   ],
+   "accessory": [
+    "acc_aegis",
+    4
+   ],
+   "ring": [
+    "fallen_last_waltz",
+    3
+   ],
+   "necklace": [
+    "neck_soulbinder",
+    2
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    4
+   ],
+   "relic": [
+    "fallen_listening_stone",
+    2
+   ],
+   "ring2": [
+    "fallen_lamplighters_ring",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidThorn",
+  "name": "Varr Torn-Muzzle",
+  "gender": "male",
+  "level": 42,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_m_wolf_lord",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "trophy_pyrox_greatsword",
+    4
+   ],
+   "chest": [
+    "chest_godplate",
+    4
+   ],
+   "boots": [
+    "boot_eternaltread",
+    3
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    2
+   ],
+   "gloves": [
+    "glove_ascendant_grips",
+    2
+   ],
+   "legs": [
+    "legs_voidwalker",
+    3
+   ],
+   "belt": [
+    "belt_worldserpent",
+    3
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    5
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    3
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    3
+   ],
+   "relic": [
+    "relic_warhorn",
+    5
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidWalker",
+  "name": "Vashara Oncehigh",
+  "gender": "female",
+  "level": 42,
+  "origin": "demon",
+  "class": "tank",
+  "skin": "demon_f_obsidian_aegis",
+  "hall": null,
+  "frame": "arena-gold",
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "wpn_last_argument",
+    3
+   ],
+   "chest": [
+    "chest_godplate",
+    2
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    4
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    4
+   ],
+   "legs": [
+    "legs_voidwalker",
+    3
+   ],
+   "belt": [
+    "belt_worldserpent",
+    2
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    5
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    4
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidClaw",
+  "name": "Aldous Reckon",
+  "gender": "male",
+  "level": 43,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_m_bastion_lord",
+  "hall": "chapel",
+  "frame": "arena-gold",
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "fallen_glassbreaker",
+    5
+   ],
+   "chest": [
+    "fallen_rimescale_mail",
+    3
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    5
+   ],
+   "helmet": [
+    "helm_ascendant_crown",
+    5
+   ],
+   "gloves": [
+    "fallen_piston_fists",
+    3
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_worldserpent",
+    3
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    2
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    2
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    5
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidPyre",
+  "name": "Malthek Unwinged",
+  "gender": "male",
+  "level": 43,
+  "origin": "demon",
+  "class": "rogue",
+  "skin": "demon_m_shadow_fiend",
+  "hall": "chapel",
+  "frame": "fungal-grotto",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_quiet_pair",
+    5
+   ],
+   "chest": [
+    "fallen_whelphide_jerkin",
+    4
+   ],
+   "boots": [
+    "boot_ascendant_treads",
+    4
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    3
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    4
+   ],
+   "legs": [
+    "legs_voidwalker",
+    5
+   ],
+   "belt": [
+    "belt_wyrmskin",
+    5
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    4
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    3
+   ],
+   "ring2": [
+    "ring_silver",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidWarden",
+  "name": "Sable Snareless",
+  "gender": "female",
+  "level": 43,
+  "origin": "dogfolk",
+  "class": "mage",
+  "skin": "dogfolk_f_spirit_fox",
+  "hall": "hides",
+  "frame": "arena-gold",
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "fallen_stewmasters_ladle",
+    5
+   ],
+   "chest": [
+    "fallen_rimescale_mail",
+    4
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    3
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    5
+   ],
+   "legs": [
+    "legs_titan_greaves",
+    2
+   ],
+   "belt": [
+    "belt_rope",
+    3
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    5
+   ],
+   "ring": [
+    "fallen_lamplighters_ring",
+    4
+   ],
+   "necklace": [
+    "fallen_canary_charm",
+    5
+   ],
+   "amulet": [
+    "fallen_facet_ward",
+    5
+   ],
+   "relic": [
+    "relic_crown_of_ashes",
+    3
+   ],
+   "ring2": [
+    "ring_void",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidVeil",
+  "name": "Gholl Unresting",
+  "gender": "male",
+  "level": 44,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_m_storm_seer",
+  "hall": null,
+  "frame": null,
+  "nest": "inferno",
+  "gear": {
+   "weapon": [
+    "wpn_astral_codex",
+    3
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    4
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    2
+   ],
+   "helmet": [
+    "helm_ascendant_crown",
+    3
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_rope",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "fallen_last_waltz",
+    5
+   ],
+   "necklace": [
+    "neck_soulbinder",
+    3
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    3
+   ],
+   "ring2": [
+    "ring_oblivion",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidStalker",
+  "name": "Maud the Loud",
+  "gender": "female",
+  "level": 44,
+  "origin": "human",
+  "class": "rogue",
+  "skin": "human_f_shadow_queen",
+  "hall": null,
+  "frame": "dragon-hoard",
+  "nest": "thorns",
+  "gear": {
+   "weapon": [
+    "wpn_quiet_pair",
+    2
+   ],
+   "chest": [
+    "fallen_whelphide_jerkin",
+    4
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    2
+   ],
+   "helmet": [
+    "helm_dread_visor",
+    5
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    3
+   ],
+   "legs": [
+    "legs_nightstalker",
+    5
+   ],
+   "belt": [
+    "belt_worldserpent",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    2
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    2
+   ],
+   "relic": [
+    "relic_old_coin",
+    5
+   ],
+   "ring2": [
+    "fallen_gnawed_signet",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidRaider",
+  "name": "Yarrow Lastgrove",
+  "gender": "female",
+  "level": 44,
+  "origin": "dogfolk",
+  "class": "warrior",
+  "skin": "dogfolk_f_silver_alpha",
+  "hall": null,
+  "frame": "fungal-grotto",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "wpn_dawnbreaker",
+    2
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    4
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    2
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    4
+   ],
+   "gloves": [
+    "glove_ascendant_grips",
+    5
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    3
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    2
+   ],
+   "ring": [
+    "ring_shadowfang",
+    3
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    3
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    3
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    2
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidForge",
+  "name": "Edith Unforgot",
+  "gender": "female",
+  "level": 45,
+  "origin": "human",
+  "class": "tank",
+  "skin": "human_f_templar_saint",
+  "hall": null,
+  "frame": "frozen-abyss",
+  "nest": "sanctum",
+  "gear": {
+   "weapon": [
+    "wpn_colossus_maul",
+    5
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    4
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    3
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    4
+   ],
+   "legs": [
+    "legs_ascendant_greaves",
+    6
+   ],
+   "belt": [
+    "fallen_pressure_girdle",
+    6
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    3
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    6
+   ],
+   "necklace": [
+    "neck_dreadstone",
+    3
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    6
+   ],
+   "relic": [
+    "relic_warhorn",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidFury",
+  "name": "Madam Undying",
+  "gender": "female",
+  "level": 45,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_f_widow_wraith",
+  "hall": "witch",
+  "frame": null,
+  "nest": "inferno",
+  "gear": {
+   "weapon": [
+    "wpn_quiet_pair",
+    3
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    5
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    6
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    5
+   ],
+   "legs": [
+    "legs_nightstalker",
+    5
+   ],
+   "belt": [
+    "belt_worldserpent",
+    4
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "fallen_loose_screw",
+    4
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    5
+   ],
+   "relic": [
+    "fallen_crows_nest_glass",
+    4
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidCrusher",
+  "name": "Mazrak Longshift",
+  "gender": "male",
+  "level": 45,
+  "origin": "orc",
+  "class": "warrior",
+  "skin": "orc_m_bloodlord",
+  "hall": "butcher",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_soulreaver",
+    4
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    3
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    5
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    6
+   ],
+   "gloves": [
+    "fallen_stokers_gauntlets",
+    5
+   ],
+   "legs": [
+    "legs_ascendant_greaves",
+    3
+   ],
+   "belt": [
+    "belt_titanbind",
+    4
+   ],
+   "accessory": [
+    "acc_aegis",
+    4
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    4
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    6
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    6
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidReaver",
+  "name": "Duchess Dust",
+  "gender": "female",
+  "level": 46,
+  "origin": "skeleton",
+  "class": "tank",
+  "skin": "skeleton_f_iron_maiden",
+  "hall": "butcher",
+  "frame": "arena-gold",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_colossus_maul",
+    6
+   ],
+   "chest": [
+    "chest_godplate",
+    3
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    6
+   ],
+   "helmet": [
+    "helm_ascendant_crown",
+    6
+   ],
+   "gloves": [
+    "fallen_tongmasters_mitts",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "belt": [
+    "belt_titanbind",
+    3
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    6
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    3
+   ],
+   "necklace": [
+    "neck_bloodstone",
+    3
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    5
+   ],
+   "relic": [
+    "relic_warhorn",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidMark",
+  "name": "Rogha Unyawning",
+  "gender": "female",
+  "level": 46,
+  "origin": "orc",
+  "class": "mage",
+  "skin": "orc_f_blood_witch",
+  "hall": null,
+  "frame": null,
+  "nest": "n-rope",
+  "gear": {
+   "weapon": [
+    "wpn_starfall_codex",
+    6
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    3
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    4
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    6
+   ],
+   "gloves": [
+    "glove_inkstained",
+    4
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    4
+   ],
+   "belt": [
+    "belt_leather",
+    3
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    4
+   ],
+   "ring": [
+    "fallen_last_waltz",
+    6
+   ],
+   "necklace": [
+    "fallen_ninth_candle",
+    6
+   ],
+   "amulet": [
+    "amu_heart_of_eternity",
+    6
+   ],
+   "relic": [
+    "fallen_ashen_beads",
+    3
+   ],
+   "ring2": [
+    "ring_eclipse",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidFang",
+  "name": "Seraketh Fell",
+  "gender": "female",
+  "level": 46,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_f_hellblade_queen",
+  "hall": "inferno",
+  "frame": "frozen-abyss",
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "wpn_dawnbreaker",
+    6
+   ],
+   "chest": [
+    "chest_ascendant_plate",
+    5
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    6
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    4
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    6
+   ],
+   "legs": [
+    "legs_ascendant_greaves",
+    4
+   ],
+   "belt": [
+    "belt_titanbind",
+    6
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_shadowfang",
+    6
+   ],
+   "necklace": [
+    "fallen_tamers_collar",
+    5
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    4
+   ],
+   "relic": [
+    "relic_warhorn",
+    3
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidGuard",
+  "name": "Ursa Forestless",
+  "gender": "female",
+  "level": 47,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_f_bastion_matriarch",
+  "hall": null,
+  "frame": "fungal-grotto",
+  "nest": "inferno",
+  "gear": {
+   "weapon": [
+    "fallen_tuskbreaker",
+    6
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    4
+   ],
+   "boots": [
+    "boot_ascendant_treads",
+    4
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    4
+   ],
+   "legs": [
+    "fallen_gatehouse_greaves",
+    5
+   ],
+   "belt": [
+    "belt_worldserpent",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    6
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    4
+   ],
+   "amulet": [
+    "fallen_bandage_of_the_grove",
+    5
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidBlaze",
+  "name": "Vesper Ossuar",
+  "gender": "male",
+  "level": 47,
+  "origin": "skeleton",
+  "class": "rogue",
+  "skin": "skeleton_m_phantom_blade",
+  "hall": "warcamp",
+  "frame": "fungal-grotto",
+  "nest": "n-axe",
+  "gear": {
+   "weapon": [
+    "wpn_eclipse_fangs",
+    4
+   ],
+   "chest": [
+    "chest_ascendant_plate",
+    4
+   ],
+   "boots": [
+    "fallen_dancing_shoes",
+    5
+   ],
+   "helmet": [
+    "helm_leather_cap",
+    6
+   ],
+   "gloves": [
+    "fallen_gilded_grips",
+    5
+   ],
+   "legs": [
+    "fallen_gatehouse_greaves",
+    3
+   ],
+   "belt": [
+    "belt_titanbind",
+    4
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    3
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    5
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    5
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidStrike",
+  "name": "Zaphrel Skylost",
+  "gender": "male",
+  "level": 47,
+  "origin": "demon",
+  "class": "mage",
+  "skin": "demon_m_inferno_lord",
+  "hall": null,
+  "frame": "arena-gold",
+  "nest": "n-rope",
+  "gear": {
+   "weapon": [
+    "wpn_starfall_codex",
+    5
+   ],
+   "chest": [
+    "fallen_barkhide_mantle",
+    6
+   ],
+   "boots": [
+    "fallen_slagproof_boots",
+    6
+   ],
+   "helmet": [
+    "fallen_candlecap",
+    5
+   ],
+   "gloves": [
+    "glove_inkstained",
+    6
+   ],
+   "legs": [
+    "fallen_gatehouse_greaves",
+    3
+   ],
+   "belt": [
+    "fallen_twin_knot",
+    6
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    3
+   ],
+   "ring": [
+    "ring_oblivion",
+    5
+   ],
+   "necklace": [
+    "neck_starbound_chain",
+    3
+   ],
+   "amulet": [
+    "fallen_grounding_chain",
+    6
+   ],
+   "relic": [
+    "fallen_ashen_beads",
+    6
+   ],
+   "ring2": [
+    "fallen_lamplighters_ring",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidMaw",
+  "name": "Alys Everspoken",
+  "gender": "female",
+  "level": 48,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_f_star_oracle",
+  "hall": "tavern",
+  "frame": "arena-gold",
+  "nest": "n-obsidian",
+  "gear": {
+   "weapon": [
+    "wpn_starfall_codex",
+    5
+   ],
+   "chest": [
+    "fallen_rimescale_mail",
+    3
+   ],
+   "boots": [
+    "boot_titan_stompers",
+    5
+   ],
+   "helmet": [
+    "fallen_candlecap",
+    3
+   ],
+   "gloves": [
+    "glove_cinderhand",
+    3
+   ],
+   "legs": [
+    "legs_boneguard",
+    6
+   ],
+   "belt": [
+    "belt_leather",
+    4
+   ],
+   "accessory": [
+    "acc_aegis_of_dawn",
+    4
+   ],
+   "ring": [
+    "fallen_lamplighters_ring",
+    4
+   ],
+   "necklace": [
+    "neck_starbound_chain",
+    6
+   ],
+   "amulet": [
+    "amu_eye_of_the_ascendant",
+    3
+   ],
+   "relic": [
+    "fallen_rejection_stamp",
+    5
+   ],
+   "ring2": [
+    "fallen_last_waltz",
+    4
+   ]
+  }
+ },
+ {
+  "was": "VoidBlade",
+  "name": "Azmordan Below",
+  "gender": "male",
+  "level": 48,
+  "origin": "demon",
+  "class": "warrior",
+  "skin": "demon_m_hellknight",
+  "hall": null,
+  "frame": null,
+  "nest": "sanctum",
+  "gear": {
+   "weapon": [
+    "fallen_glassbreaker",
+    6
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    4
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    4
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    4
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    6
+   ],
+   "legs": [
+    "legs_ascendant_greaves",
+    6
+   ],
+   "belt": [
+    "belt_worldserpent",
+    5
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    5
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    5
+   ],
+   "amulet": [
+    "trophy_magma_core",
+    3
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    4
+   ],
+   "ring2": [
+    "ring_blood_ruby",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidHorn",
+  "name": "Hask Rootlisten",
+  "gender": "male",
+  "level": 48,
+  "origin": "dogfolk",
+  "class": "rogue",
+  "skin": "dogfolk_m_shadow_hound",
+  "hall": null,
+  "frame": "arena-gold",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "wpn_quiet_pair",
+    6
+   ],
+   "chest": [
+    "chest_ascendant_plate",
+    5
+   ],
+   "boots": [
+    "fallen_packfrost_boots",
+    5
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    5
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    5
+   ],
+   "legs": [
+    "legs_ascendant_greaves",
+    4
+   ],
+   "belt": [
+    "belt_worldserpent",
+    6
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    4
+   ],
+   "ring": [
+    "ring_shadowfang",
+    4
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    6
+   ],
+   "relic": [
+    "fallen_crows_nest_glass",
+    3
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidHeart",
+  "name": "Edmund Unerased",
+  "gender": "male",
+  "level": 49,
+  "origin": "human",
+  "class": "warrior",
+  "skin": "human_m_crusader",
+  "hall": "inferno",
+  "frame": null,
+  "nest": null,
+  "gear": {
+   "weapon": [
+    "fallen_noonhammer",
+    6
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    5
+   ],
+   "boots": [
+    "boot_ascendant_treads",
+    6
+   ],
+   "helmet": [
+    "helm_abyssal_crown",
+    6
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    3
+   ],
+   "legs": [
+    "legs_voidwalker",
+    4
+   ],
+   "belt": [
+    "belt_titanbind",
+    5
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    6
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    3
+   ],
+   "amulet": [
+    "fallen_sixth_feather",
+    5
+   ],
+   "relic": [
+    "trophy_plague_elixir",
+    4
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidSkull",
+  "name": "Ulf Woodless",
+  "gender": "male",
+  "level": 49,
+  "origin": "dogfolk",
+  "class": "tank",
+  "skin": "dogfolk_m_iron_saint",
+  "hall": null,
+  "frame": "frozen-abyss",
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "fallen_noonhammer",
+    6
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    5
+   ],
+   "boots": [
+    "boot_ascendant_treads",
+    5
+   ],
+   "helmet": [
+    "helm_ascendant_crown",
+    4
+   ],
+   "gloves": [
+    "fallen_trollgrip",
+    6
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "belt": [
+    "belt_titanbind",
+    4
+   ],
+   "accessory": [
+    "acc_aegis_of_dawn",
+    6
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    5
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    4
+   ],
+   "amulet": [
+    "fallen_sixth_feather",
+    4
+   ],
+   "relic": [
+    "relic_warhorn",
+    5
+   ]
+  }
+ },
+ {
+  "was": "VoidBite",
+  "name": "Zurga Wakeful",
+  "gender": "female",
+  "level": 49,
+  "origin": "orc",
+  "class": "rogue",
+  "skin": "orc_f_widowmaker",
+  "hall": "warcamp",
+  "frame": null,
+  "nest": "n-spears",
+  "gear": {
+   "weapon": [
+    "wpn_eclipse_fangs",
+    4
+   ],
+   "chest": [
+    "fallen_boilerplate",
+    6
+   ],
+   "boots": [
+    "boot_ascendant_treads",
+    3
+   ],
+   "helmet": [
+    "fallen_sentinels_visor",
+    3
+   ],
+   "gloves": [
+    "glove_demongrasps",
+    3
+   ],
+   "legs": [
+    "fallen_prismscale_leggings",
+    3
+   ],
+   "belt": [
+    "belt_titanbind",
+    5
+   ],
+   "accessory": [
+    "fallen_carapace_buckler",
+    5
+   ],
+   "ring": [
+    "ring_shadowfang",
+    6
+   ],
+   "necklace": [
+    "fallen_winding_key",
+    3
+   ],
+   "relic": [
+    "trophy_venom_vial",
+    4
+   ],
+   "ring2": [
+    "ring_blind_witness",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidGrip",
+  "name": "Count Neverlie",
+  "gender": "male",
+  "level": 50,
+  "origin": "skeleton",
+  "class": "warrior",
+  "skin": "skeleton_m_bone_king",
+  "hall": null,
+  "frame": null,
+  "nest": "crypt",
+  "gear": {
+   "weapon": [
+    "brood_black_sun_weapon",
+    6
+   ],
+   "helmet": [
+    "brood_black_sun_helmet",
+    6
+   ],
+   "chest": [
+    "brood_black_sun_chest",
+    6
+   ],
+   "gloves": [
+    "brood_black_sun_gloves",
+    3
+   ],
+   "boots": [
+    "brood_black_sun_boots",
+    5
+   ],
+   "belt": [
+    "brood_black_sun_belt",
+    4
+   ],
+   "legs": [
+    "fallen_gatehouse_greaves",
+    6
+   ],
+   "accessory": [
+    "acc_aegis_of_dawn",
+    5
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    6
+   ],
+   "necklace": [
+    "fallen_tamers_collar",
+    6
+   ],
+   "amulet": [
+    "fallen_last_door_key",
+    6
+   ],
+   "relic": [
+    "relic_warhorn",
+    6
+   ],
+   "ring2": [
+    "ring_shadowfang",
+    6
+   ]
+  }
+ },
+ {
+  "was": "VoidShade",
+  "name": "Leofric the Said",
+  "gender": "male",
+  "level": 50,
+  "origin": "human",
+  "class": "mage",
+  "skin": "human_m_archmage",
+  "hall": "chapel",
+  "frame": "frozen-abyss",
+  "nest": "sanctum",
+  "gear": {
+   "weapon": [
+    "brood_forgotten_name_weapon",
+    4
+   ],
+   "helmet": [
+    "brood_forgotten_name_helmet",
+    5
+   ],
+   "chest": [
+    "brood_forgotten_name_chest",
+    3
+   ],
+   "gloves": [
+    "brood_forgotten_name_gloves",
+    6
+   ],
+   "boots": [
+    "brood_forgotten_name_boots",
+    4
+   ],
+   "belt": [
+    "brood_forgotten_name_belt",
+    6
+   ],
+   "legs": [
+    "fallen_toadproof_greaves",
+    3
+   ],
+   "accessory": [
+    "acc_mirror_shield",
+    5
+   ],
+   "ring": [
+    "ring_singularity",
+    3
+   ],
+   "necklace": [
+    "fallen_ninth_candle",
+    5
+   ],
+   "amulet": [
+    "fallen_nightlight",
+    5
+   ],
+   "relic": [
+    "fallen_unlit_grimoire",
+    4
+   ],
+   "ring2": [
+    "fallen_burnt_favour",
+    3
+   ]
+  }
+ },
+ {
+  "was": "VoidSpark",
+  "name": "Ulka Everwake",
+  "gender": "female",
+  "level": 50,
+  "origin": "orc",
+  "class": "tank",
+  "skin": "orc_f_stone_mother",
+  "hall": null,
+  "frame": null,
+  "nest": "thorns",
+  "gear": {
+   "weapon": [
+    "brood_last_wall_weapon",
+    3
+   ],
+   "helmet": [
+    "brood_last_wall_helmet",
+    6
+   ],
+   "chest": [
+    "brood_last_wall_chest",
+    4
+   ],
+   "gloves": [
+    "brood_last_wall_gloves",
+    6
+   ],
+   "boots": [
+    "brood_last_wall_boots",
+    4
+   ],
+   "belt": [
+    "brood_last_wall_belt",
+    5
+   ],
+   "legs": [
+    "fallen_nothings_stride",
+    6
+   ],
+   "accessory": [
+    "acc_tower_shield",
+    6
+   ],
+   "ring": [
+    "ring_blood_ruby",
+    4
+   ],
+   "necklace": [
+    "fallen_three_collars",
+    4
+   ],
+   "amulet": [
+    "amu_eye_of_the_ascendant",
+    3
+   ],
+   "relic": [
+    "fallen_shift_whistle",
+    5
+   ]
+  }
+ }
+]
