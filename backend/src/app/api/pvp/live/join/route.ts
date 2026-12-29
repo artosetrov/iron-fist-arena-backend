@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         // A second tap finds him seated: nothing to write.
         changed: seated === 'joined',
         respond: async () => {
-          const answer = await tableAnswer(table)
+          const answer = await tableAnswer(table, true)
           return answer
             ? NextResponse.json(answer)
             : NextResponse.json({ error: 'Fighters not found' }, { status: 409 })

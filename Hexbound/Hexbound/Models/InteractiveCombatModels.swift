@@ -91,8 +91,6 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let worn: FighterWorn?
     /// `male` / `female`; nil for monsters and old servers.
     let gender: String?
-    /// Whether that player is in the game now; nil for bots and old servers.
-    let isOnline: Bool?
     let maxHp: Int
     let currentHp: Int
 
