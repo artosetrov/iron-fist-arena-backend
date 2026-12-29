@@ -298,7 +298,7 @@ struct PremiumPurchaseView: View {
             }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
-        .padding(.top, LayoutConstants.spaceMS)
+        .padding(.top, LayoutConstants.spaceLG)
         .padding(.bottom, LayoutConstants.spaceSM)
         .background {
             // What scrolls under goes out before it reaches the button.
