@@ -147,7 +147,7 @@ struct SettingsProfilePage: View {
                     .accessibilityLabel(language("Switch hero", "Сменить героя"))
                 }
                 if canCreate {
-                    SettingsPlateButton(title: language("New", "Новый") + " \(count)/\(Self.mostHeroes)",
+                    SettingsPlateButton(title: (canSwitch ? language("New", "Новый") : language("New Hero", "Новый герой")) + " \(count)/\(Self.mostHeroes)",
                                         plate: canSwitch ? .brassHalf : .brassWide) {
                         HapticManager.medium()
                         vm.newHero(appState)

@@ -126,7 +126,7 @@ struct DungeonInfoSheet: View {
                     HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
                         DungeonToken(art: "duel-shield", value: "\(dungeon.minLevel)–\(dungeon.maxLevel)",
                                      caption: "Level", isLong: true)
-                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Energy",
+                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Stamina",
                                      valueTint: currentStamina < dungeon.energyCost
                                          ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
                         lootToken
@@ -306,14 +306,10 @@ struct DungeonInfoSheet: View {
         bookLink = LoreLink(id: entry)
     }
 
-    /// His page in the Book. The dungeon's page and those of the bosses on the way
-    /// open to whoever asks here, a keeper's stays under wax till the level.
     private func openBook(_ boss: BossInfo) {
         HapticManager.selection()
         SFXManager.shared.play(.uiTap)
-        let entry = boss.bookEntry(in: dungeon.id)
-        if entry == LorePlace.dungeon(dungeon.id).entryId || boss.id != totalBosses { LoreKnown.learn(entry) }
-        bookLink = LoreLink(id: entry)
+        bookLink = boss.askBook(in: dungeon)
     }
 
     /// His own things by name, then what every win pays.
@@ -468,7 +464,7 @@ struct DungeonInfoSheet: View {
             }
         }
         .buttonStyle(.primary)
-        .accessibilityLabel(Text("Enter dungeon, costs \(dungeon.energyCost) energy"))
+        .accessibilityLabel(Text("Enter dungeon, costs \(dungeon.energyCost) stamina"))
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.vertical, LayoutConstants.spaceMS)
         .background(

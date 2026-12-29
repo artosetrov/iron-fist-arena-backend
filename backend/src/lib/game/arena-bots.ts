@@ -1,7 +1,7 @@
 /**
  * The arena's own fighters: heroes in the database that no player stands behind.
- * Their accounts were made with this provider. The app marks them BOT and the
- * living PLAYER (Art, 2026-12-28).
+ * Their accounts were made with this provider. The app marks them with an eye and the
+ * living with nothing (Art, 2026-12-29).
  */
 export const BOT_PROVIDER = 'bot'
 

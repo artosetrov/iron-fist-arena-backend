@@ -12,7 +12,7 @@
 // =============================================================================
 
 import type { Prisma } from '@prisma/client'
-import { GOLD_REWARDS as DEFAULT_GOLD, levelScaledReward } from './balance'
+import { GOLD_REWARDS as DEFAULT_GOLD, levelScaledReward, trainingXpMultiplier } from './balance'
 
 export interface LapState {
   bossIndex: number
@@ -57,6 +57,18 @@ export function slainFloors(state: SlainState | null, bosses: number): number[] 
 /** The hero picks whom to fight. */
 export function isFreeLap(state: Pick<LapState, 'lap'> | null): boolean {
   return (state?.lap ?? 1) > 1
+}
+
+/**
+ * How much of a boss's XP is paid. The daily cut (`TRAINING_XP_DR`) is against walking
+ * the same bosses over and over; a boss of the first lap falls once in a hero's life and
+ * pays in full. The fifth boss of a new dungeon gave 6 XP because old ones had fallen
+ * that day (QA 2026-12-29).
+ */
+export function bossXpShare(
+  state: Pick<LapState, 'lap'> | null, clearsToday: number, cut: Parameters<typeof trainingXpMultiplier>[1],
+): number {
+  return isFreeLap(state) ? trainingXpMultiplier(clearsToday, cut) : 1
 }
 
 /** Who stands next: the first one alive behind `after`, then from the start. Null when all are slain. */

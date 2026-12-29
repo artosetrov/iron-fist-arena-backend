@@ -390,6 +390,19 @@ struct CombatDungeonResult: Codable {
     let dungeonComplete: Bool?
     /// Where the rewards lie in his room; nil from a server before 2026-12-25.
     var room: DungeonRoomLoot? = nil
+    var trainingDr: TrainingXpShare? = nil
+}
+
+/// How much of a boss's XP was paid: old bosses walked over and over in one day pay less.
+struct TrainingXpShare: Codable {
+    let clearsToday: Int
+    let currentMultiplier: Double
+
+    /// Said beside the XP when it was cut; nil when it was paid in full.
+    var note: String? {
+        guard currentMultiplier < 1 else { return nil }
+        return "\(clearsToday) bosses today: \(Int((currentMultiplier * 100).rounded()))% of the XP"
+    }
 }
 
 /// What a slain boss left, by the thing it lies in. All of it is already in the

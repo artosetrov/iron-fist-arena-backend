@@ -40,6 +40,10 @@ struct LivingDungeonView: View {
     /// A page just picked up, being read.
     @State private var page: DungeonFindResponse.Page?
     @State private var dossier: BossInfo?
+    /// The Book, open at a boss's page.
+    @State private var bookLink: LoreLink?
+    /// A boss's drop, its card open over the room.
+    @State private var openDrop: OpenDrop?
     /// The dungeon is waking: the count goes back to nothing, and the scene shows it.
     @State private var isRising = false
 
@@ -104,6 +108,10 @@ struct LivingDungeonView: View {
             .navigationDestination(item: $dossier) { boss in
                 if let vm { dossierPage(boss, vm: vm) }
             }
+            .dropCard($openDrop)
+            .fullScreenCover(item: $bookLink, onDismiss: closedBook) { link in
+                LoreLibraryView(opening: link.id).environment(appState)
+            }
     }
 
     private var picture: some View {
@@ -138,6 +146,11 @@ struct LivingDungeonView: View {
                 onFight: { fight(vm) },
                 onPage: { showsPage = true },
                 onDossier: { dossier = $0 },
+                onItem: { loot, boss in
+                    HapticManager.light()
+                    withAnimation(MotionConstants.snappy) { openDrop = OpenDrop(loot: loot, boss: boss) }
+                },
+                onBook: { openBook($0, of: dungeon) },
                 onOnward: { walkOn(vm) },
                 onWake: askToWake
             )
@@ -189,9 +202,9 @@ struct LivingDungeonView: View {
     }
 
     private func disappeared() {
-        // Covered by the table or another page of the path, by the dossier (it is
-        // not on the path), or popped off the stack.
-        isCovered = appState.mainPath.count > (depth ?? 0) || dossier != nil
+        // Covered by the table or another page of the path, by the dossier, the Book or
+        // an item's tale (they are not on the path), or popped off the stack.
+        isCovered = appState.mainPath.count > (depth ?? 0) || dossier != nil || bookLink != nil || openDrop != nil
         stage.isAwake = false
         stopSound()
         guard !isCovered else { return }
@@ -402,6 +415,25 @@ struct LivingDungeonView: View {
     private func walkOn(_ vm: DungeonRoomViewModel) {
         vm.closeVictoryInWorld()
         stage.deeper()
+    }
+
+    // MARK: - The Book
+
+    /// The world sleeps under the Book: a full-screen cover does not always tell us
+    /// that this screen went out of sight.
+    private func openBook(_ boss: BossInfo, of dungeon: DungeonInfo) {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        bookLink = boss.askBook(in: dungeon)
+        isCovered = true
+        stage.isAwake = false
+        stopSound()
+    }
+
+    private func closedBook() {
+        // A seal in the Book has led the hero elsewhere: this screen is gone.
+        guard appState.mainPath.count == depth else { return }
+        appeared()
     }
 
     // MARK: - Dossier

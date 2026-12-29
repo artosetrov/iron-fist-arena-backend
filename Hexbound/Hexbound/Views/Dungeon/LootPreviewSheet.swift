@@ -15,6 +15,12 @@ struct LootPreviewSheet: View {
         let judge = loot.isTrophy ? LootJudge(appState) : nil
         DropCard(item: loot.toItem(), worn: judge?.worn(for: loot),
                  drop: context(fit: judge?.fit(of: loot)), onClose: onClose)
+            // The verdict compares with what the hero wears.
+            .task {
+                if loot.isTrophy, appState.cachedInventory == nil {
+                    _ = await InventoryService(appState: appState).loadInventory()
+                }
+            }
     }
 
     private func context(fit: LootFit?) -> ItemDetailSheet.DropContext {
@@ -182,14 +188,15 @@ struct LootJudge {
         }
         // Its biggest number does nothing for him; a weapon has to hit with his stat.
         if let top = loot.stats.max(by: { $0.value < $1.value })?.key,
-           idleStats.contains(top) || (loot.itemTypeRaw == "weapon" && Self.damageStats.contains(top) && top != damageStat) {
+           GearWorth.idleStats(of: hero.characterClass).contains(top)
+            || (loot.itemTypeRaw == "weapon" && Self.damageStats.contains(top) && top != GearWorth.damageStat(of: hero.characterClass)) {
             switch top {
             case "int": return .foreign("Made for a Warlock")
             case "agi": return .foreign("Made for an Assassin")
             default: return .foreign("Made for a Warrior or a Guardian")
             }
         }
-        let isUpgrade = power(loot.stats) > power(worn(for: loot)?.effectiveStats ?? [:])
+        let isUpgrade = power(loot.stats) > (worn(for: loot)?.power(for: hero.characterClass) ?? 0)
         if let level = loot.level, hero.gearLevel < level { return .later(level: level, isUpgrade: isUpgrade) }
         return isUpgrade ? .upgrade : .weaker
     }
@@ -201,34 +208,8 @@ struct LootJudge {
 
     private static let damageStats: Set<String> = ["str", "agi", "int"]
 
-    private var damageStat: String {
-        switch hero.characterClass {
-        case .warrior, .tank: return "str"
-        case .rogue: return "agi"
-        case .mage: return "int"
-        }
-    }
-
-    /// Damage stats of other classes (backend combat.ts: warrior and tank hit
-    /// with STR, rogue with AGI, mage with INT). AGI also dodges and crits, so
-    /// it is never idle.
-    private var idleStats: Set<String> {
-        switch hero.characterClass {
-        case .warrior, .tank: return ["int"]
-        case .rogue: return ["str", "int"]
-        case .mage: return ["str"]
-        }
-    }
-
-    /// The server's weights (item-balance.ts, DEFAULT_POWER_STAT_WEIGHTS).
-    private static let weights: [String: Double] = [
-        "str": 1, "agi": 1, "int": 1, "vit": 0.8, "end": 0.7, "wis": 0.7, "luk": 0.5, "cha": 0.3,
-    ]
-
     private func power(_ stats: [String: Int]) -> Double {
-        stats.reduce(0) { sum, stat in
-            idleStats.contains(stat.key) ? sum : sum + Double(stat.value) * (Self.weights[stat.key] ?? 0)
-        }
+        GearWorth.power(stats, for: hero.characterClass)
     }
 }
 

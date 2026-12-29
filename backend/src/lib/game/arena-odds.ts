@@ -19,6 +19,13 @@ export interface ArenaOdds {
   yourAttack: number
 }
 
+const ATTRIBUTES = ['str', 'agi', 'vit', 'end', 'int', 'wis', 'luk', 'cha'] as const
+export type AttributeTotals = Record<(typeof ATTRIBUTES)[number], number>
+
+/** What he fights with: his own points, the worn gear, talents and prestige. */
+export const attributeTotals = (c: CharacterStats): AttributeTotals =>
+  Object.fromEntries(ATTRIBUTES.map((key) => [key, Math.round(c[key])])) as AttributeTotals
+
 const STEEPNESS = 3
 const [LEAST, MOST] = [5, 95]
 

@@ -14,10 +14,10 @@ import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { applyLevelUp } from '@/lib/game/progression'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
-import { recordBossWin } from '@/lib/game/dungeon-laps'
+import { bossXpShare, recordBossWin } from '@/lib/game/dungeon-laps'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
 import { getBattlePassConfig, getDungeonLapsConfig, getTrainingXpDRConfig } from '@/lib/game/live-config'
-import { chaGoldBonus, trainingXpMultiplier } from '@/lib/game/balance'
+import { chaGoldBonus } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { degradeEquipment } from '@/lib/game/durability'
 import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
@@ -201,7 +201,6 @@ export async function POST(
       now,
     )
     const TRAINING_XP_DR = await getTrainingXpDRConfig() // live: admin training_xp_dr.*
-    const xpMultiplier = trainingXpMultiplier(clearsUsedToday, TRAINING_XP_DR)
 
     // W3.D5 — Premium Forever +10% gold applied LAST (after CHA) to avoid
     // compounding with the W3.D3 CHA cap (sink ratio protection).
@@ -213,6 +212,7 @@ export async function POST(
       }),
     ])
     const lapGold = (lapBefore?.lap ?? 1) > 1 ? LAPS.REPEAT_GOLD : 1
+    const xpMultiplier = bossXpShare(lapBefore, clearsUsedToday, TRAINING_XP_DR)
     const goldReward = Math.floor(
       chaGoldBonus(floorGoldReward(currentFloor, run.difficulty) * lapGold, character.cha)
         * goldBonusMultiplier(character.user),

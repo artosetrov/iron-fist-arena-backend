@@ -125,7 +125,8 @@ enum WorldMap {
         WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
         WorldSpot("Glacier Edge", "ice", 716, 640, "There are faces in the ice. Each spring there are more."),
         WorldSpot("The Drowned Yard", "graves", 1372, 440, "The graves flooded first. The dead moved uphill."),
-        WorldSpot("The Shallows", "shallows", 812, 1905, "You can walk out to the skull at low tide. Mind the tide."),
+        // On the beach: out at sea the plate of the Infernal Throne lay over it.
+        WorldSpot("The Shallows", "shallows", 915, 1770, "You can walk out to the skull at low tide. Mind the tide."),
         WorldSpot("Glow Pool", "pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
         WorldSpot("The Hanged Lantern", "lantern", 72, 846, "Whoever lit it never came back for it."),
         WorldSpot("The Crossroads", "dice", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),

@@ -221,7 +221,8 @@ struct BossDetailSheet: View {
         HStack(spacing: LayoutConstants.spaceSM) {
             statTile(value: "\(boss.hp)", label: "HP", color: DarkFantasyTheme.diceSheetHitText)
             statTile(value: "\(boss.level)", label: "Level", color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
-            statTile(value: "\(energyCost)", label: "Energy", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
+            // A run already paid for costs nothing more: "20" stood here on the eighth boss too.
+            statTile(value: runActive ? "Paid" : "\(energyCost)", label: "Stamina", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
         }
     }
 
@@ -327,7 +328,7 @@ struct BossDetailSheet: View {
 
             ForEach(BossPower.all) { power in
                 HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
-                    Image("dice-face-attack")
+                    Image(power.icon)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 36, height: 36)
@@ -366,6 +367,9 @@ struct BossDetailSheet: View {
                 ForEach(boss.loot) { loot in
                     lootTile(loot)
                 }
+            }
+            // Long names on plates of their own: half a row cut "Ruud's Hundred…".
+            Group {
                 if let nest = boss.nest {
                     tile(nest.name, detail: "Dice nest · \(nest.chance)%", rarity: nest.itemRarity) {
                         DiceNestImage(key: nest.key, side: 36)
@@ -486,10 +490,10 @@ struct BossDetailSheet: View {
                 .disabled(isFighting)
                 .accessibilityLabel(Text(runActive
                                          ? "Fight \(boss.name)"
-                                         : "Fight \(boss.name), costs \(energyCost) energy"))
+                                         : "Fight \(boss.name), costs \(energyCost) stamina"))
 
                 if !hasEnergy {
-                    Text("Not enough energy — \(stamina)/\(energyCost)")
+                    Text("Not enough stamina: \(stamina) of \(energyCost)")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.danger)
                 }

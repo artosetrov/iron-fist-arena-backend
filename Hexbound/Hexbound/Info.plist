@@ -76,6 +76,13 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!--
+	  The game is dark whatever the phone is set to. On a phone in Light mode the
+	  clock and the battery stood black on the arena, the mine and the tavern, and
+	  system sheets and the keyboard came up white (QA 2026-12-29).
+	-->
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
+	<!--
 	  Launch screen: plain bgPrimary ink (#0D0D12, asset color
 	  "launch-background"), the first frame of the title screen's launch
 	  intro. An empty dict here meant systemBackground — a white flash for

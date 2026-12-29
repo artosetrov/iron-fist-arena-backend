@@ -6,6 +6,9 @@ struct RivalOdds: Codable, Hashable {
     let win: Int
     let attack: Int
     let yourAttack: Int
+    /// Every attribute as it goes into the fight, by its API key ("str"); on a profile only.
+    var yours: [String: Int]? = nil
+    var his: [String: Int]? = nil
 }
 
 struct Opponent: Codable, Identifiable {

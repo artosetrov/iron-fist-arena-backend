@@ -119,6 +119,10 @@ struct BattlePassDetailView: View {
 
     // MARK: - Header + XP (combined ornamental panel)
 
+    private static func seasonEnd(_ days: Int) -> String {
+        days == 0 ? "Ends today" : days == 1 ? "Ends tomorrow" : "Ends in \(days) days"
+    }
+
     @ViewBuilder
     private func headerSection(vm: BattlePassViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
@@ -127,6 +131,13 @@ struct BattlePassDetailView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .accessibilityLabel("Season: \(vm.seasonName)")
+            // The premium row is sold until the season ends: the day has to be in sight
+            // (QA 2026-12-29, fourteen days before the end and not a word of it).
+            if let days = vm.data?.daysLeft() {
+                Text(Self.seasonEnd(days))
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(days <= 14 ? DarkFantasyTheme.textWarning : DarkFantasyTheme.textTertiary)
+            }
 
             // Level + XP text
             HStack {

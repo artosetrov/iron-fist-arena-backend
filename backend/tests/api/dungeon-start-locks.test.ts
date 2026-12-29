@@ -118,8 +118,8 @@ describe('POST /api/dungeons/start', () => {
       tx.dungeonRun.findFirst.mockResolvedValue(run as never)
       return Object.assign(tx, { dungeonRun: Object.assign(tx.dungeonRun, { update: vi.fn() }) })
     }
-    const run = (floor: number, dungeonId = 'training_camp') =>
-      ({ id: 'run-7', dungeonId, difficulty: 'normal', currentFloor: floor, state: { enemies: [{ name: `boss-${floor}` }], totalGoldEarned: 5 } })
+    const run = (floor: number) =>
+      ({ id: 'run-7', currentFloor: floor, state: { enemies: [{ name: `boss-${floor}` }], totalGoldEarned: 5 } })
 
     it('opens on the boss the hero picked', async () => {
       open(0)
@@ -149,11 +149,30 @@ describe('POST /api/dungeons/start', () => {
       expect(tx.character.update).not.toHaveBeenCalled()
     })
 
-    it('leaves the run of another dungeon alone', async () => {
-      const tx = open(0b1, run(2, 'volcanic_forge'))
-      expect((await pick(9)).status).toBe(409)
+    it('hands the run back as it stands when the same boss is asked for', async () => {
+      const tx = open(0b1, run(2))
+      await expect((await pick(2)).json()).resolves.toMatchObject({ run_id: 'run-7', current_floor: 2 })
       expect(tx.dungeonRun.update).not.toHaveBeenCalled()
+      expect(tx.character.update).not.toHaveBeenCalled()
     })
+  })
+
+  it('a run open in another dungeon does not stand in the way, and is left alone', async () => {
+    const tx = setup({ before: null, locked: null })
+    await expect((await start()).json()).resolves.toMatchObject({ run_id: 'run-1', current_floor: 1 })
+    expect(tx.dungeonRun.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { characterId: 'char-1', dungeonId: 'training_camp', difficulty: 'normal' } }),
+    )
+  })
+
+  it('an app that lost its run on the first lap gets it back for nothing', async () => {
+    const tx = setup({ before: 3, locked: 3, stamina: 0 })
+    tx.dungeonRun.findFirst.mockResolvedValue({ id: 'run-7', currentFloor: 4, state: { enemies: [{ name: 'boss-4' }] } } as never)
+    const response = await start()
+    expect(response.status).toBe(201)
+    await expect(response.json()).resolves.toMatchObject({ run_id: 'run-7', current_floor: 4 })
+    expect(tx.dungeonRun.create).not.toHaveBeenCalled()
+    expect(tx.character.update).not.toHaveBeenCalled()
   })
 
   it('the first lap goes in order, whatever floor is asked for', async () => {
