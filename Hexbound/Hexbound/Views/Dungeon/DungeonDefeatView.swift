@@ -36,6 +36,8 @@ struct DungeonDefeatView: View {
         return BattleResultConfig(
             isVictory: false,
             title: "Defeated",
+            // Why he lost, and when to come back: it takes the line's place.
+            levelGap: boss?.door?.levelGap,
             subtitle: subtitle,
             illustrationImage: nil,
             goldReward: vm.defeatTotalGold > 0 ? vm.defeatTotalGold : nil,
@@ -51,5 +53,38 @@ struct DungeonDefeatView: View {
             cardTier: boss.map { RewardCardTier(level: $0.level) },
             cardArt: RewardCardArt.dungeonBoss(boss, dungeonId: vm.dungeon?.id)
         )
+    }
+}
+
+// MARK: - The level gap
+
+/// What a boss above the hero costs him, on a plate where it is seen: before the
+/// fight, and after a lost one with the level that evens it (Art, 2026-12-29).
+struct LevelGapPlate: View {
+    enum Says { case cost, wayBack }
+
+    let gap: LevelGapLine
+    var says: Says = .cost
+
+    /// A small gap is a warning, a wide one is danger.
+    private var family: ForgedPlateFamily { abs(gap.heroBlow) <= 10 ? .ember : .crimson }
+
+    private var caption: String {
+        if says == .wayBack, let level = gap.evenLevel { return "Even ground at level \(level)" }
+        return gap.blows
+    }
+
+    var body: some View {
+        PlateTwoLines(title: gap.headline, caption: caption)
+            .foregroundStyle(family.ink)
+            .shadow(color: family.inkShadow, radius: 0, y: 1)
+            // Clear of the rivets, and a hair up: the ink sat low on the face.
+            .padding(.horizontal, LayoutConstants.spaceXL)
+            .padding(.bottom, LayoutConstants.space2XS)
+            .frame(minWidth: 220)
+            .frame(height: LayoutConstants.buttonHeightLG)
+            .background(ForgedPlate(family: family))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(says == .wayBack && gap.evenLevel != nil ? "\(gap.headline). \(caption)." : gap.spoken)
     }
 }
