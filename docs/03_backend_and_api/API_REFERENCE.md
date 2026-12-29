@@ -129,7 +129,7 @@ A challenge or a friend's duel fought by both players. What it is and why: `docs
 - **`POST /pvp/live/decline`** `{ match_id }` → `{ declined: true }`. Far seat, before sitting down.
 - **`POST /pvp/live/solo`** `{ match_id }` → the table. Owner only, while the chair is kept.
 - **`GET /pvp/live/state?match_id=`** → the table. Also moves the clock: a chair kept too long goes to the shadow.
-- **`POST /pvp/live/act`** `{ match_id, round, action }` → `{ face, dice, live }`. As `/pvp/dice/act`, but the change is the caller's alone until the clash. `409` with `dice`: refused, or the round has moved on.
+- **`POST /pvp/live/act`** `{ match_id, round, action }` → `{ face, dice, live }`. As `/pvp/dice/act`, but the change is the caller's alone until the clash. `409` with `dice`: refused, or the round has moved on. `error: "not_seated"`: the far seat has not joined yet (`/pvp/live/join` first; the same from `/pvp/live/lock`).
 - **`POST /pvp/live/lock`** `{ match_id, round, action? }` → `{ resolved: false, round, live }` while the other one chooses, else `{ resolved: true, round, events, dice, match_finished, winner_id, resync, live }` (shape of `/pvp/dice/resolve`). The rival's change comes first among `events`, as `{ t: "act", side: "o" }`. `resync: true`: the table has gone further than this round, show `dice` and replay nothing. Repeating it for a fought round answers that round.
 - **`GET /pvp/live/round?match_id=&round=`** → the same two answers. Moves the clock: a round out of time is fought for whoever asks.
 - **`POST /pvp/live/leave`** `{ match_id }` → `{ left: true }`. Far seat only; the owner leaves with `/pvp/match/forfeit`.
