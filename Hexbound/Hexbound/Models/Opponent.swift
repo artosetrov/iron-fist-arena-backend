@@ -49,6 +49,8 @@ struct Opponent: Codable, Identifiable {
     var portraitFrame: String? = nil
     /// No player stands behind him; nil from old servers.
     var isBot: Bool? = nil
+    /// Whether the living player is in the game now; nil for bots and old servers.
+    var isOnline: Bool? = nil
     var odds: RivalOdds? = nil
 
     // Base stats for preview
@@ -72,7 +74,7 @@ struct Opponent: Codable, Identifiable {
         case gearScore
         case avatar
         case heroHall
-        case portraitFrame, isBot, odds
+        case portraitFrame, isBot, isOnline, odds
         case strength = "str"               // JSON: "str" (Prisma 3-letter field)
         case agility = "agi"
         case vitality = "vit"

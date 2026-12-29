@@ -35,6 +35,7 @@ struct CharacterProfileView: View {
         ZStack {
             if selectedTab == 0, let profile {
                 HeroStage(character: profile, scroll: stageScroll)
+                    .greyWhenAway(profile.id == appState.currentCharacter?.id ? nil : profile.eye)
             } else {
                 // The same armory as behind your own hero: dark, so everything on it reads.
                 ScreenBackdrop(image: "bg-armory")
@@ -171,8 +172,8 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
-        if profile.isBot == true {
-            BotEyeNote(size: 44)
+        if let eye = profile.eye, profile.id != appState.currentCharacter?.id {
+            RivalEyeNote(eye: eye, size: 44)
                 .padding(.horizontal, LayoutConstants.screenPadding)
         }
 

@@ -11,6 +11,8 @@ struct LeaderboardEntry: Codable, Identifiable {
     var portraitFrame: String? = nil
     /// No player stands behind him; nil from old servers.
     var isBot: Bool? = nil
+    /// Whether the living player is in the game now; nil for bots and old servers.
+    var isOnline: Bool? = nil
     let level: Int?
     let value: Int
     var rank: Int
@@ -26,9 +28,11 @@ struct LeaderboardEntry: Codable, Identifiable {
         case characterId
         case characterName
         case characterClass = "class"  // Swift reserved word
-        case avatar, heroHall, portraitFrame, isBot, level, value, rank
+        case avatar, heroHall, portraitFrame, isBot, isOnline, level, value, rank
         case tierKey, division, tierLabel
     }
+
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
 
     var classIcon: String {
         CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
@@ -52,13 +56,17 @@ struct LeaderboardSearchResult: Codable, Identifiable {
     let rating: Int
     let level: Int
     var isBot: Bool? = nil
+    /// Whether the living player is in the game now; nil for bots and old servers.
+    var isOnline: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case characterId
         case characterName
         case characterClass = "class"
-        case avatar, rating, level, isBot
+        case avatar, rating, level, isBot, isOnline
     }
+
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
 
     var classIcon: String {
         CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
