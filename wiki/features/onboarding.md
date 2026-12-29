@@ -29,6 +29,7 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
 
 - `GET  /api/appearances`             — `backend/src/app/api/appearances/route.ts` — appearance skin catalog for creation
 - `POST /api/characters/check-name`   — `backend/src/app/api/characters/check-name/route.ts` — name availability check
+- `GET  /api/characters/creation-options` — `backend/src/app/api/characters/creation-options/route.ts` — the starting-stat tables and `preview`, what every origin and class stands at before gear (`backend/src/lib/game/creation-preview.ts`)
 - `POST /api/characters`              — `backend/src/app/api/characters/route.ts` — create first character
 
 ### Business logic
@@ -47,9 +48,9 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
 
 ### Views
 
-- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift` — the Forge Stage: step bar, the hero card, one panel per step (Origin → Class → Name)
-- `Hexbound/Hexbound/Views/Auth/ForgeOriginPanel.swift`, `ForgeClassPanel.swift`, `ForgeNamePanel.swift` — the step panels
-- `Hexbound/Hexbound/Views/Auth/ForgeHeroCard.swift` — the hero being forged on the gate deck's painted card (2026-12-17; replaced the round portrait)
+- `Hexbound/Hexbound/Views/Auth/OnboardingDetailView.swift` — the Forge Stage: step bar, the hero card, one panel per step (Origin → Class → Name); it sizes the card (up to 340 pt wide) against what the panel leaves
+- `Hexbound/Hexbound/Views/Auth/ForgeOriginPanel.swift`, `ForgeClassPanel.swift`, `ForgeNamePanel.swift` — the step panels. `ForgeOriginPanel.swift` also holds the medals (`ForgeMedal`, `ForgeMedalRow`): what a choice gives, hung on the card's lower rail (2026-12-29; they replaced the bonus table and the class table)
+- `Hexbound/Hexbound/Views/Auth/ForgeHeroCard.swift` — the hero being forged on the gate deck's painted card (2026-12-17; replaced the round portrait). Since 2026-12-29 the art takes the whole window and the head comes over the top rail (`ForgeHeroCard.lean`); the round button on its corner turns it over to `ForgeHeroSheet`, every stat and the server's four numbers
 - `Hexbound/Hexbound/Views/Auth/ForgeBackdrop.swift` — `ForgeBackdropView`: the origin's painted scene (`ForgeScenes/forge-scene-<origin>`) with code light, fog, particles, and the class layer around the card
 - `Hexbound/Hexbound/Views/Auth/ForgeRaceCrowd.swift` — `ForgeRaceCrowdView`: on the Origin step, six heroes of the chosen race (three men, three women) around the card on three parallax layers; a tile tap or a swipe on the card changes the race and sweeps the layers (`ForgeRaceMove`)
 - `Hexbound/Hexbound/Views/Auth/ForgeChronicler.swift` — `ForgeChroniclerDesk`: the Chronicler checks the name in his ledger (poses `npc-chronicler-check / -yes / -no`)
@@ -83,6 +84,10 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
 
 ## Notable gotchas
 
+- **The card's numbers are the server's.** Max HP, Strike, Armor and Resist on the card's back come from `preview` of `/api/characters/creation-options`; the app has no formula of them. An older server sends none: the sheet then shows the eight stats alone.
+- **The card turns only when its back fits**: from 280 pt wide (`ForgeHeroCard.sheetMinWidth`), so not on the smallest phone, and not on the Name step, where the name is typed on its face.
+- **A look that would show a cut stays in the frame.** Only a cutout on the avatar grid leans over the rail (`UIImage.portraitFit`: no backdrop, no flat top edge).
+- **Pictures without a server**: `DUEL_PREVIEW=forge` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`).
 - **Step order is fixed.** Origin (race, gender, look) → class → name; later steps depend on earlier picks. The backdrop follows the origin; the class layer appears from the class step on.
 - **The Chronicler reads at least 0.7 s** (`OnboardingViewModel.minNameCheck`) before his verdict, even when the server answers at once; cached answers stay instant. Offered names (`nameSuggestions`) are the typed root with another ending, letters and digits only.
 - **Forge art is rebuilt by a script.** `python3 scripts/forge-scenes/build.py <dir>` turns the approved generations into the `ForgeScenes` and `npc-chronicler-*` imagesets (job ids in the project doc `HERO_FORGE_PROTOTYPE_2026-12-17.md`).

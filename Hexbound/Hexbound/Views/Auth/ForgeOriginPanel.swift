@@ -6,12 +6,13 @@ import SwiftUI
 ///
 /// QA 2026-12-16: the arrows used to flank the MALE/FEMALE toggle while they
 /// actually cycled looks, and the origin bonus chips never said what a stat does.
+/// 2026-12-29: the bonus table became medals hung on the card (`ForgeMedalRow`).
 struct ForgeOriginPanel: View {
     @Bindable var vm: OnboardingViewModel
 
     var body: some View {
-        VStack(spacing: LayoutConstants.spaceMS) {
-            bonusCard
+        VStack(spacing: LayoutConstants.spaceSM) {
+            ForgeMedalRow(medals: ForgeMedal.gifts(vm.originBonuses))
 
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForEach(CharacterOrigin.allCases) { origin in
@@ -39,36 +40,8 @@ struct ForgeOriginPanel: View {
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
         }
-    }
-
-    // MARK: - Bonus card
-
-    /// "Endurance +2 · Armor" — every bonus says what it buys.
-    private var bonusCard: some View {
-        VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            HStack {
-                Text("Origin Bonus")
-                    .font(DarkFantasyTheme.heroRibbonName)
-                    .tracking(0.5)
-                    .foregroundStyle(DarkFantasyTheme.goldBright)
-                Spacer()
-                Text("to starting stats")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-            }
-            ForgedDivider()
-
-            ForEach(vm.originBonuses) { bonus in
-                ForgeBonusRow(bonus: bonus)
-            }
-        }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceMS)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .forgedPanel(small: true)
-        .animation(MotionConstants.snappy, value: vm.originBonuses)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Origin bonuses")
+        // The medals hang on the card's lower rail.
+        .padding(.top, -ForgeMedalRow.hang)
     }
 
     // MARK: - Gender
@@ -88,36 +61,157 @@ struct ForgeOriginPanel: View {
     }
 }
 
-/// One origin/class bonus line: icon · name · +N · what it buys.
-struct ForgeBonusRow: View {
-    let bonus: StatBonus
+// MARK: - Medals
 
-    private var stat: StatType? { StatType.allCases.first { $0.apiKey == bonus.key } }
+/// One thing a choice gives: a stat raised or lowered, or how hard the class is
+/// to play.
+struct ForgeMedal: Identifiable, Equatable {
+    enum Kind: Equatable {
+        /// "+3" on the gold seal, "−1" on the red one.
+        case stat(Int)
+        /// One to three red studs lit.
+        case effort(Int)
+    }
+
+    let id: String
+    /// The painted sign on the plate.
+    let icon: String
+    let name: String
+    /// What a point of the stat buys ("Attack power").
+    let effect: String?
+    let kind: Kind
+
+    /// A choice's bonuses, the largest first; what it takes away comes last.
+    static func gifts(_ bonuses: [StatBonus]) -> [ForgeMedal] {
+        bonuses.enumerated()
+            .sorted { ($0.element.value, -$0.offset) > ($1.element.value, -$1.offset) }
+            .map { _, bonus in
+                let stat = ForgeStat.type(bonus.key)
+                return ForgeMedal(id: bonus.key, icon: stat?.iconAsset ?? "icon-xp", name: bonus.label,
+                                  effect: stat?.shortEffect, kind: .stat(bonus.value))
+            }
+    }
+
+    var spoken: String {
+        switch kind {
+        case .stat(let value):
+            let change = value > 0 ? "plus \(value)" : "minus \(abs(value))"
+            return [name, change, effect].compactMap { $0 }.joined(separator: ", ")
+        case .effort(let level):
+            return "\(name), \(level) of \(ForgeMedalRow.effortSteps)"
+        }
+    }
+}
+
+/// What a choice gives, hung on the card's lower rail (2026-12-29, Art on the
+/// table that stood under the card: "не совсем нравится экран со статами";
+/// canvas "Создание героя: крупная карта и статы"). A round iron plate with the
+/// stat's painted sign, the number on a wax seal, the stat's name and what it
+/// buys. No panel behind them: they stand on the scene, like the tiles.
+struct ForgeMedalRow: View {
+    let medals: [ForgeMedal]
+
+    /// The plate's side.
+    static let plate: CGFloat = 56
+    /// How far the row climbs onto the card: half a plate, less the clear
+    /// margin the card's art has under its frame.
+    static let hang: CGFloat = 26
+    /// A class is easy, takes practice or is hard to master.
+    static let effortSteps = 3
 
     var body: some View {
-        let positive = bonus.value > 0
-        HStack(spacing: LayoutConstants.spaceSM) {
-            if let stat {
-                Image(stat.iconAsset)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-            }
-            Text(bonus.label)
-                .font(DarkFantasyTheme.uiLabel.weight(.semibold))
-                .foregroundStyle(DarkFantasyTheme.textPrimary)
-            Text(positive ? "+\(bonus.value)" : "−\(abs(bonus.value))")
-                .font(DarkFantasyTheme.uiLabel.weight(.bold))
-                .foregroundStyle(positive ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
-            Spacer(minLength: LayoutConstants.spaceSM)
-            if let stat {
-                Text(stat.shortEffect)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+            ForEach(medals) { medal in
+                ForgeMedalView(medal: medal)
+                    .frame(maxWidth: 118)
             }
         }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity)
+        .animation(MotionConstants.snappy, value: medals)
+    }
+}
+
+private struct ForgeMedalView: View {
+    let medal: ForgeMedal
+
+    var body: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            plate
+            VStack(spacing: 0) {
+                Text(medal.name)
+                    .font(DarkFantasyTheme.forgeMedalName)
+                    .foregroundStyle(DarkFantasyTheme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                second
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(medal.spoken)
+    }
+
+    private var plate: some View {
+        ZStack {
+            ForgedIconPlate(kind: .round)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 5, y: 3)
+            Image(decorative: medal.icon)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 40, height: 40)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 2, y: 1)
+        }
+        .frame(width: ForgeMedalRow.plate, height: ForgeMedalRow.plate)
+        .overlay(alignment: .bottomTrailing) {
+            if case .stat(let value) = medal.kind {
+                seal(value)
+                    .offset(x: 10, y: 8)
+            }
+        }
+    }
+
+    /// "+3" on the gold wax seal, a loss on the red one.
+    private func seal(_ value: Int) -> some View {
+        Text(value > 0 ? "+\(value)" : "−\(abs(value))")
+            .font(DarkFantasyTheme.forgeMedalValue)
+            .monospacedDigit()
+            .foregroundStyle(value > 0 ? DarkFantasyTheme.textOnGold : DarkFantasyTheme.textPrimary)
+            .frame(width: 32, height: 32)
+            .background {
+                Image(decorative: value > 0 ? "hero-level-seal" : "item-level-seal-red")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 2, y: 1)
+            }
+    }
+
+    /// Under the name: what the stat buys, or the class's weight in studs.
+    @ViewBuilder
+    private var second: some View {
+        switch medal.kind {
+        case .stat:
+            Text(medal.effect ?? "")
+                .font(DarkFantasyTheme.statPlateEffect)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+        case .effort(let level):
+            HStack(spacing: LayoutConstants.spaceXS) {
+                ForEach(1...ForgeMedalRow.effortSteps, id: \.self) { step in
+                    Image(decorative: "fk-stud")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 14, height: 14)
+                        .saturation(step <= level ? 1 : 0)
+                        .opacity(step <= level ? 1 : 0.5)
+                }
+            }
+            // As tall as the stat medals' second line, so the row keeps one foot.
+            .frame(height: 25)
+        }
     }
 }

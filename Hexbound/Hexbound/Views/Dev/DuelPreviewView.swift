@@ -20,6 +20,8 @@ import SwiftUI
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
 /// `roster`, instead of `gate`: the gate's shelf of heroes, each piece chosen in turn,
 /// then all five of them; nobody enters.
+/// `forge`, without the duel's scenes: the Hero Forge, the card with the hero over its rail and
+/// the medals under it on Origin and Class, the card's back with every number, the Name step.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
@@ -80,6 +82,7 @@ struct DuelPreviewView: View {
     @State private var bookPage: String?
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
+    @State private var forge: ForgeStop?
 
     var body: some View {
         ZStack {
@@ -127,6 +130,9 @@ struct DuelPreviewView: View {
             if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
+            if let forge {
+                NavigationStack { OnboardingDetailView(vm: Self.forgeModel(forge), sheetUp: forge.sheetUp) }.id(forge.name)
+            }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
@@ -163,6 +169,15 @@ struct DuelPreviewView: View {
                 cacheRivals()
                 rival = "r-horns"
                 await Self.lateScreen("nest of a rival")
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("forge") {
+                // A hero already on the account: the opening film does not play over the forge.
+                appState.userCharacters = [MockData.character]
+                for stop in Self.forgeStops {
+                    forge = stop
+                    await Self.lateScreen(stop.name)
+                }
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("icons") {
@@ -602,6 +617,76 @@ struct DuelPreviewView: View {
             await picture("roster long name")
             write("[tour] end")
         }
+    }
+
+    // MARK: The Hero Forge
+
+    /// One picture of the Hero Forge: who is being forged and how far.
+    struct ForgeStop {
+        let name: String
+        let origin: CharacterOrigin
+        let gender: CharacterGender
+        let heroClass: CharacterClass
+        let step: Int
+        var sheetUp = false
+        var typed = ""
+    }
+
+    /// Two medals and three, a stat taken away, every weight of a class, the
+    /// longest title on the sheet, the name typed.
+    private static let forgeStops: [ForgeStop] = [
+        .init(name: "forge origin", origin: .human, gender: .male, heroClass: .warrior, step: 0),
+        .init(name: "forge origin demon", origin: .demon, gender: .female, heroClass: .warrior, step: 0),
+        .init(name: "forge origin sheet", origin: .orc, gender: .male, heroClass: .warrior, step: 0, sheetUp: true),
+        .init(name: "forge class", origin: .orc, gender: .male, heroClass: .warrior, step: 1),
+        .init(name: "forge class warlock", origin: .demon, gender: .female, heroClass: .mage, step: 1),
+        .init(name: "forge class guardian", origin: .skeleton, gender: .male, heroClass: .tank, step: 1),
+        .init(name: "forge class sheet", origin: .dogfolk, gender: .female, heroClass: .rogue, step: 1, sheetUp: true),
+        .init(name: "forge name", origin: .orc, gender: .male, heroClass: .warrior, step: 2, typed: "Grukk"),
+    ]
+
+    /// The free look of every race, as `/api/appearances` sends them.
+    private static let forgeLooks: [AppearanceSkin] = {
+        let looks: [(origin: String, gender: String, key: String)] = [
+            ("human", "male", "human_m_knight"), ("human", "female", "human_f_archer"),
+            ("orc", "male", "orc_m_berserker"), ("orc", "female", "orc_f_huntress"),
+            ("skeleton", "male", "skeleton_m_bone_warrior"), ("skeleton", "female", "skeleton_f_banshee"),
+            ("demon", "male", "demon_m_fiend"), ("demon", "female", "demon_f_demoness"),
+            ("dogfolk", "male", "dogfolk_m_alpha"), ("dogfolk", "female", "dogfolk_f_feral"),
+        ]
+        return looks.enumerated().map { index, look in
+            AppearanceSkin(id: look.key, skinKey: look.key, name: look.key, origin: look.origin, gender: look.gender,
+                           rarity: "common", priceGold: 0, priceGems: 0, imageUrl: nil, imageKey: look.key,
+                           isDefault: true, sortOrder: index, owned: nil)
+        }
+    }()
+
+    /// What the server's `creation-preview.ts` counts for the heroes of `forgeStops`
+    /// with the default balance: no formula here either.
+    private static let forgeVitals: [String: [String: CreationOptions.Vitals]] = [
+        "human": ["none": .init(maxHp: 160, armor: 25, magicResist: 27, strike: nil)],
+        "demon": ["none": .init(maxHp: 160, armor: 25, magicResist: 30, strike: nil),
+                  "mage": .init(maxHp: 160, armor: 25, magicResist: 35, strike: 26)],
+        "orc": ["none": .init(maxHp: 160, armor: 26, magicResist: 24, strike: nil),
+                "warrior": .init(maxHp: 170, armor: 28, magicResist: 24, strike: 32)],
+        "skeleton": ["tank": .init(maxHp: 187, armor: 33, magicResist: 25, strike: 18)],
+        "dogfolk": ["rogue": .init(maxHp: 160, armor: 25, magicResist: 25, strike: 24)],
+    ]
+
+    @MainActor
+    private static func forgeModel(_ stop: ForgeStop) -> OnboardingViewModel {
+        let model = OnboardingViewModel()
+        model.allSkins = forgeLooks
+        let rules = CreationOptions.fallback
+        model.options = CreationOptions(baseStat: rules.baseStat, origins: rules.origins, classes: rules.classes,
+                                        preview: forgeVitals)
+        model.selectedOrigin = stop.origin
+        model.selectedGender = stop.gender
+        model.selectedSkinKey = model.availableSkins.first?.skinKey
+        model.selectedClass = stop.heroClass
+        model.characterName = stop.typed
+        model.step = stop.step
+        return model
     }
 
     /// A picture of a screen the runner may take a minute to draw: a long hold, then the
