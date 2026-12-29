@@ -115,6 +115,12 @@ A screen comes to a live duel in one of three ways: it opens the duel itself (`c
 
 `DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the wait at the curtain both ways, the rival sitting down, RIVAL READY.
 
+## The soak
+
+`tests/lab/live-soak.test.ts` fights duels with two random hands that change dice, say FIGHT, keep silent, come late, refuse and walk away, on fighters with random numbers and runes. After every move it checks that no duel hangs (each ends fought or as the owner's walkout), that a change is never seen from the other seat before the clash, that the two readers tell the same round, and that HP, Focus and the round's number stay in bounds. 400 duels on every test run; `npm run sim:live` fights 20 000 (2026-12-29: 81 550 rounds, 35 422 hidden changes, nothing found).
+
+Its first run found that the far seat could change a die and say FIGHT before he had sat down. The rules now refuse it (`not_seated`, `tests/lib/live-duel-seat.test.ts`): a chair still kept is nobody's hand.
+
 ## What is not checked
 
 - **Two phones.** Nothing here was played by two people. The server's rules are covered by tests (`tests/lib/live-duel.test.ts`, `tests/api/pvp-live.test.ts`, `match-start-live.test.ts`, the far seat in `match-settle-limits.test.ts`). The app's side has no tests of its own: it was never run against the server.

@@ -138,7 +138,10 @@ export function giveUpSeat(s: DiceState, why: LiveGone, now: number, matchId: st
   return { round: live.locked.p ? clash(s, now, matchId) : null }
 }
 
-export type LiveActError = ActionError | 'locked' | 'gone'
+export type LiveActError = ActionError | 'locked' | 'gone' | 'not_seated'
+
+/** The far seat throws only once he has sat down (/pvp/live/join): a chair still kept is nobody's hand. */
+const notSeated = (live: LiveDuel, seat: SideId): boolean => seat === 'o' && !live.joined
 
 /**
  * One die change by a fighter. It is thrown here and now, with the match's own
@@ -150,6 +153,7 @@ export function liveAct(
   const live = s.live
   if (!live || s.finished) return { ok: false, error: 'finished' }
   if (seat === 'o' && live.shadow) return { ok: false, error: 'gone' }
+  if (notSeated(live, seat)) return { ok: false, error: 'not_seated' }
   if (live.locked[seat]) return { ok: false, error: 'locked' }
   if (live.acts[seat]) return { ok: false, error: 'already_acted' }
   const invalid = validateAction(s, seat, action)
@@ -236,6 +240,7 @@ export function liveLock(
   const live = s.live
   if (!live || s.finished) return { ok: false, error: 'finished' }
   if (seat === 'o' && live.shadow) return { ok: false, error: 'gone' }
+  if (notSeated(live, seat)) return { ok: false, error: 'not_seated' }
   if (action && !live.locked[seat]) {
     const acted = liveAct(s, seat, action, matchId)
     if (!acted.ok) return acted
