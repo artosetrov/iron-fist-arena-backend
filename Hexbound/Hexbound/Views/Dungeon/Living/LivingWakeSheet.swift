@@ -96,6 +96,8 @@ struct LivingWakeSheet: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
+                    // On a short phone the grid took its second line and the sentence was cut.
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
