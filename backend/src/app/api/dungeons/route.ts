@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Run all queries in parallel — verify ownership + fetch data simultaneously
-    const [character, progressRecords, activeRun, LAPS] = await Promise.all([
+    const [character, progressRecords, openRuns, LAPS] = await Promise.all([
       prisma.character.findFirst({
         where: { id: characterId, userId: user.id },
         select: { id: true },
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
         select: { dungeonId: true, ...LAP_SELECT, ...FIND_SELECT },
         orderBy: { dungeonId: 'asc' },
       }),
-      prisma.dungeonRun.findFirst({
+      prisma.dungeonRun.findMany({
         where: {
           characterId,
           difficulty: { not: 'rush' },
@@ -60,6 +60,12 @@ export async function GET(req: NextRequest) {
     }
 
     const now = new Date()
+    const runView = (run: (typeof openRuns)[number]) => ({
+      id: run.id,
+      dungeon_id: run.dungeonId,
+      difficulty: run.difficulty,
+      current_floor: run.currentFloor,
+    })
     return NextResponse.json({
       // The furthest boss ever: what opens the next dungeon. Apps before laps
       // read only this.
@@ -70,14 +76,10 @@ export async function GET(req: NextRequest) {
         dungeon_id: id,
         things: findsLeft(id, progressRecords.find((p) => p.dungeonId === id) ?? null),
       })),
-      activeRun: activeRun
-        ? {
-            id: activeRun.id,
-            dungeon_id: activeRun.dungeonId,
-            difficulty: activeRun.difficulty,
-            current_floor: activeRun.currentFloor,
-          }
-        : null,
+      // One run can stand open in each dungeon. `activeRun`, the newest, is what
+      // apps up to 1.0.6 read; what they miss here /dungeons/start hands back.
+      activeRun: openRuns.length > 0 ? runView(openRuns[0]) : null,
+      activeRuns: openRuns.map(runView),
     })
   } catch (error) {
     console.error('list dungeon progress error:', error)
