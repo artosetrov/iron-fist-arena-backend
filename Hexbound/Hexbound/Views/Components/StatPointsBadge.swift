@@ -64,7 +64,7 @@ struct StatPointsBadge: View {
 
     private var rewardLayout: some View {
         HStack {
-            Image(systemName: "star.fill")
+            GameGlyph("star.fill")
                 .font(.system(size: LayoutConstants.textCard))
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             Text("Stat Points")

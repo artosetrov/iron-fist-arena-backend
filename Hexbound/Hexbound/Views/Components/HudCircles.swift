@@ -51,7 +51,7 @@ struct HudCircle: View {
         .buttonStyle(HudCircleStyle(isOpen: isOpen))
         .overlay(alignment: .topTrailing) {
             if isOpen {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
                     .font(.system(size: 13, weight: .heavy))
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1)

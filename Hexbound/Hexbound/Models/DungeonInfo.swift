@@ -79,7 +79,7 @@ struct BossInfo: Identifiable, Hashable {
         case 5: return "flame.fill"
         case 6: return "sparkles"
         case 7: return "snake.fill"
-        case 8: return "figure.strengthtraining.traditional"
+        case 8: return "icon-training"
         case 9: return "skull.fill"
         case 10: return "crown.fill"
         default: return "sparkles"

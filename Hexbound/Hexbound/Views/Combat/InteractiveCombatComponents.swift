@@ -227,7 +227,7 @@ struct EnemyIntentPill: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.space2XS) {
-            Image(systemName: "eye")
+            GameGlyph("eye")
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Text(prefix)

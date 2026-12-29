@@ -98,11 +98,11 @@ struct ForgeNamePanel: View {
                 HexPulseLoader(.compact)
                     .scaleEffect(0.85)
             case .available:
-                Image(systemName: "checkmark.circle.fill")
+                GameGlyph("checkmark.circle.fill")
                     .font(DarkFantasyTheme.iconMedium)
                     .foregroundStyle(DarkFantasyTheme.success)
             case .taken, .invalid:
-                Image(systemName: "xmark.circle.fill")
+                GameGlyph("xmark.circle.fill")
                     .font(DarkFantasyTheme.iconMedium)
                     .foregroundStyle(DarkFantasyTheme.danger)
             case .idle:

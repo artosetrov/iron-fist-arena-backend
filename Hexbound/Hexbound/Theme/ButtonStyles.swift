@@ -287,7 +287,7 @@ struct CombatForfeitButtonStyle: ButtonStyle {
 
 // MARK: - Close Button (X — modal dismiss)
 // The round iron stud with a forged cross. Call sites still pass
-// `Image(systemName: "xmark")` as the label; it keeps the layout and the
+// `GameGlyph("xmark")` as the label; it keeps the layout and the
 // accessibility, the painted cross is what shows.
 
 struct CloseButtonStyle: ButtonStyle {

@@ -156,6 +156,7 @@ python3 scripts/check_plate_lettering.py   # words fit the fixed-height plates t
 python3 scripts/check_audio_levels.py  # take spread, true peak, level drift (needs ffmpeg)
 git diff --check
 grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts' --include='*.prisma' | grep -v node_modules
+python3 scripts/check_painted_icons.py  # no system symbols on a player's screen: every icon has its art
 python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
 python3 scripts/check_admin_guards.py  # every admin page, route and action asks who is calling
 ```

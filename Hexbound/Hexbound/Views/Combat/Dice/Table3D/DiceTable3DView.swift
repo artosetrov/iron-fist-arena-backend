@@ -264,7 +264,7 @@ struct DiceTable3DView: View {
         ZStack {
             DiceTapReticle(size: size * ring / 1.22, tint: color, strong: true, pulses: false)
                 .offset(y: size * DiceTapReticle.centerDrop)
-            Image(systemName: icon)
+            GameGlyph(icon)
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .frame(width: 28, height: 28)

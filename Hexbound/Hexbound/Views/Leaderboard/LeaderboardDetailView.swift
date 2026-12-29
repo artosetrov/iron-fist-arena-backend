@@ -77,7 +77,7 @@ struct LeaderboardDetailView: View {
                     toggleSearch()
                 } label: {
                     // TODO: replace with asset — no painted lens in the catalog yet.
-                    Image(systemName: searchOpen ? "xmark" : "magnifyingglass")
+                    GameGlyph(searchOpen ? "xmark" : "magnifyingglass")
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
@@ -222,7 +222,7 @@ struct LeaderboardDetailView: View {
     private func searchBar(vm: LeaderboardViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             // TODO: replace with asset — no painted lens in the catalog yet.
-            Image(systemName: "magnifyingglass")
+            GameGlyph("magnifyingglass")
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.goldDim)
                 .accessibilityHidden(true)
@@ -246,7 +246,7 @@ struct LeaderboardDetailView: View {
                 Button {
                     vm.clearSearch()
                 } label: {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Clear search")

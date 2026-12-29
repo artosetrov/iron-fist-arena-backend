@@ -265,7 +265,7 @@ struct SettingsLinkRow: View {
             action()
         } label: {
             SettingsRowFace(icon: icon, title: title, note: note, ink: ink) {
-                Image(systemName: leavesGame ? "arrow.up.right" : "chevron.right")
+                GameGlyph(leavesGame ? "arrow.up.right" : "chevron.right")
                     .font(DarkFantasyTheme.iconMedium.weight(.heavy))
                     .foregroundStyle(DarkFantasyTheme.machineGilt)
                     .accessibilityHidden(true)

@@ -444,7 +444,7 @@ extension GuildHallDetailView {
                         Button(role: .destructive) {
                             reportedMessage = msg
                         } label: {
-                            Label("Report message", systemImage: "flag")
+                            Label { Text("Report message") } icon: { GameIcon.menuIcon("mark-flag") }
                         }
                     }
                 }

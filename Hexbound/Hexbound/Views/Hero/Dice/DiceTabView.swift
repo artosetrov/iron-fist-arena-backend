@@ -234,7 +234,7 @@ private struct DiceFaceSocketHint: View {
                 .resizable().scaledToFit()
                 .frame(width: 28, height: 28)
                 .overlay {
-                    Image(systemName: "plus")
+                    GameGlyph("plus")
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
@@ -326,7 +326,7 @@ struct RunePickerOverlay: View {
                     Text("\(DiceZone.of(face: face).label) face")
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Button { vm.picking = nil } label: { Image(systemName: "xmark") }
+                    Button { vm.picking = nil } label: { GameGlyph("xmark") }
                         .buttonStyle(.closeButton)
                         .accessibilityLabel("Close")
                 }

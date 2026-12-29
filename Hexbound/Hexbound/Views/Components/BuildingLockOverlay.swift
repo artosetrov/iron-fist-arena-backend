@@ -268,7 +268,7 @@ struct LockedPlaceModal: View {
         }
         .frame(width: width, height: height)
         .overlay(alignment: .topTrailing) {
-            Button { close() } label: { Image(systemName: "xmark") }
+            Button { close() } label: { GameGlyph("xmark") }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Close")
                 .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)

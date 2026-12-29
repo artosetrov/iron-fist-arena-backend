@@ -43,7 +43,7 @@ struct LivingWakeSheet: View {
         .frame(maxWidth: 340)
         .modalOverlay()
         .overlay(alignment: .topTrailing) {
-            Button(action: onClose) { Image(systemName: "xmark") }
+            Button(action: onClose) { GameGlyph("xmark") }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Close")
                 .padding(LayoutConstants.spaceXS)

@@ -175,7 +175,7 @@ private struct TavernCard<Content: View>: View {
             .background { ForgedPanel() }
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
