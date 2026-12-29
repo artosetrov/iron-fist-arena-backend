@@ -111,17 +111,18 @@ struct GuardShieldArt: Equatable {
     let aspect: CGFloat
     /// Width as a share of the portrait's.
     let span: CGFloat
-    /// The zone's emblem on the quiet field, a share of the shield's width.
+    /// What it covers, the zone's emblem, as a share of the shield's width: large, over the
+    /// shield's own rim (Art, 2026-12-29). The emblem's picture is a third padding.
     let emblem: CGFloat
 
     init(_ characterClass: CharacterClass) {
         imageName = "duel-shield-\(characterClass.rawValue)"
         let measures: (aspect: CGFloat, span: CGFloat, emblem: CGFloat)
         switch characterClass {
-        case .warrior: measures = (1, 1.27, 0.54)
-        case .tank: measures = (564 / 354, 1.02, 0.72)
-        case .mage: measures = (480 / 378, 1.12, 0.6)
-        case .rogue: measures = (462 / 516, 1.5, 0.3)
+        case .warrior: measures = (1, 1.27, 0.78)
+        case .tank: measures = (564 / 354, 1.02, 1)
+        case .mage: measures = (480 / 378, 1.12, 0.86)
+        case .rogue: measures = (462 / 516, 1.5, 0.54)
         }
         aspect = measures.aspect
         span = measures.span
@@ -217,6 +218,8 @@ private struct DiceShieldFace: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: width * art.emblem)
+                    // A light rim: violet cloth on the violet ward would drown.
+                    .shadow(color: DarkFantasyTheme.forgedGlowCore.opacity(0.7), radius: 2)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 1.5, y: 1.5)
             }
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 4)
