@@ -14,6 +14,8 @@ struct DiceTabView: View {
     @Environment(AppState.self) private var appState
     /// Its rune picker is not here but on the screen's root: `RunePickerHost`.
     @Bindable var vm: DiceTabViewModel
+    /// Jump to the TALENTS tab (to unlock a rune).
+    var onOpenTalents: () -> Void = {}
     @State private var bookLink: LoreLink?
 
     var body: some View {

@@ -543,7 +543,7 @@ struct HeroDetailView: View {
 
                         case .dice:
                             if let vm = diceVM {
-                                DiceTabView(vm: vm)
+                                DiceTabView(vm: vm, onOpenTalents: { selectedTab = .talents })
                             } else {
                                 Color.clear
                                     .frame(height: 1)
