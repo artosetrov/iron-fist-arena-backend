@@ -1093,9 +1093,13 @@ final class DiceTableScene {
     func pulse(_ slot: Slot) {
         guard let die = dice[slot], die.entity.isEnabled else { return }
         let geo = DiceCube.landedFace(die.entity.orientation)
+        // A rune keeps some of its light afterwards. A bare face (Stance) has none of its
+        // own: a softer flash, and nothing stays, or the picture under it is lost.
+        let hasRune = die.sign(on: geo) != nil
+        let peak: Float = hasRune ? 1.6 : 0.9, rest: Float = hasRune ? 0.3 : 0
         Task { [weak self] in
             await self?.tween(0.7, ease: Ease.linear) { k in
-                die.glow(face: geo, amount: k < 0.3 ? k / 0.3 * 1.6 : 1.6 - (k - 0.3) / 0.7 * 1.3)
+                die.glow(face: geo, amount: k < 0.3 ? k / 0.3 * peak : peak - (k - 0.3) / 0.7 * (peak - rest))
             }
         }
     }
@@ -1641,7 +1645,7 @@ private final class DieEntity {
                 m.emissiveColor = .init(texture: .init(light))
                 m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
             } else if glow > 0.01 {
-                m.emissiveColor = .init(color: .white, texture: .init(tex))
+                m.emissiveColor = .init(texture: .init(tex))
                 m.emissiveIntensity = glow
             }
         } else {

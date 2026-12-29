@@ -52,13 +52,13 @@ struct StrikeWeaponView: View {
 
     private var isMine: Bool { weapon.side == .player }
 
-    /// Item art lies on the diagonal, the grip at the lower left. Drawn back, then through
-    /// the line to the enemy: up from your corner, down from theirs. A mage's staff stands
+    /// Item art lies on the diagonal, the grip at the lower left. Drawn back, it lies across
+    /// the portrait; the swing ends on the enemy: up from your corner, down from theirs. A mage's staff stands
     /// upright and leans to the enemy as it casts.
     private var angle: Double {
         if weapon.isMagic { return weapon.swings ? (isMine ? -32 : -58) : -45 }
-        let ready: Double = isMine ? -100 : 80
-        return weapon.swings ? ready + 125 : ready
+        let ready: Double = isMine ? -125 : 55
+        return weapon.swings ? ready + 95 : ready
     }
 
     var body: some View {
@@ -66,7 +66,7 @@ struct StrikeWeaponView: View {
             .frame(width: width * 1.15, height: width * 1.15)
             .shadow(color: glow, radius: weapon.swings ? 12 : 6)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 5, y: 4)
-            .rotationEffect(.degrees(angle), anchor: weapon.isMagic ? .center : UnitPoint(x: 0.3, y: 0.7))
+            .rotationEffect(.degrees(angle), anchor: .center)
             .animation(weapon.swings ? .easeIn(duration: MotionConstants.strikeWindup + MotionConstants.strikeFlight * 0.6) : nil,
                        value: weapon.swings)
             .overlay(alignment: .leading) { plate }
@@ -81,9 +81,10 @@ struct StrikeWeaponView: View {
         weapon.isMagic ? weapon.element.boltColor : (weapon.piece.rarity ?? .common).color.opacity(0.8)
     }
 
-    /// Its name, on the side of the table: off your HP bar and off theirs.
+    /// Its name, on the side of the table: off your HP bar and off theirs. In the ribbon's
+    /// own bone: rarity blue and violet drown in the iron. The weapon's light says the rarity.
     private var plate: some View {
-        DiceForgedRibbon(text: weapon.piece.name, textColor: (weapon.piece.rarity ?? .common).color)
+        DiceForgedRibbon(text: weapon.piece.name)
             .offset(y: width * (isMine ? -0.92 : 0.92))
     }
 }
