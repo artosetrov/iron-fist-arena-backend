@@ -16,7 +16,7 @@ vi.mock('@/lib/game/live-config', () => ({
   getDropChancesConfig: async () => ({ dungeon_normal: 0.3, boss: 0.75 }),
   getDungeonLapsConfig: async () => ({ PITY_POINTS: 5 }),
   getDungeonPayConfig: async () => ({ FIRST_FLOOR: 0.4, LAST_FLOOR: 1 }),
-  getLevelGapConfig: async () => ({ FREE_LEVELS: 1, STEP: 0.05, CAP: 0.5 }),
+  getLevelGapConfig: async () => ({ FREE_LEVELS: 1, STEP: 0.05, CAP: 0.5, FROM_LEVEL: 11 }),
 }))
 
 import { GET } from '@/app/api/dungeons/list/route'

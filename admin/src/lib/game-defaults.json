@@ -214,6 +214,7 @@
     "item_balance.upgrade_stat_bonus_per_level": 1,
     "level_gap.cap": 0.5,
     "level_gap.free_levels": 1,
+    "level_gap.from_level": 11,
     "level_gap.step": 0.05,
     "matchmaking.gear_score_tolerance": 0.8,
     "matchmaking.level_range": 10,

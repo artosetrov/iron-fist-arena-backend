@@ -349,9 +349,10 @@
       "value": {
         "FREE_LEVELS": 1,
         "STEP": 0.05,
-        "CAP": 0.5
+        "CAP": 0.5,
+        "FROM_LEVEL": 11
       },
-      "doc": "--- A monster above the hero's level (2026-12-29, lib/game/level-gap.ts) ---\nFor every level a dungeon boss or a world beast stands above the hero, past the\nfree ones, the hero's blow loses STEP and the monster's gains it, up to CAP.\nSet on the real dice engine (LEVEL_GAP_2026-12-29.md): two levels up is a hard\nfight, four take a good build and the hands, seven are for the best gear and\nluck, ten are a wall."
+      "doc": "--- A monster above the hero's level (2026-12-29, lib/game/level-gap.ts) ---\nFor every level a dungeon boss or a world beast stands above the hero, past the\nfree ones, the hero's blow loses STEP and the monster's gains it, up to CAP.\nSet on the real dice engine (LEVEL_GAP_2026-12-29.md): two levels up is a hard\nfight, four take a good build and the hands, seven are for the best gear and\nluck, ten are a wall.\nFROM_LEVEL: the rule starts with monsters of this level. Under it stands the\nTraining Camp, the school of the first hour, where a level decides by itself:\na new hero two levels under a boss wins one auto fight in four to ten, with\nno rule at all. The rule on top of that made a wall of the first dungeon."
     },
     "DUNGEON_LAPS": {
       "value": {

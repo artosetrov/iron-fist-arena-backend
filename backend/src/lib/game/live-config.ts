@@ -223,7 +223,7 @@ export async function getDungeonPayConfig(): Promise<{ -readonly [K in keyof typ
 // dungeon into a wall or switch the rule's sign.
 export async function getLevelGapConfig(): Promise<{ -readonly [K in keyof typeof LEVEL_GAP]: number }> {
   const keys = Object.keys(LEVEL_GAP) as Array<keyof typeof LEVEL_GAP>
-  const max: Record<keyof typeof LEVEL_GAP, number> = { FREE_LEVELS: 50, STEP: 0.25, CAP: 0.9 }
+  const max: Record<keyof typeof LEVEL_GAP, number> = { FREE_LEVELS: 50, STEP: 0.25, CAP: 0.9, FROM_LEVEL: 50 }
   const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`level_gap.${k.toLowerCase()}`, LEVEL_GAP[k]])))
   const out = {} as { -readonly [K in keyof typeof LEVEL_GAP]: number }
   for (const k of keys) {

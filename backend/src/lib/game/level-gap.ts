@@ -12,6 +12,9 @@
 // door, and the player chooses to go there. The Descent, the Rush and quest
 // bosses set their foes from the hero's own level.
 //
+// Not under level 11 (FROM_LEVEL): the Training Camp is the first hour, and its
+// bosses already answer a level by themselves.
+//
 // Numbers: LEVEL_GAP in balance.ts, live as `level_gap.*` (getLevelGapConfig).
 // =============================================================================
 
@@ -35,6 +38,8 @@ const NONE: LevelGap = { levels: 0, share: 0, hero: 1, foe: 1 }
 export function levelGap(heroLevel: number, foeLevel: number, cfg: LevelGapConfig = LEVEL_GAP): LevelGap {
   const levels = Math.floor(foeLevel) - Math.floor(heroLevel)
   if (!Number.isFinite(levels) || levels <= 0) return NONE
+  // The school of the first levels is left as it is: there a level decides by itself.
+  if (Number.isFinite(cfg.FROM_LEVEL) && Math.floor(foeLevel) < cfg.FROM_LEVEL) return NONE
   const step = Math.max(0, cfg.STEP), cap = Math.max(0, Math.min(0.9, cfg.CAP))
   // Whole percents: the app shows the share as it is.
   const share = Math.round(Math.min(cap, step * Math.max(0, levels - Math.max(0, cfg.FREE_LEVELS))) * 100) / 100

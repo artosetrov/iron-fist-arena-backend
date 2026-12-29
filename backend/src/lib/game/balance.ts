@@ -636,11 +636,18 @@ export const DUNGEON_PAY = {
  * Set on the real dice engine (LEVEL_GAP_2026-12-29.md): two levels up is a hard
  * fight, four take a good build and the hands, seven are for the best gear and
  * luck, ten are a wall.
+ *
+ * FROM_LEVEL: the rule starts with monsters of this level. Under it stands the
+ * Training Camp, the first hour of a new hero, and there a level decides by
+ * itself: in common gear a hero two levels under its boss wins a third of his
+ * auto fights at the fourth boss and one in thirty at the last, with no rule at
+ * all (LEVEL_GAP_2026-12-29.md, "The Training Camp").
  */
 export const LEVEL_GAP = {
   FREE_LEVELS: 1,
   STEP: 0.05,
   CAP: 0.5,
+  FROM_LEVEL: 11,
 } as const;
 
 // --- Dungeon laps (2026-12-25) ---

@@ -49,6 +49,8 @@ import { diceHitProfile } from '@/lib/game/combat'
 import { levelGap, withLevelGap } from '@/lib/game/level-gap'
 
 const lich = { id: 'b10', name: 'Lich King Verath', level: 20, maxHp: 1720, str: 188, agi: 44, armor: 46, magicResist: 14, isBoss: true }
+/** What the route wrote for the match; read through a call, so the null put in before it is not taken for its type. */
+const sent = (): Record<string, unknown> | null => made.data
 const start = async (level: number, boss = lich) => {
   hero.level = level
   made.data = null
@@ -65,7 +67,7 @@ const start = async (level: number, boss = lich) => {
     body: JSON.stringify({ character_id: 'c1', opponent_id: boss.id, opponent_type: 'dungeon_boss', dungeon_run_id: 'r1' }),
   }))
   const body = await res.json()
-  const dice = (made.data?.interactiveActives as { dice: { p: { hit: number }; o: { hit: number } } } | undefined)?.dice
+  const dice = (sent()?.interactiveActives as { dice: { p: { hit: number }; o: { hit: number } } } | undefined)?.dice
   return { status: res.status, body, hits: dice ? { hero: dice.p.hit, boss: dice.o.hit } : null }
 }
 /** The blows before the rule, as the route counts them. */
@@ -87,6 +89,14 @@ describe('POST /api/pvp/match/start: a dungeon boss above the hero', () => {
     expect(got.hits).toEqual({ hero: want.heroHit, boss: want.foeHit })
     expect(got.hits!.hero).toBeLessThan(plain.hero)
     expect(got.hits!.boss).toBeGreaterThan(plain.boss)
+  })
+
+  it('a boss of the Training Camp is fought with plain dice by a hero far under him', async () => {
+    const warden = { ...lich, id: 'b0', name: 'Arena Warden', level: 10, maxHp: 583 }
+    const got = await start(3, warden)
+    expect(got.status, JSON.stringify(got.body)).toBe(200)
+    expect(got.body.level_gap).toBeNull()
+    expect(got.hits).toEqual(await raw(warden))
   })
 
   it('at his level, one above or under it the dice are the old ones and no line is sent', async () => {
