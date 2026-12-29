@@ -61,6 +61,25 @@ async function sumEquipmentBonuses(
   return bonus
 }
 
+/** What `fightingStats` needs of a hero; a row without gear or prestige fights bare. */
+export interface FightingHero extends StatBlock {
+  prestigeLevel?: number | null
+  equipment?: Parameters<typeof sumEquipmentBonuses>[0]
+}
+
+/**
+ * The attributes a hero fights with: his own, his worn gear's and his talents'.
+ *
+ * Until 2026-12-28 a fight read the bare columns (`characters.str` and the rest).
+ * Gear reached it only through max HP, armor and magic resist, so a sword with
+ * +16 STR added no damage at all, while the Status screen, the boss curve and
+ * every balance simulation counted it.
+ */
+export async function fightingStats(hero: FightingHero, passiveBonuses: PassiveBonuses): Promise<StatBlock> {
+  const gear = await sumEquipmentBonuses(hero.equipment ?? [])
+  return (await calculateFullStats(hero, gear, passiveBonuses, hero.prestigeLevel ?? 0)).totalStats
+}
+
 // --- Full Stat Calculation ---
 
 /**
