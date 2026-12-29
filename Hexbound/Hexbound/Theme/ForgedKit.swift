@@ -289,7 +289,7 @@ struct OwnerTag: View {
         if let isBot {
             ForgedTag(
                 text: isBot ? "BOT" : "PLAYER",
-                ink: isBot ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright,
+                ink: isBot ? DarkFantasyTheme.ladderName : DarkFantasyTheme.goldBright,
                 height: height,
                 dot: isBot ? nil : DarkFantasyTheme.success
             )
