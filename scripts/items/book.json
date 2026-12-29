@@ -16,7 +16,7 @@
 },
 "stamina": {
 "title": "Stamina",
-"titleRu": "Мера",
+"titleRu": "Выносливость",
 "level": 1
 },
 "hexbones": {
@@ -41,7 +41,7 @@
 },
 "hexbound": {
 "title": "Hexbound",
-"titleRu": "Hexbound",
+"titleRu": "Связанный",
 "level": 1
 },
 "the-four": {
@@ -112,11 +112,6 @@
 "forty-years": {
 "title": "Forty Years",
 "titleRu": "Сорок лет",
-"level": 1
-},
-"church-of-the-last-blow": {
-"title": "Church of the Last Blow",
-"titleRu": "Церковь Последнего Удара",
 "level": 1
 },
 "the-night-feeders": {
@@ -261,7 +256,7 @@
 },
 "snirk-the-merchant": {
 "title": "Snirk, the Merchant",
-"titleRu": "Снирк, торговец",
+"titleRu": "Шнырк, торговец",
 "level": 1
 },
 "rix-the-scavenger": {
@@ -713,5 +708,10 @@
 "title": "What He Was Preparing For",
 "titleRu": "К чему он готовился",
 "level": 50
+},
+"necro-priest": {
+"title": "Necro Priest",
+"titleRu": "Некрожрец",
+"level": 10
 }
 }

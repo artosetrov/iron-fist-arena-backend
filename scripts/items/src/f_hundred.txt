@@ -79,7 +79,7 @@ L: The harpoon is still in her. He held on to it to the end.
 E: Ulf, the harpooner. She dived, he did not let go. She climbed, he did not let go. She breathed the mist that stops clocks, and he is therefore, strictly speaking, still not letting go. The scales were shed on the ice, all round a man-sized gap.
 Л: Гарпун до сих пор в ней. Он держался до конца.
 Р: Ульф, гарпунщик. Она ныряла, он не отпускал. Взлетала, не отпускал. Дохнула туманом, который останавливает часы, так что, строго говоря, он и сейчас не отпустил. Чешуя сброшена на лёд, вокруг пустого места размером с человека.
-@fallen_ninth_candle|abyss|forty|hundred|frozen-abyss,church-of-the-last-blow|wpn_frostbite_staff,fallen_candlecap
+@fallen_ninth_candle|abyss|forty|hundred|frozen-abyss,glacier-edge|wpn_frostbite_staff,fallen_candlecap
 L: She prayed one man out of the ice. The Lich corrected the list.
 E: Mirelle, a priestess. Nine nights, nine candles, and on the ninth a man coughed and walked out to the boat. The Lich is a clerk at heart. The number on the shelf has to be right. He crossed out one line and wrote in another, and blew out the candle to save wax.
 Л: Она отмолила у льда одного человека. Лич поправил список.
