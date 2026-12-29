@@ -36,6 +36,8 @@ import { checkDuelGo, OUTLINE_ID, outlineOf } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
 import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
+import { LIVE_MATCH_TIMEOUT_MS, liveInfo, liveView, openLive } from '@/lib/game/live-duel'
+import { isOnline } from '@/lib/game/live-presence'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
@@ -111,6 +113,10 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * `rematch_of` (the match just lost by a hair to this same arena rival) opens
  * today's free rematch: an ordinary arena fight that costs nothing
  * (lib/game/free-rematch.ts). Refused with 409 rather than charged for.
+ * `live: true` (with `challenge_id` or `friend_code`, when the app has just seen
+ * the rival in the game) opens the same duel with a chair kept for him: he may
+ * sit down and throw his own dice (lib/game/live-duel.ts, /pvp/live/*). The
+ * answer then carries `live`, and the duel is fought through /pvp/live/*.
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -165,6 +171,7 @@ export async function POST(req: NextRequest) {
       friend_code,
       deed_session_id,
       rematch_of,
+      live: wantsLiveRaw,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -205,6 +212,10 @@ export async function POST(req: NextRequest) {
     // The hero's own copy: he has no row of his own (lib/game/deed-duel.ts).
     const isOutline = isDeed && opponent_id === OUTLINE_ID
 
+    // Fought live when the rival sits down, against his shadow when he doesn't:
+    // the duel a challenge or a friend's link opens anyway (lib/game/live-duel.ts).
+    const asksLive = wantsLiveRaw === true && (isChallenge || isFriendly)
+
     // Today's free rematch of a duel lost by a hair: an arena fight, only free.
     const rematchOf = typeof rematch_of === 'string' && rematch_of.length > 0 ? rematch_of : null
     if (rematchOf && !(matchKind === 'ranked' && (opponentType === 'pvp' || opponentType === 'bot'))) {
@@ -231,7 +242,7 @@ export async function POST(req: NextRequest) {
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
-      pvpWins: true, pvpLosses: true, referralCode: true,
+      pvpWins: true, pvpLosses: true, referralCode: true, lastActiveAt: true,
     } as const
 
     // For PvP mode, defender is a real character row. For bot / dungeon_boss,
@@ -266,6 +277,9 @@ export async function POST(req: NextRequest) {
     if (opponentType === 'pvp' && !defender) {
       return NextResponse.json({ error: 'Opponent not found' }, { status: 409 })
     }
+    // A chair is kept only for somebody who is in the game right now: nobody
+    // waits half a minute for a hero whose app is shut.
+    const wantsLive = asksLive && !!found && isOnline(found.lastActiveAt, Date.now())
     if (defender && sameOwner(attacker, defender)) {
       console.warn(`[pvp] self-farm blocked on match start: user ${user.id}, ${character_id} vs ${opponent_id}`)
       return selfFarmResponse()
@@ -569,7 +583,8 @@ export async function POST(req: NextRequest) {
             : generateBotCombatStats(opponent_id, attackerStats, attacker.pvpWins + attacker.pvpLosses)
 
     const now = new Date()
-    const timeoutAt = new Date(now.getTime() + MATCH_TIMEOUT_MS)
+    // Two fighters take their time by turns: a live duel may run longer.
+    const timeoutAt = new Date(now.getTime() + (wantsLive ? LIVE_MATCH_TIMEOUT_MS : MATCH_TIMEOUT_MS))
 
     // Dice combat (DICE_RUNES_DESIGN.md) — snapshot both fighters' dice, runes
     // and per-strike hit at match start; the whole duel then runs on this
@@ -646,6 +661,8 @@ export async function POST(req: NextRequest) {
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView
+    // A chair for the rival: until he sits down, or doesn't, nobody throws for him.
+    if (wantsLive) openLive(diceState, now.getTime())
     const interactiveActives = { dice: diceState }
 
     const { match, newStamina } = await prisma.$transaction(async (tx) => {
@@ -866,7 +883,9 @@ export async function POST(req: NextRequest) {
       stamina: { current: newStamina, max: attacker.maxStamina },
       // Dice combat replaced active slots; kept empty for older clients' decoders.
       actives: { p1: [], p2: [] },
-      dice: publicView(diceState),
+      dice: wantsLive ? liveView(diceState, 'p') : publicView(diceState),
+      // A live duel: the chairs and the clocks (GET /pvp/live/state). Absent otherwise.
+      ...(wantsLive ? { live: { ...liveInfo(diceState, 'p', Date.now()), over: null } } : {}),
       // Null unless the monster stands above the hero: { levels, hero_blow, boss_blow } in percent.
       level_gap: levelGapView(gap),
       rune_info: runeInfoFor(loadoutP, loadoutO),

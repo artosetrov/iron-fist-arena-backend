@@ -149,6 +149,8 @@ struct DiceBattleView: View {
                             race: vm.curtainRace,
                             isShut: vm.shutCurtain != nil,
                             stageReady: { vm.table?.isStaged == true },
+                            holds: { vm.curtainHolds },
+                            arrived: { vm.defenderProfile },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
                             onDone: { vm.curtainOpened() }
@@ -159,6 +161,14 @@ struct DiceBattleView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .allowsHitTesting(false)
                     }
+                }
+
+                // A live duel waits for the rival on the shut curtain: who is awaited,
+                // the fuse, one way out (`LiveDuelWait.swift`).
+                if vm.liveWait != nil {
+                    LiveDuelWaitOverlay(vm: vm, onBareScreen: !vm.prefers3DTable)
+                        .transition(.opacity)
+                        .zIndex(16)
                 }
 
                 // The rotten greens fly over the cards; a tomato stays until the next throw.
@@ -223,7 +233,8 @@ struct DiceBattleView: View {
 
                 if confirmLeave {
                     DuelLeaveConfirm(
-                        isUnrated: vm.friendCode != nil || vm.deedSessionId != nil,
+                        isUnrated: vm.isUnrated,
+                        leavesShadow: vm.sitsAtFarSeat,
                         onLeave: { confirmLeave = false; vm.forfeit() },
                         onStay: { confirmLeave = false }
                     )
@@ -235,7 +246,9 @@ struct DiceBattleView: View {
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
-            .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking }
+            .animation(.easeOut(duration: MotionConstants.normal), value: vm.liveWait)
+            // In a live duel somebody is waiting, and the server's clock runs on.
+            .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking && !vm.isLive }
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
             GeometryReader { proxy in
@@ -970,6 +983,9 @@ struct DiceBattleView: View {
 
     private var phaseLabel: String {
         if vm.awaitingThrow { return "YOUR THROW" }
+        // A live duel: who waits for whom.
+        if vm.awaitingRival { return "RIVAL CHOOSES" }
+        if vm.rivalReady, vm.phase.isDeciding { return "RIVAL READY" }
         switch vm.phase {
         case .intro: return "ROLLING…"
         case .decide: return vm.hasActed ? "LOCKED IN" : "YOUR MOVE"

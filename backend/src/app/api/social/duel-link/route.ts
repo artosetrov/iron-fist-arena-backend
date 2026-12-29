@@ -3,13 +3,16 @@ import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isReferralCodeLike, normalizeReferralCode } from '@/lib/game/tutorial'
+import { isOnline } from '@/lib/game/live-presence'
 
 /**
  * GET /api/social/duel-link?code=ABCD2345 — whose duel link this is.
  *
  * Public: the landing page (hexboundapp.com/duel/<code>) shows the hero before
  * the visitor has the game. Signed in, the answer also carries the hero's id
- * (what /pvp/match/start needs) and whether the hero is the caller's own.
+ * (what /pvp/match/start needs), whether the hero is the caller's own, and
+ * whether the hero is in the game right now: then the duel can be fought live
+ * (lib/game/live-duel.ts).
  */
 export async function GET(req: NextRequest) {
   try {
@@ -25,7 +28,10 @@ export async function GET(req: NextRequest) {
 
     const hero = await prisma.character.findUnique({
       where: { referralCode: normalizeReferralCode(raw as string) },
-      select: { id: true, userId: true, characterName: true, class: true, level: true, avatar: true, maxHp: true },
+      select: {
+        id: true, userId: true, characterName: true, class: true, level: true, avatar: true, maxHp: true,
+        lastActiveAt: true,
+      },
     })
     if (!hero) return NextResponse.json({ error: 'This duel link is not valid' }, { status: 404 })
 
@@ -39,7 +45,10 @@ export async function GET(req: NextRequest) {
     if (!user) return NextResponse.json({ hero: card })
 
     return NextResponse.json({
-      hero: { ...card, id: hero.id, max_hp: hero.maxHp, is_own: hero.userId === user.id },
+      hero: {
+        ...card, id: hero.id, max_hp: hero.maxHp, is_own: hero.userId === user.id,
+        online: isOnline(hero.lastActiveAt, Date.now()),
+      },
     })
   } catch (error) {
     console.error('GET /api/social/duel-link error:', error)

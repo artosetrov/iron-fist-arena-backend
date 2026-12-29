@@ -97,6 +97,7 @@
 		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
 		D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000000 /* VictoryEmblem.swift */; };
 		7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E13A5F21003693406B79FF /* DuelStands.swift */; };
+		0D37F927F6498E4C2DC1903C /* LiveDuelWait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */; };
 		D0E1A11500000000000000B1 /* NestDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1A11500000000000000B2 /* NestDropView.swift */; };
 		D0E1A11500000000000000A1 /* DuelHalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1A11500000000000000A2 /* DuelHalls.swift */; };
 		D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000004E /* DuelExplosion.metal */; };
@@ -106,6 +107,7 @@
 		874BFED47DB0897668DF2763 /* PortraitFramesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */; };
 		91C56FAA9A154EDC06C60989 /* PortraitFrameArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05F0DEDC90C5006D408D25C /* PortraitFrameArt.swift */; };
 		1877FA6305FD5ACC8B79793C /* DiceCombatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */; };
+		3811F49E32381B1F1DD63282 /* LiveDuelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA40B0EF27E37A86475BC49 /* LiveDuelModels.swift */; };
 		773F108CBDC5C58CAB39A2AA /* DiceDieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B3CE48144F0CED031CB818 /* DiceDieView.swift */; };
 		B4281D818CDDF139ADD47D23 /* DiceForgedLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9C5847420EF0BB572C1119 /* DiceForgedLabels.swift */; };
 		9D4DC9EE936B81D0F770F640 /* DiceChoiceModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B55D082BC59D5C738A00CAAD /* DiceChoiceModal.swift */; };
@@ -146,6 +148,7 @@
 		077118977CC731268E612611 /* hit_rogue_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 24090127D9B899EB94AB3CF2 /* hit_rogue_3.caf */; };
 		078686F87EDE5E48CEDB9486 /* HubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */; };
 		078686F8A1B2C3D4E5F6A7B8 /* HubBannerCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */; };
+		42D87F0E0A687E69D8F2EF9F /* LiveCallBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBE9F73FC0BAA3598D203ED /* LiveCallBanner.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* ConsumableCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* ConsumableCatalog.swift */; };
 		0B58867E1D94FBCA4EEB8006 /* DailyLoginPopupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E971F241AD9E751E06B942 /* DailyLoginPopupViewModel.swift */; };
 		0B58867E1D94FBCA4EEB8007 /* DailyLoginDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC84A62ED896D7BFE13A0592 /* DailyLoginDetailView.swift */; };
@@ -414,6 +417,7 @@
 		686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B4BDE312B412B655B4901 /* InventoryViewModel.swift */; };
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
 		D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */; };
+		13CCC313F2348410CDDDF78B /* LiveDuelCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34557636339307E2CCE8FFB /* LiveDuelCenter.swift */; };
 		6B3AA0AE4FC179DBECC75D9C /* battle_start.caf in Resources */ = {isa = PBXBuildFile; fileRef = FC77CC6E25A2848F71E8C5C2 /* battle_start.caf */; };
 		6BABCB454266D18FDAA57772 /* footstep_wood.caf in Resources */ = {isa = PBXBuildFile; fileRef = D4557A9628595902AF088B03 /* footstep_wood.caf */; };
 		6CD62A87D50EC73FA010F9FA /* IntroFilmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77652C9FE7EBA66EE8BDC30 /* IntroFilmView.swift */; };
@@ -940,6 +944,7 @@
 		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
 		D5E1B1A57100000000000000 /* VictoryEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VictoryEmblem.swift; sourceTree = "<group>"; };
 		F4E13A5F21003693406B79FF /* DuelStands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStands.swift; sourceTree = "<group>"; };
+		933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDuelWait.swift; sourceTree = "<group>"; };
 		D0E1A11500000000000000B2 /* NestDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NestDropView.swift; sourceTree = "<group>"; };
 		D0E1A11500000000000000A2 /* DuelHalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelHalls.swift; sourceTree = "<group>"; };
 		D5E1B1A5700000000000004E /* DuelExplosion.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DuelExplosion.metal; sourceTree = "<group>"; };
@@ -949,6 +954,7 @@
 		29995C6CE63AB05A7E0558F7 /* PortraitFramesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFramesViewModel.swift; sourceTree = "<group>"; };
 		F05F0DEDC90C5006D408D25C /* PortraitFrameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitFrameArt.swift; sourceTree = "<group>"; };
 		791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceCombatModels.swift; sourceTree = "<group>"; };
+		BCA40B0EF27E37A86475BC49 /* LiveDuelModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDuelModels.swift; sourceTree = "<group>"; };
 		B8B3CE48144F0CED031CB818 /* DiceDieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceDieView.swift; sourceTree = "<group>"; };
 		9F9C5847420EF0BB572C1119 /* DiceForgedLabels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceForgedLabels.swift; sourceTree = "<group>"; };
 		B55D082BC59D5C738A00CAAD /* DiceChoiceModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceChoiceModal.swift; sourceTree = "<group>"; };
@@ -1145,6 +1151,7 @@
 		EFA36D1BE3CB4FC8E81328C4 /* DragonLair.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DragonLair/DragonLair.metal; sourceTree = "<group>"; };
 		44e83640753af3d064cd2dda /* ChallengeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeService.swift; sourceTree = "<group>"; };
 		D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelLink.swift; sourceTree = "<group>"; };
+		B34557636339307E2CCE8FFB /* LiveDuelCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDuelCenter.swift; sourceTree = "<group>"; };
 		4548EC844F00904DF207ED30 /* ItemRarity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRarity.swift; sourceTree = "<group>"; };
 		4599C5B23903A3CEB334E06E /* AvatarImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImageView.swift; sourceTree = "<group>"; };
 		FAAD309C547F4863B22F6A49 /* LargeHeroPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeHeroPortrait.swift; sourceTree = "<group>"; };
@@ -1273,6 +1280,7 @@
 		F5090232855A4D5E552270AC /* LibraryPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPreviewView.swift; sourceTree = "<group>"; };
 		E462C9CC6939F05672ABEC63 /* ItemCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCollectionView.swift; sourceTree = "<group>"; };
 		81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubBannerCards.swift; sourceTree = "<group>"; };
+		3DBE9F73FC0BAA3598D203ED /* LiveCallBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCallBanner.swift; sourceTree = "<group>"; };
 		81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		8295F58FEE8531E138102511 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		8295F58FEE8531E138102512 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
@@ -2318,6 +2326,7 @@
 				D5E1B1A5700000000000005A /* DuelCrowd.swift */,
 				D5E1B1A57100000000000000 /* VictoryEmblem.swift */,
 				F4E13A5F21003693406B79FF /* DuelStands.swift */,
+				933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */,
 				D0E1A11500000000000000B2 /* NestDropView.swift */,
 				D0E1A11500000000000000A2 /* DuelHalls.swift */,
 				D5E1B1A5700000000000004E /* DuelExplosion.metal */,
@@ -2416,6 +2425,7 @@
 				D9E867F52B861525354D0709 /* BattlePreloader.swift */,
 				44e83640753af3d064cd2dda /* ChallengeService.swift */,
 				D0E11A6C2F4B4C0E9A7D1202 /* DuelLink.swift */,
+				B34557636339307E2CCE8FFB /* LiveDuelCenter.swift */,
 				F7A5811B35D2599327C7F9CE /* CharacterService.swift */,
 				3890414A062272EB010CBAE9 /* CombatEngine.swift */,
 				E7B9B469AFD9966B84710379 /* DailyLoginService.swift */,
@@ -2679,6 +2689,7 @@
 				856E7A78889F34AC701C87F8 /* LivingCityView.swift */,
 				2F7A10C4E5B84D0C9A61F004 /* NPCTalk.swift */,
 				81E2A337A1B2C3D4E5F6A7B8 /* HubBannerCards.swift */,
+				3DBE9F73FC0BAA3598D203ED /* LiveCallBanner.swift */,
 				81E2A337BA5EDD13AC2FF2F3 /* HubView.swift */,
 				D8E46B20C184654286C13C40 /* StanceSelectorDetailView.swift */,
 				ED9C9599BC7FEA09D41E975A /* StanceSelectorViewModel.swift */,
@@ -2728,6 +2739,7 @@
 				D35CE70A0000000000000001 /* DescentModels.swift */,
 				00010FCAE2BA5A78E7D1F77F /* InteractiveCombatModels.swift */,
 				791E23AD4C70D6725D134F33 /* DiceCombatModels.swift */,
+				BCA40B0EF27E37A86475BC49 /* LiveDuelModels.swift */,
 				D1CE100C0DE0000000000A02 /* DiceLook.swift */,
 				D1CE100C0DE0000000000F02 /* DiceRunePower.swift */,
 				00010FCAE2BA5A78E7D1F780 /* InteractiveStanceBonuses.swift */,
@@ -3482,6 +3494,7 @@
 				CSVW0001BLD000000000001 /* CharacterSelectionViewModel.swift in Sources */,
 				69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */,
 				D0E11A6C2F4B4C0E9A7D1201 /* DuelLink.swift in Sources */,
+				13CCC313F2348410CDDDF78B /* LiveDuelCenter.swift in Sources */,
 				FF8A6609F9A15BDE7717A743 /* ButtonStyles.swift in Sources */,
 				92770A80367263C6EF378362 /* CardStyles.swift in Sources */,
 				85C24BBCD5A6445D0A756627 /* ForgedKit.swift in Sources */,
@@ -3500,6 +3513,7 @@
 				1A7DF9C3B54B8D9F9E96C63D /* CombatDetailView.swift in Sources */,
 				14CC2B9AC158AE1764C87592 /* InteractiveCombatModels.swift in Sources */,
 				1877FA6305FD5ACC8B79793C /* DiceCombatModels.swift in Sources */,
+				3811F49E32381B1F1DD63282 /* LiveDuelModels.swift in Sources */,
 				773F108CBDC5C58CAB39A2AA /* DiceDieView.swift in Sources */,
 				B4281D818CDDF139ADD47D23 /* DiceForgedLabels.swift in Sources */,
 				9D4DC9EE936B81D0F770F640 /* DiceChoiceModal.swift in Sources */,
@@ -3511,6 +3525,7 @@
 				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
 				D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */,
 				7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */,
+				0D37F927F6498E4C2DC1903C /* LiveDuelWait.swift in Sources */,
 				D0E1A11500000000000000B1 /* NestDropView.swift in Sources */,
 				D0E1A11500000000000000A1 /* DuelHalls.swift in Sources */,
 				D5E1B1A5700000000000004F /* DuelExplosion.metal in Sources */,
@@ -3711,6 +3726,7 @@
 				e2214c5621af0460d2b7f457 /* BuildingUnlockCatalog.swift in Sources */,
 				8e785342b263d673c6feaef8 /* BuildingUnlockCeremony.swift in Sources */,
 				078686F8A1B2C3D4E5F6A7B8 /* HubBannerCards.swift in Sources */,
+				42D87F0E0A687E69D8F2EF9F /* LiveCallBanner.swift in Sources */,
 				078686F87EDE5E48CEDB9486 /* HubView.swift in Sources */,
 				51E2F782E669CC65903D964A /* InventoryService.swift in Sources */,
 				686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */,

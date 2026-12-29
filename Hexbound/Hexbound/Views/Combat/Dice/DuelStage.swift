@@ -178,6 +178,12 @@ struct DuelCurtainIntro: View {
     var isShut = false
     /// The 3D table is on the stage behind the curtain.
     var stageReady: () -> Bool = { true }
+    /// A live duel waits for the rival: the curtain stays shut on the player's own
+    /// card, and the rival's card comes in when he sits down (`LiveDuelWait.swift`).
+    var holds: () -> Bool = { false }
+    /// Whoever sat down, as the table now knows him (this view's own `enemy` is
+    /// the one it was opened with).
+    var arrived: () -> FighterProfile? = { nil }
     /// Where each portrait sits, in window coordinates (read once the curtain parts).
     let portraitFrame: (DuelSide) -> CGRect?
     /// The cards have landed on the portraits: show the real ones under them.
@@ -202,6 +208,8 @@ struct DuelCurtainIntro: View {
     @State private var cardImages: [DuelSide: UIImage] = [:]
     @State private var vsImage: UIImage?
     @State private var origin: CGPoint = .zero
+    /// The width the cards were drawn at, for one drawn again.
+    @State private var lastCardWidth: CGFloat = 0
 
     /// The beats, in seconds.
     private static let parts = 1.15, flyAt = 1.55, done = 2.35
@@ -264,12 +272,13 @@ struct DuelCurtainIntro: View {
 
     /// Cards and VS drawn once, with their shadows baked in.
     @MainActor
-    private func prepare(cardWidth cw: CGFloat) {
-        guard !reduceMotion, !isShut else { return }
+    private func prepare(cardWidth cw: CGFloat, only: DuelSide? = nil, enemyNow: FighterProfile? = nil) {
+        guard !reduceMotion, !isShut, cw > 0 else { return }
+        lastCardWidth = cw
         // The fighters come on as the arched, framed portraits they'll be in
         // the fight, not as gate cards: what lands is what stays (Art, 2026-12-21).
-        for side in [DuelSide.player, .enemy] {
-            guard let profile = side == .player ? player : enemy else { continue }
+        for side in [DuelSide.player, .enemy] where only == nil || only == side {
+            guard let profile = side == .player ? player : (enemyNow ?? enemy) else { continue }
             let renderer = ImageRenderer(content:
                 DuelFighterCard(
                     side: side,
@@ -294,6 +303,7 @@ struct DuelCurtainIntro: View {
             renderer.scale = UIScreen.main.scale
             cardImages[side] = renderer.uiImage
         }
+        guard only == nil else { return }
         let vs = ImageRenderer(content: DescentInkedTitle(text: "VS", font: DarkFantasyTheme.depthTitle).padding(16))
         vs.scale = UIScreen.main.scale
         vsImage = vs.uiImage
@@ -302,6 +312,7 @@ struct DuelCurtainIntro: View {
     private func play() async {
         if reduceMotion {
             try? await Task.sleep(for: .seconds(0.4))
+            await waitWhileHeld()
             onLand()
             onDone()
             return
@@ -320,6 +331,7 @@ struct DuelCurtainIntro: View {
         await PerfTrace.waitForCalmMainThread(maxWait: 1.5)
         SFXManager.shared.play(.battleStart)
         if isShut {
+            await waitWhileHeld()
             withAnimation(.easeInOut(duration: 0.85)) { open = true }
             try? await Task.sleep(for: .seconds(0.85))
             onDone()
@@ -328,6 +340,12 @@ struct DuelCurtainIntro: View {
         try? await Task.sleep(for: .seconds(0.1))
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { cardsIn = true }
         try? await Task.sleep(for: .seconds(0.12))
+        // A live duel: my card stands alone until the rival has sat down.
+        if await waitWhileHeld() {
+            // He is known better now than when the curtain fell (his frame, his
+            // hall): his card is drawn again before it flies in.
+            prepare(cardWidth: lastCardWidth, only: .enemy, enemyNow: arrived())
+        }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.74)) { enemyIn = true }
         try? await Task.sleep(for: .seconds(Self.parts - 0.27))
         withAnimation(.easeInOut(duration: 0.85)) { open = true }
@@ -362,6 +380,16 @@ struct DuelCurtainIntro: View {
         }
         land()
         onDone()
+    }
+
+    /// Holds the shut curtain while a live duel waits. True if it waited at all.
+    @discardableResult
+    private func waitWhileHeld() async -> Bool {
+        guard holds() else { return false }
+        while holds(), !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return true
     }
 
     /// The flown card goes and the real portrait comes, in the same frame.
@@ -877,8 +905,18 @@ private struct DuelBannerAsh: View {
 struct DuelLeaveConfirm: View {
     /// The fight has no rating at stake (a place beyond the wall): only the fight is lost.
     var isUnrated = false
+    /// A live duel left from the far seat: nothing is lost by leaving, the hero's
+    /// shadow fights it out.
+    var leavesShadow = false
     let onLeave: () -> Void
     let onStay: () -> Void
+
+    private var message: String {
+        if leavesShadow { return "Your shadow fights on in your place. The result will come by mail." }
+        return isUnrated
+            ? "Leaving counts as a defeat: the fight is lost and pays nothing."
+            : "Leaving counts as a defeat: you lose rating and get no reward."
+    }
 
     var body: some View {
         ZStack {
@@ -886,13 +924,11 @@ struct DuelLeaveConfirm: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onStay)
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("Leave the Fight?")
+                Text(leavesShadow ? "Leave the Table?" : "Leave the Fight?")
                     .font(DarkFantasyTheme.section)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text(isUnrated
-                     ? "Leaving counts as a defeat: the fight is lost and pays nothing."
-                     : "Leaving counts as a defeat: you lose rating and get no reward.")
+                Text(message)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)

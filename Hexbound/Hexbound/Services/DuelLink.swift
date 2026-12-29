@@ -46,12 +46,14 @@ struct DuelLinkHero: Decodable, Equatable, Sendable {
     let avatar: String?
     let maxHp: Int?
     let isOwn: Bool?
+    /// He is in the game right now: the duel can be fought live. Nil from an older server.
+    let online: Bool?
 
     // `class` is a Swift keyword; the other names follow convertFromSnakeCase.
     enum CodingKeys: String, CodingKey {
         case id, characterName
         case characterClass = "class"
-        case level, avatar, maxHp, isOwn
+        case level, avatar, maxHp, isOwn, online
     }
 
     var classEnum: CharacterClass { CharacterClass(rawValue: characterClass) ?? .warrior }
@@ -116,7 +118,8 @@ private struct DuelLinkPrompt: ViewModifier {
                 "\(rival?.characterName ?? "A Rival") Calls You Out",
                 isPresented: Binding(get: { rival != nil }, set: { if !$0 { rival = nil } }),
                 medal: .flag,
-                message: "Lv.\(rival?.level ?? 1) \(rival?.classEnum.displayName ?? ""). You both fight on even stats. No rating or gold at stake.",
+                message: "Lv.\(rival?.level ?? 1) \(rival?.classEnum.displayName ?? ""). You both fight on even stats. No rating or gold at stake."
+                    + (rival?.online == true ? " They are in the city right now: you will call them to the table and fight live." : ""),
                 actions: [
                     ForgedDialogAction(title: "Fight") { fight() },
                     .cancel("Not Now"),

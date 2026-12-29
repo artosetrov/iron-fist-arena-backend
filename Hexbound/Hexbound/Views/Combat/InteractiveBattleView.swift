@@ -1184,6 +1184,7 @@ struct InteractiveBattleRouteView: View {
     var rival: DuelRivalHint? = nil
     var attackerHp: Int? = nil
     var defenderHp: Int? = nil
+    var live: LiveDuelEntry? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1217,6 +1218,7 @@ struct InteractiveBattleRouteView: View {
                     friendCode: friendCode,
                     deedSessionId: deedSessionId,
                     rematchOf: rematchOf,
+                    liveEntry: live,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1229,6 +1231,12 @@ struct InteractiveBattleRouteView: View {
         }
         .onDisappear {
             vm?.cancel()
+        }
+        // While a duel is on the screen nobody calls the hero to another table.
+        .task {
+            LiveDuelCenter.shared.fightOpened()
+            defer { LiveDuelCenter.shared.fightClosed() }
+            while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
         }
         .navigationBarBackButtonHidden(true)
     }
@@ -1341,7 +1349,12 @@ struct InteractiveBattleRouteView: View {
                 appState.pendingClassicFightOpponentId = oppId
             }
         case .error(let message):
-            appState.showToast("Match failed", subtitle: message, type: .error)
+            if let note = vm.exitNote {
+                // A live duel that did not come to a fight: nothing failed.
+                appState.showToast(note.title, subtitle: note.subtitle, type: .info)
+            } else {
+                appState.showToast("Match failed", subtitle: message, type: .error)
+            }
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         default:
             break

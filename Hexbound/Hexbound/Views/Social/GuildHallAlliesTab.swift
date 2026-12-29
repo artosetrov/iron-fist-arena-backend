@@ -84,7 +84,9 @@ extension GuildHallDetailView {
                 }
 
                 Button {
-                    _ = vm.sendChallenge(targetId: friend.id)
+                    _ = vm.sendChallenge(targetId: friend.id, rival: DuelRivalHint(
+                        name: friend.characterName, level: friend.level,
+                        characterClass: friend.classEnum, avatar: friend.avatar))
                     appState.showToast(
                         "Challenge Sent",
                         subtitle: "\(friend.characterName) has 24h to respond",

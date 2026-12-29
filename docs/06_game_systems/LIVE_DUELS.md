@@ -1,0 +1,129 @@
+# Live duels
+
+2026-12-29. Art, after sending a duel link to another player: "the fight is not in real time. I would like it in real time when the player is online; the call to fight comes up as a widget on the main screen, under the hero's widget where the other widgets are; there has to be a screen where you wait for the rival."
+
+Until now both duels between players, a challenge and a friend's duel by link, were fought against the server's hand: whoever opened the duel threw for himself, the server threw for the other one, and the other one read a letter afterwards. A live duel is the same duel with both players at the table.
+
+Not tried on two phones yet. See *What is not checked*.
+
+## What the player sees
+
+1. **Calling somebody out.** A challenge (profile, conversation, Guild Hall) or a friend's link, as before. If the one called is in the game right now:
+   - a challenge: the sender is taken to the duel's shut curtain, "Calling Daria", with a fuse of 45 seconds and one button, Stop Waiting (the challenge stays in the mail for 24 hours, as always);
+   - a friend's link: the duel opens at once and its curtain waits, "Waiting for Daria", 30 seconds, with one button, Fight the Shadow Now.
+2. **The call.** On the hub of the one called, under the hero's widget and before every other banner: who calls, what is at stake, a fuse burning down, Fight and Not Now (`LiveCallBanner`). On any other screen it comes down on the ribbon with a Fight button. War drums and a heavy tap when it comes.
+3. **Sitting down.** Fight opens the duel. On the curtain of the one who waited the rival's card flies in beside his own, a gong, and the curtain parts for both.
+4. **The round.** Both throw their own dice. Each may make the round's one change, and it stays hidden from the rival until the clash. The ribbon by the round's number says who waits for whom: RIVAL READY when he has said FIGHT first, RIVAL CHOOSES when you have. The turn's fifteen seconds run as in any duel against a player.
+5. **The end.** The same finale and the same result screen for both, each from his own side.
+
+Nobody is ever left waiting for somebody who is gone:
+
+| What happens | What the duel does |
+|---|---|
+| The one called is not in the game | No chair is kept. The duel is fought against his shadow at once, as before. |
+| He does not sit down in 30 s, or says Not Now | His shadow takes the chair. The owner fights on, live rules, no waiting. |
+| A fighter lets a round's time run out | The round is fought with what stood. The next one is short (20 s). |
+| The far seat lets two rounds run out in a row, or gets up | His shadow fights on. He reads the result in the mail. |
+| The owner of the table lets two rounds run out, or leaves | The duel is his loss, as for anyone who leaves a duel. The other one sees a win. |
+
+"Shadow" is the server's hand, the same one that has always fought for an absent player.
+
+## What does not change
+
+The match is the one `/pvp/match/start` opens. Its kind, its stakes and its pay are untouched:
+
+- a challenge still moves the rating and pays both, the sender still pays the stamina;
+- a friend's duel is still even sides with nothing at stake;
+- the combat rules are `dice.ts`, the same file. A live round fought with the same dice and the same choices gives the same result as a round fought alone (`tests/lib/live-duel.test.ts`, "the engine fought alone").
+
+"Live" only says who throws for the far seat.
+
+## How it works
+
+No socket and no new table: the apps ask, and the duel's own row is the call.
+
+**Who is in the game.** While the hero is free (no duel on the screen) the app calls `POST /pvp/live/presence` every 5 seconds (`every_ms` in the answer sets it). It marks `characters.last_active_at`; a hero seen in the last 15 seconds is "in the game". The answer names the calls that ring for him.
+
+**The chair.** `/pvp/match/start` with `live: true` (the app sends it for every challenge and every friend's duel) keeps a chair when the rival is in the game: the duel's dice state gets `live` (`LiveDuel` in `live-duel.ts`). It is the state the routes read, the state the presence call finds, and the state `/pvp/dice/*` refuses with `LIVE_MATCH`.
+
+**The seats.** Whoever opened the duel is `p`, the owner. The one called is `o`, the far seat. Every answer is read from the caller's own seat: he is always "the player" in it (`publicView(state, seat)`), so the app's duel screen draws both seats with the same code.
+
+**A round.** `act` stores a change for the caller alone; a reroll is thrown at once with the seat's own seed, so it cannot be asked for twice. `lock` is FIGHT. When both have locked, or the round's deadline has passed, the round is fought once and written once, in the record `/pvp/match/complete` has always read. Deadlines are checked by whoever asks next (`runClock`); nothing runs on a timer.
+
+**The end.** Either fighter's app may settle: `/pvp/match/complete` from the far seat settles in the owner's name, for the same pay, and each reads his own side at `/pvp/live/result`.
+
+### The numbers (`live-duel.ts`, `live-presence.ts`)
+
+| | |
+|---|---|
+| In the game after a presence call | 15 s |
+| The app's presence call | every 5 s |
+| A challenge rings | 45 s |
+| A chair is kept | 30 s |
+| First round | 50 s |
+| A round | 45 s |
+| The round after one somebody missed | 20 s |
+| Rounds in a row before a fighter is gone | 2 |
+| A live duel's whole time | 20 min |
+
+### Routes
+
+| | |
+|---|---|
+| `POST /pvp/live/presence` | "I am here". Who calls me, and what became of a challenge I wait on |
+| `POST /pvp/live/join` | The far seat sits down |
+| `POST /pvp/live/decline` | The far seat says not now: the shadow sits |
+| `POST /pvp/live/solo` | The owner stops waiting: the shadow sits |
+| `GET /pvp/live/state` | The table from my seat (shape of `/pvp/match/start`) |
+| `POST /pvp/live/act` | The round's one change, hidden until the clash |
+| `POST /pvp/live/lock` | FIGHT |
+| `GET /pvp/live/round` | What became of a round |
+| `POST /pvp/live/leave` | The far seat gets up: the shadow fights on |
+| `POST /pvp/live/result` | How it ended, from my seat |
+
+Shapes: `docs/03_backend_and_api/API_REFERENCE.md`, *Live duels*.
+
+## Files
+
+**Server**
+
+| | |
+|---|---|
+| `lib/game/live-duel.ts` | The rules: chairs, hidden changes, FIGHT, the clock, the shadow. Touches nothing but the state it is given |
+| `lib/game/live-presence.ts` | Who is in the game, whose call rings |
+| `lib/game/live-table.ts` | One request against a live duel: load, clock, move, write once, answer |
+| `lib/game/dice-record.ts` | The round's record, one builder for both kinds of duel |
+| `app/api/pvp/live/*` | The ten routes |
+| `lib/game/dice.ts` | `publicView` / `previewFaces` take a seat; `resolveRound` can be told the far seat's change has landed |
+| `app/api/pvp/match/start` | `live: true` |
+| `app/api/pvp/match/complete` | The far seat may settle |
+
+**App**
+
+| | |
+|---|---|
+| `Models/LiveDuelModels.swift` | The contract |
+| `Services/LiveDuelCenter.swift` | Presence, the calls that ring, Fight and Not Now; the root's clock |
+| `Views/Hub/LiveCallBanner.swift` | The call on the hub |
+| `Views/Combat/Dice/LiveDuelWait.swift` | The wait on the curtain, the fuse |
+| `Views/Combat/Dice/DiceBattleViewModel.swift` | The duel itself: *Live duel* sections. Three calls differ from a duel fought alone |
+| `Views/Combat/Dice/DuelStage.swift` | The curtain holds (`holds`) |
+
+A screen comes to a live duel in one of three ways: it opens the duel itself (`challengeId` / `friendCode`, the server says whether a chair is kept), it sits down at a table (`LiveDuelEntry.join`), or it waits for an answer to a challenge it sent (`LiveDuelEntry.call`).
+
+## Pictures without a server
+
+`DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the wait at the curtain both ways, the rival sitting down, RIVAL READY.
+
+## What is not checked
+
+- **Two phones.** Nothing here was played by two people. The server's rules are covered by tests (`tests/lib/live-duel.test.ts`, `tests/api/pvp-live.test.ts`, `match-start-live.test.ts`, the far seat in `match-settle-limits.test.ts`). The app's side has no tests of its own: it was never run against the server.
+- **Feel of the clocks.** 45 seconds a round is a guess that leaves room for the last round's blows, the throw and the fifteen seconds to choose. If rounds get cut short on a slow phone, raise `ROUND_MS`.
+- **Load.** Every player in the game asks once in 5 seconds: one row read, three small queries. At today's numbers that is nothing; with thousands online it is the first thing to look at (`every_ms` slows every app down without a release).
+
+## Left for later
+
+- A call that reaches a player whose app is shut: a push. Today only somebody with the game open is called.
+- Emotes at the table (the prototype's "throw a tomato").
+- Telling the one called at once when a challenge's sender stops waiting. Today his call rings on until its fuse burns out.
+- Arena fights stay as they are: against the rival's shadow.
