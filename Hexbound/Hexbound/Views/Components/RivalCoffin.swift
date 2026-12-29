@@ -156,6 +156,8 @@ struct RivalCoffin: View {
     var start: Date?
     /// The ceremony has played: the clock stands on the last frame.
     var isOver = false
+    /// The pictures of `DuelPreviewView` hold it at a moment.
+    var held: Double? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -194,7 +196,7 @@ struct RivalCoffin: View {
     }
 
     private var clocked: some View {
-        let isStill = isOver || reduceMotion
+        let isStill = isOver || reduceMotion || held != nil
         return TimelineView(.animation(paused: start == nil || isStill)) { timeline in
             scene(CoffinLook(t: moment(timeline.date, isStill: isStill)))
         }
@@ -203,6 +205,7 @@ struct RivalCoffin: View {
     }
 
     private func moment(_ now: Date, isStill: Bool) -> Double {
+        if let held { return held }
         guard let start else { return 0 }
         return isStill ? CoffinBeat.end : min(CoffinBeat.end, max(0, now.timeIntervalSince(start)))
     }
