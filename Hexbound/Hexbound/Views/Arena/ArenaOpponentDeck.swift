@@ -29,6 +29,7 @@ protocol ArenaRival {
     var pvpWins: Int { get }
     var pvpLosses: Int { get }
     var odds: RivalOdds? { get }
+    var isBot: Bool? { get }
 }
 
 extension Opponent: ArenaRival {}
@@ -313,8 +314,8 @@ struct ArenaDeckCard: View {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
-                // 6. A bot or a living player, on the frame's lower rail.
-                OwnerTag(isBot: opponent.isBot)
+                // 6. A bot's eye, on the frame's lower rail.
+                BotEye(isBot: opponent.isBot, size: 34)
                     .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
@@ -324,7 +325,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName)\(OwnerTag.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(BotEye.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -378,6 +379,8 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // The deck's card has only the eye; a profile says it on its own line.
+            if onClose != nil, opponent.isBot == true { BotEyeNote() }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)

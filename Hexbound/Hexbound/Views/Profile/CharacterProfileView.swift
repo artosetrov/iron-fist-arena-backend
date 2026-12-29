@@ -171,16 +171,9 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
-        if profile.id != appState.currentCharacter?.id, let isBot = profile.isBot {
-            VStack(spacing: LayoutConstants.spaceXS) {
-                OwnerTag(isBot: isBot, height: 28)
-                Text(isBot ? "One of Kazzar's own, not a living player." : "A living player.")
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, LayoutConstants.screenPadding)
-            .accessibilityElement(children: .combine)
+        if profile.isBot == true {
+            BotEyeNote(size: 44)
+                .padding(.horizontal, LayoutConstants.screenPadding)
         }
 
         // What he wears, by name: what a player buys has to be seen.

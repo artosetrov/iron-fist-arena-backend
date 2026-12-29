@@ -274,27 +274,47 @@ struct ForgedTag: View {
 
 // MARK: - Who stands behind a hero
 
-/// BOT for the arena's own fighters, PLAYER for the living (Art, 2026-12-28).
-/// Nothing when the server did not say.
-struct OwnerTag: View {
+/// The sign of a bot: an eye drowned in blue blood, He Who Remembers plays for him
+/// (Art, 2026-12-29; it replaced the words BOT and PLAYER). A living player wears
+/// no sign, and nothing is drawn when the server did not say. The sign is not
+/// self-evident: `meaning` stands beside it on the profile and in the arena's STATS.
+struct BotEye: View {
     let isBot: Bool?
-    var height: CGFloat = 26
+    var size: CGFloat = 30
+
+    static let meaning = "The blood does the fighting. Not a living player."
 
     /// For VoiceOver, after the name.
     static func spoken(_ isBot: Bool?) -> String {
-        isBot.map { $0 ? ", bot" : ", player" } ?? ""
+        isBot == true ? ", bot" : ""
     }
 
     var body: some View {
-        if let isBot {
-            ForgedTag(
-                text: isBot ? "BOT" : "PLAYER",
-                ink: isBot ? DarkFantasyTheme.ladderName : DarkFantasyTheme.goldBright,
-                height: height,
-                dot: isBot ? nil : DarkFantasyTheme.success
-            )
-            .accessibilityHidden(true)
+        if isBot == true {
+            Image(decorative: "icon-bot-eye")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 2, y: 1)
         }
+    }
+}
+
+/// The eye with what it means, in words.
+struct BotEyeNote: View {
+    var size: CGFloat = 30
+
+    var body: some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            BotEye(isBot: true, size: size)
+            Text(BotEye.meaning)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Bot. \(BotEye.meaning)")
     }
 }
 
