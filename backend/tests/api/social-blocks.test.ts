@@ -133,4 +133,16 @@ describe("the arena's own fighter", () => {
     ties.push({ id: 'old', userId: 'ann', friendId: 'bot', status: 'accepted' })
     expect(await friend('ann', 'remove', 'bot')).toBe(200)
   })
+
+  it('gives back a request sent to him before', async () => {
+    ties.push({ id: 'old', userId: 'ann', friendId: 'bot', status: 'pending' })
+    expect(await friend('ann', 'remove', 'bot')).toBe(200)
+    expect(ties).toHaveLength(0)
+  })
+
+  it("does not let anyone wipe a request sent to him by 'remove': that is a decline", async () => {
+    ties.push({ id: 'in', userId: 'bad', friendId: 'ann', status: 'pending' })
+    expect(await friend('ann', 'remove', 'bad')).toBe(404)
+    expect(ties).toHaveLength(1)
+  })
 })

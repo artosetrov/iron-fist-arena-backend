@@ -52,6 +52,8 @@ struct MatchHistory: Codable, Identifiable {
     var isWin: Bool { won }
     /// A starter bot (`npc_…`): it has no hero behind it, so no profile, letters or duels.
     var isBotOpponent: Bool { opponent.id.hasPrefix("npc_") }
+    /// Somebody can answer a request, a letter or a challenge.
+    var hasLivingOpponent: Bool { !isBotOpponent && opponent.isBot != true }
     var createdAt: String { playedAt }
 
     var timeAgo: String {
