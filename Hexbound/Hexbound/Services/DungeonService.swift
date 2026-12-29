@@ -304,7 +304,9 @@ final class DungeonService {
     /// the drops the server rolls.
     func listDungeons() async -> [DungeonInfo]? {
         guard let result: DungeonListResponse = try? await APIClient.shared.get(
-            APIEndpoints.dungeonsList
+            APIEndpoints.dungeonsList,
+            // The trophies' chances are the hero's own.
+            params: ["character_id": appState.currentCharacter?.id].compactMapValues { $0 }
         ), !result.dungeons.isEmpty else { return nil }
         let tables = result.lootTables ?? []
         return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })

@@ -1137,10 +1137,12 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       goldReward > 0 && !isChallengeMatch
         ? afterCommit('guild gold_earned', incrementGuildChallenge(prisma, 'gold_earned', goldTotal), undefined)
         : Promise.resolve(),
-      // The challenger learns how their challenge went (the old accept wrote
-      // the same mail).
-      isChallengeMatch && defender
-        ? afterCommit('challenge mail', createBattleResultMail(prisma, {
+      // Every fight between two heroes writes to both (battle-mail.ts), the
+      // promise the empty Letters screen makes. The dice table kept it only for
+      // challenges, and no arena report had arrived since (QA 2026-12-28). Whoever
+      // just fought gets his letter read; the other learns he was attacked.
+      isPvp && !isDeedMatch && defender
+        ? afterCommit('battle mail', createBattleResultMail(prisma, {
             winnerId: attackerWon ? attacker.id : defender.id,
             loserId: attackerWon ? defender.id : attacker.id,
             winnerName: attackerWon ? attacker.characterName : defender.characterName,
@@ -1149,7 +1151,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
             loserAvatar: attackerWon ? defender.avatar : attacker.avatar,
             winnerClass: attackerWon ? attacker.class : defender.class,
             loserClass: attackerWon ? defender.class : attacker.class,
-            fightType: 'challenge',
+            fightType: isChallengeMatch ? 'challenge' : isRevengeMatch ? 'revenge' : 'arena',
+            readBy: isChallengeMatch ? undefined : attacker.id,
             matchId: match.id,
             totalTurns: combat_log.length,
             winnerRatingBefore: attackerWon ? attacker.pvpRating : defender.pvpRating,

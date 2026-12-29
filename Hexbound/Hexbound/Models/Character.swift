@@ -21,6 +21,8 @@ struct Character: Codable, Identifiable {
     var maxHp: Int
     var currentStamina: Int
     var maxStamina: Int
+    /// The moment the next point of stamina counts from (server clock); nil from an older server.
+    var lastStaminaUpdate: String?
     var pvpRating: Int
     var pvpWins: Int
     var pvpLosses: Int
@@ -75,6 +77,7 @@ struct Character: Codable, Identifiable {
         case maxHp
         case currentStamina
         case maxStamina
+        case lastStaminaUpdate
         case pvpRating
         case pvpWins
         case pvpLosses
@@ -185,6 +188,25 @@ struct Character: Codable, Identifiable {
     var hpPercentage: Double {
         guard maxHp > 0 else { return 0 }
         return Double(currentHp) / Double(maxHp)
+    }
+
+    var staminaSince: Date? {
+        get { lastStaminaUpdate.flatMap { try? Date($0, strategy: Self.serverTime) } }
+        set { lastStaminaUpdate = newValue?.formatted(Self.serverTime) }
+    }
+
+    private static let serverTime = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+
+    /// Adds the points that came by `now`, and moves the clock by whole points as the
+    /// server does (`calculateCurrentStamina`). False when none has come.
+    @discardableResult
+    mutating func regainStamina(now: Date, secondsPerPoint: TimeInterval) -> Bool {
+        guard currentStamina < maxStamina, let since = staminaSince, secondsPerPoint > 0 else { return false }
+        let points = Int(now.timeIntervalSince(since) / secondsPerPoint)
+        guard points > 0 else { return false }
+        currentStamina = min(maxStamina, currentStamina + points)
+        staminaSince = since.addingTimeInterval(TimeInterval(points) * secondsPerPoint)
+        return true
     }
 
     var staminaPercentage: Double {

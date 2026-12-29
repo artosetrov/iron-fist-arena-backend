@@ -181,7 +181,7 @@ struct LivingPreviewView: View {
         let trophies = [("Rusty Oath Ring", "ring", "rare", 25.0), ("Iron Longsword", "weapon", "uncommon", 20), ("Warden Plate", "chest", "epic", 10)]
         return DungeonWakeOffer(
             lap: DungeonLap(dungeonId: dungeonId, lap: 1, slain: 10, isAsleep: true, wakesFree: false, wakesAt: nil, paidWakeUsed: false),
-            price: .init(gold: 1632, gems: 40), pityPoints: 5,
+            price: .init(gold: 1632, gems: 40), pityPoints: 5, fightStamina: 10,
             trophies: trophies.enumerated().map { place, t in
                 .init(floor: place + 3, name: t.0, type: t.1, rarity: t.2, imageKey: nil, imageUrl: nil, isFound: place == 1, chance: t.3)
             }

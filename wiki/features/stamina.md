@@ -31,7 +31,7 @@ Consuming routes (call internal stamina lib, not the HTTP route):
 
 ### Business logic
 
-- `backend/src/lib/game/stamina.ts` — lazy-regen calculator (reads `lastStaminaUpdate`, credits regen on access), spend guards, refill cost resolver
+- `backend/src/lib/game/stamina.ts` — lazy-regen calculator (reads `lastStaminaUpdate`, credits regen on access, hands back `since`, the moment to store with it; the app ticks from the same moment: `StaminaClock` in `HexboundApp.swift`), spend guards, refill cost resolver
 - `backend/src/lib/game/balance.ts` → `STAMINA` (costs + regen rate), `STAMINA_REFILL_DR` (cost curve + daily cap), `GEM_COSTS.STAMINA_REFILL`, `staminaRefillGemCost()` helper
 
 ### Prisma models touched

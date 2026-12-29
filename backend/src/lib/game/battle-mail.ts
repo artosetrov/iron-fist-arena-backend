@@ -33,6 +33,11 @@ export interface BattleMailParams {
   loserRatingAfter: number
   loserGold: number
   loserXp: number
+  /**
+   * The fighter who has just played this fight himself: his letter arrives read,
+   * a record and not news, so the Letters badge does not count his own fights.
+   */
+  readBy?: string
 }
 
 const SENDER_NAME_MAP: Record<BattleMailFightType, string> = {
@@ -67,6 +72,7 @@ export async function createBattleResultMail(
     fightType, matchId, totalTurns,
     winnerRatingBefore, winnerRatingAfter, winnerGold, winnerXp,
     loserRatingBefore, loserRatingAfter, loserGold, loserXp,
+    readBy,
   } = params
 
   const senderName = SENDER_NAME_MAP[fightType]
@@ -123,7 +129,7 @@ export async function createBattleResultMail(
           recipients: {
             create: {
               characterId: winnerId,
-              isRead: false,
+              isRead: winnerId === readBy,
               isClaimed: false,
             },
           },
@@ -142,7 +148,7 @@ export async function createBattleResultMail(
           recipients: {
             create: {
               characterId: loserId,
-              isRead: false,
+              isRead: loserId === readBy,
               isClaimed: false,
             },
           },

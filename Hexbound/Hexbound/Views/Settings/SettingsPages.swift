@@ -318,7 +318,7 @@ struct SettingsGraphicsPage: View {
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceMS)
-        .background { Image("settings-key-tall").resizable() }
+        .background { Image(decorative: "settings-key-tall").resizable() }
     }
 
     /// Which sky hangs over the city and the land outside its wall: the hour's
@@ -354,7 +354,7 @@ struct SettingsGraphicsPage: View {
         .padding(LayoutConstants.spaceMS)
         .background {
             // The plate is taller than it was forged: its rim keeps its width.
-            Image("settings-key-tall")
+            Image(decorative: "settings-key-tall")
                 .resizable(capInsets: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20), resizingMode: .stretch)
         }
         .colorMultiply(vm.graphics.weather ? DarkFantasyTheme.machineLit : DarkFantasyTheme.machineAsleep)

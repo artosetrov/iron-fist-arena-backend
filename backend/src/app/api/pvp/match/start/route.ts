@@ -660,7 +660,7 @@ export async function POST(req: NextRequest) {
 
       const attackerUpdate: Record<string, unknown> = {
         currentStamina: staminaAfter,
-        lastStaminaUpdate: now,
+        lastStaminaUpdate: lockedSt.since,
       }
       if (!skipStaminaGate && lockedHasFree) {
         attackerUpdate.freePvpToday = lockedFreeUsed + 1

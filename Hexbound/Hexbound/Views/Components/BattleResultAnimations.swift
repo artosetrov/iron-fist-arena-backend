@@ -2,6 +2,10 @@ import SwiftUI
 
 extension BattleResultCardView {
     func runAnimationSequence() {
+        // Back from the hero's screen ("Spend Points") the card appears again. It has
+        // told its story: a second run hid the rewards and never showed them (QA 2026-12-28).
+        guard !rewardsStarted else { return }
+
         // Reset per-item reward visibility for staggered reveal
         goldItemVisible = false
         xpItemVisible = false

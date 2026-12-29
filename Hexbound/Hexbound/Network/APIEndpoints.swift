@@ -171,6 +171,7 @@ enum APIEndpoints {
     // MARK: - Daily Login
     static let dailyLogin = "/api/daily-login"
     static let dailyLoginClaim = "/api/daily-login/claim"
+    static let milestones = "/api/milestones"
 
     // MARK: - Leaderboard
     static let leaderboard = "/api/leaderboard"

@@ -30,6 +30,17 @@ export function minFightHp(maxHp: number): number {
   return Math.ceil(maxHp * MIN_FIGHT_HP_FRACTION)
 }
 
+/**
+ * HP when max HP changes (gear on or off, stat points, talents, a level): the
+ * share stays. A hero left at 30% who buys armour is still at 30% of the new
+ * maximum. The old number kept as it was put him under the gate, so the armour
+ * he bought shut the boss until he drank a potion (QA 2026-12-28).
+ */
+export function hpAtNewMax(currentHp: number, oldMaxHp: number, newMaxHp: number): number {
+  if (oldMaxHp <= 0 || oldMaxHp === newMaxHp) return Math.min(currentHp, newMaxHp)
+  return Math.min(newMaxHp, Math.ceil((Math.max(0, currentHp) * newMaxHp) / oldMaxHp))
+}
+
 /** HP a hero keeps after a fight: what the fight left, never under the gate. */
 export function restHpAfterFight(fightEndHp: number, maxHp: number): number {
   return Math.max(fightEndHp, minFightHp(maxHp), 0)

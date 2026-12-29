@@ -389,7 +389,7 @@ export async function POST(req: NextRequest) {
       const attackerUpdate: Record<string, unknown> = {
         ...baseAttackerUpdate,
         currentStamina: newStamina,
-        lastStaminaUpdate: now,
+        lastStaminaUpdate: lockedStaminaResult.since,
       }
       if (lockedHasFreePvp && !isRevenge) {
         attackerUpdate.freePvpToday = lockedFreePvpUsed + 1
@@ -803,7 +803,7 @@ async function resolveBotFight(
     const attackerUpdate: Record<string, unknown> = {
       ...baseAttackerUpdate,
       currentStamina: newStamina,
-      lastStaminaUpdate: now,
+      lastStaminaUpdate: lockedStaminaResult.since,
     }
     if (lockedHasFreePvp) {
       attackerUpdate.freePvpToday = lockedFreePvpUsed + 1

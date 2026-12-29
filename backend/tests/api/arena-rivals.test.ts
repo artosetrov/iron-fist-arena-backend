@@ -20,7 +20,20 @@ const { state, prismaMock } = vi.hoisted(() => {
       character: {
         findFirst: async () => ({ id: 'me' }),
         findUnique: async () => state.me,
-        findMany: async ({ take }: { take: number }) => state.others.slice(0, take),
+        // As Postgres answers it: the band, the order, then the first `take`.
+        findMany: async ({ where, orderBy, take }: {
+          where: { level?: { gte?: number; lte?: number; gt?: number; lt?: number } }
+          orderBy?: { level: 'asc' | 'desc' }
+          take: number
+        }) => {
+          const { gte = -Infinity, lte = Infinity, gt = -Infinity, lt = Infinity } = where.level ?? {}
+          const band = state.others.filter(({ level }) => {
+            const l = level as number
+            return l >= gte && l <= lte && l > gt && l < lt
+          })
+          if (orderBy) band.sort((a, b) => ((a.level as number) - (b.level as number)) * (orderBy.level === 'asc' ? 1 : -1))
+          return band.slice(0, take)
+        },
       },
       pvpMatch: { findMany: async () => state.foughtToday.map((userId) => ({ player2: { userId } })) },
     },
@@ -63,9 +76,22 @@ beforeEach(() => {
 describe('the arena\u2019s list', () => {
   it('puts a rival whose rated fights are over today behind the fresh ones of the hero\u2019s level range', async () => {
     state.others = [hero('near', 10), hero('b', 11), hero('c', 9), hero('d', 12), hero('e', 13), hero('f', 14)]
-    expect((await list()).map((o) => o.id)).toEqual(['near', 'b', 'c', 'd', 'e'])
+    expect((await list()).map((o) => o.id)).toEqual(['near', 'c', 'b', 'd', 'e'])
     state.foughtToday = ['near-user', 'near-user', 'near-user']
-    expect((await list()).map((o) => o.id)).toEqual(['b', 'c', 'd', 'e', 'f'])
+    expect((await list()).map((o) => o.id)).toEqual(['c', 'b', 'd', 'e', 'f'])
+  })
+
+  it('offers the nearest levels, not the lowest of the range', async () => {
+    // QA 2026-12-28: at level 10, five of level 3, with 9, 10 and 11 standing by.
+    state.me = { ...state.me, level: 10 }
+    state.others = Array.from({ length: 60 }, (_, i) => hero(`r${i}`, 1 + (i % 20)))
+    expect((await list()).map((o) => o.level).sort((a, b) => a - b)).toEqual([9, 9, 10, 10, 10])
+  })
+
+  it('goes outside the range for the nearest when it is empty', async () => {
+    state.me = { ...state.me, level: 40 }
+    state.others = Array.from({ length: 60 }, (_, i) => hero(`r${i}`, 1 + (i % 20)))
+    expect(new Set((await list()).map((o) => o.level))).toEqual(new Set([19, 20]))
   })
 
   it('still offers him when there is nobody else near the level', async () => {

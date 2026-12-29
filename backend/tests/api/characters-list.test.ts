@@ -63,7 +63,7 @@ describe('GET /api/characters', () => {
     prismaMock.$queryRaw.mockResolvedValue([baseCharacter])
     prismaMock.user.findUnique.mockResolvedValue({ gold: 123, gems: 7 })
     mockCalculateCurrentHp.mockResolvedValue({ hp: 45, updated: true })
-    mockCalculateCurrentStamina.mockResolvedValue({ stamina: 8, updated: true })
+    mockCalculateCurrentStamina.mockResolvedValue({ stamina: 8, updated: true, since: new Date('2026-03-12T00:00:00.000Z') })
   })
 
   it('still returns the hero list when regen persistence fails for a character', async () => {

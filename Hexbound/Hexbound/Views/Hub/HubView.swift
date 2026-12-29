@@ -276,7 +276,11 @@ struct HubView: View {
                 // The NPC quest moved from a full-width banner here to the
                 // right-rail medallion (2026-12-17: it covered the city).
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hudHeight = $0 }
+            // A banner that comes a second later slides the circles down; they used to jump.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                let isFirst = hudHeight == 0 || reduceMotion
+                withAnimation(isFirst ? nil : .easeInOut(duration: MotionConstants.normal)) { hudHeight = height }
+            }
             .modifier(GivesWayToGuide(away: isTalking))
             .zIndex(ZLayer.hud)
 
@@ -480,6 +484,7 @@ struct HubView: View {
             Task { await StoryStore.shared.load(for: appState.currentCharacter) }
             // Fetch tutorial quest state for NPC quest banner + building indicators
             if let charId = appState.currentCharacter?.id {
+                TutorialManager.shared.restoreQuests(characterId: charId)
                 Task {
                     // Fallback: if welcome gift was never claimed (tutorialStep == 0), claim it now
                     let tutorial = TutorialManager.shared

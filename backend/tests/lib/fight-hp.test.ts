@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MIN_FIGHT_HP_FRACTION, minFightHp, restHpAfterFight } from '@/lib/game/fight-hp'
+import { MIN_FIGHT_HP_FRACTION, hpAtNewMax, minFightHp, restHpAfterFight } from '@/lib/game/fight-hp'
 
 const API = join(__dirname, '../../src/app/api')
 const source = (route: string) => readFileSync(join(API, route), 'utf8')
@@ -22,6 +22,32 @@ describe('minFightHp', () => {
     expect(minFightHp(224)).toBe(68)
     expect(minFightHp(1)).toBe(1)
     expect(minFightHp(0)).toBe(0)
+  })
+})
+
+describe('hpAtNewMax', () => {
+  it('keeps the share when armour raises the maximum: the boss stays open', () => {
+    // QA 2026-12-28: 96 of 319 after a fight, then a cuirass and boots.
+    const hp = hpAtNewMax(96, 319, 513)
+    expect(hp).toBe(155)
+    expect(hp).toBeGreaterThanOrEqual(minFightHp(513))
+  })
+
+  it('never opens a gate that was shut, nor shuts one that was open', () => {
+    for (const oldMax of [170, 224, 319, 401]) {
+      for (const newMax of [150, 233, 356, 513]) {
+        expect(hpAtNewMax(minFightHp(oldMax), oldMax, newMax)).toBeGreaterThanOrEqual(minFightHp(newMax))
+        expect(hpAtNewMax(Math.floor(oldMax * 0.2), oldMax, newMax)).toBeLessThan(minFightHp(newMax))
+      }
+    }
+  })
+
+  it('stays inside the bar', () => {
+    expect(hpAtNewMax(319, 319, 200)).toBe(200)
+    expect(hpAtNewMax(319, 319, 513)).toBe(513)
+    expect(hpAtNewMax(0, 319, 513)).toBe(0)
+    expect(hpAtNewMax(300, 0, 200)).toBe(200)
+    expect(hpAtNewMax(96, 319, 319)).toBe(96)
   })
 })
 

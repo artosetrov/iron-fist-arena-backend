@@ -157,6 +157,7 @@ struct HexboundApp: App {
             // The gate arrival (portal P2) — over everything: the hero select →
             // hub switch happens under its veil. Its own step, like the others.
             let arrived = layered
+            .modifier(StaminaClock(appState: appState, cache: cache, isActive: scenePhase == .active))
             .overlay {
                 if let arrival = appState.gateArrival {
                     GateArrivalOverlay(arrival: arrival)
@@ -476,5 +477,50 @@ struct HexboundApp: App {
                 bootStage = nil
             }
         }
+    }
+}
+
+/// A point of stamina the moment it comes. The number stood still until the hero was
+/// loaded again, so the bar looked dead (QA 2026-12-28).
+private struct StaminaClock: ViewModifier {
+    let appState: AppState
+    let cache: GameDataCache
+    let isActive: Bool
+
+    private struct Tick: Equatable {
+        let heroId: String?
+        let stamina: Int?
+        let since: String?
+        let isActive: Bool
+    }
+
+    private var tick: Tick {
+        let hero = appState.currentCharacter
+        return Tick(heroId: hero?.id, stamina: hero?.currentStamina, since: hero?.lastStaminaUpdate, isActive: isActive)
+    }
+
+    private var serverNow: Date { Date().addingTimeInterval(-cache.serverTimeDelta) }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: tick) { old, new in
+                // Spent out of a full bar: the next point counts from now.
+                guard let hero = appState.currentCharacter, old.heroId == new.heroId, old.since == new.since,
+                      let before = old.stamina, before >= hero.maxStamina, hero.currentStamina < hero.maxStamina else { return }
+                appState.currentCharacter?.staminaSince = serverNow
+            }
+            .task(id: tick) { await waitForPoint() }
+    }
+
+    /// Sleeps until the next point is due and adds it; the changed number starts the next wait.
+    private func waitForPoint() async {
+        guard isActive, let hero = appState.currentCharacter, hero.currentStamina < hero.maxStamina,
+              let since = hero.staminaSince else { return }
+        let minutes = cache.gameConfig?.staminaRegenMinutes ?? AppConstants.staminaRegenMinutes
+        let perPoint = TimeInterval(max(1, minutes) * 60)
+        let wait = perPoint - serverNow.timeIntervalSince(since)
+        if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+        guard !Task.isCancelled else { return }
+        appState.currentCharacter?.regainStamina(now: serverNow, secondsPerPoint: perPoint)
     }
 }

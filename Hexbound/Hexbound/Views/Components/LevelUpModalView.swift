@@ -7,6 +7,7 @@ import SwiftUI
 // winged-sun crest, the metal of the new level's bracket (the hero-card ladder),
 // the player's hero as the illustration.
 // Server-authoritative fields used today: levelUpNewLevel, levelUpStatPoints.
+// The gold and gems of a milestone level come from `/api/milestones` (`levelUpGift`).
 // Building unlocks are derived from local unlock config crossed by the new level.
 // Keep this ceremony honest: do not surface extra reward rows unless the
 // backend actually returns them in the active claim/runtime contract.
@@ -321,7 +322,25 @@ struct LevelUpModalView: View {
                     color: DarkFantasyTheme.purple
                 )
             }
+
+            if let gift = appState.levelUpGift { giftRow(gift) }
         }
+    }
+
+    /// Gold and gems side by side: a line each made the card too tall for a small phone.
+    private func giftRow(_ gift: AppState.LevelGift) -> some View {
+        HStack(spacing: 0) {
+            if gift.gold > 0 {
+                RewardCardRow(icon: "icon-gold", value: "+\(gift.gold)", label: "")
+            }
+            if gift.gems > 0 {
+                RewardCardRow(icon: "icon-gems", value: "+\(gift.gems)", label: "", color: DarkFantasyTheme.cyan)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("A gift for the level: \(gift.gold) gold, \(gift.gems) gems"))
     }
 
     // MARK: - Unlock Section

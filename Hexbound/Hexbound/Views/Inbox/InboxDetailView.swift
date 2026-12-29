@@ -144,7 +144,7 @@ struct InboxDetailView: View {
             EmptyStateScene(
                 art: "empty-battles",
                 title: "No battle reports yet",
-                message: "Every Arena fight and duel sends you a report: the result, rating change, gold and XP. Duel challenges land here too.",
+                message: "Every Arena fight with another warrior sends you a report: the result, rating change, gold and XP. Duel challenges land here too.",
                 actionLabel: "Fight in the Arena",
                 action: openArena
             )

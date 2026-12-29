@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
         where: { id: character_id },
         data: {
           currentStamina: staminaResult.stamina - cost,
-          lastStaminaUpdate: new Date(),
+          lastStaminaUpdate: staminaResult.since,
         },
       })
 
