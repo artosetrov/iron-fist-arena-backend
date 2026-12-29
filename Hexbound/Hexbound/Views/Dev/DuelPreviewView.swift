@@ -780,13 +780,12 @@ struct DuelPreviewView: View {
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
-        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17,
+                                  characterClass: name == "guards-one" ? .warrior : name == "guards-two" ? .rogue : .mage, avatar: nil)
         hero.origin = .orc
         var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
-                                   characterClass: name == "broken" ? .tank : .mage, avatar: nil)
+                                   characterClass: name == "broken" || name == "guards-one" ? .tank : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
-        if name == "guards-one" { hero.characterClass = .warrior; rival.characterClass = .tank }
-        if name == "guards-two" { hero.characterClass = .rogue }
         // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
         hero.hall = halls?.0
