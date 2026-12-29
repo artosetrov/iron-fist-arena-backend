@@ -65,7 +65,7 @@ struct PremiumPurchaseView: View {
         .init(icon: "icon-gold", value: "+10%", label: "gold from battles",
               spoken: "10 percent more gold from arena fights, dungeons, Dungeon Rush and duels",
               light: DarkFantasyTheme.goldBright),
-        .init(icon: "icon-fights", value: "+2", label: "free fights a day",
+        .init(icon: "icon-fights", value: "+2", label: "free fights a\u{00A0}day",
               spoken: "5 free arena fights a day instead of 3", light: DarkFantasyTheme.hoardFire),
     ]
 
@@ -142,11 +142,6 @@ struct PremiumPurchaseView: View {
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
-                HoardRays(color: DarkFantasyTheme.goldBright)
-                    .frame(width: 760, height: 760)
-                    .rotationEffect(.degrees(turns ? 360 : 0))
-                    .opacity(0.5)
-                    .position(x: geo.size.width / 2, y: geo.size.height * 0.19)
             }
         }
         .ignoresSafeArea()
@@ -170,6 +165,13 @@ struct PremiumPurchaseView: View {
                             center: .center, startRadius: 0, endRadius: crown * 0.9
                         ))
                         .frame(width: crown * 1.8, height: crown * 1.8)
+                }
+                .background {
+                    HoardRays(color: DarkFantasyTheme.goldBright)
+                        .frame(width: 760, height: 760)
+                        .rotationEffect(.degrees(turns ? 360 : 0))
+                        .opacity(0.5)
+                        .accessibilityHidden(true)
                 }
                 .scaleEffect(hasArrived ? 1 : 0.7, anchor: .bottom)
             Text("Premium Pass")
@@ -196,7 +198,7 @@ struct PremiumPurchaseView: View {
                 .frame(width: chest, height: chest)
                 .background { light(DarkFantasyTheme.hoardAmethyst, radius: chest * 0.75) }
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                HStack(spacing: LayoutConstants.spaceXS) {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
                     Text("Up to")
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.hoardInk)
@@ -207,6 +209,7 @@ struct PremiumPurchaseView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 30, height: 30)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                 }
                 .lineLimit(1)
                 Text("gems a month")
