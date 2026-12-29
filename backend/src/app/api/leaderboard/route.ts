@@ -5,7 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 // W3.D5 — BAL-05 ladder: 8 tiers × 3 divisions + Master + GM + Challenger
 import { tierFromRating } from '@/lib/game/tier'
 import { getPvpLadderRanges } from '@/lib/game/live-config'
-import { RANKED_ACCOUNTS, RANKED_HEROES } from '@/lib/game/test-heroes'
+import { RANKED_ACCOUNTS, RANKED_HEROES, TEST_HERO_NAMES } from '@/lib/game/test-heroes'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 
@@ -19,13 +19,13 @@ const LEADERBOARD_CACHE_TTL = 60 * 1000 // 60 seconds
 async function placesOf(characterId: string) {
   const hero = await prisma.character.findUnique({
     where: { id: characterId },
-    select: { pvpRating: true, level: true, user: { select: { gold: true } } },
+    select: { characterName: true, pvpRating: true, level: true, user: { select: { gold: true } } },
   })
-  if (!hero) return null
+  if (!hero || TEST_HERO_NAMES.includes(hero.characterName)) return null
   const [rating, level, gold] = await Promise.all([
-    prisma.character.count({ where: { pvpRating: { gt: hero.pvpRating } } }),
-    prisma.character.count({ where: { level: { gt: hero.level } } }),
-    prisma.user.count({ where: { gold: { gt: hero.user.gold } } }),
+    prisma.character.count({ where: { ...RANKED_HEROES, pvpRating: { gt: hero.pvpRating } } }),
+    prisma.character.count({ where: { ...RANKED_HEROES, level: { gt: hero.level } } }),
+    prisma.user.count({ where: { ...RANKED_ACCOUNTS, gold: { gt: hero.user.gold } } }),
   ])
   return { rating: rating + 1, level: level + 1, gold: gold + 1 }
 }
