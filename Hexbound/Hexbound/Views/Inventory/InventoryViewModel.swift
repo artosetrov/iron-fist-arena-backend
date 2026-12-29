@@ -168,6 +168,13 @@ final class InventoryViewModel {
 
     // MARK: - Load
 
+    /// Back from the shop: what was bought and put on there is already on the hero.
+    /// The slot stood empty until the server answered again (QA 2026-12-28).
+    func catchUpWithBag() {
+        guard inFlightMutations == 0, !items.isEmpty, let bag = appState.cachedInventory else { return }
+        items = bag
+    }
+
     func loadInventory() async {
         // Serve cached inventory instantly if available
         if let cached = appState.cachedInventory, items.isEmpty {

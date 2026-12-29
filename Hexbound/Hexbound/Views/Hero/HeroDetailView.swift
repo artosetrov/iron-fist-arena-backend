@@ -190,6 +190,7 @@ struct HeroDetailView: View {
             }
             if characterVM == nil { characterVM = CharacterViewModel(appState: appState) }
             if inventoryVM == nil { inventoryVM = InventoryViewModel(appState: appState) }
+            inventoryVM?.catchUpWithBag()
             if chestVM == nil { chestVM = StashViewModel(appState: appState) }
             // The forge zone was written for this screen (upgrade + inventory)
             // and had never been entered from anywhere.
