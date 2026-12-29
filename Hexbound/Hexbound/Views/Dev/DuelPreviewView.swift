@@ -66,7 +66,7 @@ struct DuelPreviewView: View {
     @State private var title: TitlePose?
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
-    @State private var eyePage = false
+    @State private var bookPage: String?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -111,7 +111,7 @@ struct DuelPreviewView: View {
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
-            if eyePage { LoreLibraryView(opening: BotEye.page) }
+            if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -172,10 +172,19 @@ struct DuelPreviewView: View {
                     await hold("owners \(id)")
                 }
                 rival = nil
-                // The page is read from the live site.
-                eyePage = true
+                // The pages are read from the live site: the eye's, a wide picture, a figure of the game's own.
+                for page in [BotEye.page, "the-right-hand", "catacombs"] {
+                    bookPage = page
+                    await wait(10)
+                    await hold("owners page \(page)")
+                }
+                bookPage = nil
+                UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey)
+                await wait(1)
+                bookPage = BotEye.page
                 await wait(10)
-                await hold("owners page")
+                await hold("owners page in Russian")
+                UserDefaults.standard.set(GameLanguage.en.rawValue, forKey: GameLanguage.storageKey)
                 return stop("end")
             }
             if Self.scenes.contains("purse-low") {
