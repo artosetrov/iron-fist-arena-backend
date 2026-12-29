@@ -10,6 +10,7 @@
  * fresh process ("cold"), then median and p95 of PERF_RUNS warm answers and
  * the queries of one warm answer.
  */
+/// <reference types="vite/client" />
 import fs from 'node:fs'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { PrismaClient } from '@prisma/client'
@@ -43,7 +44,7 @@ prisma.$on('query', () => { queries += 1 })
 
 type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
 type Case = { name: string; call: () => Promise<Response>; before?: () => Promise<void> }
-type Row = { name: string; status: number; coldMs: number; coldQueries: number; medianMs: number; p95Ms: number; queries: number; bytes: number }
+type Row = { name: string; status: number; coldMs: number; coldQueries: number; medianMs: number; p95Ms: number; queries: number; bytes: number; error?: string }
 
 const request = (path: string, body?: unknown) =>
   new NextRequest(`http://bench.local/api/${path}`, {
@@ -52,8 +53,15 @@ const request = (path: string, body?: unknown) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
-const route = async (path: string, method: 'GET' | 'POST') =>
-  ((await import(`../../src/app/api/${path}/route.ts`)) as Record<string, Handler>)[method]
+// Every route file, loaded on first use (a plain `import()` with a variable only sees one folder deep).
+const routeFiles = import.meta.glob<Record<string, Handler>>('../../src/app/api/**/route.ts')
+const route = async (path: string, method: 'GET' | 'POST') => {
+  const load = routeFiles[`../../src/app/api/${path}/route.ts`]
+  if (!load) throw new Error(`no route file for ${path}`)
+  const handler = (await load())[method]
+  if (!handler) throw new Error(`${path} has no ${method}`)
+  return handler
+}
 
 const none = { params: Promise.resolve({}) }
 const quantile = (sorted: number[], q: number) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]
@@ -70,6 +78,10 @@ async function measure(test: Case): Promise<Row> {
   const row: Row = {
     name: test.name, status: first.status, coldMs: performance.now() - start, coldQueries: queries,
     medianMs: 0, p95Ms: 0, queries: 0, bytes: Buffer.byteLength(text),
+  }
+  if (first.status >= 400) {
+    row.error = text.slice(0, 160)
+    console.log(`[perf] ${test.name} answered ${first.status}: ${row.error}`)
   }
   for (let i = 0; i < 3; i++) { await test.before?.(); await (await test.call()).text() }
   const times: number[] = []
@@ -109,7 +121,7 @@ beforeAll(async () => {
   if ((await prisma.equipmentInventory.count({ where: { characterId: heroId } })) < 20) {
     const items = await prisma.item.findMany({ where: { itemLevel: { lte: 20 } }, select: { id: true }, take: 24 })
     await prisma.equipmentInventory.createMany({
-      data: items.map((item) => ({ characterId: heroId, itemId: item.id, upgradeLevel: 0, durability: 100, maxDurability: 100 })),
+      data: items.map((item: { id: string }) => ({ characterId: heroId, itemId: item.id, upgradeLevel: 0, durability: 100, maxDurability: 100 })),
     })
   }
 })
@@ -180,13 +192,65 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
     })
   }
 
+  // A whole fight, as the arena plays it: open, throw until one falls, settle.
+  const post = async (path: string, body: unknown) => {
+    queries = 0
+    const start = performance.now()
+    const answer = await (await route(path, 'POST'))(request(path, body), none)
+    const text = await answer.text()
+    return { ms: performance.now() - start, queries, status: answer.status, bytes: Buffer.byteLength(text), json: JSON.parse(text || '{}') }
+  }
+  type Sample = Awaited<ReturnType<typeof post>>
+  const fight: Record<string, Sample[]> = { 'POST pvp/match/start': [], 'POST pvp/dice/resolve': [], 'POST pvp/match/complete': [] }
+  try {
+    const list = await (await (await route('pvp/opponents', 'GET'))(request(`pvp/opponents?character_id=${heroId}`), none)).json()
+    const rivals: Array<{ id: string }> = list.opponents ?? []
+    const rival = rivals.find((r) => !r.id.startsWith('npc_')) ?? rivals[0]
+    if (!rival) throw new Error('the arena is empty')
+    const FIGHTS = Math.max(6, Math.round(RUNS / 2))
+    for (let i = 0; i < FIGHTS; i++) {
+      const hero = await prisma.character.findUniqueOrThrow({ where: { id: heroId }, select: { maxHp: true, maxStamina: true } })
+      await prisma.character.update({
+        where: { id: heroId },
+        data: { currentHp: hero.maxHp, lastHpUpdate: new Date(), currentStamina: hero.maxStamina, lastStaminaUpdate: new Date(), freePvpToday: 0 },
+      })
+      const opened = await post('pvp/match/start', { character_id: heroId, opponent_id: rival.id })
+      fight['POST pvp/match/start'].push(opened)
+      if (opened.status >= 400) throw new Error(`start answered ${opened.status}: ${JSON.stringify(opened.json).slice(0, 160)}`)
+      let round: number = opened.json.dice?.round ?? 1
+      for (let turn = 0; turn < 80; turn++) {
+        const thrown = await post('pvp/dice/resolve', { match_id: opened.json.match_id, round })
+        fight['POST pvp/dice/resolve'].push(thrown)
+        if (thrown.status >= 400) throw new Error(`resolve answered ${thrown.status}: ${JSON.stringify(thrown.json).slice(0, 160)}`)
+        if (thrown.json.match_finished) break
+        round = thrown.json.dice.round
+      }
+      const settled = await post('pvp/match/complete', { match_id: opened.json.match_id })
+      fight['POST pvp/match/complete'].push(settled)
+      if (settled.status >= 400) throw new Error(`complete answered ${settled.status}: ${JSON.stringify(settled.json).slice(0, 160)}`)
+    }
+  } catch (error) {
+    console.log(`[perf] the fight stopped: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  for (const [name, samples] of Object.entries(fight)) {
+    if (samples.length === 0) { rows.push({ name, status: 599, coldMs: 0, coldQueries: 0, medianMs: 0, p95Ms: 0, queries: 0, bytes: 0, error: 'never ran' }); continue }
+    const warm = (samples.length > 3 ? samples.slice(1) : samples)
+    const times = warm.map((x) => x.ms).sort((a, b) => a - b)
+    const counts = warm.map((x) => x.queries).sort((a, b) => a - b)
+    rows.push({
+      name, status: samples[samples.length - 1].status, coldMs: samples[0].ms, coldQueries: samples[0].queries,
+      medianMs: quantile(times, 0.5), p95Ms: quantile(times, 0.95), queries: quantile(counts, 0.5), bytes: samples[samples.length - 1].bytes,
+    })
+  }
+
   for (const test of cases) {
     try {
       rows.push(await measure(test))
     } catch (error) {
-      rows.push({ name: test.name, status: 599, coldMs: 0, coldQueries: 0, medianMs: 0, p95Ms: 0, queries: 0, bytes: 0 })
-      console.error(`[perf] ${test.name} threw`, error)
+      const message = error instanceof Error ? error.message.split('\n').filter(Boolean).slice(-1)[0] : String(error)
+      rows.push({ name: test.name, status: 599, coldMs: 0, coldQueries: 0, medianMs: 0, p95Ms: 0, queries: 0, bytes: 0, error: message })
+      console.log(`[perf] ${test.name} threw: ${message}`)
     }
   }
-  expect(rows.length).toBe(cases.length)
+  expect(rows.length).toBe(cases.length + 3)
 })

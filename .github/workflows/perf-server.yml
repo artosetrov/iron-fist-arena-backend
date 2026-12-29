@@ -84,7 +84,7 @@ jobs:
               npx vitest run --config vitest.perf.config.ts > direct.log 2>&1 || { tail -n 60 direct.log; exit 1; }
             PERF_OUT=lag.json PERF_DATABASE_URL="postgresql://postgres:bench@localhost:6543/bench_$side?connection_limit=5" \
               npx vitest run --config vitest.perf.config.ts > lag.log 2>&1 || { tail -n 60 lag.log; exit 1; }
-            grep -n "\[perf\]" direct.log | head -40 || true
+            grep -a "\[perf\]" direct.log | head -40 || true
             cd ../..
           done
 
