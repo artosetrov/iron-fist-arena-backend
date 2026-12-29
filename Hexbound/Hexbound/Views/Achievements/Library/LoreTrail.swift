@@ -164,7 +164,7 @@ struct LoreClue: Identifiable {
         LoreClue("the-right-hand", .spot("Beast Bones"), "The index finger is in the belly of the thing by the Ribs.", "Указательный в брюхе твари у Рёбер."),
         LoreClue("the-right-hand", .dragon, "Gather the whole hand and the dragon’s door will open.", "Собери кисть целиком, и дверь дракона откроется."),
         LoreClue("the-hexbone", .page("the-right-hand"), "Whoever gathers the hand gathers the bone.", "Кто соберёт кисть, соберёт и кость."),
-        LoreClue("the-two-bones", .page("the-right-hand"), "For attack they gather the Hexbone, five shards from five fingers.", "Для атаки собирают Кость Хексара, пять осколков из пяти пальцев."),
+        LoreClue("the-two-bones", .page("the-right-hand"), "For attack they gather Hexar’s Bone, five shards from five fingers.", "Для атаки собирают Кость Хексара, пять осколков из пяти пальцев."),
         LoreClue("the-dragons-door", .page("the-right-hand"), "Lay the whole hand in it, all five fingers, and the grate will rise.", "Вложи руку целиком, все пять пальцев, и решётка поднимется."),
         LoreClue("the-dragons-door", .dungeon("fungal_grotto"), "The middle one Mycora keeps in the grotto.", "Средний Микора держит в гроте."),
         LoreClue("the-dragons-door", .dungeon("scorched_mines"), "The ring finger works for Magroth in the mines.", "Безымянный работает на Магрота в шахтах."),
