@@ -21,6 +21,7 @@ import { levelGap, levelGapView, withLevelGap } from '@/lib/game/level-gap'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
 import { wornNest } from '@/lib/game/dice-nests'
+import { loadWornLook } from '@/lib/game/worn-look'
 import { facesBots, isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -226,7 +227,7 @@ export async function POST(req: NextRequest) {
     }
 
     const select = {
-      id: true, userId: true, characterName: true, class: true, origin: true,
+      id: true, userId: true, characterName: true, class: true, origin: true, gender: true,
       level: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
@@ -508,7 +509,7 @@ export async function POST(req: NextRequest) {
     const defenderSource = isOutline ? attacker.id : defender?.id
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO] = await Promise.all([
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO, wornP, wornO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defenderSource ? loadCombatCharacter(defenderSource) : Promise.resolve(null),
@@ -525,6 +526,9 @@ export async function POST(req: NextRequest) {
       opponentType === 'pvp' && defender && !isFriendly
         ? loadFightGear(prisma, isOutline ? attacker.id : defender.id)
         : Promise.resolve(null),
+      // What each is seen striking and guarding with: every kind of fight.
+      loadWornLook(prisma, attacker.id),
+      opponentType === 'pvp' && defenderSource ? loadWornLook(prisma, defenderSource) : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
     // Rush: buffs + artifacts change the hero's stats, and HP% carries over.
@@ -821,6 +825,8 @@ export async function POST(req: NextRequest) {
           hero_hall: wornHall(defender.heroHall, defender.level),
           // The nests round his dice: the other player sees them. Null = his hall's.
           dice_nest: wornNest(defender.diceNest),
+          worn: wornO,
+          gender: defender.gender,
           // The app marks a rival BOT or PLAYER.
           is_bot: isBotAccount(defender.user),
           max_hp: defenderStats.maxHp,
@@ -836,6 +842,8 @@ export async function POST(req: NextRequest) {
           frame: null as string | null, // bots and bosses wear no frame
           hero_hall: null as string | null, // nor a hall
           dice_nest: null as string | null,
+          worn: null, // and nobody knows what they wear
+          gender: null as string | null,
           // Null for monsters and the outline: nobody asks that of them.
           is_bot: opponentType === 'bot' ? true : (null as boolean | null),
           max_hp: defenderStats.maxHp,
@@ -859,6 +867,8 @@ export async function POST(req: NextRequest) {
         // Null = none worn: his own card shows his class's room.
         hero_hall: wornHall(attacker.heroHall, attacker.level),
         dice_nest: wornNest(attacker.diceNest),
+        worn: wornP,
+        gender: attacker.gender,
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },

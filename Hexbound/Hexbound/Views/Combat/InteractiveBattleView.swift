@@ -1707,8 +1707,8 @@ private struct MicroLogRow: View {
 /// The rim of a portrait tile. Arched duel tiles always get a painted frame (the
 /// standard one at least); other tiles keep the side-coloured ring with a gold
 /// edge (green you, red enemy). With a painted frame: the portrait is cut to the
-/// frame's window and the arch is drawn over it; a thin side-coloured line stays
-/// inside the window so YOU / ENEMY still reads at a glance.
+/// frame's window and the arch is drawn over it, and no coloured line inside (Art,
+/// 2026-12-29): you stand at the bottom, the enemy at the top with a red name.
 private struct DuelPortraitRim: ViewModifier {
     let shape: AnyShape
     let arched: Bool
@@ -1723,7 +1723,6 @@ private struct DuelPortraitRim: ViewModifier {
             content
                 // The frame's own window mask cuts the portrait (the arch shape is a
                 // little tighter than some windows and would leave a gap).
-                .overlay(shape.stroke(sideColor, lineWidth: 2.5).padding(2))
                 .clipped()
                 .portraitFrame(frameArt, tile: tile)
         } else {

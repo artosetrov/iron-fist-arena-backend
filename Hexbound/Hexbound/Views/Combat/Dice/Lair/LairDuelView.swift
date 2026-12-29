@@ -367,7 +367,8 @@ struct LairDuelView: View {
                 )
                 FocusPipsView(focus: vm.playerFocus, max: vm.focusMax,
                               spending: vm.pick == nil ? 0 : vm.setFaceCost,
-                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals)
+                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals,
+                              brims: vm.focusBrims[.player] ?? 0)
             }
             .frame(height: Self.healthRow)
             .allowsHitTesting(false)
