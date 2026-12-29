@@ -1,0 +1,108 @@
+name: Server speed
+
+# Real routes against a real Postgres, the branch next to main, on one machine.
+# Reads: docs/10_operations/PERFORMANCE.md
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Branch or commit to compare against
+        default: main
+  push:
+    branches: ['perf/**']
+    paths: ['backend/**', '.github/workflows/perf-server.yml']
+
+concurrency:
+  group: perf-server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Routes, before and after
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: bench
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGPASSWORD: bench
+      PERF_RUNS: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: head
+      - uses: actions/checkout@v5
+        with:
+          path: base
+          ref: ${{ inputs.base || 'main' }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Build both sides and fill their databases
+        run: |
+          for side in base head; do
+            # The bench itself is the branch's, so both sides are measured by one ruler.
+            if [ "$side" = base ]; then
+              rm -rf base/backend/tests/perf
+              cp -R head/backend/tests/perf base/backend/tests/perf
+              cp head/backend/vitest.perf.config.ts base/backend/vitest.perf.config.ts
+            fi
+            cd "$side/backend"
+            npm ci --no-audit --no-fund
+            npx prisma generate
+            psql -h localhost -U postgres -c "create database bench_$side" >/dev/null
+            export DATABASE_URL="postgresql://postgres:bench@localhost:5432/bench_$side"
+            export DIRECT_URL="$DATABASE_URL"
+            if ! npx prisma migrate deploy > migrate.log 2>&1; then
+              echo "::warning::$side: migrations do not apply to an empty database, the schema is pushed instead"
+              tail -n 15 migrate.log
+              psql -h localhost -U postgres -c "drop database bench_$side" -c "create database bench_$side" >/dev/null
+              npx prisma db push --skip-generate --accept-data-loss > push.log 2>&1 || { tail -n 30 push.log; exit 1; }
+            fi
+            for seed in prisma/seed.ts prisma/seeds/seed-passives-v2.ts prisma/seed-appearances.ts prisma/seed-consumable-items.ts prisma/seed-balance.ts prisma/seed-battle-pass.ts; do
+              [ -f "$seed" ] || continue
+              npx tsx "$seed" > seed.log 2>&1 || { echo "::warning::$side: $seed failed"; tail -n 5 seed.log; }
+            done
+            psql -h localhost -U postgres -d "bench_$side" -Atc "select 'rows: characters '||(select count(*) from characters)||', items '||(select count(*) from items)||', passive nodes '||(select count(*) from passive_nodes)||', dungeons '||(select count(*) from dungeons)"
+            cd ../..
+          done
+
+      - name: Measure
+        run: |
+          node head/backend/tests/perf/lagproxy.mjs 6543 5432 1 &
+          sleep 1
+          for side in base head; do
+            cd "$side/backend"
+            # Next to the database, then with a network hop of 2 ms there and back per query.
+            PERF_OUT=direct.json PERF_DATABASE_URL="postgresql://postgres:bench@localhost:5432/bench_$side?connection_limit=5" \
+              npx vitest run --config vitest.perf.config.ts > direct.log 2>&1 || { tail -n 60 direct.log; exit 1; }
+            PERF_OUT=lag.json PERF_DATABASE_URL="postgresql://postgres:bench@localhost:6543/bench_$side?connection_limit=5" \
+              npx vitest run --config vitest.perf.config.ts > lag.log 2>&1 || { tail -n 60 lag.log; exit 1; }
+            grep -n "\[perf\]" direct.log | head -40 || true
+            cd ../..
+          done
+
+      - name: Before and after
+        run: |
+          {
+            node head/backend/tests/perf/compare.mjs base/backend/lag.json head/backend/lag.json "Server speed, database 2 ms away (as in production)"
+            echo
+            node head/backend/tests/perf/compare.mjs base/backend/direct.json head/backend/direct.json "Server speed, database on the same machine"
+          } | tee perf-report.md >> "$GITHUB_STEP_SUMMARY"
+          cat perf-report.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-speed
+          path: |
+            perf-report.md
+            base/backend/*.json
+            head/backend/*.json
+            !**/package*.json
+            !**/tsconfig*.json
