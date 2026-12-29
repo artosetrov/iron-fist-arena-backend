@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Cut the bot's sign, the eye drowned in blue blood, into Assets.xcassets/HeroIcons.
+Cut the eye over a rival into Assets.xcassets/HeroIcons: the bot's, drowned in
+blue blood, or the living player's.
 
 The master is the raw Higgsfield PNG on flat green; job id and prompt:
 docs/08_prompts/HERO_ICONS_PROMPTS.md, "The bot's eye".
 
     pip install numpy pillow imagequant
-    python3 scripts/bot_eye_asset.py <master.png>
+    python3 scripts/bot_eye_asset.py <master.png>          # icon-bot-eye
+    python3 scripts/bot_eye_asset.py <master.png> living   # icon-living-eye
 """
 import os, sys, tempfile
 import numpy as np
@@ -14,7 +16,7 @@ from PIL import Image
 import imagequant
 from hero_icon_assets import OUT, cut, write
 
-NAME, POINTS = "icon-bot-eye", 48       # the largest it is drawn is 44 pt, on a profile
+POINTS = 48       # the largest it is drawn is 44 pt, on a profile
 
 
 def key_green(path):
@@ -25,7 +27,8 @@ def key_green(path):
     return Image.fromarray(np.dstack([rgb, alpha * 255]).round().astype(np.uint8), "RGBA")
 
 
-def main(master):
+def main(master, whose="bot"):
+    NAME = f"icon-{whose}-eye"
     folder = os.path.join(OUT, NAME + ".imageset")
     os.makedirs(folder, exist_ok=True)
     images = []
@@ -45,4 +48,4 @@ def main(master):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

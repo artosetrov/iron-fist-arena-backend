@@ -220,7 +220,7 @@ struct LeaderboardRowView: View {
                     }
                     // In the lower line: beside the name it takes a small phone's room for it.
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        if !isSelf, isBot == true { BotEye(isBot: true, size: 20).botEyeSpot() }
+                        if !isSelf, isBot != nil { BotEye(isBot: isBot, size: 20).botEyeSpot() }
                         Text(subline)
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.ladderSub)
@@ -361,9 +361,9 @@ struct LeaderboardPodium: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .monospacedDigit()
                     }
-                    // Its room is kept for all three when one of them is a bot, or
+                    // Its room is kept for all three when one of them has an eye, or
                     // his portrait would stand higher than the others'.
-                    if entries.prefix(3).contains(where: { $0.isBot == true }) {
+                    if entries.prefix(3).contains(where: { $0.isBot != nil }) {
                         BotEye(isBot: isMe ? nil : entry.isBot, size: 26)
                             .frame(width: 26, height: 26)
                             .botEyeSpot()

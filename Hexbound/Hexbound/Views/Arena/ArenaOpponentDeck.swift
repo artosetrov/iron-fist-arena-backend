@@ -135,7 +135,7 @@ struct ArenaOpponentDeck: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
                         .accessibilityActions {
-                            if opponent.isBot == true { Button("What the eye means") { appState.openBotEyePage() } }
+                            if opponent.isBot != nil { Button("What the eye means") { appState.openBotEyePage() } }
                         }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
@@ -323,7 +323,7 @@ struct ArenaDeckCard: View {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
-                // 6. A bot's eye, on the frame's lower rail.
+                // 6. The eye, a bot's or a living player's, on the frame's lower rail.
                 BotEyeButton(isBot: opponent.isBot, size: 34)
                     // On a card at the side a tap brings the card to the middle.
                     .allowsHitTesting(isCurrent)
@@ -391,7 +391,7 @@ struct ArenaVersusPanel: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // The deck's card has only the eye; a profile says it on its own line.
-            if onClose != nil, opponent.isBot == true { BotEyeNote() }
+            if onClose != nil, let isBot = opponent.isBot { BotEyeNote(isBot: isBot) }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)

@@ -276,26 +276,32 @@ struct ForgedTag: View {
 
 // MARK: - Who stands behind a hero
 
-/// The sign of a bot: an eye drowned in blue blood, He Who Remembers plays for him
-/// (Art, 2026-12-29; it replaced the words BOT and PLAYER). A living player wears
-/// no sign, and nothing is drawn when the server did not say. The sign is not
-/// self-evident: `meaning` stands beside it on the profile and in the arena's STATS.
+/// The sign over a rival. A bot: an eye drowned in blue blood, He Who Remembers
+/// plays for him. A living player: the same eye, alive, white and amber (Art,
+/// 2026-12-29; they replaced the words BOT and PLAYER). Nothing is drawn when the
+/// server did not say, nor on the player himself. The signs are not self-evident:
+/// `meaning` stands beside them on the profile and in the arena's STATS.
 struct BotEye: View {
     let isBot: Bool?
     var size: CGFloat = 30
 
-    static let meaning = "The blood does the fighting. Not a living player."
-    /// Its page in the Book (`book-full.json` on the site).
+    static func meaning(_ isBot: Bool) -> String {
+        isBot ? "The blood does the fighting. Not a living player."
+            : "There is white in the eye. A living player."
+    }
+    /// The page of both in the Book (`book-full.json` on the site): it opens with
+    /// "if there is no white left in the eye".
     static let page = "the-drowned-eye"
 
     /// For VoiceOver, after the name.
     static func spoken(_ isBot: Bool?) -> String {
-        isBot == true ? ", bot" : ""
+        guard let isBot else { return "" }
+        return isBot ? ", bot" : ", living player"
     }
 
     var body: some View {
-        if isBot == true {
-            Image(decorative: "icon-bot-eye")
+        if let isBot {
+            Image(decorative: isBot ? "icon-bot-eye" : "icon-living-eye")
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
@@ -321,23 +327,24 @@ struct BotEyeButton: View {
     @Environment(AppState.self) private var appState
 
     var body: some View {
-        if isBot == true {
+        if let isBot {
             let reach = max(size, LayoutConstants.touchMin)
             Button { appState.openBotEyePage() } label: {
-                BotEye(isBot: true, size: size)
+                BotEye(isBot: isBot, size: size)
                     .frame(width: reach, height: reach)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             // The finger's room is wider than the eye; the layout knows only the eye.
             .padding(-(reach - size) / 2)
-            .accessibilityLabel("Bot. What the eye means")
+            .accessibilityLabel(isBot ? "Bot. What the eye means" : "Living player. What the eye means")
         }
     }
 }
 
 /// The eye with what it means, in words. The whole line opens the Book.
 struct BotEyeNote: View {
+    let isBot: Bool
     var size: CGFloat = 30
 
     @Environment(AppState.self) private var appState
@@ -345,8 +352,8 @@ struct BotEyeNote: View {
     var body: some View {
         Button { appState.openBotEyePage() } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                BotEye(isBot: true, size: size)
-                Text(BotEye.meaning)
+                BotEye(isBot: isBot, size: size)
+                Text(BotEye.meaning(isBot))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.leading)
@@ -359,7 +366,7 @@ struct BotEyeNote: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Bot. \(BotEye.meaning)")
+        .accessibilityLabel("\(isBot ? "Bot" : "Living player"). \(BotEye.meaning(isBot))")
         .accessibilityHint("Opens the Book")
     }
 }
@@ -373,18 +380,18 @@ private struct BotEyeSpot: PreferenceKey {
 }
 
 private struct BotEyeOverRow: ViewModifier {
-    let isBot: Bool
+    let hasEye: Bool
     let reach: CGFloat
     @Environment(AppState.self) private var appState
 
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
-                if isBot { Button("What the eye means") { appState.openBotEyePage() } }
+                if hasEye { Button("What the eye means") { appState.openBotEyePage() } }
             }
             .overlayPreferenceValue(BotEyeSpot.self) { spot in
                 GeometryReader { geo in
-                    if isBot, let spot {
+                    if hasEye, let spot {
                         let eye = geo[spot]
                         Button { appState.openBotEyePage() } label: {
                             Color.clear
@@ -409,7 +416,7 @@ extension View {
     /// On a button with an eye in its label: a button inside a button's label is not
     /// heard, so the eye's own touch lies over the row, where `botEyeSpot` says.
     func opensBotEye(_ isBot: Bool?, reach: CGFloat = LayoutConstants.touchMin) -> some View {
-        modifier(BotEyeOverRow(isBot: isBot == true, reach: reach))
+        modifier(BotEyeOverRow(hasEye: isBot != nil, reach: reach))
     }
 }
 
