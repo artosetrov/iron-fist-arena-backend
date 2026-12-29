@@ -200,7 +200,10 @@ struct BattleResultCardView: View {
             }
 
             // Subtitle (near-miss motivation or general)
-            if let subtitle = config.subtitle {
+            if let gap = config.levelGap {
+                LevelGapPlate(gap: gap, says: .wayBack)
+                    .opacity(showTitle ? 1 : 0)
+            } else if let subtitle = config.subtitle {
                 subtitleText(subtitle)
             }
 
