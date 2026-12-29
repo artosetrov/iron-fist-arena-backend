@@ -281,6 +281,7 @@ model CharacterDieRune {
 | Константы, live-tune `dice.*` | `balance.ts → DICE`, `live-config.ts → getDiceConfig()`, админка Balance → Combat → Dice Combat |
 | `POST /api/pvp/match/start` | бросает раунд 1, отдаёт `dice` + `rune_info`; активные слоты больше не грузятся |
 | `POST /api/pvp/dice/act` / `POST /api/pvp/dice/resolve` | действие Фокуса / столкновение. Раунд пишется в `interactive_choices` в старом формате, `/match/complete` не менялся (только 409, пока бой не закончен) |
+| `POST /api/pvp/dice/resolve` с `action` | действие раунда вместе со столкновением, одним запросом (с 2026-12-29). Те же проверки и тот же код, что у `/dice/act`, в том же порядке; отказ в действии раунд не трогает. Сервер объявляет это в `dice.rules.act_with_resolve`, приложение шлёт так только тогда: выбранная грань и FIGHT. Чтение матча: матч и владелец параллельно; запись состояния: один условный `UPDATE` (`saveDiceMatch`) |
 | `POST /api/pvp/dice/focus-potion` | зелье Focus: `{ match_id, round }` → `{ gold, dice }`. Только бой с боссом подземелья, раз за бой, Focus до максимума, действие раунда не тратит. Цена = `dice.focus_potion_wins` (10) побед на арене на уровне героя, фиксируется в `/match/start` (`dice.focus_potion`); 0 выключает. Золото и матч пишутся одной транзакцией |
 | `GET /api/dice`, `POST /api/dice/socket` | вкладка «Кости» |
 | `/api/pvp/strike` | отвечает 409 `DICE_MATCH` на матчи с костями |

@@ -136,6 +136,7 @@ Deployment, testing, CI/CD, and handoff procedures.
 | **UI PR Checklist** | `docs/10_operations/UI_PR_CHECKLIST.md` | Code review checklist for UI/UX PRs |
 | **Figma Handoff** | `docs/10_operations/FIGMA_HANDOFF.md` | Design → code workflow: Figma conventions |
 | **Figma Screen Inventory** | `docs/10_operations/FIGMA_SCREEN_INVENTORY.md` | Figma screen-to-source mapping |
+| **Performance** | `docs/10_operations/PERFORMANCE.md` | How speed is measured: the server bench (`Server speed` workflow), `[perf]` and `[net]` lines in the app, what the numbers were on 2026-12-29 |
 | **Progress Log** | `docs/10_operations/PROGRESS_LOG.md` | Historical engineering notebook from the original repo audit |
 
 ---

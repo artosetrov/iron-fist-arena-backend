@@ -34,6 +34,9 @@ final class PerfTrace: NSObject {
         case fightOpen
         /// A living dungeon is pushed → its first picture.
         case livingDungeon
+        /// FIGHT is pressed → the round's first blow begins. With a picked face
+        /// this used to hold two requests one after the other.
+        case round
 
         var signpostName: StaticString {
             switch self {
@@ -44,6 +47,7 @@ final class PerfTrace: NSObject {
             case .gateToHub: "gateToHub"
             case .fightOpen: "fightOpen"
             case .livingDungeon: "livingDungeon"
+            case .round: "round"
             }
         }
     }
@@ -80,8 +84,13 @@ final class PerfTrace: NSObject {
         )
     }
 
-    func begin(_ span: Span) {
-        if runs[span] != nil { drop(span) }
+    /// `restart: false` keeps a span that is already open (a step that is
+    /// entered twice on one wait, like FIGHT with a picked face).
+    func begin(_ span: Span, restart: Bool = true) {
+        if runs[span] != nil {
+            guard restart else { return }
+            drop(span)
+        }
         runs[span] = Run(
             start: CACurrentMediaTime(),
             signpost: signposter.beginInterval(span.signpostName)
@@ -178,5 +187,46 @@ final class PerfTrace: NSObject {
         let total = Int(((arrivedAt - run.start) * 1000).rounded())
         let longest = Int((run.longestFrame * 1000).rounded())
         logger.notice("[perf] \(span.rawValue, privacy: .public): \(total) ms, longest frame \(longest) ms, frames over 100 ms: \(run.slowFrames)")
+    }
+}
+
+// MARK: - Requests
+
+/// One line per request to the game's server, and an `os_signpost` interval
+/// (Instruments → os_signpost, category `net`):
+///
+///     [net] POST /api/pvp/dice/resolve 200 in 187 ms, 3.1 KB
+///
+/// A tap that waits for the server waits at least this long, so it is the
+/// number to read next to a `[perf]` span. Debug-level: kept in memory only,
+/// shown by Xcode and by Console when it streams the device.
+struct NetTrace {
+    private static let subsystem = Bundle.main.bundleIdentifier ?? "hexbound"
+    private static let logger = Logger(subsystem: subsystem, category: "net")
+    private static let signposter = OSSignposter(subsystem: subsystem, category: "net")
+
+    private let method: String
+    private let endpoint: String
+    private let start = ContinuousClock.now
+    private let signpost: OSSignpostIntervalState
+
+    init(method: String, endpoint: String) {
+        self.method = method
+        self.endpoint = endpoint
+        // Its own id: requests overlap (the hub asks for several things at once).
+        signpost = Self.signposter.beginInterval(
+            "request", id: Self.signposter.makeSignpostID(),
+            "\(method, privacy: .public) \(endpoint, privacy: .public)"
+        )
+    }
+
+    /// `status` nil: no answer came (offline, a timeout, cancelled).
+    func end(status: Int?, bytes: Int) {
+        Self.signposter.endInterval("request", signpost)
+        let elapsed = ContinuousClock.now - start
+        let ms = Int((Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15).rounded())
+        let answer = status.map(String.init) ?? "no answer"
+        let size = String(format: "%.1f KB", Double(bytes) / 1024)
+        Self.logger.debug("[net] \(method, privacy: .public) \(endpoint, privacy: .public) \(answer, privacy: .public) in \(ms) ms, \(size, privacy: .public)")
     }
 }
