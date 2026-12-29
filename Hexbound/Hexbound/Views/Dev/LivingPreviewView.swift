@@ -341,7 +341,9 @@ struct LivingPreviewView: View {
         await reach("meet") { if case .meet = $0 { true } else { false } }
         await wait(1.5)
         stop("meet settled")
-        await wait(1.5)
+        // Under level the plate before the boss is what the walk is for, and the
+        // hosted runner takes its pictures seconds late.
+        await wait(environment["PREVIEW_GAP"] == nil ? 1.5 : 30)
         Self.stage?.strike()
         await wait(0.5)
         stop("he comes")
