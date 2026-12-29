@@ -127,6 +127,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       season_name: activeSeason.theme ?? `Season ${activeSeason.number}`,
+      // The premium row is sold "until this season ends": the app says when that is.
+      season_ends_at: activeSeason.endAt.toISOString(),
       current_level: level,
       current_xp: xpIntoLevel,
       xp_to_next: xpForNext,

@@ -126,7 +126,7 @@ struct DungeonInfoSheet: View {
                     HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
                         DungeonToken(art: "duel-shield", value: "\(dungeon.minLevel)–\(dungeon.maxLevel)",
                                      caption: "Level", isLong: true)
-                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Energy",
+                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Stamina",
                                      valueTint: currentStamina < dungeon.energyCost
                                          ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
                         lootToken
@@ -468,7 +468,7 @@ struct DungeonInfoSheet: View {
             }
         }
         .buttonStyle(.primary)
-        .accessibilityLabel(Text("Enter dungeon, costs \(dungeon.energyCost) energy"))
+        .accessibilityLabel(Text("Enter dungeon, costs \(dungeon.energyCost) stamina"))
         .padding(.horizontal, LayoutConstants.screenPadding)
         .padding(.vertical, LayoutConstants.spaceMS)
         .background(

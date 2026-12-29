@@ -309,6 +309,8 @@ struct CloseButtonStyle: ButtonStyle {
                     .offset(y: pressed ? 1 : 0)
                     .accessibilityHidden(true)
             )
+            // 32 to the eye, 48 to the finger.
+            .contentShape(Rectangle().inset(by: -8))
             .onChange(of: configuration.isPressed) { _, isPressed in
                 if isPressed { SFXManager.shared.play(.uiClose) }
             }

@@ -112,7 +112,7 @@
     } },
     tide: { play: async (k) => {
       const seen = new Set(); let next = null, got = 0;
-      k.say('Grab everything that glints. You need six.');
+      k.say('Grab everything that glints before the water is back.');
       while (got < 5) {
         await k.till(() => (next = k.all('.glint').find((g) => !seen.has(g)))); seen.add(next);
         if (/crab/.test(next.firstChild.src)) { k.say('Leave the crab: it costs two seconds.'); await k.wait(1500); k.all('.glint').forEach((g) => seen.add(g)); k.say('Go on until the water is back.'); continue; }
