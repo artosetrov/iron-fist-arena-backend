@@ -108,8 +108,9 @@ async function begin(o) {
     sheet(life, 'shared', 'life'),
     sheet(loots, 'shared', 'loot'),
     sheet(light, 'shared', 'light'),
-    sheet(heroS, 'shared', 'hero').then(() => {
-      heroS.map.hero = [0, 0, heroS.w, heroS.h];
+    ...Object.entries(heroS).map(async ([view, at]) => {
+      await sheet(at, 'shared', view === 'front' ? 'hero' : 'hero-' + view);
+      at.map.hero = [0, 0, at.w, at.h];
     }),
     D.life ? sheet(own, 'picture', 'life') : 1,
     D.fg ? sheet(fgs, 'picture', 'fg') : 1,

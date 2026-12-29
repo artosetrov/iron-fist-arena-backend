@@ -1,5 +1,11 @@
 # Hexbound Wiki — Log
 
+## [2026-12-29] feature | The figurines turn as they walk
+
+Art: "фигурки героев тоже сделать в нескольких проекциях", "везде, где они есть". Every wooden piece has a back and a side now; on the way up its back is seen, across its side, down and at rest its face, and it is turned on its base at every bend.
+- **New:** `figurine-*-back`, `figurine-*-side` (40), `Views/Components/FigurinePiece.swift` (`FigurineTurn`, `FigurinePiece`), `turnHero` in `LivingWorlds/core.js`.
+- **Where:** ten living dungeons, the open world, the map of the world, the Descent's map. In the mine cart he sits sideways; on the Citadel's clock hand he stands and does not turn.
+
 ## [2026-12-28] feature | A race is a face, a class is one weapon
 
 Art: "мне не нравятся значки расы и класса, они мелкие и не читабельные". The crests are gone: nine new icons, drawn over the forged tile's top rim on hero creation, and everywhere `CharacterOrigin.iconAsset` / `CharacterClass.iconAsset` stand.
