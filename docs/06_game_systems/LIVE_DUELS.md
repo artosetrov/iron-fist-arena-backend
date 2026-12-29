@@ -6,6 +6,8 @@ Until now both duels between players, a challenge and a friend's duel by link, w
 
 Not tried on two phones yet. See *What is not checked*.
 
+**Shut until the `live_duel` flag opens it** (Art, 2026-12-29: shut while the version with the wall and Ready from both is not built). See *The flag*.
+
 ## What the player sees
 
 1. **Calling somebody out.** A challenge (profile, conversation, Guild Hall) or a friend's link, as before. If the one called is in the game right now:
@@ -52,12 +54,39 @@ No socket and no new table: the apps ask, and the duel's own row is the call.
 
 **The end.** Either fighter's app may settle: `/pvp/match/complete` from the far seat settles in the owner's name, for the same pay, and each reads his own side at `/pvp/live/result`.
 
+## The flag
+
+Live duels are opt-in: `live_duel` in `feature_flags`, read with `isFeatureOpen` (`lib/game/live-flag.ts`). No row, an inactive row or a row aimed at other players means shut. A live duel takes two, so the door is open only when the flag is open for **both** players.
+
+While it is shut for a player the game is the one it was before live duels:
+
+- `/pvp/match/start` keeps no chair, whatever the app sends: the duel is fought against the rival's shadow at once.
+- `POST /social/challenges` (send) answers `defenderOnline: false` and `GET /social/duel-link` answers `online: false`, so the app does not wait for an answer.
+- `POST /pvp/live/presence` reads and writes nothing, answers no calls and tells the app to ask once a minute (`PRESENCE_SHUT_EVERY_MS`) instead of every 5 seconds.
+- A challenge rings for the one called only when the flag is open for its sender too.
+
+The app has no switch of its own: it does what the server's answers say. A duel that already keeps a chair when the flag is shut is played to its end by the usual rules (the other `/pvp/live/*` routes do not ask the flag).
+
+**Opening it.** The admin panel has no page for flags of this kind today (its *Live* page lists the kill switches only, and those read the other way: a missing switch is open). The row is made by hand in the production database, which needs Art's word:
+
+```sql
+insert into feature_flags (id, key, title, description, flag_type, value, targeting, is_active, environment)
+values (gen_random_uuid(), 'live_duel', 'Live duels',
+        'Duels between two players who are both in the game are fought live',
+        'boolean', 'true'::jsonb,
+        '{"userIds": ["<user id>", "<user id>"]}'::jsonb,   -- users.id, not a hero's id; null opens it for everybody
+        true, 'all');
+```
+
+The server remembers the flags for 5 minutes, and an app told to ask once a minute takes up to a minute more to pick the beat up again. Shutting it again: `update feature_flags set is_active = false where key = 'live_duel'`.
+
 ### The numbers (`live-duel.ts`, `live-presence.ts`)
 
 | | |
 |---|---|
 | In the game after a presence call | 15 s |
 | The app's presence call | every 5 s |
+| The same call while live duels are shut for the player | every 60 s |
 | A challenge rings | 45 s |
 | A chair is kept | 30 s |
 | First round | 50 s |
@@ -91,6 +120,7 @@ Shapes: `docs/03_backend_and_api/API_REFERENCE.md`, *Live duels*.
 |---|---|
 | `lib/game/live-duel.ts` | The rules: chairs, hidden changes, FIGHT, the clock, the shadow. Touches nothing but the state it is given |
 | `lib/game/live-presence.ts` | Who is in the game, whose call rings |
+| `lib/game/live-flag.ts` | The `live_duel` flag: open for one, open for both |
 | `lib/game/live-table.ts` | One request against a live duel: load, clock, move, write once, answer |
 | `lib/game/dice-record.ts` | The round's record, one builder for both kinds of duel |
 | `app/api/pvp/live/*` | The ten routes |
@@ -123,7 +153,7 @@ Its first run found that the far seat could change a die and say FIGHT before he
 
 ## What is not checked
 
-- **Two phones.** Nothing here was played by two people. The server's rules are covered by tests (`tests/lib/live-duel.test.ts`, `tests/api/pvp-live.test.ts`, `match-start-live.test.ts`, the far seat in `match-settle-limits.test.ts`). The app's side has no tests of its own: it was never run against the server.
+- **Two phones.** Nothing here was played by two people. The server's rules are covered by tests (`tests/lib/live-duel.test.ts`, `tests/api/pvp-live.test.ts`, `match-start-live.test.ts`, the far seat in `match-settle-limits.test.ts`; the flag in `tests/lib/live-flag.test.ts`, `tests/api/duel-link-online.test.ts`, `tests/api/challenge-send-online.test.ts`). The app's side has no tests of its own: it was never run against the server.
 - **Feel of the clocks.** 45 seconds a round is a guess that leaves room for the last round's blows, the throw and the fifteen seconds to choose. If rounds get cut short on a slow phone, raise `ROUND_MS`.
 - **Load.** Every player in the game asks once in 5 seconds: one row read, three small queries. At today's numbers that is nothing; with thousands online it is the first thing to look at (`every_ms` slows every app down without a release).
 

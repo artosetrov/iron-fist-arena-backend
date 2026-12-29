@@ -36,7 +36,9 @@ import { createSeededRng } from './combat'
 import { deriveCombatSeed } from './combat-seed'
 import { storedDiceRound, type DiceStoredRound } from './dice-record'
 
-export { ONLINE_MS, PRESENCE_EVERY_MS, PRESENCE_WRITE_MS, RING_MS, challengeRings, isOnline } from './live-presence'
+export {
+  ONLINE_MS, PRESENCE_EVERY_MS, PRESENCE_SHUT_EVERY_MS, PRESENCE_WRITE_MS, RING_MS, challengeRings, isOnline,
+} from './live-presence'
 
 /** How long a table waits for the one called to it. */
 export const JOIN_MS = 30_000

@@ -122,9 +122,9 @@ Resolves ONE round: the player's attack against the opponent, then (if opponent 
 
 A challenge or a friend's duel fought by both players. What it is and why: `docs/06_game_systems/LIVE_DUELS.md`. Rules: `lib/game/live-duel.ts`. Every answer is read from the caller's own seat: he is `attacker` and `dice.p`, whoever opened the duel.
 
-- **Opening one**: `/pvp/match/start` with `live: true` beside `challenge_id` or `friend_code`. If the rival was seen in the last 15 s a chair is kept and the answer carries `live`; otherwise the duel is the plain one and `live` is absent. Any other fight ignores the flag.
+- **Opening one**: `/pvp/match/start` with `live: true` beside `challenge_id` or `friend_code`. If the rival was seen in the last 15 s **and the `live_duel` feature flag is open for both players** a chair is kept and the answer carries `live`; otherwise the duel is the plain one and `live` is absent. Any other fight ignores `live`.
 - **`live`** in every answer: `{ seat: "p" | "o", joined, shadow: null | "absent" | "declined" | "left", locked, rival_locked, round_ms, join_ms, over: null | "finished" | "walkout" | "expired" }`. `p` opened the duel, `o` was called to it. `shadow`: the server throws for the far seat.
-- **`POST /pvp/live/presence`** `{ character_id, watch_challenge? }` → `{ calls, watch, every_ms }`. Marks the hero in the game (written at most once in 4 s). `calls[]`: `{ id, type: "table" | "challenge", kind: "friendly" | "challenge", match_id, challenge_id, from: { id, character_name, class, origin, level, avatar, pvp_rating }, ms_left }`. `table`: a duel keeps his chair, join it. `challenge`: sent in the last 45 s by somebody still in the game; accept it with `/pvp/match/start { challenge_id, live: true }`. `watch`: `{ status, match_id, rival_online }` for a challenge the caller sent, null for anybody else's. 90/min.
+- **`POST /pvp/live/presence`** `{ character_id, watch_challenge? }` → `{ calls, watch, every_ms }`. Marks the hero in the game (written at most once in 4 s). `calls[]`: `{ id, type: "table" | "challenge", kind: "friendly" | "challenge", match_id, challenge_id, from: { id, character_name, class, origin, level, avatar, pvp_rating }, ms_left }`. `table`: a duel keeps his chair, join it. `challenge`: sent in the last 45 s by somebody still in the game; accept it with `/pvp/match/start { challenge_id, live: true }`. `watch`: `{ status, match_id, rival_online }` for a challenge the caller sent, null for anybody else's. 90/min. While `live_duel` is shut for the caller: `{ calls: [], watch: null, every_ms: 60000 }`, nothing read or written; a challenge does not ring when the flag is shut for its sender.
 - **`POST /pvp/live/join`** `{ match_id }` → the table (shape of `/pvp/match/start` plus `live`). With `worn` for both, as there. Far seat only. `409 LIVE_GONE`: the shadow has the chair.
 - **`POST /pvp/live/decline`** `{ match_id }` → `{ declined: true }`. Far seat, before sitting down.
 - **`POST /pvp/live/solo`** `{ match_id }` → the table. Owner only, while the chair is kept.
@@ -137,7 +137,8 @@ A challenge or a friend's duel fought by both players. What it is and why: `docs
 - **Settling**: `/pvp/match/complete` as always. Called from the far seat it settles in the owner's name and answers `{ settled: true }`.
 - **`/pvp/dice/act`, `/pvp/dice/resolve`, `/pvp/dice/focus-potion`** refuse a live duel: `409 LIVE_MATCH`.
 - **`409 LIVE_BUSY`**: both fighters wrote at once four times over; ask again.
-- **Also**: `POST /social/challenges` (send) answers `challenge.defenderOnline`; `GET /social/duel-link` answers `hero.online`.
+- **Also**: `POST /social/challenges` (send) answers `challenge.defenderOnline`; `GET /social/duel-link` answers `hero.online`. Both are false while `live_duel` is shut for either player.
+- **The flag**: `live_duel` in `feature_flags`, opt-in (`lib/game/live-flag.ts`, `docs/06_game_systems/LIVE_DUELS.md` → *The flag*).
 
 #### `POST /pvp/match/forfeit`
 The player left an arena duel (pvp / bot): it is closed as a loss at once — same Elo as `/complete` (bot loss 10 %), losses and loss streak up, win streak reset, no gold or XP (`lib/game/pvp-forfeit.ts`, `forfeitMatchNow`).

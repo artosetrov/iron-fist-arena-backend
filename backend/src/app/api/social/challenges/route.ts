@@ -32,6 +32,7 @@ import { containsBlockedWords } from '@/lib/moderation'
 import { afterResponse } from '@/lib/after-response'
 import { walletNote } from '@/lib/wallet-ledger'
 import { isOnline } from '@/lib/game/live-presence'
+import { liveDuelsOpenForBoth } from '@/lib/game/live-flag'
 
 const MAX_PENDING_CHALLENGES = 5
 const CHALLENGE_EXPIRY_HOURS = 24
@@ -452,7 +453,10 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
       expiresAt: challenge.expiresAt,
       // In the game right now: the challenge rings on their screen, and the duel
       // can be fought live if they take it up at once (lib/game/live-duel.ts).
-      defenderOnline: isOnline(target.lastActiveAt, now.getTime()),
+      // False while live duels are shut for either of them (live-flag.ts): the
+      // app then does not wait for an answer.
+      defenderOnline: isOnline(target.lastActiveAt, now.getTime())
+        && (await liveDuelsOpenForBoth(character.userId, target.userId)),
     },
   })
 }

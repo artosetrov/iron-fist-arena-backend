@@ -10,6 +10,8 @@ export const PRESENCE_WRITE_MS = 4_000
 export const RING_MS = 45_000
 /** How often the app is asked to say "I am here" (the answer to each call carries it). */
 export const PRESENCE_EVERY_MS = 5_000
+/** …and how often while live duels are shut for the player: nothing can ring, so it only asks whether that changed. */
+export const PRESENCE_SHUT_EVERY_MS = 60_000
 
 export function isOnline(lastActiveAt: Date | null | undefined, now: number): boolean {
   return !!lastActiveAt && now - lastActiveAt.getTime() <= ONLINE_MS
