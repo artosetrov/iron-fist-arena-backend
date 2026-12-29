@@ -161,8 +161,6 @@ struct LivingLoot: View {
                     Text(note)
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.worldInkClosed)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                         .livingWords()
                 }
                 ZStack {
