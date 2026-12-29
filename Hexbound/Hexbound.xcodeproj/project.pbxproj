@@ -31,6 +31,7 @@
 		C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */; };
 		9E57B0A4D0000000000000B2 /* QuestBoardPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */; };
 		FACED00B0000000000000B07 /* FaceDoorPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */; };
+		93E1000B0000000000000B01 /* PremiumPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E1000B0000000000000A01 /* PremiumPreviewView.swift */; };
 		9F8F4CFDA69D43489E8FAC49 /* LivingMine.metal in Sources */ = {isa = PBXBuildFile; fileRef = A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */; };
 		90A9F93ED01C4BA7B5DDC16F /* MineStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F1E6A44BE47A1848A3E0F /* MineStage.swift */; };
 		9C23A4988AB44ED285A88033 /* MineScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */; };
@@ -871,6 +872,7 @@
 		C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPreviewView.swift; sourceTree = "<group>"; };
 		9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBoardPreviewView.swift; sourceTree = "<group>"; };
 		FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceDoorPreviewView.swift; sourceTree = "<group>"; };
+		93E1000B0000000000000A01 /* PremiumPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPreviewView.swift; sourceTree = "<group>"; };
 		A2EADD9C619B4ACAAECD7866 /* LivingMine.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Mine/LivingMine.metal; sourceTree = "<group>"; };
 		578F1E6A44BE47A1848A3E0F /* MineStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineStage.swift; sourceTree = "<group>"; };
 		CA3BD84C4AC74B3B9BF68D5D /* MineScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mine/MineScene.swift; sourceTree = "<group>"; };
@@ -2109,6 +2111,7 @@
 				E7A4C0DE5C1F4B3A9D2E6072 /* WeatherPreviewView.swift */,
 				C17E5A0D9B3F4E6A8D2C7102 /* CityPreviewView.swift */,
 				FACED00B0000000000000A07 /* FaceDoorPreviewView.swift */,
+				93E1000B0000000000000A01 /* PremiumPreviewView.swift */,
 				9E57B0A4D0000000000000A2 /* QuestBoardPreviewView.swift */,
 				D35CE70A0000000000000103 /* DescentPreviewView.swift */,
 				19F7E0D5CDE04B54724E084A /* ItemTalePreviewView.swift */,
@@ -3388,6 +3391,7 @@
 				E7A4C0DE5C1F4B3A9D2E6071 /* WeatherPreviewView.swift in Sources */,
 				C17E5A0D9B3F4E6A8D2C7101 /* CityPreviewView.swift in Sources */,
 				FACED00B0000000000000B07 /* FaceDoorPreviewView.swift in Sources */,
+				93E1000B0000000000000B01 /* PremiumPreviewView.swift in Sources */,
 				9E57B0A4D0000000000000B2 /* QuestBoardPreviewView.swift in Sources */,
 				33F0CAC850125962FE86D0BC /* ItemCollectionView.swift in Sources */,
 				C70E9AD47FC899F2C57ADD80 /* AchievementsViewModel.swift in Sources */,
