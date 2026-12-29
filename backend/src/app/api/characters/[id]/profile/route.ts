@@ -1,3 +1,7 @@
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { arenaOdds, attributeTotals } from '@/lib/game/arena-odds'
+import { courageRule } from '@/lib/game/courage'
+import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { diceNestByKey } from '@/lib/game/dice-nests'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
@@ -21,6 +25,7 @@ export async function GET(
     const raw = await prisma.character.findUnique({
       where: { id },
       include: {
+        ...OWNER_KIND,
         equipment: {
           where: { isEquipped: true },
           include: {
@@ -78,9 +83,24 @@ export async function GET(
       maxDurability: eq.maxDurability,
     }))
 
+    // Whose hero is looking: the page opens on the comparison of the two.
+    const versus = req.nextUrl.searchParams.get('versus')
+    const odds = versus && versus !== id
+      ? await Promise.all([
+          loadCombatCharacter(versus), loadCombatCharacter(id),
+          prisma.character.findUnique({ where: { id: versus }, select: { userId: true } }).then((owner) => owner && courageRule(owner.userId)),
+        ]).then(async ([me, him, brave]) => ({
+          ...(await arenaOdds(me, him, brave)),
+          // Both whole, or the page sets his attack with gear beside his strength without it.
+          yours: attributeTotals(me),
+          his: attributeTotals(him),
+        })).catch(() => null)
+      : null
+
     const profile = {
       id: raw.id,
       characterName: raw.characterName,
+      isBot: isBotAccount(raw.user),
       class: raw.class,
       origin: raw.origin,
       gender: raw.gender,
@@ -120,6 +140,7 @@ export async function GET(
       // decodes it as optional.
       // Equipment
       equipment,
+      ...(odds ? { odds } : {}),
     }
 
     return NextResponse.json({ profile })

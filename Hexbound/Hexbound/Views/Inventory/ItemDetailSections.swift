@@ -137,6 +137,7 @@ extension ItemDetailSheet {
             if showSellConfirm {
                 sellPlates
             } else {
+                attackPlate
                 healthPlate
                 setPlate
                 statusPlates
@@ -427,18 +428,20 @@ extension ItemDetailSheet {
         }
     }
 
-    /// Sum of the stat changes.
-    var compareGain: Int {
-        compareDeltas.reduce(0) { $0 + $1.delta }
+    private var wearer: CharacterClass? { playerClass ?? appState.currentCharacter?.characterClass }
+
+    /// What the change is worth to this class (`GearWorth`), not the bare sum of the stats.
+    var compareGain: Double {
+        item.power(for: wearer) - (comparedItem?.power(for: wearer) ?? 0)
     }
 
     enum CompareVerdict { case better, worse, sidegrade }
 
-    /// The word on the art: the stat total went up, went down, or stayed the
-    /// same while the stats moved around. `nil` when nothing changes at all.
+    /// The word on the art: worth more to the hero, worth less, or the same
+    /// while the stats moved around. `nil` when nothing changes at all.
     var compareVerdict: CompareVerdict? {
-        if compareGain > 0 { return .better }
-        if compareGain < 0 { return .worse }
+        if compareGain > 0.01 { return .better }
+        if compareGain < -0.01 { return .worse }
         return compareDeltas.contains { $0.delta != 0 } ? .sidegrade : nil
     }
 
@@ -452,9 +455,9 @@ extension ItemDetailSheet {
     @ViewBuilder
     private var healthPlate: some View {
         // A set's plate says more: beside it Vitality speaks for the health.
-        if showsCompare, comparedItem != nil, maxHpDelta != 0, ownSet == nil, brokenSet == nil {
-            // Beside a long list of stats there is room for a line only.
-            let tight = isShort || statEntries.count > 4
+        if showsCompare, maxHpDelta != 0, ownSet == nil, brokenSet == nil {
+            // Beside a long list of stats, or the attack's line, there is room for a line only.
+            let tight = isShort || statEntries.count > 4 || attackDelta != 0
             if let now = currentMaxHp, now > 0, !tight {
                 let after = max(1, now + maxHpDelta)
                 ItemCardBar(
@@ -474,6 +477,29 @@ extension ItemDetailSheet {
                 .itemCardPlate(inset: LayoutConstants.spaceMD)
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    /// Worn gear counts in the blow (#414), so the card says what the change does to it.
+    /// Same shares as the server's `baseDamage`; the total can land a point off.
+    var attackDelta: Int {
+        guard let wearer else { return 0 }
+        let d = Dictionary(uniqueKeysWithValues: compareDeltas.map { ($0.key, $0.delta) })
+        return Int(HeroMath.damage(of: wearer) { d[$0.apiKey] ?? 0 }.rounded())
+    }
+
+    @ViewBuilder
+    private var attackPlate: some View {
+        if showsCompare, attackDelta != 0, ownSet == nil, brokenSet == nil {
+            HStack {
+                Text("Your attack")
+                    .font(DarkFantasyTheme.itemCardLabel)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer(minLength: LayoutConstants.spaceXS)
+                ItemDelta(delta: attackDelta)
+            }
+            .itemCardPlate(inset: LayoutConstants.spaceMD)
+            .accessibilityElement(children: .combine)
         }
     }
 

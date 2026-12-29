@@ -26,6 +26,8 @@ const { state, prismaMock } = vi.hoisted(() => {
     /** The steps of the door with a face, as each reading of its row finds them; the last one stays. */
     door: [] as string[],
     writes: [] as Array<{ model: string; method: string; args: Args }>,
+    /** The hero's open dungeon run, when the fight is with a dungeon boss. */
+    run: null as Record<string, unknown> | null,
   }
   const hero = (id: string, userId: string) => ({
     id, userId, characterName: id, class: 'warrior', origin: 'human', avatar: null, level: 10, maxHp: 500, currentHp: 500,
@@ -49,6 +51,8 @@ const { state, prismaMock } = vi.hoisted(() => {
       return step ? { secretData: { step } } : null
     },
     'user.findUnique': async () => ({ gold: 0, gems: 0 }),
+    'dungeonRun.findFirst': async () => state.run,
+    'dungeonRun.findUnique': async () => state.run,
   }
   const answer = (model: string, method: string) => async (args: Args) => {
     const special = own[`${model}.${method}`]
@@ -67,7 +71,8 @@ const { state, prismaMock } = vi.hoisted(() => {
           { id: 'foe', first_win_date: null, pvp_rating: 1200 },
         ]
       }
-      if (model === '$queryRawUnsafe') return async () => []
+      // The lock of an open dungeon run (lib/game/dungeon-run-lock.ts) finds it; any other lock finds nothing to say.
+      if (model === '$queryRawUnsafe') return async (query: string) => (state.run && /FROM dungeon_runs/.test(query) ? [state.run] : [])
       if (model === '$executeRaw') return async () => 1
       if (model === '$transaction') {
         // What a refused transaction wrote is not written.
@@ -95,6 +100,8 @@ vi.mock('@/lib/game/progression', async (original) => ({ ...(await original<obje
 
 import { POST as complete } from '@/app/api/pvp/match/complete/route'
 import { CHALLENGES_PAID_PER_DAY } from '@/lib/game/pvp-match-kind'
+import { chaGoldBonus } from '@/lib/game/balance'
+import { beastPay, bossPay } from '@/lib/game/dungeon-pay'
 
 const settle = async (over: Record<string, unknown>) => {
   state.match = {
@@ -117,7 +124,7 @@ const goldTo = (userId: string) => state.writes
   .reduce((sum, w) => sum + (w.args.data?.gold?.increment ?? 0), 0)
 
 beforeEach(() => {
-  Object.assign(state, { counts: [0], openedBefore: 0, firstWinMeanwhile: null, ratingMeanwhile: null, writes: [], refused: 0, door: [] })
+  Object.assign(state, { counts: [0], openedBefore: 0, firstWinMeanwhile: null, ratingMeanwhile: null, writes: [], refused: 0, door: [], run: null })
 })
 
 describe('the first win of the day', () => {
@@ -241,5 +248,42 @@ describe('the Knot, the boss of the door with a face', () => {
     expect(state.refused).toBe(1)
     expect(body.result).toMatchObject({ is_win: true, xp_reward: 0 })
     expect(doorWrites()).toHaveLength(0)
+  })
+})
+
+describe('what a monster pays (lib/game/dungeon-pay.ts)', () => {
+  it('a world beast pays a whole arena win of its own level, not of the hero\u2019s', async () => {
+    const { status, body } = await settle({
+      opponentType: 'world_beast', matchType: 'world_beast', player2Id: null, bossKey: 'beast_rootmother',
+      opponentSnapshot: { kind: 'world_beast', id: 'beast_rootmother', character_name: 'The Rootmother', class: 'warrior', level: 30, avatar: null, max_hp: 2790 },
+    })
+    expect(status, JSON.stringify(body)).toBe(200)
+    const pay = beastPay(30)
+    expect(pay).toEqual({ gold: 324, xp: 324 })
+    expect(body.result).toMatchObject({ is_win: true, gold_reward: Math.floor(chaGoldBonus(pay.gold, 5)), xp_reward: pay.xp, rating_change: 0 })
+  })
+
+  it('a dungeon boss pays by his level and his floor: the Lich King an arena win of level 20', async () => {
+    state.run = {
+      id: 'r1', characterId: 'me', dungeonId: 'desecrated_catacombs', currentFloor: 10, difficulty: 'normal',
+      state: { enemies: [{ id: 'b10', name: 'Lich King Verath', level: 20, maxHp: 1720, str: 188, agi: 44, armor: 46, magicResist: 14, isBoss: true }], isBoss: true, floorsCleared: 9, totalGoldEarned: 0, totalXpEarned: 0 },
+    }
+    const { status, body } = await settle({
+      opponentType: 'dungeon_boss', matchType: 'dungeon_boss', player2Id: null, bossKey: 'b10', dungeonRunId: 'r1',
+      opponentSnapshot: { kind: 'dungeon_boss', id: 'b10', character_name: 'Lich King Verath', class: 'warrior', level: 20, avatar: null, max_hp: 1720 },
+    })
+    expect(status, JSON.stringify(body)).toBe(200)
+    const pay = bossPay({ level: 20, floor: 10 })
+    expect(pay).toEqual({ gold: 264, xp: 264 })
+    const paid = (gold: number) => Math.floor(chaGoldBonus(gold, 5))
+    // The grave and the sack are his gold; an empty chest adds a fifth of it.
+    expect([paid(pay.gold), paid(pay.gold) + paid(pay.gold * 0.2)]).toContain(body.result.gold_reward)
+    expect(body.result.xp_reward).toBe(pay.xp)
+    const room = body.dungeon.room
+    expect(room.grave.gold + (room.sack?.gold ?? 0)).toBe(paid(pay.gold))
+    // Nothing in the fake catalog: the chest held a shard or nothing, and the gold lies there instead.
+    expect(room.chest.items.every((i: { type: string }) => i.type === 'shard')).toBe(true)
+    expect(room.chest.gold).toBe(paid(pay.gold * 0.2))
+    expect(body.dungeon.training_dr.xp_raw).toBe(pay.xp)
   })
 })

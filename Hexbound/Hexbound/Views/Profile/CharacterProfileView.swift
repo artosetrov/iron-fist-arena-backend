@@ -106,7 +106,7 @@ struct CharacterProfileView: View {
         HStack {
             HubLogoButton()
             Spacer()
-            if let tag = friendshipTag {
+            if profile?.isBot != true, let tag = friendshipTag {
                 ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink)
             }
         }
@@ -147,7 +147,8 @@ struct CharacterProfileView: View {
             .id(selectedTab)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if profile.id != appState.currentCharacter?.id { dock }
+            // A bot answers nobody: no letters, no allies, no challenges. He is fought in the arena.
+            if profile.id != appState.currentCharacter?.id, profile.isBot != true { dock }
         }
     }
 
@@ -170,6 +171,11 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
+        if profile.isBot == true {
+            BotEyeNote(size: 44)
+                .padding(.horizontal, LayoutConstants.screenPadding)
+        }
+
         // What he wears, by name: what a player buys has to be seen.
         let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
         let frame = ForgedTag(text: "Frame: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))", ink: DarkFantasyTheme.ladderName, height: 28)
@@ -184,7 +190,8 @@ struct CharacterProfileView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
 
-        if profile.id != appState.currentCharacter?.id {
+        // Nobody to report behind a bot.
+        if profile.id != appState.currentCharacter?.id, profile.isBot != true {
             // Low-emphasis, required for UGC (App Store 1.2)
             Button {
                 showReportDialog = true
@@ -453,7 +460,8 @@ struct CharacterProfileView: View {
 
         do {
             let response: OpponentProfileResponse = try await APIClient.shared.get(
-                APIEndpoints.characterProfile(characterId)
+                APIEndpoints.characterProfile(characterId),
+                params: appState.currentCharacter.map { ["versus": $0.id] } ?? [:]
             )
             profile = response.profile
             cache.cacheOpponentProfile(characterId: characterId, profile: response.profile)

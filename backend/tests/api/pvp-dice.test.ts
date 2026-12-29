@@ -28,8 +28,18 @@ const { state, prismaMock } = vi.hoisted(() => {
         state.writes.push(args.data)
         return { count: state.updateCount }
       }),
+      // The dice state is saved with one conditional UPDATE: no row left to
+      // match (a lost race) is Prisma's P2025.
+      update: vi.fn(async (args: { data: Record<string, unknown> }) => {
+        if (state.updateCount !== 1) throw Object.assign(new Error('No record was found for an update.'), { code: 'P2025' })
+        state.writes.push(args.data)
+        return { id: 'match-1' }
+      }),
     },
-    character: { findUnique: vi.fn(async () => state.character) },
+    character: {
+      findUnique: vi.fn(async () => state.character),
+      findFirst: vi.fn(async () => state.character),
+    },
     characterPassive: { findMany: vi.fn(async () => state.passives) },
     passiveNode: { findMany: vi.fn(async () => []) },
     characterDieRune: {
@@ -203,6 +213,95 @@ describe('POST /api/pvp/dice/resolve', () => {
     state.updateCount = 0
     const r = await post(resolve, 'http://localhost/api/pvp/dice/resolve', { match_id: 'match-1', round: 1 })
     expect(r.status).toBe(409)
+  })
+
+  it('reads the match and its owner side by side, and writes with one statement', async () => {
+    await post(resolve, 'http://localhost/api/pvp/dice/resolve', { match_id: 'match-1', round: 1 })
+    expect(prismaMock.character.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { userId: 'user-1', pvpMatchesAsPlayer1: { some: { id: 'match-1' } } },
+    }))
+    expect(prismaMock.pvpMatch.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'match-1', status: 'in_progress', updatedAt: (state.match as { updatedAt: Date }).updatedAt },
+    }))
+    expect(prismaMock.pvpMatch.updateMany).not.toHaveBeenCalled()
+  })
+
+  it("is not another player's to throw", async () => {
+    prismaMock.character.findFirst.mockResolvedValueOnce(null as never)
+    const r = await post(resolve, 'http://localhost/api/pvp/dice/resolve', { match_id: 'match-1', round: 1 })
+    expect(r.status).toBe(403)
+    expect(state.writes).toHaveLength(0)
+  })
+})
+
+describe('POST /api/pvp/dice/resolve with the round\'s action', () => {
+  const url = 'http://localhost/api/pvp/dice/resolve'
+  const rich = () => {
+    const m = freshMatch()
+    m.interactiveActives.dice.p.focus = 5
+    return m
+  }
+  /** A face the attack die does not show, so the pick is a real change. */
+  const otherFace = (m: ReturnType<typeof freshMatch>) => (m.interactiveActives.dice.roll.p.a + 1) % 6
+  beforeEach(() => { vi.clearAllMocks(); state.writes = []; state.updateCount = 1; state.match = rich() })
+
+  it('tells the app it may send both at once', async () => {
+    const r = await post(resolve, url, { match_id: 'match-1', round: 1 })
+    expect(r.json.dice.rules.act_with_resolve).toBe(true)
+  })
+
+  it('plays the same round as /act followed by /resolve, for a picked face and for a reroll', async () => {
+    for (const action of [
+      { type: 'set', die: 'a', face: otherFace(rich()) },
+      { type: 'reroll', die: 'd' },
+    ]) {
+      // Two trips: the action, then the clash on what it saved.
+      state.writes = []
+      state.match = rich()
+      const acted = await post(act, 'http://localhost/api/pvp/dice/act', { match_id: 'match-1', round: 1, action })
+      expect(acted.status).toBe(200)
+      state.match = { ...rich(), interactiveActives: state.writes[0].interactiveActives }
+      const two = await post(resolve, url, { match_id: 'match-1', round: 1 })
+      const twoStored = state.writes[1]
+
+      // One trip.
+      state.writes = []
+      state.match = rich()
+      const one = await post(resolve, url, { match_id: 'match-1', round: 1, action })
+      expect(one.status).toBe(200)
+      expect(state.writes).toHaveLength(1)
+      expect(one.json).toEqual(two.json)
+      expect(state.writes[0]).toEqual(twoStored)
+      const stored = (state.writes[0].interactiveChoices as Array<{ dice: { player_action: unknown } }>)[0]
+      expect(stored.dice.player_action).toEqual(action)
+    }
+  })
+
+  it('refuses the action by the rules of /act and leaves the round as it was', async () => {
+    state.match = freshMatch() // 2 Focus: a picked face costs more
+    const poor = await post(resolve, url, { match_id: 'match-1', round: 1, action: { type: 'set', die: 'a', face: otherFace(freshMatch()) } })
+    expect(poor.status).toBe(409)
+    expect(poor.json.error).toBe('not_enough_focus')
+    expect(poor.json.dice.round).toBe(1)
+
+    state.match = rich()
+    const same = await post(resolve, url, { match_id: 'match-1', round: 1, action: { type: 'set', die: 'a', face: rich().interactiveActives.dice.roll.p.a } })
+    expect(same.json.error).toBe('same_face')
+
+    const junk = await post(resolve, url, { match_id: 'match-1', round: 1, action: { type: 'steal', die: 'a' } })
+    expect(junk.status).toBe(400)
+    expect(state.writes).toHaveLength(0)
+  })
+
+  it('does not take a second action in a round that already had one', async () => {
+    const first = await post(act, 'http://localhost/api/pvp/dice/act', { match_id: 'match-1', round: 1, action: { type: 'reroll', die: 'd' } })
+    expect(first.status).toBe(200)
+    state.match = { ...rich(), interactiveActives: state.writes[0].interactiveActives }
+    state.writes = []
+    const r = await post(resolve, url, { match_id: 'match-1', round: 1, action: { type: 'reroll', die: 'a' } })
+    expect(r.status).toBe(409)
+    expect(r.json.error).toBe('already_acted')
+    expect(state.writes).toHaveLength(0)
   })
 })
 

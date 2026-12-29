@@ -110,7 +110,7 @@ final class BlackMarketViewModel {
                 )
                 var config = ClaimRewardConfig.fromOfferContents(
                     title: "Claimed!",
-                    subtitle: "Drop #\(response.claimNumber)",
+                    subtitle: "Crate #\(response.claimNumber)",
                     contents: response.contents
                 )
                 config.showsBalance = true  // the server's totals are applied above

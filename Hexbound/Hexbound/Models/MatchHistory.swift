@@ -8,7 +8,7 @@ struct MatchOpponent: Codable {
     let level: Int
     /// Skin key; optional — older backends don't send it.
     let avatar: String?
-    /// One of the arena's own fighters; nil from an older backend.
+    /// No player stands behind him; nil from old servers.
     var isBot: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
@@ -28,6 +28,8 @@ struct MatchHistory: Codable, Identifiable {
     let matchType: String?
     let isRevenge: Bool?
     let playedAt: String        // JSON: "playedAt"
+    /// The one who called was the weaker one; nil from old servers.
+    var courage: CourageLine? = nil
 
     enum CodingKeys: String, CodingKey {
         case id = "matchId"
@@ -40,6 +42,7 @@ struct MatchHistory: Codable, Identifiable {
         case matchType
         case isRevenge
         case playedAt
+        case courage
     }
 
     // Backward compatibility computed properties

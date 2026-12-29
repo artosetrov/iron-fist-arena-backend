@@ -53,6 +53,8 @@ struct CombatFighter: Codable, Identifiable {
     let maxHp: Int
     let currentHp: Int?
     let avatar: String?
+    /// No player stands behind him; nil = nobody asked, or an old server.
+    var isBot: Bool? = nil
 
     init(id: String, characterName: String, characterClass: CharacterClass, origin: CharacterOrigin?, level: Int, maxHp: Int, currentHp: Int?, avatar: String?) {
         self.id = id
@@ -77,6 +79,7 @@ struct CombatFighter: Codable, Identifiable {
         maxHp = try container.decode(Int.self, forKey: .maxHp)
         currentHp = try container.decodeIfPresent(Int.self, forKey: .currentHp)
         avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        isBot = try container.decodeIfPresent(Bool.self, forKey: .isBot)
     }
 
     // CodingKeys use camelCase raw values to work with .convertFromSnakeCase decoder.
@@ -91,7 +94,7 @@ struct CombatFighter: Codable, Identifiable {
         case origin, level
         case maxHp
         case currentHp
-        case avatar
+        case avatar, isBot
     }
 }
 
@@ -387,6 +390,19 @@ struct CombatDungeonResult: Codable {
     let dungeonComplete: Bool?
     /// Where the rewards lie in his room; nil from a server before 2026-12-25.
     var room: DungeonRoomLoot? = nil
+    var trainingDr: TrainingXpShare? = nil
+}
+
+/// How much of a boss's XP was paid: old bosses walked over and over in one day pay less.
+struct TrainingXpShare: Codable {
+    let clearsToday: Int
+    let currentMultiplier: Double
+
+    /// Said beside the XP when it was cut; nil when it was paid in full.
+    var note: String? {
+        guard currentMultiplier < 1 else { return nil }
+        return "\(clearsToday) bosses today: \(Int((currentMultiplier * 100).rounded()))% of the XP"
+    }
 }
 
 /// What a slain boss left, by the thing it lies in. All of it is already in the

@@ -133,6 +133,8 @@ export interface DiceState {
   cfg: DiceConfig
   /** Dungeon boss fights only: one potion a fight, the price fixed at the start. */
   focusPotion?: { price: number; used: boolean } | null
+  /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
+  courage?: { hero_blow: number; foe_blow: number }
 }
 
 export interface SideInit {
@@ -961,6 +963,7 @@ export function publicView(s: DiceState) {
     },
     acted: s.acted.p,
     boss_next: s.bossNext,
+    courage: s.courage ?? null,
     focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
     p: side(s.p),
     o: side(s.o),
@@ -973,6 +976,8 @@ export function publicView(s: DiceState) {
       set_face_cost: s.cfg.SET_FACE_COST,
       focus_max: s.cfg.FOCUS_MAX,
       window_ms: s.cfg.WINDOW_MS,
+      // /pvp/dice/resolve takes the round's action with it (one trip, not two).
+      act_with_resolve: true,
       // HP fraction at which a boss starts rolling a second attack die — the
       // client marks it on the boss HP bar (display only).
       boss_phase2_hp: s.cfg.BOSS_PHASE2_HP,

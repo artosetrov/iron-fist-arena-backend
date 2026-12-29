@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -191,6 +191,10 @@ struct HexboundApp: App {
                 ObservabilityService.start()
                 PerfTrace.shared.begin(.launch)
 
+                // The road to the game's server is opened now, while the session
+                // is being restored elsewhere (APIClient.warmUp).
+                Task { await APIClient.shared.warmUp() }
+
                 // Latency pass (2026-10-15): warm the tap sounds and the
                 // Taptic Engine while the splash is up, so the first button
                 // press in the hub pays no file I/O or engine spin-up.
@@ -210,6 +214,11 @@ struct HexboundApp: App {
                     try? await Task.sleep(for: .seconds(MotionConstants.fast))
                     finishBoot(with: result)
                 }
+
+                // The 3D table's engine is started now, on the title's first, still
+                // dark frame, so the first fight does not start it in mid-curtain
+                // (DiceTableWarmUp). Before the intro's clock: the intro plays whole.
+                DiceTableWarmUp.run()
 
                 // Restore the session while the title screen plays its intro.
                 let bootStart = ContinuousClock.now

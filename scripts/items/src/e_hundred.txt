@@ -44,11 +44,11 @@ L: =
 E: Marta Two-Strikes is the only pupil who ever put Bragg on one knee. He got up. He keeps her sword by the bed and says it is out of respect. Her sister Agatha once came to collect it, looked at the size of the bed and of the sword, and left it there.
 Р: Марта Два Удара единственная из учеников поставила Брагга на колено. Он встал. Меч её держит у кровати и говорит, что из уважения. Её сестра Агата однажды пришла его забрать, посмотрела на кровать, на меч и оставила как есть.
 
-@fallen_gnawed_signet|catacombs|forty|hundred|catacombs,church-of-the-last-blow|trophy_necrotic_tome,ring_silver
+@fallen_gnawed_signet|catacombs|forty|hundred|catacombs,mort-the-gravedigger|trophy_necrotic_tome,ring_silver
 L: Found on the tail of the Rat King. The finger was not.
-E: Brother Osmund, treasurer of the burial service. The Church had sent ten people to lay the dead back down. He went ahead to count the candles. The signet seals receipts, and the rats have learned this: there is a pile of small, neat accounts down there, all of them correct.
+E: Brother Osmund, treasurer of the burial service. The king had sent ten people to lay the dead back down. He went ahead to count the candles. The signet seals receipts, and the rats have learned this: there is a pile of small, neat accounts down there, all of them correct.
 Л: Найден на хвосте Крысиного короля. Палец не найден.
-Р: Брат Осмунд, казначей отпевальной службы. Церковь послала десять человек уложить мёртвых обратно. Он ушёл вперёд пересчитать свечи. Печаткой заверяют расписки, и крысы это усвоили: внизу лежит стопка маленьких аккуратных счетов, и все сходятся.
+Р: Брат Осмунд, казначей отпевальной службы. Король послал десять человек уложить мёртвых обратно. Он ушёл вперёд пересчитать свечи. Печаткой заверяют расписки, и крысы это усвоили: внизу лежит стопка маленьких аккуратных счетов, и все сходятся.
 @trophy_crypt_sword|catacombs|forty|hundred|catacombs,skeletons|trophy_knights_edge,wpn_excalibur
 L: =
 E: Leofric, a knight, was buried with his sword. He got up, killed the priest who had come to ask him to lie down, apologised, and was buried again. The sword was put in with the priest that time, to be fair to both.
@@ -77,7 +77,7 @@ E: Sister Vale struck at the mirror. The blade came out of her back. The Quiet t
 L: =
 E: The hundred spearmen of Captain Ruud marched in, in good order. They are standing in good order now, inside the Colossus, and when it takes a step you can hear the captain call the pace. Verath admits that he has never commanded anything so well drilled.
 Р: Сто копейщиков капитана Рууда вошли строем. Строем и стоят, внутри Колосса, и когда он шагает, слышно, как капитан считает шаг. Верат признаёт, что таким вышколенным войском не командовал никогда.
-@trophy_necrotic_tome|catacombs|forty|hundred|catacombs,church-of-the-last-blow|fallen_gnawed_signet,fallen_unlit_grimoire
+@trophy_necrotic_tome|catacombs|forty|hundred|catacombs,necro-priest|fallen_gnawed_signet,fallen_unlit_grimoire
 L: =
 E: Father Benedict read the office for each of his people as he lost them. Further down, somebody was reading the same office from the end. They met on the middle page. It is stuck together, and the book falls open there.
 Р: Отец Бенедикт читал отходную над каждым из своих, кого терял. Внизу кто-то читал ту же отходную, с конца. Они встретились на средней странице. Она слиплась, и книга открывается на ней сама.

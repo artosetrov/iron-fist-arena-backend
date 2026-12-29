@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { BOT_TAKES_NO_ALLIES, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { isBlockedPair } from '@/lib/game/blocks'
-import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 
 const MAX_FRIENDS = 50
 const MAX_REQUESTS_PER_DAY = 20
@@ -149,13 +149,11 @@ export async function POST(req: NextRequest) {
 
     switch (action) {
       case 'request':
+        if (isBotAccount(target.user)) {
+          return NextResponse.json({ error: BOT_TAKES_NO_ALLIES }, { status: 403 })
+        }
         if (await isBlockedPair(prisma, character, target)) {
           return NextResponse.json({ error: 'Cannot send request' }, { status: 403 })
-        }
-        // Nobody would ever answer it: all six requests in the game had gone to
-        // the arena's own fighters and still hung there (QA 2026-12-28).
-        if (isBotAccount(target.user)) {
-          return NextResponse.json({ error: 'The arena\'s own fighters join no banner' }, { status: 400 })
         }
         return await handleRequest(character_id, target_id)
       case 'accept':

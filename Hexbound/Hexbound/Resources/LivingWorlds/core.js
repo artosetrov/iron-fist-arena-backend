@@ -138,7 +138,7 @@ const life = { map: {}, w: 1, h: 1, t: null },
   fgs = { map: {}, w: 1, h: 1, t: null },
   loots = { map: {}, w: 1, h: 1, t: null }, // chest, sack and crystal of a slain one's room
   light = { map: {}, w: 1, h: 1, t: null }, // the torch, its flame and the small things hidden on the way
-  heroS = { map: {}, w: 0, h: 0, t: null }; // the piece of his race and class: its size comes with the picture
+  heroS = { front: { map: {}, w: 0, h: 0, t: null }, back: { map: {}, w: 0, h: 0, t: null }, side: { map: {}, w: 0, h: 0, t: null } }; // the piece of his race and class from three sides: the size comes with the picture
 const sheetOf = (n) => (n === 'life' ? life : own);
 
 // ---------- loading. Swift reads, cuts and unpacks off the main thread; here is what to load and when to let it go
@@ -975,7 +975,7 @@ function drawMap(dt) {
   // torch: under the finger, otherwise in the hero's hand
   ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * Math.min(1, dt * 7);
   const w = unproj(ptr.x, ptr.y - FLAME),
-    hh = [hero.x + hero.dir * 9, hero.y - 40],
+    hh = [hero.x + torchAt(hero.face) * 0.6, hero.y - 40],
     tx = mix(hh[0], w[0], ptr.k),
     ty = mix(hh[1], w[1], ptr.k),
     fl = 0.86 + 0.2 * nz(T * 9),
@@ -1352,7 +1352,7 @@ function drawPeople(dt) {
         });
       }
     }
-  if (heroS.t && hero.a > 0.01 && vis(hero.place, 1)) {
+  if (heroS.front.t && hero.a > 0.01 && vis(hero.place, 1)) {
     const h = W.hide && W.hide.some((b) => hero.x > b[0] && hero.x < b[2] && hero.y > b[1] && hero.y < b[3]);
     hero.v = clamp((hero.v === undefined ? 1 : hero.v) + (h ? -dt : dt) * 6, 0, 1);
     drawHero(dt);
@@ -1367,8 +1367,42 @@ function figure(sheet, name, x, y, h, o) {
     spr(sheet, name, x + Math.cos((i * Math.PI) / 4) * r, y + Math.sin((i * Math.PI) / 4) * r, h, { ...o, c: [0, 0, 0], a });
   spr(sheet, name, x, y, h, o);
 }
+// The piece is turned on its base like one in a hand: across the picture its side, up and away its back, down
+// and standing its face. The way is read from his own steps, so carts, clock hands and jumps turn him too.
+const TURN = 0.18;
+function turnHero(dt) {
+  const f = hero.face || (hero.face = { x: hero.x, y: hero.y, vx: 0, vy: 0, view: 'front', dir: hero.dir, t: 1 }),
+    dx = hero.x - f.x,
+    dy = hero.y - f.y,
+    goes = hero.walk && dt > 0 && Math.hypot(dx, dy) < 120, // farther in one frame: he was put there
+    n = Math.min(1, dt * 12);
+  f.x = hero.x;
+  f.y = hero.y;
+  f.vx += ((goes ? dx / dt : 0) - f.vx) * n;
+  f.vy += ((goes ? dy / dt : 0) - f.vy) * n;
+  const u = Math.abs(f.vx),
+    v = Math.abs(f.vy);
+  let view = f.next ? f.next[0] : f.view;
+  if (!hero.walk || hero.carried) view = 'front';
+  else if (W.mounted)
+    view = 'side'; // a cart is painted from its side
+  else if (u + v > 14) view = v < u * (view === 'side' ? 0.85 : 0.55) ? 'side' : f.vy < 0 ? 'back' : 'front';
+  const dir = hero.carried ? f.dir : hero.dir; // what carries him shakes him, it does not turn him
+  if (!f.next && (view !== f.view || dir !== f.dir)) {
+    f.next = [view, dir];
+    f.t = 0;
+  }
+  if (!f.next) return f;
+  f.t = Math.min(1, f.t + dt / TURN);
+  if (f.t >= 0.5) [f.view, f.dir] = f.next;
+  if (f.t === 1) f.next = null;
+  return f;
+}
+// where the torch burns, from the middle of the piece: behind his back it is in the other hand
+const torchAt = (f) => (f && f.view === 'back' ? -20 : 15) * (f ? f.dir : hero.dir);
 function drawHero(dt) {
-  const A = hero.a * hero.v;
+  const f = turnHero(dt),
+    A = hero.a * hero.v;
   if (A < 0.02) return;
   const h = hero.h === undefined ? heightAt(hero.x, hero.y) : hero.h,
     p = proj(hero.x, hero.y, h + 4),
@@ -1378,10 +1412,17 @@ function drawHero(dt) {
   if (W.mount) W.mount(p, c);
   else shadowAt(p[0], p[1], 50 * p[2], 0.7 * A);
   const y = p[1] + (5 - by - (hero.ride || 0)) * p[2];
-  figure(heroS, 'hero', p[0], y, HERO * p[2], { flip: hero.dir < 0, c, a: A, r: hero.walk === 1 ? Math.sin(T * 9) * 0.05 : hero.lean || 0 });
+  figure(heroS[f.view].t ? heroS[f.view] : heroS.front, 'hero', p[0], y, HERO * p[2], {
+    flip: f.dir < 0,
+    sx: f.next ? Math.max(0.12, Math.abs(1 - 2 * f.t)) : 1,
+    c,
+    a: A,
+    r: hero.walk === 1 ? Math.sin(T * 9) * 0.05 : hero.lean || 0
+  });
   if (W.mounted) W.mounted(p, c);
-  const fx = p[0] + hero.dir * 15 * p[2],
+  const at = torchAt(f),
+    fx = p[0] + at * p[2],
     fy = y - 78 * p[2];
   glow(fx, fy, 44 * p[2], [1, 0.6, 0.24], 0.5 * (0.8 + 0.3 * nz(T * 9)) * A);
-  if (Math.random() < dt * 5 * A) ember(hero.x + hero.dir * 15, hero.y - 72 - (hero.ride || 0), h + 10, [1, 0.6, 0.25], { l: 0.7 });
+  if (Math.random() < dt * 5 * A) ember(hero.x + at, hero.y - 72 - (hero.ride || 0), h + 10, [1, 0.6, 0.25], { l: 0.7 });
 }

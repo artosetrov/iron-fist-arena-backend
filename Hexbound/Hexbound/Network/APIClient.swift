@@ -58,6 +58,26 @@ actor APIClient {
         authToken = nil
     }
 
+    // MARK: - Warm-up
+
+    /// Opens the connection to the game's server before the first real request
+    /// needs it. At launch the session is restored somewhere else first (the
+    /// sign-in service), and only then does the app ask its own server for the
+    /// heroes: that request used to pay for the name lookup and the secure
+    /// handshake (about 0.13 s on Wi-Fi, several times that on a weak cell), and
+    /// for waking the server after a quiet hour. Sent at the app's first moment,
+    /// this does all three while the session is still on its way. HEAD on the
+    /// public skins catalog: the server runs the route, nothing is downloaded,
+    /// and no session goes with it.
+    func warmUp() async {
+        var request = URLRequest(url: baseURL.appendingPathComponent(APIEndpoints.appearances))
+        request.httpMethod = "HEAD"
+        request.timeoutInterval = 10
+        let trace = NetTrace(method: "HEAD", endpoint: APIEndpoints.appearances)
+        let answer = try? await session.data(for: request)
+        trace.end(status: (answer?.1 as? HTTPURLResponse)?.statusCode, bytes: 0)
+    }
+
     // MARK: - Typed Requests
 
     func get<T: Decodable>(_ endpoint: String, params: [String: String] = [:]) async throws -> T {
@@ -170,8 +190,17 @@ actor APIClient {
             urlRequest.httpBody = try encoder.encode(body)
         }
 
-        // Execute
-        let (data, response) = try await session.data(for: urlRequest)
+        // Execute, timed (NetTrace: one console line and a signpost per request).
+        let trace = NetTrace(method: method, endpoint: endpoint)
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch {
+            trace.end(status: nil, bytes: 0)
+            throw error
+        }
+        trace.end(status: (response as? HTTPURLResponse)?.statusCode, bytes: data.count)
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.unknown("Invalid response")

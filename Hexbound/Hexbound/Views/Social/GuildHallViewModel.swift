@@ -395,6 +395,12 @@ class GuildHallViewModel {
         }
     }
 
+    /// The server's own words for a letter it will not carry (a bot, a block, a daily limit).
+    private static func refusal(_ error: Error) -> String? {
+        guard let api = error as? APIError, let status = api.statusCode, (400..<500).contains(status) else { return nil }
+        return api.errorDescription
+    }
+
     func sendMessage() async {
         guard let targetId = activeThreadCharacterId else { return }
         let content = composedMessage.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -448,7 +454,7 @@ class GuildHallViewModel {
             withAnimation(MotionConstants.snappy) {
                 activeThread.removeAll(where: { $0.id == tempId })
             }
-            sendMessageError = "Failed to send message"
+            sendMessageError = Self.refusal(error) ?? "Failed to send message"
         }
         isSendingMessage = pendingTempIds.isEmpty ? false : true
     }
@@ -503,7 +509,7 @@ class GuildHallViewModel {
             withAnimation(MotionConstants.snappy) {
                 activeThread.removeAll(where: { $0.id == tempId })
             }
-            sendMessageError = "Failed to send message"
+            sendMessageError = Self.refusal(error) ?? "Failed to send message"
         }
         isSendingMessage = pendingTempIds.isEmpty ? false : true
     }

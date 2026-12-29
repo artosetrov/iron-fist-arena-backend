@@ -251,6 +251,8 @@ struct ForgedTag: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: iconSide, height: iconSide)
+                    // A sign (`mark-…`) takes the word's ink; a picture keeps its own colours.
+                    .foregroundStyle(ink)
             }
             Text(text)
                 .font(DarkFantasyTheme.itemSlotTab)
@@ -269,6 +271,145 @@ struct ForgedTag: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
         .fixedSize()
+    }
+}
+
+// MARK: - Who stands behind a hero
+
+/// The sign of a bot: an eye drowned in blue blood, He Who Remembers plays for him
+/// (Art, 2026-12-29; it replaced the words BOT and PLAYER). A living player wears
+/// no sign, and nothing is drawn when the server did not say. The sign is not
+/// self-evident: `meaning` stands beside it on the profile and in the arena's STATS.
+struct BotEye: View {
+    let isBot: Bool?
+    var size: CGFloat = 30
+
+    static let meaning = "The blood does the fighting. Not a living player."
+    /// Its page in the Book (`book-full.json` on the site).
+    static let page = "the-drowned-eye"
+
+    /// For VoiceOver, after the name.
+    static func spoken(_ isBot: Bool?) -> String {
+        isBot == true ? ", bot" : ""
+    }
+
+    var body: some View {
+        if isBot == true {
+            Image(decorative: "icon-bot-eye")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 2, y: 1)
+        }
+    }
+}
+
+extension AppState {
+    /// The Book opens at the page of the eye (`MainRouterView` shows it).
+    func openBotEyePage() {
+        HapticManager.light()
+        bookPage = LoreLink(id: BotEye.page)
+    }
+}
+
+/// The eye under the finger: opens its page in the Book (Art, 2026-12-29).
+struct BotEyeButton: View {
+    let isBot: Bool?
+    var size: CGFloat = 30
+
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        if isBot == true {
+            let reach = max(size, LayoutConstants.touchMin)
+            Button { appState.openBotEyePage() } label: {
+                BotEye(isBot: true, size: size)
+                    .frame(width: reach, height: reach)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // The finger's room is wider than the eye; the layout knows only the eye.
+            .padding(-(reach - size) / 2)
+            .accessibilityLabel("Bot. What the eye means")
+        }
+    }
+}
+
+/// The eye with what it means, in words. The whole line opens the Book.
+struct BotEyeNote: View {
+    var size: CGFloat = 30
+
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        Button { appState.openBotEyePage() } label: {
+            HStack(spacing: LayoutConstants.spaceSM) {
+                BotEye(isBot: true, size: size)
+                Text(BotEye.meaning)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                GameGlyph("chevron.right")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+            }
+            .frame(minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Bot. \(BotEye.meaning)")
+        .accessibilityHint("Opens the Book")
+    }
+}
+
+/// Where the eye stands inside a row that is itself a button.
+private struct BotEyeSpot: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+private struct BotEyeOverRow: ViewModifier {
+    let isBot: Bool
+    let reach: CGFloat
+    @Environment(AppState.self) private var appState
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityActions {
+                if isBot { Button("What the eye means") { appState.openBotEyePage() } }
+            }
+            .overlayPreferenceValue(BotEyeSpot.self) { spot in
+                GeometryReader { geo in
+                    if isBot, let spot {
+                        let eye = geo[spot]
+                        Button { appState.openBotEyePage() } label: {
+                            Color.clear
+                                .frame(width: reach, height: reach)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .position(x: eye.midX, y: eye.midY)
+                        .accessibilityHidden(true)
+                    }
+                }
+            }
+    }
+}
+
+extension View {
+    /// Marks the eye for `opensBotEye`.
+    func botEyeSpot() -> some View {
+        anchorPreference(key: BotEyeSpot.self, value: .bounds) { $0 }
+    }
+
+    /// On a button with an eye in its label: a button inside a button's label is not
+    /// heard, so the eye's own touch lies over the row, where `botEyeSpot` says.
+    func opensBotEye(_ isBot: Bool?, reach: CGFloat = LayoutConstants.touchMin) -> some View {
+        modifier(BotEyeOverRow(isBot: isBot == true, reach: reach))
     }
 }
 

@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng } from '@/lib/game/combat'
-import { applyAction, publicView, validateAction, type DiceAction } from '@/lib/game/dice'
-import { loadDiceMatch, saveDiceMatch } from '@/lib/game/dice-match'
+import { applyAction, publicView, validateAction } from '@/lib/game/dice'
+import { loadDiceMatch, readDiceAction, saveDiceMatch } from '@/lib/game/dice-match'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 
 /**
@@ -30,12 +30,7 @@ export async function POST(req: NextRequest) {
     if (body?.round !== state.round) {
       return NextResponse.json({ error: 'Stale round', dice: publicView(state) }, { status: 409 })
     }
-    const raw = body?.action ?? {}
-    const die = raw.die === 'a' || raw.die === 'd' ? raw.die : null
-    const action: DiceAction | null =
-      die && raw.type === 'reroll' ? { type: 'reroll', die }
-        : die && raw.type === 'set' && Number.isInteger(raw.face) ? { type: 'set', die, face: raw.face }
-          : null
+    const action = readDiceAction(body?.action)
     if (!action) return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
 
     const invalid = validateAction(state, 'p', action)

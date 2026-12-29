@@ -13,7 +13,7 @@ const { heroes, ties, prismaMock, who } = vi.hoisted(() => {
     ann: { id: 'ann', userId: 'ann-user', characterName: 'Ann' },
     bad: { id: 'bad', userId: 'bad-user', characterName: 'Bad' },
     bad2: { id: 'bad2', userId: 'bad-user', characterName: 'Badder' },
-    edge: { id: 'edge', userId: 'bot-7', characterName: 'ShadowEdge', user: { authProvider: 'bot' } },
+    bot: { id: 'bot', userId: 'bot-user', characterName: 'Mogg Nightshift', user: { authProvider: 'bot' } },
   }
   const ties: Tie[] = []
   const fits = (t: Tie, w: Where): boolean => {
@@ -118,23 +118,25 @@ it('a call to a duel carries no words that a message may not', async () => {
   expect(await as('bad', challenges, { action: 'send', target_id: 'ann', message: 'come on, bitch' })).toBe(400)
 })
 
-describe("the arena's own fighters", () => {
+describe("the arena's own fighter", () => {
   beforeEach(() => { ties.length = 0 })
 
-  // All six requests and the only challenge in the game had gone to them (QA 2026-12-28).
-  it('take no request: nobody would ever answer it', async () => {
-    expect(await friend('ann', 'request', 'edge')).toBe(400)
+  it('takes no ally requests, no letters and no challenges', async () => {
+    expect(await friend('ann', 'request', 'bot')).toBe(403)
     expect(ties).toHaveLength(0)
-    expect(await friend('ann', 'request', 'bad')).toBe(200)
+    expect(await as('ann', messages, { action: 'send', target_id: 'bot', content: 'Well fought' })).toBe(403)
+    expect(await as('ann', messages, { action: 'send_quick', target_id: 'bot', quick_id: 'gg' })).toBe(403)
+    expect(await as('ann', challenges, { action: 'send', target_id: 'bot' })).toBe(403)
   })
 
-  it('take no challenge, and it costs nothing', async () => {
-    expect(await as('ann', challenges, { action: 'send', target_id: 'edge' })).toBe(400)
+  it('can still be let go by one who asked him before', async () => {
+    ties.push({ id: 'old', userId: 'ann', friendId: 'bot', status: 'accepted' })
+    expect(await friend('ann', 'remove', 'bot')).toBe(200)
   })
 
-  it('leave a request sent before to be taken back', async () => {
-    ties.push({ id: 'old', userId: 'ann', friendId: 'edge', status: 'pending' })
-    expect(await friend('ann', 'remove', 'edge')).toBe(200)
+  it('gives back a request sent to him before', async () => {
+    ties.push({ id: 'old', userId: 'ann', friendId: 'bot', status: 'pending' })
+    expect(await friend('ann', 'remove', 'bot')).toBe(200)
     expect(ties).toHaveLength(0)
   })
 

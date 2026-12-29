@@ -90,6 +90,8 @@ final class AppState {
     var questsPlace: HeroPlace = .city
     /// Where a seal in the Book sends the hero: the world map rides there and clears it.
     var worldGoal: LorePlace?
+    /// A page of the Book asked for from anywhere in the game (`MainRouterView`).
+    var bookPage: LoreLink?
     /// Goes up when the Book takes the hero somewhere: a sheet it was opened from closes.
     var loreTravels = 0
     var pendingPushRoute: AppRoute?

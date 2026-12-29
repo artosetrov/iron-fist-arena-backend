@@ -15,7 +15,10 @@ struct DungeonProgressSnapshot: Decodable {
     let laps: [DungeonLap]?
     /// Hidden things still lying in each dungeon; nil from an older server.
     let finds: [DungeonFinds]?
+    /// The newest run left open.
     let activeRun: DungeonActiveRunSnapshot?
+    /// All of them, one to a dungeon at most; nil from a server before 2026-12-29.
+    let activeRuns: [DungeonActiveRunSnapshot]?
 }
 
 struct DungeonStartEnemySnapshot: Decodable {
@@ -188,6 +191,8 @@ private struct DungeonListResponse: Decodable {
     let lootTables: [DungeonLootTable]?
     let nests: [BossNest]?
     let fingers: [FingerHolder]?
+    /// Pay and level line of every boss; nil on a server before 2026-12-29.
+    let doors: [DungeonDoors]?
 }
 
 private struct DungeonCatalogEntry: Decodable {
@@ -311,7 +316,8 @@ final class DungeonService {
         let tables = result.lootTables ?? []
         return DungeonInfo.merged(withServer: result.dungeons.map { $0.toDungeonInfo() })
             .map { dungeon in
-                dungeon.withLoot(tables.first { $0.dungeonId == dungeon.id })
+                dungeon.withDoors(result.doors ?? [])
+                    .withLoot(tables.first { $0.dungeonId == dungeon.id })
                     .withNests(result.nests ?? [])
                     .withFingers(result.fingers ?? [])
             }

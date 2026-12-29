@@ -124,6 +124,10 @@ struct DiceRules: Decodable, Sendable, Equatable {
     /// HP fraction where a boss starts its second attack die (phase 2).
     /// Optional: older servers don't send it.
     let bossPhase2Hp: Double?
+    /// The server takes the round's action with the clash (`/pvp/dice/resolve`
+    /// with `action`): one trip for a picked face and FIGHT. Nil on older servers,
+    /// which would drop the action unread, so it is only sent when this is true.
+    let actWithResolve: Bool?
 }
 
 struct DiceActionDTO: Codable, Sendable, Equatable {
@@ -153,6 +157,8 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let facePreview: DiceFacePreview?
     /// Dungeon boss fights only (server since 2026-12-24): one potion a fight.
     let focusPotion: DiceFocusPotion?
+    /// The player called out a stronger hero; his blow already has it.
+    var courage: CourageLine? = nil
     let rules: DiceRules
 }
 
@@ -255,6 +261,9 @@ struct DicePotionResponse: Decodable, Sendable {
 struct DiceResolveRequest: Encodable, Sendable {
     let matchId: String
     let round: Int
+    /// The round's one die change, sent with the clash (see `DiceRules.actWithResolve`).
+    /// Nil is left out of the body.
+    var action: DiceActionDTO? = nil
 }
 
 struct DiceResolveResponse: Decodable, Sendable {

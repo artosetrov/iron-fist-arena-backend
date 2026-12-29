@@ -76,6 +76,10 @@ Deep dives into specific game mechanics, formulas, and balance constants.
 | **Combat v2 Design (draft)** | `docs/06_game_systems/COMBAT_V2_DESIGN.md` | Proposal: zone matrix as a real mind game, ghost/bot zone policies, boss scripts (telegraph/phases/enrage), /pvp/strike contract additions; numbers from `scripts/zone_matrix_sim.py` |
 | **Dice & Runes (draft)** | `docs/06_game_systems/DICE_RUNES_DESIGN.md` | Dice combat build layer: 2 dice × 6 faces, runes socketed into faces, unlocked in the talent tree (keystones → path runes, ultimates → great runes, +4 lesser rune nodes per class), profile Dice tab, data model and API |
 | **3D dice throw** | `docs/06_game_systems/DICE_3D_THROW.md` | 3D dice table (RealityKit): hold · shake · flick, server face via cube-symmetry correction, baked throws (`scripts/dice-throws`), defender's table (`dice_table`), files and QA checklist |
+| **Boss curve, real gear** | `docs/06_game_systems/BOSS_CURVE_REAL_GEAR_2026-12-29.md` | What heroes wear at each level (the game's own progression simulator), why every boss fell in 100% of auto fights, the new HP and damage of all bosses and beasts, before/now tables at 10,000 fights a cell, what is left |
+| **A monster above the hero** | `docs/06_game_systems/LEVEL_GAP_2026-12-29.md` | The level rule for dungeon bosses and world beasts (5% a level past the first, 50% at most), where it applies, the ladder from 10 under to 10 above, what the app is told |
+| **Courage** | `docs/06_game_systems/COURAGE_2026-12-29.md` | The weaker hero who calls out a stronger one: the rule, where it applies, what it gives by skill and by gear, what was tried and dropped, how to open it |
+| **Arena Bots** | `docs/06_game_systems/ARENA_BOTS.md` | The 150 made rivals: heroes of their level by a player's rules, how strong and how measured, the plan, applying it and rolling it back, the chance on the card |
 | **Balance Constants** | `docs/06_game_systems/BALANCE_CONSTANTS.md` | All tunable game constants (damage base multipliers, XP thresholds, stat scaling, cooldown durations, stamina costs) |
 | **Item Lore** | `docs/06_game_systems/ITEM_LORE.md` | The story of every item: source texts, links, what the player sees and when, the fallen hundred, the hidden word |
 | **Progression & Leveling** | `docs/06_game_systems/PROGRESSION.md` | Level progression curve (XP per level), stat point allocation, skill unlock levels, prestige system, passive tree tier costs |
@@ -133,6 +137,7 @@ Deployment, testing, CI/CD, and handoff procedures.
 | **UI PR Checklist** | `docs/10_operations/UI_PR_CHECKLIST.md` | Code review checklist for UI/UX PRs |
 | **Figma Handoff** | `docs/10_operations/FIGMA_HANDOFF.md` | Design → code workflow: Figma conventions |
 | **Figma Screen Inventory** | `docs/10_operations/FIGMA_SCREEN_INVENTORY.md` | Figma screen-to-source mapping |
+| **Performance** | `docs/10_operations/PERFORMANCE.md` | How speed is measured: the server bench (`Server speed` workflow), `[perf]` and `[net]` lines in the app, what the numbers were on 2026-12-29 |
 | **Progress Log** | `docs/10_operations/PROGRESS_LOG.md` | Historical engineering notebook from the original repo audit |
 
 ---

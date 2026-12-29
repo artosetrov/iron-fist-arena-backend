@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
-import { getStaminaConfig } from '@/lib/game/live-config'
+import { getDungeonPayConfig, getLevelGapConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { builtInDoors, doorBosses } from '@/lib/game/dungeon-doors'
 import { bossNestTable } from '@/lib/game/dice-nests'
 import { dungeonLootTables } from '@/lib/game/dungeon-loot'
 import { fingerTable } from '@/lib/game/skargath/fingers'
@@ -25,15 +26,16 @@ export async function GET(req: NextRequest) {
   try {
     const asked = req.nextUrl.searchParams.get('character_id')
     const hero = asked
-      ? await prisma.character.findFirst({ where: { id: asked, userId: user.id }, select: { id: true } })
+      ? await prisma.character.findFirst({ where: { id: asked, userId: user.id }, select: { id: true, level: true } })
       : null
 
     // The client opens every run on `normal`, and /dungeons/start charges by
     // difficulty, so this is what a run really costs. The table's own
     // `energy_cost` (10–30) was shown on the buttons and never charged
     // (audit 2026-12-23, H1).
-    const [staminaConfig, lootTables, fingers] = await Promise.all([
+    const [staminaConfig, lootTables, fingers, payConfig, gapConfig] = await Promise.all([
       getStaminaConfig(), dungeonLootTables(prisma, hero?.id), fingerTable(prisma, user.id),
+      getDungeonPayConfig(), getLevelGapConfig(),
     ])
     const runCost = staminaConfig.DUNGEON_NORMAL
 
@@ -113,7 +115,18 @@ export async function GET(req: NextRequest) {
       })),
     }))
 
-    return NextResponse.json({ dungeons: result, loot_tables: lootTables, nests: bossNestTable(), fingers })
+    // What every boss pays and, for this hero, what his level weighs against it
+    // (lib/game/dungeon-doors.ts). The app shows these and counts nothing itself.
+    const heroLevel = hero?.level ?? null
+    const doors = [
+      ...builtInDoors(heroLevel, payConfig, gapConfig),
+      ...dungeons.map((d) => ({
+        dungeon_id: d.slug,
+        bosses: doorBosses(d.bosses.map((b) => ({ floor: b.floorNumber, level: b.level })), heroLevel, payConfig, gapConfig),
+      })),
+    ]
+
+    return NextResponse.json({ dungeons: result, loot_tables: lootTables, nests: bossNestTable(), fingers, doors })
   } catch (error) {
     console.error('list dungeons error:', error)
     return NextResponse.json(

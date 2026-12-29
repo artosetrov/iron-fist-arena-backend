@@ -38,7 +38,7 @@ struct WorldPreviewView: View {
         .task {
             MockData.injectIntoAppState(appState)
             TutorialManager.shared.skipAll()
-            cache.cacheDungeonList(Self.dungeons)
+            cache.cacheDungeonList(LivingPreviewView.underLevel(Self.dungeons))
             // One cleared, one under way (the ember plate), the rest closed.
             cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
             isReady = true

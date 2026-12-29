@@ -103,11 +103,12 @@ final class InventoryViewModel {
     /// the same comparison as the arrows in the bag, and an empty slot is always worse.
     var betterSlots: Set<String> {
         let worn = equippedBySlot
+        let hero = appState.currentCharacter?.characterClass
         return Set(items.compactMap { item -> String? in
             guard item.isEquipped != true, item.itemType != .consumable, canEquip(item),
                   let slot = Self.homeSlot(of: item) else { return nil }
-            let rival = worn[item.equipSlot] ?? worn[slot]
-            return item.totalPower > (rival?.totalPower ?? 0) ? slot : nil
+            let rival = Self.rival(of: item, in: worn)
+            return item.power(for: hero) > (rival?.power(for: hero) ?? 0) ? slot : nil
         })
     }
 
@@ -118,11 +119,12 @@ final class InventoryViewModel {
             guard $0.isEquipped == true else { return false }
             return $0.equipSlot == slot || (slot == "ring" && $0.itemType == .ring)
         }
+        let hero = appState.currentCharacter?.characterClass
         let spare = items
             .filter { $0.isEquipped != true && $0.itemType != .consumable && Self.homeSlot(of: $0) == slot }
             .sorted { a, b in
                 let (canA, canB) = (canEquip(a), canEquip(b))
-                return canA == canB ? a.totalPower > b.totalPower : canA
+                return canA == canB ? a.power(for: hero) > b.power(for: hero) : canA
             }
         return worn + spare
     }
@@ -659,6 +661,13 @@ final class InventoryViewModel {
     }
 
     // MARK: - Comparison
+
+    /// The worn thing a piece of the bag is measured against. A shield goes to the
+    /// off-hand, which it shares with the relics: by its own type it has no rival
+    /// and stood in the bag without an arrow.
+    static func rival(of item: Item, in worn: [String: Item]) -> Item? {
+        worn[item.equipSlot] ?? homeSlot(of: item).flatMap { worn[$0] }
+    }
 
     func equippedItemInSlot(for item: Item) -> Item? {
         guard item.isEquipped != true else { return nil }

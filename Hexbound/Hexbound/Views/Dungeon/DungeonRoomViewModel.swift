@@ -25,6 +25,8 @@ final class DungeonRoomViewModel {
     private(set) var lastSlainPlace: Int?
     var victoryGold = 0
     var victoryXP = 0
+    /// Why it is less than usual; nil when it was paid in full.
+    var victoryXPNote: String?
     var victoryItems: [CombatLootItem] = []
     /// Where the reward lies in his room: the living world opens it by hand.
     var victoryRoom: DungeonRoomLoot?
@@ -522,7 +524,7 @@ final class DungeonRoomViewModel {
     func fight() async {
         guard !isFighting else { return } // prevent double-tap
         guard canFightSelectedBoss else {
-            appState.showToast("Can't start this fight", subtitle: "Check your energy and try again", type: .error)
+            appState.showToast("Can't start this fight", subtitle: "Check your stamina and try again", type: .error)
             return
         }
         isFighting = true
@@ -544,7 +546,8 @@ final class DungeonRoomViewModel {
 
         guard !needsStart else {
             isFighting = false
-            appState.showToast("Failed to start dungeon run", subtitle: "Check energy and connection", type: .error)
+            // `DungeonService.start` has said why, with the way out on its ribbon; a second
+            // ribbon here covered both a second later (QA 2026-12-29).
             return
         }
 
@@ -650,7 +653,8 @@ final class DungeonRoomViewModel {
                 postFightHp: postFightHp,
                 serverFloorCleared: data.dungeon?.floorCleared,
                 serverDungeonComplete: data.dungeon?.dungeonComplete ?? false,
-                room: data.dungeon?.room
+                room: data.dungeon?.room,
+                xpNote: data.dungeon?.trainingDr?.note
             )
         } else {
             // Defeat — the server deleted the run; saved progress stays.
@@ -683,9 +687,11 @@ final class DungeonRoomViewModel {
                               postFightHp: Int? = nil,
                               serverFloorCleared: Int? = nil,
                               serverDungeonComplete: Bool,
-                              room: DungeonRoomLoot? = nil) {
+                              room: DungeonRoomLoot? = nil,
+                              xpNote: String? = nil) {
         victoryGold = gold
         victoryXP = xp
+        victoryXPNote = xpNote
         victoryItems = items
         victoryRoom = room
 
@@ -758,6 +764,8 @@ final class DungeonRoomViewModel {
             }
         }
         showVictory = true
+        // A level closes the gap to every boss still ahead: their doors are asked anew.
+        if leveledUp { Task { await reloadDoors() } }
 
         // Celebrate epic+ drops; common/uncommon show on the victory screen.
         // In the living world they are still shut in his grave and his chest.
@@ -819,6 +827,12 @@ final class DungeonRoomViewModel {
     }
 
     // MARK: - Victory Actions
+
+    private func reloadDoors() async {
+        guard let id = dungeon?.id, let list = await service.listDungeons() else { return }
+        cache.cacheDungeonList(list)
+        dungeon = list.first { $0.id == id } ?? dungeon
+    }
 
     func dismissVictory() {
         showVictory = false

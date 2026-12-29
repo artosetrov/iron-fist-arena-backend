@@ -28,6 +28,9 @@ struct BossInfo: Identifiable, Hashable {
     var nest: BossNest? = nil
     /// The finger of the Right Hand he holds (`DungeonInfo.withFingers`).
     var finger: FingerHolder? = nil
+    /// What stands on his door: his pay and what the hero's level weighs against
+    /// him (`DungeonInfo.withDoors`). Nil until the server's list has come.
+    var door: BossDoor? = nil
 
     /// Extended lore text for boss detail sheet.
     /// Uses server description if long enough, otherwise generates client-side lore.
@@ -115,19 +118,30 @@ struct LootPreview: Identifiable, Hashable {
     /// "15%"; luck adds to the random gear, so its number is a floor.
     var chanceText: String? { chance.map { isRandomGear ? "\($0)%+" : "\($0)%" } }
 
-    /// What the server pays for the boss on `floor` in every dungeon
-    /// (`floorGoldReward`, /api/dungeons/run/[id]/fight), before the Charisma
-    /// and Premium bonuses — hence the plus. The cards used to promise up to
-    /// 1,200 for a boss that paid 130 (QA 2026-12-24).
-    static func bossGold(floor: Int) -> String { "\(30 + floor * 10)+" }
-    /// The same for XP (`floorXpReward`). Bosses pay no gems.
-    static func bossXP(floor: Int) -> String { "\(20 + floor * 8)+" }
+    /// What the server pays for this boss, before the Charisma and Premium
+    /// bonuses — hence the plus. The number is the server's own
+    /// (`BossDoor`, lib/game/dungeon-pay.ts): a share of an arena win at the
+    /// boss's level. Until the list has come, the least any boss of that floor
+    /// pays. The cards used to promise up to 1,200 for a boss that paid 130
+    /// (QA 2026-12-24).
+    static func bossGold(_ boss: BossInfo) -> String { "\(boss.door?.gold ?? 30 + boss.id * 10)+" }
+    /// The same for XP. Bosses pay no gems.
+    static func bossXP(_ boss: BossInfo) -> String { "\(boss.door?.xp ?? 20 + boss.id * 8)+" }
 
+    static func pay(_ boss: BossInfo) -> [LootPreview] {
+        pay(gold: bossGold(boss), xp: bossXP(boss))
+    }
+
+    /// For the built-in tables below, before the server's list has come: the
+    /// least a boss of that floor pays in any dungeon.
     static func pay(floor: Int) -> [LootPreview] {
+        pay(gold: "\(30 + floor * 10)+", xp: "\(20 + floor * 8)+")
+    }
+
+    private static func pay(gold: String, xp: String) -> [LootPreview] {
         [
-            LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold",
-                        detail: bossGold(floor: floor), imageKey: "loot-gold"),
-            LootPreview(icon: "star.fill", name: "XP", detail: bossXP(floor: floor), imageKey: "loot-xp"),
+            LootPreview(icon: "coloncurrencysign.circle.fill", name: "Gold", detail: gold, imageKey: "loot-gold"),
+            LootPreview(icon: "star.fill", name: "XP", detail: xp, imageKey: "loot-xp"),
         ]
     }
 
@@ -333,52 +347,52 @@ struct DungeonInfo: Identifiable {
         description: "Beneath the old cemetery lies a labyrinth of crumbling tombs and forgotten kings.",
         minLevel: 10, maxLevel: 20, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
-            BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 630,
+            BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 670,
                      description: "Leads a swarm of diseased vermin.",
                      portraitImage: "boss-tomb-rat-king-portrait",
                      fullImage: "boss-tomb-rat-king-full",
                      loot: LootPreview.pay(floor: 1)),
-            BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 700,
+            BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 770,
                      description: "Shambles endlessly through the dark corridors.",
                      portraitImage: "boss-crypt-walker-portrait",
                      fullImage: "boss-crypt-walker-full",
                      loot: LootPreview.pay(floor: 2)),
-            BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 760,
+            BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 855,
                      description: "Feeds on the fallen. Grows stronger each bite.",
                      portraitImage: "boss-ghoul-brute-portrait",
                      fullImage: "boss-ghoul-brute-full",
                      loot: LootPreview.pay(floor: 3)),
-            BossInfo(id: 4, name: "Banshee", level: 13, hp: 790,
+            BossInfo(id: 4, name: "Banshee", level: 13, hp: 915,
                      description: "Her wail pierces flesh and soul alike.",
                      portraitImage: "boss-banshee-portrait",
                      fullImage: "boss-banshee-full",
                      loot: LootPreview.pay(floor: 4)),
-            BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 805,
+            BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 955,
                      description: "Once a king's champion. Now a hollow guard.",
                      portraitImage: "boss-skeleton-knight-portrait",
                      fullImage: "boss-skeleton-knight-full",
                      loot: LootPreview.pay(floor: 5)),
-            BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 865,
+            BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 1045,
                      description: "Stitches the dead into abominations.",
                      portraitImage: "boss-corpse-weaver-portrait",
                      fullImage: "boss-corpse-weaver-full",
                      loot: LootPreview.pay(floor: 6)),
-            BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 925,
+            BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 1135,
                      description: "Phases through walls. Strikes from nowhere.",
                      portraitImage: "boss-wraith-assassin-portrait",
                      fullImage: "boss-wraith-assassin-full",
                      loot: LootPreview.pay(floor: 7)),
-            BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 1015,
+            BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 1270,
                      description: "A tower of fused skeletons. Unstoppable.",
                      portraitImage: "boss-bone-colossus-portrait",
                      fullImage: "boss-bone-colossus-full",
                      loot: LootPreview.pay(floor: 8)),
-            BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 1105,
+            BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 1400,
                      description: "Commands the dead with whispered curses.",
                      portraitImage: "boss-necro-priest-portrait",
                      fullImage: "boss-necro-priest-full",
                      loot: LootPreview.pay(floor: 9)),
-            BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1335,
+            BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1720,
                      description: "Death incarnate. The catacombs are his domain.",
                      portraitImage: "boss-lich-king-portrait",
                      fullImage: "boss-lich-king-full",
@@ -397,52 +411,52 @@ struct DungeonInfo: Identifiable {
         description: "Deep inside the molten mountain, ancient forges still burn with primal fire.",
         minLevel: 20, maxLevel: 30, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
-            BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 800,
+            BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 1030,
                      description: "Slithers through magma like water.",
                      portraitImage: "boss-lava-crawler-portrait",
                      fullImage: "boss-lava-crawler-full",
                      loot: LootPreview.pay(floor: 1)),
-            BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 885,
+            BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 1185,
                      description: "A dancing flame with a violent temper.",
                      portraitImage: "boss-ember-sprite-portrait",
                      fullImage: "boss-ember-sprite-full",
                      loot: LootPreview.pay(floor: 2)),
-            BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 1015,
+            BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 1415,
                      description: "Forged from cooling lava. Nearly indestructible.",
                      portraitImage: "boss-slag-brute-portrait",
                      fullImage: "boss-slag-brute-full",
                      loot: LootPreview.pay(floor: 3)),
-            BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 1105,
+            BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 1600,
                      description: "Hunts by heat signature. Never loses prey.",
                      portraitImage: "boss-flame-hound-portrait",
                      fullImage: "boss-flame-hound-full",
                      loot: LootPreview.pay(floor: 4)),
-            BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 1235,
+            BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 1850,
                      description: "Channels the mountain's fury into deadly spells.",
                      portraitImage: "boss-molten-shaman-portrait",
                      fullImage: "boss-molten-shaman-full",
                      loot: LootPreview.pay(floor: 5)),
-            BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 1360,
+            BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 2035,
                      description: "Glass-like armor that shatters and reforms.",
                      portraitImage: "boss-obsidian-knight-portrait",
                      fullImage: "boss-obsidian-knight-full",
                      loot: LootPreview.pay(floor: 6)),
-            BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 1485,
+            BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 2215,
                      description: "Burrows through solid rock. Leaves trails of fire.",
                      portraitImage: "boss-furnace-worm-portrait",
                      fullImage: "boss-furnace-worm-full",
                      loot: LootPreview.pay(floor: 7)),
-            BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 1650,
+            BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 2450,
                      description: "A walking inferno. Turns air to ash.",
                      portraitImage: "boss-cinderlord-portrait",
                      fullImage: "boss-cinderlord-full",
                      loot: LootPreview.pay(floor: 8)),
-            BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 1700,
+            BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 2520,
                      description: "The forge's greatest creation. Or its greatest mistake.",
                      portraitImage: "boss-magma-titan-portrait",
                      fullImage: "boss-magma-titan-full",
                      loot: LootPreview.pay(floor: 9)),
-            BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 1775,
+            BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 2620,
                      description: "Born when the world was fire. Will burn until it ends.",
                      portraitImage: "boss-pyrox-portrait",
                      fullImage: "boss-pyrox-full",
@@ -461,15 +475,19 @@ struct DungeonInfo: Identifiable {
 struct BossPower: Identifiable {
     let name: (en: String, ru: String)
     let text: (en: String, ru: String)
+    /// The blank die face that stood here had nothing on it: a pale empty square.
+    let icon: String
     var id: String { name.en }
 
     static let all: [BossPower] = [
         BossPower(name: ("Shown Hand", "Открытый замах"),
                   text: ("His next attack die glows a round early. Guard that spot.",
-                         "Его следующий кубик атаки светится за раунд. Прикрой это место.")),
+                         "Его следующий кубик атаки светится за раунд. Прикрой это место."),
+                  icon: "dice-showcase-attack"),
         BossPower(name: ("Second Strike", "Второй удар"),
                   text: ("At half health he rolls a second attack die. It hits weaker.",
-                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее.")),
+                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее."),
+                  icon: "icon-fights"),
     ]
 }
 
@@ -534,7 +552,7 @@ extension DungeonInfo {
         var copy = self
         copy.bosses = bosses.map { boss in
             var boss = boss
-            let pay = LootPreview.pay(floor: boss.id)
+            let pay = LootPreview.pay(boss)
             let gear = boss.id == totalBosses ? table.finalGearChance : table.gearChance
             var loot = [pay[0]]
             loot += table.drops.filter { $0.floor == boss.id }.map { LootPreview($0) }
@@ -547,6 +565,59 @@ extension DungeonInfo {
 }
 
 /// The dice nest one boss leaves, once (backend/src/lib/game/dice-nests.ts).
+/// A boss above the hero's level: his blows land weaker and the boss's harder
+/// by the same share. Counted by the server (lib/game/level-gap.ts); the app
+/// only shows it.
+struct LevelGapLine: Decodable, Hashable {
+    let levels: Int
+    /// Percent, negative: -15.
+    let heroBlow: Int
+    /// Percent: 15.
+    let bossBlow: Int
+    /// The hero level at which the gap costs nothing; nil on an older server.
+    var evenLevel: Int? = nil
+
+    var headline: String { "\(levels) level\(levels == 1 ? "" : "s") above you" }
+    var blows: String { "Your blows \u{2212}\(abs(heroBlow))% \u{00B7} his +\(bossBlow)%" }
+    /// "4 levels above you · your blows −15%, his +15%"
+    var line: String {
+        "\(levels) level\(levels == 1 ? "" : "s") above you · your blows \u{2212}\(abs(heroBlow))%, his +\(bossBlow)%"
+    }
+    var spoken: String {
+        "\(levels) level\(levels == 1 ? "" : "s") above you. Your blows land \(abs(heroBlow)) percent weaker, his \(bossBlow) percent harder."
+    }
+}
+
+/// What stands on a boss's door before the fight (`doors` of /api/dungeons/list).
+struct BossDoor: Decodable, Hashable {
+    let floor: Int
+    let level: Int
+    let gold: Int
+    let xp: Int
+    let levelGap: LevelGapLine?
+}
+
+struct DungeonDoors: Decodable {
+    let dungeonId: String
+    let bosses: [BossDoor]
+}
+
+extension DungeonInfo {
+    /// Every boss gets his door; the pay rows of his loot take its numbers.
+    func withDoors(_ doors: [DungeonDoors]) -> DungeonInfo {
+        guard let own = doors.first(where: { $0.dungeonId == id }) else { return self }
+        var copy = self
+        copy.bosses = bosses.map { boss in
+            var boss = boss
+            boss.door = own.bosses.first { $0.floor == boss.id }
+            let pay = LootPreview.pay(boss)
+            boss.loot = boss.loot.map { row in pay.first { $0.name == row.name && row.chance == nil } ?? row }
+            return boss
+        }
+        return copy
+    }
+}
+
 struct BossNest: Decodable, Hashable {
     let dungeonId: String
     let floor: Int

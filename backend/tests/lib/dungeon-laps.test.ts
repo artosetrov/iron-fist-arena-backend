@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
-import { canWake, isAsleep, isSlain, lapView, nextAlive, paidWakeUsed, recordBossWin, slainFloors, slainOnLap, wakePrice, wakesFree, withSlain } from '@/lib/game/dungeon-laps'
+import { bossXpShare, canWake, isAsleep, isSlain, lapView, nextAlive, paidWakeUsed, recordBossWin, slainFloors, slainOnLap, wakePrice, wakesFree, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, chestCount, splitGold } from '@/lib/game/dungeon-room'
 import { DUNGEON_LOOT, HAD, pickBossTrophy, trophyChance, SURE_FIRST_TROPHY } from '@/lib/game/dungeon-loot'
 import { ACCOUNT_ONCE, crystalMark } from '@/lib/game/account-once'
-import { DUNGEON_LAPS } from '@/lib/game/balance'
+import { DUNGEON_LAPS, TRAINING_XP_DR } from '@/lib/game/balance'
 
 const at = (s: string) => new Date(s)
 const state = (o = {}) => ({ bossIndex: 10, lap: 1, lapIndex: 10, lapMask: 0, clearedAt: at('2026-12-25T21:00:00Z'), paidWakeAt: null, ...o })
@@ -27,6 +27,14 @@ describe('laps', () => {
     const second = state({ lap: 2, lapIndex: 3, lapMask: 0b111, clearedAt: at('2026-12-26T00:00:00Z') })
     expect(slainOnLap(second)).toBe(3)
     expect(lapView('x', second, 10, at('2026-12-26T00:00:00Z'), 10)).toMatchObject({ lap: 2, boss_stamina: 10, slain: 3, slain_floors: [1, 2, 3], is_free: true, is_asleep: false, wakes_free: false, wakes_at: '2026-12-27T00:00:00.000Z' })
+  })
+
+  it('a boss met for the first time pays all his XP, however many fell today', () => {
+    for (const clears of [0, 6, 12, 40]) {
+      expect(bossXpShare(null, clears, TRAINING_XP_DR)).toBe(1)
+      expect(bossXpShare({ lap: 1 }, clears, TRAINING_XP_DR)).toBe(1)
+    }
+    expect([0, 6, 12].map((clears) => bossXpShare({ lap: 2 }, clears, TRAINING_XP_DR))).toEqual([1, 0.5, TRAINING_XP_DR.FLOOR_MULTIPLIER])
   })
 
   it('bosses of a repeated lap fall in any order', () => {

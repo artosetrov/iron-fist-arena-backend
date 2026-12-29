@@ -48,11 +48,11 @@ L: Five pockets for fingers. None of them is yours.
 E: It belonged to Finch's grandfather. On that night five champions came to him, one after another, each asking to hide a finger from the other four. The vest has five inner pockets, each sewn so that the hand which puts a thing in cannot find it again.
 Л: Пять карманов под пальцы. Ни один не под твои.
 Р: Жилет деда Финча. В ту ночь к нему по очереди пришли пять чемпионов, и каждый просил спрятать палец от остальных четверых. Внутри пять карманов, сшитых так, что рука, которая положила, обратно уже не найдёт.
-@chest_spiritweave|church|forty|church|church-of-the-last-blow,the-blood-in-the-wells|wpn_dawnbreaker,helm_crown_of_thorns
-L: Communion linen. The Church says the blue is grace.
-E: “Drink, and be grateful,” says the prayer along the hem. The cloth was used to wipe forty years of chins. It holds so much grace that it moves by itself at night, toward the cave. The Church keeps such linen folded, under a stone, and calls that reverence.
-Л: Причастный плат. Церковь зовёт синее благодатью.
-Р: «Пей и благодари», сказано в молитве по краю. Этим полотном сорок лет вытирали подбородки. Благодати в нём столько, что по ночам оно само ползёт к пещере. Церковь держит такие сложенными, под камнем, и называет это почтением.
+@chest_spiritweave|castle|forty|crown|the-wells,the-blood-in-the-wells|wpn_dawnbreaker,helm_crown_of_thorns
+L: Well linen. The king says the blue is grace.
+E: “Drink, and be grateful,” says the stitching along the hem. The cloth was used to wipe forty years of chins at the well. It holds so much grace that it moves by itself at night, toward the cave. The castle keeps such linen folded, under a stone, and calls that reverence.
+Л: Колодезный плат. Король зовёт синюю кровь благодатью.
+Р: «Пей и благодари», вышито по краю. Этим полотном сорок лет вытирали подбородки у колодца. Благодати в нём столько, что по ночам оно само ползёт к пещере. В замке такие держат сложенными, под камнем, и называют это почтением.
 @chest_battle_robe|arena|forty|tower|mage,kazzar-the-arena-master|chest_hedge_robe,wpn_bell_ringer
 L: Quilted by someone who expected to be hit.
 E: She was a guardian until her knees went. Then she learned spells, out of spite, and sewed forty layers between herself and the audience. Kazzar put her on the list twice a day. Warlocks complained that she would not fall down in the proper way.
@@ -149,11 +149,11 @@ L: One note. Everyone hears it once.
 E: The clapper from the bell on the Watchtower. The watchman has not rung for forty years, because he has no clapper. He knows. He has not told the king. The woman who bought it from him asked whether that frightened him. He said it was the only thing that let him sleep.
 Л: Одна нота. Каждый слышит её один раз.
 Р: Язык колокола со сторожевой башни. Сторож не звонил сорок лет, потому что языка нет. Он знает. Королю не докладывал. Женщина, которая его купила, спросила, не страшно ли. Он ответил, что только поэтому и спит.
-@helm_crown_of_thorns|church|forty|church|church-of-the-last-blow,the-cutters|chest_spiritweave,relic_crown_of_ashes
-L: Church work. The thorns point inward. That is the doctrine.
-E: Worn by a bishop who preached that the god had died for us. A child asked: “If he is dead, why does it still hurt?” The bishop gave her a honey cake. Then he put this on and wore it for a year, to be certain. The verdict is not in the records.
-Л: Церковная работа. Шипы внутрь. Это и есть учение.
-Р: Его носил епископ, который проповедовал, что бог умер за нас. Девочка спросила: «Если он умер, почему до сих пор больно?» Епископ дал ей пряник. Потом надел этот венец и носил год, чтобы проверить. Вывода в записях нет.
+@helm_crown_of_thorns|castle|forty|crown|herald,the-cutters|chest_spiritweave,relic_crown_of_ashes
+L: Court work. The thorns point inward. That is the king's truth.
+E: Worn by a herald who announced every morning that the Remembering was dead. A child asked: “If he is dead, why does it still hurt?” The herald gave her a honey cake. Then he put this on and wore it for a year, to be certain. The verdict is not in the records.
+Л: Работа двора. Шипы внутрь. Это и есть королевская правда.
+Р: Его носил глашатай, который каждое утро объявлял, что Помнящий мёртв. Девочка спросила: «Если он умер, почему до сих пор больно?» Глашатай дал ей пряник. Потом надел этот венец и носил год, чтобы проверить. Вывода в записях нет.
 @helm_dread_visor|throne|forty|court|infernal-throne,demons|hlm_fallen_halo,wpn_hellfire_blade
 L: A demon court mask. Underneath they are smiling.
 E: Malachar never raises his voice, so his court has to look frightening for him. The masks are issued with the post. This one was returned with a note: the wearer had forgotten how to take it off, and asked whether it would affect his pension.

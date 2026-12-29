@@ -12,7 +12,8 @@ enum ItemCardContext {
     /// Swift enums can't have default values on associated properties, so
     /// all callers must pass `canEquip:` explicitly — pass `true` when the
     /// caller has no character context (e.g. preview, catalog).
-    case inventory(equippedItem: Item?, canEquip: Bool)
+    /// `wearer`: whose better and worse it is, a warlock's orb is no gain for a warrior.
+    case inventory(equippedItem: Item?, canEquip: Bool, wearer: CharacterClass? = nil)
     /// Shop grid — price bar at bottom, affordability/level dimming, buying spinner
     /// originalPrice + discountPct are optional (nil = no sale)
     case shop(price: Int, isGem: Bool, canAfford: Bool, meetsLevel: Bool, isBuying: Bool, originalPrice: Int? = nil, discountPct: Int? = nil)
@@ -43,7 +44,7 @@ enum ItemCardContext {
 ///
 /// Usage:
 /// ```
-/// ItemCardView(item: myItem, context: .inventory(equippedItem: equipped, canEquip: true)) { handleTap() }
+/// ItemCardView(item: myItem, context: .inventory(equippedItem: equipped, canEquip: true, wearer: .warrior)) { handleTap() }
 /// ItemCardView(shopItem: shopItem, context: .shop(...)) { handleBuy() }
 /// ItemCardView(rarity: .epic, imageKey: "sword-01", fallbackIcon: "shippingbox", context: .loot) { }
 /// ```
@@ -64,7 +65,7 @@ struct ItemCardView: View {
     var quantity: Int? = nil
     var durability: Int? = nil
     var maxDurability: Int? = nil
-    var totalPower: Int = 0
+    var stats: [String: Int] = [:]
     var isEquipped: Bool = false
     var isBroken: Bool = false
     var itemType: ItemType? = nil
@@ -97,7 +98,7 @@ struct ItemCardView: View {
         self.quantity = item.quantity
         self.durability = item.durability
         self.maxDurability = item.maxDurability
-        self.totalPower = item.totalPower
+        self.stats = item.effectiveStats
         self.isEquipped = item.isEquipped == true
         self.isBroken = (item.durability ?? 1) <= 0
         self.itemType = item.itemType
@@ -180,14 +181,14 @@ struct ItemCardView: View {
         return Double(durability ?? 0) / Double(max)
     }
 
-    /// Comparison delta (inventory context only)
-    private var comparisonDelta: Int? {
-        guard case .inventory(let equippedItem, _) = context,
+    /// Better or worse than the worn one for whoever wears it (inventory context only)
+    private var comparisonDelta: Double? {
+        guard case .inventory(let equippedItem, _, let wearer) = context,
               !isEquipped,
               itemType != .consumable,
               let equipped = equippedItem else { return nil }
-        let diff = totalPower - equipped.totalPower
-        return diff != 0 ? diff : nil
+        let diff = GearWorth.power(stats, for: wearer) - equipped.power(for: wearer)
+        return abs(diff) > 0.01 ? diff : nil
     }
 
     /// BUG-63: inventory-specific — can the player equip this item right now?
@@ -196,7 +197,7 @@ struct ItemCardView: View {
     /// Always `true` for non-inventory contexts so shop / equipment / loot tiles
     /// are unaffected.
     private var inventoryCanEquip: Bool {
-        if case .inventory(_, let canEquip) = context {
+        if case .inventory(_, let canEquip, _) = context {
             return canEquip
         }
         return true

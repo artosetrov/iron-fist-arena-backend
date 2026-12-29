@@ -25,12 +25,16 @@ import SwiftUI
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// `hooks`, the same way: won duels with the streak's line, the session, levels with "Spend Points",
 /// the hero on his Status tab, the tribute with the second day's gift.
+/// `coffin`, the same way: the rival's coffin on the card, moment by moment, then the
+/// emblem with the crowd that carries it.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
+/// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
+/// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -60,10 +64,15 @@ struct DuelPreviewView: View {
     @State private var bindScreen: String?
     @State private var lossScreen: String?
     @State private var hook: String?
+    @State private var coffinPage: Int?
+    @State private var coffinEmblem: VictoryEmblemArt?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
     @State private var iconPage: Int?
+    @State private var ownerPage: Int?
+    @State private var bookPage: String?
+    @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -90,6 +99,7 @@ struct DuelPreviewView: View {
                 LoreLibraryView(opening: "arena", openingRule: LoreHowTo.runesStep)
             } else if let diceTab {
                 ScrollView { DiceTabView(vm: diceTab).padding(.vertical, LayoutConstants.spaceMD) }
+                RunePickerHost(vm: diceTab)
             }
             if let bindScreen {
                 NavigationStack {
@@ -105,7 +115,11 @@ struct DuelPreviewView: View {
                 }
             }
             if let hook { hookScreen(hook).id(hook) }
+            if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
+            if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
+            if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -151,6 +165,43 @@ struct DuelPreviewView: View {
                     await Self.lateScreen("icons \(page + 1)")
                 }
                 return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bosses") {
+                for page in 0..<4 {
+                    bossMarks = page
+                    await wait(5)
+                    await hold("bosses \(page)")
+                }
+                return stop("end")
+            }
+            if Self.scenes.contains("owners") {
+                for page in 0..<4 {
+                    ownerPage = page
+                    await wait(4)
+                    await hold("owners \(page)")
+                }
+                ownerPage = nil
+                cacheOwners()
+                for id in ["o-bot", "o-player"] {
+                    rival = id
+                    await wait(6)
+                    await hold("owners \(id)")
+                }
+                rival = nil
+                // The pages are read from the live site: the eye's, a wide picture, a figure of the game's own.
+                for page in [BotEye.page, "the-right-hand", "catacombs"] {
+                    bookPage = page
+                    await wait(10)
+                    await hold("owners page \(page)")
+                }
+                bookPage = nil
+                UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey)
+                await wait(1)
+                bookPage = BotEye.page
+                await wait(10)
+                await hold("owners page in Russian")
+                UserDefaults.standard.set(GameLanguage.en.rawValue, forKey: GameLanguage.storageKey)
+                return stop("end")
             }
             if Self.scenes.contains("purse-low") {
                 UserDefaults.standard.set(true, forKey: AppConstants.udNPCMerchantDismissed)
@@ -214,6 +265,9 @@ struct DuelPreviewView: View {
                 tab.data = Self.diceLoadout(head: nil)
                 diceTab = tab
                 await Self.lateScreen("dice tab")
+                tab.picking = (.attack, 0)
+                await Self.lateScreen("dice rune picker")
+                tab.picking = nil
                 tab.data = Self.diceLoadout(head: "blade")
                 if let rune = tab.data?.rune("blade") { tab.drop(rune, kind: .attack, face: 0) }
                 try? await Task.sleep(for: .milliseconds(400))
@@ -276,6 +330,15 @@ struct DuelPreviewView: View {
                     lossScreen = "level \(level)"
                     await Self.lateScreen("level \(level)")
                     try? await Task.sleep(for: .seconds(25))
+                }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("coffin") {
+                let rat = AvatarImageView.bundled("dogfolk_m_rat_cutpurse", seed: "o", cache: cache)
+                coffinEmblem = await VictoryEmblemArt.load(dice: DiceLook(skin: .dragonHoard, characterClass: .mage), beaten: rat)
+                for page in 0..<2 {
+                    coffinPage = page
+                    await Self.lateScreen(page == 0 ? "coffin on the card" : "coffin on their hands")
                 }
                 return Self.write("[tour] end")
             }
@@ -586,7 +649,10 @@ struct DuelPreviewView: View {
          "dice":{"atk":{"runes":[\(blade),null,"wrath",null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":20,"used":\(used),"landChance":\(Double(used) / 6)},
                  "grd":{"runes":[null,null,null,null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":25,"used":0,"landChance":0}},
          "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"nodeKey":"a"},
-                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"}]}
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"},
+                  {"key":"frenzy","name":"Frenzy","desc":"On hit: a second strike at 40%","asset":"rune-warrior-frenzy","die":"atk","tier":"path","owned":false,"nodeKey":"c","nodeName":"Frenzy","nodeCost":3},
+                  {"key":"headsman","name":"Headsman","desc":"Enemy under 40% HP: crit ×2, can’t be blocked","asset":"rune-warrior-headsman","die":"atk","tier":"path","owned":false,"nodeKey":"d","nodeName":"Headsman","nodeCost":3},
+                  {"key":"beast","name":"Beast","desc":"×1.8 to any zone; you take +15% this round","asset":"rune-warrior-beast","die":"atk","tier":"great","owned":false,"nodeKey":"e","nodeName":"Unleash the Beast","nodeCost":5}]}
         """
         return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
     }
@@ -753,7 +819,7 @@ struct DuelPreviewView: View {
             stop("open throw")
             await wait(2.5)
         }
-        if name.hasPrefix("runes") {
+        if name.hasPrefix("runes") || name.hasPrefix("courage") {
             var curtain = 0.0
             while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
             await wait(1)
@@ -768,7 +834,7 @@ struct DuelPreviewView: View {
             await wait(0.4)
             stop("empty news")
             await wait(3)
-        } else if name == "runes" || name == "runes-great" {
+        } else if name == "runes" || name == "runes-great" || name.hasPrefix("courage") {
             model.clockPaused = true
             await wait(3)
             await hold("\(name) table")
@@ -878,6 +944,108 @@ struct DuelPreviewView: View {
         }
     }()
 
+    // MARK: Who of the bosses is beaten
+
+    /// The row on the first lap, all down, half of them risen; then the dungeon's page on both laps.
+    @ViewBuilder
+    private func bossMarksScreen(_ page: Int) -> some View {
+        let dungeon = DungeonInfo.trainingCamp, all = Set(1...dungeon.totalBosses)
+        switch page {
+        case 0:
+            let rows: [(String, Set<Int>, Set<Int>, Int, Int)] = [
+                ("First lap, two beaten", [1, 2], [1, 2], 3, 3),
+                ("First lap, a beaten one looked at", [1, 2, 3, 4], [1, 2, 3, 4], 5, 2),
+                ("All beaten", all, all, 10, 10),
+                ("Refilled", [], all, 10, 1),
+                ("Refilled, three beaten again", [2, 5, 9], all, 10, 1),
+            ]
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+                ForEach(rows, id: \.0) { row in
+                    Text(row.0).font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textSecondary)
+                    WorldBossRow(bosses: dungeon.bosses, slain: row.1, beaten: row.2, met: row.3, shown: row.4) { _ in }
+                }
+            }
+            .padding(LayoutConstants.spaceMD)
+            .forgedPanel()
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        case 1: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3)
+        case 2: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 10)
+        default: DungeonInfoSheet(dungeon: dungeon.withLoot(Self.campLoot), defeatedCount: 3, slainPlaces: [2, 5, 9])
+        }
+    }
+
+    /// The camp's drops as the server sends them.
+    private static let campLoot: DungeonLootTable? = {
+        let things: [(Int, Int, String, String, String, String)] = [
+            (1, 25, "Practice Wraps", "gloves", "common", "glove_cloth_wraps"), (2, 25, "Rusty Blade", "weapon", "common", "wpn_rusty_sword"),
+            (3, 15, "Venom Vial", "relic", "uncommon", "loot-venom-vial"), (4, 20, "Bone Shield", "accessory", "uncommon", "loot-bone-shield"),
+            (5, 10, "Fire Scroll", "relic", "uncommon", "loot-fire-scroll"), (6, 15, "Mage Wand", "weapon", "rare", "loot-mage-wand"),
+            (6, 5, "Arcane Scroll", "relic", "rare", "loot-arcane-scroll"),
+        ]
+        let drops = things.map { floor, chance, name, type, rarity, art in
+            #"{"floor":\#(floor),"chance":\#(chance),"name":"\#(name)","type":"\#(type)","rarity":"\#(rarity)","level":\#(floor),"imageKey":"\#(art)"}"#
+        }
+        return decoded(#"{"dungeonId":"training_camp","gearChance":20,"finalGearChance":75,"drops":[\#(drops.joined(separator: ","))]}"#)
+    }()
+
+    // MARK: Bot or player
+
+    private static let owners: [(id: String, name: String, look: String, cls: String, level: Int, isBot: Bool)] = [
+        ("o-bot", "Mortessa Cloudgrave", "orc_f_war_queen", "warrior", 9, true),
+        ("o-player", "Oakhorn", "dogfolk_m_ram_druid", "rogue", 50, false),
+        ("o-bot2", "Grumbak", "demon_m_inferno_lord", "mage", 27, true),
+        ("o-player2", "Vexara", "", "tank", 38, false),
+        ("o-bot3", "Zhura Cloudgrave", "", "rogue", 50, true),
+    ]
+
+    private static func decoded<T: Decodable>(_ json: String) -> T? {
+        do { return try JSONDecoder().decode(T.self, from: Data(json.utf8)) } catch { write("[owners] \(error)"); return nil }
+    }
+
+    private func cacheOwners() {
+        for who in Self.owners.prefix(2) {
+            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
+            guard var profile: OpponentProfile = Self.decoded(json) else { continue }
+            profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+            cache.cacheOpponentProfile(characterId: who.id, profile: profile)
+        }
+    }
+
+    @ViewBuilder
+    private func ownerScreen(_ page: Int) -> some View {
+        let looks = Self.owners.map { $0.look.isEmpty ? "null" : "\"\($0.look)\"" }
+        if page == 2 {
+            let entries = Self.owners.enumerated().compactMap { i, who -> LeaderboardEntry? in
+                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
+            }
+            VStack(spacing: 6) {
+                LeaderboardPodium(entries: Array(entries.prefix(3)), valueKind: .rating, myCharacterId: nil, onTap: { _ in })
+                ForEach(entries) { LeaderboardRowView(entry: $0, isSelf: false, valueKind: .rating) {} }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        } else {
+            let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
+            }
+            if page == 3, let bot = rivals.first {
+                ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+            } else {
+                LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
+                    ForEach(rivals) { rival in
+                        if page == 0 {
+                            ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
+                                .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
+                        } else {
+                            DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+                        }
+                    }
+                }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+            }
+        }
+    }
+
     /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
     private func rivals() async {
         appState.currentCharacter = MockData.character
@@ -910,6 +1078,32 @@ struct DuelPreviewView: View {
         return cast.map(\.id)
     }
 
+    /// Nine moments side by side: a runner's picture comes seconds late, these stand still.
+    private func coffinScreen(_ page: Int) -> some View {
+        let info = ArenaSpoilsInfo(
+            rivalName: "Mordecai Bonegrinder", rivalLevel: 18, rivalClass: .rogue, rivalSkinKey: "dogfolk_m_rat_cutpurse", rivalSeed: "o",
+            ratingAfter: nil, firstWin: FirstWinMultipliers(gold: 2, xp: 2), holdsFirstWinRoom: false, onViewRival: nil)
+        return GeometryReader { geo in
+            let cell = CGSize(width: geo.size.width / 3, height: geo.size.height / 3)
+            ForEach(0..<9, id: \.self) { i in
+                Group {
+                    if page == 0 {
+                        RivalCoffin(info: info, height: 244, start: .now,
+                                    held: [0.12, 0.5, 0.85, 0.94, 1.13, 1.28, 1.48, 1.72, CoffinBeat.end][i])
+                            .scaleEffect(0.72)
+                    } else {
+                        VictoryEmblem(art: coffinEmblem, tally: DuelTally(rounds: 7, dealt: 1240, taken: 386),
+                                      t: [1.8, 2.1, 2.44, 2.65, 3.1, 3.5, 3.7, 3.85, 4.1][i], still: false, counting: false)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .scaleEffect(1 / 3)
+                    }
+                }
+                .frame(width: cell.width, height: cell.height)
+                .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
+            }
+        }
+    }
+
     /// The finale alone, in the time a real one takes.
     private func victory(isBoss: Bool) async {
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -924,7 +1118,8 @@ struct DuelPreviewView: View {
                 finale: .init(won: true, loser: .enemy), loser: rival, winner: hero, startFrame: nil,
                 tally: DuelTally(rounds: 7, dealt: 1240, taken: 386),
                 dice: DiceLook(skin: .dragonHoard, characterClass: .mage),
-                boss: boss.map { BossFinale(boss: $0, dungeonId: "training_camp", counting: beat > 5) })
+                boss: boss.map { BossFinale(boss: $0, dungeonId: "training_camp", counting: beat > 5) },
+                carriesRival: !isBoss)
             await wait(beat)
             stop("\(name) \(beat)")
             await wait(6)
@@ -991,8 +1186,8 @@ struct DuelPreviewView: View {
         #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
     }
 
-    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false) -> String {
-        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false, dots: String = "[]") -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":\#(dots),"boss":\#(boss)}"#
     }
 
     private static func match(_ name: String) -> DiceMatchView? {
@@ -1021,11 +1216,12 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd")),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd", dots: name == "courage-dots" ? #"[{"kind":"poison","dmg":6,"rounds":2},{"kind":"bleed","dmg":9,"rounds":1}]"# : "[]")),
          "o":\(side("o", hp: 190, max: 210, focus: 3, atk: runes?[2] ?? bare, grd: runes?[3], opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),
+         "courage":\(name.hasPrefix("courage") ? #"{"hero_blow":28,"foe_blow":-22}"# : "null"),
          "rules":{"reroll_cost":2,"set_face_cost":4,"focus_max":5,"window_ms":8000,"boss_phase2_hp":0.5}}
         """
         let decoder = JSONDecoder()

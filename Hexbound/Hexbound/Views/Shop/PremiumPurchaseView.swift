@@ -3,27 +3,39 @@ import StoreKit
 
 // MARK: - Premium Feature
 
+/// One bonus that works in every fight: its picture, how much, of what.
 struct PremiumFeature: Identifiable {
-    let id = UUID()
-    let icon: String       // SF Symbol name or asset name
-    let title: String
-    let description: String
-    let highlight: Bool    // gold accent for key features
-    var assetIcon: Bool = false  // whether icon is from asset catalog
+    let icon: String
+    let value: String
+    let label: String
+    /// The whole promise, for VoiceOver.
+    let spoken: String
+    let light: Color
+
+    var id: String { icon }
 }
 
 // MARK: - PremiumPurchaseView
 
+/// Everything the pass gives fits the first screen of the smallest phone, and
+/// the button with its price is pinned to the bottom: until 2026-12-29 five
+/// text rows and a table stood above it and the player had to scroll to buy
+/// (Art: "ужасный интерфейс и кнопки купить не влазят").
 struct PremiumPurchaseView: View {
+    /// Pictures only (`PremiumPreviewView`): the simulator has no store.
+    var previewPrice: String? = nil
+
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // Observed so the view re-renders when StoreKit finishes loading products —
     // otherwise the legally-binding price in the disclosure below stays on its
     // hardcoded USD fallback in every storefront.
     @ObservedObject private var store = StoreKitService.shared
     @State private var purchaseState: PurchaseState = .idle
     @State private var showSuccessOverlay = false
-    @State private var shimmerOffset: CGFloat = -200
     @State private var isRetryingPrice = false
+    @State private var turns = false
+    @State private var hasArrived = false
 
     // Economy v3: `premium_forever` is retired (backend returns 410).
     // Premium is now a 30-day auto-renewable pass — see
@@ -32,6 +44,7 @@ struct PremiumPurchaseView: View {
 
     /// Localized App Store price, or nil while StoreKit is still loading.
     private var storePrice: String? {
+        if let previewPrice { return previewPrice }
         let formatted = store.formattedPrice(for: .premiumPassMonthly)
         return formatted == "—" ? nil : formatted
     }
@@ -44,22 +57,16 @@ struct PremiumPurchaseView: View {
     // subscription whose purchase screen lists benefits it does not deliver is
     // a Guideline 3.1.2 problem as well as a broken promise — add a row here
     // only once the corresponding server code exists.
-    private let features: [PremiumFeature] = [
-        .init(icon: "icon-xp", title: "+20% XP from arena fights",
-              description: "Every PvP win and loss grants 20% more experience.",
-              highlight: true, assetIcon: true),
-        .init(icon: "icon-gold", title: "+10% Gold from battles",
-              description: "Arena fights, dungeons, Dungeon Rush and duels all pay 10% more gold.",
-              highlight: true, assetIcon: true),
-        .init(icon: "icon-fights", title: "5 Free PvP fights per day",
-              description: "Two extra stamina-free arena fights daily (up from 3).",
-              highlight: false, assetIcon: true),
-        .init(icon: "icon-gems", title: "300 gems every month",
-              description: "Each renewal credits 300 gems to your account on top of every other benefit.",
-              highlight: true, assetIcon: true),
-        .init(icon: "hud-gift", title: "+25 gems with your daily login",
-              description: "Claim 25 extra gems every day you log in while your pass is active.",
-              highlight: false, assetIcon: true),
+    // The gems have a panel of their own (`gemsPanel`): 300 with every payment
+    // and 25 with each daily login, so 1,050 at most in a 30-day month.
+    private static let features: [PremiumFeature] = [
+        .init(icon: "icon-xp", value: "+20%", label: "arena XP",
+              spoken: "20 percent more XP from arena fights, won or lost", light: DarkFantasyTheme.cyan),
+        .init(icon: "icon-gold", value: "+10%", label: "gold from battles",
+              spoken: "10 percent more gold from arena fights, dungeons, Dungeon Rush and duels",
+              light: DarkFantasyTheme.goldBright),
+        .init(icon: "icon-fights", value: "+2", label: "free fights a\u{00A0}day",
+              spoken: "5 free arena fights a day instead of 3", light: DarkFantasyTheme.hoardFire),
     ]
 
     private var isPurchasing: Bool {
@@ -68,55 +75,22 @@ struct PremiumPurchaseView: View {
     }
 
     var body: some View {
-        ZStack {
-            // Background
-            DarkFantasyTheme.bgPrimary.ignoresSafeArea()
-
-            // Subtle premium ambient glow at top
-            VStack {
-                RadialGradient(
-                    gradient: Gradient(colors: [
-                        DarkFantasyTheme.premiumPink.opacity(0.08),
-                        .clear
-                    ]),
-                    center: .top,
-                    startRadius: 0,
-                    endRadius: 300
-                )
-                .frame(height: 300)
-                .ignoresSafeArea()
-                Spacer()
-            }
-
+        GeometryReader { screen in
+            let isShort = screen.size.height < 640
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    // Hero section
-                    premiumHero
-                        .padding(.top, LayoutConstants.spaceMD)
-                        .padding(.bottom, LayoutConstants.spaceLG)
-
-                    // Features list
-                    VStack(spacing: LayoutConstants.spaceSM) {
-                        ForEach(features) { feature in
-                            PremiumFeatureRow(feature: feature)
-                        }
-                    }
-                    .padding(.horizontal, LayoutConstants.screenPadding)
-
-                    // Comparison
-                    premiumComparison
-                        .padding(.horizontal, LayoutConstants.screenPadding)
-                        .padding(.top, LayoutConstants.spaceLG)
-
-                    // Purchase CTA
-                    purchaseSection
-                        .padding(.horizontal, LayoutConstants.screenPadding)
-                        .padding(.top, LayoutConstants.spaceLG)
-                        .padding(.bottom, LayoutConstants.space2XL)
+                VStack(spacing: LayoutConstants.spaceMS) {
+                    premiumHero(crown: isShort ? 104 : 168)
+                    gemsPanel(chest: isShort ? 92 : 112)
+                    bonuses(icon: isShort ? 48 : 64)
+                    terms
                 }
+                .padding(.horizontal, LayoutConstants.screenPadding)
+                .padding(.bottom, LayoutConstants.spaceMD)
             }
-
-            // Success overlay
+            .safeAreaInset(edge: .bottom, spacing: 0) { purchaseBar }
+        }
+        .background { backdrop }
+        .overlay {
             if showSuccessOverlay {
                 premiumSuccessOverlay
                     .transition(.opacity)
@@ -129,6 +103,15 @@ struct PremiumPurchaseView: View {
             await store.loadProducts()
             priceRequested = true
         }
+        .onAppear {
+            guard !reduceMotion else {
+                hasArrived = true
+                return
+            }
+            withAnimation(MotionConstants.springBouncy) { hasArrived = true }
+            withAnimation(.linear(duration: 46).repeatForever(autoreverses: false)) { turns = true }
+        }
+        .onDisappear { withAnimation(nil) { turns = false } }
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -136,135 +119,155 @@ struct PremiumPurchaseView: View {
                 HubLogoButton()
             }
             .noGlassPlatter()
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    GameGlyph("crown.fill")
-                        .foregroundStyle(DarkFantasyTheme.premiumPink)
-                        .font(DarkFantasyTheme.body)
-                    Text("Premium")
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.premiumPink)
-                }
-            }
         }
     }
 
-    // MARK: - Premium Hero
+    // MARK: - The vault behind
 
-    @ViewBuilder
-    private var premiumHero: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            // Crown icon with glow
+    private var backdrop: some View {
+        GeometryReader { geo in
             ZStack {
-                Circle()
-                    .fill(DarkFantasyTheme.premiumPink.opacity(0.15))
-                    .frame(width: 100, height: 100)
-                    .blur(radius: 20)
-                GameGlyph("crown.fill")
-                    .font(DarkFantasyTheme.cinematicTitle)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [DarkFantasyTheme.premiumPink, DarkFantasyTheme.goldBright],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                Image(decorative: "bg-tribute-vault")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                LinearGradient(
+                    stops: [
+                        .init(color: DarkFantasyTheme.hoardViolet.opacity(0.42), location: 0),
+                        .init(color: DarkFantasyTheme.hoardAmethyst.opacity(0.34), location: 0.35),
+                        .init(color: DarkFantasyTheme.bgPremium.opacity(0.78), location: 0.7),
+                        .init(color: DarkFantasyTheme.bgPremiumDeep, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
             }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 
-            Text("Become Premium")
+    // MARK: - Crown and name
+
+    private func premiumHero(crown: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Image(decorative: "hoard-crown")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(height: crown)
+                .background {
+                    Circle()
+                        .fill(RadialGradient(
+                            colors: [DarkFantasyTheme.hoardFlash.opacity(0.55), DarkFantasyTheme.hoardAmethyst.opacity(0)],
+                            center: .center, startRadius: 0, endRadius: crown * 0.9
+                        ))
+                        .frame(width: crown * 1.8, height: crown * 1.8)
+                }
+                .background {
+                    HoardRays(color: DarkFantasyTheme.goldBright)
+                        .frame(width: 760, height: 760)
+                        .rotationEffect(.degrees(turns ? 360 : 0))
+                        .opacity(0.5)
+                        .accessibilityHidden(true)
+                }
+                .scaleEffect(hasArrived ? 1 : 0.7, anchor: .bottom)
+            Text("Premium Pass")
                 .font(DarkFantasyTheme.cinematicTitle)
-                .foregroundStyle(DarkFantasyTheme.premiumPink)
-
-            Text("Auto-renewing monthly subscription. Cancel anytime.")
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-
-            // Price pill — only with the storefront's real price: a guessed US
-            // figure is a false price claim, and "— Per Month" says nothing.
-            if let storePrice {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(storePrice)
-                        .font(DarkFantasyTheme.section)
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Text("Per Month")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                }
-                .padding(.horizontal, LayoutConstants.spaceLG)
-                .padding(.vertical, LayoutConstants.spaceSM)
-                .background(
-                    Capsule().fill(DarkFantasyTheme.bgPremium)
-                )
-                .overlay(
-                    Capsule().stroke(DarkFantasyTheme.premiumPink.opacity(0.4), lineWidth: 1)
-                )
-            }
-        }
-    }
-
-    // MARK: - Free vs Premium Comparison
-
-    @ViewBuilder
-    private var premiumComparison: some View {
-        VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Free vs Premium")
-                .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
-
-            VStack(spacing: 0) {
-                // Header row
-                HStack {
-                    Text("Feature")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("Free")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textSecondary)
-                        .frame(width: 60)
-                    Text("Premium")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.premiumPink)
-                        .frame(width: 70)
-                }
-                .padding(.horizontal, LayoutConstants.spaceMD)
-                .padding(.vertical, LayoutConstants.spaceSM)
-                .background(DarkFantasyTheme.bgTertiary)
-
-                // Comparison rows
-                ComparisonRow(label: "Arena XP", free: "0%", premium: "+20%")
-                ComparisonRow(label: "Battle Gold", free: "0%", premium: "+10%")
-                ComparisonRow(label: "Monthly Gems", free: "0", premium: "300")
-                ComparisonRow(label: "Free PvP/day", free: "3", premium: "5")
-                ComparisonRow(label: "Daily Login Gems", free: "—", premium: "+25")
-            }
-            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.cardRadius))
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                    .stroke(DarkFantasyTheme.borderSubtle, lineWidth: 1)
-            )
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 8, y: 2)
+                .accessibilityAddTraits(.isHeader)
         }
+        // The crown stands beside the back arrow, not a bar's height below it.
+        .padding(.top, -LayoutConstants.spaceXL)
     }
 
-    // MARK: - Purchase Section
+    // MARK: - The gems
 
-    @ViewBuilder
-    private var purchaseSection: some View {
-        VStack(spacing: LayoutConstants.spaceMD) {
-            Button {
-                buyPremium()
-            } label: {
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    GameGlyph("crown.fill")
-                        .font(DarkFantasyTheme.cardTitle)
-                    Text(storePrice.map { "UNLOCK PREMIUM — \($0)" } ?? "UNLOCK PREMIUM")
+    private func gemsPanel(chest: CGFloat) -> some View {
+        HStack(spacing: LayoutConstants.spaceMS) {
+            Image(decorative: "hoard-gems-4")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: chest, height: chest)
+                .background { light(DarkFantasyTheme.hoardAmethyst, radius: chest * 0.75) }
+            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
+                    Text("Up to")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.hoardInk)
+                    Text(1050.formatted())
+                        .font(DarkFantasyTheme.numeralHuge)
+                        .foregroundStyle(DarkFantasyTheme.premiumPink)
+                    Image(decorative: "icon-gems")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 30, height: 30)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: LayoutConstants.buttonHeightLG)
+                .lineLimit(1)
+                Text("gems a month")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.hoardInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                gemLine("300", "with every payment")
+                gemLine("+25", "each day you log in")
             }
-            .buttonStyle(PremiumButtonStyle())
-            .buttonLoading(isPurchasing)
-            .disabled(isPurchasing || storePrice == nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(LayoutConstants.spaceMD)
+        .forgedPanel(glow: DarkFantasyTheme.hoardAmethyst.opacity(0.7))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Up to 1,050 gems a month: 300 with every payment and 25 each day you log in")
+    }
+
+    private func gemLine(_ value: String, _ text: String) -> some View {
+        (Text(value).foregroundColor(DarkFantasyTheme.premiumPink).bold()
+            + Text(" \(text)").foregroundColor(DarkFantasyTheme.hoardInkDim))
+            .font(DarkFantasyTheme.body)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+    }
+
+    // MARK: - The bonuses
+
+    private func bonuses(icon: CGFloat) -> some View {
+        HStack(spacing: LayoutConstants.spaceSM) {
+            ForEach(Array(Self.features.enumerated()), id: \.element.id) { index, feature in
+                PremiumBonusTile(feature: feature, icon: icon)
+                    .scaleEffect(hasArrived ? 1 : 0.8)
+                    .opacity(hasArrived ? 1 : 0)
+                    .animation(reduceMotion ? nil : MotionConstants.springBouncy.delay(0.12 + Double(index) * 0.09),
+                               value: hasArrived)
+            }
+        }
+        // One height for all three, the tallest one's.
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func light(_ color: Color, radius: CGFloat) -> some View {
+        RadialGradient(colors: [color.opacity(0.75), color.opacity(0)], center: .center, startRadius: 0, endRadius: radius)
+            .frame(width: radius * 2, height: radius * 2)
+    }
+
+    // MARK: - The button, always on the screen
+
+    private var purchaseBar: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if case .failed(let message) = purchaseState {
+                Text(message)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.textDanger)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if storePrice == nil, priceRequested {
                 StorePricesNotice(isLoading: isRetryingPrice) {
@@ -274,75 +277,98 @@ struct PremiumPurchaseView: View {
                         isRetryingPrice = false
                     }
                 }
-            }
-
-            // Error message
-            if case .failed(let message) = purchaseState {
-                Text(message)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textDanger)
-                    .multilineTextAlignment(.center)
-            }
-
-            // Restore
-            Button {
-                Task {
-                    let result = await store.restorePurchases()
-                    if result.hasUnresolved {
-                        appState.showToast(
-                            "Some purchases could not be restored. Check your connection and try again.",
-                            type: .error
-                        )
-                    } else if result.hasUndeliverable {
-                        appState.showToast(
-                            "A purchase could not be delivered. Please contact support with your receipt.",
-                            type: .error
-                        )
-                    } else if store.isPremium {
-                        appState.showToast("Premium restored.", type: .reward)
-                        appState.invalidateCache("character")
-                    } else {
-                        appState.showToast("No Premium purchase found.", type: .info)
-                    }
+            } else {
+                Button {
+                    buyPremium()
+                } label: {
+                    Text(storePrice.map { "Go Premium · \($0) / month" } ?? "Go Premium")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity)
                 }
-            } label: {
-                Text("Restore Purchase")
-            }
-            .buttonStyle(.secondary)
+                .buttonStyle(.primary)
+                .buttonLoading(isPurchasing)
+                .disabled(isPurchasing || storePrice == nil)
 
-            // Legal — App Store Review Guideline 3.1.2 requires the length of
-            // the subscription, the per-period price, the auto-renew terms and
-            // working Terms of Use / Privacy Policy links at the point of sale.
-            // The price is only stated once StoreKit has the real storefront
-            // price: quoting a guessed one here would be a false price claim.
-            VStack(spacing: LayoutConstants.spaceSM) {
-                Text(renewalTerms)
+                Text("Renews every month. Cancel anytime.")
                     .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(DarkFantasyTheme.hoardInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+        }
+        .padding(.horizontal, LayoutConstants.screenPadding)
+        .padding(.top, LayoutConstants.spaceLG)
+        .padding(.bottom, LayoutConstants.spaceSM)
+        .background {
+            // What scrolls under goes out before it reaches the button.
+            LinearGradient(
+                stops: [
+                    .init(color: DarkFantasyTheme.bgPremiumDeep.opacity(0), location: 0),
+                    .init(color: DarkFantasyTheme.bgPremiumDeep, location: 0.16),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
+    }
 
-                HStack(spacing: LayoutConstants.spaceLG) {
-                    if let eulaURL = URL(string: AppConstants.eulaURL) {
-                        Link(destination: eulaURL) {
-                            Text("Terms of Use")
-                                .font(DarkFantasyTheme.body)
-                                .underline()
-                                .frame(minHeight: LayoutConstants.touchMin)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                    if let privacyURL = URL(string: AppConstants.privacyURL) {
-                        Link(destination: privacyURL) {
-                            Text("Privacy Policy")
-                                .font(DarkFantasyTheme.body)
-                                .underline()
-                                .frame(minHeight: LayoutConstants.touchMin)
-                                .contentShape(Rectangle())
-                        }
-                    }
+    // MARK: - Terms
+
+    // App Store Review Guideline 3.1.2 requires the length of the
+    // subscription, the per-period price, the auto-renew terms and working
+    // Terms of Use / Privacy Policy links at the point of sale. The price is
+    // only stated once StoreKit has the real storefront price: quoting a
+    // guessed one here would be a false price claim.
+    private var terms: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            HStack(spacing: LayoutConstants.spaceLG) {
+                Button(action: restore) { termsWord("Restore") }
+                    .buttonStyle(.plain)
+                if let eulaURL = URL(string: AppConstants.eulaURL) {
+                    Link(destination: eulaURL) { termsWord("Terms of Use") }
                 }
-                .tint(DarkFantasyTheme.goldBright)
+                if let privacyURL = URL(string: AppConstants.privacyURL) {
+                    Link(destination: privacyURL) { termsWord("Privacy Policy") }
+                }
+            }
+            Text(renewalTerms)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.hoardInkDim)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func termsWord(_ text: String) -> some View {
+        Text(text)
+            .font(DarkFantasyTheme.body)
+            .underline()
+            .foregroundStyle(DarkFantasyTheme.goldBright)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(minHeight: LayoutConstants.touchMin)
+            .contentShape(Rectangle())
+    }
+
+    private func restore() {
+        Task {
+            let result = await store.restorePurchases()
+            if result.hasUnresolved {
+                appState.showToast(
+                    "Some purchases could not be restored. Check your connection and try again.",
+                    type: .error
+                )
+            } else if result.hasUndeliverable {
+                appState.showToast(
+                    "A purchase could not be delivered. Please contact support with your receipt.",
+                    type: .error
+                )
+            } else if store.isPremium {
+                appState.showToast("Premium restored.", type: .reward)
+                appState.invalidateCache("character")
+            } else {
+                appState.showToast("No Premium purchase found.", type: .info)
             }
         }
     }
@@ -366,25 +392,17 @@ struct PremiumPurchaseView: View {
             DarkFantasyTheme.bgModal.ignoresSafeArea()
 
             VStack(spacing: LayoutConstants.spaceLG) {
-                ZStack {
-                    Circle()
-                        .fill(DarkFantasyTheme.premiumPink.opacity(0.2))
-                        .frame(width: 120, height: 120)
-                        .blur(radius: 25)
-                    GameGlyph("crown.fill")
-                        .font(DarkFantasyTheme.cinematicTitle)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [DarkFantasyTheme.premiumPink, DarkFantasyTheme.goldBright],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
+                Image(decorative: "hoard-crown")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(height: 180)
+                    .background { light(DarkFantasyTheme.goldBright, radius: 170) }
 
                 Text("Welcome to Premium!")
                     .font(DarkFantasyTheme.cinematicTitle)
-                    .foregroundStyle(DarkFantasyTheme.premiumPink)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .multilineTextAlignment(.center)
 
                 Text("All Premium benefits are now active.\nEnjoy your enhanced adventure!")
                     .font(DarkFantasyTheme.body)
@@ -489,90 +507,41 @@ struct PremiumPurchaseView: View {
     }
 }
 
-// MARK: - Premium Feature Row
+// MARK: - Bonus tile
 
-struct PremiumFeatureRow: View {
+/// A bonus read at a glance: its picture in its own light, how much, of what.
+private struct PremiumBonusTile: View {
     let feature: PremiumFeature
+    let icon: CGFloat
 
     var body: some View {
-        HStack(spacing: LayoutConstants.spaceMD) {
-            // Icon
-            Group {
-                if feature.assetIcon {
-                    Image(feature.icon)
-                        .resizable()
-                        .scaledToFit()
-                } else {
-                    GameGlyph(feature.icon)
+        VStack(spacing: LayoutConstants.space2XS) {
+            Image(decorative: feature.icon)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: icon, height: icon)
+                .background {
+                    RadialGradient(colors: [feature.light.opacity(0.6), feature.light.opacity(0)],
+                                   center: .center, startRadius: 0, endRadius: icon * 0.85)
+                        .frame(width: icon * 1.7, height: icon * 1.7)
                 }
-            }
-            .font(DarkFantasyTheme.section)
-            .foregroundStyle(feature.highlight ? DarkFantasyTheme.goldBright : DarkFantasyTheme.premiumPink)
-                .frame(width: 36, height: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
-                        .fill(feature.highlight
-                              ? DarkFantasyTheme.goldBright.opacity(0.1)
-                              : DarkFantasyTheme.premiumPink.opacity(0.1))
-                )
-
-            // Text
-            VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(feature.title)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(feature.highlight ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
-
-                Text(feature.description)
-                    .font(DarkFantasyTheme.body)
-                    .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
+            Text(feature.value)
+                .font(DarkFantasyTheme.itemCardStat)
+                .foregroundStyle(feature.light)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(feature.label)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.hoardInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(LayoutConstants.spaceSM + 2)
-        .background(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .fill(feature.highlight
-                      ? DarkFantasyTheme.bgElevated.opacity(0.6)
-                      : DarkFantasyTheme.bgSecondary.opacity(0.5))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutConstants.cardRadius)
-                .stroke(
-                    feature.highlight
-                    ? DarkFantasyTheme.goldBright.opacity(0.15)
-                    : DarkFantasyTheme.borderSubtle.opacity(0.5),
-                    lineWidth: 1
-                )
-        )
-    }
-}
-
-// MARK: - Comparison Row
-
-struct ComparisonRow: View {
-    let label: String
-    let free: String
-    let premium: String
-
-    var body: some View {
-        HStack {
-            Text(label)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(free)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .frame(width: 60)
-            Text(premium)
-                .font(DarkFantasyTheme.body)
-                .foregroundStyle(DarkFantasyTheme.premiumPink)
-                .frame(width: 70)
-        }
-        .padding(.horizontal, LayoutConstants.spaceMD)
-        .padding(.vertical, LayoutConstants.spaceSM)
-        .background(DarkFantasyTheme.bgSecondary.opacity(0.3))
+        .padding(LayoutConstants.spaceMS)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .forgedWell(tint: feature.light)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(feature.spoken)
     }
 }

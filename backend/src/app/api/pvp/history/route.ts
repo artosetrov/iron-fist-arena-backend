@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { courageOfMatch } from '@/lib/game/courage'
 import { prisma } from '@/lib/prisma'
 import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
-import { BOT_PROVIDER, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
@@ -18,7 +19,6 @@ function botOpponent(snapshot: unknown) {
     class: bot.class,
     level: typeof bot.level === 'number' ? bot.level : 1,
     avatar: typeof bot.avatar === 'string' ? bot.avatar : null,
-    user: { authProvider: BOT_PROVIDER },
   }
 }
 
@@ -89,13 +89,15 @@ export async function GET(req: NextRequest) {
     // Shape the response to indicate win/loss from this character's perspective
     const history = matches.flatMap((match) => {
       const isPlayer1 = match.player1Id === characterId
+      const hero = isPlayer1 ? match.player2 : match.player1
       const opponent =
-        (isPlayer1 ? match.player2 : match.player1) ??
+        hero ??
         (includeBots && match.opponentType === 'bot' ? botOpponent(match.opponentSnapshot) : null)
       if (!opponent) {
         return []
       }
 
+      const brave = courageOfMatch(match.interactiveActives)
       const won = match.winnerId === characterId
       const ratingBefore = isPlayer1
         ? match.player1RatingBefore
@@ -112,8 +114,8 @@ export async function GET(req: NextRequest) {
           class: opponent.class,
           level: opponent.level,
           avatar: opponent.avatar,
-          // No player stands behind him: not to be offered as an ally or a rival.
-          isBot: isBotAccount(opponent.user),
+          // A generated rival carries no account: he is a bot by his kind.
+          isBot: hero ? isBotAccount(hero.user) : match.opponentType === 'bot',
         },
         won,
         ratingBefore,
@@ -124,6 +126,8 @@ export async function GET(req: NextRequest) {
         turnsTaken: match.turnsTaken,
         matchType: match.matchType,
         isRevenge: match.isRevenge,
+        // The one who called fought with Courage: both sides are told. `mine`: it was this hero.
+        courage: brave ? { ...brave, mine: isPlayer1 } : null,
         playedAt: match.playedAt,
       }]
     })

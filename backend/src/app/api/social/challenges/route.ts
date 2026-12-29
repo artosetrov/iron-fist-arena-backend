@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { refuseOldFight } from '@/lib/game/old-fights'
+import { BOT_TAKES_NO_CHALLENGES, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { restHpAfterFight } from '@/lib/game/fight-hp'
 import { runCombat, initCombatConfig } from '@/lib/game/combat'
@@ -27,7 +28,6 @@ import { CHALLENGE_GOLD_MULTIPLIER } from '@/lib/game/pvp-match-kind'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isBlockedPair } from '@/lib/game/blocks'
-import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { containsBlockedWords } from '@/lib/moderation'
 import { afterResponse } from '@/lib/after-response'
 import { walletNote } from '@/lib/wallet-ledger'
@@ -325,10 +325,9 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
   }
-  // A duel waits for the other side to accept, and here there is no other side:
-  // the energy would be gone for nothing.
+  // Before the stamina is touched.
   if (isBotAccount(target.user)) {
-    return NextResponse.json({ error: 'Find this fighter in the arena: he answers no challenge' }, { status: 400 })
+    return NextResponse.json({ error: BOT_TAKES_NO_CHALLENGES }, { status: 403 })
   }
   // Challenges pay BOTH sides and multiply the winner's gold, so a duel
   // between two of your own characters is a strictly better self-farm than

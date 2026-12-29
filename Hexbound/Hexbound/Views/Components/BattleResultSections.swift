@@ -492,7 +492,9 @@ extension BattleResultCardView {
         let (word, icon, ink): (String, String, Color) = {
             if entry.isMiss { return ("Miss", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
             if entry.isDodge { return ("Dodged", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
-            if entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
+            // A blow that also heals its owner is a blow first: with any lifesteal on, the
+            // whole log read "Heal +11, Heal +4" and no damage at all (QA 2026-12-29).
+            if entry.damage == 0, entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
             if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
             if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
             // It landed and did nothing: "Hit −0" read as a mistake.
@@ -501,9 +503,11 @@ extension BattleResultCardView {
         }()
         let number: String = {
             if entry.isMiss || entry.isDodge { return "—" }
-            if entry.heal > 0 { return "+\(entry.heal)" }
-            return entry.damage == 0 ? "0" : "−\(entry.damage)"
+            if entry.damage == 0 { return entry.heal > 0 ? "+\(entry.heal)" : "0" }
+            return "−\(entry.damage)"
         }()
+        // What the blow gave back to the one who struck it.
+        let healed = entry.damage > 0 && entry.heal > 0 ? "+\(entry.heal) HP" : nil
         let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
         HStack(spacing: LayoutConstants.spaceMS) {
@@ -525,9 +529,16 @@ extension BattleResultCardView {
                     .foregroundStyle(mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(word)
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(ink)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text(word)
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(ink)
+                    if let healed {
+                        Text(healed)
+                            .font(DarkFantasyTheme.uiLabel)
+                            .foregroundStyle(DarkFantasyTheme.success)
+                    }
+                }
             }
             Spacer(minLength: 0)
             Text(number)
@@ -543,7 +554,7 @@ extension BattleResultCardView {
         .padding(.leading, mine ? 0 : LayoutConstants.spaceLG)
         .padding(.trailing, mine ? LayoutConstants.spaceLG : 0)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Blow \(index), \(entry.attackerName), \(word) \(number)")
+        .accessibilityLabel("Blow \(index), \(entry.attackerName), \(word) \(number)\(healed.map { ", \($0)" } ?? "")")
     }
 
     // MARK: - Buttons
@@ -620,41 +631,36 @@ extension BattleResultCardView {
     }
 
     // MARK: - Spoils layout (a won arena fight)
-    // `ArenaSpoils.swift`: the beaten rival hangs on a bounty notice where the
-    // title was; under it the arena medallion (when the rating moved), gold and
+    // `ArenaSpoils.swift`: the beaten rival's coffin stands where the title
+    // was (`RivalCoffin.swift`); under it the arena medallion (when the rating moved), gold and
     // XP on one forged panel, the loot, the combat log. No stars: they were
     // counted on the client and paid nothing (Art, 2026-12-26).
 
-    /// The notice in the card's header slot: the header itself is a thin strip,
-    /// the notice hangs up from its bottom edge over the illustration, under
-    /// the frame's crest.
-    func bountyHeader(_ spoils: ArenaSpoilsInfo, width: CGFloat, artRatio: CGFloat) -> some View {
+    /// The coffin in the card's header slot: the header itself is a thin strip,
+    /// the coffin stands on its bottom edge over the illustration, under the
+    /// frame's crest.
+    func coffinHeader(_ spoils: ArenaSpoilsInfo, width: CGFloat, artRatio: CGFloat) -> some View {
         let m = RewardCardFrameMetrics.of(config.cardFamily, config.resolvedCardTier)
         let windowW = width * (1 - m.insetL - m.insetR)
         let artH = (windowW * artRatio).rounded()
-        let noticeH = ArenaSpoilsLayout.noticeHeight(artHeight: artH)
+        let coffinH = ArenaSpoilsLayout.coffinHeight(artHeight: artH)
         return VStack(spacing: LayoutConstants.spaceXS) {
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: ArenaSpoilsLayout.headerHeight)
                 .overlay(alignment: .bottom) {
-                    BountyNotice(
-                        info: spoils,
-                        height: noticeH,
-                        hung: showTitle,
-                        struck: showCross
-                    )
+                    RivalCoffin(info: spoils, height: coffinH, start: coffinStart, isOver: isCoffinShut)
                 }
-            // A win with loot on a small phone leaves the paper no room for the
-            // name: it stands under the notice instead (QA 2026-12-28).
-            if noticeH < ArenaSpoilsLayout.roomForName {
+            // A win with loot on a small phone leaves no room for the board with
+            // the name: it stands under the coffin instead (QA 2026-12-28).
+            if coffinH < ArenaSpoilsLayout.roomForName {
                 Text(spoils.rivalName)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .opacity(showTitle ? 1 : 0)
-                    // The notice speaks it already.
+                    // The coffin speaks it already.
                     .accessibilityHidden(true)
             }
         }

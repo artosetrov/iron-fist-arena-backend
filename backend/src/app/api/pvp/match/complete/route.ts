@@ -15,8 +15,8 @@ import { ratingMoves } from '@/lib/game/rated-fights'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { rollFinger, type Slain } from '@/lib/game/skargath/fingers'
-import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
-import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
+import { SLAIN_SELECT, bossXpShare, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
+import { CRYSTAL_FLOORS, chestHasGear, openChest, splitGold } from '@/lib/game/dungeon-room'
 import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
 import {
   getGoldRewardsConfig,
@@ -24,6 +24,7 @@ import {
   getFirstWinBonusConfig,
   getBattlePassConfig,
   getTrainingXpDRConfig,
+  getDungeonPayConfig,
   getDungeonLapsConfig,
   getEloConfig,
   getPvpLadderRanges,
@@ -32,7 +33,6 @@ import {
   chaGoldBonus,
   streakGoldMultiplier,
   levelScaledReward,
-  trainingXpMultiplier,
 } from '@/lib/game/balance'
 import { cacheDeletePrefix } from '@/lib/cache'
 import { afterResponse } from '@/lib/after-response'
@@ -48,12 +48,14 @@ import { incrementGuildChallenge } from '@/lib/game/guild-challenge'
 import { goldBonusMultiplier, xpBonusMultiplier, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { generateDungeonFloorFromDB, getDungeonBossCount, type Enemy } from '@/lib/game/dungeon'
+import { beastPay, bossPay } from '@/lib/game/dungeon-pay'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { Prisma } from '@prisma/client'
 import { sameOwner, selfFarmResponse } from '@/lib/game/pvp-opponent'
 import { isZone, parseZoneProfile, updateZoneProfile, type ProfileRoundRecord } from '@/lib/game/zone-policy'
 import { challengeIsPaid, challengePay, pvpMatchKind, revengeWinGold } from '@/lib/game/pvp-match-kind'
+import { isBotAccount } from '@/lib/game/arena-bots'
 import { createBattleResultMail } from '@/lib/game/battle-mail'
 import { findDuelGo, isOutlineMatch, outlineOf } from '@/lib/game/deed-duel'
 import { settleDeedGo, type DeedSettlement } from '@/lib/game/deed-settle'
@@ -86,18 +88,6 @@ function roomView(
     sack: parts.sack > 0 ? { gold: parts.sack } : null,
     gems: crystals,
   }
-}
-
-// Mirrors floorGoldReward / floorXpReward in /api/dungeons/run/[id]/fight.
-function dungeonFloorGoldReward(floor: number, difficulty: string): number {
-  const base = 30 + floor * 10
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
-}
-function dungeonFloorXpReward(floor: number, difficulty: string): number {
-  const base = 20 + floor * 8
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
 }
 
 /**
@@ -284,7 +274,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
       highestPvpRank: true,
       dungeonClearsToday: true, dungeonClearsDate: true,
       zoneProfile: true,
-      user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
+      user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
     } as const
     // Both fighters in one round trip; the checks below keep their order.
     const [attacker, found] = await Promise.all([
@@ -644,12 +634,19 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         new Date(),
       )
       dungeonClearsAfter = clearsUsedToday + 1
-      dungeonXpMultiplier = trainingXpMultiplier(clearsUsedToday, await getTrainingXpDRConfig())
+      dungeonXpMultiplier = bossXpShare(lapBefore, clearsUsedToday, await getTrainingXpDRConfig())
 
-      const floorGold = dungeonFloorGoldReward(currentFloor, dungeonRun.difficulty)
+      // A share of an arena win at the boss's own level, the deeper the more
+      // (lib/game/dungeon-pay.ts). The level is the one he was met with.
+      const pay = bossPay(
+        { level: botSnapshot?.level ?? attacker.level, floor: currentFloor, floors: getDungeonBossCount(dungeonRun.dungeonId) },
+        dungeonRun.difficulty,
+        await getDungeonPayConfig(),
+      )
+      const floorGold = pay.gold
       const baseGold = floorGold * ((lapBefore?.lap ?? 1) > 1 ? LAPS!.REPEAT_GOLD : 1)
       const paid = (gold: number) => Math.floor(chaGoldBonus(gold, attacker.cha) * goldBonusMultiplier(attacker.user))
-      rawXpReward = dungeonFloorXpReward(currentFloor, dungeonRun.difficulty)
+      rawXpReward = pay.xp
 
       if (attackerWon) {
         goldReward = paid(baseGold)
@@ -664,10 +661,11 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     } else if (isBeast) {
       // A hunt pays like the last floor of a dungeon, once a day per beast
       // (start refuses the second). Its real prize is the drop.
+      const pay = beastPay(botSnapshot?.level ?? attacker.level, await getDungeonPayConfig())
       goldReward = attackerWon
-        ? Math.floor(chaGoldBonus(dungeonFloorGoldReward(10, 'normal'), attacker.cha) * goldBonusMultiplier(attacker.user))
+        ? Math.floor(chaGoldBonus(pay.gold, attacker.cha) * goldBonusMultiplier(attacker.user))
         : 0
-      xpReward = attackerWon ? dungeonFloorXpReward(10, 'normal') : 0
+      xpReward = attackerWon ? pay.xp : 0
     } else if (isQuestBoss) {
       // XP, once; its bone is the quest's own, and the gold lies in the nest.
       goldReward = 0
@@ -1019,7 +1017,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         : Promise.resolve(null),
       // The chest in the boss's room; null when it could not be opened.
       attackerWon && isDungeonBoss && dungeonRun
-        ? afterCommit('chest', openChest(prisma, attacker, { difficulty: dungeonRun.difficulty, isFinal: isFinalDungeonBoss }, LAPS!), null)
+        ? afterCommit('chest', openChest(prisma, attacker, { difficulty: dungeonRun.difficulty, isFinal: isFinalDungeonBoss, bossLevel: botSnapshot?.level }, LAPS!), null)
         : Promise.resolve(null),
       // The boss's own trophy, a separate roll at the chance its card shows.
       attackerWon && isDungeonBoss && dungeonRun
@@ -1052,7 +1050,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     }
 
     // Nothing in the chest: gold instead. If it cannot be paid, it is not shown.
-    if (chest?.length === 0 && chestGold > 0) {
+    if (chest && !chestHasGear(chest) && chestGold > 0) {
       chestGold = await afterCommit(
         'chest gold',
         prisma.user.update({ where: { id: attacker.userId }, data: { gold: { increment: chestGold }, ...walletNote('boss_chest', attacker.id) } }).then(() => chestGold),
@@ -1152,6 +1150,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
             winnerClass: attackerWon ? attacker.class : defender.class,
             loserClass: attackerWon ? defender.class : attacker.class,
             fightType: isChallengeMatch ? 'challenge' : isRevengeMatch ? 'revenge' : 'arena',
+            botId: defender && isBotAccount(defender.user) ? defender.id : undefined,
             readBy: isChallengeMatch ? undefined : attacker.id,
             matchId: match.id,
             totalTurns: combat_log.length,
@@ -1207,6 +1206,8 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         id: defenderProxy.id, character_name: defenderProxy.characterName,
         class: defenderProxy.class, origin: defenderProxy.origin, level: defenderProxy.level,
         max_hp: defenderProxy.maxHp, current_hp: defenderFinalHp, avatar: defenderProxy.avatar,
+        // Nobody to write to behind a bot: the result screen drops the letter.
+        is_bot: defender ? isBotAccount(defender.user) : (isBot ? true : null),
       },
       combat_log,
       result: {

@@ -41,7 +41,7 @@ final class BattlePassViewModel {
     var waitingPremiumWorth: String {
         let kinds: [(type: String, one: String, many: String)] = [
             ("gold", "gold", "gold"), ("gems", "gem", "gems"), ("xp", "XP", "XP"),
-            ("stamina", "energy", "energy"), ("item", "item", "items"),
+            ("stamina", "stamina", "stamina"), ("item", "item", "items"),
             ("chest", "chest", "chests"), ("skin", "look", "looks"),
         ]
         return kinds.compactMap { kind in

@@ -13,6 +13,10 @@
 //  the player's own two dice of this match land on the outer ones, a skull on two
 //  blades is stamped over the rounds, and the townsfolk of all five
 //  races cheer along the lower edge (Art, 2026-12-27; until then they knelt).
+//  After a duel they carry the beaten rival in over their heads in his open coffin,
+//  toss him twice and throw him out over the top (Art, 2026-12-28: "let's do
+//  something fun with Victory too"): he comes down on the card after it
+//  (`RivalCoffin.swift`), where he is nailed shut.
 //
 //  One `Canvas`, a pure function of the time. Art: `Assets.xcassets/VictoryEmblem`,
 //  cut by scripts/victory_emblem_assets.py; prompts, jobs and the sound:
@@ -49,11 +53,14 @@ struct VictoryEmblemArt: @unchecked Sendable {
     let crows: [CGImage]
     /// Attack and guard, each: head, chest, legs.
     let dice: [[CGImage]]
+    /// The beaten rival in his open coffin; nil = nobody is carried.
+    let coffin: CGImage?
 
     /// Where the cloth begins, as a share of the banner's height (the script prints it).
     static let clothTop: CGFloat = 0.233
 
-    static func load(dice look: DiceLook) async -> VictoryEmblemArt? {
+    /// `beaten`: the portrait of the rival the townsfolk carry, if they carry one.
+    static func load(dice look: DiceLook, beaten: UIImage? = nil) async -> VictoryEmblemArt? {
         let kinds: [DiceKind] = [.attack, .guardDie]
         var dice: [[CGImage]] = []
         for kind in kinds {
@@ -63,10 +70,10 @@ struct VictoryEmblemArt: @unchecked Sendable {
             }))
         }
         let faces = dice.allSatisfy { $0.count == 3 } ? dice : []
-        return await Task.detached(priority: .userInitiated) { unpack(dice: faces) }.value
+        return await Task.detached(priority: .userInitiated) { unpack(dice: faces, beaten: beaten) }.value
     }
 
-    private nonisolated static func unpack(dice: [[CGImage]]) -> VictoryEmblemArt? {
+    private nonisolated static func unpack(dice: [[CGImage]], beaten: UIImage?) -> VictoryEmblemArt? {
         guard let trophy = bitmap("victory-trophy"), let sword = bitmap("victory-sword"),
               let rememberer = bitmap("victory-rememberer"), let banner = bitmap("victory-banner"), let left = bitmap("victory-pennant-left"),
               let right = bitmap("victory-pennant-right"), let middle = bitmap("victory-pennant-middle"),
@@ -79,7 +86,8 @@ struct VictoryEmblemArt: @unchecked Sendable {
             pole: pole, cloth: strips(banner, from: clothTop, count: 16),
             pennants: [left, right, middle].map { strips($0, from: 0, count: 16) },
             crows: (1...4).compactMap { bitmap("arrival-crow-\($0)") },
-            dice: dice
+            dice: dice,
+            coffin: beaten.flatMap(VictoryToss.coffin)
         )
     }
 
@@ -159,6 +167,129 @@ private enum VictoryCrowd {
                 ctx.cgContext.setFillColor(night.withAlphaComponent(rows[seat.row].dark).cgColor)
                 ctx.cgContext.fill(CGRect(origin: .zero, size: size))
             }.cgImage
+        }
+    }
+}
+
+// MARK: - The rival in his coffin
+
+/// The beaten rival on the crowd's hands: carried in from the left, tossed twice,
+/// thrown out over the top of the screen, where the card's coffin falls from.
+enum VictoryToss {
+    /// In the emblem's seconds.
+    static let comes = 1.5, arrives = 2.4, throwAt = 3.56
+    /// Off the hands, back on them, how high (points on a phone 874 tall).
+    static let tosses: [(up: Double, down: Double, height: Double)] = [(2.45, 2.85, 30), (2.88, 3.34, 58)]
+    private static let gone = 4.3
+
+    /// The picture's room round the coffin, for the lid behind it and the shadow.
+    static let margin: CGFloat = 24
+    static let size = CGSize(width: RivalCoffinLayout.box.width + 2 * margin, height: RivalCoffinLayout.box.height + 2 * margin)
+
+    struct Pose { var x, y: CGFloat; var turn: Double; var scale: CGFloat }
+
+    /// Where the coffin is, for a screen `w` × `h`; `unit` is the crowd's own.
+    static func pose(_ t: Double, w: CGFloat, h: CGFloat, unit: CGFloat) -> Pose? {
+        guard t > comes, t < gone else { return nil }
+        let come = min(1, (t - comes) / (arrives - comes))
+        let walk = 1 - pow(1 - come, 1.8), step = sin((t - comes) * 13)
+        let away = -150 * unit
+        var pose = Pose(x: away + (w / 2 - away) * CGFloat(walk), y: h * 0.838, turn: -88, scale: 0.72 * unit)
+        // On many hands: it rocks as they walk.
+        if come < 1 { pose.y -= CGFloat(abs(step) * 7 * (1 - come * 0.5)) * unit }
+        pose.turn += step * 4 * (1 - come)
+        for (i, toss) in tosses.enumerated() {
+            let p = (t - toss.up) / (toss.down - toss.up)
+            if p > 0, p < 1 {
+                pose.y -= CGFloat(4 * p * (1 - p) * toss.height) * unit
+                pose.turn += sin(p * .pi) * (i == 0 ? 7 : -9)
+            }
+            // Caught: the hands give a little.
+            let after = (t - toss.down) / 0.2
+            if after > 0, after < 1 { pose.y += CGFloat(sin(after * .pi) * 6) * unit }
+        }
+        let crouch = (t - throwAt + 0.18) / 0.18
+        if crouch > 0, crouch < 1 { pose.y += CGFloat(sin(crouch * .pi / 2) * 12) * unit }
+        if t >= throwAt {
+            let p = (t - throwAt) / 0.66
+            pose.y += 12 * unit + h * CGFloat(0.195 * p * p - 1.35 * p)
+            // Upright by the time it is gone: so it falls on the card.
+            pose.turn += 74 * (1 - pow(1 - min(1, p), 3))
+            pose.scale += 0.33 * unit * CGFloat(min(1, p))
+        }
+        return pose
+    }
+
+    /// The crowd's own heave with every toss, 0…1.7.
+    static func heave(_ t: Double) -> Double {
+        func push(_ at: Double) -> Double {
+            let p = (t - at + 0.12) / 0.34
+            return p > 0 && p < 1 ? sin(p * .pi) : 0
+        }
+        return push(tosses[0].up) * 0.7 + push(tosses[1].up) + push(throwAt) * 1.7
+    }
+
+    /// With the coffin on their hands they hop less, or it would hang in the air.
+    static func calm(_ t: Double) -> Double {
+        let holds = min(1, max(0, (t - 2.2) / 0.3)), freed = min(1, max(0, (t - throwAt - 0.3) / 0.2))
+        return 1 - 0.75 * holds * (1 - freed)
+    }
+
+    /// The coffin, its lid under it, the rival in his shroud: one picture, laid out
+    /// as `RivalCoffin` lays it out.
+    nonisolated static func coffin(with rival: UIImage) -> CGImage? {
+        guard let box = UIImage(named: "reward-coffin-box"), let rim = UIImage(named: "reward-coffin-rim"),
+              let lid = UIImage(named: "reward-coffin-lid"), let shroud = UIImage(named: "reward-coffin-shroud")
+        else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        format.preferredRange = .standard
+        let dead = drained(rival, format)
+        let whole = CGRect(origin: .zero, size: RivalCoffinLayout.box)
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            let g = ctx.cgContext
+            g.translateBy(x: margin, y: margin)
+            g.saveGState()
+            g.setShadow(offset: CGSize(width: 0, height: 5), blur: 12, color: UIColor(DarkFantasyTheme.bgAbyss).cgColor)
+            g.saveGState()
+            g.translateBy(x: whole.midX - 9, y: whole.midY + 3)
+            g.rotate(by: 0.035)
+            lid.draw(in: whole.offsetBy(dx: -whole.midX, dy: -whole.midY))
+            g.restoreGState()
+            box.draw(in: whole)
+            g.restoreGState()
+            g.saveGState()
+            g.addLines(between: RivalCoffinLayout.inside.map { CGPoint(x: $0.x * whole.width, y: $0.y * whole.height) })
+            g.closePath()
+            g.clip()
+            dead.draw(in: RivalCoffinLayout.portrait)
+            shroud.draw(in: RivalCoffinLayout.shroud)
+            g.restoreGState()
+            rim.draw(in: whole)
+        }.cgImage
+    }
+
+    /// The portrait turned to face the other way, the colour gone out of it.
+    private nonisolated static func drained(_ rival: UIImage, _ format: UIGraphicsImageRendererFormat) -> UIImage {
+        let side = RivalCoffinLayout.portrait.size
+        let square = CGRect(origin: .zero, size: side)
+        let fill = max(side.width / max(rival.size.width, 1), side.height / max(rival.size.height, 1))
+        let drawn = CGSize(width: rival.size.width * fill, height: rival.size.height * fill)
+        let place = CGRect(x: (side.width - drawn.width) / 2, y: (side.height - drawn.height) / 2, width: drawn.width, height: drawn.height)
+        return UIGraphicsImageRenderer(size: side, format: format).image { ctx in
+            let g = ctx.cgContext
+            g.translateBy(x: side.width, y: 0)
+            g.scaleBy(x: -1, y: 1)
+            rival.draw(in: place)
+            g.setBlendMode(.saturation)
+            g.setFillColor(UIColor(white: 0.5, alpha: 0.65).cgColor)
+            g.fill(square)
+            g.setBlendMode(.multiply)
+            g.setFillColor(UIColor(white: 0.88, alpha: 1).cgColor)
+            g.fill(square)
+            // The fills painted the empty corners too: only he stays.
+            rival.draw(in: place, blendMode: .destinationIn, alpha: 1)
         }
     }
 }
@@ -468,21 +599,39 @@ struct VictoryEmblem: View {
         guard art.people.count == VictoryCrowd.seats.count else { return }
         // By the height: on a short phone their fists must stay under the numbers.
         let unit = max(f.w / 480, f.h / 852)
+        let carries = art.coffin != nil && !still
+        let calm = carries ? VictoryToss.calm(t) : 1, heave = carries ? VictoryToss.heave(t) : 0
+        var isCarried = false
         for (seat, face) in zip(VictoryCrowd.seats, art.people) {
             let row = VictoryCrowd.rows[seat.row]
+            // Over the back rows, behind the front one and its fists.
+            if carries, seat.row == 2, !isCarried {
+                isCarried = true
+                coffin(art, ctx, f, t, unit)
+            }
             let up = Self.clamp((t - seat.delay - 0.06 * Double(seat.row)) / 0.4)
             guard up > 0 else { continue }
             let w = DuelStands.cell.width * row.size * unit, h = DuelStands.cell.height * row.size * unit
             // Restless under the horn, wild once the banner is down.
             let wild = (0.3 + 0.7 * Self.clamp((t - Self.hit - seat.delay) / 0.25)) * sway
             let beat = t * seat.tempo * 7.4 + seat.phase
-            let hop = CGFloat(abs(sin(beat)) * 15 * wild) * row.size * unit
+            let hop = CGFloat(abs(sin(beat)) * 15 * wild * calm + 15 * heave) * row.size * unit
             var c = ctx
             c.translateBy(x: f.w * seat.x, y: f.h - row.lift * unit + CGFloat(1 - Self.back(up)) * h * 1.3 - hop)
-            c.rotate(by: .radians(sin(beat * 0.5) * 0.075 * wild))
+            c.rotate(by: .radians(sin(beat * 0.5) * 0.075 * wild * calm))
             if seat.flipped { c.scaleBy(x: -1, y: 1) }
             c.draw(picture(face), in: CGRect(x: -w / 2, y: -h, width: w, height: h))
         }
+    }
+
+    private func coffin(_ art: VictoryEmblemArt, _ ctx: GraphicsContext, _ f: Frame, _ t: Double, _ unit: CGFloat) {
+        guard let image = art.coffin, let pose = VictoryToss.pose(t, w: f.w, h: f.h, unit: unit) else { return }
+        let size = VictoryToss.size
+        var c = ctx
+        c.translateBy(x: pose.x, y: pose.y)
+        c.rotate(by: .degrees(pose.turn))
+        c.scaleBy(x: pose.scale, y: pose.scale)
+        c.draw(picture(image), in: CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height))
     }
 
     // MARK: The fight's numbers

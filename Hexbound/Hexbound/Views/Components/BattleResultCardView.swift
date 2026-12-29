@@ -40,6 +40,7 @@ struct BattleResultCardView: View {
     // Ceremony enhancements (Motion Audit §2.12, §3.8)
     @State var screenFlashOpacity: Double = 0
     @State var showRewardBurst = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     // Reward counter roll-ups
     @State var goldDisplay = 0
@@ -64,9 +65,12 @@ struct BattleResultCardView: View {
     // Victory stars
     @State var revealedStars: Int = 0
 
-    // The spoils card (ArenaSpoils.swift): the cross on the bounty notice, the
-    // first-win ribbon, its seal, the struck-out amounts.
-    @State var showCross = false
+    // The spoils card (ArenaSpoils.swift): the rival's coffin (its clock, whether
+    // it has played, its sounds), the first-win ribbon, its seal, the struck-out
+    // amounts.
+    @State var coffinStart: Date?
+    @State var isCoffinShut = false
+    @State var coffinBlows: Task<Void, Never>?
     @State var showFirstWinRibbon = false
     @State var showFirstWinSeal = false
     @State var showFirstWinStruck = false
@@ -154,6 +158,10 @@ struct BattleResultCardView: View {
         .onAppear {
             runAnimationSequence()
         }
+        .onDisappear {
+            coffinBlows?.cancel()
+            if coffinStart != nil { isCoffinShut = true }
+        }
         // A dice duel's rewards can land before or after their moment.
         .onChange(of: rewardsDue) { _, due in
             if due, !config.rewardsPending { runRewardsPhase() }
@@ -192,7 +200,10 @@ struct BattleResultCardView: View {
             }
 
             // Subtitle (near-miss motivation or general)
-            if let subtitle = config.subtitle {
+            if let gap = config.levelGap {
+                LevelGapPlate(gap: gap, says: .wayBack)
+                    .opacity(showTitle ? 1 : 0)
+            } else if let subtitle = config.subtitle {
                 subtitleText(subtitle)
             }
 
@@ -240,11 +251,11 @@ struct BattleResultCardView: View {
     // MARK: - Title
 
     /// What stands on the illustration's fade: the title, or on the spoils card
-    /// the beaten rival's bounty notice.
+    /// the beaten rival's coffin.
     @ViewBuilder
     func cardHeader(width: CGFloat, artRatio: CGFloat) -> some View {
         if let spoils = config.spoils {
-            bountyHeader(spoils, width: width, artRatio: artRatio)
+            coffinHeader(spoils, width: width, artRatio: artRatio)
         } else {
             titleView
         }

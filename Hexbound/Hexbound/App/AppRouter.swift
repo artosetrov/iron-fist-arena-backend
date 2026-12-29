@@ -223,6 +223,9 @@ struct MainRouterView: View {
                         .onAppear { AnalyticsService.shared.trackRoute(AnalyticsService.screenName(route)) }
                 }
         }
+        .fullScreenCover(item: $state.bookPage) { link in
+            LoreLibraryView(opening: link.id).environment(appState)
+        }
     }
 
     @ViewBuilder

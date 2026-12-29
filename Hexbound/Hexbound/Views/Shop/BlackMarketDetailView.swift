@@ -94,7 +94,7 @@ struct BlackMarketDetailView: View {
             .font(DarkFantasyTheme.caption)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)
-            // Both lines: cut at "even ones c…" it hid the price of every second crate.
+            // Two lines when it needs them: over a full counter its end was cut (QA 2026-12-29).
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, LayoutConstants.screenPadding)
     }

@@ -7,6 +7,7 @@ import { getAuthUser } from '@/lib/auth'
 import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
+import { isBotAccount } from '@/lib/game/arena-bots'
 import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
@@ -14,7 +15,9 @@ import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats 
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
-import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { getDiceConfig, getDungeonLapsConfig, getLevelGapConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { courage, courageousKind, courageRule, courageView, withCourage } from '@/lib/game/courage'
+import { levelGap, levelGapView, withLevelGap } from '@/lib/game/level-gap'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
 import { wornNest } from '@/lib/game/dice-nests'
@@ -227,7 +230,7 @@ export async function POST(req: NextRequest) {
       level: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
-      user: { select: PREMIUM_ENTITLEMENT_USER_SELECT },
+      user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
       pvpWins: true, pvpLosses: true, referralCode: true,
     } as const
 
@@ -578,7 +581,7 @@ export async function POST(req: NextRequest) {
       : null
     if (even) defenderStats = { ...defenderStats, maxHp: even.maxHp, agi: even.agi }
     if (even) { attackerMaxHp = even.maxHp; attackerStartHp = even.maxHp }
-    const [hitP, hitO] = even
+    const [rawP, rawO] = even
       ? [{ hit: even.hit, lifesteal: 0 }, { hit: even.hit, lifesteal: 0 }]
       : descentSides
       ? [
@@ -589,6 +592,21 @@ export async function POST(req: NextRequest) {
           diceHitProfile(attackerStats, defenderStats),
           diceHitProfile(defenderStats, attackerStats),
         ])
+    // A dungeon boss or a world beast above the hero's level: his blows land
+    // weaker and its blows harder (lib/game/level-gap.ts). Nobody else.
+    const gap = (opponentType === 'dungeon_boss' && dungeonBoss) || isBeast
+      ? levelGap(attacker.level, defenderStats.level, await getLevelGapConfig())
+      : levelGap(0, 0)
+    const gapped = withLevelGap(rawP.hit, rawO.hit, gap)
+    // A stronger hero, called out by this one (lib/game/courage.ts). Shut without its flag.
+    const braveRule = opponentType === 'pvp' && courageousKind(matchKind) ? await courageRule(user.id) : null
+    const brave = braveRule
+      ? courage({ maxHp: attackerMaxHp, hit: rawP.hit }, { maxHp: defenderStats.maxHp, hit: rawO.hit }, braveRule)
+      : null
+    const blows = brave ? withCourage(gapped.heroHit, gapped.foeHit, brave) : gapped
+    const braveView = brave ? courageView(brave) : null
+    const hitP = { ...rawP, hit: blows.heroHit }
+    const hitO = { ...rawO, hit: blows.foeHit }
     const loadoutO = even
       ? emptyLoadout()
       : descentSides
@@ -626,6 +644,8 @@ export async function POST(req: NextRequest) {
       }
     }
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
+    // Kept with the duel: the app shows it on the board, the history to both fighters.
+    if (braveView) diceState.courage = braveView
     const interactiveActives = { dice: diceState }
 
     const { match, newStamina } = await prisma.$transaction(async (tx) => {
@@ -801,6 +821,8 @@ export async function POST(req: NextRequest) {
           hero_hall: wornHall(defender.heroHall, defender.level),
           // The nests round his dice: the other player sees them. Null = his hall's.
           dice_nest: wornNest(defender.diceNest),
+          // The app marks a rival BOT or PLAYER.
+          is_bot: isBotAccount(defender.user),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -814,6 +836,8 @@ export async function POST(req: NextRequest) {
           frame: null as string | null, // bots and bosses wear no frame
           hero_hall: null as string | null, // nor a hall
           dice_nest: null as string | null,
+          // Null for monsters and the outline: nobody asks that of them.
+          is_bot: opponentType === 'bot' ? true : (null as boolean | null),
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -843,6 +867,8 @@ export async function POST(req: NextRequest) {
       // Dice combat replaced active slots; kept empty for older clients' decoders.
       actives: { p1: [], p2: [] },
       dice: publicView(diceState),
+      // Null unless the monster stands above the hero: { levels, hero_blow, boss_blow } in percent.
+      level_gap: levelGapView(gap),
       rune_info: runeInfoFor(loadoutP, loadoutO),
       // The duel is fought on the defender's table (DICE_3D_THROW.md §7).
       dice_table: diceTableFor({
