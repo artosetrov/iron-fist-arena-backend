@@ -180,77 +180,77 @@ struct NPCHint: Identifiable, Equatable {
     static let hub = NPCHint(
         id: "hub_welcome",
         npcName: "Tavern Keeper",
-        message: "Welcome, adventurer! Tap any building on the map to explore. Start with the Arena to earn gold and climb the ranks!",
+        message: "This is the last city. Tap a building to go in. Start with the arena: everyone starts there.",
         category: .onboard
     )
 
     static let arena = NPCHint(
         id: "arena_intro",
         npcName: "Arena Master",
-        message: "Pick a rival. The ring on each card is your win chance — green is safer. Free fights today show up top.",
+        message: "Choose a rival. The ring on the card is your chance to win: the greener, the better. How many free fights you have left today is written at the top.",
         category: .onboard
     )
 
     static let hero = NPCHint(
         id: "hero_stats",
         npcName: "Sage",
-        message: "You have stat points to spend! Go to the STATUS tab and allocate them to make your hero stronger.",
+        message: "You have points to spend. Open STATUS and choose what makes you stronger. It is one of the few things here you do choose.",
         category: .onboard
     )
 
     static let shop = NPCHint(
         id: "shop_intro",
         npcName: "Merchant",
-        message: "Browse my wares! Health potions restore HP, stamina potions let you fight more. Upgrade your gear for better stats.",
+        message: "Come in. Potions restore health and stamina, gear makes you stronger. Everything belonged to somebody. No complaints so far.",
         category: .onboard
     )
 
     static let dungeon = NPCHint(
         id: "dungeon_intro",
         npcName: "Dungeon Guide",
-        message: "Each dungeon has bosses of increasing difficulty. Defeat them for rare loot and XP! Choose your battles carefully.",
+        message: "Each trial has its own bosses, and each is worse than the last. They drop things. Mostly not their own.",
         category: .onboard
     )
 
     static let goldMine = NPCHint(
         id: "gold_mine_intro",
         npcName: "Mine Foreman",
-        message: "Start mining to earn gold passively! Each slot takes 4 hours. Come back when it's ready to collect your earnings.",
+        message: "Start a dig, and in four hours there is gold. Come back and collect it. Quota is quota.",
         category: .onboard
     )
 
     static let battlePass = NPCHint(
         id: "battlepass_intro",
         npcName: "Herald",
-        message: "Complete daily quests and battles to earn Battle Pass XP. Each tier unlocks rewards — premium tier has even more!",
+        message: "The king has declared a season! Fight and do daily quests, climb the ladder, take the rewards. The premium side has more of them. I am very happy for you.",
         category: .onboard
     )
 
     static let achievements = NPCHint(
         id: "achievements_intro",
         npcName: "Chronicler",
-        message: "Track your progress here! Claim rewards when you reach milestones. PvP, Progression, and Ranking achievements await.",
+        message: "I write down everything you do. When a page is full, you are paid for it. Collect your rewards here.",
         category: .onboard
     )
 
     static let usePotion = NPCHint(
         id: "use_potion",
         npcName: "Healer",
-        message: "Your health is low! Use a health potion from your inventory to restore HP before your next battle.",
+        message: "You are low on health. Drink a health potion from your bag before the next fight.",
         category: .health
     )
 
     static let levelUp = NPCHint(
         id: "level_up_stats",
         npcName: "Sage",
-        message: "You leveled up! Don't forget to allocate your new stat points in the STATUS tab on the Hero page.",
+        message: "A new level. You have been given points: spend them in STATUS, on the hero’s page.",
         category: .onboard
     )
 
     static let inventory = NPCHint(
         id: "inventory_empty",
         npcName: "Sage",
-        message: "You have no gear yet! Visit the Shop and buy some equipment — you'll need it to survive in the Arena.",
+        message: "Your bag is empty. Go to the shop: without gear the arena is short.",
         category: .gear
     )
 
@@ -260,7 +260,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroNoGear = NPCHint(
         id: "hero_no_gear",
         npcName: "Sage",
-        message: "You're going into battle... naked? Bold strategy. Might I suggest visiting the Shop before someone mistakes you for a training dummy?",
+        message: "You are going out there with nothing on. I have read how that ends. Go to the shop.",
         ctaLabel: "GO TO SHOP",
         compactText: "Equip gear first",
         compactSublabel: "Visit the Shop for equipment",
@@ -270,7 +270,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroLowHpPotions = NPCHint(
         id: "hero_low_hp_potions",
         npcName: "Healer",
-        message: "You look like you lost a fight with a staircase. Good news — you've got potions! Drink one before something finishes the job.",
+        message: "You are barely standing, and there is a potion in your bag. Drink it. Mort is busy enough.",
         ctaLabel: "HEAL",
         compactText: "Low HP — Drink potion",
         compactSublabel: "You have potions in inventory",
@@ -280,7 +280,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroLowHpNoPotions = NPCHint(
         id: "hero_low_hp_no_potions",
         npcName: "Healer",
-        message: "Barely alive AND no potions? That's not bravery, that's a death wish. The Shop has what you need. Run. Don't walk.",
+        message: "Barely alive and no potions. The shop is over there. Do not run: you will spill.",
         ctaLabel: "GO TO SHOP",
         compactText: "Critical HP — Buy potions",
         compactSublabel: "No potions left",
@@ -290,7 +290,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroDamagedGear = NPCHint(
         id: "hero_damaged_gear",
         npcName: "Blacksmith",
-        message: "Is that a sword or a butter knife? Your gear's falling apart! Tap an item and hit Repair before it crumbles to dust.",
+        message: "Is that a sword or a butter knife? Your gear is falling apart. Tap it and choose Repair.",
         compactText: "Repair your gear",
         compactSublabel: "Tap an item to repair",
         category: .gear
@@ -299,7 +299,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroUpgradeQuest = NPCHint(
         id: "hero_upgrade_quest",
         npcName: "Blacksmith",
-        message: "Got a quest to upgrade, eh? Pick any item, hit Upgrade, and pray to the RNG gods. I've seen grown warriors cry at this screen.",
+        message: "Need to upgrade something? Choose a thing, tap Upgrade and do not breathe. Sometimes it does not work. Warriors have cried here.",
         compactText: "Upgrade an item",
         compactSublabel: "Active quest requirement",
         category: .quest
@@ -308,7 +308,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroUpgradeNoItem = NPCHint(
         id: "hero_upgrade_no_item",
         npcName: "Blacksmith",
-        message: "Can't upgrade what you don't have, genius. Pop over to the Shop, grab some gear, then come back. I'll keep the forge warm.",
+        message: "You have nothing to upgrade. Buy something in the shop and come back. The forge will wait.",
         ctaLabel: "GO TO SHOP",
         compactText: "Buy gear to upgrade",
         compactSublabel: "No upgradeable items",
@@ -318,7 +318,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroStatPoints = NPCHint(
         id: "hero_stat_points",
         npcName: "Sage",
-        message: "You have stat points gathering dust! Switch to the STATUS tab and make yourself less... mediocre. No offense.",
+        message: "Your points are lying unspent. Open STATUS. Later you may not have a later.",
         compactText: "Allocate stat points",
         compactSublabel: "Switch to STATUS tab",
         category: .reward
@@ -327,7 +327,7 @@ struct NPCHint: Identifiable, Equatable {
     static let heroConsumableQuest = NPCHint(
         id: "hero_consumable_quest",
         npcName: "Healer",
-        message: "Your quest says 'use a consumable.' I know it hurts to waste a perfectly good potion, but science demands sacrifice.",
+        message: "The quest asks you to use something from your bag. Any potion will do.",
         compactText: "Use a consumable",
         compactSublabel: "Active quest requirement",
         category: .quest
@@ -337,7 +337,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubNoStamina = NPCHint(
         id: "hub_no_stamina",
         npcName: "Tavern Keeper",
-        message: "Exhausted already? Even my cat has more stamina. Wait for it to recover, or throw some gems at the problem in the Shop.",
+        message: "Out of stamina? Go to sleep, it gathers overnight. If you cannot wait, buy a vial in the shop.",
         compactText: "Stamina empty",
         compactSublabel: "Wait to recharge or visit Shop",
         category: .stamina
@@ -346,7 +346,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubFirstPvp = NPCHint(
         id: "hub_first_pvp",
         npcName: "Arena Master",
-        message: "Hey, you! Yeah, the one who's never fought anyone. The Arena awaits! Pick someone your size and show them what you... probably can't do yet.",
+        message: "You have not been in the arena yet. The dragon has to be fed today too. Choose a weak one and start.",
         ctaLabel: "FIGHT",
         compactText: "Try the Arena!",
         compactSublabel: "Earn gold and climb ranks",
@@ -357,7 +357,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubFirstDungeon = NPCHint(
         id: "hub_first_dungeon",
         npcName: "Dungeon Guide",
-        message: "The dungeons aren't going to clear themselves. Well, technically the monsters live there, so... they already have. But YOU haven't.",
+        message: "You have not been beyond the wall yet. The gates are not locked. Come back, if you can.",
         ctaLabel: "FIGHT",
         compactText: "Try a Dungeon!",
         compactSublabel: "Clear monsters for rare loot",
@@ -368,7 +368,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubFirstMine = NPCHint(
         id: "hub_first_mine",
         npcName: "Mine Foreman",
-        message: "Free gold, just sitting there, and you haven't visited the mine? It's like finding money on the ground and walking over it.",
+        message: "You have not been to the mine. It digs without you. Start it and go fight.",
         ctaLabel: "MINE",
         compactText: "Visit the Gold Mine",
         compactSublabel: "Earn gold passively",
@@ -379,7 +379,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubMineReady = NPCHint(
         id: "hub_mine_ready",
         npcName: "Mine Foreman",
-        message: "Your miners struck pay-dirt! There's gold ready to collect at the mine. Get it before someone else notices.",
+        message: "The gold is up. Collect it before somebody else does.",
         ctaLabel: "COLLECT",
         compactText: "Gold ready at the mine",
         compactSublabel: "Tap to collect your gains",
@@ -390,7 +390,7 @@ struct NPCHint: Identifiable, Equatable {
     static let hubUnclaimedRewards = NPCHint(
         id: "hub_unclaimed_rewards",
         npcName: "Herald",
-        message: "You've got unclaimed rewards just... sitting there. Rotting. Gathering cobwebs. Please claim them before I have a breakdown.",
+        message: "You have a finished quest and an uncollected reward! Collect it. I have to announce this until you do.",
         compactText: "Claim quest rewards",
         compactSublabel: "Completed quests waiting",
         category: .reward
@@ -400,7 +400,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaLowHpPotions = NPCHint(
         id: "arena_low_hp_potions",
         npcName: "Field Medic",
-        message: "Walking into the Arena at death's door? At least chug a potion first. I'm a medic, not a miracle worker.",
+        message: "You want to fight in that state? Drink a potion first. I stitch, I do not raise the dead. That is Mort’s problem.",
         ctaLabel: "HEAL",
         compactText: "Heal before fighting",
         compactSublabel: "You have potions available",
@@ -410,7 +410,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaLowHpNoPotions = NPCHint(
         id: "arena_low_hp_no_potions",
         npcName: "Field Medic",
-        message: "No health, no potions, still wants to fight. You're either incredibly brave or profoundly unwise. Shop's that way.",
+        message: "No health, no potions, and still going. Brave. Go to the shop first.",
         ctaLabel: "GO TO SHOP",
         compactText: "Buy potions first",
         compactSublabel: "No potions left",
@@ -420,7 +420,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaFirstFight = NPCHint(
         id: "arena_first_fight",
         npcName: "Arena Master",
-        message: "First blood! Pick the greenest opponent — that means weak, not literally green. Well, some ARE literally green. Orcs, you know.",
+        message: "Your first fight. Take the greenest ring: that is the weakest rival. Greed comes later.",
         compactText: "Pick your first fight!",
         compactSublabel: "Choose a weaker opponent to start",
         category: .combat
@@ -429,7 +429,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaLossStreak = NPCHint(
         id: "arena_loss_streak",
         npcName: "Arena Master",
-        message: "Rough patch, eh? Try someone with a lower rating, or switch your Combat Stance. Sometimes offense IS the best defense. Or the worst. Who knows.",
+        message: "Losing? Take a rival with a lower rating, or change your stance. I lost for a year. Then I got up.",
         compactText: "Try a weaker opponent",
         compactSublabel: "Switch Combat Stance for advantage",
         category: .combat
@@ -438,7 +438,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaLowStamina = NPCHint(
         id: "arena_low_stamina",
         npcName: "Arena Master",
-        message: "You're running on fumes! Can't fight without stamina — even legends need to rest. Or buy some energy in the Shop, like a proper pay-to-win player.",
+        message: "You have nothing left to fight with. Rest, or buy a vial in the shop.",
         compactText: "Not enough stamina",
         compactSublabel: "Wait to recharge or visit Shop",
         category: .stamina
@@ -447,7 +447,7 @@ struct NPCHint: Identifiable, Equatable {
     static let arenaFirstWin = NPCHint(
         id: "arena_first_win",
         npcName: "Arena Master",
-        message: "PSA: Your first win today gets BONUS rewards! That's free money. Well, free-ish. You still have to win. Minor detail.",
+        message: "The first win of the day pays extra. Only the first. Do not waste it.",
         compactText: "First Win Bonus available!",
         compactSublabel: "Extra rewards for today's first victory",
         category: .reward
@@ -457,21 +457,21 @@ struct NPCHint: Identifiable, Equatable {
     static let shopRedirectPotions = NPCHint(
         id: "shop_redirect_potions",
         npcName: "Merchant",
-        message: "Ah, the Healer sent you? Smart. Health potions are in the Potions tab. Buy two — one for now, one for when you inevitably get hit again.",
+        message: "The healer sent you? Potions are in the Potions tab. Take two: one for now, one for later.",
         category: .navigate
     )
 
     static let shopRedirectGear = NPCHint(
         id: "shop_redirect_gear",
         npcName: "Merchant",
-        message: "Looking for upgrade material? Check the Equipment tab! Anything you buy can be upgraded later. The Blacksmith loves fresh victims... I mean, customers.",
+        message: "Need something to upgrade? Look in the Gear tab. Hargrim will do the rest, and swear.",
         category: .navigate
     )
 
     static let shopBroke = NPCHint(
         id: "shop_broke",
         npcName: "Merchant",
-        message: "Empty pockets, huh? Can't help you there. Go win some Arena fights or dig up gold in the Mine. Come back when you can actually afford something.",
+        message: "No money? Then we have nothing to talk about. Win a few fights or go to the mine.",
         compactText: "Earn gold first",
         compactSublabel: "Win fights or mine gold",
         category: .economy
@@ -480,7 +480,7 @@ struct NPCHint: Identifiable, Equatable {
     static let shopGoldQuest = NPCHint(
         id: "shop_gold_quest",
         npcName: "Merchant",
-        message: "A quest to spend gold? Finally, a quest I can get behind! Buy anything — gear, potions, a nice hat. It all counts!",
+        message: "A quest to spend gold? My favourite kind. Buy anything, it all counts.",
         compactText: "Spend gold for quest",
         compactSublabel: "Buy anything to complete quest",
         category: .quest
@@ -490,7 +490,7 @@ struct NPCHint: Identifiable, Equatable {
     static let dungeonLowStamina = NPCHint(
         id: "dungeon_low_stamina",
         npcName: "Dungeon Guide",
-        message: "You need stamina to enter, and you're running on empty. Come back when you've recharged, or buy some in the Shop. The monsters aren't going anywhere.",
+        message: "You have no stamina left. Rest or drink a vial. The monsters are not going anywhere.",
         compactText: "Need stamina",
         compactSublabel: "Wait to recharge or visit Shop",
         category: .stamina
@@ -499,7 +499,7 @@ struct NPCHint: Identifiable, Equatable {
     static let dungeonLowHp = NPCHint(
         id: "dungeon_low_hp",
         npcName: "Dungeon Guide",
-        message: "Going into a dungeon at half health? I admire your confidence. I question your judgment. Maybe drink a potion first?",
+        message: "Half your health is gone, and you are going down. Drink a potion. I am the one who carries your things back.",
         compactText: "Heal before dungeon",
         compactSublabel: "Use a potion first",
         category: .health
@@ -508,7 +508,7 @@ struct NPCHint: Identifiable, Equatable {
     static let dungeonQuest = NPCHint(
         id: "dungeon_quest",
         npcName: "Dungeon Guide",
-        message: "Got a dungeon quest? Pick any floor and clear it. Pro tip: the difficulty tag isn't a suggestion, it's a warning.",
+        message: "A dungeon quest? Clear any floor. What it says about difficulty is not a joke.",
         compactText: "Complete dungeon for quest",
         compactSublabel: "Clear any floor to progress",
         category: .quest
@@ -518,7 +518,7 @@ struct NPCHint: Identifiable, Equatable {
     static let mineReadyCollect = NPCHint(
         id: "mine_ready_collect",
         npcName: "Mine Foreman",
-        message: "Your miners found gold! Tap the slot to collect before they spend it all at the tavern. Trust me, they will.",
+        message: "Done. Tap and collect. Do not ask who loaded it.",
         compactText: "Gold ready to collect!",
         compactSublabel: "Tap slot to claim",
         category: .reward
@@ -527,14 +527,14 @@ struct NPCHint: Identifiable, Equatable {
     static let mineAllBusy = NPCHint(
         id: "mine_all_busy",
         npcName: "Mine Foreman",
-        message: "Everything's running smoothly. Go do something else — fight, shop, stare at your equipment. I'll hold down the fort.",
+        message: "Everyone is working. Go and fight, I will call you.",
         category: .status
     )
 
     static let mineCollectQuest = NPCHint(
         id: "mine_collect_quest",
         npcName: "Mine Foreman",
-        message: "Quest says collect from the mine? Start a slot if you haven't, then come back when it's done. Patience, grasshopper.",
+        message: "You need gold from the mine? Start a dig and come back when it is done.",
         compactText: "Collect for quest",
         compactSublabel: "Start mining if you haven't",
         category: .quest
@@ -544,7 +544,7 @@ struct NPCHint: Identifiable, Equatable {
     static let bpUnclaimedRewards = NPCHint(
         id: "bp_unclaimed_rewards",
         npcName: "Herald",
-        message: "You've passed tiers with unclaimed rewards! That's like leaving money on the table, except the table is on fire and the money is getting crispy.",
+        message: "You have climbed the steps and left the rewards lying on them! Go and collect them.",
         compactText: "Claim BP rewards!",
         compactSublabel: "Tier rewards waiting",
         category: .reward
@@ -554,7 +554,7 @@ struct NPCHint: Identifiable, Equatable {
     static let achievementUnclaimed = NPCHint(
         id: "achievement_unclaimed",
         npcName: "Chronicler",
-        message: "You've EARNED glory and you haven't COLLECTED it? That's like slaying a dragon and forgetting to loot the hoard. Tap and claim!",
+        message: "Written down, but not collected. It spoils my page. Tap and collect.",
         compactText: "Claim achievement rewards!",
         compactSublabel: "Completed achievements waiting",
         category: .reward
@@ -564,7 +564,7 @@ struct NPCHint: Identifiable, Equatable {
     static let shellGameQuest = NPCHint(
         id: "shell_game_quest",
         npcName: "Trickster",
-        message: "Got a quest to play my game? Excellent! Watch the shells, pick the right one, and try not to blink. Or cry. Crying is also common.",
+        message: "A quest to play with me? Splendid. Three shells, one bone. Watch closely. It does not help, but watch.",
         compactText: "Play shell game for quest",
         compactSublabel: "Active quest requirement",
         category: .quest

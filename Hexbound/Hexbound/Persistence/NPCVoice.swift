@@ -45,7 +45,11 @@ final class NPCVoice {
     /// Several recordings, one after another, as one line. For copy with
     /// numbers in it: the screen shows them, the voice says the parts it has.
     func speak(_ parts: [String]) {
-        start(parts.map(Self.normalize))
+        speak(parts, in: .en)
+    }
+
+    func speak(_ parts: [String], in language: GameLanguage) {
+        start(parts.map { Self.key($0, in: language) })
     }
 
     private func start(_ wanted: [String]) {
@@ -75,12 +79,12 @@ final class NPCVoice {
     ///
     /// Silent while the guided tutorial runs: the guide does the talking, and a
     /// shopkeeper's greeting would cut it off.
-    func speakOnce(_ text: String) {
+    func speakOnce(_ text: String, in language: GameLanguage = .en) {
         guard !GuideManager.shared.isRunning else { return }
         let key = Self.normalize(text)
         guard !spokenThisLaunch.contains(key) else { return }
         spokenThisLaunch.insert(key)
-        speak(text)
+        speak(text, in: language)
     }
 
     /// Stop the NPC line — but only if it is `text` (or any line when nil).
@@ -89,7 +93,7 @@ final class NPCVoice {
     /// cut it off.
     func stop(_ text: String? = nil) {
         guard let current = currentKey else { return }
-        if let text, Self.normalize(text) != current { return }
+        if let text, !GameLanguage.allCases.contains(where: { Self.key(text, in: $0) == current }) { return }
         currentKey = nil
         AudioManager.shared.stopVoice(fadeOut: true)
     }
@@ -114,8 +118,8 @@ final class NPCVoice {
     }
 
     /// Stop the line `speak(_: [String])` started, unless another took over.
-    func stop(parts: [String]) {
-        let line = parts.map(Self.normalize).filter { manifest[$0] != nil }.joined()
+    func stop(parts: [String], in language: GameLanguage = .en) {
+        let line = parts.map { Self.key($0, in: language) }.filter { manifest[$0] != nil }.joined()
         guard !line.isEmpty, currentKey == line else { return }
         stop()
     }

@@ -14,6 +14,7 @@ import SwiftUI
 struct GuideOverlayView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     var body: some View {
         let guide = GuideManager.shared
@@ -28,8 +29,9 @@ struct GuideOverlayView: View {
                     .map { $0.offsetBy(dx: -origin.x, dy: -origin.y).padded(step.holePad) }
                 GuideStage(
                     step: step,
-                    line: step.line(guide.battle),
+                    line: step.words(guide.battle, in: language),
                     voice: step.voice?(guide.battle) ?? [step.line(guide.battle)],
+                    language: language,
                     hole: hole,
                     size: geo.size,
                     safeTop: safe.safeAreaInsets.top,
@@ -40,7 +42,7 @@ struct GuideOverlayView: View {
                 .task(id: step.id) {
                     await releaseIfUnreachable(step: step, screen: geo.frame(in: .global))
                 }
-                .modifier(GuideVoice(stepId: step.id, parts: step.voice?(guide.battle) ?? [step.line(guide.battle)]))
+                .modifier(GuideVoice(stepId: step.id, parts: step.voice?(guide.battle) ?? [step.line(guide.battle)], language: language))
             }
             .ignoresSafeArea()
             }
@@ -80,15 +82,16 @@ struct GuideOverlayView: View {
 private struct GuideVoice: ViewModifier {
     let stepId: String
     let parts: [String]
+    let language: GameLanguage
 
     func body(content: Content) -> some View {
         content
-            .task(id: [stepId] + parts) {
+            .task(id: [stepId, language.rawValue] + parts) {
                 // The last step's line must not run on over this one.
                 NPCVoice.shared.stop()
-                NPCVoice.shared.speak(parts)
+                NPCVoice.shared.speak(parts, in: language)
             }
-            .onDisappear { NPCVoice.shared.stop(parts: parts) }
+            .onDisappear { NPCVoice.shared.stop(parts: parts, in: language) }
     }
 }
 
@@ -99,6 +102,7 @@ private struct GuideStage: View {
     let line: String
     /// What is said of it: the recordings leave the figures out.
     let voice: [String]
+    let language: GameLanguage
     let hole: CGRect?
     let size: CGSize
     let safeTop: CGFloat
@@ -222,8 +226,9 @@ private struct GuideStage: View {
     private var speech: some View {
         GuideSpeechBox(
             speaker: step.speaker,
-            line: NPCLine(line, spoken: voice),
-            hint: hint,
+            name: language.city(step.speaker.name),
+            line: NPCLine(line, spoken: voice, language: language),
+            hint: language.city(hint),
             art: step.art,
             missCount: missCount,
             onTap: { GuideManager.shared.tapped(inHole: false) }
@@ -404,6 +409,7 @@ private struct GuideSpeechBox: View {
     static let minHeight: CGFloat = 148
 
     let speaker: NPCSpeaker
+    let name: String
     let line: NPCLine
     let hint: String
     let art: GuideArt?
@@ -452,7 +458,7 @@ private struct GuideSpeechBox: View {
             .offset(y: -2)
             .accessibilityHidden(true)
 
-            NPCNamePlate(name: speaker.name)
+            NPCNamePlate(name: name)
                 .offset(x: 96, y: -2)
                 .accessibilityHidden(true)
         }
@@ -468,7 +474,7 @@ private struct GuideSpeechBox: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(speaker.name): \(line.plain)"))
+        .accessibilityLabel(Text("\(name): \(line.plain)"))
         .accessibilityHint(Text(hint))
         .accessibilityAddTraits(.isButton)
         .onChange(of: missCount) { _, _ in

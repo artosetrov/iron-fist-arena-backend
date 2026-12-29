@@ -26,9 +26,9 @@ struct HubView: View {
     /// Grotmund's talk opened from the right-rail medallion.
     @State private var isQuestTalkOpen = false
     private let onboardingSteps = [
-        (title: "Welcome, Adventurer!", message: "This is your Hub — the center of your journey."),
-        (title: "Explore the City", message: "Visit the SHOP to gear up, the ARENA to fight other players, or the DUNGEON to explore."),
-        (title: "Earn & Reward", message: "Check the GOLD MINE to earn gold, and don't forget your DAILY LOGIN rewards!")
+        (title: "Dregmar", message: "This is Dregmar, the last city. The dragon drank the others."),
+        (title: "Where to go", message: "Gear is in the shop. Fights are in the arena. Trouble is in the dungeon."),
+        (title: "Free gold", message: "The mine digs gold without you. And the daily reward is free, so take it.")
     ]
 
     private var shouldShowOnboarding: Bool {
@@ -201,13 +201,13 @@ struct HubView: View {
     /// quest ids the client doesn't know yet.
     private func questNpcMessage(for questId: String) -> String? {
         let messages: [String: String] = [
-            "equip_gear": "You have a weapon, but no armor. Buy a piece in the Shop and put it on.",
-            "win_3_pvp": "Win 3 more arena fights to gain experience.",
-            "first_dungeon": "Dungeons lurk beneath the city. Defeat the first floor boss.",
-            "start_mining": "The mine earns gold while you sleep. Start mining.",
-            "try_tavern": "They gamble for gold at the tavern. Give it a try.",
-            "explore_endgame": "The battle pass holds treasures. The leaderboard shows what you're made of.",
-            "join_guild": "A lone wolf won't make it far. Join a guild.",
+            "equip_gear": "You have a weapon but no armour. Buy a piece in the shop and put it on.",
+            "win_3_pvp": "Win three fights in the arena. Then we will talk about bets.",
+            "first_dungeon": "Go down into a dungeon and beat the boss of the first floor. He is the polite one.",
+            "start_mining": "The mine digs gold while you sleep. Start a dig.",
+            "try_tavern": "They play for gold in my tavern. Have a go.",
+            "explore_endgame": "The king has declared a season, with rewards. And the board shows how you compare.",
+            "join_guild": "The dragon takes four. Join a guild.",
         ]
         return messages[questId]
     }

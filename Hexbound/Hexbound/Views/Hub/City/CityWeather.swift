@@ -20,9 +20,9 @@ enum CityWeather: Int, CaseIterable {
 
     var line: String {
         switch self {
-        case .skullMoon: return "He is watching. He has been dead for ages and still he is watching."
+        case .skullMoon: return "The Remembering is watching. The king says he is dead."
         case .storm: return "The city gets its wash. The blood stays."
-        case .bloodMoon: return "The dead god has opened one eye."
+        case .bloodMoon: return "The Remembering has opened one eye."
         case .hexFog: return "Breathe through your nose. Better, don't."
         case .boneAsh: return "Somewhere a graveyard is on fire."
         }

@@ -41,6 +41,11 @@ extension NPCLine {
         self.init(text: AttributedString(words), spoken: [words], turn: turn)
     }
 
+    /// A line of the game in its language; the voice is filed under the English one.
+    static func said(_ english: String, in language: GameLanguage) -> NPCLine {
+        NPCLine(language.city(english), spoken: [english], language: language)
+    }
+
     /// Words the voice says differently (figures it leaves out), or in another language.
     init(_ words: String, spoken: [String], language: GameLanguage = .en, turn: Int = 0) {
         self.init(text: AttributedString(words), spoken: spoken, language: language, turn: turn)

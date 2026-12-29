@@ -13,6 +13,7 @@ struct GuildHallDetailView: View {
     @Environment(AppState.self) var appState
     @Environment(GameDataCache.self) var cache
     @State var vm: GuildHallViewModel?
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     /// Received message picked from the context menu for reporting.
     @State var reportedMessage: DirectMessageItem?
     @FocusState var isComposeFieldFocused: Bool
@@ -172,7 +173,7 @@ struct GuildHallDetailView: View {
 
     /// The keeper of the guild roll says one thing about the open tab.
     func chroniclerLine(_ vm: GuildHallViewModel) -> some View {
-        NPCSpeechBubble(speaker: .chronicler, message: chroniclerMessage(vm))
+        NPCSpeechBubble(speaker: .chronicler, message: chroniclerMessage(vm), isTranslated: true)
     }
 
     func chroniclerMessage(_ vm: GuildHallViewModel) -> String {
@@ -181,36 +182,38 @@ struct GuildHallDetailView: View {
             let asking = vm.incomingRequests.count
             if asking > 0 {
                 return asking == 1
-                    ? "A warrior asks to raise a banner with you. Answer below."
-                    : "\(asking) warriors ask to raise a banner with you. Answer below."
+                    ? language("A warrior asks to raise a banner with you. Answer below.", "Воин просит поднять с тобой знамя. Ответь ниже.")
+                    : language("\(asking) warriors ask to raise a banner with you. Answer below.", "Просят поднять с тобой знамя: \(asking). Ответь ниже.")
             }
             if vm.friends.isEmpty {
-                if case .error = vm.loadState { return "The roll of banners is lost for a moment. Try again below." }
-                if vm.loadState != .loaded { return "Let me find the roll of banners…" }
+                if case .error = vm.loadState { return language("The roll of banners is lost for a moment. Try again below.", "Свиток знамён куда-то делся. Попробуй ещё раз ниже.") }
+                if vm.loadState != .loaded { return language("Let me find the roll of banners…", "Сейчас найду свиток знамён…") }
             }
-            let foughtWait = vm.allySuggestions.isEmpty ? "" : " Warriors you fought wait below."
+            let foughtWait = vm.allySuggestions.isEmpty ? "" : language(" Warriors you fought wait below.", " Ниже ждут те, с кем ты дрался.")
             if vm.friends.isEmpty {
                 return vm.allySuggestions.isEmpty
-                    ? "No banners in this hall yet. Rivals from the Arena make the best allies."
-                    : "No banners in this hall yet.\(foughtWait)"
+                    ? language("No banners in this hall yet. Rivals from the arena make the best allies.", "Знамён тут пока нет. Лучшие союзники выходят из бывших соперников.")
+                    : language("No banners in this hall yet.\(foughtWait)", "Знамён тут пока нет.\(foughtWait)")
             }
-            return "\(vm.friendCount) of \(vm.maxFriends) banners raised.\(foughtWait)"
+            return language("\(vm.friendCount) of \(vm.maxFriends) banners raised.\(foughtWait)", "Знамён поднято: \(vm.friendCount) из \(vm.maxFriends).\(foughtWait)")
         case .scrolls:
             let unread = vm.scrollsBadgeCount
             if unread > 0 {
-                return unread == 1 ? "One scroll still sealed. The wax is warm." : "\(unread) scrolls still sealed. The wax is warm."
+                return unread == 1
+                    ? language("One scroll still sealed. The wax is warm.", "Один свиток не вскрыт. Воск ещё тёплый.")
+                    : language("\(unread) scrolls still sealed. The wax is warm.", "Не вскрыто свитков: \(unread). Воск ещё тёплый.")
             }
             return vm.conversations.isEmpty
-                ? "No scrolls yet. Any warrior can be written to — ally or rival."
-                : "Every letter you have traded, kept under seal."
+                ? language("No scrolls yet. You can write to anyone, ally or rival.", "Свитков пока нет. Писать можно любому: и союзнику, и сопернику.")
+                : language("Every letter you have traded, kept under seal.", "Вся твоя переписка. Под печатью. Я не читал.")
         case .duels:
             let calls = vm.duelsBadgeCount
             if calls > 0 {
                 return calls == 1
-                    ? "A challenge is nailed to the door. You have a day to answer."
-                    : "\(calls) challenges are nailed to the door. You have a day to answer."
+                    ? language("A challenge is nailed to the door. You have a day to answer.", "К двери прибит вызов. На ответ у тебя день.")
+                    : language("\(calls) challenges are nailed to the door. You have a day to answer.", "Вызовов прибито к двери: \(calls). На ответ у тебя день.")
             }
-            return "Call out an ally or a rival. The winner takes the rating."
+            return language("Call out an ally or a rival. The winner takes the rating.", "Вызови союзника или соперника. Рейтинг забирает победитель.")
         }
     }
 

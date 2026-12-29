@@ -34,6 +34,7 @@ struct CurrencyPurchaseView: View {
     @State private var starterJustSold = false
 
     @State private var line = ""
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var lineIndex = 0
     @State private var pendulum = HoardPendulum()
     @State private var hops: [String: Int] = [:]
@@ -90,14 +91,14 @@ struct CurrencyPurchaseView: View {
             guard !didOpen else { return }
             didOpen = true
             line = isPaused ? "No coin today. The lock's jammed. Come back soon." : Self.chatter[0]
-            NPCVoice.shared.speakOnce(line)
+            NPCVoice.shared.speakOnce(line, in: language)
         }
         .onDisappear { NPCVoice.shared.stop() }
         // Off the shelf, or leafed to: he says his word on it.
         .onChange(of: picked) { _, offer in
             guard let offer else { return }
             NPCVoice.shared.stop()
-            if !isPaused { NPCVoice.shared.speak(pitchVoice(for: offer)) }
+            if !isPaused { NPCVoice.shared.speak(pitchVoice(for: offer), in: language) }
         }
         // StoreKit loads products once at init; if that attempt failed
         // (offline at launch) every price would stay unknown for the session.
@@ -300,7 +301,7 @@ struct CurrencyPurchaseView: View {
             offer: offer,
             layout: layout,
             subtitle: subtitle(for: offer),
-            pitch: isPaused ? "Purchases are temporarily unavailable. Please check back soon." : pitch(for: offer),
+            pitch: isPaused ? language("Purchases are temporarily unavailable. Please check back soon.", "Покупки пока недоступны. Загляни позже.") : pitch(for: offer),
             pitchVoice: pitchVoice(for: offer),
             terms: offers.gemCard,
             price: price(for: offer.productId),
@@ -336,7 +337,7 @@ struct CurrencyPurchaseView: View {
         if purchaseState == .success(packageId: offer.id) { purchaseState = .idle }
         if bought {
             line = Self.thanks[offer.id] ?? "Pleasure. Come back richer."
-            NPCVoice.shared.speak(line)
+            NPCVoice.shared.speak(line, in: language)
         } else {
             hops[offer.id, default: 0] += 1
             NPCVoice.shared.stop()
@@ -371,7 +372,7 @@ struct CurrencyPurchaseView: View {
     private func talk() {
         lineIndex = (lineIndex + 1) % Self.chatter.count
         line = Self.chatter[lineIndex]
-        NPCVoice.shared.speak(line)
+        NPCVoice.shared.speak(line, in: language)
     }
 
     /// What he says about a thing. Figures only where the server or StoreKit
@@ -379,15 +380,17 @@ struct CurrencyPurchaseView: View {
     private func pitch(for offer: HoardOffer) -> String {
         switch offer.kind {
         case .package(let package):
-            return twinLine(offer, package) ?? offer.pitch
+            return twinLine(offer, package) ?? language.city(offer.pitch)
         case .gemCard:
             let terms = offers.gemCard
             if terms.active {
-                return "Another \(terms.days) days on top. The days you have left are kept."
+                return language("Another \(terms.days) days on top. The days you have left are kept.",
+                                "Ещё \(terms.days) дней сверху. Оставшиеся дни не пропадут.")
             }
-            return "\(terms.instantGems) now, then \(terms.dailyGems) each day you log in. Miss a day and that day's gems are gone."
+            return language("\(terms.instantGems) now, then \(terms.dailyGems) each day you log in. Miss a day and that day's gems are gone.",
+                            "\(terms.instantGems) сразу и по \(terms.dailyGems) в день, когда заходишь. Пропустил день, за него не получишь.")
         case .premium:
-            return offer.pitch
+            return language.city(offer.pitch)
         }
     }
 
@@ -421,7 +424,8 @@ struct CurrencyPurchaseView: View {
         let gems = package.rewards.filter { $0.kind == .gems }.reduce(0) { $0 + $1.quantity }
         let more = gems - twin.totalAmount
         guard more > 0 else { return nil }
-        return "Same price as the \(twin.totalAmount.formatted()) gems. You get \(more.formatted()) more, and everything else in the box."
+        return language("Same price as the \(twin.totalAmount.formatted()) gems. You get \(more.formatted()) more, and everything else in the box.",
+                        "Цена как у набора на \(twin.totalAmount.formatted()). Самоцветов больше на \(more.formatted()), и остальное в ящике впридачу.")
     }
 
     /// Now and then something on the shelves cannot sit still.

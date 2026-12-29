@@ -18,6 +18,7 @@ struct GoldMineDetailView: View {
     /// Carts of the running haul: paid together, when the last one is up.
     @State private var hauled: [Int] = []
     @State private var foremanLine = 0
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     /// 1 Hz ticker, built once instead of on every `body` redraw.
     private let ticker = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
@@ -351,12 +352,12 @@ struct GoldMineDetailView: View {
 
     /// Nothing to press: the foreman says when there will be. A tap, and he explains the mine.
     private func foremanSays(_ vm: GoldMineViewModel, now: Date) -> some View {
-        let lines = vm.foremanLines(now: now)
+        let lines = vm.foremanLines(now: now, in: language)
         let index = foremanLine % max(lines.count, 1)
         // The first line has a clock in it.
         var line = NPCLine(lines[index])
         line.key = "foreman-\(index)"
-        return NPCRemark(name: NPCSpeaker.mine.name, line: line,
+        return NPCRemark(name: language.city(NPCSpeaker.mine.name), line: line,
                          tail: .leading(LayoutConstants.spaceSM), nameEdge: .trailing) {
             HapticManager.light()
             foremanLine += 1

@@ -178,7 +178,7 @@ enum TavernTalk {
             let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.served",
-                    question: "Did you really serve him?",
+                    question: "Did you really serve the Remembering?",
                     answers: ["Forty Harvests I washed his fists. The water in the basin was red every time. Not his."]),
                 CityTalk.Topic(
                     id: "tavern.tale",
@@ -192,7 +192,7 @@ enum TavernTalk {
                     id: "tavern.groth.bone",
                     question: t("Did you pick the wrong palm on purpose?", "Ты ошибся ладонью нарочно?"),
                     answers: [t("I made a mistake. Forty Harvests I watched, counted and waited for the year five came out together. Then I made a mistake.",
-                                "Ошибся. Сорок Жатв смотрел, считал и ждал года, когда выйдут пятеро. Потом ошибся.")],
+                                "Ошибся. Сорок Жатв смотрел, считал и ждал, когда выйдут сразу пятеро. Дождался. И ошибся.")],
                     book: "who-stole-the-bone", level: 45),
             ]
             return vialTopic(hero) + [room] + rest
@@ -204,7 +204,7 @@ enum TavernTalk {
         switch hero.vial {
         case true?:
             [CityTalk.Topic(id: "tavern.groth.vial", question: t("A vial for the day", "Налей склянку на сегодня"),
-                            answers: [t("One. On the house. What is in it, ask Snirk.", "Одна. За счёт дома. Что в ней, знает Снирк.")],
+                            answers: [t("One. On the house. What is in it, ask Snirk.", "Одна. За счёт дома. Что в ней, знает Шнырк.")],
                             deed: Deed.vial.rawValue, isDeed: true)]
         case false?:
             [CityTalk.Topic(id: "tavern.groth.vial-wait",
@@ -261,7 +261,7 @@ enum TavernTalk {
                     id: "tavern.gretta.tale",
                     question: t("Has anyone ever left for good?", "Уходил кто-нибудь насовсем?"),
                     answers: [t("They have.", "Уходили.")],
-                    tale: [t("He followed them.", "Он шёл за ними."), t("And then came back here. Angry.", "А потом возвращался сюда. Злой.")],
+                    tale: [t("The dragon followed them.", "Дракон шёл за ними."), t("And then came back here. Angry.", "А потом возвращался сюда. Злой.")],
                     book: "gretta-the-gate-guard"),
             ]
             return (quest.isEmpty ? errands : quest) + rest
@@ -313,12 +313,12 @@ enum TavernTalk {
                 CityTalk.Topic(
                     id: "tavern.osric.leg",
                     question: t("How did you lose the leg?", "Как ты потерял ногу?"),
-                    answers: [t("I did not fight for a year. So it fought for me. At night. With me.", "Я год не дрался. Она дралась за меня. По ночам. Со мной.")]),
+                    answers: [t("I did not fight for a year. So it fought for me. At night. With me.", "Я год не дрался. Нога дралась за меня. По ночам. Со мной.")]),
                 CityTalk.Topic(
                     id: "tavern.osric.tale",
                     question: t("What happens if you just refuse?", "А если просто отказаться?"),
-                    answers: [t("I refused. A whole year. I thought it would fade.", "Я отказался. На целый год. Думал, само рассосётся.")],
-                    tale: [t("It does not fade. It gathers. In me it gathered in the leg.", "Не рассасывается. Копится. У меня скопилось в ноге."),
+                    answers: [t("I refused. A whole year. I thought it would fade.", "Я отказался. На целый год. Думал, синяя кровь сама рассосётся.")],
+                    tale: [t("It does not fade. It gathers. In me it gathered in the leg.", "Не рассасывается. Копится. У меня вся собралась в ноге."),
                            t("The leg went blue. Then it started making its own decisions.", "Нога посинела. Потом начала сама принимать решения."),
                            t("The king keeps the others who refused on ice. I was lucky. I only lost a leg.",
                              "Остальных, кто отказался, король держит во льду. Мне повезло. Я потерял только ногу.")],
@@ -383,7 +383,7 @@ enum TavernTalk {
                                      deed: Deed.fingers.rawValue, isDeed: true)
                     : CityTalk.Topic(id: "tavern.hand.where", question: t("Where can I learn more?", "Где узнать больше?"),
                                      answers: [t("Snirk and Rix sell receipts. One, they say, lies in Mort's box. Under a bone lock.",
-                                                 "Расписки продают Снирк и Рикс. Одна, говорят, лежит в ящике у Морта. Под костяным замком.")])]
+                                                 "Расписки продают Шнырк и Рикс. Одна, говорят, лежит в ящике у Морта, под костяным замком.")])]
             }
         case "rat":
             return Who(id: id, portrait: "npc-city-rat", name: "The Rat",
@@ -420,7 +420,7 @@ enum TavernTalk {
             }
         case "vials":
             return Who(id: id, portrait: "tavern-thing-vials", name: t("The vials", "Склянки"),
-                       greeting: t("Red in the vials. Grotmund keeps them behind the bar.", "Красное в склянках. Гротмунд держит их за стойкой."), isThing: true) {
+                       greeting: t("Red in the vials. Grotmund keeps them behind the bar.", "В склянках кровь. Гротмунд держит их за стойкой."), isThing: true) {
                 [CityTalk.Topic(id: "tavern.vials.groth", question: t("Ask Grotmund", "Спросить Гротмунда"), answers: [], deed: Deed.groth.rawValue, isDeed: true),
                  page("shop", "What is in them?", "Что в них?")]
             }
@@ -431,7 +431,7 @@ enum TavernTalk {
         case "shards":
             return Who(id: id, portrait: "tavern-thing-shards", name: t("Belongings of the unidentified", "Вещи неопознанных"),
                        greeting: t("The belongings of the unidentified Gretta takes to Snirk. It is not theft, it is procedure.",
-                                   "Вещи неопознанных Гретта относит Снирку. Это не воровство, это порядок."), isThing: true) {
+                                   "Вещи неопознанных Гретта относит Шнырку. Это не воровство, это порядок."), isThing: true) {
                 [CityTalk.Topic(id: "tavern.shards.gretta", question: t("Ask Gretta", "Спросить Гретту"), answers: [], deed: Deed.gretta.rawValue, isDeed: true),
                  page("gretta-the-gate-guard", "Who is she?", "Кто она?")]
             }
