@@ -121,11 +121,12 @@ it('a call to a duel carries no words that a message may not', async () => {
 describe("the arena's own fighter", () => {
   beforeEach(() => { ties.length = 0 })
 
-  it('takes no ally requests and no letters', async () => {
+  it('takes no ally requests, no letters and no challenges', async () => {
     expect(await friend('ann', 'request', 'bot')).toBe(403)
     expect(ties).toHaveLength(0)
     expect(await as('ann', messages, { action: 'send', target_id: 'bot', content: 'Well fought' })).toBe(403)
     expect(await as('ann', messages, { action: 'send_quick', target_id: 'bot', quick_id: 'gg' })).toBe(403)
+    expect(await as('ann', challenges, { action: 'send', target_id: 'bot' })).toBe(403)
   })
 
   it('can still be let go by one who asked him before', async () => {

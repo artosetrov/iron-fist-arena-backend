@@ -106,7 +106,7 @@ struct CharacterProfileView: View {
         HStack {
             HubLogoButton()
             Spacer()
-            if let tag = friendshipTag {
+            if profile?.isBot != true, let tag = friendshipTag {
                 ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink)
             }
         }
@@ -147,7 +147,8 @@ struct CharacterProfileView: View {
             .id(selectedTab)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if profile.id != appState.currentCharacter?.id { dock(isBot: profile.isBot == true) }
+            // A bot answers nobody: no letters, no allies, no challenges. He is fought in the arena.
+            if profile.id != appState.currentCharacter?.id, profile.isBot != true { dock }
         }
     }
 
@@ -196,7 +197,8 @@ struct CharacterProfileView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
 
-        if profile.id != appState.currentCharacter?.id {
+        // Nobody to report behind a bot.
+        if profile.id != appState.currentCharacter?.id, profile.isBot != true {
             // Low-emphasis, required for UGC (App Store 1.2)
             Button {
                 showReportDialog = true
@@ -235,21 +237,18 @@ struct CharacterProfileView: View {
 
     // MARK: - Dock
 
-    /// A bot takes no allies and no letters: only the fight is left.
-    private func dock(isBot: Bool) -> some View {
+    private var dock: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            if !isBot {
-                allyButton
+            allyButton
 
-                Button(action: navigateToMessage) {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        dockIcon("hud-inbox")
-                        Text("Message")
-                    }
-                    .frame(maxWidth: .infinity)
+            Button(action: navigateToMessage) {
+                HStack(spacing: LayoutConstants.spaceXS) {
+                    dockIcon("hud-inbox")
+                    Text("Message")
                 }
-                .buttonStyle(.secondary)
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.secondary)
 
             Button(action: sendChallenge) {
                 HStack(spacing: LayoutConstants.spaceXS) {

@@ -14,3 +14,5 @@ export const isBotAccount = (user: { authProvider?: string | null } | null | und
 /** Nobody reads a bot's letters and nobody accepts for him (Art, 2026-12-28). */
 export const BOT_TAKES_NO_LETTERS = "This is the arena's own fighter. He does not read letters."
 export const BOT_TAKES_NO_ALLIES = "This is the arena's own fighter. He takes no allies."
+/** A challenge costs stamina and waits a day for an answer that never comes. */
+export const BOT_TAKES_NO_CHALLENGES = "This is the arena's own fighter. Meet him in the arena."
