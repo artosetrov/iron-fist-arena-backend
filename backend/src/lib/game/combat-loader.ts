@@ -7,11 +7,12 @@ import { cacheDelete } from '@/lib/cache'
 import type { CharacterStats, DamageType } from './combat'
 import type { SkillDefinition } from './skills'
 import { aggregatePassiveBonuses, emptyPassiveBonuses, type PassiveBonuses } from './passives'
+import { fightingStats } from './build-stats'
 import { calculateCurrentHp } from './hp-regen'
 import { policyForCharacter } from './zone-policy'
 
 /**
- * Load a character with all combat-relevant data: base stats, equipped skills, passive bonuses.
+ * Load a character with all combat-relevant data: attributes with worn gear, equipped skills, passive bonuses.
  * Returns a fully populated CharacterStats object ready for runCombat().
  *
  * Uses caching for skills and passive bonuses to avoid heavy queries during repeated combat.
@@ -26,6 +27,11 @@ export async function loadCombatCharacter(characterId: string): Promise<Characte
       level: true,
       str: true, agi: true, vit: true, end: true,
       int: true, wis: true, luk: true, cha: true,
+      prestigeLevel: true,
+      equipment: {
+        where: { isEquipped: true },
+        select: { upgradeLevel: true, rolledStats: true, durability: true, item: { select: { baseStats: true } } },
+      },
       maxHp: true, currentHp: true, lastHpUpdate: true,
       armor: true, magicResist: true,
       avatar: true,
@@ -112,19 +118,16 @@ export async function loadCombatCharacter(characterId: string): Promise<Characte
       )
     : emptyPassiveBonuses()
 
+  // His own attributes, his worn gear's and his talents': what he hits, dodges and
+  // strikes first with. Max HP, armor and resist are stored with the gear in them.
+  const stats = await fightingStats(character, passiveBonuses)
+
   return {
     id: character.id,
     name: character.characterName,
     class: character.class as CharacterStats['class'],
     level: character.level,
-    str: character.str,
-    agi: character.agi,
-    vit: character.vit,
-    end: character.end,
-    int: character.int,
-    wis: character.wis,
-    luk: character.luk,
-    cha: character.cha,
+    ...stats,
     maxHp: character.maxHp,
     currentHp: hpRegen.hp,
     armor: character.armor,

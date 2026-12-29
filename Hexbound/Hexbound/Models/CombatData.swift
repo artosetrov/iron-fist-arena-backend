@@ -53,6 +53,8 @@ struct CombatFighter: Codable, Identifiable {
     let maxHp: Int
     let currentHp: Int?
     let avatar: String?
+    /// No player stands behind him; nil = nobody asked, or an old server.
+    var isBot: Bool? = nil
 
     init(id: String, characterName: String, characterClass: CharacterClass, origin: CharacterOrigin?, level: Int, maxHp: Int, currentHp: Int?, avatar: String?) {
         self.id = id
@@ -77,6 +79,7 @@ struct CombatFighter: Codable, Identifiable {
         maxHp = try container.decode(Int.self, forKey: .maxHp)
         currentHp = try container.decodeIfPresent(Int.self, forKey: .currentHp)
         avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        isBot = try container.decodeIfPresent(Bool.self, forKey: .isBot)
     }
 
     // CodingKeys use camelCase raw values to work with .convertFromSnakeCase decoder.
@@ -91,7 +94,7 @@ struct CombatFighter: Codable, Identifiable {
         case origin, level
         case maxHp
         case currentHp
-        case avatar
+        case avatar, isBot
     }
 }
 

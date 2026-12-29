@@ -577,7 +577,7 @@ struct CombatResultDetailView: View {
                     )
                 }
             },
-            onMessageRival: enemy.id.hasPrefix("npc_") ? nil : {
+            onMessageRival: enemy.id.hasPrefix("npc_") || enemy.isBot == true ? nil : {
                 let enemyId = enemy.id
                 let enemyName = enemy.characterName
                 let enemyAvatar = enemy.avatar

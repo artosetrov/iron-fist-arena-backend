@@ -28,6 +28,7 @@ protocol ArenaRival {
     var pvpRating: Int { get }
     var pvpWins: Int { get }
     var pvpLosses: Int { get }
+    var odds: RivalOdds? { get }
 }
 
 extension Opponent: ArenaRival {}
@@ -39,7 +40,9 @@ enum ArenaOdds {
     /// A display-only estimate from the stats both sides already show. The
     /// server decides the fight. (Moved from the old `ArenaComparisonSheet`,
     /// same formula.)
+    /// Since 2026-12-28 the server counts it; the formula is for older ones.
     static func winChance(char: Character, opponent: any ArenaRival) -> Int {
+        if let odds = opponent.odds { return odds.win }
         let myPower = Double(char.attackPower) + Double(char.armor ?? 0)
             + Double(char.maxHp) / 2.0 + Double(char.agility ?? 0) * 2.0
         let theirPower = Double(opponent.attackPower) + Double(opponent.armor ?? 0)
@@ -309,6 +312,10 @@ struct ArenaDeckCard: View {
                 // 5. Win chance on the opposite corner, in the difficulty's colour.
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
+
+                // 6. A bot or a living player, on the frame's lower rail.
+                OwnerTag(isBot: opponent.isBot)
+                    .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
@@ -317,7 +324,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(OwnerTag.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -351,7 +358,9 @@ struct ArenaVersusPanel: View {
 
     private var rows: [VersusRow] {
         [
-            VersusRow(label: "Attack", icon: "icon-sword", mine: character.attackPower, theirs: opponent.attackPower),
+            VersusRow(label: "Attack", icon: "icon-sword",
+                      mine: opponent.odds?.yourAttack ?? character.attackPower,
+                      theirs: opponent.odds?.attack ?? opponent.attackPower),
             VersusRow(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
             VersusRow(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
         ]

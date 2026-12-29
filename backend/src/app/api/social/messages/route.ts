@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { BOT_TAKES_NO_LETTERS, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { containsBlockedWords } from '@/lib/moderation'
 import { isBlockedPair } from '@/lib/game/blocks'
@@ -322,10 +323,13 @@ async function handleSend(sender: Sender, body: MessagesBody) {
   // Verify target exists
   const target = await prisma.character.findUnique({
     where: { id: target_id },
-    select: { id: true, characterName: true, userId: true },
+    select: { id: true, characterName: true, userId: true, ...OWNER_KIND },
   })
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
+  }
+  if (isBotAccount(target.user)) {
+    return NextResponse.json({ error: BOT_TAKES_NO_LETTERS }, { status: 403 })
   }
 
   if (await isBlockedPair(prisma, sender, target)) {
@@ -390,10 +394,13 @@ async function handleSendQuick(sender: Sender, body: MessagesBody) {
   // Verify target exists
   const target = await prisma.character.findUnique({
     where: { id: target_id },
-    select: { id: true, characterName: true, userId: true },
+    select: { id: true, characterName: true, userId: true, ...OWNER_KIND },
   })
   if (!target) {
     return NextResponse.json({ error: 'Target not found' }, { status: 404 })
+  }
+  if (isBotAccount(target.user)) {
+    return NextResponse.json({ error: BOT_TAKES_NO_LETTERS }, { status: 403 })
   }
 
   if (await isBlockedPair(prisma, sender, target)) {

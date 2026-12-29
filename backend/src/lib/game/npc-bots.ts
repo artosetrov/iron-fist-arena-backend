@@ -128,6 +128,7 @@ export function generateBotOpponentCard(
     avatar: fighter.skinKey,
     // Client hints — do NOT affect gameplay
     isNpcBot: true,
+    isBot: true,
     botTitle: fighter.style.title,
     botStyle: fighter.style.key,
     level: playerLevel,

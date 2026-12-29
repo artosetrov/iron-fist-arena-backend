@@ -1,10 +1,12 @@
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { shouldFaceBots, generateBotOpponentCard, botClassFor, MIN_OPPONENTS, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
+import { arenaOdds } from '@/lib/game/arena-odds'
+import { shouldFaceBots, generateBotCombatStats, generateBotOpponentCard, botClassFor, isNpcBot, MIN_OPPONENTS, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
 import { pickBotFighters } from '@/lib/game/bot-roster'
 import type { CharacterClassType } from '@/lib/game/combat'
 import { excludeOwnCharacters } from '@/lib/game/pvp-opponent'
@@ -86,6 +88,7 @@ export async function GET(req: NextRequest) {
       int: true,
       wis: true,
       luk: true,
+      ...OWNER_KIND,
     } as const
 
     // The nearest by level, half from below and half from above. The phases used
@@ -164,7 +167,7 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => queue(a) - queue(b) || a.levelDiff - b.levelDiff || a.ratingDiff - b.ratingDiff || a.gearDiff - b.gearDiff)
       .slice(0, MAX_OPPONENTS)
       // Whose account it is stays on the server: undefined is not sent.
-      .map((opp) => ({ ...opp, userId: undefined }))
+      .map((opp) => ({ ...opp, userId: undefined, user: undefined, isBot: isBotAccount(opp.user) }))
 
     // --- NPC Bot injection ---
     // Two independent reasons we mix in bots:
@@ -176,6 +179,7 @@ export async function GET(req: NextRequest) {
     // Bots are placed at the TOP of the list so the player picks them first.
     const totalFights = character.pvpWins + character.pvpLosses
     let opponents = sorted as Record<string, unknown>[]
+    const me = await loadCombatCharacter(characterId).catch(() => null)
 
     const newPlayerBots = shouldFaceBots(character.pvpWins, character.pvpLosses)
       ? Math.min(NPC_FIGHT_THRESHOLD - totalFights, MAX_OPPONENTS)
@@ -190,7 +194,7 @@ export async function GET(req: NextRequest) {
       // (match/start → generateBotCombatStats); the card must show the same
       // bot, or the preview HP and win chance lie. Falls back to the plain
       // card if the stats can't be loaded.
-      const playerStats = await loadCombatCharacter(characterId).catch(() => null)
+      const playerStats = me
       // A fresh draw from the 80-fighter roster on every call: one face per
       // card, different origins while there are any left (bot-roster.ts).
       const playerClass = character.class as CharacterClassType
@@ -208,6 +212,15 @@ export async function GET(req: NextRequest) {
       )
       // Bots first, then real opponents to fill remaining slots
       opponents = [...bots, ...sorted.slice(0, MAX_OPPONENTS - botsNeeded)]
+    }
+
+    // The chance on the card, from the numbers the fight is fought with.
+    if (me) {
+      opponents = await Promise.all(opponents.map(async (rival) => {
+        const id = rival.id as string
+        const him = isNpcBot(id) ? generateBotCombatStats(id, me, totalFights) : await loadCombatCharacter(id).catch(() => null)
+        return him ? { ...rival, odds: await arenaOdds(me, him) } : rival
+      }))
     }
 
     return NextResponse.json({

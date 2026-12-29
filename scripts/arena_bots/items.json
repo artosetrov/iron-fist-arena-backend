@@ -1,0 +1,1637 @@
+[
+{
+"id": "brood_black_sun_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 12,
+"str": 13,
+"vit": 23
+}
+},
+{
+"id": "brood_black_sun_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 12,
+"str": 13,
+"vit": 22
+}
+},
+{
+"id": "brood_black_sun_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 9,
+"end": 16,
+"str": 18,
+"vit": 31
+}
+},
+{
+"id": "brood_black_sun_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 7,
+"end": 12,
+"str": 13,
+"vit": 23
+}
+},
+{
+"id": "brood_black_sun_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 7,
+"end": 13,
+"str": 15,
+"vit": 26
+}
+},
+{
+"id": "brood_black_sun_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 50,
+"cls": "warrior",
+"stats": {
+"agi": 20,
+"luk": 9,
+"str": 48,
+"vit": 12
+}
+},
+{
+"id": "brood_forgotten_name_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"end": 14,
+"int": 9,
+"luk": 6,
+"vit": 21,
+"wis": 6
+}
+},
+{
+"id": "brood_forgotten_name_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"end": 14,
+"int": 9,
+"luk": 5,
+"vit": 21,
+"wis": 5
+}
+},
+{
+"id": "brood_forgotten_name_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"end": 20,
+"int": 12,
+"luk": 8,
+"vit": 29,
+"wis": 8
+}
+},
+{
+"id": "brood_forgotten_name_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"end": 15,
+"int": 9,
+"luk": 6,
+"vit": 22,
+"wis": 6
+}
+},
+{
+"id": "brood_forgotten_name_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"end": 16,
+"int": 10,
+"luk": 6,
+"vit": 24,
+"wis": 6
+}
+},
+{
+"id": "brood_forgotten_name_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 50,
+"cls": "mage",
+"stats": {
+"cha": 7,
+"int": 48,
+"luk": 12,
+"wis": 24
+}
+},
+{
+"id": "brood_frozen_wrath_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+}
+},
+{
+"id": "brood_frozen_wrath_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+}
+},
+{
+"id": "brood_frozen_wrath_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 8,
+"end": 15,
+"str": 16,
+"vit": 28
+}
+},
+{
+"id": "brood_frozen_wrath_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 21
+}
+},
+{
+"id": "brood_frozen_wrath_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 7,
+"end": 13,
+"str": 14,
+"vit": 24
+}
+},
+{
+"id": "brood_frozen_wrath_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 40,
+"cls": "warrior",
+"stats": {
+"agi": 17,
+"luk": 8,
+"str": 43,
+"vit": 11
+}
+},
+{
+"id": "brood_last_wall_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 22,
+"str": 13,
+"vit": 26
+}
+},
+{
+"id": "brood_last_wall_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 21,
+"str": 13,
+"vit": 25
+}
+},
+{
+"id": "brood_last_wall_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 30,
+"str": 19,
+"vit": 35
+}
+},
+{
+"id": "brood_last_wall_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 23,
+"str": 14,
+"vit": 26
+}
+},
+{
+"id": "brood_last_wall_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 25,
+"str": 15,
+"vit": 29
+}
+},
+{
+"id": "brood_last_wall_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 50,
+"cls": "tank",
+"stats": {
+"end": 20,
+"luk": 7,
+"str": 45,
+"vit": 28
+}
+},
+{
+"id": "brood_living_palisade_belt",
+"type": "belt",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 17,
+"str": 11,
+"vit": 20
+}
+},
+{
+"id": "brood_living_palisade_boots",
+"type": "boots",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 17,
+"str": 10,
+"vit": 20
+}
+},
+{
+"id": "brood_living_palisade_chest",
+"type": "chest",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 22,
+"str": 14,
+"vit": 26
+}
+},
+{
+"id": "brood_living_palisade_gloves",
+"type": "gloves",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 17,
+"str": 11,
+"vit": 20
+}
+},
+{
+"id": "brood_living_palisade_helmet",
+"type": "helmet",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 20,
+"str": 12,
+"vit": 23
+}
+},
+{
+"id": "brood_living_palisade_weapon",
+"type": "weapon",
+"rarity": "epic",
+"level": 30,
+"cls": "tank",
+"stats": {
+"end": 14,
+"luk": 5,
+"str": 32,
+"vit": 20
+}
+},
+{
+"id": "brood_permafrost_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 20,
+"str": 12,
+"vit": 23
+}
+},
+{
+"id": "brood_permafrost_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 19,
+"str": 12,
+"vit": 23
+}
+},
+{
+"id": "brood_permafrost_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 27,
+"str": 16,
+"vit": 31
+}
+},
+{
+"id": "brood_permafrost_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 20,
+"str": 12,
+"vit": 24
+}
+},
+{
+"id": "brood_permafrost_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 23,
+"str": 14,
+"vit": 27
+}
+},
+{
+"id": "brood_permafrost_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 40,
+"cls": "tank",
+"stats": {
+"end": 17,
+"luk": 6,
+"str": 39,
+"vit": 24
+}
+},
+{
+"id": "brood_rotshade_belt",
+"type": "belt",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 10,
+"end": 8,
+"luk": 8,
+"vit": 16
+}
+},
+{
+"id": "brood_rotshade_boots",
+"type": "boots",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 10,
+"end": 8,
+"luk": 7,
+"vit": 16
+}
+},
+{
+"id": "brood_rotshade_chest",
+"type": "chest",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 13,
+"end": 11,
+"luk": 10,
+"vit": 21
+}
+},
+{
+"id": "brood_rotshade_gloves",
+"type": "gloves",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 10,
+"end": 8,
+"luk": 8,
+"vit": 16
+}
+},
+{
+"id": "brood_rotshade_helmet",
+"type": "helmet",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 12,
+"end": 10,
+"luk": 9,
+"vit": 19
+}
+},
+{
+"id": "brood_rotshade_weapon",
+"type": "weapon",
+"rarity": "epic",
+"level": 30,
+"cls": "rogue",
+"stats": {
+"agi": 33,
+"luk": 15,
+"str": 7,
+"vit": 6
+}
+},
+{
+"id": "brood_seven_scars_belt",
+"type": "belt",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 19
+}
+},
+{
+"id": "brood_seven_scars_boots",
+"type": "boots",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 18
+}
+},
+{
+"id": "brood_seven_scars_chest",
+"type": "chest",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 7,
+"end": 13,
+"str": 14,
+"vit": 24
+}
+},
+{
+"id": "brood_seven_scars_gloves",
+"type": "gloves",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 5,
+"end": 10,
+"str": 11,
+"vit": 19
+}
+},
+{
+"id": "brood_seven_scars_helmet",
+"type": "helmet",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 6,
+"end": 11,
+"str": 12,
+"vit": 22
+}
+},
+{
+"id": "brood_seven_scars_weapon",
+"type": "weapon",
+"rarity": "epic",
+"level": 30,
+"cls": "warrior",
+"stats": {
+"agi": 14,
+"luk": 7,
+"str": 36,
+"vit": 9
+}
+},
+{
+"id": "brood_spore_whisper_belt",
+"type": "belt",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"end": 11,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+}
+},
+{
+"id": "brood_spore_whisper_boots",
+"type": "boots",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"end": 10,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+}
+},
+{
+"id": "brood_spore_whisper_chest",
+"type": "chest",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"end": 14,
+"int": 8,
+"luk": 5,
+"vit": 20,
+"wis": 5
+}
+},
+{
+"id": "brood_spore_whisper_gloves",
+"type": "gloves",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"end": 10,
+"int": 6,
+"luk": 4,
+"vit": 15,
+"wis": 4
+}
+},
+{
+"id": "brood_spore_whisper_helmet",
+"type": "helmet",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+}
+},
+{
+"id": "brood_spore_whisper_weapon",
+"type": "weapon",
+"rarity": "epic",
+"level": 30,
+"cls": "mage",
+"stats": {
+"cha": 5,
+"int": 32,
+"luk": 8,
+"wis": 15
+}
+},
+{
+"id": "brood_stopped_hour_belt",
+"type": "belt",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+}
+},
+{
+"id": "brood_stopped_hour_boots",
+"type": "boots",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"end": 12,
+"int": 7,
+"luk": 5,
+"vit": 17,
+"wis": 5
+}
+},
+{
+"id": "brood_stopped_hour_chest",
+"type": "chest",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"end": 16,
+"int": 10,
+"luk": 6,
+"vit": 24,
+"wis": 6
+}
+},
+{
+"id": "brood_stopped_hour_gloves",
+"type": "gloves",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"end": 12,
+"int": 8,
+"luk": 5,
+"vit": 18,
+"wis": 5
+}
+},
+{
+"id": "brood_stopped_hour_helmet",
+"type": "helmet",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"end": 14,
+"int": 9,
+"luk": 5,
+"vit": 21,
+"wis": 5
+}
+},
+{
+"id": "brood_stopped_hour_weapon",
+"type": "weapon",
+"rarity": "legendary",
+"level": 40,
+"cls": "mage",
+"stats": {
+"cha": 6,
+"int": 39,
+"luk": 10,
+"wis": 19
+}
+},
+{
+"id": "fallen_ashen_beads",
+"type": "relic",
+"rarity": "rare",
+"level": 46,
+"cls": null,
+"stats": {
+"int": 7,
+"vit": 5,
+"wis": 20
+}
+},
+{
+"id": "fallen_bandage_of_the_grove",
+"type": "amulet",
+"rarity": "epic",
+"level": 32,
+"cls": null,
+"stats": {
+"end": 5,
+"vit": 15,
+"wis": 9
+}
+},
+{
+"id": "fallen_barkhide_mantle",
+"type": "chest",
+"rarity": "epic",
+"level": 34,
+"cls": null,
+"stats": {
+"end": 17,
+"str": 7,
+"vit": 28
+}
+},
+{
+"id": "fallen_boilerplate",
+"type": "chest",
+"rarity": "epic",
+"level": 44,
+"cls": null,
+"stats": {
+"end": 20,
+"str": 8,
+"vit": 34
+}
+},
+{
+"id": "fallen_burnt_favour",
+"type": "ring",
+"rarity": "rare",
+"level": 50,
+"cls": null,
+"stats": {
+"cha": 8,
+"int": 23,
+"luk": 5
+}
+},
+{
+"id": "fallen_canary_charm",
+"type": "necklace",
+"rarity": "rare",
+"level": 35,
+"cls": null,
+"stats": {
+"agi": 3,
+"luk": 6,
+"wis": 20
+}
+},
+{
+"id": "fallen_candlecap",
+"type": "helmet",
+"rarity": "rare",
+"level": 45,
+"cls": null,
+"stats": {
+"int": 22,
+"luk": 6,
+"wis": 14
+}
+},
+{
+"id": "fallen_capsplitter",
+"type": "weapon",
+"rarity": "rare",
+"level": 30,
+"cls": null,
+"stats": {
+"end": 10,
+"str": 22,
+"vit": 14
+}
+},
+{
+"id": "fallen_carapace_buckler",
+"type": "accessory",
+"rarity": "rare",
+"level": 36,
+"cls": null,
+"stats": {
+"end": 19,
+"str": 4,
+"vit": 8
+}
+},
+{
+"id": "fallen_crows_nest_glass",
+"type": "relic",
+"rarity": "epic",
+"level": 42,
+"cls": null,
+"stats": {
+"agi": 21,
+"luk": 8,
+"wis": 7
+}
+},
+{
+"id": "fallen_dancing_shoes",
+"type": "boots",
+"rarity": "rare",
+"level": 43,
+"cls": null,
+"stats": {
+"agi": 22,
+"cha": 5,
+"luk": 8
+}
+},
+{
+"id": "fallen_facet_ward",
+"type": "amulet",
+"rarity": "epic",
+"level": 42,
+"cls": null,
+"stats": {
+"luk": 4,
+"vit": 9,
+"wis": 23
+}
+},
+{
+"id": "fallen_gatehouse_greaves",
+"type": "legs",
+"rarity": "epic",
+"level": 46,
+"cls": null,
+"stats": {
+"end": 30,
+"str": 7,
+"vit": 14
+}
+},
+{
+"id": "fallen_gilded_grips",
+"type": "gloves",
+"rarity": "epic",
+"level": 47,
+"cls": null,
+"stats": {
+"agi": 33,
+"cha": 7,
+"luk": 11
+}
+},
+{
+"id": "fallen_glassbreaker",
+"type": "weapon",
+"rarity": "epic",
+"level": 38,
+"cls": null,
+"stats": {
+"end": 23,
+"str": 31,
+"vit": 12
+}
+},
+{
+"id": "fallen_gnawed_signet",
+"type": "ring",
+"rarity": "rare",
+"level": 10,
+"cls": null,
+"stats": {
+"agi": 7,
+"cha": 2,
+"luk": 3
+}
+},
+{
+"id": "fallen_grounding_chain",
+"type": "amulet",
+"rarity": "epic",
+"level": 44,
+"cls": null,
+"stats": {
+"end": 6,
+"int": 15,
+"wis": 10
+}
+},
+{
+"id": "fallen_lamplighters_ring",
+"type": "ring",
+"rarity": "rare",
+"level": 40,
+"cls": null,
+"stats": {
+"int": 7,
+"luk": 4,
+"wis": 21
+}
+},
+{
+"id": "fallen_last_door_key",
+"type": "amulet",
+"rarity": "epic",
+"level": 50,
+"cls": null,
+"stats": {
+"end": 22,
+"vit": 10,
+"wis": 7
+}
+},
+{
+"id": "fallen_last_waltz",
+"type": "ring",
+"rarity": "epic",
+"level": 38,
+"cls": null,
+"stats": {
+"cha": 8,
+"int": 24,
+"luk": 5
+}
+},
+{
+"id": "fallen_listening_stone",
+"type": "relic",
+"rarity": "epic",
+"level": 33,
+"cls": null,
+"stats": {
+"int": 17,
+"luk": 4,
+"wis": 10
+}
+},
+{
+"id": "fallen_loose_screw",
+"type": "ring",
+"rarity": "rare",
+"level": 42,
+"cls": null,
+"stats": {
+"agi": 17,
+"int": 4,
+"luk": 7
+}
+},
+{
+"id": "fallen_nightlight",
+"type": "amulet",
+"rarity": "rare",
+"level": 50,
+"cls": null,
+"stats": {
+"int": 4,
+"vit": 8,
+"wis": 17
+}
+},
+{
+"id": "fallen_ninth_candle",
+"type": "necklace",
+"rarity": "epic",
+"level": 43,
+"cls": null,
+"stats": {
+"int": 8,
+"vit": 6,
+"wis": 21
+}
+},
+{
+"id": "fallen_noonhammer",
+"type": "weapon",
+"rarity": "epic",
+"level": 49,
+"cls": null,
+"stats": {
+"end": 17,
+"str": 38,
+"vit": 24
+}
+},
+{
+"id": "fallen_nothings_stride",
+"type": "legs",
+"rarity": "epic",
+"level": 50,
+"cls": null,
+"stats": {
+"end": 33,
+"vit": 14,
+"wis": 10
+}
+},
+{
+"id": "fallen_packfrost_boots",
+"type": "boots",
+"rarity": "rare",
+"level": 40,
+"cls": null,
+"stats": {
+"agi": 15,
+"end": 6,
+"vit": 9
+}
+},
+{
+"id": "fallen_piston_fists",
+"type": "gloves",
+"rarity": "rare",
+"level": 43,
+"cls": null,
+"stats": {
+"end": 12,
+"str": 17,
+"vit": 7
+}
+},
+{
+"id": "fallen_practice_wraps",
+"type": "gloves",
+"rarity": "uncommon",
+"level": 1,
+"cls": null,
+"stats": {
+"end": 2,
+"str": 2
+}
+},
+{
+"id": "fallen_pressure_girdle",
+"type": "belt",
+"rarity": "epic",
+"level": 39,
+"cls": null,
+"stats": {
+"end": 8,
+"str": 10,
+"vit": 23
+}
+},
+{
+"id": "fallen_prismscale_leggings",
+"type": "legs",
+"rarity": "epic",
+"level": 48,
+"cls": null,
+"stats": {
+"agi": 25,
+"luk": 7,
+"vit": 14
+}
+},
+{
+"id": "fallen_rejection_stamp",
+"type": "relic",
+"rarity": "epic",
+"level": 45,
+"cls": null,
+"stats": {
+"cha": 9,
+"end": 8,
+"wis": 33
+}
+},
+{
+"id": "fallen_rimescale_mail",
+"type": "chest",
+"rarity": "epic",
+"level": 43,
+"cls": null,
+"stats": {
+"agi": 8,
+"end": 19,
+"vit": 34
+}
+},
+{
+"id": "fallen_sentinels_visor",
+"type": "helmet",
+"rarity": "rare",
+"level": 41,
+"cls": null,
+"stats": {
+"end": 13,
+"vit": 23,
+"wis": 8
+}
+},
+{
+"id": "fallen_shift_whistle",
+"type": "relic",
+"rarity": "rare",
+"level": 36,
+"cls": null,
+"stats": {
+"cha": 4,
+"end": 9,
+"str": 14
+}
+},
+{
+"id": "fallen_sixth_feather",
+"type": "amulet",
+"rarity": "epic",
+"level": 47,
+"cls": null,
+"stats": {
+"luk": 5,
+"vit": 21,
+"wis": 11
+}
+},
+{
+"id": "fallen_slagproof_boots",
+"type": "boots",
+"rarity": "rare",
+"level": 35,
+"cls": null,
+"stats": {
+"end": 19,
+"str": 4,
+"vit": 9
+}
+},
+{
+"id": "fallen_sporeproof_mask",
+"type": "helmet",
+"rarity": "rare",
+"level": 30,
+"cls": null,
+"stats": {
+"end": 7,
+"vit": 20,
+"wis": 11
+}
+},
+{
+"id": "fallen_stewmasters_ladle",
+"type": "weapon",
+"rarity": "epic",
+"level": 32,
+"cls": null,
+"stats": {
+"int": 28,
+"vit": 11,
+"wis": 20
+}
+},
+{
+"id": "fallen_stokers_gauntlets",
+"type": "gloves",
+"rarity": "epic",
+"level": 37,
+"cls": null,
+"stats": {
+"end": 14,
+"str": 19,
+"vit": 8
+}
+},
+{
+"id": "fallen_tamers_collar",
+"type": "necklace",
+"rarity": "rare",
+"level": 46,
+"cls": null,
+"stats": {
+"cha": 6,
+"str": 17,
+"vit": 5
+}
+},
+{
+"id": "fallen_three_collars",
+"type": "necklace",
+"rarity": "epic",
+"level": 33,
+"cls": null,
+"stats": {
+"agi": 4,
+"str": 14,
+"vit": 8
+}
+},
+{
+"id": "fallen_toadproof_greaves",
+"type": "legs",
+"rarity": "rare",
+"level": 31,
+"cls": null,
+"stats": {
+"end": 10,
+"str": 4,
+"vit": 18
+}
+},
+{
+"id": "fallen_tongmasters_mitts",
+"type": "gloves",
+"rarity": "rare",
+"level": 20,
+"cls": null,
+"stats": {
+"end": 12,
+"str": 3,
+"vit": 5
+}
+},
+{
+"id": "fallen_trollgrip",
+"type": "gloves",
+"rarity": "rare",
+"level": 41,
+"cls": null,
+"stats": {
+"end": 7,
+"str": 17,
+"vit": 10
+}
+},
+{
+"id": "fallen_tuskbreaker",
+"type": "weapon",
+"rarity": "epic",
+"level": 44,
+"cls": null,
+"stats": {
+"end": 15,
+"str": 35,
+"vit": 22
+}
+},
+{
+"id": "fallen_twin_knot",
+"type": "belt",
+"rarity": "rare",
+"level": 31,
+"cls": null,
+"stats": {
+"agi": 4,
+"end": 10,
+"vit": 16
+}
+},
+{
+"id": "fallen_unlit_grimoire",
+"type": "relic",
+"rarity": "epic",
+"level": 50,
+"cls": null,
+"stats": {
+"int": 22,
+"luk": 6,
+"wis": 13
+}
+},
+{
+"id": "fallen_whelphide_jerkin",
+"type": "chest",
+"rarity": "epic",
+"level": 37,
+"cls": null,
+"stats": {
+"agi": 28,
+"luk": 7,
+"vit": 15
+}
+},
+{
+"id": "fallen_winding_key",
+"type": "necklace",
+"rarity": "rare",
+"level": 42,
+"cls": null,
+"stats": {
+"agi": 13,
+"end": 9,
+"luk": 4
+}
+},
+{
+"id": "trophy_bone_armor",
+"type": "chest",
+"rarity": "epic",
+"level": 17,
+"cls": null,
+"stats": {
+"end": 9,
+"str": 6,
+"vit": 18
+}
+},
+{
+"id": "trophy_bone_shield",
+"type": "accessory",
+"rarity": "uncommon",
+"level": 4,
+"cls": null,
+"stats": {
+"end": 3,
+"vit": 5
+}
+},
+{
+"id": "trophy_cinder_mail",
+"type": "chest",
+"rarity": "epic",
+"level": 27,
+"cls": null,
+"stats": {
+"end": 13,
+"str": 8,
+"vit": 25
+}
+},
+{
+"id": "trophy_crypt_sword",
+"type": "weapon",
+"rarity": "uncommon",
+"level": 11,
+"cls": null,
+"stats": {
+"agi": 3,
+"str": 9
+}
+},
+{
+"id": "trophy_death_thread",
+"type": "necklace",
+"rarity": "rare",
+"level": 15,
+"cls": null,
+"stats": {
+"int": 5,
+"vit": 5,
+"wis": 6
+}
+},
+{
+"id": "trophy_ember_rune",
+"type": "amulet",
+"rarity": "uncommon",
+"level": 21,
+"cls": null,
+"stats": {
+"str": 5,
+"vit": 6
+}
+},
+{
+"id": "trophy_ghoul_hide",
+"type": "chest",
+"rarity": "rare",
+"level": 12,
+"cls": null,
+"stats": {
+"end": 6,
+"str": 4,
+"vit": 12
+}
+},
+{
+"id": "trophy_hound_fang",
+"type": "weapon",
+"rarity": "rare",
+"level": 23,
+"cls": null,
+"stats": {
+"agi": 17,
+"luk": 8,
+"str": 3
+}
+},
+{
+"id": "trophy_iron_plate",
+"type": "chest",
+"rarity": "rare",
+"level": 8,
+"cls": null,
+"stats": {
+"end": 6,
+"str": 3,
+"vit": 11
+}
+},
+{
+"id": "trophy_knights_edge",
+"type": "weapon",
+"rarity": "rare",
+"level": 14,
+"cls": null,
+"stats": {
+"agi": 6,
+"str": 14
+}
+},
+{
+"id": "trophy_lava_scroll",
+"type": "relic",
+"rarity": "uncommon",
+"level": 24,
+"cls": null,
+"stats": {
+"int": 7,
+"wis": 4
+}
+},
+{
+"id": "trophy_mage_wand",
+"type": "weapon",
+"rarity": "rare",
+"level": 6,
+"cls": null,
+"stats": {
+"int": 10,
+"wis": 4
+}
+},
+{
+"id": "trophy_magma_core",
+"type": "amulet",
+"rarity": "epic",
+"level": 26,
+"cls": null,
+"stats": {
+"cha": 6,
+"str": 8,
+"vit": 13
+}
+},
+{
+"id": "trophy_obsidian_blade",
+"type": "weapon",
+"rarity": "epic",
+"level": 25,
+"cls": null,
+"stats": {
+"agi": 13,
+"luk": 6,
+"str": 30
+}
+},
+{
+"id": "trophy_plague_elixir",
+"type": "relic",
+"rarity": "epic",
+"level": 9,
+"cls": null,
+"stats": {
+"agi": 7,
+"luk": 6,
+"vit": 4
+}
+},
+{
+"id": "trophy_pyrox_greatsword",
+"type": "weapon",
+"rarity": "legendary",
+"level": 30,
+"cls": null,
+"stats": {
+"agi": 16,
+"luk": 8,
+"str": 42,
+"vit": 12
+}
+},
+{
+"id": "trophy_rusty_blade",
+"type": "weapon",
+"rarity": "common",
+"level": 2,
+"cls": null,
+"stats": {
+"agi": 2,
+"str": 3
+}
+},
+{
+"id": "trophy_shadow_dagger",
+"type": "weapon",
+"rarity": "rare",
+"level": 7,
+"cls": null,
+"stats": {
+"agi": 9,
+"luk": 5
+}
+},
+{
+"id": "trophy_slag_plate",
+"type": "chest",
+"rarity": "rare",
+"level": 22,
+"cls": null,
+"stats": {
+"end": 9,
+"str": 4,
+"vit": 15
+}
+},
+{
+"id": "trophy_titan_hammer",
+"type": "weapon",
+"rarity": "epic",
+"level": 28,
+"cls": null,
+"stats": {
+"end": 8,
+"str": 34,
+"vit": 12
+}
+},
+{
+"id": "trophy_venom_vial",
+"type": "relic",
+"rarity": "uncommon",
+"level": 3,
+"cls": null,
+"stats": {
+"agi": 2,
+"luk": 2
+}
+},
+{
+"id": "trophy_wraith_blade",
+"type": "weapon",
+"rarity": "epic",
+"level": 16,
+"cls": null,
+"stats": {
+"agi": 19,
+"luk": 9,
+"str": 8
+}
+}
+]

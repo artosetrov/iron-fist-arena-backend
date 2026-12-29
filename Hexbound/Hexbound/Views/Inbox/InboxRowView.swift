@@ -621,7 +621,7 @@ struct InboxRowView: View {
                 }
 
                 // Write to the opponent from their battle report
-                if message.isBattleResult, let battle = message.battleData {
+                if message.isBattleResult, let battle = message.battleData, battle.opponentIsBot != true {
                     Button {
                         HapticManager.light()
                         appState.mainPath.append(

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { BOT_TAKES_NO_ALLIES, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { isBlockedPair } from '@/lib/game/blocks'
 
@@ -142,12 +143,15 @@ export async function POST(req: NextRequest) {
     // Verify target exists
     const target = await prisma.character.findUnique({
       where: { id: target_id },
-      select: { id: true, characterName: true, userId: true },
+      select: { id: true, characterName: true, userId: true, ...OWNER_KIND },
     })
     if (!target) return NextResponse.json({ error: 'Target not found' }, { status: 404 })
 
     switch (action) {
       case 'request':
+        if (isBotAccount(target.user)) {
+          return NextResponse.json({ error: BOT_TAKES_NO_ALLIES }, { status: 403 })
+        }
         if (await isBlockedPair(prisma, character, target)) {
           return NextResponse.json({ error: 'Cannot send request' }, { status: 403 })
         }

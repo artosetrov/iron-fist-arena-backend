@@ -31,6 +31,7 @@ import SwiftUI
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
+/// `owners`, the same way: BOT and PLAYER on the arena's cards, the duel's, the ladder and a profile.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -64,6 +65,7 @@ struct DuelPreviewView: View {
     @State private var diceRules = false
     @State private var title: TitlePose?
     @State private var iconPage: Int?
+    @State private var ownerPage: Int?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -106,6 +108,7 @@ struct DuelPreviewView: View {
             }
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
+            if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -151,6 +154,22 @@ struct DuelPreviewView: View {
                     await Self.lateScreen("icons \(page + 1)")
                 }
                 return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("owners") {
+                for page in 0..<3 {
+                    ownerPage = page
+                    await wait(4)
+                    await hold("owners \(page)")
+                }
+                ownerPage = nil
+                cacheOwners()
+                for id in ["o-bot", "o-player"] {
+                    rival = id
+                    await wait(6)
+                    await hold("owners \(id)")
+                }
+                rival = nil
+                return stop("end")
             }
             if Self.scenes.contains("purse-low") {
                 UserDefaults.standard.set(true, forKey: AppConstants.udNPCMerchantDismissed)
@@ -877,6 +896,59 @@ struct DuelPreviewView: View {
             return []
         }
     }()
+
+    // MARK: Bot or player
+
+    private static let owners: [(id: String, name: String, look: String, cls: String, level: Int, isBot: Bool)] = [
+        ("o-bot", "Mortessa Cloudgrave", "orc_f_war_queen", "warrior", 9, true),
+        ("o-player", "Oakhorn", "dogfolk_m_ram_druid", "rogue", 50, false),
+        ("o-bot2", "Grumbak", "demon_m_inferno_lord", "mage", 27, true),
+        ("o-player2", "Vexara", "", "tank", 38, false),
+        ("o-bot3", "Zhura Cloudgrave", "", "rogue", 50, true),
+    ]
+
+    private static func decoded<T: Decodable>(_ json: String) -> T? {
+        do { return try JSONDecoder().decode(T.self, from: Data(json.utf8)) } catch { write("[owners] \(error)"); return nil }
+    }
+
+    private func cacheOwners() {
+        for who in Self.owners.prefix(2) {
+            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
+            guard var profile: OpponentProfile = Self.decoded(json) else { continue }
+            profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
+            cache.cacheOpponentProfile(characterId: who.id, profile: profile)
+        }
+    }
+
+    @ViewBuilder
+    private func ownerScreen(_ page: Int) -> some View {
+        let looks = Self.owners.map { $0.look.isEmpty ? "null" : "\"\($0.look)\"" }
+        if page == 2 {
+            let entries = Self.owners.enumerated().compactMap { i, who -> LeaderboardEntry? in
+                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
+            }
+            VStack(spacing: 6) {
+                LeaderboardPodium(entries: Array(entries.prefix(3)), valueKind: .rating, myCharacterId: nil, onTap: { _ in })
+                ForEach(entries) { LeaderboardRowView(entry: $0, isSelf: false, valueKind: .rating) {} }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        } else {
+            let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
+            }
+            LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
+                ForEach(rivals) { rival in
+                    if page == 0 {
+                        ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
+                            .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
+                    } else {
+                        DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+                    }
+                }
+            }
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        }
+    }
 
     /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
     private func rivals() async {
