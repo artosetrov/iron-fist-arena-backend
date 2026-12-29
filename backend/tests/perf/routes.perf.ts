@@ -37,14 +37,19 @@ const RUNS = Number(process.env.PERF_RUNS ?? 25)
 const OUT = process.env.PERF_OUT ?? 'perf-result.json'
 
 let queries = 0
+// The statements of the call being timed, so a slow route can be read query by query.
+let statements: string[] = []
 const prisma = new PrismaClient({ datasourceUrl: url, log: [{ emit: 'event', level: 'query' }] })
-prisma.$on('query', () => { queries += 1 })
+prisma.$on('query', (event: { query: string }) => {
+  queries += 1
+  statements.push(event.query.replace(/"public"\./g, '').replace(/\s+/g, ' ').slice(0, 150))
+})
 // The routes take their client from here (src/lib/prisma.ts).
 ;(globalThis as unknown as { prisma: PrismaClient }).prisma = prisma
 
 type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
 type Case = { name: string; call: () => Promise<Response>; before?: () => Promise<void> }
-type Row = { name: string; status: number; coldMs: number; coldQueries: number; medianMs: number; p95Ms: number; queries: number; bytes: number; error?: string }
+type Row = { name: string; status: number; coldMs: number; coldQueries: number; medianMs: number; p95Ms: number; queries: number; bytes: number; error?: string; sql?: string[] }
 
 const request = (path: string, body?: unknown) =>
   new NextRequest(`http://bench.local/api/${path}`, {
@@ -88,12 +93,14 @@ async function measure(test: Case): Promise<Row> {
   for (let i = 0; i < RUNS; i++) {
     await test.before?.()
     queries = 0
+    statements = []
     start = performance.now()
     const answer = await test.call()
     await answer.text()
     times.push(performance.now() - start)
     row.queries = queries
     row.status = answer.status
+    row.sql = statements
   }
   times.sort((a, b) => a - b)
   row.medianMs = quantile(times, 0.5)
@@ -128,7 +135,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (rows.length > 0) {
-    fs.writeFileSync(OUT, JSON.stringify({ runs: RUNS, rows }, null, 1))
+    fs.writeFileSync(OUT, JSON.stringify({ runs: RUNS, rows: rows.map((row) => ({ ...row, sql: undefined })) }, null, 1))
+    fs.writeFileSync(OUT.replace(/\.json$/, '.sql.txt'), rows.map((r) => `## ${r.name} (${r.queries})\n${(r.sql ?? []).map((q, i) => `${String(i + 1).padStart(3)}  ${q}`).join('\n')}`).join('\n\n'))
     const cell = (v: number) => v.toFixed(1).padStart(8)
     console.log(['route'.padEnd(34), 'status', '  cold ms', 'cold q', '  median', '     p95', 'queries', '  bytes'].join(' '))
     for (const r of rows) {
@@ -195,10 +203,11 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
   // A whole fight, as the arena plays it: open, throw until one falls, settle.
   const post = async (path: string, body: unknown) => {
     queries = 0
+    statements = []
     const start = performance.now()
     const answer = await (await route(path, 'POST'))(request(path, body), none)
     const text = await answer.text()
-    return { ms: performance.now() - start, queries, status: answer.status, bytes: Buffer.byteLength(text), json: JSON.parse(text || '{}') }
+    return { ms: performance.now() - start, queries, status: answer.status, bytes: Buffer.byteLength(text), json: JSON.parse(text || '{}'), sql: statements }
   }
   type Sample = Awaited<ReturnType<typeof post>>
   const fight: Record<string, Sample[]> = { 'POST pvp/match/start': [], 'POST pvp/dice/resolve': [], 'POST pvp/match/complete': [] }
@@ -240,6 +249,7 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
     rows.push({
       name, status: samples[samples.length - 1].status, coldMs: samples[0].ms, coldQueries: samples[0].queries,
       medianMs: quantile(times, 0.5), p95Ms: quantile(times, 0.95), queries: quantile(counts, 0.5), bytes: samples[samples.length - 1].bytes,
+      sql: samples[samples.length - 1].sql,
     })
   }
 

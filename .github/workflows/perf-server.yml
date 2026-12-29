@@ -104,5 +104,6 @@ jobs:
             perf-report.md
             base/backend/*.json
             head/backend/*.json
+            head/backend/*.sql.txt
             !**/package*.json
             !**/tsconfig*.json
