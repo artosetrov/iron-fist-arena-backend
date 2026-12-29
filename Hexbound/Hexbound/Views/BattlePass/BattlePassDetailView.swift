@@ -119,6 +119,10 @@ struct BattlePassDetailView: View {
 
     // MARK: - Header + XP (combined ornamental panel)
 
+    private static func seasonEnd(_ days: Int) -> String {
+        days == 0 ? "Ends today" : days == 1 ? "Ends tomorrow" : "Ends in \(days) days"
+    }
+
     @ViewBuilder
     private func headerSection(vm: BattlePassViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
@@ -169,16 +173,10 @@ struct BattlePassDetailView: View {
     private var premiumCost: Int { vm?.data?.premiumCostGems ?? 0 }
     private var gemsShort: Int { max(0, premiumCost - (appState.currentCharacter?.gems ?? 0)) }
 
-    private static func inDays(_ days: Int) -> String {
-        days == 0 ? "today" : days == 1 ? "tomorrow" : "in \(days) days"
-    }
-
-    private static func seasonEnd(_ days: Int) -> String { "Ends \(inDays(days))" }
-
     private var premiumMessage: String {
         gemsShort > 0
             ? "It costs \(premiumCost) gems, you are \(gemsShort) short."
-            : "\(premiumCost) gems open the premium row until this season ends\(vm?.data?.daysLeft().map { ", \(Self.inDays($0))" } ?? "")."
+            : "\(premiumCost) gems open the premium row until this season ends."
     }
 
     private var premiumActions: [ForgedDialogAction] {
