@@ -194,6 +194,17 @@ struct LoreSealRow: View {
 
 // MARK: - One page
 
+private extension View {
+    /// The picture gives way on a small phone (2026-12-29): the story's first lines have to be
+    /// in sight under it, or nothing says that there is more below. On a big one it is `full`.
+    func lorePictureHeight(_ full: CGFloat) -> some View {
+        containerRelativeFrame(.vertical) { sheet, _ in
+            // Left to the words: the section, the title, two lines of the lead, two of the story.
+            min(full, max(120, sheet - 246))
+        }
+    }
+}
+
 struct LoreEntryPage: View {
     let model: LoreLibraryModel
     let entry: LoreEntry
@@ -260,14 +271,14 @@ struct LoreEntryPage: View {
             if entry.hasPicture {
                 LorePicture(id: entryId)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 220)
+                    .lorePictureHeight(220)
             } else if let figure = home?.figureAsset ?? LoreArt.figure(for: entry) {
                 Image(figure)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
-                    .frame(height: 190)
+                    .lorePictureHeight(190)
                     .shadow(color: DarkFantasyTheme.loreInkSoft.opacity(0.45), radius: 6, y: 5)
                     .accessibilityHidden(true)
             }
