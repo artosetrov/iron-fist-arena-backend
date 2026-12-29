@@ -86,6 +86,16 @@ jobs:
           if [ -n "$FREE" ]; then export SIMCTL_CHILD_LIVING_FREE="$FREE"; fi
           python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour"
 
+      - name: Small copies in the log
+        # For a reader who gets the log but not the artifact: the level gap's screens.
+        if: always() && inputs.gap != ''
+        run: |
+          for file in "$RUNNER_TEMP/tour"/*meet* "$RUNNER_TEMP/tour"/*defeat*; do
+            case "$file" in *.jpg|*.png) ;; *) continue ;; esac
+            sips -Z 1400 -s format jpeg -s formatOptions 70 "$file" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            echo "PICTURE $(basename "$file") $(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          done
+
       - uses: actions/upload-artifact@v4
         if: always() && inputs.configuration != 'Release'
         with:

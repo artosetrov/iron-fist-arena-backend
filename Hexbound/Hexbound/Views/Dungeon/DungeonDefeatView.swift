@@ -78,7 +78,9 @@ struct LevelGapPlate: View {
         PlateTwoLines(title: gap.headline, caption: caption)
             .foregroundStyle(family.ink)
             .shadow(color: family.inkShadow, radius: 0, y: 1)
-            .padding(.horizontal, LayoutConstants.spaceLG)
+            // Clear of the rivets, and a hair up: the ink sat low on the face.
+            .padding(.horizontal, LayoutConstants.spaceXL)
+            .padding(.bottom, LayoutConstants.space2XS)
             .frame(minWidth: 220)
             .frame(height: LayoutConstants.buttonHeightLG)
             .background(ForgedPlate(family: family))
