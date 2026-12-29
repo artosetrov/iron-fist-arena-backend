@@ -25,6 +25,15 @@ extension BossInfo {
         let own = LoreKnown.entryId(title: name)
         return LorePlace.of(own) == .dungeon(dungeonId) ? own : LorePlace.dungeon(dungeonId).entryId
     }
+
+    /// His page, asked for from where he lives. The dungeon's page and those of the bosses
+    /// on the way open to whoever asks, a keeper's stays under wax till the level.
+    func askBook(in dungeon: DungeonInfo) -> LoreLink {
+        let entry = bookEntry(in: dungeon.id), home = LorePlace.dungeon(dungeon.id).entryId
+        LoreKnown.learn(home)
+        if id != dungeon.totalBosses { LoreKnown.learn(entry) }
+        return LoreLink(id: entry)
+    }
 }
 
 // MARK: - His room

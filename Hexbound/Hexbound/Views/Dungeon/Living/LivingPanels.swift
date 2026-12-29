@@ -17,6 +17,10 @@ struct LivingPanels: View {
     let onFight: () -> Void
     let onPage: () -> Void
     let onDossier: (BossInfo) -> Void
+    /// A thing he drops: its card.
+    let onItem: (LootPreview, BossInfo) -> Void
+    /// His page in the Book.
+    let onBook: (BossInfo) -> Void
     /// The room is empty: on to the next place.
     let onOnward: () -> Void
     let onWake: () -> Void
@@ -154,7 +158,7 @@ struct LivingPanels: View {
                 Image("hud-quests").resizable().interpolation(.high).scaledToFit().frame(width: 28, height: 28)
             }
             .buttonStyle(.forgedIcon(.round, size: Self.buttonSide))
-            .accessibilityLabel("Loot and lore of the dungeon")
+            .accessibilityLabel("All bosses of the dungeon and their loot")
         }
         // The ten portraits: from one boss to another without looking for his place.
         .padding(.bottom, isWorld ? LayoutConstants.touchMin + LayoutConstants.spaceXS : 0)
@@ -214,7 +218,7 @@ struct LivingPanels: View {
                         .livingWords()
                 }
                 if let boss = boss(place), boss.randomGear != nil {
-                    WorldDropRow(boss: boss, onTap: onPage)
+                    WorldDropRow(boss: boss, onItem: { onItem($0, boss) })
                         .padding(.top, LayoutConstants.spaceXS)
                 }
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -258,16 +262,19 @@ struct LivingPanels: View {
                             .livingWords()
                     }
                     if boss.randomGear != nil {
-                        WorldDropRow(boss: boss, onTap: onPage)
+                        WorldDropRow(boss: boss, onItem: { onItem($0, boss) })
                     }
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Button { onDossier(boss) } label: {
-                            Image("hud-quests").resizable().scaledToFit()
+                        // The scroll above shows every boss; here one reads about him and the
+                        // place (Art, 2026-12-29: two scrolls looked like one button twice).
+                        Button { onBook(boss) } label: {
+                            Image("lore-book").resizable().interpolation(.high).scaledToFit()
                                 .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
                         }
                         .buttonStyle(.secondary)
                         .frame(width: LayoutConstants.buttonHeightLG)
-                        .accessibilityLabel("\(boss.name) dossier")
+                        .accessibilityLabel("\(boss.name) in the Book")
+                        .accessibilityHint("Opens his page in the Library")
                         fightButton(boss)
                     }
                     .padding(.top, LayoutConstants.spaceXS)

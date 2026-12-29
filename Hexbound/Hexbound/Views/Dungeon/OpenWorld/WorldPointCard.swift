@@ -482,63 +482,111 @@ struct WorldBossRow: View {
     }
 }
 
-/// What the shown boss drops, with the server's chances. A tap opens the
-/// dungeon's page: all its loot and its lore.
+/// What the shown boss drops, with the server's chances. A tap on a thing opens its
+/// card (Art, 2026-12-29: the row led to the dungeon's page, like two buttons beside it).
 struct WorldDropRow: View {
     let boss: BossInfo
-    let onTap: () -> Void
+    let onItem: (LootPreview) -> Void
+    /// The dungeon's page, all its bosses and loot. nil where another button leads there.
+    var onAll: (() -> Void)?
+
+    /// His own things, or the chance of any gear when he holds none.
+    private var things: [LootPreview] {
+        boss.trophies.isEmpty ? [boss.randomGear].compactMap { $0 } : boss.trophies
+    }
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: LayoutConstants.spaceSM) {
-                ForEach(boss.trophies) { loot in
-                    LootSlot(loot: loot, side: 38)
-                }
-                if boss.trophies.isEmpty, let gear = boss.randomGear {
-                    LootSlot(loot: gear, side: 38)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    // A line each: two names on one were cut short.
-                    ForEach(boss.trophies) { loot in
-                        Text(Self.named(loot))
-                            .font(DarkFantasyTheme.worldLevel)
-                            .foregroundStyle(loot.rarity.color)
+        HStack(spacing: LayoutConstants.spaceSM) {
+            if things.count == 1, let only = things.first {
+                Button { onItem(only) } label: {
+                    HStack(spacing: LayoutConstants.spaceSM) {
+                        LootSlot(loot: only, side: Self.side)
+                        words
+                        Spacer(minLength: 0)
                     }
-                    if boss.trophies.isEmpty {
-                        Text(title)
-                            .font(DarkFantasyTheme.worldLevel)
-                            .foregroundStyle(DarkFantasyTheme.worldInk)
-                    }
-                    Text(line)
-                        .font(DarkFantasyTheme.worldPinLine)
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                    .frame(minHeight: LayoutConstants.touchMin)
+                    .contentShape(Rectangle())
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .buttonStyle(ItemSlotPressStyle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Drops: \(Self.named(only)), \(line)"))
+                .accessibilityHint("Shows the item")
+                .accessibilityAddTraits(.isButton)
+            } else {
+                // Two things: each square opens its own card.
+                ForEach(things) { loot in
+                    Button { onItem(loot) } label: {
+                        LootSlot(loot: loot, side: Self.side)
+                            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(ItemSlotPressStyle())
+                    .accessibilityLabel(Text("Drops: \(Self.named(loot))"))
+                    .accessibilityHint("Shows the item")
+                }
+                words
                 Spacer(minLength: 0)
-                ForgedTag(text: "Loot & lore", ink: DarkFantasyTheme.goldBright, height: 32)
-                    .fixedSize()
             }
-            .frame(minHeight: LayoutConstants.touchMin)
-            .contentShape(Rectangle())
+            if let onAll {
+                Button(action: onAll) {
+                    ForgedTag(text: "Loot & lore", ink: DarkFantasyTheme.goldBright, height: 32)
+                        .fixedSize()
+                        .frame(minHeight: LayoutConstants.touchMin)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the dungeon's loot and lore")
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Drops: \(title), \(line)"))
-        .accessibilityHint("Opens the dungeon's loot and lore")
-        .accessibilityAddTraits(.isButton)
     }
 
-    private var title: String {
-        let names = boss.trophies.map(Self.named)
-        return names.isEmpty ? "Random gear \(boss.randomGear?.chanceText ?? "")" : names.joined(separator: ", ")
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // A line each: two names on one were cut short.
+            ForEach(things) { loot in
+                Text(Self.named(loot))
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(boss.trophies.isEmpty ? DarkFantasyTheme.worldInk : loot.rarity.color)
+            }
+            Text(line)
+                .font(DarkFantasyTheme.worldPinLine)
+                .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
     }
 
-    private static func named(_ loot: LootPreview) -> String { "\(loot.name) \(loot.chanceText ?? "")" }
+    private static let side: CGFloat = 38
+
+    private static func named(_ loot: LootPreview) -> String {
+        "\(loot.isRandomGear ? "Random gear" : loot.name) \(loot.chanceText ?? "")"
+    }
 
     private var line: String {
         boss.trophies.isEmpty ? "This boss holds no item of his own"
                               : "and random gear \(boss.randomGear?.chanceText ?? "")"
+    }
+}
+
+/// A drop whose card is open, and who holds it.
+struct OpenDrop: Equatable {
+    let loot: LootPreview
+    let boss: BossInfo
+
+    static func == (a: OpenDrop, b: OpenDrop) -> Bool { a.loot.id == b.loot.id && a.boss.id == b.boss.id }
+}
+
+extension View {
+    /// The item's card over the whole screen: until it is closed nothing under it answers.
+    func dropCard(_ drop: Binding<OpenDrop?>) -> some View {
+        overlay {
+            if let open = drop.wrappedValue {
+                LootPreviewSheet(loot: open.loot, boss: open.boss) {
+                    withAnimation(MotionConstants.snappy) { drop.wrappedValue = nil }
+                }
+                .transition(.opacity)
+            }
+        }
     }
 }
 
