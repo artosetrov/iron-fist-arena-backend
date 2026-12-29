@@ -30,8 +30,9 @@ extension HeroDetailView {
     func statsTabContent(_ char: Character, vm: CharacterViewModel) -> some View {
         // What the worn gear adds per stat — the list used to show base values
         // only, so a +3 STR sword changed nothing on this screen (QA 2026-12-16).
-        let equipped = inventoryVM?.items.filter { $0.isEquipped == true } ?? []
+        let equipped = inventoryVM?.items.filter { $0.isEquipped == true && ($0.durability ?? 1) > 0 } ?? []
         let gear = computeBonuses(from: equipped)
+        let math = HeroMath(of: char, gear: gear, extra: vm.pendingChanges)
         // One scale for every bar, so the plates compare.
         let scale = Double(max(100, StatType.allCases.map { vm.currentValue(for: $0) + (gear[$0.apiKey] ?? 0) }.max() ?? 0))
 
@@ -48,7 +49,7 @@ extension HeroDetailView {
                             .padding(.horizontal, LayoutConstants.spaceXS)
 
                         ForEach(group.stats, id: \.self) { stat in
-                            statCell(stat, vm: vm, char: char, gear: gear[stat.apiKey] ?? 0, scale: scale)
+                            statCell(stat, vm: vm, char: char, allGear: gear, scale: scale)
                         }
                     }
                 }
@@ -69,11 +70,11 @@ extension HeroDetailView {
 
             statusSection("Derived") {
                 ForgedLedger(rows: [
-                    ("Attack power", "\(char.attackPower) \(char.damageTypeName)"),
+                    ("Attack power", "\(math.damage) \(char.damageTypeName)"),
                     ("Armor", "\(char.armor ?? 0)"),
                     ("Magic resist", "\(char.magicResist ?? 0)"),
-                    ("Crit chance", String(format: "%.1f%%", char.critChance)),
-                    ("Dodge", String(format: "%.1f%%", char.dodgeChance)),
+                    ("Crit chance", String(format: "%.1f%%", math.crit)),
+                    ("Dodge", String(format: "%.1f%%", math.dodge)),
                 ])
             }
 
@@ -110,7 +111,8 @@ extension HeroDetailView {
     /// what it does), class tag, the total with − / + while points are being
     /// spent, the kit bar (base dim, gear bright), base + gear and its effect.
     @ViewBuilder
-    func statCell(_ stat: StatType, vm: CharacterViewModel, char: Character, gear: Int, scale: Double) -> some View {
+    func statCell(_ stat: StatType, vm: CharacterViewModel, char: Character, allGear: [String: Int], scale: Double) -> some View {
+        let gear = allGear[stat.apiKey] ?? 0
         let value = vm.currentValue(for: stat)
         let total = value + gear
         let delta = vm.pendingChanges[stat] ?? 0
@@ -180,7 +182,7 @@ extension HeroDetailView {
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
-                    Text(vm.primaryDerivedLabel(for: stat))
+                    Text(vm.primaryDerivedLabel(for: stat, gear: allGear))
                         .font(DarkFantasyTheme.statPlateEffect)
                         .foregroundStyle(DarkFantasyTheme.statEffectInk)
                         .lineLimit(1)
