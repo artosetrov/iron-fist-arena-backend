@@ -215,11 +215,6 @@ struct HexboundApp: App {
                     finishBoot(with: result)
                 }
 
-                // The 3D table's engine is started now, on the title's first, still
-                // dark frame, so the first fight does not start it in mid-curtain
-                // (DiceTableWarmUp). Before the intro's clock: the intro plays whole.
-                DiceTableWarmUp.run()
-
                 // Restore the session while the title screen plays its intro.
                 let bootStart = ContinuousClock.now
                 let result = await checkAutoLogin()
