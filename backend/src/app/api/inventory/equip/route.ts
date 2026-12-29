@@ -45,6 +45,12 @@ interface LockedEquippedRow {
   id: string
   equippedSlot: EquippedSlot | null
   itemId: string
+  itemType: string
+  catalogId: string
+}
+
+function isTwoHandedWeapon(item: { itemType: string; catalogId: string }): boolean {
+  return item.itemType === 'weapon' && TWO_HANDED_CATALOG_IDS.has(item.catalogId)
 }
 
 export async function POST(req: NextRequest) {
@@ -133,10 +139,12 @@ export async function POST(req: NextRequest) {
 
       // Step 3: Lock ALL equipped items for this character (prevents double-slot)
       const equippedRows = await tx.$queryRawUnsafe<LockedEquippedRow[]>(
-        `SELECT id, equipped_slot AS "equippedSlot", item_id AS "itemId"
-         FROM equipment_inventory
-         WHERE character_id = $1 AND is_equipped = true
-         FOR UPDATE`,
+        `SELECT ei.id, ei.equipped_slot AS "equippedSlot", ei.item_id AS "itemId",
+                i.item_type AS "itemType", i.catalog_id AS "catalogId"
+         FROM equipment_inventory ei
+         JOIN items i ON ei.item_id = i.id
+         WHERE ei.character_id = $1 AND ei.is_equipped = true
+         FOR UPDATE OF ei`,
         charId
       )
 
@@ -144,59 +152,29 @@ export async function POST(req: NextRequest) {
         equippedRows.flatMap((row) => (row.equippedSlot ? [row.equippedSlot] : []))
       )
 
-      // Find first empty slot, or fall back to priority slot
-      let slot: EquippedSlot | null = null
-      for (const candidate of possibleSlots) {
-        if (!occupiedSlots.has(candidate)) {
-          slot = candidate
-          break
-        }
-      }
-      if (!slot) {
-        slot = possibleSlots[0]
-      }
+      const isTwoHanded = isTwoHandedWeapon(inventoryItem)
 
-      // Two-handed weapon checks (using locked data — no extra query needed)
-      const isTwoHanded = inventoryItem.itemType === 'weapon' &&
-        TWO_HANDED_CATALOG_IDS.has(inventoryItem.catalogId)
+      // First empty slot, or the priority one. A two-handed weapon knows only the
+      // main hand: with a sword in it and the other hand free it used to land in
+      // the off-hand, and the hero fought with both (QA, 2026-12-28).
+      const slot: EquippedSlot = isTwoHanded
+        ? 'weapon'
+        : possibleSlots.find((candidate) => !occupiedSlots.has(candidate)) ?? possibleSlots[0]
 
-      let mainHandIsTwoHanded = false
-      if (slot === 'relic' && inventoryItem.itemType === 'weapon') {
-        // Check main hand from already-locked equippedRows
-        const mainHandRow = equippedRows.find((row) => row.equippedSlot === 'weapon')
-        if (mainHandRow) {
-          // Need catalog info for the main hand item
-          const mainHandInfo = await tx.equipmentInventory.findUnique({
-            where: { id: mainHandRow.id },
-            select: { item: { select: { itemType: true, catalogId: true } } },
-          })
-          if (mainHandInfo && mainHandInfo.item.itemType === 'weapon' &&
-              TWO_HANDED_CATALOG_IDS.has(mainHandInfo.item.catalogId)) {
-            mainHandIsTwoHanded = true
-          }
-        }
-      }
+      // A two-handed weapon in one hand leaves nothing for the other, whatever
+      // goes there: a weapon, a shield or a relic.
+      const otherHand = slot === 'relic' ? 'weapon' : slot === 'weapon' ? 'relic' : null
+      const inOtherHand = otherHand && equippedRows.find((row) => row.equippedSlot === otherHand)
+      const otherIsTwoHanded = !!inOtherHand && isTwoHandedWeapon(inOtherHand)
 
       // Step 4: Execute all writes inside the transaction
 
-      // If two-handed: unequip off-hand (relic) slot
-      if (isTwoHanded) {
+      // Either of the two takes both hands: the other hand lets go.
+      if (otherHand && (isTwoHanded || otherIsTwoHanded)) {
         await tx.equipmentInventory.updateMany({
           where: {
             characterId: charId,
-            equippedSlot: 'relic',
-            isEquipped: true,
-          },
-          data: { isEquipped: false, equippedSlot: null },
-        })
-      }
-
-      // If equipping weapon to off-hand while main hand is two-handed: unequip main hand
-      if (mainHandIsTwoHanded) {
-        await tx.equipmentInventory.updateMany({
-          where: {
-            characterId: charId,
-            equippedSlot: 'weapon',
+            equippedSlot: otherHand,
             isEquipped: true,
           },
           data: { isEquipped: false, equippedSlot: null },

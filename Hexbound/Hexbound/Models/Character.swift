@@ -192,15 +192,9 @@ struct Character: Codable, Identifiable {
         return Double(currentStamina) / Double(maxStamina)
     }
 
-    var critChance: Double {
-        // Matches backend: luk * 0.7 + agi * 0.15
-        Double(luck ?? 0) * 0.7 + Double(agility ?? 0) * 0.15
-    }
+    var critChance: Double { HeroMath(of: self).crit }
 
-    var dodgeChance: Double {
-        // Matches backend: agi * 0.2 + luk * 0.1
-        Double(agility ?? 0) * 0.2 + Double(luck ?? 0) * 0.1
-    }
+    var dodgeChance: Double { HeroMath(of: self).dodge }
 
     var attackPower: Int {
         // Matches backend combat.ts baseDamage() fallback formulas
@@ -226,6 +220,59 @@ struct Character: Codable, Identifiable {
 
     // MARK: - Client-Side Stat Preview
 
+}
+
+// MARK: - Hero math
+
+/// What the stats give before dice, armor and talents: one copy of the server's
+/// numbers (`baseDamage`, `critChance`, `dodgeChance` in combat.ts, COMBAT in
+/// balance.ts). Status used to hold three copies that disagreed, and none of
+/// them counted the worn gear (QA, 2026-12-28). For display only.
+struct HeroMath {
+    static let warriorDamage = 1.9
+    static let tankDamage = 1.3
+    static let rogueDamage = 1.5
+    static let mageDamage = 1.4
+    static let critPerLuck = 0.6
+    static let critPerAgility = 0.2
+    static let dodgePerAgility = 0.2
+    static let dodgePerLuck = 0.1
+    static let rogueDodge = 2.0
+    static let maxCrit = 50.0
+    static let maxDodge = 30.0
+
+    let characterClass: CharacterClass
+    let level: Int
+    let value: (StatType) -> Int
+
+    /// `gear`: what the worn things add, by the stat's API key; `extra`: points
+    /// being placed and not saved yet.
+    init(of character: Character, gear: [String: Int] = [:], extra: [StatType: Int] = [:]) {
+        characterClass = character.characterClass
+        level = character.level
+        value = { stat in
+            stat.value(from: character) + (gear[stat.apiKey] ?? 0) + (extra[stat] ?? 0)
+        }
+    }
+
+    var damage: Int {
+        let base: Double = switch characterClass {
+        case .warrior: Double(value(.strength)) * Self.warriorDamage
+        case .tank: Double(value(.strength)) * Self.tankDamage + Double(value(.vitality)) * 0.3
+        case .rogue: Double(value(.agility)) * Self.rogueDamage
+        case .mage: Double(value(.intelligence)) * Self.mageDamage + Double(value(.wisdom)) * 0.25
+        }
+        return Int(base) + level * 2
+    }
+
+    var crit: Double {
+        min(Self.maxCrit, Double(value(.luck)) * Self.critPerLuck + Double(value(.agility)) * Self.critPerAgility)
+    }
+
+    var dodge: Double {
+        let own = characterClass == .rogue ? Self.rogueDodge : 0
+        return min(Self.maxDodge, Double(value(.agility)) * Self.dodgePerAgility + Double(value(.luck)) * Self.dodgePerLuck + own)
+    }
 }
 
 // MARK: - Combat Stance

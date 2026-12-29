@@ -102,11 +102,11 @@ struct OpponentProfile: Codable, Identifiable {
     }
 
     var critChance: Double {
-        Double(luck ?? 0) * 0.7 + Double(agility ?? 0) * 0.15
+        Double(luck ?? 0) * HeroMath.critPerLuck + Double(agility ?? 0) * HeroMath.critPerAgility
     }
 
     var dodgeChance: Double {
-        Double(agility ?? 0) * 0.2 + Double(luck ?? 0) * 0.1
+        Double(agility ?? 0) * HeroMath.dodgePerAgility + Double(luck ?? 0) * HeroMath.dodgePerLuck
     }
 
     var attackPower: Int {
