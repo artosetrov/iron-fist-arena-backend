@@ -791,8 +791,8 @@ final class DiceTableScene {
         let home = die.entity.position
         strikeHomes[slot] = (home, die.entity.orientation)
         let up = home + [0, 0.55, 0]
-        await tween(0.15) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
-        await fly(die, to: to, duration: 0.43, lift: 1.5, turns: 2.25)
+        await tween(MotionConstants.strikeWindup) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
+        await fly(die, to: to, duration: MotionConstants.strikeFlight, lift: 1.5, turns: 2.25)
         impactFeedback(7, kind: .die)
     }
 
