@@ -54,6 +54,8 @@ vi.mock('@/lib/game/combat-loader', () => ({ loadCombatCharacter: vi.fn(async ()
 
 import { GET as opponents } from '@/app/api/pvp/opponents/route'
 import { POST as start } from '@/app/api/pvp/match/start/route'
+import { loadCombatCharacter } from '@/lib/game/combat-loader'
+import type { CharacterStats } from '@/lib/game/combat'
 
 const hero = (id: string, level: number, userId = `${id}-user`): Card => ({
   id, userId, level, characterName: id, class: 'warrior', origin: 'human', pvpRating: 1000, gearScore: 0, heroHall: null, portraitFrame: null,
@@ -148,5 +150,29 @@ describe('bot or player', () => {
       expect(card).not.toHaveProperty('user')
       expect(card).not.toHaveProperty('userId')
     }
+  })
+})
+
+describe('the chance on the card', () => {
+  const stats = (id: string, over: Partial<CharacterStats> = {}) => ({
+    id, name: id, class: 'warrior', level: 10, str: 40, agi: 10, vit: 20, end: 12, int: 10, wis: 10, luk: 10, cha: 10,
+    maxHp: 400, currentHp: 400, armor: 60, magicResist: 25, combatStance: null, ...over,
+  }) as CharacterStats
+
+  it('is counted from both heroes whole, and is even against an equal', async () => {
+    state.others = [hero('equal', 10), hero('strong', 10), hero('weak', 10)]
+    vi.mocked(loadCombatCharacter).mockImplementation(async (id) =>
+      stats(id, id === 'strong' ? { str: 60, maxHp: 600 } : id === 'weak' ? { str: 15, maxHp: 200 } : {}))
+    const win = Object.fromEntries((await list()).map((c) => [c.id, (c.odds as { win: number }).win]))
+    expect(win.equal).toBe(50)
+    expect(win.strong).toBeLessThan(25)
+    expect(win.weak).toBeGreaterThan(80)
+    const { attack, yourAttack } = (await list()).find((c) => c.id === 'strong')?.odds as { attack: number; yourAttack: number }
+    expect([yourAttack, attack]).toEqual([Math.floor(40 * 1.9) + 20, Math.floor(60 * 1.9) + 20])
+  })
+
+  it('is left out when a hero could not be read: the app has a guess of its own', async () => {
+    state.others = [hero('a', 10), hero('b', 10), hero('c', 10)]
+    expect((await list())[0]).not.toHaveProperty('odds')
   })
 })

@@ -465,7 +465,8 @@ struct CharacterProfileView: View {
 
         do {
             let response: OpponentProfileResponse = try await APIClient.shared.get(
-                APIEndpoints.characterProfile(characterId)
+                APIEndpoints.characterProfile(characterId),
+                params: appState.currentCharacter.map { ["versus": $0.id] } ?? [:]
             )
             profile = response.profile
             cache.cacheOpponentProfile(characterId: characterId, profile: response.profile)

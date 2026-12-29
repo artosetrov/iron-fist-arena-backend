@@ -1,4 +1,6 @@
 import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { arenaOdds } from '@/lib/game/arena-odds'
+import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { diceNestByKey } from '@/lib/game/dice-nests'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
@@ -80,6 +82,12 @@ export async function GET(
       maxDurability: eq.maxDurability,
     }))
 
+    // Whose hero is looking: the page opens on the comparison of the two.
+    const versus = req.nextUrl.searchParams.get('versus')
+    const odds = versus && versus !== id
+      ? await Promise.all([loadCombatCharacter(versus), loadCombatCharacter(id)]).then(([me, him]) => arenaOdds(me, him)).catch(() => null)
+      : null
+
     const profile = {
       id: raw.id,
       characterName: raw.characterName,
@@ -123,6 +131,7 @@ export async function GET(
       // decodes it as optional.
       // Equipment
       equipment,
+      ...(odds ? { odds } : {}),
     }
 
     return NextResponse.json({ profile })
