@@ -5,7 +5,8 @@ import SwiftUI
 // Art on the victory card: "the stars are extra, and all of it could be cooler".
 // Canvas: "Hexbound: карта победы на арене". The victory emblem has already said
 // VICTORY and shown the rounds, so this card is what the fight paid:
-//   · the beaten rival on a bounty notice, crossed out (a tap opens their profile)
+//   · the beaten rival, nailed into a coffin under a cross (`RivalCoffin.swift`; a tap
+//     opens their profile). Until 2026-12-28 he hung crossed out on a bounty notice
 //   · the arena medallion: the tier's crest in its ring, the gain drawn on the ring
 //   · gold and XP on one forged panel, the level bar across it
 //   · the first win of the day: a torn ribbon and a wax seal with the multiplier
@@ -33,7 +34,7 @@ struct ArenaSpoilsInfo {
     /// The hero is back from the server, so his run is the true one. Until then
     /// the line keeps its room, hidden.
     var isStreakKnown = false
-    /// A tap on the notice; nil leaves it a picture.
+    /// A tap on the coffin; nil leaves it a picture.
     let onViewRival: (() -> Void)?
 }
 
@@ -121,40 +122,21 @@ struct WinStreakLine: View {
 }
 
 enum ArenaSpoilsLayout {
-    // The notice's painting is 710 × 1005 px at the master's cut. Its portrait
-    // window, as shares of the painting, is what `scripts/arena_spoils_assets.py`
-    // measures and prints: a new sheet means new numbers here.
-    static let noticeAspect: CGFloat = 710.0 / 1005.0
-    static let windowLeft: CGFloat = 104.0 / 710.0
-    static let windowTop: CGFloat = 151.0 / 1005.0
-    static let windowWidth: CGFloat = 505.0 / 710.0
-    static let windowHeight: CGFloat = 503.0 / 1005.0
-    /// Where the name starts under the window, and how wide the lines may run.
-    static let nameTop: CGFloat = 0.665
-    static let textWidth: CGFloat = 0.86
-    /// The cross is this share of the notice's width, a little turned.
-    static let crossWidth: CGFloat = 0.825
-    static let crossTurn: Double = 3
-    /// The notice hangs a little askew, and swings in from further.
-    static let noticeTurn: Double = -2.5
-    static let noticeSwing: Double = -8
-    static let noticeFall: CGFloat = 46
-
     /// The header's own height in the card's column. With the card's title
-    /// overlap it puts the notice's torn edge 10 pt under the illustration.
+    /// overlap it puts the coffin's foot 10 pt under the illustration.
     static let headerHeight: CGFloat = 36
-    /// How far under the illustration's top the notice starts: its nails stand
-    /// beside the crest's blades, its top margin under the shield.
-    static let noticeDrop: CGFloat = 24
-    /// A notice lower than this has no room for the class line; lower than the
-    /// second, none for the name (the short cards of small phones).
-    static let roomForLine: CGFloat = 200
+    /// How far under the illustration's top the coffin starts: its shoulders stand
+    /// clear of the crest's blades, its head is behind the shield.
+    static let coffinDrop: CGFloat = 24
+    /// A coffin lower than this has no room for the class line on its board; lower
+    /// than the second, none for the board (the short cards of small phones).
+    static let roomForLine: CGFloat = 215
     static let roomForName: CGFloat = 140
 
-    /// The notice's height on a card whose illustration is `artHeight` tall:
-    /// from `noticeDrop` under its top to the header's bottom edge.
-    static func noticeHeight(artHeight: CGFloat) -> CGFloat {
-        max(0, artHeight + LayoutConstants.spaceSM - RewardCardLayout.titleOverlap + headerHeight - noticeDrop)
+    /// The coffin's height on a card whose illustration is `artHeight` tall:
+    /// from `coffinDrop` under its top to the header's bottom edge.
+    static func coffinHeight(artHeight: CGFloat) -> CGFloat {
+        max(0, artHeight + LayoutConstants.spaceSM - RewardCardLayout.titleOverlap + headerHeight - coffinDrop)
     }
 
     static let crestRing: CGFloat = 66
@@ -166,139 +148,6 @@ enum ArenaSpoilsLayout {
     static let sealSize: CGFloat = 54
     /// How far the ribbon and the seal ride above the panel's top edge.
     static let ribbonRise: CGFloat = 20
-}
-
-// MARK: - Bounty notice
-
-/// The beaten rival on a bounty notice: printed in ink on the paper, crossed
-/// out in blood. The paper with its nails and the cross are painted
-/// (`RewardArt/reward-bounty-notice`, `reward-bounty-cross`); the name and the
-/// line under it are set in code.
-struct BountyNotice: View {
-    let info: ArenaSpoilsInfo
-    /// The notice's height; its width follows the painting.
-    let height: CGFloat
-    /// It has dropped onto its nails.
-    var hung: Bool = true
-    /// The cross has landed.
-    var struck: Bool = true
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var width: CGFloat { height * ArenaSpoilsLayout.noticeAspect }
-
-    private var spoken: String {
-        "Victory. You beat \(info.rivalName), level \(info.rivalLevel) \(info.rivalClass.displayName)"
-    }
-
-    private var turn: Double {
-        hung || reduceMotion ? ArenaSpoilsLayout.noticeTurn : ArenaSpoilsLayout.noticeTurn + ArenaSpoilsLayout.noticeSwing
-    }
-
-    var body: some View {
-        Group {
-            if let open = info.onViewRival {
-                Button {
-                    HapticManager.light()
-                    open()
-                } label: {
-                    paper
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(spoken))
-                .accessibilityHint(Text("Opens their profile"))
-            } else {
-                paper
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(spoken))
-            }
-        }
-        .accessibilityAddTraits(.isHeader)
-        .rotationEffect(.degrees(turn), anchor: .top)
-        .offset(y: hung || reduceMotion ? 0 : -ArenaSpoilsLayout.noticeFall)
-        .opacity(hung ? 1 : 0)
-        .animation(MotionConstants.springBouncy, value: hung)
-    }
-
-    private var paper: some View {
-        let w = width
-        let side = w * ArenaSpoilsLayout.windowWidth
-        let windowH = height * ArenaSpoilsLayout.windowHeight
-        let crossW = w * ArenaSpoilsLayout.crossWidth
-        let centreX = w * (ArenaSpoilsLayout.windowLeft + ArenaSpoilsLayout.windowWidth / 2)
-        let centreY = height * (ArenaSpoilsLayout.windowTop + ArenaSpoilsLayout.windowHeight / 2)
-
-        return ZStack(alignment: .topLeading) {
-            Image("reward-bounty-notice")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: w, height: height)
-
-            // Printed, not pasted: no colour, the blacks lifted to the ink's
-            // brown (invert, multiply by the ink's inverse, invert back), and
-            // the print soaked into the paper under it.
-            AvatarImageView(
-                skinKey: info.rivalSkinKey,
-                characterClass: info.rivalClass,
-                size: side,
-                deterministicSeed: info.rivalSeed,
-                showsFallbackPlate: false
-            )
-            .scaleEffect(x: -1, y: 1)
-            .saturation(0)
-            .contrast(1.15)
-            .colorInvert()
-            .colorMultiply(DarkFantasyTheme.bountyInkInverse)
-            .colorInvert()
-            .frame(width: side, height: windowH, alignment: .top)
-            .clipped()
-            .blendMode(.multiply)
-            .opacity(0.93)
-            .offset(x: w * ArenaSpoilsLayout.windowLeft, y: height * ArenaSpoilsLayout.windowTop)
-
-            words
-                .frame(width: w * ArenaSpoilsLayout.textWidth)
-                .offset(x: w * (1 - ArenaSpoilsLayout.textWidth) / 2, y: height * ArenaSpoilsLayout.nameTop)
-
-            Image("reward-bounty-cross")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: crossW, height: crossW)
-                .rotationEffect(.degrees(ArenaSpoilsLayout.crossTurn))
-                // The slam: one of the card's two scales, the stamp pattern
-                // (as SLAIN comes down), approved with the prototype.
-                .scaleEffect(struck || reduceMotion ? 1 : 2.2)
-                .blendMode(.multiply)
-                .opacity(struck ? 0.8 : 0)
-                .animation(.easeOut(duration: MotionConstants.instant), value: struck)
-                .offset(x: centreX - crossW / 2, y: centreY - crossW / 2)
-        }
-        .frame(width: w, height: height, alignment: .topLeading)
-        // One layer: the print and the cross multiply into the paper only.
-        .compositingGroup()
-        .depthShadow(.card)
-    }
-
-    @ViewBuilder
-    private var words: some View {
-        if height >= ArenaSpoilsLayout.roomForName {
-            VStack(spacing: 0) {
-                Text(info.rivalName)
-                    .font(DarkFantasyTheme.bountyName)
-                    .foregroundStyle(DarkFantasyTheme.parchmentInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                if height >= ArenaSpoilsLayout.roomForLine {
-                    Text("Lv \(info.rivalLevel) · \(info.rivalClass.displayName)")
-                        .font(DarkFantasyTheme.bountyLine)
-                        .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-            }
-        }
-    }
 }
 
 // MARK: - Rating medallion

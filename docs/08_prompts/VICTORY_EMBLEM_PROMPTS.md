@@ -20,6 +20,8 @@ Model nano_banana_3, keyed on green. Cut: `python3 scripts/victory_emblem_assets
 
 **The people below** (Art, 2026-12-27: "the city's people must cheer at the bottom, as before") are the townsfolk of the duel table, the roar row of `DuelStands/stands-<race>`, 24 of them in three rows (`VictoryCrowd`). They rise with the horn and jump from the banner's fall to the end. The five peoples on their knees (job `5025f088-1b11-4618-89ee-b76248412854`, `victory-kneeling`) left the game that day.
 
+**The rival on their hands** (Art, 2026-12-28: "let's do something fun with Victory too"; canvas "Hexbound: карта победы на арене", board "VICTORY → карта, всё подряд"): after a duel with a rival (`DuelFinaleOverlay.carriesRival`: arena, PvP, bots; not bosses, the Descent or the rush) the townsfolk carry him in from the left in his open coffin, toss him twice and throw him out over the top. The card that follows drops him from there and nails him shut (`RivalCoffin.swift`). No new art: `VictoryToss.coffin(with:)` puts the pieces of `ARENA_COFFIN_PROMPTS.md` together once, off the main thread. The beats are in `VictoryToss`; the screen is no longer than before. Reduce Motion: nobody is carried.
+
 The reds are darkened by the script: old blood, not a fresh flag. The crows are the hub arrival's (`arrival-crow-1…4`). The dice are the real faces of the player's dice in this match (`DiceFaceArt.pictures`).
 
 ## Sound

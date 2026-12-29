@@ -392,6 +392,9 @@ struct DuelFinaleOverlay: View {
     var boss: BossFinale? = nil
     /// The townsfolk at the sides of an arena table: they see it out over the dark.
     var stands: DuelStands? = nil
+    /// The card after this win shows the rival's coffin (`RivalCoffin`): the
+    /// townsfolk carry him in it under the emblem.
+    var carriesRival = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
@@ -428,6 +431,7 @@ struct DuelFinaleOverlay: View {
                     var sounds: [SFX] = [.finaleCrack, .finaleBurst, finale.won ? .crowdCheer : .crowdBoo]
                     if let own = element.sound { sounds.append(own) }
                     if finale.won { sounds.append(.victoryHorn) }
+                    if beaten != nil { sounds += [.swingWhoosh, .bodyThud] }
                     SFXManager.shared.preload(sounds)
                     AudioManager.shared.duckBGM(for: .finale)
                     shatter = makeShatter(card: card, size: geo.size)
@@ -470,10 +474,21 @@ struct DuelFinaleOverlay: View {
                     guard await reach(Self.horn + landing) else { return }
                     HapticManager.light()
                 }
+                guard beaten != nil else { return }
+                for toss in VictoryToss.tosses {
+                    guard await reach(Self.horn + toss.up) else { return }
+                    SFXManager.shared.play(.swingWhoosh, level: 0.5)
+                    guard await reach(Self.horn + toss.down) else { return }
+                    SFXManager.shared.play(.bodyThud, level: 0.8)
+                    HapticManager.light()
+                }
+                guard await reach(Self.horn + VictoryToss.throwAt) else { return }
+                SFXManager.shared.play(.swingWhoosh)
+                HapticManager.medium()
             }
             .task {
                 guard finale.won else { return }
-                emblem = await VictoryEmblemArt.load(dice: dice)
+                emblem = await VictoryEmblemArt.load(dice: dice, beaten: beaten)
             }
             .onDisappear {
                 shatter?.stop()
@@ -484,6 +499,12 @@ struct DuelFinaleOverlay: View {
         .allowsHitTesting(false)
         .accessibilityElement()
         .accessibilityLabel(spoken)
+    }
+
+    /// Whom the townsfolk carry: a rival, never the hero's own shadow (`isOutline`).
+    private var beaten: UIImage? {
+        guard finale.won, carriesRival, !reduceMotion, let loser, !loser.isOutline else { return nil }
+        return AvatarImageView.bundled(loser.avatar, seed: loser.id, cache: cache)
     }
 
     private var spoken: String {

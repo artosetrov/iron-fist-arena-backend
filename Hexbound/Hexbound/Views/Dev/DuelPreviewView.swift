@@ -25,6 +25,8 @@ import SwiftUI
 /// `bind`, the same way: a guest's gift for an account, its last days, the wall, the reward.
 /// `hooks`, the same way: won duels with the streak's line, the session, levels with "Spend Points",
 /// the hero on his Status tab, the tribute with the second day's gift.
+/// `coffin`, the same way: the rival's coffin on the card, moment by moment, then the
+/// emblem with the crowd that carries it.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
@@ -61,6 +63,8 @@ struct DuelPreviewView: View {
     @State private var bindScreen: String?
     @State private var lossScreen: String?
     @State private var hook: String?
+    @State private var coffinPage: Int?
+    @State private var coffinEmblem: VictoryEmblemArt?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
@@ -109,6 +113,7 @@ struct DuelPreviewView: View {
                 }
             }
             if let hook { hookScreen(hook).id(hook) }
+            if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
@@ -314,6 +319,15 @@ struct DuelPreviewView: View {
                     lossScreen = "level \(level)"
                     await Self.lateScreen("level \(level)")
                     try? await Task.sleep(for: .seconds(25))
+                }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("coffin") {
+                let rat = AvatarImageView.bundled("dogfolk_m_rat_cutpurse", seed: "o", cache: cache)
+                coffinEmblem = await VictoryEmblemArt.load(dice: DiceLook(skin: .dragonHoard, characterClass: .mage), beaten: rat)
+                for page in 0..<2 {
+                    coffinPage = page
+                    await Self.lateScreen(page == 0 ? "coffin on the card" : "coffin on their hands")
                 }
                 return Self.write("[tour] end")
             }
@@ -1009,6 +1023,32 @@ struct DuelPreviewView: View {
         return cast.map(\.id)
     }
 
+    /// Nine moments side by side: a runner's picture comes seconds late, these stand still.
+    private func coffinScreen(_ page: Int) -> some View {
+        let info = ArenaSpoilsInfo(
+            rivalName: "Mordecai Bonegrinder", rivalLevel: 18, rivalClass: .rogue, rivalSkinKey: "dogfolk_m_rat_cutpurse", rivalSeed: "o",
+            ratingAfter: nil, firstWin: FirstWinMultipliers(gold: 2, xp: 2), holdsFirstWinRoom: false, onViewRival: nil)
+        return GeometryReader { geo in
+            let cell = CGSize(width: geo.size.width / 3, height: geo.size.height / 3)
+            ForEach(0..<9, id: \.self) { i in
+                Group {
+                    if page == 0 {
+                        RivalCoffin(info: info, height: 244, start: .now,
+                                    held: [0.12, 0.5, 0.85, 0.94, 1.13, 1.28, 1.48, 1.72, CoffinBeat.end][i])
+                            .scaleEffect(0.72)
+                    } else {
+                        VictoryEmblem(art: coffinEmblem, tally: DuelTally(rounds: 7, dealt: 1240, taken: 386),
+                                      t: [1.8, 2.1, 2.44, 2.65, 3.1, 3.5, 3.7, 3.85, 4.1][i], still: false, counting: false)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .scaleEffect(1 / 3)
+                    }
+                }
+                .frame(width: cell.width, height: cell.height)
+                .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
+            }
+        }
+    }
+
     /// The finale alone, in the time a real one takes.
     private func victory(isBoss: Bool) async {
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
@@ -1023,7 +1063,8 @@ struct DuelPreviewView: View {
                 finale: .init(won: true, loser: .enemy), loser: rival, winner: hero, startFrame: nil,
                 tally: DuelTally(rounds: 7, dealt: 1240, taken: 386),
                 dice: DiceLook(skin: .dragonHoard, characterClass: .mage),
-                boss: boss.map { BossFinale(boss: $0, dungeonId: "training_camp", counting: beat > 5) })
+                boss: boss.map { BossFinale(boss: $0, dungeonId: "training_camp", counting: beat > 5) },
+                carriesRival: !isBoss)
             await wait(beat)
             stop("\(name) \(beat)")
             await wait(6)
