@@ -164,7 +164,10 @@ struct LivingPanels: View {
         .padding(.bottom, isWorld ? LayoutConstants.touchMin + LayoutConstants.spaceXS : 0)
         .overlay(alignment: .bottom) {
             if isWorld {
-                WorldBossRow(bosses: dungeon.bosses, slain: vm.slainPlaces, met: vm.picksBoss ? total : standing, shown: shownPlace, showsUnmet: true) { place in
+                WorldBossRow(bosses: dungeon.bosses, slain: vm.slainPlaces,
+                             // A free lap opens only after all ten have fallen once.
+                             beaten: vm.picksBoss ? Set(dungeon.bosses.map(\.id)) : vm.slainPlaces,
+                             met: vm.picksBoss ? total : standing, shown: shownPlace, showsUnmet: true) { place in
                     HapticManager.light()
                     stage.look(at: place)
                 }

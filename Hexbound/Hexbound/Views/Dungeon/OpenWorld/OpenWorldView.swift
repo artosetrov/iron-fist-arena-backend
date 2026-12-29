@@ -960,7 +960,7 @@ struct OpenWorldView: View {
                     sealRow(dungeon, vm: vm)
                         .padding(.bottom, LayoutConstants.spaceMS)
                 } else {
-                    WorldBossRow(bosses: dungeon.bosses, slain: slain, met: defeated + 1, shown: shown + 1) { place in
+                    WorldBossRow(bosses: dungeon.bosses, slain: slain, beaten: slain.union(risen), met: defeated + 1, shown: shown + 1) { place in
                         tapSound()
                         shownBoss = place - 1
                     }
