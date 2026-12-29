@@ -250,6 +250,7 @@ struct LivingPanels: View {
                 roomHeader(place)
                 Spacer(minLength: 0)
                 VStack(spacing: LayoutConstants.spaceSM) {
+                    if let gap = boss.door?.levelGap { LevelGapPlate(gap: gap) }
                     LivingName(text: boss.name)
                     HStack(spacing: LayoutConstants.spaceSM) {
                         ForgedTag(text: "Level \(boss.level)", ink: DarkFantasyTheme.goldBright, height: 30)
