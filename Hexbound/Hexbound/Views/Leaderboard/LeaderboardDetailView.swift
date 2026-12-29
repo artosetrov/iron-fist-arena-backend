@@ -320,7 +320,7 @@ struct LeaderboardDetailView: View {
                             tierKey: nil,
                             valueKind: .rating,
                             isSelf: isMe,
-                            isBot: result.isBot,
+                            eye: result.eye,
                             onTap: isMe ? nil : {
                                 appState.mainPath.append(AppRoute.characterProfile(
                                     characterId: result.characterId,

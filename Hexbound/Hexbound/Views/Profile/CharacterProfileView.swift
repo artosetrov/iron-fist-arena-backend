@@ -171,8 +171,8 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
-        if let isBot = profile.isBot, profile.id != appState.currentCharacter?.id {
-            BotEyeNote(isBot: isBot, size: 44)
+        if let eye = profile.eye, profile.id != appState.currentCharacter?.id {
+            RivalEyeNote(eye: eye, size: 44)
                 .padding(.horizontal, LayoutConstants.screenPadding)
         }
 

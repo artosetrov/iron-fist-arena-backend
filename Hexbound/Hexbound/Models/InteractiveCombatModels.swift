@@ -82,6 +82,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let diceNest: String?
     /// A hero of the arena with no player behind him; nil from old servers.
     let isBot: Bool?
+    /// Whether that player is in the game now; nil for bots and old servers.
+    let isOnline: Bool?
     let maxHp: Int
     let currentHp: Int
 
@@ -89,7 +91,7 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame, heroHall, diceNest, isBot
+        case origin, level, avatar, frame, heroHall, diceNest, isBot, isOnline
         case maxHp
         case currentHp
     }

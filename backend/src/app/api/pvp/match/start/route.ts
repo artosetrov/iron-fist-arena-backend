@@ -7,7 +7,8 @@ import { getAuthUser } from '@/lib/auth'
 import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
-import { isBotAccount } from '@/lib/game/arena-bots'
+import { rivalEye } from '@/lib/game/arena-bots'
+import { markActive } from '@/lib/game/mark-active'
 import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
@@ -231,6 +232,7 @@ export async function POST(req: NextRequest) {
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
       pvpWins: true, pvpLosses: true, referralCode: true,
+      lastActiveAt: true, lastPlayed: true,
     } as const
 
     // For PvP mode, defender is a real character row. For bot / dungeon_boss,
@@ -798,6 +800,9 @@ export async function POST(req: NextRequest) {
     const startAttackerHp = attackerStartHp
     const startDefenderHp = descentFoe ? diceState.o.hp : defenderStats.maxHp
 
+    markActive(character_id)
+    // The outline is the hero's own shadow: no eye over it.
+    const eye = isOutline ? { isBot: null, isOnline: null } : rivalEye(defender)
     const defenderPayload = opponentType === 'pvp' && defender
       ? {
           id: defender.id,
@@ -811,8 +816,9 @@ export async function POST(req: NextRequest) {
           hero_hall: wornHall(defender.heroHall, defender.level),
           // The nests round his dice: the other player sees them. Null = his hall's.
           dice_nest: wornNest(defender.diceNest),
-          // The app marks a rival BOT or PLAYER.
-          is_bot: isBotAccount(defender.user),
+          // The eye over him: a bot's, or a living player's, open or shut.
+          is_bot: eye.isBot,
+          is_online: eye.isOnline,
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -828,6 +834,7 @@ export async function POST(req: NextRequest) {
           dice_nest: null as string | null,
           // Null for monsters and the outline: nobody asks that of them.
           is_bot: opponentType === 'bot' ? true : (null as boolean | null),
+          is_online: null as boolean | null,
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }

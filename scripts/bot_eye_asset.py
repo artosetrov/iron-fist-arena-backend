@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
 Cut the eye over a rival into Assets.xcassets/HeroIcons: the bot's, drowned in
-blue blood, or the living player's.
+blue blood, or the living player's, open
+(he is in the game) or shut (he is away).
 
 The master is the raw Higgsfield PNG on flat green; job id and prompt:
 docs/08_prompts/HERO_ICONS_PROMPTS.md, "The bot's eye".
 
     pip install numpy pillow imagequant
     python3 scripts/bot_eye_asset.py <master.png>          # icon-bot-eye
-    python3 scripts/bot_eye_asset.py <master.png> living   # icon-living-eye
+    python3 scripts/bot_eye_asset.py <master.png> living   # icon-living-eye, shut: icon-shut-eye
 """
 import os, sys, tempfile
 import numpy as np

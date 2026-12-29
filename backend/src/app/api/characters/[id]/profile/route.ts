@@ -1,4 +1,4 @@
-import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { rivalEye, OWNER_KIND } from '@/lib/game/arena-bots'
 import { arenaOdds, attributeTotals } from '@/lib/game/arena-odds'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { diceNestByKey } from '@/lib/game/dice-nests'
@@ -96,7 +96,7 @@ export async function GET(
     const profile = {
       id: raw.id,
       characterName: raw.characterName,
-      isBot: isBotAccount(raw.user),
+      ...rivalEye(raw),
       class: raw.class,
       origin: raw.origin,
       gender: raw.gender,

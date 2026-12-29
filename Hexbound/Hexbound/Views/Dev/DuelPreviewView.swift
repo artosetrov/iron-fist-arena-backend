@@ -178,7 +178,7 @@ struct DuelPreviewView: View {
                 }
                 rival = nil
                 // The pages are read from the live site: the eye's, a wide picture, a figure of the game's own.
-                for page in [BotEye.page, "the-right-hand", "catacombs"] {
+                for page in [RivalEye.page, "the-right-hand", "catacombs"] {
                     bookPage = page
                     await wait(10)
                     await hold("owners page \(page)")
@@ -186,7 +186,7 @@ struct DuelPreviewView: View {
                 bookPage = nil
                 UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey)
                 await wait(1)
-                bookPage = BotEye.page
+                bookPage = RivalEye.page
                 await wait(10)
                 await hold("owners page in Russian")
                 UserDefaults.standard.set(GameLanguage.en.rawValue, forKey: GameLanguage.storageKey)
@@ -949,7 +949,7 @@ struct DuelPreviewView: View {
 
     private func cacheOwners() {
         for who in Self.owners.prefix(2) {
-            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
+            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
             guard var profile: OpponentProfile = Self.decoded(json) else { continue }
             profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
             cache.cacheOpponentProfile(characterId: who.id, profile: profile)
@@ -961,7 +961,7 @@ struct DuelPreviewView: View {
         let looks = Self.owners.map { $0.look.isEmpty ? "null" : "\"\($0.look)\"" }
         if page == 2 {
             let entries = Self.owners.enumerated().compactMap { i, who -> LeaderboardEntry? in
-                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
+                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
             }
             VStack(spacing: 6) {
                 LeaderboardPodium(entries: Array(entries.prefix(3)), valueKind: .rating, myCharacterId: nil, onTap: { _ in })
@@ -970,7 +970,7 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         } else {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
-                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
             }
             if page == 3, let bot = rivals.first {
                 ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})

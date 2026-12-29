@@ -159,13 +159,13 @@ struct LeaderboardRowView: View {
     let onTap: (() -> Void)?
     /// The hero's id, so a bot without a skin has one face on every screen.
     private var seed: String?
-    var isBot: Bool?
+    private var eye: RivalEye?
 
     init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
         self.place = entry.rank
         self.name = entry.characterName
         self.seed = entry.characterId
-        self.isBot = entry.isBot
+        self.eye = entry.eye
         self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
         self.avatar = entry.avatar
         self.level = entry.level
@@ -177,9 +177,9 @@ struct LeaderboardRowView: View {
     }
 
     init(place: Int?, name: String, characterClass: CharacterClass, avatar: String?, level: Int?,
-         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, isBot: Bool? = nil, onTap: (() -> Void)?) {
+         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, eye: RivalEye? = nil, onTap: (() -> Void)?) {
         self.place = place
-        self.isBot = isBot
+        self.eye = eye
         self.name = name
         self.characterClass = characterClass
         self.avatar = avatar
@@ -220,7 +220,7 @@ struct LeaderboardRowView: View {
                     }
                     // In the lower line: beside the name it takes a small phone's room for it.
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        if !isSelf, isBot != nil { BotEye(isBot: isBot, size: 20).botEyeSpot() }
+                        if !isSelf, let eye { RivalEyeIcon(eye: eye, size: 20).eyeSpot() }
                         Text(subline)
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.ladderSub)
@@ -251,7 +251,7 @@ struct LeaderboardRowView: View {
         .accessibilityLabel(Text(spoken))
         .accessibilityHint(hint)
         // Narrower than a finger's usual room: the name above it opens the profile.
-        .opensBotEye(isSelf ? nil : isBot, reach: 36)
+        .opensEyePage(isSelf ? nil : eye, reach: 36)
     }
 
     private var hint: Text {
@@ -266,7 +266,7 @@ struct LeaderboardRowView: View {
 
     private var spoken: String {
         let at = place.map { "Place \($0)" } ?? "Not ranked yet"
-        return "\(at), \(name)\(isSelf ? "" : BotEye.spoken(isBot)), \(subline), \(valueKind.spokenName) \(value)"
+        return "\(at), \(name)\(isSelf ? "" : RivalEye.spoken(eye)), \(subline), \(valueKind.spokenName) \(value)"
     }
 }
 
@@ -363,10 +363,10 @@ struct LeaderboardPodium: View {
                     }
                     // Its room is kept for all three when one of them has an eye, or
                     // his portrait would stand higher than the others'.
-                    if entries.prefix(3).contains(where: { $0.isBot != nil }) {
-                        BotEye(isBot: isMe ? nil : entry.isBot, size: 26)
+                    if entries.prefix(3).contains(where: { $0.eye != nil }) {
+                        RivalEyeIcon(eye: isMe ? nil : entry.eye, size: 26)
                             .frame(width: 26, height: 26)
-                            .botEyeSpot()
+                            .eyeSpot()
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -376,9 +376,9 @@ struct LeaderboardPodium: View {
             .buttonStyle(.plain)
             .disabled(isMe)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(BotEye.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
+            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(RivalEye.spoken(entry.eye)), \(valueKind.spokenName) \(entry.value)"))
             .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
-            .opensBotEye(isMe ? nil : entry.isBot)
+            .opensEyePage(isMe ? nil : entry.eye)
         } else {
             Color.clear.frame(maxWidth: .infinity)
         }

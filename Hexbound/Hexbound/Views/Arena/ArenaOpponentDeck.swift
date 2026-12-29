@@ -30,6 +30,11 @@ protocol ArenaRival {
     var pvpLosses: Int { get }
     var odds: RivalOdds? { get }
     var isBot: Bool? { get }
+    var isOnline: Bool? { get }
+}
+
+extension ArenaRival {
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
 }
 
 extension Opponent: ArenaRival {}
@@ -135,7 +140,7 @@ struct ArenaOpponentDeck: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
                         .accessibilityActions {
-                            if opponent.isBot != nil { Button("What the eye means") { appState.openBotEyePage() } }
+                            if opponent.eye != nil { Button("What the eye means") { appState.openEyePage() } }
                         }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
@@ -324,7 +329,7 @@ struct ArenaDeckCard: View {
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
                 // 6. The eye, a bot's or a living player's, on the frame's lower rail.
-                BotEyeButton(isBot: opponent.isBot, size: 34)
+                RivalEyeButton(eye: opponent.eye, size: 34)
                     // On a card at the side a tap brings the card to the middle.
                     .allowsHitTesting(isCurrent)
                     .position(x: w / 2, y: (g.windowB * h + h) / 2)
@@ -336,7 +341,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName)\(BotEye.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -391,7 +396,7 @@ struct ArenaVersusPanel: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // The deck's card has only the eye; a profile says it on its own line.
-            if onClose != nil, let isBot = opponent.isBot { BotEyeNote(isBot: isBot) }
+            if onClose != nil, let eye = opponent.eye { RivalEyeNote(eye: eye) }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)

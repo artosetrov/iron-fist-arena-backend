@@ -140,15 +140,21 @@ describe('bot or player', () => {
   it('says who stands behind each rival, and never whose account it is', async () => {
     state.others = [
       { ...hero('made', 10), user: { authProvider: 'bot' } },
-      { ...hero('living', 10), user: { authProvider: 'email' } },
+      { ...hero('living', 10), user: { authProvider: 'email' }, lastActiveAt: new Date(), lastPlayed: null },
+      { ...hero('away', 10), user: { authProvider: 'email' }, lastActiveAt: new Date(0), lastPlayed: null },
     ]
     const cards = await list()
     const by = (id: string) => cards.find((c) => c.id === id)
     expect(by('made')?.isBot).toBe(true)
     expect(by('living')?.isBot).toBe(false)
+    expect(by('made')?.isOnline).toBeNull()
+    expect(by('living')?.isOnline).toBe(true)
+    expect(by('away')?.isOnline).toBe(false)
     for (const card of cards) {
       expect(card).not.toHaveProperty('user')
       expect(card).not.toHaveProperty('userId')
+      expect(card).not.toHaveProperty('lastActiveAt')
+      expect(card).not.toHaveProperty('lastPlayed')
     }
   })
 })
