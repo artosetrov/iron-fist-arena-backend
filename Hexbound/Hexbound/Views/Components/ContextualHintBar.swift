@@ -14,6 +14,7 @@ struct ContextualHintBar: View {
     let hint: NPCHint
     var onAction: (() -> Void)? = nil
     var onDismiss: (() -> Void)? = nil
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     /// Size of the inline asset thumbnail when `iconAsset` is set.
     /// Intentionally larger than `icon2XL` (48) so the illustration reads
@@ -30,7 +31,7 @@ struct ContextualHintBar: View {
             // Text content
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 if let compactText = hint.compactText {
-                    Text(compactText)
+                    Text(language.city(compactText))
                         .font(DarkFantasyTheme.body.weight(.medium))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
@@ -38,7 +39,7 @@ struct ContextualHintBar: View {
                 }
 
                 if let sublabel = hint.compactSublabel {
-                    Text(sublabel)
+                    Text(language.city(sublabel))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)

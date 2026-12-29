@@ -14,6 +14,7 @@ struct ShopDetailView: View {
     @State private var showMerchant = false
     @State private var showMerchantMini = false
     @State private var tipProvider = MerchantTipProvider()
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var shopHint: NPCHint?
 
     var body: some View {
@@ -517,7 +518,8 @@ struct ShopDetailView: View {
                         merchantDismissed = true
                     },
                     npcImageName: NPCSpeaker.merchant.portrait,
-                    attributedMessage: tipProvider.currentTip.attributedText,
+                    attributedMessage: tipProvider.currentTip.attributedText(in: language),
+                    attributedSpoken: tipProvider.currentTip.spoken,
                     onTapCard: { tipProvider.nextTip() },
                     messageId: AnyHashable(tipProvider.currentTip),
                     steps: tipProvider.tipPosition.map { NPCFrameSteps(index: $0.index, count: $0.count, noun: "Tip") }

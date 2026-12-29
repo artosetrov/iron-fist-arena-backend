@@ -34,6 +34,7 @@ struct HoardAltar: View {
     static let anchor = "hoard-altar"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var isLit = false
     @State private var hasArrived = false
     @State private var slide: CGFloat = 0
@@ -243,7 +244,7 @@ struct HoardAltar: View {
                 .frame(width: 56, height: 56)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1.5))
-            NPCRemark(name: NPCSpeaker.merchant.name, line: NPCLine(pitch, spoken: [pitchVoice]),
+            NPCRemark(name: language.city(NPCSpeaker.merchant.name), line: NPCLine(pitch, spoken: [pitchVoice], language: language),
                       tail: .leading(LayoutConstants.spaceMD), nameEdge: .trailing)
         }
         .padding(.vertical, LayoutConstants.spaceMS)

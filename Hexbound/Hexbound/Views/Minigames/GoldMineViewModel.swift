@@ -159,42 +159,54 @@ final class GoldMineViewModel {
         }
     }
 
+    private static func russianClock(_ seconds: TimeInterval) -> String {
+        clock(seconds)
+            .replacingOccurrences(of: "h", with: " ч")
+            .replacingOccurrences(of: "m", with: " мин")
+            .replacingOccurrences(of: "s", with: " с")
+    }
+
     // MARK: - Foreman
 
     /// What the foreman says: the first line is about right now, the rest
     /// explain the mine (tap the foreman to hear the next one). Each line
     /// must fit the header bubble's three lines (~55 characters).
-    func foremanLines(now: Date = Date()) -> [String] {
-        var lines = [statusLine(now: now)]
+    func foremanLines(now: Date = Date(), in language: GameLanguage = .en) -> [String] {
+        var lines = [statusLine(now: now, in: language)]
         if let economy, let run = runLengthLabel {
-            lines.append("A cart takes \(run): \(economy.rewardMin)–\(economy.rewardMax) gold, sometimes gems.")
+            lines.append(language("A cart takes \(run): \(economy.rewardMin)–\(economy.rewardMax) gold, sometimes gems.",
+                                  "Тележка: \(economy.rewardMin)–\(economy.rewardMax) золота, иногда самоцветы."))
         }
         if let economy, let total = expedition?.total {
-            lines.append("Every \(total) carts open the chest: \(economy.chestGold) gold, \(economy.chestGems) gems.")
+            lines.append(language("Every \(total) carts open the chest: \(economy.chestGold) gold, \(economy.chestGems) gems.",
+                                  "Сундук за тележки (\(total)): золото \(economy.chestGold), самоцветы \(economy.chestGems)."))
         }
         if let ride = economy?.ride {
-            lines.append("\(ride.ridesPerDay) rides a day, up to \(ride.maxGold) gold each.")
-            lines.append("Load her even, or she tips. And hands off the kegs!")
+            lines.append(language("\(ride.ridesPerDay) rides a day, up to \(ride.maxGold) gold each.",
+                                  "Поездок в день: \(ride.ridesPerDay). Золота за каждую: до \(ride.maxGold)."))
+            lines.append(language("Load her even, or she tips. And hands off the kegs!",
+                                  "Грузи ровно, иначе опрокинется. И не трогай бочонки!"))
         }
         if let cost = boostCost, let times = boostMultiplier {
-            lines.append("\(cost) gems make any cart bring \(times == 2 ? "twice" : "\(times)×") its haul.")
+            lines.append(language("\(cost) gems make any cart bring \(times == 2 ? "twice" : "\(times)×") its haul.",
+                                  "Самоцветов: \(cost), и тележка привезёт в \(times)× больше."))
         }
         return lines
     }
 
-    private func statusLine(now: Date) -> String {
+    private func statusLine(now: Date, in language: GameLanguage) -> String {
         let ready = (0..<maxSlots).filter { phase($0, now: now) == .ready }
-        if ready.count > 1 { return "\(ready.count) carts are full, boss. Haul them up!" }
-        if let index = ready.first { return "The \(Self.mineName(for: index)) cart is full, boss. Haul it up!" }
+        if ready.count > 1 { return language("\(ready.count) carts are full, boss. Haul them up!", "Полных тележек: \(ready.count). Поднимай!") }
+        if let index = ready.first { return language("The \(Self.mineName(for: index)) cart is full, boss. Haul it up!", "Одна тележка полная. Поднимай!") }
         if let idle = (0..<maxSlots).first(where: { phase($0, now: now) == .idle }) {
-            return "\(Self.mineName(for: idle)) stands empty. Send a cart down!"
+            return language("\(Self.mineName(for: idle)) stands empty. Send a cart down!", "Один забой пустует. Отправь тележку!")
         }
         if let shaft = expedition, shaft.total - shaft.progress == 1 {
-            return "One more cart and the expedition chest is ours."
+            return language("One more cart and the expedition chest is ours.", "Ещё одна тележка, и сундук наш.")
         }
         let next = (0..<maxSlots).compactMap { timeLeft($0, now: now) }.min()
-        if let next { return "All carts are down. The next one is up in \(Self.clock(next))." }
-        return "Pick a tunnel and send a cart down."
+        if let next { return language("All carts are down. The next one is up in \(Self.clock(next)).", "Все тележки внизу. Следующая через \(Self.russianClock(next)).") }
+        return language("Pick a tunnel and send a cart down.", "Выбери забой и отправь тележку.")
     }
 
     // MARK: - Load

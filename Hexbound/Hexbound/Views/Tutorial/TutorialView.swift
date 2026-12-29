@@ -21,12 +21,13 @@ struct TutorialView: View {
     @State private var stampText: String?
     @State private var stampDown = false
     @State private var appeared = false
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     private var objectives: [FTUEObjective] { FTUEObjective.allCases }
     private var keeperText: String {
-        finale ? "Three seals, three scars. Dregmar is yours now, Gatebreaker." : shownObjective.gateLine
+        finale ? "Three seals, three scars. Now you live here. Congratulations, or my condolences." : shownObjective.gateLine
     }
-    private var keeperWords: NPCLine { NPCLine(keeperText) }
+    private var keeperWords: NPCLine { NPCLine.said(keeperText, in: language) }
     @State private var keeperTyping = NPCTyping()
     private var finale: Bool { brokenShown >= objectives.count }
     /// The trial on the card: the first seal not drawn as broken.
@@ -96,7 +97,7 @@ struct TutorialView: View {
         // Grotmund speaks his line (QA 2026-12-21: the gate was the one
         // NPC panel with no voice). The line changes as a seal breaks.
         .onChange(of: keeperText, initial: true) { _, line in
-            NPCVoice.shared.speak(line)
+            NPCVoice.shared.speak(line, in: language)
         }
         .onDisappear { NPCVoice.shared.stop(keeperText) }
     }
@@ -164,7 +165,7 @@ struct TutorialView: View {
             NPCSpokenLine(line: keeperWords, typing: keeperTyping, size: .note)
                 .padding(.leading, Self.keeperSize - LayoutConstants.spaceMS)
                 .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.space2XL - LayoutConstants.spaceMD, alignment: .topLeading)
-                .npcBubble(name: NPCSpeaker.tavern.name)
+                .npcBubble(name: language.city(NPCSpeaker.tavern.name))
                 .contentShape(Rectangle())
                 .onTapGesture { keeperTyping.finish(keeperWords) }
 
@@ -210,7 +211,7 @@ struct TutorialView: View {
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(objective.gateGoal)
+            Text(language.city(objective.gateGoal))
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -241,7 +242,7 @@ struct TutorialView: View {
             Text("Gatebreaker")
                 .font(DarkFantasyTheme.gateTrialTitle)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
-            Text("Arena, armor, dungeon — you’ve seen it all. The city is yours.")
+            Text(language.city("Arena, armour, dungeon: you have seen it all. The city is open."))
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -278,7 +279,7 @@ struct TutorialView: View {
     }
 
     private func rewardNote(_ text: String) -> some View {
-        Text(text)
+        Text(language.city(text))
             .font(DarkFantasyTheme.uiLabel)
             .foregroundStyle(DarkFantasyTheme.gateLabel)
             .fixedSize(horizontal: false, vertical: true)

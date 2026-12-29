@@ -36,6 +36,7 @@ enum GameLanguage: String, CaseIterable, Identifiable {
 
     /// A line or a name from the city.
     func city(_ english: String) -> String {
-        self == .en ? english : CityTalk.russian[english] ?? TavernTalk.russian[english] ?? TavernLore.russian[english] ?? english
+        self == .en ? english : CityTalk.russian[english] ?? TavernTalk.russian[english] ?? TavernLore.russian[english]
+            ?? TutorialTalk.russian[english] ?? english
     }
 }

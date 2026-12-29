@@ -73,9 +73,9 @@ enum CityMap {
 
     static let spots: [CitySpot] = [
         CitySpot(id: "hand", point: CGPoint(x: 1480, y: 232), radius: 45,
-                 name: "Hand of the God", line: "One finger is bent today. Yesterday it was not."),
+                 name: "The Great Hand", line: "One finger is bent today. Yesterday it was not."),
         CitySpot(id: "fountain", point: CGPoint(x: 652, y: 470), radius: 36,
-                 name: "The Red Fountain", line: "It ran with water until the god died. Nobody fills it."),
+                 name: "The Red Fountain", line: "It ran with water until that night. Nobody has filled it since. It is full."),
         CitySpot(id: "crane", point: CGPoint(x: 152, y: 315), radius: 32,
                  name: "Hanged on the Crane", line: "He owed the mine three shifts. He is still working them off.",
                  isCutBelow: true),

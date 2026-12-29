@@ -35,11 +35,11 @@ for x in re.findall(r'\(title: "[^"]+", message: "([^"]+)"\)', h): add("Tavern K
 q = h[h.index("func questNpcMessage"):]; q = q[:q.index("return messages")]
 for k, x in re.findall(r'"(\w+)": "([^"]+)"', q): add("Tavern Keeper", x, f"quest:{k}")
 
-# 5. Merchant tips (concat segments)
+# 5. Merchant tips: `MerchantTip("English", "Russian")`, gold words between `**`
 mt = open(f"{SRC}/Views/Shop/MerchantTipProvider.swift").read()
-for seg in re.findall(r'MerchantTip\(segments: \[(.*?)\]\)', mt, re.S):
-    txt = "".join(re.findall(r'\.(?:plain|gold|gem)\("([^"]*)"\)', seg))
-    add("Merchant", txt, "merchant_tip")
+TIPS = {en.replace("**", ""): ru.replace("**", "") for en, ru in
+        re.findall(r'MerchantTip\("((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\)', mt)}
+for txt in TIPS: add("Merchant", txt, "merchant_tip")
 
 # 6. Arena master plain line
 add("Arena Master", "Pick an opponent and fight to climb the ranks.", "arena_widget")
@@ -104,6 +104,13 @@ def tts(t):
     t = re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).capitalize() if m.group(1) not in ("X","P") else m.group(1), t)
     return t
 for o in out: o["tts"] = tts(o["text"])
+# The same lines in Russian (`TutorialTalk`, the tips), where they have one.
+tr = open(f"{SRC}/Tutorial/TutorialRussian.swift").read()
+TALK = {a.replace('\\"', '"'): b.replace('\\"', '"') for a, b in
+        re.findall(r'^\s*"((?:[^"\\]|\\.)*)": "((?:[^"\\]|\\.)*)",$', tr, re.M)} | TIPS
+for o in list(out):
+    if o["text"] in TALK:
+        out.append({**o, "id": o["id"] + "_ru", "key": "ru:" + o["key"], "source": o["source"] + ":ru", "tts": TALK[o["text"]]})
 for slug, text in CITY:
     k = key(text)
     if k in seen: continue

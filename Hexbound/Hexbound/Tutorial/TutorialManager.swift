@@ -60,11 +60,11 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     var npcDialog: String {
         switch self {
         case .firstBattle:
-            return "Welcome, adventurer! Head to the Arena and prove your mettle in combat. Even a loss teaches you something."
+            return "Start with the arena. Lose, and you will at least learn how it is done."
         case .gearUp:
-            return "Well done! Now visit the Shop and equip something useful. Even the simplest armor is better than bare skin!"
+            return "Alive? Good. Now go to the shop and put something on. Skin is poor armour."
         case .exploreDungeon:
-            return "You're getting stronger! The Dungeons hold rare treasures and powerful foes. Complete Floor 1 to break the last seal."
+            return "You are ready to go down. Clear the first floor, and the last seal will break."
         }
     }
 
@@ -113,20 +113,20 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     var gateLine: String {
         switch self {
         case .firstBattle:
-            return "Three seals hold this gate. Break the first in the Arena — win or lose, it cracks."
+            return "Three seals hold this gate. The first breaks in the arena. Win or lose, it does not matter."
         case .gearUp:
-            return "Ha! The gate felt that one. Now dress like a fighter — any armor will do."
+            return "Ha! The gate felt that. Now put something on. Any armour is better than a shirt."
         case .exploreDungeon:
-            return "One seal left. Go down into the dungeon and clear the first floor."
+            return "One seal left. Go down into the dungeon and clear the first floor. Then come back. That part is important."
         }
     }
 
     /// One-line goal on the trial card.
     var gateGoal: String {
         switch self {
-        case .firstBattle:    return "Fight your first opponent in the Arena."
-        case .gearUp:         return "Put on any piece of armor — from the Shop or your bag."
-        case .exploreDungeon: return "Clear Floor 1 of the Normal Dungeon."
+        case .firstBattle:    return "Fight your first opponent in the arena."
+        case .gearUp:         return "Put on any piece of armour, from the shop or from your bag."
+        case .exploreDungeon: return "Clear the first floor of the dungeon."
         }
     }
 
@@ -189,21 +189,21 @@ enum TutorialStep: String, CaseIterable {
     var message: String {
         switch self {
         case .hubCharacterCard:
-            return "Tap your hero card to see stats, equipment, and inventory."
+            return "Tap your hero to see stats, gear and bag."
         case .hubCityMap:
-            return "Tap buildings to visit the Arena, Shop, Dungeons, and more."
+            return "Tap a building to go in."
         case .hubDailyLogin:
-            return "Claim free rewards every day — streaks give bonus loot!"
+            return "A free reward every day. Come several days in a row and it gets better."
         case .hubStamina:
-            return "Stamina refills over time. Tap here to buy potions when you run low."
+            return "Stamina comes back by itself. If you cannot wait, buy a vial here."
         case .arenaOpponent:
-            return "Choose an opponent wisely — check their level and class before fighting."
+            return "Look at your rival’s level and class before you fight."
         case .arenaStance:
-            return "Your stance affects attack and defense zones. Tap to change it before battle."
+            return "Your stance decides what you strike and what you cover. Tap to change it."
         case .shopGems:
-            return "Gold buys gear and potions. Tap an item to see what it adds to your hero before you buy."
+            return "Gold buys gear and potions. Tap a thing to see what it gives before you pay."
         case .dungeonEntry:
-            return "Clear dungeon floors for XP, gold, and unique equipment drops."
+            return "Every cleared floor pays experience and gold. Sometimes a thing drops too."
         }
     }
 

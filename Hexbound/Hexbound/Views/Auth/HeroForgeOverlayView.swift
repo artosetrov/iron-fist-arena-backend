@@ -288,6 +288,7 @@ struct ForgeCeremonyView: View {
 /// Under the card: who he is, his three best stats on one forged plate,
 /// Grotmund's word, the way in.
 private struct ForgeFinalePanel: View {
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @Bindable var vm: OnboardingViewModel
     let hero: Character
     let shown: Bool
@@ -336,13 +337,13 @@ private struct ForgeFinalePanel: View {
             .modifier(FinaleReveal(shown: shown, delay: 0.2, rise: 12))
 
             VStack(spacing: LayoutConstants.space2XS) {
-                Text("“\(greeting)”")
+                Text(language("“\(greeting)”", "«\(language.city(greeting))»"))
                     .font(DarkFantasyTheme.body)
                     .italic()
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Grotmund")
+                Text(language.city("Grotmund"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .foregroundStyle(DarkFantasyTheme.gold)
             }
@@ -359,7 +360,7 @@ private struct ForgeFinalePanel: View {
         .allowsHitTesting(shown)
         .accessibilityHidden(!shown)
         .onChange(of: shown, initial: true) { _, now in
-            if now { NPCVoice.shared.speak(greeting) }
+            if now { NPCVoice.shared.speak(greeting, in: language) }
         }
         .onDisappear { NPCVoice.shared.stop(greeting) }
     }

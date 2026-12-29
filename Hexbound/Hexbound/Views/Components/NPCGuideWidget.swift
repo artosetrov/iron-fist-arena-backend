@@ -37,6 +37,8 @@ struct NPCGuideWidget: View {
     // MARK: - Content (provide ONE)
     /// Attributed text (for shop tips with colored segments)
     var attributedMessage: AttributedString? = nil
+    /// The English of `attributedMessage`: its voice is filed under it.
+    var attributedSpoken: String? = nil
     /// Plain text (for tutorials / simple messages)
     var plainMessage: String? = nil
     /// A step's title, first line inside the frame ("Explore the City");
@@ -86,6 +88,7 @@ struct NPCGuideWidget: View {
     // MARK: - State
     @State private var avatarBounce = false
     @State private var typing = NPCTyping()
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     /// Whether to use the player's dynamic avatar (AvatarImageView) instead of a static NPC image
     private var usesPlayerAvatar: Bool {
@@ -95,20 +98,20 @@ struct NPCGuideWidget: View {
     /// What is typed: plain words or the shop's coloured tips.
     private var line: NPCLine {
         if let attributedMessage {
-            return NPCLine(text: attributedMessage, spoken: [String(attributedMessage.characters)])
+            return NPCLine(text: attributedMessage, spoken: [attributedSpoken ?? String(attributedMessage.characters)], language: language)
         }
-        return NPCLine(plainMessage ?? "")
+        return NPCLine.said(plainMessage ?? "", in: language)
     }
 
     private var isTyping: Bool { wheelContent == nil && typing.isBusy(with: line) }
 
     /// The tab: his own name, or what the call site passed.
-    private var shownName: String { NPCSpeaker(npcName: npcTitle)?.name ?? npcTitle }
+    private var shownName: String { language.city(NPCSpeaker(npcName: npcTitle)?.name ?? npcTitle) }
 
     /// The line this NPC is saying, for voice-over (plain or attributed text).
     private var spokenText: String? {
         if let plainMessage, !plainMessage.isEmpty { return plainMessage }
-        if let attributedMessage { return String(attributedMessage.characters) }
+        if let attributedMessage { return attributedSpoken ?? String(attributedMessage.characters) }
         return nil
     }
 
@@ -180,7 +183,7 @@ struct NPCGuideWidget: View {
         // NPC voice-over: re-fires when the line changes (tip cycling,
         // wheel results). Lines without a recording stay silent.
         .task(id: spokenText) {
-            if let spokenText { NPCVoice.shared.speak(spokenText) }
+            if let spokenText { NPCVoice.shared.speak(spokenText, in: language) }
         }
         .onDisappear {
             NPCVoice.shared.stop(spokenText)
@@ -195,8 +198,8 @@ struct NPCGuideWidget: View {
             // The speaker's name is on the bubble's tab and the close stud
             // sits in its corner; a step's title leads the text.
             if let heading, wheelContent == nil {
-                Text(heading)
-                    .font(DarkFantasyTheme.section)
+                Text(language.city(heading))
+                    .font(language.sectionFont)
                     .foregroundStyle(DarkFantasyTheme.medallionParchment)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.trailing, LayoutConstants.spaceXL)

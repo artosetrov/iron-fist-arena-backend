@@ -10,6 +10,7 @@ struct BlackMarketStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isOnScreen = false
     @State private var line = ShopkeeperLines.scavenger.randomElement() ?? ""
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var nod = 0
     @State private var knocks = 0
 
@@ -56,7 +57,7 @@ struct BlackMarketStage: View {
         }
         .onAppear {
             isOnScreen = true
-            NPCVoice.shared.speakOnce(line)
+            NPCVoice.shared.speakOnce(line, in: language)
         }
         .onDisappear {
             isOnScreen = false
@@ -202,7 +203,7 @@ struct BlackMarketStage: View {
     // MARK: Bubble
 
     private var bubble: some View {
-        NPCRemark(name: NPCSpeaker.scavenger.name, line: NPCLine(line), tail: .trailing(LayoutConstants.spaceLG)) { sayNext() }
+        NPCRemark(name: language.city(NPCSpeaker.scavenger.name), line: NPCLine.said(line, in: language), tail: .trailing(LayoutConstants.spaceLG)) { sayNext() }
     }
 
     private func sayNext() {
@@ -210,7 +211,7 @@ struct BlackMarketStage: View {
         let next = ((lines.firstIndex(of: line) ?? -1) + 1) % lines.count
         SFXManager.shared.play(.uiTap)
         say(lines[next])
-        NPCVoice.shared.speak(lines[next])
+        NPCVoice.shared.speak(lines[next], in: language)
     }
 }
 

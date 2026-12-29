@@ -3,33 +3,29 @@ import SwiftUI
 // MARK: - Merchant Tip Model
 
 /// A single merchant tip with styled text segments.
-@MainActor
 struct MerchantTip: Equatable, Hashable {
-    let segments: [Segment]
+    /// `**marked**` words are gold. The voice is filed under the English without its marks.
+    let en: String
+    let ru: String
 
-    enum Segment: Equatable, Hashable {
-        case plain(String)
-        case gold(String)    // Rendered in goldBright, semibold
-        case gem(String)     // Rendered in cyan, semibold
+    init(_ en: String, _ ru: String) {
+        self.en = en
+        self.ru = ru
     }
+
+    var spoken: String { en.replacingOccurrences(of: "**", with: "") }
 
     /// Build an AttributedString for display. A marked word keeps the size of the
     /// line it stands in: with a font of its own it was half as tall.
-    var attributedText: AttributedString {
+    @MainActor
+    func attributedText(in language: GameLanguage) -> AttributedString {
         var result = AttributedString()
-        for segment in segments {
-            var part: AttributedString
-            switch segment {
-            case .plain(let text):
-                part = AttributedString(text)
+        for (index, piece) in language(en, ru).components(separatedBy: "**").enumerated() {
+            var part = AttributedString(piece)
+            if index.isMultiple(of: 2) {
                 part.foregroundColor = DarkFantasyTheme.npcSpeechText
-            case .gold(let text):
-                part = AttributedString(text)
+            } else {
                 part.foregroundColor = DarkFantasyTheme.goldBright
-                part.inlinePresentationIntent = .stronglyEmphasized
-            case .gem(let text):
-                part = AttributedString(text)
-                part.foregroundColor = DarkFantasyTheme.cyan
                 part.inlinePresentationIntent = .stronglyEmphasized
             }
             result.append(part)
@@ -52,7 +48,7 @@ final class MerchantTipProvider {
     private var currentTipIndex: Int = 0
 
     init() {
-        currentTip = Self.tipsByTab[0]?.first ?? MerchantTip(segments: [.plain("Welcome, adventurer!")])
+        currentTip = Self.tipsByTab[0]?.first ?? Self.gearQuestTip
         updateCurrentTip(animated: false)
     }
 
@@ -62,13 +58,8 @@ final class MerchantTipProvider {
         TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
     }
 
-    private static let gearQuestTip = MerchantTip(segments: [
-        .plain("Your quest wants "),
-        .gold("any armor"),
-        .plain(" on you. Tap a piece, then "),
-        .gold("BUY & EQUIP"),
-        .plain(".")
-    ])
+    private static let gearQuestTip = MerchantTip("You need **any armour**. Choose a piece and tap **BUY & EQUIP**.",
+        "Тебе нужна **любая броня**. Выбери и жми **BUY & EQUIP**.")
 
     // MARK: - Tab Change
 
@@ -113,83 +104,41 @@ final class MerchantTipProvider {
     private static let tipsByTab: [Int: [MerchantTip]] = [
         // All tab
         0: [
-            MerchantTip(segments: [
-                // Layout-independent: the old "swords in row two" tip pointed at
-                // items that don't exist in every rotation (QA 2026-12-16).
-                .plain("Tap any item — I'll show you "),
-                .gold("what it adds"),
-                .plain(" to your hero before you buy.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Short on "),
-                .gem("gems"),
-                .plain("? Tap "),
-                .gold("GET MORE"),
-                .plain(" above!")
-            ]),
-            MerchantTip(segments: [
-                .plain("Empty slots first: "),
-                .gold("any armor"),
-                .plain(" beats bare skin in the Arena.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Don't forget "),
-                .gold("potions"),
-                .plain(" before heading into the arena!")
-            ]),
+            MerchantTip("Tap a thing. I will show you **what it adds** before you pay.",
+                        "Нажми на вещь. Покажу, **что она даст**, ещё до оплаты."),
+            MerchantTip("Short of **gems**? Tap **GET MORE** above.",
+                        "Не хватает **самоцветов**? Жми **GET MORE** наверху."),
+            MerchantTip("Fill the empty places first: **any armour** is better than skin.",
+                        "Сначала закрой пустые места: **любая броня** лучше кожи."),
+            MerchantTip("Take some **potions** with you. The previous owner did not.",
+                        "Возьми с собой **зелья**. Прежний хозяин не взял."),
         ],
         // Weapons tab
         1: [
-            MerchantTip(segments: [
-                .plain("A fine warrior needs a "),
-                .gold("fine blade"),
-                .plain(". These are my sharpest.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Look for your class tag — "),
-                .gold("class weapons"),
-                .plain(" hit harder in your hands.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Legendary weapons deal "),
-                .gold("massive damage"),
-                .plain(" — worth the investment.")
-            ]),
+            MerchantTip("A **good blade**. It has only been used on other people.",
+                        "**Хороший клинок**. Проверен на других."),
+            MerchantTip("Look for the mark of **your class**. The rest will not sit in your hand.",
+                        "Ищи знак **своего ремесла**. Остальное тебе не по руке."),
+            MerchantTip("**Legendary** ones hit hardest. They also cost the most. I am not ashamed.",
+                        "**Легендарное** бьёт сильнее всего. И стоит дороже всего. Мне не стыдно."),
         ],
-        // Equipment tab
+        // Gear tab
         2: [
-            MerchantTip(segments: [
-                .plain("Good armor saves lives. "),
-                .gold("Chest pieces"),
-                .plain(" give the most defense.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Don't overlook "),
-                .gold("boots"),
-                .plain(" — speed wins fights in the arena.")
-            ]),
-            MerchantTip(segments: [
-                .plain("Match your armor to your "),
-                .gold("class"),
-                .plain(" for hidden bonuses!")
-            ]),
+            MerchantTip("Good armour saves lives. Start with the **chest**: that is where you are biggest.",
+                        "Броня спасает жизнь. Начни с **нагрудника**: туда проще всего попасть."),
+            MerchantTip("Do not forget **boots**. Barefoot, you will not get far.",
+                        "Не забудь **сапоги**. Босиком далеко не уйдёшь."),
+            MerchantTip("Some armour is made for **one class**. Look at the mark before you pay.",
+                        "Бывает броня для **одного ремесла**. Смотри на знак, прежде чем платить."),
         ],
         // Potions tab
         3: [
-            MerchantTip(segments: [
-                .plain("Stock up on "),
-                .gold("health potions"),
-                .plain(" before dungeon runs!")
-            ]),
-            MerchantTip(segments: [
-                .plain("The "),
-                .gem("XP boost"),
-                .plain(" potion? 30 minutes of double experience.")
-            ]),
-            MerchantTip(segments: [
-                .gold("Gold boost"),
-                .plain(" potions pay for themselves in 2–3 battles.")
-            ]),
+            MerchantTip("Buy **health potions** before you go down. There is no shop down there.",
+                        "Купи **зелья здоровья** до спуска. Внизу лавки нет."),
+            MerchantTip("**Stamina** in a vial: two a day, no more. The third comes back up.",
+                        "**Выносливость** в склянке: две в день, не больше. Третья выйдет обратно."),
+            MerchantTip("Whose blood is in the **vials**? Fresh. That is all you need to know.",
+                        "Чья кровь в **склянках**? Свежая. Больше тебе знать не надо."),
         ],
     ]
 }

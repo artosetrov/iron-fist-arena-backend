@@ -85,11 +85,20 @@ struct GuideStep {
     /// A picture of what the line says, under it in the speech box.
     var art: GuideArt?
     var line: @MainActor (GuideBattleContext) -> String = { _ in "" }
+    /// The Russian of a line with numbers in it. A fixed line has its own in `TutorialTalk`.
+    var russian: (@MainActor (GuideBattleContext) -> String)?
     /// What is said aloud when the line holds numbers: recordings played in a
     /// row. nil = the line itself. Every string here and every fixed line needs
     /// a recording (`scripts/npc_voice`), or the step is silent.
     var voice: (@MainActor (GuideBattleContext) -> [String])?
     var skip: @MainActor (GuideBattleContext) -> Bool = { _ in false }
+
+    /// The line in the language of the game.
+    @MainActor
+    func words(_ ctx: GuideBattleContext, in language: GameLanguage) -> String {
+        guard language != .en, let russian else { return language.city(line(ctx)) }
+        return russian(ctx)
+    }
 
     /// The gauntlet presses on the hole (the player must tap it) — otherwise
     /// the arrow points at it.
@@ -338,11 +347,11 @@ enum GuideScript {
         GuideStep(
             id: "hub.welcome", screen: GuideAnchorID.hubHero,
             scene: "guide-scene-tavern", advance: .tap,
-            line: { _ in "Welcome to Dregmar, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die." }
+            line: { _ in "Welcome to Dregmar, stranger. I am Grotmund. Stay close, and I will show you how not to die. Not today, at least." }
         ),
         GuideStep(
             id: "hub.hero", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubHero, advance: .tap,
-            line: { _ in "That’s you. Win fights, fill the ring with XP, level up. New places in the city open as you grow." }
+            line: { _ in "That is you. Win fights and the ring fills with experience. When it is full, you gain a level, and more doors in the city open." }
         ),
         GuideStep(
             id: toArena, screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubArena,
@@ -350,45 +359,47 @@ enum GuideScript {
             // the arena was squeezed into its square).
             holePad: EdgeInsets(top: 8, leading: 24, bottom: 96, trailing: 24),
             advance: .appears(GuideAnchorID.arenaFight),
-            line: { _ in "The Arena. Every fight pays gold and XP. Go on — tap it." }
+            line: { _ in "The arena. Every fight pays gold and experience, even a lost one. Go on, tap it." }
         ),
         GuideStep(
             id: "arena.intro", speaker: .arena, screen: GuideAnchorID.arenaFight,
             scene: "guide-scene-arena", advance: .tap,
-            line: { _ in "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival." }
+            line: { _ in "Fresh one? Good. Here they fight for gold and for a place on the board. Swipe to choose a rival." }
         ),
         GuideStep(
             id: "arena.fight", speaker: .arena, screen: GuideAnchorID.arenaFight, anchor: GuideAnchorID.arenaFight,
             advance: .appears(GuideAnchorID.battleTable),
-            line: { _ in "The first one’s free and weak. Tap FIGHT." }
+            line: { _ in "This one is free, and he is weak. Tap FIGHT." }
         ),
         GuideStep(
             id: "battle.throw", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleTray,
             advance: .event(.diceLanded), hint: "HOLD, SHAKE, FLICK UP", art: .dice,
-            line: { _ in "Your dice. RED strikes, BLUE guards. Hold them, shake, and flick them up the table." }
+            line: { _ in "Your bones. Red strikes, blue guards. Hold them, shake them and flick them up the table." }
         ),
         GuideStep(
             id: "battle.strikeLane", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleStrikeLane,
             advance: .tap,
-            line: { _ in "Your blow at him. The arrow is where you strike, the shield is what he guards. Same height — he blocks it." }
+            line: { _ in "This is your blow. The arrow shows where you strike, the shield shows what he covers. Same place? He blocks it." }
         ),
         GuideStep(
             id: "battle.guardLane", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleGuardLane,
             advance: .tap,
-            line: { ctx in verdictLine(ctx) },
+            line: { ctx in verdictLine(ctx, in: .en) },
+            russian: { ctx in verdictLine(ctx, in: .ru) },
             voice: { ctx in verdictVoice(ctx) }
         ),
         GuideStep(
             id: "battle.reroll", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleReroll,
             advance: .event(.rerolled),
-            line: { ctx in "Don’t take that. REROLL throws your BLUE die again for \(ctx.rerollCost) Focus. Luck’s on your side today." },
-            voice: { _ in ["Don’t take that. REROLL throws your BLUE die again, for a little Focus. Luck’s on your side today."] },
+            line: { ctx in "Do not put up with that. REROLL throws the blue bone again for \(ctx.rerollCost) Focus. You are lucky today." },
+            russian: { ctx in "Не терпи такое. REROLL бросит синюю кость ещё раз. Цена в Фокусе: \(ctx.rerollCost). Сегодня тебе везёт." },
+            voice: { _ in ["Do not put up with that. REROLL throws the blue bone again for a little Focus. You are lucky today."] },
             skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
         ),
         GuideStep(
             id: "battle.fight", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleFight,
             advance: .event(.fightPressed),
-            line: { _ in "Happy with it? FIGHT — both blows land, in that order." }
+            line: { _ in "Happy with that? Tap FIGHT. First your blow, then his." }
         ),
         GuideStep(
             id: waitBattle, screen: GuideAnchorID.battleTable, advance: .event(.battleEnded), silent: true
@@ -396,40 +407,40 @@ enum GuideScript {
         GuideStep(
             id: shopIntro, speaker: .merchant, screen: GuideAnchorID.shopScreen,
             scene: "guide-scene-merchant", mode: .soft, advance: .tap,
-            line: { _ in "A new face! Everything here makes you harder to kill. Let me show you what fits your purse." }
+            line: { _ in "A new face! Everything here makes you harder to kill. The previous owners did not wear it properly. Let us see what fits your purse." }
         ),
         GuideStep(
             id: "shop.pick", speaker: .merchant, screen: GuideAnchorID.shopScreen, anchor: GuideAnchorID.shopPick,
             mode: .soft, advance: .appears(GuideAnchorID.shopBuy),
-            line: { _ in "This one beats what you wear, and you can pay for it. Tap it." }
+            line: { _ in "This is better than what you are wearing, and you can afford it. I checked. Tap it." }
         ),
         GuideStep(
             id: "shop.buy", speaker: .merchant, screen: GuideAnchorID.shopBuy, anchor: GuideAnchorID.shopBuy,
             mode: .soft, advance: .event(.itemBought), keepsAboveClear: true, art: .upgrade,
-            line: { _ in "Green numbers mean you get stronger. One tap buys it and puts it on." }
+            line: { _ in "Green numbers mean you get stronger. One tap, and it is bought and on you." }
         ),
     ]
 
     /// Round 1's two verdicts in words, from the server's preview.
     @MainActor
-    static func verdictLine(_ ctx: GuideBattleContext) -> String {
+    static func verdictLine(_ ctx: GuideBattleContext, in language: GameLanguage) -> String {
         let yours: String
         switch ctx.yourOut {
-        case "crit": yours = "Your blow CRITS for \(ctx.yourDamage)"
-        case "hit", "pierce": yours = "Your blow lands for \(ctx.yourDamage)"
-        case "blocked": yours = "He blocks your blow"
-        case "miss": yours = "Your blow misses"
-        default: yours = "These plates say what happens"
+        case "crit": yours = language("Your blow is a critical: \(ctx.yourDamage).", "Твой удар критический: \(ctx.yourDamage).")
+        case "hit", "pierce": yours = language("Your blow lands: \(ctx.yourDamage).", "Твой удар пройдёт: \(ctx.yourDamage).")
+        case "blocked": yours = language("He blocks your blow.", "Он закроется от твоего удара.")
+        case "miss": yours = language("Your blow misses.", "Ты промажешь.")
+        default: yours = language("These plates say what will happen.", "Эти таблички говорят, что будет.")
         }
         let theirs: String
         switch ctx.theirOut {
-        case "blocked": theirs = "you block his — same spot as your blue die."
-        case "miss": theirs = "his misses."
-        case "crit": theirs = "his CRITS you for \(ctx.theirDamage)."
-        case "hit", "pierce": theirs = "his gets through for \(ctx.theirDamage)."
-        default: theirs = "before anyone swings."
+        case "blocked": theirs = language("You block his: he strikes where your blue bone is.", "Его удар ты отобьёшь: он бьёт туда, где стоит твоя синяя кость.")
+        case "miss": theirs = language("He misses you.", "Он по тебе промажет.")
+        case "crit": theirs = language("His is a critical on you: \(ctx.theirDamage).", "А тебе прилетит критический: \(ctx.theirDamage).")
+        case "hit", "pierce": theirs = language("But his gets through: \(ctx.theirDamage).", "Но его удар пройдёт: \(ctx.theirDamage).")
+        default: theirs = language("Nobody has struck yet.", "Пока никто не ударил.")
         }
-        return "\(yours), \(theirs)"
+        return "\(yours) \(theirs)"
     }
 
     /// The same verdicts as two recordings, without the damage numbers.
@@ -444,7 +455,7 @@ enum GuideScript {
         default: return []
         }
         switch ctx.theirOut {
-        case "blocked": return [yours, "And you block his — same spot as your blue die."]
+        case "blocked": return [yours, "And you block his: he strikes where your blue bone is."]
         case "miss": return [yours, "And his swing misses you."]
         case "crit": return [yours, "But his hits you hard. A critical."]
         case "hit", "pierce": return [yours, "But his gets through to you."]
