@@ -66,13 +66,17 @@ struct LiveCallBanner: View {
                         .minimumScaleFactor(0.75)
                 }
 
-                Spacer(minLength: LayoutConstants.spaceXS)
-
-                ForgedTag(text: "LIVE", ink: DarkFantasyTheme.danger, dot: DarkFantasyTheme.danger)
-                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
             }
 
-            LiveFuse(ends: ends, span: span, height: 14)
+            // LIVE stands by the fuse, not by the words. Beside them it took a
+            // quarter of the line: "Lv.27 Assassin · rating and gold at stake"
+            // and a long name's title were both cut (the pictures of 2026-12-29).
+            HStack(spacing: LayoutConstants.spaceSM) {
+                ForgedTag(text: "LIVE", ink: DarkFantasyTheme.danger, dot: DarkFantasyTheme.danger)
+                    .accessibilityHidden(true)
+                LiveFuse(ends: ends, span: span, height: 14)
+            }
 
             HStack(spacing: LayoutConstants.spaceSM) {
                 Button {

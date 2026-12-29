@@ -995,6 +995,9 @@ struct DuelPreviewView: View {
             model.previewRivalReady()
             await wait(0.5)
             await hold("live rival ready", model)
+            model.previewRivalChooses()
+            await wait(0.5)
+            await hold("live rival chooses", model)
             model.cancel()
             vm = nil
             await wait(0.6)

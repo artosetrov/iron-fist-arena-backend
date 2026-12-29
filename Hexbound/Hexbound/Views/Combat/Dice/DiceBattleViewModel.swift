@@ -334,6 +334,11 @@ final class DiceBattleViewModel {
     func previewArrive() { previewArrived = true }
     /// Pictures only: the rival has said FIGHT and waits (the ribbon's RIVAL READY).
     func previewRivalReady() { rivalReady = true }
+    /// Pictures only: I have said FIGHT and the rival has not (the rival's CHOOSING tag).
+    func previewRivalChooses() {
+        rivalReady = false
+        awaitingRival = true
+    }
     private let appState: AppState
     private let attackerCharacterId: String
     private let defenderCharacterId: String
