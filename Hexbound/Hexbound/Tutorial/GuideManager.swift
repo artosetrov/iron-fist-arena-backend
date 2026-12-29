@@ -20,6 +20,8 @@ import SwiftUI
 //   or by an event the game fires (`GuideManager.shared.fire(.rerolled)`).
 // - Progress is saved per hero; a killed app resumes at the step that opens
 //   the current part (the Arena for the fight, the shop for the shop).
+// - Settings → Game plays it again (`replay`, 2026-12-29): the same steps, all
+//   soft, so a seasoned hero can leave at any moment. Nothing of it is saved.
 
 enum GuideEvent: String {
     case diceLanded
@@ -114,7 +116,9 @@ final class GuideManager {
     @ObservationIgnored var battleProvider: (@MainActor () -> GuideBattleContext?)?
     @ObservationIgnored private var heroId: String?
 
-    let steps: [GuideStep] = GuideScript.chapterOne
+    private(set) var steps: [GuideStep] = GuideScript.chapterOne
+    /// Asked for in Settings, by a hero who has been through it or skipped it.
+    private(set) var isReplay = false
 
     private init() {}
 
@@ -135,7 +139,13 @@ final class GuideManager {
     }
 
     /// The hub map brings this building to the middle of the screen.
-    var hubFocus: String? { current?.anchor == GuideAnchorID.hubArena ? "arena" : nil }
+    var hubFocus: String? {
+        switch current?.anchor {
+        case GuideAnchorID.hubArena: "arena"
+        case GuideAnchorID.hubShop: "shop"
+        default: nil
+        }
+    }
 
     // MARK: Anchors
 
@@ -155,6 +165,7 @@ final class GuideManager {
         guard self.heroId != heroId || index == nil else { return }
         self.heroId = heroId
         index = nil
+        useScript(replay: false)
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: doneKey(heroId)) else { return }
         let saved = defaults.object(forKey: stepKey(heroId)) as? Int
@@ -163,10 +174,37 @@ final class GuideManager {
         enterStep()
     }
 
+    /// Settings: chapter I from its first step, whatever the hero has done.
+    func replay(heroId: String) {
+        self.heroId = heroId
+        useScript(replay: true)
+        index = 0
+        enterStep()
+    }
+
+    /// The hero stands in the city again. A replay whose lesson he walked out of
+    /// ends there; left waiting, it would hold back every other hint.
+    func backInCity() {
+        guard isReplay, let step = current, step.screen != GuideAnchorID.hubHero else { return }
+        finish(skipped: true)
+    }
+
+    /// The shop has nothing better that this hero can pay for: a replay ends.
+    func nothingToPick() {
+        guard isReplay, current?.id == GuideScript.shopPick else { return }
+        finish(skipped: false)
+    }
+
     /// Back to the title or another hero.
     func suspend() {
         index = nil
         heroId = nil
+        useScript(replay: false)
+    }
+
+    private func useScript(replay: Bool) {
+        isReplay = replay
+        steps = replay ? GuideScript.chapterOneAgain : GuideScript.chapterOne
     }
 
     func fire(_ event: GuideEvent) {
@@ -174,6 +212,10 @@ final class GuideManager {
         if case .event(let wanted) = step.advance, wanted == event {
             advance()
             return
+        }
+        // A replay blocks nothing: FIGHT can be pressed before its step.
+        if isReplay, event == .fightPressed, let i = index, let wait = position(of: GuideScript.waitBattle), i < wait {
+            jump(to: wait)
         }
         // The fight ended before the lesson did (AUTO, a fast KO): go on to the shop part.
         if event == .battleEnded, let i = index, let wait = position(of: GuideScript.waitBattle), i < wait {
@@ -197,7 +239,7 @@ final class GuideManager {
 
     /// SKIP TIPS: the soft part is over.
     func skipTips() {
-        AnalyticsService.shared.track(.onboardingStep, ["step": .string(current?.id ?? ""), "action": .string("skip")])
+        track(current?.id ?? "", "skip")
         finish(skipped: true)
     }
 
@@ -206,7 +248,7 @@ final class GuideManager {
     private func advance() {
         guard let i = index else { return }
         if let step = current {
-            AnalyticsService.shared.track(.onboardingStep, ["step": .string(step.id), "action": .string("done")])
+            track(step.id, "done")
         }
         jump(to: i + 1)
     }
@@ -232,9 +274,10 @@ final class GuideManager {
         }
         missCount = 0
         guard let i = index, let heroId else { return }
-        UserDefaults.standard.set(i, forKey: stepKey(heroId))
+        // A replay is not taken up again after the app is closed.
+        if !isReplay { UserDefaults.standard.set(i, forKey: stepKey(heroId)) }
         if let step = current, !step.silent {
-            AnalyticsService.shared.track(.onboardingStep, ["step": .string(step.id), "action": .string("shown")])
+            track(step.id, "shown")
         }
     }
 
@@ -253,7 +296,7 @@ final class GuideManager {
     /// lifts and the player is free to walk there.
     func holeUnreachable(stepId: String) {
         guard current?.id == stepId else { return }
-        AnalyticsService.shared.track(.onboardingStep, ["step": .string(stepId), "action": .string("anchor_missing")])
+        track(stepId, "anchor_missing")
         advance()
     }
 
@@ -264,8 +307,16 @@ final class GuideManager {
             // Its merchant used to pop up right over the finished purchase.
             NPCHintManager.shared.markSeen([.arena, .shop], for: heroId)
         }
-        AnalyticsService.shared.track(.onboardingStep, ["step": .string("chapter_1"), "action": .string(skipped ? "skipped" : "complete")])
+        track("chapter_1", skipped ? "skipped" : "complete")
         index = nil
+        useScript(replay: false)
+    }
+
+    /// A replay goes under its own names, or it would spoil the new players' funnel.
+    private func track(_ step: String, _ action: String) {
+        AnalyticsService.shared.track(.onboardingStep, [
+            "step": .string(isReplay ? "again.\(step)" : step), "action": .string(action),
+        ])
     }
 
     private func position(of id: String) -> Int? {
@@ -291,6 +342,7 @@ final class GuideManager {
 enum GuideAnchorID {
     static let hubHero = "hub.hero"
     static let hubArena = "hub.arena"
+    static let hubShop = "hub.shop"
     static let arenaFight = "arena.fight"
     static let battleTable = "battle.table"
     static let battleTray = "battle.tray"
@@ -333,6 +385,8 @@ enum GuideScript {
     static let toArena = "hub.toArena"
     static let waitBattle = "battle.wait"
     static let shopIntro = "shop.intro"
+    static let shopPick = "shop.pick"
+    static let arenaFight = "arena.fight"
 
     static let chapterOne: [GuideStep] = [
         GuideStep(
@@ -358,7 +412,7 @@ enum GuideScript {
             line: { _ in "Fresh meat! Here you fight for gold, glory and a place on the board. Swipe to pick a rival." }
         ),
         GuideStep(
-            id: "arena.fight", speaker: .arena, screen: GuideAnchorID.arenaFight, anchor: GuideAnchorID.arenaFight,
+            id: arenaFight, speaker: .arena, screen: GuideAnchorID.arenaFight, anchor: GuideAnchorID.arenaFight,
             advance: .appears(GuideAnchorID.battleTable),
             line: { _ in "The first one’s free and weak. Tap FIGHT." }
         ),
@@ -399,7 +453,7 @@ enum GuideScript {
             line: { _ in "A new face! Everything here makes you harder to kill. Let me show you what fits your purse." }
         ),
         GuideStep(
-            id: "shop.pick", speaker: .merchant, screen: GuideAnchorID.shopScreen, anchor: GuideAnchorID.shopPick,
+            id: shopPick, speaker: .merchant, screen: GuideAnchorID.shopScreen, anchor: GuideAnchorID.shopPick,
             mode: .soft, advance: .appears(GuideAnchorID.shopBuy),
             line: { _ in "This one beats what you wear, and you can pay for it. Tap it." }
         ),
@@ -409,6 +463,33 @@ enum GuideScript {
             line: { _ in "Green numbers mean you get stronger. One tap buys it and puts it on." }
         ),
     ]
+
+    /// The same chapter from Settings. All of it is soft (SKIP TIPS on every step,
+    /// nothing blocked): the hero may have no stamina, or no wish to fight. The
+    /// rival is no longer "free and weak", and nobody else leads him to the shop.
+    /// Both lines here already have their recordings.
+    static let chapterOneAgain: [GuideStep] = chapterOne.flatMap { original -> [GuideStep] in
+        var step = original
+        step.mode = .soft
+        switch step.id {
+        case arenaFight:
+            step.line = { _ in "Pick a rival. The ring on each card is your win chance — green is safer. Free fights today show up top." }
+            return [step]
+        case shopIntro:
+            return [
+                GuideStep(
+                    id: "hub.toShop", screen: GuideAnchorID.hubHero, anchor: GuideAnchorID.hubShop,
+                    // Its sign hangs under it.
+                    holePad: EdgeInsets(top: 8, leading: 24, bottom: 48, trailing: 24),
+                    mode: .soft, advance: .appears(GuideAnchorID.shopScreen),
+                    line: { _ in "Well done! Now visit the Shop and equip something useful. Even the simplest armor is better than bare skin!" }
+                ),
+                step,
+            ]
+        default:
+            return [step]
+        }
+    }
 
     /// Round 1's two verdicts in words, from the server's preview.
     @MainActor

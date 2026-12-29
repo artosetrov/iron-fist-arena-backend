@@ -520,6 +520,15 @@ final class TutorialManager {
         defaults.set(true, forKey: ftueDismissedKey)
     }
 
+    /// Settings, the tutorial again: trials that were skipped come back with it,
+    /// from the seal they stopped at. Seals already broken don't break again.
+    func restoreTrials() {
+        guard ftueCharacterId != nil, ftueDismissed, !isFTUEComplete else { return }
+        ftueDismissed = false
+        persistFTUE()
+        markSealsSeen()
+    }
+
     private func persistFTUE() {
         defaults.set(Array(ftueCompleted), forKey: ftueDoneKey)
         defaults.set(ftueDismissed, forKey: ftueDismissedKey)
