@@ -43,3 +43,8 @@ Through `iconAsset`: the creation tiles, the hero card in the forge, the race an
 The art is 1.06 of the plate's height and stands on its bottom rim, so about 9 pt climb over the top, inside the row's own gap. Chosen: full light, gold corners. Not chosen: 0.88 of the size, `forgeTileShade`, still readable (before: 60% opacity and half the colour).
 
 Check a new one at 18, 24 and 66 pt before it goes in: it also stands in the hero card's stud, the arena list and the guild's wax seal.
+
+## The bot's eye (`icon-bot-eye`, 2026-12-29)
+Art: "instead of the word an icon from the lore, He Who Remembers himself plays for him"; of three drawings he took the eye in torn lids and asked for a pupil. It stands where a rival is a bot (`BotEye` in `ForgedKit.swift`); a living player wears no sign.
+
+Job `b88b35fa-9749-4cd4-93bd-748b20a05dbe` (nano_banana_3), an edit of `74d1e2b4-e887-482c-9811-46cfcfbd934d` on flat green, style reference `race-face-skeleton`. Cut: `scripts/bot_eye_asset.py`. The pupil is large and plain on purpose: a small one with a pale ring (`ed95703f-a96f-4d9c-bbe6-85fa77ecb602`) turns into a highlight at 16 pt. Not taken: a torn-out eyeball (`06de14d7-fc7a-4e07-9b8c-714602fcf806`) and a crowned one (`3dd678a3-43bc-49ee-9fe3-23ebabdc23c3`), both a blue ball when small.

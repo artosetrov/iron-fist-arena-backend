@@ -168,7 +168,10 @@ private final class LivingLoader: @unchecked Sendable {
         case .slice: return slice(request.name, request.numbers)
         case .boss: return boss(request.name, number: request.numbers.first ?? 1)
         case .picture: return picture("lw-\(world)-\(request.name)")
-        case .shared: return (request.name == "hero" ? hero() : nil) ?? picture("lw-shared-\(request.name)")
+        case .shared:
+            // "hero", "hero-back", "hero-side": his own piece from that side
+            guard request.name.hasPrefix("hero") else { return picture("lw-shared-\(request.name)") }
+            return hero(String(request.name.dropFirst(4))) ?? hero("") ?? picture("lw-shared-hero")
         }
     }
 
@@ -207,9 +210,9 @@ private final class LivingLoader: @unchecked Sendable {
         return found.picture == nil || found.mask == nil ? nil : found
     }
 
-    /// The player's own piece; without one the plain hood from the data sets stands in.
-    private func hero() -> Found? {
-        guard let image = UIImage(named: figurine)?.cgImage, let pixels = LivingPixels(image: image, .colour) else { return nil }
+    /// The player's own piece, from one side; without one the plain hood from the data sets stands in.
+    private func hero(_ side: String) -> Found? {
+        guard let image = UIImage(named: figurine + side)?.cgImage, let pixels = LivingPixels(image: image, .colour) else { return nil }
         return picture(pixels)
     }
 

@@ -641,9 +641,11 @@ struct DiceBattleView: View {
         let player = side == .player
         let profile = player ? vm.attackerProfile : vm.defenderProfile
         let subtitle = (player ? nil : boss).map { _ in "Boss" }
-            ?? profile.map { $0.isBot == true ? "Bot \($0.characterClass.displayName)" : $0.characterClass.displayName }
+            ?? profile?.characterClass.displayName
         return VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS + 2) {
+                BotEye(isBot: profile?.isBot, size: 20)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
                 Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(player ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textDanger)
@@ -655,6 +657,7 @@ struct DiceBattleView: View {
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
                         .fixedSize()
+                        .accessibilityLabel(profile?.isBot == true ? "Bot, \(subtitle)" : subtitle)
                 }
             }
             .frame(height: Self.nameHeight)

@@ -218,12 +218,15 @@ struct LeaderboardRowView: View {
                             .minimumScaleFactor(0.8)
                         if isSelf { LadderYouTag() }
                     }
-                    // In the line, not on a tag: a tag leaves a small phone no room for the name.
-                    (owner + Text(subline))
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.ladderSub)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                    // In the lower line: beside the name it takes a small phone's room for it.
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        if !isSelf, isBot == true { BotEye(isBot: true, size: 20).botEyeSpot() }
+                        Text(subline)
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.ladderSub)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
 
                 Spacer(minLength: 4)
@@ -247,17 +250,13 @@ struct LeaderboardRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(spoken))
         .accessibilityHint(hint)
+        // Narrower than a finger's usual room: the name above it opens the profile.
+        .opensBotEye(isSelf ? nil : isBot, reach: 36)
     }
 
     private var hint: Text {
         if onTap == nil { return Text(isSelf ? "This is you" : "") }
         return isSelf ? Text("Shows your place in the list") : Text("Opens the profile")
-    }
-
-    private var owner: Text {
-        guard !isSelf, let isBot else { return Text("") }
-        return Text(isBot ? "Bot · " : "Player · ")
-            .foregroundStyle(isBot ? DarkFantasyTheme.ladderSub : DarkFantasyTheme.goldBright)
     }
 
     private var subline: String {
@@ -267,7 +266,7 @@ struct LeaderboardRowView: View {
 
     private var spoken: String {
         let at = place.map { "Place \($0)" } ?? "Not ranked yet"
-        return "\(at), \(name)\(isSelf ? "" : OwnerTag.spoken(isBot)), \(subline), \(valueKind.spokenName) \(value)"
+        return "\(at), \(name)\(isSelf ? "" : BotEye.spoken(isBot)), \(subline), \(valueKind.spokenName) \(value)"
     }
 }
 
@@ -362,7 +361,13 @@ struct LeaderboardPodium: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .monospacedDigit()
                     }
-                    if !isMe { OwnerTag(isBot: entry.isBot, height: 22) }
+                    // Its room is kept for all three when one of them is a bot, or
+                    // his portrait would stand higher than the others'.
+                    if entries.prefix(3).contains(where: { $0.isBot == true }) {
+                        BotEye(isBot: isMe ? nil : entry.isBot, size: 26)
+                            .frame(width: 26, height: 26)
+                            .botEyeSpot()
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 4, y: 2)
@@ -371,8 +376,9 @@ struct LeaderboardPodium: View {
             .buttonStyle(.plain)
             .disabled(isMe)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(OwnerTag.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
+            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(BotEye.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
             .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
+            .opensBotEye(isMe ? nil : entry.isBot)
         } else {
             Color.clear.frame(maxWidth: .infinity)
         }

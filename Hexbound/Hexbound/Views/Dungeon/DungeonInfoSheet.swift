@@ -306,14 +306,10 @@ struct DungeonInfoSheet: View {
         bookLink = LoreLink(id: entry)
     }
 
-    /// His page in the Book. The dungeon's page and those of the bosses on the way
-    /// open to whoever asks here, a keeper's stays under wax till the level.
     private func openBook(_ boss: BossInfo) {
         HapticManager.selection()
         SFXManager.shared.play(.uiTap)
-        let entry = boss.bookEntry(in: dungeon.id)
-        if entry == LorePlace.dungeon(dungeon.id).entryId || boss.id != totalBosses { LoreKnown.learn(entry) }
-        bookLink = LoreLink(id: entry)
+        bookLink = boss.askBook(in: dungeon)
     }
 
     /// His own things by name, then what every win pays.

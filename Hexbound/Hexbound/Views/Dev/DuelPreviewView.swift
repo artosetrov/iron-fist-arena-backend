@@ -31,7 +31,7 @@ import SwiftUI
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
-/// `owners`, the same way: BOT and PLAYER on the arena's cards, the duel's, the ladder and a profile.
+/// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -66,6 +66,7 @@ struct DuelPreviewView: View {
     @State private var title: TitlePose?
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
+    @State private var eyePage = false
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -92,6 +93,7 @@ struct DuelPreviewView: View {
                 LoreLibraryView(opening: "arena", openingRule: LoreHowTo.runesStep)
             } else if let diceTab {
                 ScrollView { DiceTabView(vm: diceTab).padding(.vertical, LayoutConstants.spaceMD) }
+                RunePickerHost(vm: diceTab)
             }
             if let bindScreen {
                 NavigationStack {
@@ -109,6 +111,7 @@ struct DuelPreviewView: View {
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if eyePage { LoreLibraryView(opening: BotEye.page) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
             if let curtain {
@@ -156,7 +159,7 @@ struct DuelPreviewView: View {
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("owners") {
-                for page in 0..<3 {
+                for page in 0..<4 {
                     ownerPage = page
                     await wait(4)
                     await hold("owners \(page)")
@@ -169,6 +172,10 @@ struct DuelPreviewView: View {
                     await hold("owners \(id)")
                 }
                 rival = nil
+                // The page is read from the live site.
+                eyePage = true
+                await wait(10)
+                await hold("owners page")
                 return stop("end")
             }
             if Self.scenes.contains("purse-low") {
@@ -233,6 +240,9 @@ struct DuelPreviewView: View {
                 tab.data = Self.diceLoadout(head: nil)
                 diceTab = tab
                 await Self.lateScreen("dice tab")
+                tab.picking = (.attack, 0)
+                await Self.lateScreen("dice rune picker")
+                tab.picking = nil
                 tab.data = Self.diceLoadout(head: "blade")
                 if let rune = tab.data?.rune("blade") { tab.drop(rune, kind: .attack, face: 0) }
                 try? await Task.sleep(for: .milliseconds(400))
@@ -605,7 +615,10 @@ struct DuelPreviewView: View {
          "dice":{"atk":{"runes":[\(blade),null,"wrath",null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":20,"used":\(used),"landChance":\(Double(used) / 6)},
                  "grd":{"runes":[null,null,null,null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":25,"used":0,"landChance":0}},
          "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"nodeKey":"a"},
-                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"}]}
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"},
+                  {"key":"frenzy","name":"Frenzy","desc":"On hit: a second strike at 40%","asset":"rune-warrior-frenzy","die":"atk","tier":"path","owned":false,"nodeKey":"c","nodeName":"Frenzy","nodeCost":3},
+                  {"key":"headsman","name":"Headsman","desc":"Enemy under 40% HP: crit ×2, can’t be blocked","asset":"rune-warrior-headsman","die":"atk","tier":"path","owned":false,"nodeKey":"d","nodeName":"Headsman","nodeCost":3},
+                  {"key":"beast","name":"Beast","desc":"×1.8 to any zone; you take +15% this round","asset":"rune-warrior-beast","die":"atk","tier":"great","owned":false,"nodeKey":"e","nodeName":"Unleash the Beast","nodeCost":5}]}
         """
         return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
     }
@@ -936,17 +949,22 @@ struct DuelPreviewView: View {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
                 Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
             }
-            LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
-                ForEach(rivals) { rival in
-                    if page == 0 {
-                        ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
-                            .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
-                    } else {
-                        DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+            if page == 3, let bot = rivals.first {
+                ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
+                    .padding(.horizontal, LayoutConstants.screenPadding)
+            } else {
+                LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
+                    ForEach(rivals) { rival in
+                        if page == 0 {
+                            ArenaDeckCard(opponent: rival, winChance: 52, isCurrent: true)
+                                .aspectRatio(1 / ArenaDeckCard.aspect, contentMode: .fit)
+                        } else {
+                            DuelStageCard(profile: FighterProfile(opponent: rival), mirrored: true)
+                        }
                     }
                 }
+                .padding(.horizontal, LayoutConstants.screenPadding)
             }
-            .padding(.horizontal, LayoutConstants.screenPadding)
         }
     }
 

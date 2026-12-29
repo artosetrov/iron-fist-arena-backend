@@ -80,6 +80,7 @@ struct LoreLibraryView: View {
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
     @State private var zoneBefore: AmbientZone?
+    @State private var hasNotedZone = false
     /// How far the finger has carried the sheet; it falls back when let go.
     @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.18))) private var pull: CGFloat = 0
     /// Where a sheet that was let go flies; 0 = no sheet in the air.
@@ -169,14 +170,15 @@ struct LoreLibraryView: View {
             model.isStill = reduceMotion
             quests.isStill = reduceMotion
             // Once: back from a place the book has led to, the zone is still that place's.
-            if zoneBefore == nil { zoneBefore = AmbientManager.shared.currentZone }
+            // None is an answer too: a living dungeon has its own sound.
+            if !hasNotedZone { (zoneBefore, hasNotedZone) = (AmbientManager.shared.currentZone, true) }
             AmbientManager.shared.setZone(.library)
             SFXManager.shared.preload([.scrollUnfurl, .waxStamp, .clothRustle])
         }
         .onDisappear {
             LibraryNews.shared.count(for: appState.currentCharacter)
             // Gone to another place already: that one has set its own sound.
-            if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore ?? .hub) }
+            if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore) }
         }
         .onChange(of: reduceMotion) { _, still in
             model.isStill = still
