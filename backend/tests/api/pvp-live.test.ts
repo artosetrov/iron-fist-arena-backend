@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-const { db, prismaMock, auth, forfeit } = vi.hoisted(() => {
+const { db, prismaMock, auth, forfeit, flag } = vi.hoisted(() => {
   const db: {
     match: Record<string, unknown> | null
     heroes: Record<string, Record<string, unknown>>
@@ -52,13 +52,18 @@ const { db, prismaMock, auth, forfeit } = vi.hoisted(() => {
     mailMessage: { findFirst: vi.fn(async () => db.letter) },
     equipmentInventory: { findMany: vi.fn(async (args: { where: { characterId: string } }) => db.gear[args.where.characterId] ?? []) },
   }
-  return { db, prismaMock, auth: { user: 'u1' }, forfeit: vi.fn() }
+  /** The players live duels are open for (the `live_duel` flag, live-flag.ts). */
+  const flag = { open: new Set<string>(['u1', 'u2', 'u3']) }
+  return { db, prismaMock, auth: { user: 'u1' }, forfeit: vi.fn(), flag }
 })
 
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: auth.user })) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
 vi.mock('@/lib/game/pvp-forfeit', () => ({ forfeitMatchNow: forfeit }))
+vi.mock('@/lib/game/feature-flags', () => ({
+  isFeatureOpen: vi.fn(async (key: string, userId: string) => key === 'live_duel' && flag.open.has(userId)),
+}))
 
 import { POST as presence } from '@/app/api/pvp/live/presence/route'
 import { POST as join } from '@/app/api/pvp/live/join/route'
@@ -74,7 +79,9 @@ import { POST as resolveAlone } from '@/app/api/pvp/dice/resolve/route'
 import { createDiceState, rollRound, type DiceState } from '@/lib/game/dice'
 import { createSeededRng } from '@/lib/game/combat'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
-import { FIRST_ROUND_MS, JOIN_MS, openLive, ROUND_MS, SHORT_ROUND_MS } from '@/lib/game/live-duel'
+import {
+  FIRST_ROUND_MS, JOIN_MS, openLive, PRESENCE_EVERY_MS, PRESENCE_SHUT_EVERY_MS, ROUND_MS, SHORT_ROUND_MS,
+} from '@/lib/game/live-duel'
 import { flushAfterResponse } from '@/lib/after-response'
 
 const MATCH = 'live-match'
@@ -116,6 +123,7 @@ beforeEach(() => {
   db.writes = 0
   db.challenges = []
   db.letter = null
+  flag.open = new Set(['u1', 'u2', 'u3'])
   db.gear = {}
   db.heroes = {
     hero: {
@@ -176,6 +184,37 @@ describe('the call', () => {
     // Somebody else's challenge is nobody's business.
     as('u2')
     expect((await post(presence, { character_id: 'rival', watch_challenge: 'c1' })).body.watch).toBeNull()
+  })
+
+  it('rings for nobody while live duels are shut for him: nothing is read, and the app is told to ask rarely', async () => {
+    flag.open = new Set(['u1'])
+    as('u2')
+    const shut = await post(presence, { character_id: 'rival' })
+    expect(shut.status).toBe(200)
+    expect(shut.body).toEqual({ calls: [], watch: null, every_ms: PRESENCE_SHUT_EVERY_MS })
+    expect(PRESENCE_SHUT_EVERY_MS).toBeGreaterThan(PRESENCE_EVERY_MS)
+    await flushAfterResponse()
+    expect(prismaMock.character.findUnique).not.toHaveBeenCalled()
+    expect(prismaMock.pvpMatch.findMany).not.toHaveBeenCalled()
+    expect(prismaMock.character.update).not.toHaveBeenCalled()
+    // Open for him: the same call rings, at the usual beat.
+    flag.open = new Set(['u1', 'u2'])
+    const open = await post(presence, { character_id: 'rival' })
+    expect(open.body.calls).toHaveLength(1)
+    expect(open.body.every_ms).toBe(PRESENCE_EVERY_MS)
+  })
+
+  it('does not ring for a challenge whose sender live duels are shut for: he gets his answer by letter', async () => {
+    db.match = null
+    db.challenges = [{
+      id: 'c1', status: 'pending', createdAt: new Date(T0 - 5_000), expiresAt: new Date(T0 + 3_600_000),
+      challenger: { ...db.heroes.hero }, challengerId: 'hero', matchId: null, defender: { lastActiveAt: new Date(T0) },
+    }]
+    flag.open = new Set(['u2'])
+    as('u2')
+    expect((await post(presence, { character_id: 'rival' })).body.calls).toEqual([])
+    flag.open = new Set(['u1', 'u2'])
+    expect((await post(presence, { character_id: 'rival' })).body.calls).toHaveLength(1)
   })
 
   it('marks the hero online, and not on every call', async () => {

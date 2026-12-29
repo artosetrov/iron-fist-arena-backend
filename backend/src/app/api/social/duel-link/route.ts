@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { isReferralCodeLike, normalizeReferralCode } from '@/lib/game/tutorial'
 import { isOnline } from '@/lib/game/live-presence'
+import { liveDuelsOpenForBoth } from '@/lib/game/live-flag'
 
 /**
  * GET /api/social/duel-link?code=ABCD2345 — whose duel link this is.
@@ -47,7 +48,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       hero: {
         ...card, id: hero.id, max_hp: hero.maxHp, is_own: hero.userId === user.id,
-        online: isOnline(hero.lastActiveAt, Date.now()),
+        // False while live duels are shut for either of them (live-flag.ts).
+        online: isOnline(hero.lastActiveAt, Date.now()) && (await liveDuelsOpenForBoth(user.id, hero.userId)),
       },
     })
   } catch (error) {

@@ -5,8 +5,9 @@ import { rateLimit } from '@/lib/rate-limit'
 import { afterResponse } from '@/lib/after-response'
 import type { DiceState } from '@/lib/game/dice'
 import {
-  challengeRings, isOnline, JOIN_MS, PRESENCE_EVERY_MS, PRESENCE_WRITE_MS, RING_MS, tableWaits,
+  challengeRings, isOnline, JOIN_MS, PRESENCE_EVERY_MS, PRESENCE_SHUT_EVERY_MS, PRESENCE_WRITE_MS, RING_MS, tableWaits,
 } from '@/lib/game/live-duel'
+import { liveDuelsOpen } from '@/lib/game/live-flag'
 import { FRIENDLY_MATCH_TYPE } from '@/lib/game/friendly-duel'
 
 const RIVAL = {
@@ -40,6 +41,9 @@ const card = (hero: Rival) => ({
  *   watch — a challenge he sent and waits on: its status, the duel once it is
  *     open, and whether the one he called is still in the game.
  *   every_ms — when to call again.
+ *
+ * While live duels are shut for the caller (live-flag.ts) nothing rings and
+ * nothing is read or written: `{ calls: [], watch: null }` and a long `every_ms`.
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -54,6 +58,12 @@ export async function POST(req: NextRequest) {
     const watchId = typeof body?.watch_challenge === 'string' && body.watch_challenge.length > 0 ? body.watch_challenge : null
     if (typeof characterId !== 'string') {
       return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
+    }
+
+    // Shut for him: nobody can call him and he can call nobody. The app is told
+    // to ask rarely, only to learn when that changes.
+    if (!(await liveDuelsOpen(user.id))) {
+      return NextResponse.json({ calls: [], watch: null, every_ms: PRESENCE_SHUT_EVERY_MS })
     }
 
     const hero = await prisma.character.findUnique({
@@ -95,7 +105,7 @@ export async function POST(req: NextRequest) {
         },
         select: {
           id: true, status: true, createdAt: true, expiresAt: true,
-          challenger: { select: { ...RIVAL, lastActiveAt: true } },
+          challenger: { select: { ...RIVAL, lastActiveAt: true, userId: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 3,
@@ -124,6 +134,8 @@ export async function POST(req: NextRequest) {
     }
     for (const challenge of challenges) {
       if (!challengeRings(challenge, challenge.challenger.lastActiveAt, now)) continue
+      // A live duel takes two: a sender it is shut for gets his answer by letter.
+      if (!(await liveDuelsOpen(challenge.challenger.userId))) continue
       calls.push({
         id: challenge.id,
         type: 'challenge',

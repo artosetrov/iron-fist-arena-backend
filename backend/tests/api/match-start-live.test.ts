@@ -5,7 +5,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-const { prismaMock, made, rival } = vi.hoisted(() => {
+const { prismaMock, made, rival, flag } = vi.hoisted(() => {
+  /** The players live duels are open for (the `live_duel` flag, live-flag.ts). */
+  const flag = { open: new Set<string>(['u1', 'u2']) }
   const made: { data: Record<string, unknown> | null } = { data: null }
   /** When the rival's app last said "I am here". */
   const rival: { seen: Date | null } = { seen: new Date() }
@@ -27,6 +29,7 @@ const { prismaMock, made, rival } = vi.hoisted(() => {
   return {
     made,
     rival,
+    flag,
     prismaMock: {
       character: {
         findFirst: vi.fn(async () => ({ id: 'c1' })),
@@ -42,8 +45,11 @@ const { prismaMock, made, rival } = vi.hoisted(() => {
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'u1' })) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
-// Courage (a ranked duel's own rule) stays shut here.
-vi.mock('@/lib/game/feature-flags', () => ({ isKillSwitchOn: vi.fn(async () => true), isFeatureOpen: vi.fn(async () => false) }))
+// Courage (a ranked duel's own rule) stays shut here; live duels are open for whoever `flag` names.
+vi.mock('@/lib/game/feature-flags', () => ({
+  isKillSwitchOn: vi.fn(async () => true),
+  isFeatureOpen: vi.fn(async (key: string, userId: string) => key === 'live_duel' && flag.open.has(userId)),
+}))
 vi.mock('@/lib/game/guest-bind', () => ({ refuseWalledGuest: vi.fn(async () => null) }))
 vi.mock('@/lib/game/pvp-forfeit', () => ({ forfeitAbandonedMatches: vi.fn() }))
 vi.mock('@/lib/game/blocks', () => ({ isBlockedPair: vi.fn(async () => false) }))
@@ -73,7 +79,8 @@ const start = async (extra: object = {}) => {
     method: 'POST',
     body: JSON.stringify({ character_id: 'c1', opponent_id: 'c2', opponent_type: 'pvp', friend_code: 'MORA2345', ...extra }),
   }))
-  const row: Record<string, unknown> | null = made.data
+  // `made.data = null` above narrows it to null for the compiler; the route fills it in between.
+  const row = made.data as Record<string, unknown> | null
   return {
     status: res.status,
     body: await res.json(),
@@ -86,6 +93,7 @@ describe('POST /api/pvp/match/start with live: true', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     rival.seen = new Date()
+    flag.open = new Set(['u1', 'u2'])
   })
 
   it('opens the same friendly duel and keeps a chair for the rival', async () => {
@@ -113,6 +121,18 @@ describe('POST /api/pvp/match/start with live: true', () => {
     expect(got.dice?.live).toBeUndefined()
     expect(got.body.live).toBeUndefined()
     expect((got.row?.interactiveTimeoutAt as Date).getTime()).toBeLessThan(Date.now() + LIVE_MATCH_TIMEOUT_MS)
+  })
+
+  it('keeps no chair while live duels are shut for either of the two: the duel is the one it always was', async () => {
+    for (const open of [[], ['u1'], ['u2']]) {
+      flag.open = new Set(open)
+      const got = await start({ live: true })
+      expect(got.status, JSON.stringify(got.body)).toBe(200)
+      expect(got.row?.matchType).toBe('friendly')
+      expect(got.dice?.live, `open for ${open.join(' ') || 'nobody'}`).toBeUndefined()
+      expect(got.body.live).toBeUndefined()
+      expect((got.row?.interactiveTimeoutAt as Date).getTime()).toBeLessThan(Date.now() + LIVE_MATCH_TIMEOUT_MS)
+    }
   })
 
   it('keeps no chair for a rival who is not in the game: his shadow fights at once', async () => {

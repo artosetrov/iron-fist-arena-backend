@@ -40,6 +40,7 @@ import { afterResponse } from '@/lib/after-response'
 import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
 import { LIVE_MATCH_TIMEOUT_MS, liveInfo, liveView, openLive } from '@/lib/game/live-duel'
 import { isOnline } from '@/lib/game/live-presence'
+import { liveDuelsOpenForBoth } from '@/lib/game/live-flag'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
@@ -282,7 +283,10 @@ export async function POST(req: NextRequest) {
     }
     // A chair is kept only for somebody who is in the game right now: nobody
     // waits half a minute for a hero whose app is shut.
+    // And only between two players live duels are open for (live-flag.ts): shut,
+    // the duel is the one it always was.
     const wantsLive = asksLive && !!found && isOnline(found.lastActiveAt, Date.now())
+      && (await liveDuelsOpenForBoth(user.id, found.userId))
     if (defender && sameOwner(attacker, defender)) {
       console.warn(`[pvp] self-farm blocked on match start: user ${user.id}, ${character_id} vs ${opponent_id}`)
       return selfFarmResponse()
