@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.7 (2026-12-29) — R6.9: a boss pays by his level and his depth, R14.5: a drop fits the hero and what he beat. 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -156,7 +156,7 @@ What lies in a slain boss's room (`lib/game/dungeon-room.ts`):
 | Thing | Holds | Every lap? |
 |---|---|---|
 | The boss's grave | Half of his gold, and the roll for his trophy | yes |
-| Chest | Random gear at the old `drop_chances.*` average: none, one or two; without any, 1/5 of the floor's gold | yes |
+| Chest | Random gear at the old `drop_chances.*` average: none, one or two; without a piece of gear (empty, or only a shard), 1/5 of the boss's gold | yes |
 | Sack | The other half of his gold | the hero's first time only |
 | Crystal (bosses 3, 6, 10) | 1 gem | once per account |
 
@@ -171,6 +171,24 @@ Hidden on the way (`lib/game/dungeon-finds.ts`), one thing at each place, seen o
 A repeated lap's finds are 7% of what waking the dungeon costs.
 
 A lap without a trophy the hero has never had adds 5 points to its chance on the next lap. The sheet that wakes a dungeon shows the chance as it is now.
+
+### R6.9 — A boss pays by his level and his depth
+A dungeon boss pays a share of **an arena win at the boss's own level**, gold and XP alike: 0.4 for the first boss of a dungeon, 1.0 for the last, a straight line between (`DUNGEON_PAY`, live as `dungeon_pay.*`; `lib/game/dungeon-pay.ts`). A world beast pays like the last boss of a dungeon of its level. Laps (R6.6), Charisma and Premium go on top as before.
+
+Until 2026-12-29 every boss of every dungeon paid `30 + 10 × floor` gold and `20 + 8 × floor` XP, whatever his level: the Lava Crawler of level 20 paid 40 gold where an arena win paid 264 and the repair after him cost about 190. The table lived in three routes, a simulator and the app.
+
+| Dungeon, first lap (20 stamina) | Gold before | Gold now | XP before | XP now |
+|---|---|---|---|---|
+| Training Camp (L1–10) | 850 | 1,271 | 640 | 1,271 |
+| Desecrated Catacombs (L10–20) | 850 | 1,655 | 640 | 1,655 |
+| Volcanic Forge (L20–30) | 850 | 2,076 | 640 | 2,076 |
+| Frozen Abyss (L40–44) | 850 | 2,785 | 640 | 2,785 |
+| Shadow Realm (L50) | 850 | 3,108 | 640 | 3,108 |
+
+- The first share is 0.4 and not more because of R6.6: a repeated lap, every fight won and every piece sold, pays 0.39–0.98 of what the arena does per stamina (`scripts/simulate-dungeon-loot.ts`, checked by `tests/lib/item-lore.test.ts`). At 0.5 the last dungeon passed the arena.
+- A first lap is once per dungeon and hero: ten of them are about 25,000 XP of the 165,000 a hero needs for level 50.
+- The app shows the server's numbers (`doors` of `/dungeons/list`, `gold` and `xp` of `/world/beasts`) and counts nothing itself.
+- No boss pays less than he did (`tests/lib/dungeon-pay.test.ts`).
 
 ### R6.7 — A day's reward is the account's
 Gold and gems live on the account, so whatever pays them once or a few times a UTC day is counted on the account and remembered by it, never by the hero who took it (`lib/game/account-day.ts`, 2026-12-28):
@@ -418,6 +436,29 @@ mid-rewrite (GOLD_MINE_REDESIGN_2026-10-16), so retarget them there.
 
 A higher rarity must always feel like an upgrade over a lower one. An unlucky epic must not roll below an average rare. Implementation: clamp roll to `floor × maxStatForLevel` after RNG.
 
+### R14.5 — A drop fits the hero and what he beat
+The random gear of a fight (`lib/game/loot.ts`, rules in `lib/game/loot-fit.ts`) is taken:
+
+- **from the levels around him and the monster**: no more than 6 under the lower of the hero's level and the monster's, no more than 2 above it. A boss far under the hero drops that boss's gear, not the hero's;
+- **against the slot it would take**, not against worn gear of its own kind (`lib/game/equip-slots.ts`: a necklace hangs where an amulet does, an accessory goes to the off-hand a relic takes, a ring has two fingers). A found piece must reach 0.9 of the worn one's power; an empty slot takes anything;
+- **weighed for his class**: another class's attack stat (STR, AGI or INT) counts for a quarter;
+- **with a pity lift to epic at most**: 5 empty drops in a row lift the next one's rarity by one step, 10 by two. A legendary comes only from the roll of R14.1.
+
+What does not fit becomes a shard. A boss chest that holds no gear (empty, or only a shard) pays its gold part (R6.6).
+
+Until 2026-12-29 a hero in a necklace "wore no amulet", and with twelve kinds of gear for eleven slots every hero had two such kinds: nearly every drop was a level 1–5 piece for one of them (a Copper Chain from the Lich King of level 20). In the gear of his level, of 20,000 drops (`npm run sim:loot`):
+
+| Hero | A piece far under his level: before → now | A piece better than the worn one: before → now | Legendary: before → now | Shard: before → now |
+|---|---|---|---|---|
+| Level 14 | 93% → 0 | 4.0% → 8.0% | 1.7% → 1.6% | 0 → 86% |
+| Level 20 | 93% → 0 | 4.5% → 11.3% | 2.1% → 1.8% | 0 → 82% |
+| Level 30 | 98% → 0 | 2.6% → 2.7% | 2.4% → 2.7% | 0 → 97% |
+| Level 50 | 99% → 0 | 2.4% → 2.5% | 3.4% → 3.5% | 0 → 97% |
+
+A warrior; the other classes are within a point. A drop sold brings 109–159 gold on average at levels 14–20 (132–158 before) and 90–235 from 30 on (202–319 before): the junk that was sold is gone, and the chest's gold part and R6.9 pay more than that back.
+
+**Open (Art's decision).** The catalog drops no rares at levels 11–15 and 21–50 and no epics from 26, so most rolls find nothing of the hero's level; and nothing in the game spends shards yet. Either the catalog gets those pieces or shards get a use.
+
 ### R14.3 — Sell prices
 | Rarity | Sell price (gold) |
 |---|---|
@@ -620,6 +661,7 @@ Quick reference for code reviewers:
 | R6.2 | `WIN_STREAK_BONUSES` |
 | R6.3 | `LOSS_STREAK_BONUSES`, `FREE_REMATCH` |
 | R6.6 | `DUNGEON_LAPS` |
+| R6.9 | `DUNGEON_PAY` (`dungeon-pay.ts`) |
 | R6.7 | `ACCOUNT_DAY`, `ACCOUNT_USES` (`account-day.ts`), `HERO_SLOTS`, `HEROES_A_DAY` (`hero-slots.ts`) |
 | R7.1 | `REPAIR_COSTS`, `repairCost()` |
 | R7.2 | `UPGRADE_COSTS`, `upgradeCost()` |
@@ -635,6 +677,7 @@ Quick reference for code reviewers:
 | R25 | `KNOT`, `purseGold()` (`face-door.ts`) |
 | R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |
+| R14.5 | `LOOT_LEVEL_BAND`, `GEAR_AWARE_ALPHA`, `OFF_CLASS_ATTACK` (`loot-fit.ts`), `ITEM_TYPE_TO_SLOTS` (`equip-slots.ts`) |
 | R14.3 | item sell prices (in `loot.ts` / `item-balance.ts`) |
 | R6.1, R15 | `tutorial.ts` (`REFERRAL_BONUS`), `daily-login.ts` |
 

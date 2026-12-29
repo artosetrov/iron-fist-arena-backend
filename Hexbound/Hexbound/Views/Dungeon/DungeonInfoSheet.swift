@@ -319,9 +319,9 @@ struct DungeonInfoSheet: View {
             if let nest = boss.nest { nestRow(nest) }
             if let held = boss.finger { fingerRow(held) }
             HStack(spacing: LayoutConstants.spaceSM) {
-                payout(icon: "icon-gold", text: LootPreview.bossGold(floor: boss.id), spoken: "gold")
+                payout(icon: "icon-gold", text: LootPreview.bossGold(boss), spoken: "gold")
                 Spacer(minLength: 0)
-                payout(icon: "icon-xp", text: LootPreview.bossXP(floor: boss.id) + " XP", spoken: "")
+                payout(icon: "icon-xp", text: LootPreview.bossXP(boss) + " XP", spoken: "")
                 Spacer(minLength: 0)
                 if let gear = boss.randomGear {
                     Button { open(gear) } label: {

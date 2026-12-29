@@ -2,7 +2,8 @@
 // dungeon-room.ts — what lies in a slain boss's room (Art, 2026-12-25)
 //
 //   grave  half of the boss's gold and his trophy, every lap
-//   chest  random gear, every lap: none, one or two; without any, some gold
+//   chest  random gear, every lap: none, one or two; without a piece of gear
+//          (empty, or only a shard) some gold
 //   sack   the other half of the gold, only the first time
 //   gems   one crystal at three bosses of a dungeon, once per account
 //
@@ -30,7 +31,7 @@ export function chestCount(roll: number, chance: number, two: number): 0 | 1 | 2
 export async function openChest(
   prisma: PrismaClient,
   hero: { id: string; level: number; luk: number },
-  chest: { difficulty: string; isFinal: boolean },
+  chest: { difficulty: string; isFinal: boolean; bossLevel?: number | null },
   laps: { CHEST_TWO: number; CHEST_TWO_FINAL: number },
   rng: () => number = Math.random,
 ): Promise<LootResponseItem[]> {
@@ -39,7 +40,9 @@ export async function openChest(
   const items: LootResponseItem[] = []
   // One after the other: the second must see the slot the first has taken.
   for (let i = 0; i < count; i++) {
-    const item = await persistCertainLoot(prisma, hero.id, hero.level)
+    // Gear from the levels around the boss and the hero (loot-fit.ts): a boss
+    // far under him drops nothing he would wear.
+    const item = await persistCertainLoot(prisma, hero.id, hero.level, chest.bossLevel)
     if (item) items.push(item)
   }
   return items
@@ -50,3 +53,6 @@ export function splitGold(gold: number, hasSack: boolean): { grave: number; sack
   const sack = hasSack ? Math.floor(gold / 2) : 0
   return { grave: gold - sack, sack }
 }
+
+/** Whether the chest held gear. A shard is not gear: the chest's gold lies under it. */
+export const chestHasGear = (items: LootResponseItem[]): boolean => items.some((item) => item.type !== 'shard')
