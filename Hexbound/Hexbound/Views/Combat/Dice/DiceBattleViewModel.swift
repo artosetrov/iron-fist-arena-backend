@@ -58,6 +58,8 @@ final class DiceBattleViewModel {
         let side: DuelSide
         /// The class emblem for the zone the guard die covers.
         let emblem: String
+        /// The shield of the defender's class.
+        let art: GuardShieldArt
         var stage: Stage
     }
 
@@ -151,6 +153,8 @@ final class DiceBattleViewModel {
     var playerFocus: Int = 0
     var enemyFocus: Int = 0
     var focusMax: Int = 5
+    /// Focus won with every socket already taken, counted per side: the full row flares.
+    private(set) var focusBrims: [DuelSide: Int] = [:]
 
     var chipP = Chip(text: "—", style: .wait)
     var chipO = Chip(text: "—", style: .wait)
@@ -1256,6 +1260,15 @@ final class DiceBattleViewModel {
 
     // MARK: - Event playback
 
+    #if DEBUG
+    /// Made-up events for `DuelPreviewView`, played like the server's.
+    func previewPlay(_ json: String) async {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do { await play(try decoder.decode([DiceEvent].self, from: Data(json.utf8))) } catch { print("[duel] \(error)") }
+    }
+    #endif
+
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
         for (index, e) in events.enumerated() {
@@ -1298,10 +1311,18 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
+                // Both dice on one zone. They light up, and the crystal falls into its
+                // socket beside the name (`FocusPipsView`): no words over the portrait.
                 let mine = e.side == "p"
+                let before = mine ? playerFocus : enemyFocus
+                pulse(mine ? .pa : .oa)
+                pulse(mine ? .pd : .od)
                 if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }
-                popup(text: "+1 ◆ Stance", color: DarkFantasyTheme.goldBright, crit: false, onEnemy: !mine)
-                try? await Task.sleep(for: .seconds(0.4 * sm))
+                if (e.focus ?? before) <= before { focusBrims[mine ? .player : .enemy, default: 0] += 1 }
+                try? await Task.sleep(for: .seconds(MotionConstants.focusDrop * sm))
+                SFXManager.shared.play(.armorClink)
+                if mine { HapticManager.light() }
+                try? await Task.sleep(for: .seconds(MotionConstants.fast * sm))
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
@@ -1497,7 +1518,9 @@ final class DiceBattleViewModel {
 
         // 1. Guard die → shield.
         await table.raiseGuard(against: slot, to: target)
-        strikeShield = StrikeShield(side: defender, emblem: diceLook(guardSlot).emblemAsset(zone), stage: .up)
+        let look = diceLook(guardSlot)
+        strikeShield = StrikeShield(side: defender, emblem: look.emblemAsset(zone),
+                                    art: GuardShieldArt(look.characterClass), stage: .up)
         SFXManager.shared.play(.combatShield)
         try? await Task.sleep(for: .seconds(0.2 * sm))
 

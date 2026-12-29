@@ -89,7 +89,7 @@ struct DiceStrikeFXOverlay: View {
             DiceStatusTintView(state: side == .player ? vm.match?.p : vm.match?.o)
             DiceStrikeMarksView(marks: vm.strikeMarks[side] ?? [], width: width)
             if let shield = vm.strikeShield, shield.side == side {
-                DiceShieldFXView(shield: shield, width: width * 0.66)
+                DiceShieldFXView(shield: shield, width: width * shield.art.span)
                     .id(shield.id)
             }
             ForEach(vm.splats.filter { $0.side == side }) { splat in
@@ -102,7 +102,34 @@ struct DiceStrikeFXOverlay: View {
     }
 }
 
-/// The guard die as a painted heater shield (`duel-shield`): it slams down
+/// What a class raises against a blow (Art, 2026-12-29: "different shields for different
+/// classes, and bigger"): a spiked round shield, a tower shield, a ward of violet crystal,
+/// crossed daggers over a buckler and a torn cloak. One place for the picture and its measures.
+struct GuardShieldArt: Equatable {
+    let imageName: String
+    /// Height ÷ width of the picture.
+    let aspect: CGFloat
+    /// Width as a share of the portrait's.
+    let span: CGFloat
+    /// The zone's emblem on the quiet field, a share of the shield's width.
+    let emblem: CGFloat
+
+    init(_ characterClass: CharacterClass) {
+        imageName = "duel-shield-\(characterClass.rawValue)"
+        let measures: (aspect: CGFloat, span: CGFloat, emblem: CGFloat)
+        switch characterClass {
+        case .warrior: measures = (1, 1.27, 0.54)
+        case .tank: measures = (564 / 354, 1.02, 0.72)
+        case .mage: measures = (480 / 378, 1.12, 0.6)
+        case .rogue: measures = (462 / 516, 1.5, 0.3)
+        }
+        aspect = measures.aspect
+        span = measures.span
+        emblem = measures.emblem
+    }
+}
+
+/// The guard die as its owner's painted shield (`GuardShieldArt`): it slams down
 /// onto the portrait, rings with sparks and a dent of cracks on a block, and
 /// when the strike goes through it cracks white-hot and bursts into iron and
 /// enamel shards that tumble away under gravity (Art, 2026-12-21: "классный
@@ -116,13 +143,13 @@ struct DiceShieldFXView: View {
     @State private var clangAt: Date?
     @State private var breakAt: Date?
 
-    private var height: CGFloat { width * DiceShieldShatter.aspect }
+    private var height: CGFloat { width * shield.art.aspect }
 
     var body: some View {
         ZStack {
             // Whole shield — until it breaks.
             if breakAt == nil {
-                DiceShieldFace(emblem: shield.emblem, width: width)
+                DiceShieldFace(art: shield.art, emblem: shield.emblem, width: width)
                     .overlay {
                         if let clangAt {
                             DiceShieldClang(start: clangAt, width: width)
@@ -155,8 +182,8 @@ struct DiceShieldFXView: View {
                     .animation(.spring(response: 0.2, dampingFraction: 0.6), value: landed)
                     .animation(.easeOut(duration: 0.3), value: shield.stage)
             } else if let breakAt {
-                DiceShieldShatter(emblem: shield.emblem, width: width, start: breakAt, calm: reduceMotion)
-                    .frame(width: width * 3.4, height: height * 3.2)
+                DiceShieldShatter(art: shield.art, emblem: shield.emblem, width: width, start: breakAt, calm: reduceMotion)
+                    .frame(width: width * 3, height: height * 2.8)
             }
         }
         .frame(width: width, height: height)
@@ -176,20 +203,20 @@ struct DiceShieldFXView: View {
 
 /// The painted shield with the guard die's class emblem set on its field.
 private struct DiceShieldFace: View {
+    let art: GuardShieldArt
     let emblem: String
     let width: CGFloat
 
     var body: some View {
-        Image("duel-shield")
+        Image(art.imageName)
             .resizable()
             .interpolation(.high)
-            .frame(width: width, height: width * DiceShieldShatter.aspect)
+            .frame(width: width, height: width * art.aspect)
             .overlay {
                 Image(emblem)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: width * 0.66)
-                    .offset(y: -width * 0.04)
+                    .frame(width: width * art.emblem)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 1.5, y: 1.5)
             }
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 6, y: 4)
@@ -277,9 +304,9 @@ private struct DiceShieldClang: View {
 /// — cut radially and in rings around the point of impact — fly outward,
 /// spin and fall, with a flash and a spray of sparks. ~1 s.
 struct DiceShieldShatter: View {
-    static let aspect: CGFloat = 1.14
     static let duration: Double = 1.1
 
+    let art: GuardShieldArt
     let emblem: String
     let width: CGFloat
     let start: Date
@@ -293,7 +320,8 @@ struct DiceShieldShatter: View {
 
     private let shards: [Shard]
 
-    init(emblem: String, width: CGFloat, start: Date, calm: Bool = false) {
+    init(art: GuardShieldArt, emblem: String, width: CGFloat, start: Date, calm: Bool = false) {
+        self.art = art
         self.emblem = emblem
         self.width = width
         self.start = start
@@ -314,7 +342,7 @@ struct DiceShieldShatter: View {
                 let rIn = rings[r] * wobble(r), rOut = rings[r + 1] * wobble(r + 1)
                 func pt(_ a: Double, _ rad: Double) -> CGPoint {
                     let dx: Double = Foundation.cos(a) * rad
-                    let dy: Double = Foundation.sin(a) * rad * Double(Self.aspect) * 0.86
+                    let dy: Double = Foundation.sin(a) * rad
                     return CGPoint(x: Double(impact.x) + dx, y: Double(impact.y) + dy)
                 }
                 var poly: [CGPoint] = []
@@ -341,7 +369,7 @@ struct DiceShieldShatter: View {
             Canvas { context, size in
                 draw(t: t, in: &context, size: size)
             } symbols: {
-                DiceShieldFace(emblem: emblem, width: width)
+                DiceShieldFace(art: art, emblem: emblem, width: width)
                     .tag(0)
             }
         }
@@ -351,7 +379,7 @@ struct DiceShieldShatter: View {
 
     private func draw(t: Double, in context: inout GraphicsContext, size: CGSize) {
         guard t < Self.duration, let face = context.resolveSymbol(id: 0) else { return }
-        let w = width, h = width * Self.aspect
+        let w = width, h = width * art.aspect
         let origin = CGPoint(x: (size.width - w) / 2, y: (size.height - h) / 2)
         func world(_ u: CGPoint) -> CGPoint { CGPoint(x: origin.x + u.x * w, y: origin.y + u.y * h) }
         let impact = world(CGPoint(x: 0.5, y: 0.42))

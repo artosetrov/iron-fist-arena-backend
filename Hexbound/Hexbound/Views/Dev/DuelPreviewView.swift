@@ -8,6 +8,8 @@ import SwiftUI
 ///
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
+/// `guards-one`, `guards-two`: Stance's crystal falls into its socket (then into a full row),
+/// and every class's shield: a block, then a blow that breaks it.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -783,6 +785,8 @@ struct DuelPreviewView: View {
         var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
                                    characterClass: name == "broken" ? .tank : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
+        if name == "guards-one" { hero.characterClass = .warrior; rival.characterClass = .tank }
+        if name == "guards-two" { hero.characterClass = .rogue }
         // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
         hero.hall = halls?.0
@@ -830,6 +834,9 @@ struct DuelPreviewView: View {
         } else if name == "crowd" {
             await wait(0.6)
             await crowd(model)
+        } else if name.hasPrefix("guards") {
+            await wait(0.6)
+            await guards(name, model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
@@ -1074,6 +1081,27 @@ struct DuelPreviewView: View {
     }
 
     /// The blows themselves need the server; the stands do not.
+    private func guards(_ name: String, _ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        let hp = #""hp":{"p":180,"o":170}"#
+        func stance(_ side: String, _ focus: Int) -> String { #"{"t":"stance","side":"\#(side)","focus":\#(focus),\#(hp)}"# }
+        func blow(_ from: String, _ out: String) -> String {
+            #"{"t":"strike","from":"\#(from)","die":"a","out":"\#(out)","dmg":\#(out == "blocked" ? 0 : 24),"zone":"chest","guard":"chest","opens":false,"halved":false,"runes":[],"heal":0,\#(hp)}"#
+        }
+        await wait(2)
+        stop("\(name) fall")
+        await model.previewPlay("[\(stance("p", 2)),\(stance("o", 5))]")
+        await wait(1.2)
+        // The rival's row is full now: it flares.
+        await model.previewPlay("[\(stance("o", 5)),\(stance("p", 3))]")
+        await wait(8)
+        stop("\(name) blows")
+        await model.previewPlay("[\(blow("p", "blocked")),\(blow("o", "blocked"))]")
+        await wait(0.5)
+        await model.previewPlay("[\(blow("p", "hit")),\(blow("o", "hit"))]")
+        await wait(12)
+    }
+
     private func crowd(_ model: DiceBattleViewModel) async {
         model.clockPaused = true
         for (side, name) in [(DuelSide.player, "yours"), (.enemy, "theirs")] {
