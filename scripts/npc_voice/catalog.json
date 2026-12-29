@@ -4203,24 +4203,6 @@
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
-  "id": "npc_narrator_a472a57b",
-  "speaker": "narrator",
-  "text": "The Remembering. Only the Church still says ‘god’ in this city.",
-  "key": "therememberingonlythechurchstillsaysgodinthiscity",
-  "source": "city",
-  "tts": "The Remembering. Only the Church still says 'god' in this city.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_a472a57b_ru",
-  "speaker": "narrator",
-  "text": "The Remembering. Only the Church still says ‘god’ in this city.",
-  "key": "ru:therememberingonlythechurchstillsaysgodinthiscity",
-  "source": "city:ru",
-  "tts": "Тот, Кто Помнит. Слово «бог» в городе говорит только Церковь.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
   "id": "npc_narrator_385ff773",
   "speaker": "narrator",
   "text": "What he took from each people.",

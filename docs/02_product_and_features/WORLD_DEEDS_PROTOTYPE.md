@@ -210,7 +210,7 @@ Art: "the mini-games must get harder, say ten levels". Every place but the Lante
 - Not a wager: a go costs stamina at most. What the page calls the stake (the Bridge Camp) is a share of the pay
   that is still to come, never the hero's own gold. `review_information/notes.txt` says so to App Review: keep it true.
 - The page promises nothing the game does not keep: in the app the lantern says nothing of an extra cache in the
-  dungeons and the sword nothing of the Church's barrel (both are the standalone prototype's). What the pool shows
+  dungeons and the sword nothing of the king's barrel (both are the standalone prototype's). What the pool shows
   of the wreck's lock does work: the page remembers it.
 - The app's music keeps playing; the page adds its own effects and air.
 - The page has no sound switch in the app: `HX_EMBED.silent` says whether the game's effects are off (`WorldDeedView`).

@@ -128,7 +128,7 @@
       sw.classList.add('shake'); ctx.after(() => sw.classList.remove('shake'), 340);
       ctx.info(['Мимо. Он даже не заметил.', 'Дрогнул.', 'Пошёл! Нет. Показалось.'][q] + ' Рывков: ' + pulls + ' из 3.');
       t0 = performance.now();
-      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'Не вышел', art: 't-stone', text: 'Его никто не вытащил, и ты не первый, кто так думал. Зарубок на камне прибавилось.' + (HX.SRV ? '' : ' Семь дней подряд, и Церковь нальёт тебе из своей бочки.'), loot: [{ img: 't-stone', t: 'зарубка ×' + Math.max(1, good) }] }); }
+      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'Не вышел', art: 't-stone', text: 'Его никто не вытащил, и ты не первый, кто так думал. Зарубок на камне прибавилось.' + (HX.SRV ? '' : ' Семь дней подряд, и король нальёт тебе из своей бочки.'), loot: [{ img: 't-stone', t: 'зарубка ×' + Math.max(1, good) }] }); }
     });
     ctx.info('Рывков: 0 из 3. Жми, когда кольца сойдутся.');
   };
