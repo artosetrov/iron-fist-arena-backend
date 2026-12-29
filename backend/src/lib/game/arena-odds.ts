@@ -9,6 +9,7 @@
 // nothing of runes, traits and sets: they are what is left of the error.
 // =============================================================================
 
+import { courage, courageView, type CourageConfig, type CourageView } from './courage'
 import { attackPower, diceHitProfile, type CharacterStats } from './combat'
 
 export interface ArenaOdds {
@@ -17,6 +18,8 @@ export interface ArenaOdds {
   /** The rival's blow before dice, armor and talents: Status calls it attack power. */
   attack: number
   yourAttack: number
+  /** What calling out this stronger rival gives (courage.ts); null without it. */
+  courage: CourageView | null
 }
 
 const ATTRIBUTES = ['str', 'agi', 'vit', 'end', 'int', 'wis', 'luk', 'cha'] as const
@@ -29,11 +32,13 @@ export const attributeTotals = (c: CharacterStats): AttributeTotals =>
 const STEEPNESS = 3
 const [LEAST, MOST] = [5, 95]
 
-export async function arenaOdds(me: CharacterStats, rival: CharacterStats): Promise<ArenaOdds> {
+/** `rule`: Courage's numbers when it is open for this player and the duel is one it belongs to. */
+export async function arenaOdds(me: CharacterStats, rival: CharacterStats, rule: CourageConfig | null = null): Promise<ArenaOdds> {
   const [mine, his, yourAttack, attack] = await Promise.all([
     diceHitProfile(me, rival), diceHitProfile(rival, me), attackPower(me), attackPower(rival),
   ])
-  const lead = Math.log((me.maxHp / his.hit) / (rival.maxHp / mine.hit))
+  const brave = rule ? courage({ maxHp: me.maxHp, hit: mine.hit }, { maxHp: rival.maxHp, hit: his.hit }, rule) : null
+  const lead = Math.log((me.maxHp / (his.hit * (brave?.foe ?? 1))) / (rival.maxHp / (mine.hit * (brave?.hero ?? 1))))
   const win = 100 / (1 + Math.exp(-STEEPNESS * lead))
-  return { win: Math.round(Math.min(MOST, Math.max(LEAST, win))), attack, yourAttack }
+  return { win: Math.round(Math.min(MOST, Math.max(LEAST, win))), attack, yourAttack, courage: brave ? courageView(brave) : null }
 }

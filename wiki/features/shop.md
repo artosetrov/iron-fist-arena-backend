@@ -23,7 +23,7 @@ Player-facing store: buy consumables and gear with gold, buy currency with real 
 ### Routes (all under `/api/shop/`)
 
 - `POST /buy`              — `backend/src/app/api/shop/buy/route.ts` — buy an item
-- `POST /buy-consumable`   — `backend/src/app/api/shop/buy-consumable/route.ts`
+- `POST /buy-consumable`   — `backend/src/app/api/shop/buy-consumable/route.ts` — the day's second large stamina potion costs more (`consumable-pricing.ts` → `getDayPrice`, counted by the ledger reason `shop_potion_large`)
 - `POST /buy-gems`         — `backend/src/app/api/shop/buy-gems/route.ts` — StoreKit verification + gem grant
 - `POST /buy-gold`         — `backend/src/app/api/shop/buy-gold/route.ts` — gems → gold exchange
 - `POST /buy-potion`       — `backend/src/app/api/shop/buy-potion/route.ts`

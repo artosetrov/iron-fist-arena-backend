@@ -6,7 +6,8 @@
 - **The fallen hundred:** ten dungeons, ten bosses each, one dead hero and his thing for every boss. 66 are new, 27 are the old trophies, 7 are legendaries that the shop also sells as copies.
 - **Fields:** `origin` (who made it or where it is from), `era`, `thread` (the hidden story it belongs to), `book`, `rel` (links are shown both ways).
 - **The hidden word:** the first letters of the English tales of eight Reckoner things, by item level, read LOOK LEFT. The clue is on `glove_inkstained`. Do not reword the first word of those tales.
-- **Tone:** dry, short, concrete, cruel, a little funny. No "god" except from the Church. The true name of He Who Remembers is not spoken.
+- **Tone:** dry, short, concrete, cruel, a little funny. No "god" and no Church. The true name of He Who Remembers is not spoken.
+- **No Church (Art, 2026-12-29):** the Church of the Last Blow is gone from the world. What it preached the king and his herald announce, what it kept the castle keeps: its five things have the origin `castle`, the origin `church` and the Book entry are removed, fifteen stories are rewritten. Priests of the old temple, the burial service and pilgrims stay. The six card lines and two names (The Herald's Proof, Kingplate Armor) reach production with the migration `20261229b_items_without_the_church`.
 - **Pictures:** the 66 have their own (`Items/fallen_*`, prompts in `docs/08_prompts/FALLEN_HUNDRED_PROMPTS.md`). An app older than them downloads the same picture from `backend/public/items` by `image_url`.
 - **Collection:** `GET /api/items/collection` lists every thing by origin; what the account has not found yet has no name and no picture. In the app: Achievements → Collection, and the tale opens from the item card.
 - **Languages:** both routes take `lang=ru`; the app sends the language chosen in Settings.

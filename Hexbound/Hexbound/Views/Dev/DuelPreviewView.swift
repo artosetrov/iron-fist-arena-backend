@@ -36,6 +36,7 @@ import SwiftUI
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
 /// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
+/// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -73,6 +74,7 @@ struct DuelPreviewView: View {
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
     @State private var bookPage: String?
+    @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -118,6 +120,7 @@ struct DuelPreviewView: View {
             if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
@@ -164,6 +167,14 @@ struct DuelPreviewView: View {
                     await Self.lateScreen("icons \(page + 1)")
                 }
                 return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bosses") {
+                for page in 0..<4 {
+                    bossMarks = page
+                    await wait(5)
+                    await hold("bosses \(page)")
+                }
+                return stop("end")
             }
             if Self.scenes.contains("owners") {
                 for page in 0..<4 {
@@ -811,7 +822,7 @@ struct DuelPreviewView: View {
             stop("open throw")
             await wait(2.5)
         }
-        if name.hasPrefix("runes") {
+        if name.hasPrefix("runes") || name.hasPrefix("courage") {
             var curtain = 0.0
             while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
             await wait(1)
@@ -826,7 +837,7 @@ struct DuelPreviewView: View {
             await wait(0.4)
             stop("empty news")
             await wait(3)
-        } else if name == "runes" || name == "runes-great" {
+        } else if name == "runes" || name == "runes-great" || name.hasPrefix("courage") {
             model.clockPaused = true
             await wait(3)
             await hold("\(name) table")
@@ -939,6 +950,50 @@ struct DuelPreviewView: View {
         }
     }()
 
+    // MARK: Who of the bosses is beaten
+
+    /// The row on the first lap, all down, half of them risen; then the dungeon's page on both laps.
+    @ViewBuilder
+    private func bossMarksScreen(_ page: Int) -> some View {
+        let dungeon = DungeonInfo.trainingCamp, all = Set(1...dungeon.totalBosses)
+        switch page {
+        case 0:
+            let rows: [(String, Set<Int>, Set<Int>, Int, Int)] = [
+                ("First lap, two beaten", [1, 2], [1, 2], 3, 3),
+                ("First lap, a beaten one looked at", [1, 2, 3, 4], [1, 2, 3, 4], 5, 2),
+                ("All beaten", all, all, 10, 10),
+                ("Refilled", [], all, 10, 1),
+                ("Refilled, three beaten again", [2, 5, 9], all, 10, 1),
+            ]
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+                ForEach(rows, id: \.0) { row in
+                    Text(row.0).font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textSecondary)
+                    WorldBossRow(bosses: dungeon.bosses, slain: row.1, beaten: row.2, met: row.3, shown: row.4) { _ in }
+                }
+            }
+            .padding(LayoutConstants.spaceMD)
+            .forgedPanel()
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        case 1: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3)
+        case 2: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 10)
+        default: DungeonInfoSheet(dungeon: dungeon.withLoot(Self.campLoot), defeatedCount: 3, slainPlaces: [2, 5, 9])
+        }
+    }
+
+    /// The camp's drops as the server sends them.
+    private static let campLoot: DungeonLootTable? = {
+        let things: [(Int, Int, String, String, String, String)] = [
+            (1, 25, "Practice Wraps", "gloves", "common", "glove_cloth_wraps"), (2, 25, "Rusty Blade", "weapon", "common", "wpn_rusty_sword"),
+            (3, 15, "Venom Vial", "relic", "uncommon", "loot-venom-vial"), (4, 20, "Bone Shield", "accessory", "uncommon", "loot-bone-shield"),
+            (5, 10, "Fire Scroll", "relic", "uncommon", "loot-fire-scroll"), (6, 15, "Mage Wand", "weapon", "rare", "loot-mage-wand"),
+            (6, 5, "Arcane Scroll", "relic", "rare", "loot-arcane-scroll"),
+        ]
+        let drops = things.map { floor, chance, name, type, rarity, art in
+            #"{"floor":\#(floor),"chance":\#(chance),"name":"\#(name)","type":"\#(type)","rarity":"\#(rarity)","level":\#(floor),"imageKey":"\#(art)"}"#
+        }
+        return decoded(#"{"dungeonId":"training_camp","gearChance":20,"finalGearChance":75,"drops":[\#(drops.joined(separator: ","))]}"#)
+    }()
+
     // MARK: Bot or player
 
     private static let owners: [(id: String, name: String, look: String, cls: String, level: Int, isBot: Bool)] = [
@@ -976,7 +1031,7 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         } else {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
-                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
             }
             if page == 3, let bot = rivals.first {
                 ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
@@ -1158,8 +1213,8 @@ struct DuelPreviewView: View {
         #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
     }
 
-    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false) -> String {
-        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false, dots: String = "[]") -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":\#(dots),"boss":\#(boss)}"#
     }
 
     private static func match(_ name: String) -> DiceMatchView? {
@@ -1188,11 +1243,12 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd")),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd", dots: name == "courage-dots" ? #"[{"kind":"poison","dmg":6,"rounds":2},{"kind":"bleed","dmg":9,"rounds":1}]"# : "[]")),
          "o":\(side("o", hp: 190, max: 210, focus: 3, atk: runes?[2] ?? bare, grd: runes?[3], opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),
+         "courage":\(name.hasPrefix("courage") ? #"{"hero_blow":28,"foe_blow":-22}"# : "null"),
          "rules":{"reroll_cost":2,"set_face_cost":4,"focus_max":5,"window_ms":8000,"boss_phase2_hp":0.5}}
         """
         let decoder = JSONDecoder()

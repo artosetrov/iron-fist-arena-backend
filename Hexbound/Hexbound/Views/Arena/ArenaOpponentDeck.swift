@@ -390,6 +390,13 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            if let courage = opponent.odds?.courage {
+                Text(courage.line)
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // The deck's card has only the eye; a profile says it on its own line.
             if onClose != nil, opponent.isBot == true { BotEyeNote() }
             if !details.isEmpty {

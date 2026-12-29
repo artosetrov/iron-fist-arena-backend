@@ -108,7 +108,7 @@ Pattern combines **LoL First Win of the Day** (hard bonus window), **RAID: Shado
 | Stamina Refill (3rd of day) | 140 | 2.8× — diminishing returns (Economy v3) |
 | Stamina Refill (4th of day) | 240 | 4.8× — final refill, then hard cap (Economy v3) |
 | Upgrade Protection Scroll | 40 | Prevents downgrade on failed +9/+10 upgrades |
-| Battle Pass Premium | 700 | Premium cosmetic/reward track |
+| Battle Pass Premium | 600 | Premium cosmetic/reward track |
 | Gold Mine Slot Unlock | 50 | Additional mining slot |
 | Gold Mine Boost | 15 | One-time boost that doubles the current slot payout |
 | Passive Respec | 50 | Passive tree reset |

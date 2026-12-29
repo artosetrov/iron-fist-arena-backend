@@ -650,6 +650,18 @@ export const LEVEL_GAP = {
   FROM_LEVEL: 11,
 } as const;
 
+// --- A hero who calls out a stronger one (2026-12-29, lib/game/courage.ts) ---
+/**
+ * SHARE: how much of the rival's lead is taken off when the weaker hero opens the
+ * duel (0 = off, 1 = even sides). CAP: the most his blow can gain.
+ * Set on the real dice engine (COURAGE_2026-12-29.md). Shut until the `courage`
+ * feature flag opens it.
+ */
+export const COURAGE = {
+  SHARE: 0.5,
+  CAP: 0.5,
+} as const;
+
 // --- Dungeon laps (2026-12-25) ---
 /**
  * A cleared dungeon wakes by itself on the next UTC day, or at once for gold or
@@ -859,7 +871,7 @@ export const PASSIVES = {
 export const GEM_COSTS = {
   STAMINA_REFILL: 50,           // v3: 30 → 50 (1st of day). Diminishing curve via STAMINA_REFILL_DR: 50 / 80 / 140 / 240.
   EXTRA_PVP_COMBAT: 50,         // kept for backward compat, prefer STAMINA_REFILL
-  BATTLE_PASS_PREMIUM: 700,     // v3: 500 → 700. Brings BP price in line with industry mid-core (~$5 effective) and pushes whales into the Premium Pass funnel.
+  BATTLE_PASS_PREMIUM: 600,     // 700 → 600 (Art, 2026-12-28): the $4.99 bundle holds 600 gems and left the hero 9 short of the pass it was bought for.
   GOLD_MINE_BUY_SLOT: 50,
   GOLD_MINE_BOOST: 15,          // v3: 3 → 15. At 3💎 the boost was a no-op pricewise; at 15💎 it becomes a meaningful "skip the wait" choice while still F2P-affordable from daily gem income.
   UPGRADE_PROTECTION: 40,       // v3: 50 → 40. With downgrade-on-fail at +9/+10 (UPGRADE_DOWNGRADE_LEVELS) the scroll has higher utility, so the price drop keeps the EV positive for the player.

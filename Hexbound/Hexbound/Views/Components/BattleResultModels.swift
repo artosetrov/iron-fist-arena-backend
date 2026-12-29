@@ -17,6 +17,8 @@ struct BattleResultConfig {
     // Core
     let isVictory: Bool
     let title: String
+    /// A loss to a boss above the hero: the plate that says so stands in the subtitle's place.
+    var levelGap: LevelGapLine? = nil
     let subtitle: String?
     let illustrationImage: String? // kept for DungeonVictoryView compatibility
 

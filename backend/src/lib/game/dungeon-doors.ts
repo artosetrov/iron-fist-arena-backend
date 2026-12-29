@@ -7,7 +7,7 @@
 
 import { BUILT_IN_DUNGEONS, builtInBossLevels } from './dungeon'
 import { beastPay, bossPay, type DungeonPayConfig } from './dungeon-pay'
-import { levelGap, levelGapView, type LevelGapConfig } from './level-gap'
+import { levelGap, levelGapView, type LevelGapConfig, type LevelGapView } from './level-gap'
 import { WORLD_BEASTS } from './world-beasts'
 
 export interface DoorBoss {
@@ -17,7 +17,7 @@ export interface DoorBoss {
   gold: number
   xp: number
   /** Null when he is not above the hero, or no hero was named. */
-  level_gap: { levels: number; hero_blow: number; boss_blow: number } | null
+  level_gap: LevelGapView | null
 }
 
 export function doorBosses(

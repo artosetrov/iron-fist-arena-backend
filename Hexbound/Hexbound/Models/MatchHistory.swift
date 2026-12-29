@@ -28,6 +28,8 @@ struct MatchHistory: Codable, Identifiable {
     let matchType: String?
     let isRevenge: Bool?
     let playedAt: String        // JSON: "playedAt"
+    /// The one who called was the weaker one; nil from old servers.
+    var courage: CourageLine? = nil
 
     enum CodingKeys: String, CodingKey {
         case id = "matchId"
@@ -40,6 +42,7 @@ struct MatchHistory: Codable, Identifiable {
         case matchType
         case isRevenge
         case playedAt
+        case courage
     }
 
     // Backward compatibility computed properties
@@ -49,6 +52,8 @@ struct MatchHistory: Codable, Identifiable {
     var isWin: Bool { won }
     /// A starter bot (`npc_…`): it has no hero behind it, so no profile, letters or duels.
     var isBotOpponent: Bool { opponent.id.hasPrefix("npc_") }
+    /// Somebody can answer a request, a letter or a challenge.
+    var hasLivingOpponent: Bool { !isBotOpponent && opponent.isBot != true }
     var createdAt: String { playedAt }
 
     var timeAgo: String {

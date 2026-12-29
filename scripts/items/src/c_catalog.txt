@@ -68,11 +68,11 @@ L: The door of the last safe room in the mine. From outside.
 E: When the melt came up, eleven orcs held this from one side and twenty from the other. It is glass because it stopped the fire and became it. There are handprints on both faces. The ones on the outside are lower.
 Л: Дверь последнего убежища в шахте. Снаружи.
 Р: Когда пошёл расплав, с одной стороны её держали одиннадцать орков, с другой двадцать. Стеклом она стала оттого, что остановила огонь. Отпечатки ладоней с обеих сторон. На внешней они ниже.
-@amu_phoenix_heart|church|forty|church|healer-and-medic,church-of-the-last-blow|amu_doomward,amu_sixth_feather
-L: The Church calls it a miracle. It has happened four times.
-E: A saint was killed on the sand and got up. She was killed again next morning, to check, and got up. The third time she asked them to stop. The Church has the amulet because she has no more use for it: the fifth time she stayed down, and smiled about it.
-Л: Церковь зовёт это чудом. Чудо было четыре раза.
-Р: Святую убили на песке, она встала. Наутро убили ещё раз, проверить, встала. На третий попросила перестать. Амулет достался Церкви, потому что святой он больше ни к чему: на пятый раз она осталась лежать и улыбалась.
+@amu_phoenix_heart|castle|forty|crown|healer-and-medic,king-rothgar|amu_doomward,amu_sixth_feather
+L: The king calls it a miracle. It has happened four times.
+E: A saint was killed on the sand and got up. She was killed again next morning, to check, and got up. The third time she asked them to stop. The king has the amulet because she has no more use for it: the fifth time she stayed down, and smiled about it.
+Л: Король зовёт это чудом. Чудо было четыре раза.
+Р: Святую убили на песке, она встала. Наутро убили ещё раз, проверить, встала. На третий попросила перестать. Амулет достался королю, потому что святой он больше ни к чему: на пятый раз она осталась лежать и улыбалась.
 @amu_soulchain|fourth|harvest|fourth|the-five-defeats,catacombs|neck_soulbinder,trophy_wail_scroll
 L: One link for each day since he should have died.
 E: The fourth people did not believe it at first. A husband promised his wife he would lie down as soon as he could, and forged a link every evening he failed. She waited in the proper grave beside him, dying normally. She had been born a human. He had forgotten to tell her that they could.
@@ -90,9 +90,9 @@ E: Rothgar built the platform by noon and offered a belt, because nobody knew ye
 Р: Ротгар к полудню поставил помост и предложил пояс: тогда ещё не знали, ради чего человек выйдет драться. К вечеру поняли, что предлагать ничего не надо. Каззар вышел на доски третьим. Через пояс он перешагнул.
 @belt_wyrmskin|brood|forty|slayer|the-brood,the-wreck|chest_dragonhide,belt_worldserpent
 L: Shed, not cut. It was pleased to be rid of it.
-E: The deep one of the brood lives on the seabed and grows every year. It leaves its old skins on the rocks by the Wreck, neatly, all facing the city. The first is the length of a belt. The last one found was used to roof a church.
+E: The deep one of the brood lives on the seabed and grows every year. It leaves its old skins on the rocks by the Wreck, neatly, all facing the city. The first is the length of a belt. The last one found was used to roof the tavern.
 Л: Сброшен, а не снят. Хозяин был только рад.
-Р: Глубинный из выводка живёт на дне и каждый год растёт. Старые шкуры он оставляет на камнях у Затонувшего корабля, аккуратно, все головой к городу. Первая длиной с пояс. Последней из найденных покрыли крышу церкви.
+Р: Глубинный из выводка живёт на дне и каждый год растёт. Старые шкуры он оставляет на камнях у Затонувшего корабля, аккуратно, все головой к городу. Первая длиной с пояс. Последней из найденных покрыли крышу таверны.
 @relic_warhorn|harvest|harvest|horn|standing-stones,the-harvest|helm_warskull,rel_shift_whistle
 L: Blown forty times to say the next one may come out.
 E: It called the champions into the ring, and it had a second call for taking them away. On the forty-first night nobody blew it: the five walked in together, without waiting. The horn-blower stood there with his cheeks full. He says he is still holding it.
@@ -120,9 +120,9 @@ E: Those who read what Gyrrax counted were not harmed by it. They finished their
 Р: Тем, кто прочёл, что насчитал Гирракс, ничего не сделалось. Они доели суп, разошлись по домам и один за другим переодели кольца с правой руки на левую. На вопрос зачем отвечали, что лучше заранее быть в хороших отношениях.
 @ring_blind_witness|harvest|night|palm|the-night-of-the-short-hand,who-stole-the-bone|amu_copper_chain,acc_aegis_of_dawn
 L: It was there. It saw nothing. It will swear to that.
-E: A servant's ring, worn thin by washing somebody else's fists. It was on the hand that held out the bone. It knows left from right. It has been asked by the Church, by the king and by a storm, and each time it has turned a little on the finger, as if to look away.
+E: A servant's ring, worn thin by washing somebody else's fists. It was on the hand that held out the bone. It knows left from right. It has been asked by the Reckoners, by the king and by a storm, and each time it has turned a little on the finger, as if to look away.
 Л: Оно там было. Ничего не видело. И поклянётся в этом.
-Р: Кольцо слуги, истончённое мытьём чужих кулаков. Оно было на той руке, что протянула кость. Левую от правой отличает. Его спрашивали Церковь, король и одна гроза, и каждый раз оно чуть поворачивалось на пальце, будто отводило глаза.
+Р: Кольцо слуги, истончённое мытьём чужих кулаков. Оно было на той руке, что протянула кость. Левую от правой отличает. Его спрашивали Счетоводы, король и одна гроза, и каждый раз оно чуть поворачивалось на пальце, будто отводило глаза.
 @ring_shadowfang|quiet|forty|scream|shadow-realm,the-hanged-lantern|wpn_sunless_fang,ring_eclipse
 L: The wolf bit through the lantern pole and kept the taste.
 E: Things from beyond the last lantern sometimes come up to the light and test it. This one broke a tooth. In the morning there was a fang, a chewed pole and not one print. The lantern was hung again, higher. That is why you now have to look up to find the end of the world.

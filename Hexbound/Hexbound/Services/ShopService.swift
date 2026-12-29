@@ -33,6 +33,8 @@ private struct ShopBuyConsumableRequest: Encodable {
     let characterId: String
     let consumableType: String
     let quantity: Int
+    /// What the screen showed: the server takes nothing if its price is another.
+    let expectedCost: Int
 }
 
 private struct ShopBuyConsumableResponse: Decodable {
@@ -106,7 +108,7 @@ final class ShopService {
                 APIEndpoints.shopItems,
                 params: ["character_id": charId]
             )
-            return .loaded(response.items ?? response.shopItems ?? [])
+            return .loaded((response.items ?? response.shopItems ?? []).map(\.withDayPrice))
         } catch {
             // No toast here. The screen decides: ShopViewModel toasts only when
             // the shop already has items on display, because ErrorStateView
@@ -153,7 +155,7 @@ final class ShopService {
 
     // MARK: - Buy Consumable
 
-    func buyConsumable(consumableType: String, quantity: Int = 1) async -> Bool {
+    func buyConsumable(consumableType: String, quantity: Int, expectedCost: Int) async -> Bool {
         guard let charId = appState.currentCharacter?.id else { return false }
         do {
             let response: ShopBuyConsumableResponse = try await APIClient.shared.post(
@@ -161,7 +163,8 @@ final class ShopService {
                 body: ShopBuyConsumableRequest(
                     characterId: charId,
                     consumableType: consumableType,
-                    quantity: quantity
+                    quantity: quantity,
+                    expectedCost: expectedCost
                 )
             )
             updateCharacter(from: response)

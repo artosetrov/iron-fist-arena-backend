@@ -574,7 +574,11 @@ struct LevelGapLine: Decodable, Hashable {
     let heroBlow: Int
     /// Percent: 15.
     let bossBlow: Int
+    /// The hero level at which the gap costs nothing; nil on an older server.
+    var evenLevel: Int? = nil
 
+    var headline: String { "\(levels) level\(levels == 1 ? "" : "s") above you" }
+    var blows: String { "Your blows \u{2212}\(abs(heroBlow))% \u{00B7} his +\(bossBlow)%" }
     /// "4 levels above you · your blows −15%, his +15%"
     var line: String {
         "\(levels) level\(levels == 1 ? "" : "s") above you · your blows \u{2212}\(abs(heroBlow))%, his +\(bossBlow)%"

@@ -27,7 +27,7 @@ const { prismaMock, made, hero } = vi.hoisted(() => {
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'u1' })) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
-vi.mock('@/lib/game/feature-flags', () => ({ isKillSwitchOn: vi.fn(async () => true) }))
+vi.mock('@/lib/game/feature-flags', () => ({ isKillSwitchOn: vi.fn(async () => true), isFeatureOpen: vi.fn(async () => false) }))
 vi.mock('@/lib/game/pvp-forfeit', () => ({ forfeitAbandonedMatches: vi.fn() }))
 vi.mock('@/lib/after-response', () => ({ afterResponse: vi.fn() }))
 vi.mock('@/lib/game/config', () => ({
@@ -83,7 +83,7 @@ describe('POST /api/pvp/match/start: a dungeon boss above the hero', () => {
   it('seven levels above: his blows a third weaker, the boss a third harder, and the app is told', async () => {
     const got = await start(13)
     expect(got.status, JSON.stringify(got.body)).toBe(200)
-    expect(got.body.level_gap).toEqual({ levels: 7, hero_blow: -30, boss_blow: 30 })
+    expect(got.body.level_gap).toMatchObject({ levels: 7, hero_blow: -30, boss_blow: 30 })
     const plain = await raw()
     const want = withLevelGap(plain.hero, plain.boss, levelGap(13, 20))
     expect(got.hits).toEqual({ hero: want.heroHit, boss: want.foeHit })

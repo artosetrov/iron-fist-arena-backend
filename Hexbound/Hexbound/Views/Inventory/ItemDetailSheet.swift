@@ -86,6 +86,10 @@ struct ItemDetailSheet: View {
 
     struct ShopContext {
         let price: Int
+        /// What each one after the first costs, where that differs.
+        var nextPrice: Int? = nil
+        /// What a new day starts with, where the price climbs within the day.
+        var dayFirstPrice: Int? = nil
         let isGemPurchase: Bool
         let canAfford: Bool
         let meetsLevel: Bool
@@ -100,6 +104,16 @@ struct ItemDetailSheet: View {
         let onBuy: (Int) -> Void
         /// Set for equippable gear: buys and puts the piece on in one tap.
         var onBuyAndEquip: (() -> Void)? = nil
+
+        func total(_ quantity: Int) -> Int { price + (nextPrice ?? price) * (quantity - 1) }
+
+        /// The day's price rule, said before the gold is paid.
+        var dayPriceNote: String? {
+            guard let nextPrice, let dayFirstPrice else { return nil }
+            return price < nextPrice
+                ? "Each one after it today costs \(nextPrice.formatted()) gold"
+                : "Tomorrow the first costs \(dayFirstPrice.formatted()) gold again"
+        }
     }
 
     @State var showUpgradeConfirm = false

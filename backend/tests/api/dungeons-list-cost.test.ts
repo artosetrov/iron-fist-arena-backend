@@ -79,9 +79,9 @@ describe('GET /api/dungeons/list', () => {
       const door = (slug: string) => body.doors.find((d: { dungeon_id: string }) => d.dungeon_id === slug).bosses
       expect(body.doors.map((d: { dungeon_id: string }) => d.dungeon_id)).toEqual(['training_camp', 'desecrated_catacombs', 'volcanic_forge', 'fungal_grotto'])
       // The Lich King, level 20, six above the hero: an arena win of level 20, blows by a quarter.
-      expect(door('desecrated_catacombs')[9]).toEqual({ floor: 10, level: 20, gold: 264, xp: 264, level_gap: { levels: 6, hero_blow: -25, boss_blow: 25 } })
+      expect(door('desecrated_catacombs')[9]).toEqual({ floor: 10, level: 20, gold: 264, xp: 264, level_gap: { levels: 6, hero_blow: -25, boss_blow: 25, even_level: 19 } })
       expect(door('training_camp').every((b: { level_gap: unknown }) => b.level_gap === null)).toBe(true)
-      expect(door('fungal_grotto')[1].level_gap).toEqual({ levels: 20, hero_blow: -50, boss_blow: 50 })
+      expect(door('fungal_grotto')[1].level_gap).toMatchObject({ levels: 20, hero_blow: -50, boss_blow: 50 })
       // Nobody named: the pay stands, the level line does not.
       hero.mockResolvedValue(null)
       const open = await (await GET(makeNextRequest('http://localhost/api/dungeons/list'))).json()

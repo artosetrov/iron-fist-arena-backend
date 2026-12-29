@@ -23,11 +23,11 @@ L: He prised out one ruby. The golem asked for it back, with interest.
 E: Felix, a thief, taught our own thief everything except when to stop. The golem did not chase him. It held out its palm and waited, and he found that his hand was already in it. The left one still picks pockets. It gives everything to the golem.
 Л: Он выковырял один рубин. Голем попросил вернуть, с процентами.
 Р: Фелис, вор. Нашего вора он научил всему, кроме того, когда остановиться. Голем за ним не гнался. Протянул ладонь и ждал, и Фелис обнаружил, что его рука уже там. Левая до сих пор шарит по карманам. Всё отдаёт голему.
-@fallen_sixth_feather|light|forty|hundred|realm-of-light,church-of-the-last-blow|amu_phoenix_heart,wpn_dawnbreaker
+@fallen_sixth_feather|light|forty|hundred|realm-of-light,he-who-remembers|amu_phoenix_heart,wpn_dawnbreaker
 L: He knelt before an angel. It asks no questions.
-E: Godric, a knight of the faith. He had prepared answers. He had them written on his cuff: obedience, poverty, and that he had never quite believed that the god was dead. The Seraph read the cuff first. It left the feather as a bookmark.
+E: Godric, a knight of the faith. He had prepared answers. He had them written on his cuff: obedience, poverty, and that he had never quite believed that the Remembering was dead. The Seraph read the cuff first. It left the feather as a bookmark.
 Л: Он преклонил колено перед ангелом. Тот не задаёт вопросов.
-Р: Годрик, рыцарь веры. Ответы он приготовил. Записал на манжете: послушание, бедность и то, что в смерть бога он никогда до конца не верил. Серафим первым делом прочёл манжету. Перо оставил как закладку.
+Р: Годрик, рыцарь веры. Ответы он приготовил. Записал на манжете: послушание, бедность и то, что в смерть Помнящего он никогда до конца не верил. Серафим первым делом прочёл манжету. Перо оставил как закладку.
 @fallen_prismscale_leggings|light|forty|hundred|realm-of-light,the-brood|chest_dragonhide,fallen_shroud_of_thin_light
 L: She was gathering shed scales. The dragon shed the rest.
 E: Rose, a glazier. She was making a window of the night the five went to the Stones and wanted the right blue. There is no such blue in glass. She held a scale up to the sun and saw, very small, five backs and a sixth man standing to one side with something in his hand. She called out to the others to come and see.
@@ -125,11 +125,11 @@ L: Jan the Dragonslayer. He took the name in advance.
 E: First on the board. He had killed no dragon: he had bought a sack of teeth. Who did kill the first of the brood he knew quite well. He had seen her scrape her own name off the skull, and she had asked him to say nothing. He kept his word. The infernal one asked him about it for some time.
 Л: Ян Драконобой. Прозвище он взял заранее.
 Р: Первый на доске. Дракона он не убивал, он купил мешок зубов. Кто на самом деле убил первого из выводка, он знал. Видел, как она сама соскабливала своё имя с черепа, и обещал молчать. Слово сдержал. Инфернальный расспрашивал его об этом довольно долго.
-@fallen_fallen_halo|throne|forty|hundred|infernal-throne,church-of-the-last-blow|relic_demon_eye,fallen_twin_knot
+@fallen_fallen_halo|throne|forty|hundred|infernal-throne,leaderboard|relic_demon_eye,fallen_twin_knot
 L: She asked an angel for help. He had already chosen a side.
-E: Saint Iva, first on the board; the Church sainted her while she was still winning. She was not surprised. “I thought it might be you,” she said to the Dark Seraph, and gave him her halo to hold, as one does with a coat. People still pray to her. Sometimes she answers, for company.
+E: Saint Iva, first on the board; the king declared her a saint while she was still winning. She was not surprised. “I thought it might be you,” she said to the Dark Seraph, and gave him her halo to hold, as one does with a coat. People still pray to her. Sometimes she answers, for company.
 Л: Она попросила ангела о помощи. Он уже выбрал сторону.
-Р: Святая Ива, первая на доске. Церковь сделала её святой, пока она ещё побеждала. Она не удивилась. «Я так и думала, что это ты», сказала она Тёмному серафиму и дала ему подержать нимб, как дают пальто. Ей до сих пор молятся. Иногда она отвечает, чтобы не скучать.
+Р: Святая Ива, первая на доске. Святой её объявил король, пока она ещё побеждала. Она не удивилась. «Я так и думала, что это ты», сказала она Тёмному серафиму и дала ему подержать нимб, как дают пальто. Ей до сих пор молятся. Иногда она отвечает, чтобы не скучать.
 @fallen_last_door_key|throne|forty|hundred|infernal-throne,the-bone-lock|glove_ascendant_grips,fallen_gatehouse_greaves
 L: Three days he stood against the guardian. It moved over by one step.
 E: Cassius the Stubborn, first on the board the year before Rowan. The Throne Guardian does not step aside for anyone. For Cassius it did, by one pace, out of respect, and too late to be of use to him. Rowan went in through that pace. It is just wide enough for a person who has been told that it is there.

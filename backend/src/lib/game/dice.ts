@@ -133,6 +133,8 @@ export interface DiceState {
   cfg: DiceConfig
   /** Dungeon boss fights only: one potion a fight, the price fixed at the start. */
   focusPotion?: { price: number; used: boolean } | null
+  /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
+  courage?: { hero_blow: number; foe_blow: number }
 }
 
 export interface SideInit {
@@ -961,6 +963,7 @@ export function publicView(s: DiceState) {
     },
     acted: s.acted.p,
     boss_next: s.bossNext,
+    courage: s.courage ?? null,
     focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
     p: side(s.p),
     o: side(s.o),
