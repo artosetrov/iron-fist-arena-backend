@@ -188,3 +188,70 @@ describe('POST /api/inventory/equip — class matrix and prestige gear level (20
     await expect(response.json()).resolves.toMatchObject({ error: 'Character level too low for this item' })
   })
 })
+
+describe('POST /api/inventory/equip — two hands (2026-12-28)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
+    mockRateLimit.mockResolvedValue(true)
+    mockRecalculateDerivedStats.mockResolvedValue({ maxHp: 100, armor: 10, magicResist: 5 })
+    mockBuildInventoryResponse.mockResolvedValue({ equipment: [], consumables: [], inventorySlots: 28 })
+  })
+
+  type Worn = { slot: string; type: string; catalog: string }
+  const sword = { type: 'weapon', catalog: 'wpn_rusty_sword' }
+  const hammer = { type: 'weapon', catalog: 'wpn_war_hammer' }
+  const scroll = { type: 'relic', catalog: 'trophy_fire_scroll' }
+
+  /** What he wears once the new thing is on, by slot. */
+  async function wear(item: { type: string; catalog: string }, worn: Worn[]) {
+    const hands = new Map(worn.map((w) => [w.slot, w.catalog]))
+    const tx = makeTx()
+    tx.$queryRawUnsafe = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: 'char-1' }])
+      .mockResolvedValueOnce([{
+        id: 'inv-1', characterId: 'char-1', isEquipped: false, equippedSlot: null, durability: 100,
+        itemType: item.type, catalogId: item.catalog, itemLevel: 1, classRestriction: null,
+      }])
+      .mockResolvedValueOnce(worn.map((w, i) => ({
+        id: `worn-${i}`, equippedSlot: w.slot, itemId: w.catalog, itemType: w.type, catalogId: w.catalog,
+      })))
+    tx.equipmentInventory.updateMany = vi.fn(async (args: { where: { equippedSlot: string } }) => {
+      hands.delete(args.where.equippedSlot)
+      return { count: 1 }
+    }) as never
+    tx.equipmentInventory.update = vi.fn(async (args: { data: { equippedSlot: string } }) => {
+      hands.set(args.data.equippedSlot, item.catalog)
+      return {}
+    }) as never
+    mockTransaction(tx)
+    const response = await POST(makeNextRequest('http://localhost/api/inventory/equip', {
+      method: 'POST', body: JSON.stringify({ character_id: 'char-1', inventory_id: 'inv-1' }),
+    }))
+    expect(response.status).toBe(200)
+    return Object.fromEntries(hands)
+  }
+
+  it('puts a two-handed weapon in the main hand, not beside the sword', async () => {
+    expect(await wear(hammer, [{ slot: 'weapon', ...sword }])).toEqual({ weapon: 'wpn_war_hammer' })
+  })
+
+  it('takes the off-hand thing off for a two-handed weapon', async () => {
+    expect(await wear(hammer, [{ slot: 'weapon', ...sword }, { slot: 'relic', ...scroll }])).toEqual({ weapon: 'wpn_war_hammer' })
+    expect(await wear(hammer, [{ slot: 'relic', ...scroll }])).toEqual({ weapon: 'wpn_war_hammer' })
+  })
+
+  it('takes the two-handed weapon off for a thing in the other hand', async () => {
+    expect(await wear(sword, [{ slot: 'weapon', ...hammer }])).toEqual({ relic: 'wpn_rusty_sword' })
+    expect(await wear(scroll, [{ slot: 'weapon', ...hammer }])).toEqual({ relic: 'trophy_fire_scroll' })
+  })
+
+  it('sets right a hero who already wears both', async () => {
+    expect(await wear(sword, [{ slot: 'weapon', ...sword }, { slot: 'relic', ...hammer }])).toEqual({ weapon: 'wpn_rusty_sword' })
+  })
+
+  it('still lets him fight with two one-handed weapons', async () => {
+    expect(await wear(sword, [{ slot: 'weapon', ...sword }])).toEqual({ weapon: 'wpn_rusty_sword', relic: 'wpn_rusty_sword' })
+  })
+})

@@ -160,7 +160,9 @@ struct TalentDetailSheet: View {
                         .foregroundStyle(eff > committed ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood)
                 }
             }
-            Spacer(minLength: 0)
+            // All the room there is: a spacer beside it took half, and "Momentum"
+            // broke in the middle of the word (QA, 2026-12-28).
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onClose) {
                 Image(systemName: "xmark")
             }
