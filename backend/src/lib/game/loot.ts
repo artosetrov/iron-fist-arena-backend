@@ -11,12 +11,16 @@
 //        mage    isolated (int-based)
 //        classRestriction = NULL → universal, always allowed
 //   2. Gear-aware filter at α = 0.9 — a candidate must not be weaker than
-//      0.9 × the power score of the currently equipped item in the same slot.
-//      Consumables / accessory-style slots with no equipped item always pass.
+//      0.9 × the power of what the hero wears in the slot it would take, both
+//      weighed for his class (loot-fit.ts, equip-slots.ts). An empty slot
+//      always passes.
+//   2b. Level window (2026-12-29): no more than LOOT_LEVEL_BAND under the
+//      lower of the hero's level and the monster's, no more than two above.
+//      A boss of 20 handed out level-1 chains before.
 //   3. Pity thresholds: trashLootStreak counter on Character increments every
 //      time a roll fails all filters (and gets shard-converted). At thresholds
-//      5 / 10 / 15 the *next* roll gets rarity bumps (+1 / +2 / +2). Streak
-//      resets to 0 on any accepted item drop.
+//      5 / 10 / 15 the *next* roll gets rarity bumps (+1 / +2 / +2), to epic
+//      at most. Streak resets to 0 on any accepted item drop.
 //   4. Shard fallback (Phase 6): when no catalog item passes filters even
 //      after rarity bumps, convert to a rarity-matched shard currency tick
 //      instead of an empty drop.
@@ -42,6 +46,7 @@ import {
 import { rollItemStats } from './item-stats';
 import { effectiveGearLevel } from './gear-level';
 import { CLASS_COMPAT } from './class-compat';
+import { classStats, fitsWorn, lootLevelWindow, pityRarity, rivalPower, wornPowerBySlot } from './loot-fit';
 
 // --- Types ---
 
@@ -124,24 +129,15 @@ const PITY_THRESHOLDS: Array<{ streak: number; rarityBump: number }> = [
   { streak: 5, rarityBump: 1 },
 ];
 
-// --- Gear-aware filter ---
-//
-// A candidate must satisfy:   candidatePower >= α × equippedPower
-// α = 0.9 (strict). The lower α, the more generous the filter (0.0 = accept
-// anything, 1.0 = must strictly beat current). 0.9 is "basically-as-good-or-
-// better" — it allows sidegrades at the edge while still rejecting garbage.
-const GEAR_AWARE_ALPHA = 0.9;
-
 // --- Helpers ---
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/** The pity lift: up the rarities, to epic at most (loot-fit.ts). */
 function bumpRarity(rarity: Rarity, bump: number): Rarity {
-  const idx = RARITIES.indexOf(rarity);
-  const bumped = Math.min(RARITIES.length - 1, Math.max(0, idx + bump));
-  return RARITIES[bumped];
+  return pityRarity(rarity, bump);
 }
 
 function pityBumpForStreak(streak: number): number {
@@ -237,6 +233,51 @@ function rollItemType(): ItemType {
   return ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
 }
 
+// --- What the hero wears, by slot, weighed for his class ---
+
+/** A piece's power as this class feels it: another class's attack stat counts for a quarter. */
+function classPower(
+  powerCtx: ItemPowerContext,
+  baseStats: unknown,
+  rarity: string,
+  upgradeLevel: number,
+  itemType: string,
+  characterClass: string,
+): number {
+  return itemPowerScoreWith(
+    powerCtx,
+    classStats((baseStats as Record<string, number>) ?? {}, characterClass),
+    rarity,
+    upgradeLevel,
+    itemType,
+  );
+}
+
+/** The `equipment` select every loot reader uses. */
+const WORN_SELECT = {
+  where: { isEquipped: true },
+  select: {
+    upgradeLevel: true,
+    equippedSlot: true,
+    item: { select: { itemType: true, rarity: true, baseStats: true } },
+  },
+} as const;
+
+type WornRow = {
+  upgradeLevel: number;
+  equippedSlot: string | null;
+  item: { itemType: string; rarity: string; baseStats: unknown };
+};
+
+/** Power of the worn gear by the slot it sits in. */
+function wornBySlot(equipment: WornRow[], powerCtx: ItemPowerContext, characterClass: string): Record<string, number> {
+  return wornPowerBySlot(equipment.map((eq) => ({
+    slot: eq.equippedSlot,
+    itemType: eq.item.itemType,
+    power: classPower(powerCtx, eq.item.baseStats, eq.item.rarity, eq.upgradeLevel, eq.item.itemType, characterClass),
+  })));
+}
+
 // --- Class-compatible catalog item picker ---
 
 /**
@@ -262,8 +303,9 @@ async function pickRelevantCatalogItem(
   characterClass: CharacterClass,
   equippedPowerBySlot: Record<string, number>,
   powerCtx: ItemPowerContext,
+  sourceLevel?: number | null,
 ) {
-  const levelCap = playerLevel + 2;
+  const levels = lootLevelWindow(playerLevel, sourceLevel);
   const compatClasses = CLASS_COMPAT[characterClass] ?? [characterClass];
 
   // Fallback ladder: each entry is a where clause. We iterate in order and
@@ -296,7 +338,7 @@ async function pickRelevantCatalogItem(
         ...(filter.itemType
           ? { itemType: filter.itemType }
           : { itemType: { not: 'consumable' } }),
-        itemLevel: { lte: levelCap },
+        itemLevel: { gte: levels.min, lte: levels.max },
         dropChance: { gt: 0 },
         OR: [
           { classRestriction: null },
@@ -319,23 +361,12 @@ async function pickRelevantCatalogItem(
 
     if (pool.length === 0) return null;
 
-    // Gear-aware filter — keep candidates whose power >= α × equipped power.
-    // Slots with no equipped item always pass (equippedPower = 0).
+    // Gear-aware filter — keep candidates whose power >= α × what is worn in
+    // the slot they would take. An empty slot always passes.
     const passing: LootCandidate[] = [];
     for (const c of pool) {
-      const equippedPower = equippedPowerBySlot[c.itemType] ?? 0;
-      if (equippedPower <= 0) {
-        passing.push(c);
-        continue;
-      }
-      const candidatePower = itemPowerScoreWith(
-        powerCtx,
-        (c.baseStats as Record<string, number>) ?? {},
-        c.rarity,
-        0,
-        c.itemType,
-      );
-      if (candidatePower >= GEAR_AWARE_ALPHA * equippedPower) {
+      const rival = rivalPower(equippedPowerBySlot, c.itemType);
+      if (fitsWorn(classPower(powerCtx, c.baseStats, c.rarity, 0, c.itemType, characterClass), rival)) {
         passing.push(c);
       }
     }
@@ -494,6 +525,7 @@ export async function persistLoot(
   drop: DroppedItem,
   playerLevel: number,
   powerCtx: ItemPowerContext,
+  sourceLevel?: number | null,
 ): Promise<LootResponseItem | null> {
   // Fetch character with class + trashLootStreak + equipped items so we can
   // apply the relevance filters. One query with includes vs N queries later.
@@ -505,15 +537,7 @@ export async function persistLoot(
       prestigeLevel: true,
       inventorySlots: true,
       trashLootStreak: true,
-      equipment: {
-        where: { isEquipped: true },
-        select: {
-          upgradeLevel: true,
-          item: {
-            select: { itemType: true, rarity: true, baseStats: true },
-          },
-        },
-      },
+      equipment: WORN_SELECT,
     },
   });
   if (!character) return null;
@@ -525,24 +549,9 @@ export async function persistLoot(
     return null; // Inventory full
   }
 
-  // Build equipped-power map per slot — one score per slot the character
-  // currently has gear in. Slots with no equipped item stay at 0 (which
-  // means "anything passes" in the gear-aware filter).
-  const equippedPowerBySlot: Record<string, number> = {};
-  for (const eq of character.equipment) {
-    const power = itemPowerScoreWith(
-      powerCtx,
-      (eq.item.baseStats as Record<string, number>) ?? {},
-      eq.item.rarity,
-      eq.upgradeLevel,
-      eq.item.itemType,
-    );
-    // Multiple items in one slot should never happen but be defensive.
-    equippedPowerBySlot[eq.item.itemType] = Math.max(
-      equippedPowerBySlot[eq.item.itemType] ?? 0,
-      power,
-    );
-  }
+  // What he wears, by slot: an empty slot lets anything in, a filled one only
+  // what is nearly as good for his class.
+  const equippedPowerBySlot = wornBySlot(character.equipment, powerCtx, character.class);
 
   // Apply pity bump to drop.rarity BEFORE looking up candidates.
   const pityBump = pityBumpForStreak(character.trashLootStreak);
@@ -559,6 +568,7 @@ export async function persistLoot(
     character.class,
     equippedPowerBySlot,
     powerCtx,
+    sourceLevel,
   );
 
   if (!catalogItem) {
@@ -630,9 +640,10 @@ export async function rollAndPersistLoot(
   playerLevel: number,
   difficulty: string,
   luk: number = 0,
+  sourceLevel?: number | null,
 ): Promise<LootResponseItem | null> {
   const drop = await rollDropChance(playerLevel, difficulty, luk);
-  return drop ? persistDrop(prisma, characterId, playerLevel, drop) : null;
+  return drop ? persistDrop(prisma, characterId, playerLevel, drop, sourceLevel) : null;
 }
 
 /** An item that has already been won (the chest rolls how many it holds). */
@@ -640,8 +651,9 @@ export async function persistCertainLoot(
   prisma: PrismaClient,
   characterId: string,
   playerLevel: number,
+  sourceLevel?: number | null,
 ): Promise<LootResponseItem | null> {
-  return persistDrop(prisma, characterId, playerLevel, await certainDrop(playerLevel));
+  return persistDrop(prisma, characterId, playerLevel, await certainDrop(playerLevel), sourceLevel);
 }
 
 async function persistDrop(
@@ -649,6 +661,7 @@ async function persistDrop(
   characterId: string,
   playerLevel: number,
   drop: DroppedItem,
+  sourceLevel?: number | null,
 ): Promise<LootResponseItem | null> {
 
   // Config + item balance profiles are read through the global client, so
@@ -677,7 +690,7 @@ async function persistDrop(
 
     // --- Try to grant an actual item first ---
     if (!inventoryFull) {
-      const item = await persistLoot(tx, characterId, drop, playerLevel, powerCtx);
+      const item = await persistLoot(tx, characterId, drop, playerLevel, powerCtx, sourceLevel);
       if (item) {
         // Accepted drop → reset streak (only write if we actually need to,
         // to avoid unnecessary row-version bumps on the hot path)
@@ -792,28 +805,12 @@ export async function previewLootDrop(
       class: true,
       prestigeLevel: true,
       trashLootStreak: true,
-      equipment: {
-        where: { isEquipped: true },
-        select: {
-          upgradeLevel: true,
-          item: { select: { itemType: true, rarity: true, baseStats: true } },
-        },
-      },
+      equipment: WORN_SELECT,
     },
   });
   if (!character) return null;
 
-  const equippedPowerBySlot: Record<string, number> = {};
-  for (const eq of character.equipment) {
-    const power = itemPowerScoreWith(
-      powerCtx,
-      (eq.item.baseStats as Record<string, number>) ?? {},
-      eq.item.rarity,
-      eq.upgradeLevel,
-      eq.item.itemType,
-    );
-    equippedPowerBySlot[eq.item.itemType] = Math.max(equippedPowerBySlot[eq.item.itemType] ?? 0, power);
-  }
+  const equippedPowerBySlot = wornBySlot(character.equipment, powerCtx, character.class);
 
   const baseRarity = rollRarityWith(ctx.dropTuning, ctx.rarityDist, playerLevel, 0);
   const effectiveRarity = bumpRarity(baseRarity, pityBumpForStreak(character.trashLootStreak));
@@ -973,28 +970,12 @@ export async function grantChestGear(
       class: true,
       level: true,
       prestigeLevel: true,
-      equipment: {
-        where: { isEquipped: true },
-        select: {
-          upgradeLevel: true,
-          item: { select: { itemType: true, rarity: true, baseStats: true } },
-        },
-      },
+      equipment: WORN_SELECT,
     },
   });
   if (!character) return null;
 
-  const wornPower: Record<string, number> = {};
-  for (const eq of character.equipment) {
-    const power = itemPowerScoreWith(
-      powerCtx,
-      (eq.item.baseStats as Record<string, number>) ?? {},
-      eq.item.rarity,
-      eq.upgradeLevel,
-      eq.item.itemType,
-    );
-    wornPower[eq.item.itemType] = Math.max(wornPower[eq.item.itemType] ?? 0, power);
-  }
+  const wornPower = wornBySlot(character.equipment, powerCtx, character.class);
 
   const ladder = RARITIES.slice(0, RARITIES.indexOf(rarity) + 1).reverse();
   const pool = await tx.item.findMany({
@@ -1013,18 +994,11 @@ export async function grantChestGear(
   if (!tier) return null;
 
   const ofTier = pool.filter((item) => item.rarity === tier);
-  const useful = ofTier.filter((item) => {
-    const worn = wornPower[item.itemType] ?? 0;
-    if (worn <= 0) return true;
-    const power = itemPowerScoreWith(
-      powerCtx,
-      (item.baseStats as Record<string, number>) ?? {},
-      item.rarity,
-      0,
-      item.itemType,
-    );
-    return power >= GEAR_AWARE_ALPHA * worn;
-  });
+  const useful = ofTier.filter((item) =>
+    fitsWorn(
+      classPower(powerCtx, item.baseStats, item.rarity, 0, item.itemType, character.class),
+      rivalPower(wornPower, item.itemType),
+    ));
   const choices = useful.length > 0 ? useful : ofTier;
   const picked = choices[Math.floor(Math.random() * choices.length)];
 

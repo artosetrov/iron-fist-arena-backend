@@ -13,6 +13,10 @@ struct OpponentProfile: Codable, Identifiable {
     var heroHall: String? = nil
     /// The portrait frame he wears (`PortraitFrameArt` key); nil = the standard arch.
     var portraitFrame: String? = nil
+    /// No player stands behind him; nil from old servers.
+    var isBot: Bool? = nil
+    /// Against the hero who opened the page.
+    var odds: RivalOdds? = nil
     /// The nest he laid round his dice, by name; nil = his hall's.
     var diceNestName: String? = nil
     let level: Int
@@ -56,7 +60,7 @@ struct OpponentProfile: Codable, Identifiable {
         case gender
         case avatar
         case heroHall
-        case portraitFrame
+        case portraitFrame, isBot, odds
         case diceNestName
         case level
         case prestigeLevel

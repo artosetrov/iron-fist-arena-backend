@@ -21,6 +21,8 @@ struct Character: Codable, Identifiable {
     var maxHp: Int
     var currentStamina: Int
     var maxStamina: Int
+    /// The moment the next point of stamina counts from (server clock); nil from an older server.
+    var lastStaminaUpdate: String?
     var pvpRating: Int
     var pvpWins: Int
     var pvpLosses: Int
@@ -75,6 +77,7 @@ struct Character: Codable, Identifiable {
         case maxHp
         case currentStamina
         case maxStamina
+        case lastStaminaUpdate
         case pvpRating
         case pvpWins
         case pvpLosses
@@ -105,7 +108,8 @@ struct Character: Codable, Identifiable {
     // Computed
 
     /// The hero as a wooden game piece, by race and class: the pawn on every map
-    /// (`Assets.xcassets/Figurines`). All twenty share one base and one torch.
+    /// (`Assets.xcassets/Figurines`). All twenty share one base and one torch. This is his
+    /// face; `-back` and `-side` are for the road (`FigurineTurn`).
     var figurineAsset: String { "figurine-\(origin.rawValue)-\(characterClass.rawValue)" }
 
     /// The hooded piece with no race and no class, while the hero is not loaded yet.
@@ -187,6 +191,25 @@ struct Character: Codable, Identifiable {
         return Double(currentHp) / Double(maxHp)
     }
 
+    var staminaSince: Date? {
+        get { lastStaminaUpdate.flatMap { try? Date($0, strategy: Self.serverTime) } }
+        set { lastStaminaUpdate = newValue?.formatted(Self.serverTime) }
+    }
+
+    private static let serverTime = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+
+    /// Adds the points that came by `now`, and moves the clock by whole points as the
+    /// server does (`calculateCurrentStamina`). False when none has come.
+    @discardableResult
+    mutating func regainStamina(now: Date, secondsPerPoint: TimeInterval) -> Bool {
+        guard currentStamina < maxStamina, let since = staminaSince, secondsPerPoint > 0 else { return false }
+        let points = Int(now.timeIntervalSince(since) / secondsPerPoint)
+        guard points > 0 else { return false }
+        currentStamina = min(maxStamina, currentStamina + points)
+        staminaSince = since.addingTimeInterval(TimeInterval(points) * secondsPerPoint)
+        return true
+    }
+
     var staminaPercentage: Double {
         guard maxStamina > 0 else { return 0 }
         return Double(currentStamina) / Double(maxStamina)
@@ -245,6 +268,13 @@ struct HeroMath {
     let level: Int
     let value: (StatType) -> Int
 
+    /// From attributes already added up (the server's `RivalOdds.yours` / `.his`).
+    init(characterClass: CharacterClass, level: Int, totals: [String: Int]) {
+        self.characterClass = characterClass
+        self.level = level
+        value = { totals[$0.apiKey] ?? 0 }
+    }
+
     /// `gear`: what the worn things add, by the stat's API key; `extra`: points
     /// being placed and not saved yet.
     init(of character: Character, gear: [String: Int] = [:], extra: [StatType: Int] = [:]) {
@@ -255,14 +285,16 @@ struct HeroMath {
         }
     }
 
-    var damage: Int {
-        let base: Double = switch characterClass {
-        case .warrior: Double(value(.strength)) * Self.warriorDamage
-        case .tank: Double(value(.strength)) * Self.tankDamage + Double(value(.vitality)) * 0.3
-        case .rogue: Double(value(.agility)) * Self.rogueDamage
-        case .mage: Double(value(.intelligence)) * Self.mageDamage + Double(value(.wisdom)) * 0.25
+    var damage: Int { Int(Self.damage(of: characterClass, value)) + level * 2 }
+
+    /// What these stats, or a change in them, are worth in a class's blow.
+    static func damage(of heroClass: CharacterClass, _ value: (StatType) -> Int) -> Double {
+        switch heroClass {
+        case .warrior: Double(value(.strength)) * warriorDamage
+        case .tank: Double(value(.strength)) * tankDamage + Double(value(.vitality)) * 0.3
+        case .rogue: Double(value(.agility)) * rogueDamage
+        case .mage: Double(value(.intelligence)) * mageDamage + Double(value(.wisdom)) * 0.25
         }
-        return Int(base) + level * 2
     }
 
     var crit: Double {

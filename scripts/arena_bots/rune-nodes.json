@@ -1,0 +1,46 @@
+{
+ "warrior": {
+  "warrior.wrath": "warrior.rune.wrath",
+  "warrior.blade": "warrior.rune.blade",
+  "warrior.mail": "warrior.rune.mail",
+  "warrior.endurance": "warrior.rune.endurance",
+  "warrior.frenzy": "warrior.key.frenzy",
+  "warrior.bulwark": "warrior.key.bulwark",
+  "warrior.headsman": "warrior.key.headsman",
+  "warrior.beast": "warrior.ult.unleash",
+  "warrior.oath": "warrior.ult.champion"
+ },
+ "rogue": {
+  "rogue.dagger": "rogue.rune.dagger",
+  "rogue.bloodletting": "rogue.rune.bloodletting",
+  "rogue.evasion": "rogue.rune.evasion",
+  "rogue.smoke": "rogue.rune.smoke",
+  "rogue.shadowstrike": "rogue.key.shadowstrike",
+  "rogue.riposte": "rogue.key.riposte_master",
+  "rogue.venom": "rogue.key.envenom",
+  "rogue.vanish": "rogue.ult.vanish",
+  "rogue.reaper": "rogue.ult.shadow_reaper"
+ },
+ "mage": {
+  "mage.spark": "mage.rune.spark",
+  "mage.mana": "mage.rune.mana",
+  "mage.barrier": "mage.rune.barrier",
+  "mage.mirror": "mage.rune.mirror",
+  "mage.flame": "mage.key.ignite",
+  "mage.flow": "mage.key.manaflow",
+  "mage.frost": "mage.key.frostbite",
+  "mage.meteor": "mage.ult.meteor",
+  "mage.time": "mage.ult.timewarp"
+ },
+ "tank": {
+  "tank.ram": "tank.rune.ram",
+  "tank.stone": "tank.rune.stone",
+  "tank.thorns": "tank.rune.thorns",
+  "tank.fortify": "tank.rune.fortify",
+  "tank.challenge": "tank.key.taunt",
+  "tank.wall": "tank.key.aegis_wall",
+  "tank.unbreakable": "tank.key.unstoppable",
+  "tank.bastion": "tank.ult.fortress",
+  "tank.earthshatter": "tank.ult.earthshatter"
+ }
+}

@@ -6,7 +6,7 @@ vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 
 import { BOSS_MAGIC_RESIST_FACTOR, generateDungeonFloor } from '@/lib/game/dungeon'
 import { BOSS_CURVE, bossCurveSql } from '../../scripts/generate-boss-curve-migration'
-import { BOSS_CURVE_TALENTS } from '../../scripts/generate-boss-curve-talents-migration'
+import { BOSS_CURVE_REAL_GEAR } from '../../scripts/generate-boss-curve-real-gear-migration'
 
 const root = join(__dirname, '../..')
 const floors = (slug: string) => Array.from({ length: 10 }, (_, i) => generateDungeonFloor(i + 1, 'normal', slug).enemies[0])
@@ -25,7 +25,7 @@ describe('dungeon boss curve', () => {
   })
   it('the L30 dungeon carries on from the end of the Forge', () => {
     const pyrox = floors('volcanic_forge')[9]
-    const grotto = BOSS_CURVE_TALENTS.filter((r) => r.slug === 'fungal_grotto')
+    const grotto = BOSS_CURVE_REAL_GEAR.filter((r) => r.slug === 'fungal_grotto')
     expect(grotto[0].hp * grotto[0].damage).toBeGreaterThan(pyrox.maxHp * pyrox.str * 0.6)
     expect(grotto[9].hp * grotto[9].damage).toBeGreaterThan(pyrox.maxHp * pyrox.str)
   })

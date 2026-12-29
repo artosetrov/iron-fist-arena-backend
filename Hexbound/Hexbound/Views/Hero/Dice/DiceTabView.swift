@@ -12,6 +12,7 @@ import SwiftUI
 
 struct DiceTabView: View {
     @Environment(AppState.self) private var appState
+    /// Its rune picker is not here but on the screen's root: `RunePickerHost`.
     @Bindable var vm: DiceTabViewModel
     /// Jump to the TALENTS tab (to unlock a rune).
     var onOpenTalents: () -> Void = {}
@@ -32,16 +33,6 @@ struct DiceTabView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .task { await vm.load() }
-        .overlay {
-            if let pick = vm.picking, let data = vm.data {
-                RunePickerOverlay(vm: vm, data: data, kind: pick.kind, face: pick.face, onOpenTalents: {
-                    vm.picking = nil
-                    onOpenTalents()
-                })
-                .transition(.opacity)
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, openingRule: LoreHowTo.runesStep).environment(appState)
         }
@@ -73,6 +64,8 @@ struct DiceTabView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.spaceSM), count: 3)
         let color = dieColor(kind)
         let freeSocket = die.used < die.sockets
+        // Nothing left to set: the way on is the Talents, not another tap on a face.
+        let needsRune = freeSocket && vm.idleRunes(kind) == 0
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             // Header: the die itself, what it does, its sockets as gems.
             HStack(spacing: LayoutConstants.spaceMS) {
@@ -102,17 +95,29 @@ struct DiceTabView: View {
             }
 
             // What to do next, in words.
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(die.sockets == 0 ? "rune-socket-locked" : "rune-socket-empty")
-                    .resizable().scaledToFit()
-                    .frame(width: 22, height: 22)
-                    .accessibilityHidden(true)
-                Text(nextStep(die))
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(freeSocket ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            Button(action: onOpenTalents) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image(die.sockets == 0 ? "rune-socket-locked" : "rune-socket-empty")
+                        .resizable().scaledToFit()
+                        .frame(width: 22, height: 22)
+                        .accessibilityHidden(true)
+                    Text(nextStep(die, needsRune: needsRune))
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(freeSocket ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if needsRune {
+                        GameGlyph("chevron.right")
+                            .font(DarkFantasyTheme.caption.bold())
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                    }
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .allowsHitTesting(needsRune)
+            .accessibilityRemoveTraits(needsRune ? [] : .isButton)
 
             if die.used > 0 {
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -133,12 +138,12 @@ struct DiceTabView: View {
         .forgedWell(tint: color)
     }
 
-    private func nextStep(_ die: DiceDieLoadout) -> String {
+    private func nextStep(_ die: DiceDieLoadout, needsRune: Bool) -> String {
         if die.sockets == 0 {
             return "The first rune socket opens at Lv. \(die.nextSocketLevel ?? 2)."
         }
         if die.used < die.sockets {
-            return "A socket is free — tap any face to set a rune."
+            return needsRune ? "A socket is free. Learn a rune for it in Talents." : "A socket is free. Tap any face to set a rune."
         }
         if let next = die.nextSocketLevel {
             return "All sockets used. Another opens at Lv. \(next)."
@@ -234,7 +239,7 @@ private struct DiceFaceSocketHint: View {
                 .resizable().scaledToFit()
                 .frame(width: 28, height: 28)
                 .overlay {
-                    Image(systemName: "plus")
+                    GameGlyph("plus")
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
@@ -304,7 +309,29 @@ private struct DiceRuneStrike: View {
 
 // MARK: - Rune picker
 
-struct RunePickerOverlay: View {
+/// The picker over the whole screen (Art, 2026-12-29: "why not open it higher, so all the
+/// runes fit without a scroll?"). Inside the tab it lay under the header and was cut by the
+/// scroll view it stood in.
+struct RunePickerHost: View {
+    @Bindable var vm: DiceTabViewModel
+    /// Jump to the TALENTS tab (to unlock a rune).
+    var onOpenTalents: () -> Void = {}
+
+    var body: some View {
+        ZStack {
+            if let pick = vm.picking, let data = vm.data {
+                RunePickerOverlay(vm: vm, data: data, kind: pick.kind, face: pick.face, onOpenTalents: {
+                    vm.picking = nil
+                    onOpenTalents()
+                })
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
+    }
+}
+
+private struct RunePickerOverlay: View {
     @Bindable var vm: DiceTabViewModel
     let data: DiceLoadoutResponse
     let kind: DiceKind
@@ -326,47 +353,55 @@ struct RunePickerOverlay: View {
                     Text("\(DiceZone.of(face: face).label) face")
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Button { vm.picking = nil } label: { Image(systemName: "xmark") }
+                    Button { vm.picking = nil } label: { GameGlyph("xmark") }
                         .buttonStyle(.closeButton)
                         .accessibilityLabel("Close")
                 }
 
                 if data.loadout(kind).sockets == 0 {
-                    Text("No socket on this die yet — the first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).")
+                    Text("No socket on this die yet. The first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).")
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
 
-                ScrollView {
-                    VStack(spacing: LayoutConstants.spaceSM) {
-                        if let current = data.rune(vm.runeKey(kind, face: face)) {
-                            Button { vm.socket(nil, kind: kind, face: face) } label: {
-                                row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        ForEach(vm.runes(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
-                            if rune.owned {
-                                Button { vm.socket(rune, kind: kind, face: face) } label: {
-                                    row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
-                                        trailingColor: DarkFantasyTheme.goldBright, dim: false)
-                                }
-                                .buttonStyle(.plain)
-                            } else {
-                                Button(action: onOpenTalents) {
-                                    row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
-                                        footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
+                // As tall as its runes, five at most: it scrolls only where the phone is too short.
+                ViewThatFits(in: .vertical) {
+                    runeList
+                    ScrollView { runeList }
                 }
-                .frame(maxHeight: 420)
             }
             .padding(LayoutConstants.spaceLG)
             .forgedPanel()
             .padding(.horizontal, LayoutConstants.spaceSM)
+            .padding(.top, LayoutConstants.spaceMD)
+        }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { vm.picking = nil }
+    }
+
+    private var runeList: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if let current = data.rune(vm.runeKey(kind, face: face)) {
+                Button { vm.socket(nil, kind: kind, face: face) } label: {
+                    row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
+                }
+                .buttonStyle(.plain)
+            }
+            ForEach(vm.shelf(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
+                if rune.owned {
+                    Button { vm.socket(rune, kind: kind, face: face) } label: {
+                        row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
+                            trailingColor: DarkFantasyTheme.goldBright, dim: false)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: onOpenTalents) {
+                        row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
+                            footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 

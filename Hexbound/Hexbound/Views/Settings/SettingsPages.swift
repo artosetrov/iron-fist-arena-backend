@@ -40,7 +40,7 @@ struct SettingsInnerHeading: View {
             onBack()
         } label: {
             HStack(spacing: LayoutConstants.spaceMS) {
-                Image(systemName: "chevron.left")
+                GameGlyph("chevron.left")
                     .font(DarkFantasyTheme.iconMedium.weight(.heavy))
                     .foregroundStyle(DarkFantasyTheme.machineGilt)
                 SettingsHeading(title)
@@ -147,7 +147,7 @@ struct SettingsProfilePage: View {
                     .accessibilityLabel(language("Switch hero", "Сменить героя"))
                 }
                 if canCreate {
-                    SettingsPlateButton(title: language("New", "Новый") + " \(count)/\(Self.mostHeroes)",
+                    SettingsPlateButton(title: (canSwitch ? language("New", "Новый") : language("New Hero", "Новый герой")) + " \(count)/\(Self.mostHeroes)",
                                         plate: canSwitch ? .brassHalf : .brassWide) {
                         HapticManager.medium()
                         vm.newHero(appState)
@@ -318,7 +318,7 @@ struct SettingsGraphicsPage: View {
         }
         .padding(.horizontal, LayoutConstants.spaceMS)
         .padding(.vertical, LayoutConstants.spaceMS)
-        .background { Image("settings-key-tall").resizable() }
+        .background { Image(decorative: "settings-key-tall").resizable() }
     }
 
     /// Which sky hangs over the city and the land outside its wall: the hour's
@@ -354,7 +354,7 @@ struct SettingsGraphicsPage: View {
         .padding(LayoutConstants.spaceMS)
         .background {
             // The plate is taller than it was forged: its rim keeps its width.
-            Image("settings-key-tall")
+            Image(decorative: "settings-key-tall")
                 .resizable(capInsets: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20), resizingMode: .stretch)
         }
         .colorMultiply(vm.graphics.weather ? DarkFantasyTheme.machineLit : DarkFantasyTheme.machineAsleep)

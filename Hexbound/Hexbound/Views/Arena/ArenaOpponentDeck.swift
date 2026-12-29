@@ -28,6 +28,8 @@ protocol ArenaRival {
     var pvpRating: Int { get }
     var pvpWins: Int { get }
     var pvpLosses: Int { get }
+    var odds: RivalOdds? { get }
+    var isBot: Bool? { get }
 }
 
 extension Opponent: ArenaRival {}
@@ -39,7 +41,9 @@ enum ArenaOdds {
     /// A display-only estimate from the stats both sides already show. The
     /// server decides the fight. (Moved from the old `ArenaComparisonSheet`,
     /// same formula.)
+    /// Since 2026-12-28 the server counts it; the formula is for older ones.
     static func winChance(char: Character, opponent: any ArenaRival) -> Int {
+        if let odds = opponent.odds { return odds.win }
         let myPower = Double(char.attackPower) + Double(char.armor ?? 0)
             + Double(char.maxHp) / 2.0 + Double(char.agility ?? 0) * 2.0
         let theirPower = Double(opponent.attackPower) + Double(opponent.armor ?? 0)
@@ -102,6 +106,7 @@ struct ArenaOpponentDeck: View {
     /// Tap on the card in the middle (opens the comparison).
     let onTapCurrent: () -> Void
 
+    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let space = "arena-deck"
 
@@ -129,6 +134,9 @@ struct ArenaOpponentDeck: View {
                         .onTapGesture { tap(opponent.id) }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
+                        .accessibilityActions {
+                            if opponent.isBot == true { Button("What the eye means") { appState.openBotEyePage() } }
+                        }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
                                 .scaleEffect(phase.isIdentity ? 1 : 0.84)
@@ -152,6 +160,8 @@ struct ArenaOpponentDeck: View {
             .contentMargins(.horizontal, inset, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $position)
+            // A new set is a new deck: the old one kept its place on the table, not its card.
+            .id(opponents.map(\.id))
             .scrollClipDisabled()
             .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
             .scaleEffect(isOut || reduceMotion ? 1 : 0.08)
@@ -193,7 +203,7 @@ struct ArenaDeckPager: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMD) {
-            arrow("ui-arrow-left", label: "Previous opponent", step: -1)
+            arrow("chevron.left", label: "Previous opponent", step: -1)
                 .disabled(index == 0)
 
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -207,21 +217,24 @@ struct ArenaDeckPager: View {
             .accessibilityElement()
             .accessibilityLabel("Opponent \(index + 1) of \(opponents.count)")
 
-            arrow("ui-arrow-right", label: "Next opponent", step: 1)
+            arrow("chevron.right", label: "Next opponent", step: 1)
                 .disabled(index >= opponents.count - 1)
         }
     }
 
-    private func arrow(_ asset: String, label: String, step: Int) -> some View {
+    /// The bone sign, not the painted iron arrow: iron on the iron plate was not to be seen
+    /// (QA 2026-12-29).
+    private func arrow(_ sign: String, label: String, step: Int) -> some View {
         Button {
             let next = index + step
             guard opponents.indices.contains(next) else { return }
             withAnimation(MotionConstants.spring) { position = opponents[next].id }
         } label: {
-            Image(asset)
+            GameGlyph(sign)
                 .resizable()
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
         }
         .buttonStyle(.forgedIcon(.round, size: 44))
         .accessibilityLabel(label)
@@ -309,6 +322,12 @@ struct ArenaDeckCard: View {
                 // 5. Win chance on the opposite corner, in the difficulty's colour.
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
+
+                // 6. A bot's eye, on the frame's lower rail.
+                BotEyeButton(isBot: opponent.isBot, size: 34)
+                    // On a card at the side a tap brings the card to the middle.
+                    .allowsHitTesting(isCurrent)
+                    .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 14, y: 8)
@@ -317,7 +336,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            "\(opponent.characterName)\(BotEye.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -351,7 +370,9 @@ struct ArenaVersusPanel: View {
 
     private var rows: [VersusRow] {
         [
-            VersusRow(label: "Attack", icon: "icon-sword", mine: character.attackPower, theirs: opponent.attackPower),
+            VersusRow(label: "Attack", icon: "icon-sword",
+                      mine: opponent.odds?.yourAttack ?? character.attackPower,
+                      theirs: opponent.odds?.attack ?? opponent.attackPower),
             VersusRow(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
             VersusRow(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
         ]
@@ -369,6 +390,8 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // The deck's card has only the eye; a profile says it on its own line.
+            if onClose != nil, opponent.isBot == true { BotEyeNote() }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)
@@ -378,7 +401,7 @@ struct ArenaVersusPanel: View {
         .overlay(alignment: .topTrailing) {
             if let onClose {
                 Button(action: onClose) {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Close comparison")
@@ -489,7 +512,7 @@ struct VersusBar: View {
     var body: some View {
         let top = Double(max(1, row.mine, row.theirs))
         HStack(spacing: LayoutConstants.spaceXS) {
-            number(row.mine, leads: row.mine >= row.theirs, ink: DarkFantasyTheme.goldBright, side: .leading)
+            number(row.mine, over: row.theirs, ink: DarkFantasyTheme.goldBright, side: .leading)
             ForgedProgressBar(fraction: Double(row.mine) / top, height: LayoutConstants.versusBarHeight)
                 .scaleEffect(x: -1, y: 1)
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -506,17 +529,18 @@ struct VersusBar: View {
             }
             .frame(width: LayoutConstants.versusLabelWidth)
             ForgedProgressBar(fraction: Double(row.theirs) / top, height: LayoutConstants.versusBarHeight, tint: DarkFantasyTheme.danger)
-            number(row.theirs, leads: row.theirs >= row.mine, ink: DarkFantasyTheme.danger, side: .trailing)
+            number(row.theirs, over: row.mine, ink: DarkFantasyTheme.danger, side: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(row.label): you \(row.mine)\(row.suffix), \(rivalName) \(row.theirs)\(row.suffix)")
     }
 
-    private func number(_ value: Int, leads: Bool, ink: Color, side: Alignment) -> some View {
+    /// The bigger one takes its side's colour; equal ones are nobody's lead and stay bone.
+    private func number(_ value: Int, over other: Int, ink: Color, side: Alignment) -> some View {
         Text("\(value)\(row.suffix)")
             .font(DarkFantasyTheme.numeral)
             .monospacedDigit()
-            .foregroundStyle(leads ? ink : DarkFantasyTheme.textTertiaryAA)
+            .foregroundStyle(value > other ? ink : value == other ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiaryAA)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(width: LayoutConstants.versusNumberWidth, alignment: side)

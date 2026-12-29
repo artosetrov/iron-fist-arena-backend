@@ -90,6 +90,8 @@ final class AppState {
     var questsPlace: HeroPlace = .city
     /// Where a seal in the Book sends the hero: the world map rides there and clears it.
     var worldGoal: LorePlace?
+    /// A page of the Book asked for from anywhere in the game (`MainRouterView`).
+    var bookPage: LoreLink?
     /// Goes up when the Book takes the hero somewhere: a sheet it was opened from closes.
     var loreTravels = 0
     var pendingPushRoute: AppRoute?
@@ -392,6 +394,8 @@ final class AppState {
     var levelUpNewLevel: Int = 0
     var levelUpStatPoints: Int = 0
     var levelUpPassivePoints: Int = 0
+    /// What the level paid the account (levels 10, 12, 15…); nil when it paid nothing.
+    var levelUpGift: LevelGift?
 
     func triggerLevelUpModal(
         newLevel: Int,
@@ -421,7 +425,22 @@ final class AppState {
         let rawFromLevel = previousLevel ?? (currentCharacter?.level ?? (newLevel - 1))
         let fromLevel = min(rawFromLevel, newLevel - 1)
         enqueueBuildingUnlocks(fromLevel: fromLevel, toLevel: newLevel)
+        levelUpGift = nil
         enqueueModal(.levelUp)
+        Task { await loadLevelGift(fromLevel: fromLevel, toLevel: newLevel) }
+    }
+
+    /// 1,000 gold and 20 gems of level 10 used to land in the purse without a word
+    /// (QA 2026-12-28). Asked for here, because every way to a level comes through here.
+    private func loadLevelGift(fromLevel: Int, toLevel: Int) async {
+        guard toLevel >= LevelGift.firstLevel, let heroId = currentCharacter?.id else { return }
+        let answer: LevelGift.Answer? = try? await APIClient.shared.get(
+            APIEndpoints.milestones,
+            params: ["character_id": heroId, "from_level": "\(fromLevel)"]
+        )
+        guard let gift = answer?.justPaid, gift.gold > 0 || gift.gems > 0,
+              currentCharacter?.id == heroId, levelUpNewLevel == toLevel else { return }
+        withAnimation(MotionConstants.smooth) { levelUpGift = gift }
     }
 
     /// W2.D4 — queue building unlock ceremonies for any threshold crossed
@@ -582,6 +601,17 @@ final class AppState {
     }
 
     // MARK: Level-up hold for in-screen ceremonies
+
+    /// Gold and gems a level pays once per account (backend `milestones.ts`).
+    struct LevelGift: Decodable, Equatable {
+        let gold: Int
+        let gems: Int
+
+        /// No level below it pays anything.
+        static let firstLevel = 10
+
+        struct Answer: Decodable { let justPaid: LevelGift? }
+    }
 
     private struct HeldLevelUp {
         let newLevel: Int

@@ -73,12 +73,15 @@ struct DuelStageCard: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: g.socketR * 2 * w, height: g.socketR * 2 * w)
                     .offset(x: (g.socketX - g.socketR) * w, y: g.socketY * h - g.socketR * w)
+
+                BotEye(isBot: profile.isBot, size: 34)
+                    .position(x: w / 2, y: (g.windowB * h + h) / 2)
             }
             .frame(width: w, height: h, alignment: .topLeading)
         }
         .aspectRatio(1 / Self.aspect, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(profile.name), level \(profile.level) \(profile.characterClass.displayName)")
+        .accessibilityLabel("\(profile.name)\(BotEye.spoken(profile.isBot)), level \(profile.level) \(profile.characterClass.displayName)")
     }
 }
 

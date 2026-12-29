@@ -273,11 +273,11 @@ export async function POST(
         throw new Error('NO_CLAIMABLE_REWARDS')
       }
 
-      const staminaBefore = (await calculateCurrentStamina(
+      const { stamina: staminaBefore, since: staminaSince } = await calculateCurrentStamina(
         lockedCharacter.current_stamina,
         lockedCharacter.max_stamina,
         lockedCharacter.last_stamina_update ?? now,
-      )).stamina
+      )
       let staminaAfter = staminaBefore
 
       const rewardEntries: RewardGrantEntry[] = []
@@ -392,7 +392,7 @@ export async function POST(
           where: { id: character_id },
           data: {
             currentStamina: staminaAfter,
-            lastStaminaUpdate: now,
+            lastStaminaUpdate: staminaSince,
           },
         })
       }

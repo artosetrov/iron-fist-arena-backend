@@ -42,7 +42,7 @@ describe('Ward against monsters', () => {
     expect(previewStrike(s, 'o').expected).toBe(124)
   })
   it('is a mage\'s and a rogue\'s, a share of his health, and only against monsters', () => {
-    expect(monsterWard('mage', 955, DICE)).toBe(191)
+    expect(monsterWard('mage', 955, DICE)).toBe(287)
     expect(monsterWard('rogue', 1000, DICE)).toBe(150)
     for (const cls of ['warrior', 'tank']) expect(monsterWard(cls, 955, DICE)).toBe(0)
     expect(monsterWard('mage', 955, { MAGE_WARD: 0, ROGUE_WARD: 0 })).toBe(0)

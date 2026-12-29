@@ -140,6 +140,9 @@ struct HeroDetailView: View {
                         onClose: { vm.chestErrand = nil }
                     )
                 }
+                if selectedTab == .dice, let diceVM {
+                    RunePickerHost(vm: diceVM) { selectedTab = .talents }
+                }
                 if let chestVM {
                     ChestOverlays(vm: chestVM) { await inventoryVM?.loadInventory() }
                 }

@@ -14,10 +14,11 @@ import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { applyLevelUp } from '@/lib/game/progression'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
-import { recordBossWin } from '@/lib/game/dungeon-laps'
+import { bossXpShare, recordBossWin } from '@/lib/game/dungeon-laps'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
-import { getBattlePassConfig, getDungeonLapsConfig, getTrainingXpDRConfig } from '@/lib/game/live-config'
-import { chaGoldBonus, trainingXpMultiplier } from '@/lib/game/balance'
+import { getBattlePassConfig, getDungeonLapsConfig, getDungeonPayConfig, getTrainingXpDRConfig } from '@/lib/game/live-config'
+import { bossPay } from '@/lib/game/dungeon-pay'
+import { chaGoldBonus } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { degradeEquipment } from '@/lib/game/durability'
 import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
@@ -32,18 +33,6 @@ interface DungeonRunFightState {
   floorsCleared: number
   totalGoldEarned: number
   totalXpEarned: number
-}
-
-function floorGoldReward(floor: number, difficulty: string): number {
-  const base = 30 + floor * 10
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
-}
-
-function floorXpReward(floor: number, difficulty: string): number {
-  const base = 20 + floor * 8
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
 }
 
 function enemyToCharacterStats(enemy: Enemy): CharacterStats {
@@ -201,7 +190,6 @@ export async function POST(
       now,
     )
     const TRAINING_XP_DR = await getTrainingXpDRConfig() // live: admin training_xp_dr.*
-    const xpMultiplier = trainingXpMultiplier(clearsUsedToday, TRAINING_XP_DR)
 
     // W3.D5 — Premium Forever +10% gold applied LAST (after CHA) to avoid
     // compounding with the W3.D3 CHA cap (sink ratio protection).
@@ -213,11 +201,18 @@ export async function POST(
       }),
     ])
     const lapGold = (lapBefore?.lap ?? 1) > 1 ? LAPS.REPEAT_GOLD : 1
+    const xpMultiplier = bossXpShare(lapBefore, clearsUsedToday, TRAINING_XP_DR)
+    // The same pay as on the dice table (lib/game/dungeon-pay.ts).
+    const pay = bossPay(
+      { level: state.enemies[0]?.level ?? character.level, floor: currentFloor, floors: getDungeonBossCount(run.dungeonId) },
+      run.difficulty,
+      await getDungeonPayConfig(),
+    )
     const goldReward = Math.floor(
-      chaGoldBonus(floorGoldReward(currentFloor, run.difficulty) * lapGold, character.cha)
+      chaGoldBonus(pay.gold * lapGold, character.cha)
         * goldBonusMultiplier(character.user),
     )
-    const rawXpReward = floorXpReward(currentFloor, run.difficulty)
+    const rawXpReward = pay.xp
     const xpReward = Math.round(rawXpReward * xpMultiplier)
     const newTotalGold = state.totalGoldEarned + goldReward
     const newTotalXp = state.totalXpEarned + xpReward

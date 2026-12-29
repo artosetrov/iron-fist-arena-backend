@@ -1,0 +1,26 @@
+{
+  "images": [
+    {
+      "filename": "icon-skull-shock.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "icon-skull-shock@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "icon-skull-shock@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "template-rendering-intent": "original"
+  }
+}

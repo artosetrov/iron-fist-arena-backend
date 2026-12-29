@@ -8,26 +8,9 @@ import { rateLimit } from '@/lib/rate-limit'
 import { TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
 import { buildInventoryResponse } from '@/lib/game/inventory-response'
 import { canClassWear } from '@/lib/game/class-compat'
+import { ITEM_TYPE_TO_SLOTS } from '@/lib/game/equip-slots'
 import { effectiveGearLevel } from '@/lib/game/gear-level'
 import { updateTutorialQuestProgress } from '@/lib/game/tutorial'
-
-// Map item types to possible equipment slots (priority order).
-// Universal slots: amulet accepts necklace, relic accepts accessory + weapon (off-hand).
-// Ring supports dual slots (ring + ring2).
-const ITEM_TYPE_TO_SLOTS: Partial<Record<ItemType, EquippedSlot[]>> = {
-  weapon:    ['weapon', 'relic'],     // main hand primary, off-hand secondary (dual wield)
-  helmet:    ['helmet'],
-  chest:     ['chest'],
-  gloves:    ['gloves'],
-  legs:      ['legs'],
-  boots:     ['boots'],
-  accessory: ['relic'],               // goes to off-hand (relic) slot
-  amulet:    ['amulet'],
-  necklace:  ['amulet'],              // shares amulet slot
-  belt:      ['belt'],
-  relic:     ['relic'],               // off-hand slot
-  ring:      ['ring', 'ring2'],       // dual ring slots
-}
 
 interface LockedInventoryRow {
   id: string

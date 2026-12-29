@@ -38,6 +38,22 @@
 
 ## Damage Formula
 
+### Which attributes a hero fights with
+
+His own points **plus what his worn gear and talents give** (`fightingStats` in `build-stats.ts`, read by `loadCombatCharacter`): base, rolls, sharpening, prestige. Broken things (durability 0) give nothing. Damage, crit, dodge, miss and who strikes first all come from this sum; max HP, armor and magic resist are stored on the character with the gear already in them.
+
+Until 2026-12-28 a fight read the bare columns, so a sword with +16 STR added no damage, while the Status screen, the boss curve, the talent balance and every simulation counted it. Hero of the boss's level, half his skill points, auto play, 4 classes, 600 fights a class:
+
+| Boss | Meant | Gear left out |
+|---|---|---|
+| Catacombs 10, L20 | 68% | 25% |
+| Forge 10, L30 | 69% | 28% |
+| Fungal Grotto 10, L34 | 69% | 15% |
+| Shadow Realm 1, L50 | 95% | 51% |
+| Shadow Realm 10, L50 | 78% | 15% |
+
+The first three fights of a newcomer against training bots stay within 10 points of what they were (77–100%): the bot is a share of the same hero.
+
 ### Class-Based Scaling
 
 Each class has unique base damage scaling:
@@ -379,6 +395,7 @@ and the calibration stay where they are.
 - A fight takes its place in the day when it is opened, so the order the fights are settled in changes nothing. Leaving
   a fight counts the same way.
 - The arena offers a rival whose three are over after the fresh ones of the hero's level range (`/pvp/opponents`).
+- Every step of that list takes the 15 heroes nearest by level (2026-12-28). It used to take the 15 lowest of the range, so a hero of level 10 was offered levels 2 and 3.
 
 ### PvP Rank Tiers (W3.D5 — BAL-05 ladder)
 

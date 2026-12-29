@@ -52,10 +52,13 @@ struct TalentDetailSheet: View {
             // With nothing more to learn here, the footer itself is APPLY.
             if vm.hasPendingChanges && primary.enabled { stagedStrip }
 
-            // A short screen gives up the flavor line first, then scrolls.
+            // A short screen gives up the flavor line first, then the neighbours (they stand on
+            // the tree above), then scrolls: the line that says when a rune fires was cut
+            // behind the button (QA 2026-12-29).
             ViewThatFits(in: .vertical) {
                 content()
                 content(flavor: false)
+                content(flavor: false, neighbours: false)
                 TalentPanelScroll { content() }
             }
 
@@ -91,7 +94,7 @@ struct TalentDetailSheet: View {
 
     // MARK: - Content
 
-    private func content(flavor showsFlavor: Bool = true) -> some View {
+    private func content(flavor showsFlavor: Bool = true, neighbours showsNeighbours: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             header
             if node.isRanked && node.raisesStat {
@@ -99,7 +102,7 @@ struct TalentDetailSheet: View {
             }
             if node.rune != nil { runeBlock }
             if let path { pathBlock(path) }
-            if path == nil { links }
+            if path == nil, showsNeighbours { links }
             if showsFlavor, let flavor = node.flavor, !flavor.isEmpty { flavorLine(flavor) }
         }
         .padding(.horizontal, TalentPanelMetrics.inset)
@@ -164,7 +167,7 @@ struct TalentDetailSheet: View {
             // broke in the middle of the word (QA, 2026-12-28).
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
             }
             .buttonStyle(.closeButton)
             .accessibilityLabel("Close")
@@ -351,7 +354,7 @@ struct TalentDetailSheet: View {
         let missing = path.total - have
         let when: String = vm.levelBringing(missing).map { "by level \($0)" } ?? "needed"
         let haveLine: String = missing <= 0
-            ? "You have \(have) SP — enough for all of it."
+            ? "You have \(have) SP , enough for all of it."
             : "You have \(have) SP · \(missing) more \(when)."
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .firstTextBaseline) {
@@ -604,7 +607,10 @@ struct TalentPanelScroll<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ScrollView(showsIndicators: false) { content }
+        ScrollView(showsIndicators: false) {
+            // The last line can be pulled clear of the fade.
+            content.padding(.bottom, LayoutConstants.spaceLG)
+        }
             .mask {
                 VStack(spacing: 0) {
                     Color.black

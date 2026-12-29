@@ -22,7 +22,7 @@ Global ranked list of players by PvP rating; search, browse top, tap row to open
 
 ### Routes
 
-- `GET  /api/leaderboard`         — `backend/src/app/api/leaderboard/route.ts` — paginated top-N + current player rank
+- `GET  /api/leaderboard`         — `backend/src/app/api/leaderboard/route.ts` — top-N; with `character_id` the asking hero's place on each board (`mine`)
 - `GET  /api/leaderboard/search`  — `backend/src/app/api/leaderboard/search/route.ts` — search by character name
 
 ### Business logic

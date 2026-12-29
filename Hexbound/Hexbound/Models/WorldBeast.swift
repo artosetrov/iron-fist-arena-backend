@@ -30,6 +30,9 @@ struct WorldBeast: Decodable, Identifiable, Hashable {
     let drops: [Drop]
     /// The finger of the Right Hand it holds; nil for most, and while the raid is shut.
     var finger: FingerHolder?
+    /// What its level weighs against the hero (server, lib/game/level-gap.ts);
+    /// nil when it does not stand above him, and on a server before 2026-12-29.
+    var levelGap: LevelGapLine?
 
     /// "Seven Scars armour, 40%".
     var dropTitle: String {
@@ -58,12 +61,12 @@ extension WorldBeast {
     /// before the server answers. Numbers mirror `world-beasts.ts`; the fight
     /// itself always runs on the server's.
     static let bosses: [String: BossInfo] = [
-        "beast_rootmother": boss(1, "The Rootmother", 30, 1890, "rootmother"),
-        "beast_pool_keeper": boss(2, "The Pool Keeper", 32, 1995, "pool-keeper"),
-        "beast_face_in_the_ice": boss(3, "The Face in the Ice", 40, 3115, "face-in-the-ice"),
-        "beast_rime_scavenger": boss(4, "The Rime Scavenger", 42, 3500, "rime-scavenger"),
-        "beast_snuffer": boss(5, "The Snuffer", 50, 5160, "snuffer"),
-        "beast_nameless_drowned": boss(6, "The Nameless Drowned", 50, 5160, "nameless-drowned"),
+        "beast_rootmother": boss(1, "The Rootmother", 30, 2790, "rootmother"),
+        "beast_pool_keeper": boss(2, "The Pool Keeper", 32, 3000, "pool-keeper"),
+        "beast_face_in_the_ice": boss(3, "The Face in the Ice", 40, 4230, "face-in-the-ice"),
+        "beast_rime_scavenger": boss(4, "The Rime Scavenger", 42, 4625, "rime-scavenger"),
+        "beast_snuffer": boss(5, "The Snuffer", 50, 6830, "snuffer"),
+        "beast_nameless_drowned": boss(6, "The Nameless Drowned", 50, 6830, "nameless-drowned"),
     ]
 
     static func boss(named name: String) -> BossInfo? {

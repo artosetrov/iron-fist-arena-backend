@@ -287,7 +287,7 @@ struct CombatForfeitButtonStyle: ButtonStyle {
 
 // MARK: - Close Button (X — modal dismiss)
 // The round iron stud with a forged cross. Call sites still pass
-// `Image(systemName: "xmark")` as the label; it keeps the layout and the
+// `GameGlyph("xmark")` as the label; it keeps the layout and the
 // accessibility, the painted cross is what shows.
 
 struct CloseButtonStyle: ButtonStyle {
@@ -309,6 +309,8 @@ struct CloseButtonStyle: ButtonStyle {
                     .offset(y: pressed ? 1 : 0)
                     .accessibilityHidden(true)
             )
+            // 32 to the eye, 48 to the finger.
+            .contentShape(Rectangle().inset(by: -8))
             .onChange(of: configuration.isPressed) { _, isPressed in
                 if isPressed { SFXManager.shared.play(.uiClose) }
             }

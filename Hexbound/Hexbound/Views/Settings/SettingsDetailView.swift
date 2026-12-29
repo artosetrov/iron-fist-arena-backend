@@ -67,6 +67,7 @@ struct SettingsDetailView: View {
         SettingsMachine(
             tab: Binding(get: { page.root }, set: { page = .tab($0) }),
             hero: hero,
+            isInner: page.isInner,
             marksProfile: appState.isGuest,
             language: language
         )
@@ -98,7 +99,7 @@ struct SettingsDetailView: View {
             .minimumScaleFactor(0.6)
             .padding(.horizontal, LayoutConstants.spaceMD)
             .frame(width: 160, height: 38)
-            .background { Image("settings-brass-name").resizable() }
+            .background { Image(decorative: "settings-brass-name").resizable() }
             .allowsHitTesting(false)
     }
 
@@ -107,7 +108,7 @@ struct SettingsDetailView: View {
     private func plate(width: CGFloat, height: CGFloat) -> some View {
         ZStack(alignment: .top) {
             // The rails and the cobwebs keep their size; the iron between them stretches.
-            Image("settings-panel")
+            Image(decorative: "settings-panel")
                 .resizable(capInsets: EdgeInsets(top: 120, leading: 60, bottom: 60, trailing: 60))
                 .frame(width: width, height: height)
                 .accessibilityHidden(true)

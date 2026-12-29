@@ -77,7 +77,7 @@ struct LeaderboardDetailView: View {
                     toggleSearch()
                 } label: {
                     // TODO: replace with asset — no painted lens in the catalog yet.
-                    Image(systemName: searchOpen ? "xmark" : "magnifyingglass")
+                    GameGlyph(searchOpen ? "xmark" : "magnifyingglass")
                         .font(DarkFantasyTheme.iconMedium)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }
@@ -144,7 +144,7 @@ struct LeaderboardDetailView: View {
     }
 
     /// Your own row, always on screen: from the board when you are on it (a tap
-    /// brings the list to you), else your hero with no place yet.
+    /// brings the list to you), else your hero with his place past the list's end.
     @ViewBuilder
     private func pinnedSelf(vm: LeaderboardViewModel, kind: LadderValueKind, proxy: ScrollViewProxy) -> some View {
         if let me = appState.currentCharacter {
@@ -158,7 +158,7 @@ struct LeaderboardDetailView: View {
                     }
                 } else {
                     LeaderboardRowView(
-                        place: nil,
+                        place: vm.myRank,
                         name: me.characterName,
                         characterClass: me.characterClass,
                         avatar: me.avatar,
@@ -222,7 +222,7 @@ struct LeaderboardDetailView: View {
     private func searchBar(vm: LeaderboardViewModel) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             // TODO: replace with asset — no painted lens in the catalog yet.
-            Image(systemName: "magnifyingglass")
+            GameGlyph("magnifyingglass")
                 .font(DarkFantasyTheme.iconMedium)
                 .foregroundStyle(DarkFantasyTheme.goldDim)
                 .accessibilityHidden(true)
@@ -246,7 +246,7 @@ struct LeaderboardDetailView: View {
                 Button {
                     vm.clearSearch()
                 } label: {
-                    Image(systemName: "xmark")
+                    GameGlyph("xmark")
                 }
                 .buttonStyle(.closeButton)
                 .accessibilityLabel("Clear search")
@@ -320,6 +320,7 @@ struct LeaderboardDetailView: View {
                             tierKey: nil,
                             valueKind: .rating,
                             isSelf: isMe,
+                            isBot: result.isBot,
                             onTap: isMe ? nil : {
                                 appState.mainPath.append(AppRoute.characterProfile(
                                     characterId: result.characterId,

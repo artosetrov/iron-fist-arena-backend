@@ -4,6 +4,8 @@
 
 `DUNGEON_BOSS_CURVE_2026-12-25.md` set the curve on heroes without talents. A hero who had spent his points won 95–100% of the fights, final bosses included.
 
+> Until 2026-12-28 the live fight left the worn gear's STR, AGI and INT out of the hero's damage, and these bosses were far harder in the game than in the tables: `COMBAT.md`, *Which attributes a hero fights with*.
+
 ## The rule now
 The yardstick is a hero of the boss's level, in the gear expected there, who spent **half** his skill points, on auto play (no Focus spent): about 90% on floor 1, 80% on floor 5, 65% on floor 10 up to L34 and 75% after it (at 65% the rogue and the mage would fall under half). World beasts: 65–80%. All the points are an edge, 90–96% at the end of a dungeon; none at all is close to a wall there.
 

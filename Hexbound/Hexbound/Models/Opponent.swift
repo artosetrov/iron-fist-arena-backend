@@ -1,5 +1,16 @@
 import Foundation
 
+/// How a fight with this rival should go, counted by the server from both heroes
+/// whole: worn gear, talents, armor. Nil from old servers.
+struct RivalOdds: Codable, Hashable {
+    let win: Int
+    let attack: Int
+    let yourAttack: Int
+    /// Every attribute as it goes into the fight, by its API key ("str"); on a profile only.
+    var yours: [String: Int]? = nil
+    var his: [String: Int]? = nil
+}
+
 struct Opponent: Codable, Identifiable {
     let id: String
     let characterName: String
@@ -17,6 +28,9 @@ struct Opponent: Codable, Identifiable {
     var heroHall: String? = nil
     /// The portrait frame he wears (`PortraitFrameArt` key); nil = the standard arch.
     var portraitFrame: String? = nil
+    /// No player stands behind him; nil from old servers.
+    var isBot: Bool? = nil
+    var odds: RivalOdds? = nil
 
     // Base stats for preview
     let strength: Int?
@@ -39,7 +53,7 @@ struct Opponent: Codable, Identifiable {
         case gearScore
         case avatar
         case heroHall
-        case portraitFrame
+        case portraitFrame, isBot, odds
         case strength = "str"               // JSON: "str" (Prisma 3-letter field)
         case agility = "agi"
         case vitality = "vit"

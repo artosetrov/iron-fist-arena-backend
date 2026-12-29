@@ -23,14 +23,7 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .warrior: "bolt.sword"
-        case .rogue: "arrow.trianglehead.up.and.arrow.trianglehead.down"
-        case .mage: "wand.and.stars"
-        case .tank: "shield.fill"
-        }
-    }
+    var icon: String { iconAsset }
 
     var description: String {
         switch self {

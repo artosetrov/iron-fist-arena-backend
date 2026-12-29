@@ -83,10 +83,14 @@ final class ArenaViewModel {
         opponents.first(where: { $0.id == deckOpponentId }) ?? opponents.first
     }
 
-    /// Keeps the deck on a card that still exists after the list changes.
-    private func syncDeckPosition() {
-        if deckOpponentId == nil || !opponents.contains(where: { $0.id == deckOpponentId }) {
-            deckOpponentId = opponents.first?.id
+    /// Puts a set on the table. A new one is read from its first card, also when the
+    /// last rival is in it again: he kept the choice from another place in the deck,
+    /// and FIGHT went for him under somebody else's portrait (QA 2026-12-29).
+    private func deal(_ set: [Opponent]) {
+        let isNewSet = set.map(\.id) != opponents.map(\.id)
+        opponents = set
+        if isNewSet || !set.contains(where: { $0.id == deckOpponentId }) {
+            deckOpponentId = set.first?.id
         }
     }
 
@@ -100,8 +104,7 @@ final class ArenaViewModel {
     func loadOpponents() async {
         // Serve cached opponents instantly, then refresh in background
         if let cached = cache.staleOpponents() {
-            opponents = cached
-            syncDeckPosition()
+            deal(cached)
         } else {
             isLoadingOpponents = true
         }
@@ -110,8 +113,7 @@ final class ArenaViewModel {
         // `getOpponents()` returns [] on failure. Don't let a failed refresh
         // wipe (and cache) a list the player is looking at.
         guard !result.isEmpty || opponents.isEmpty else { return }
-        opponents = result
-        syncDeckPosition()
+        deal(result)
         cache.cacheOpponents(result)
 
         // Preload battle data for top opponents so Fight tap is instant

@@ -98,7 +98,7 @@ struct PvPStatsWidget: View {
         if UIImage(named: asset) != nil {
             Image(asset).resizable().scaledToFit()
         } else {
-            Image(systemName: data.pvpRank.icon)
+            GameGlyph(data.pvpRank.icon)
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(data.pvpRankColor)
         }
@@ -333,7 +333,7 @@ struct PvPStatsWidget: View {
                         .frame(width: side, height: side)
                         .accessibilityHidden(true)
                 } else {
-                    Image(systemName: "arrow.down")
+                    GameGlyph("arrow.down")
                         .font(DarkFantasyTheme.caption.bold())
                 }
                 Text(isWin ? "\(count)W" : "\(count)L")

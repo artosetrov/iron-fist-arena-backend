@@ -72,6 +72,16 @@ final class DiceTabViewModel {
         return die.runes[face]
     }
 
+    /// The picker's order: what can be set now, what stands on another face, then what is
+    /// still to be learnt. The one rune a hero owned lay under the fold, below the locked
+    /// (QA 2026-12-29).
+    func shelf(for kind: DiceKind) -> [DiceRuneEntry] {
+        let all = runes(for: kind)
+        return all.filter { $0.owned && $0.socketed == nil }
+            + all.filter { $0.owned && $0.socketed != nil }
+            + all.filter { !$0.owned }
+    }
+
     /// Owned runes for this die that aren't socketed anywhere yet.
     func idleRunes(_ kind: DiceKind) -> Int {
         runes(for: kind).filter { $0.owned && $0.socketed == nil }.count

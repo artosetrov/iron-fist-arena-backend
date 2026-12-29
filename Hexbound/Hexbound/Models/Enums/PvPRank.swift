@@ -36,10 +36,6 @@ struct PvPRank: Equatable, Hashable {
 
     var icon: String { Self.icon(forTierKey: key) }
 
-    /// Kept so existing call sites can stay `Image(systemName:)` without a
-    /// branch. Every tier symbol is an SF Symbol.
-    var iconIsSFSymbol: Bool { true }
-
     var color: Color { DarkFantasyTheme.rankColor(forTierKey: key) }
 
     /// Placeholder for the impossible case of an empty ladder. Renders as a
@@ -51,26 +47,14 @@ struct PvPRank: Equatable, Hashable {
 
 extension PvPRank {
 
-    /// SF Symbol for a tier key — the apex theme of each tier.
-    ///
-    /// Single source for the whole app: `TierBadge` and the inline rank pills
-    /// both read this.
+    /// The tier's painted crest, each in its own metal, for `GameGlyph`. The one
+    /// source for the whole app: `TierBadge` and the inline rank pills read this.
     static func icon(forTierKey key: String) -> String {
-        // One distinct glyph per tier. `TierBadge` previously drew the same
-        // half-filled shield for Bronze and Silver, and the same crown for Gold
-        // and Challenger — at the compact size (a 10pt glyph) that left a brown
-        // vs grey tint as the only difference between the bottom two tiers, and
-        // dressed the top-100 tier as Gold.
         switch key {
-        case "bronze":      "shield.fill"
-        case "silver":      "shield.lefthalf.filled"
-        case "gold":        "crown.fill"
-        case "platinum":    "hexagon.fill"
-        case "diamond":     "diamond.fill"
-        case "master":      "star.fill"
-        case "grandmaster": "laurel.leading"
-        case "challenger":  "flame.fill"
-        default:            "shield.fill"
+        case "bronze", "silver", "gold", "platinum", "diamond", "master", "grandmaster", "challenger":
+            "arena-crest-\(key)"
+        default:
+            "icon-shield"
         }
     }
 

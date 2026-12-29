@@ -79,7 +79,7 @@ struct TutorialQuestBanner: View {
                             Text(destination)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
-                            Image(systemName: "chevron.right")
+                            GameGlyph("chevron.right")
                                 .font(DarkFantasyTheme.badge)
                         }
                         .frame(minWidth: 60)
@@ -134,7 +134,7 @@ struct TutorialQuestBanner: View {
                             .scaledToFit()
                             .frame(width: 16, height: 16)
                     } else {
-                        Image(systemName: meta?.systemIcon ?? "cross.vial")
+                        GameGlyph(meta?.systemIcon ?? "cross.vial")
                             .font(DarkFantasyTheme.badge)
                             .foregroundStyle(DarkFantasyTheme.hpBlood)
                     }

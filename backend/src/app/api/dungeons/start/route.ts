@@ -72,8 +72,9 @@ export async function POST(req: NextRequest) {
           character_id
         ),
         tx.dungeonRun.findFirst({
-          where: { characterId: character_id, difficulty: { not: 'rush' } },
-          select: { id: true, dungeonId: true, difficulty: true, currentFloor: true, state: true },
+          where: { characterId: character_id, dungeonId, difficulty: DIFFICULTY },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, currentFloor: true, state: true },
         }),
         tx.dungeonProgress.findUnique({
           where: { characterId_dungeonId: { characterId: character_id, dungeonId } },
@@ -84,11 +85,12 @@ export async function POST(req: NextRequest) {
       if (!character) throw new Error('NOT_FOUND')
       if (character.user_id !== user.id) throw new Error('FORBIDDEN')
 
-      // Another boss on the same free lap: the open run turns to him, its price
-      // is paid. /pvp/match/complete pays only for the boss the match began with.
+      // The run open in this dungeon is paid for: it is handed back for nothing,
+      // on a free lap turned to the boss the hero picked. /pvp/match/complete pays
+      // only for the boss the match began with. A run open in another dungeon is
+      // none of this one's business (QA 2026-12-29: one boss left standing in a
+      // woken Training Camp shut every other dungeon, and the app could not say why).
       if (activeRun) {
-        const isTurn = wanted && isFreeLap(progress) && activeRun.dungeonId === dungeonId && activeRun.difficulty === DIFFICULTY
-        if (!isTurn) throw new Error('ACTIVE_RUN_EXISTS')
         const nextFloor = floorAfter(progress)
         if (isSlain(progress, nextFloor)) throw new Error('BOSS_SLAIN')
         const old = (activeRun.state ?? {}) as { enemies?: unknown[] }
@@ -127,7 +129,7 @@ export async function POST(req: NextRequest) {
         where: { id: character_id },
         data: {
           currentStamina: staminaResult.stamina - cost,
-          lastStaminaUpdate: new Date(),
+          lastStaminaUpdate: staminaResult.since,
         },
       })
 
@@ -172,7 +174,6 @@ export async function POST(req: NextRequest) {
     if (error instanceof Error) {
       if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'Character not found' }, { status: 404 })
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-      if (error.message === 'ACTIVE_RUN_EXISTS') return NextResponse.json({ error: 'An active dungeon run already exists. Finish or abandon it first.' }, { status: 409 })
       if (error.message === 'DUNGEON_ASLEEP') return NextResponse.json({ error: 'Everyone here is slain. The dungeon wakes tomorrow.' }, { status: 400 })
       if (error.message === 'BOSS_SLAIN') return NextResponse.json({ error: 'He is slain already. He stands up tomorrow.' }, { status: 400 })
       if (error.message === 'NOT_ENOUGH_STAMINA') return NextResponse.json({ error: 'Not enough stamina' }, { status: 400 })

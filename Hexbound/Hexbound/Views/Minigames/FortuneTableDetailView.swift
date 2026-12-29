@@ -155,7 +155,7 @@ struct FortuneTableDetailView: View {
                     VStack(spacing: LayoutConstants.space2XS) {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             if !tier.unlocked {
-                                Image(systemName: "lock.fill")
+                                GameGlyph("lock.fill")
                                     .font(DarkFantasyTheme.body)
                             }
                             Text(tier.title)
@@ -439,7 +439,7 @@ struct FortuneTableDetailView: View {
                 withAnimation(MotionConstants.smooth) { showFairness.toggle() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: verified == false ? "xmark.seal.fill" : "checkmark.seal.fill")
+                    GameGlyph(verified == false ? "xmark.seal.fill" : "checkmark.seal.fill")
                         .foregroundStyle(verified == false ? DarkFantasyTheme.danger : verified == true ? DarkFantasyTheme.success : DarkFantasyTheme.gold)
                     Text(verified == true ? "Verified on your device"
                          : verified == false ? "Check failed — report this round"
@@ -448,7 +448,7 @@ struct FortuneTableDetailView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     Spacer()
-                    Image(systemName: showFairness ? "chevron.up" : "chevron.down")
+                    GameGlyph(showFairness ? "chevron.up" : "chevron.down")
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }
                 .font(DarkFantasyTheme.body)
@@ -535,7 +535,7 @@ struct FortuneTableDetailView: View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Image(systemName: "arrow.trianglehead.2.counterclockwise.rotate.90")
+                    GameGlyph("arrow.trianglehead.2.counterclockwise.rotate.90")
                     Text("\(vm.roundsRemaining)/\(vm.roundsLimit)")
                 }
                 .font(DarkFantasyTheme.body.weight(.semibold))
@@ -602,7 +602,7 @@ struct FortuneTableDetailView: View {
                 Task { await vm.join() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Image(systemName: "chair.lounge.fill")
+                    GameGlyph("chair.lounge.fill")
                     Text(vm.isBusy ? "TAKING A SEAT…" : "TAKE A SEAT — \(vm.selectedStake.formatted()) GOLD")
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

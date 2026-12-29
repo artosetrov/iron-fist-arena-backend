@@ -62,6 +62,8 @@ export async function GET(req: NextRequest) {
       lap: lapView(dungeonId, progress, bosses, new Date(), laps.REPEAT_STAMINA),
       price: wakePrice(hero.level, laps, gold.PVP_WIN_BASE),
       pity_points: laps.PITY_POINTS,
+      // Entry paid for the whole first lap; on the next ones every fight is paid for.
+      fight_stamina: laps.REPEAT_STAMINA,
       trophies: drops.flatMap((d) => {
         const item = byId.get(d.catalogId)
         return item

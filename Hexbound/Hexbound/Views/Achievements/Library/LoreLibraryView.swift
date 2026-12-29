@@ -80,6 +80,7 @@ struct LoreLibraryView: View {
     @State private var flame: CGPoint?
     @State private var grabbedAt: CGPoint?
     @State private var zoneBefore: AmbientZone?
+    @State private var hasNotedZone = false
     /// How far the finger has carried the sheet; it falls back when let go.
     @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.18))) private var pull: CGFloat = 0
     /// Where a sheet that was let go flies; 0 = no sheet in the air.
@@ -169,14 +170,15 @@ struct LoreLibraryView: View {
             model.isStill = reduceMotion
             quests.isStill = reduceMotion
             // Once: back from a place the book has led to, the zone is still that place's.
-            if zoneBefore == nil { zoneBefore = AmbientManager.shared.currentZone }
+            // None is an answer too: a living dungeon has its own sound.
+            if !hasNotedZone { (zoneBefore, hasNotedZone) = (AmbientManager.shared.currentZone, true) }
             AmbientManager.shared.setZone(.library)
             SFXManager.shared.preload([.scrollUnfurl, .waxStamp, .clothRustle])
         }
         .onDisappear {
             LibraryNews.shared.count(for: appState.currentCharacter)
             // Gone to another place already: that one has set its own sound.
-            if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore ?? .hub) }
+            if AmbientManager.shared.currentZone == .library { AmbientManager.shared.setZone(zoneBefore) }
         }
         .onChange(of: reduceMotion) { _, still in
             model.isStill = still
@@ -266,6 +268,8 @@ struct LoreLibraryView: View {
         let ink = volume.id == 5 ? DarkFantasyTheme.parchmentInk : DarkFantasyTheme.loreSpineInk
         let news = model.unreadCount(in: volume)
         let head: CGFloat = 38
+        // The screen opens at zero size for a moment: a frame below zero is a fault to SwiftUI.
+        let title = max(0, rect.height - head - 18)
         return Button {
             model.take(volume)
         } label: {
@@ -286,9 +290,9 @@ struct LoreLibraryView: View {
                     .font(language.spineFont)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(width: rect.height - head - 18, height: rect.width)
+                    .frame(width: title, height: rect.width)
                     .rotationEffect(.degrees(-90))
-                    .frame(width: rect.width, height: rect.height - head - 18)
+                    .frame(width: rect.width, height: title)
                     .padding(.top, head)
             }
             .foregroundStyle(ink)
@@ -532,7 +536,7 @@ struct LoreLibraryView: View {
                 Spacer()
                 // Always here, over an open page too: one tap back to the item, the map or
                 // the city the reader came from (2026-12-27, Art).
-                Button { dismiss() } label: { Image(systemName: "xmark") }
+                Button { dismiss() } label: { GameGlyph("xmark") }
                     .buttonStyle(.closeButton)
                     .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
                     .contentShape(Rectangle())
@@ -623,7 +627,7 @@ struct LoreLibraryView: View {
         let isContents = quests.sheet == .contents
         let place = quests.sheets.firstIndex(of: quests.sheet) ?? 0
         let word = isContents ? language("To the Quest", "К заданию") : language("Contents", "Оглавление")
-        let room = stage.size.width - 2 * LayoutConstants.spaceMS
+        let room = max(LayoutConstants.spaceSM, stage.size.width - 2 * LayoutConstants.spaceMS)
         return HStack(spacing: LayoutConstants.spaceSM) {
             Button {
                 HapticManager.light()

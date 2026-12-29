@@ -453,6 +453,10 @@ struct TavernDetailView: View {
                 return
             }
             if gift == .vial { gifts?.vial = .init(ready: false, nextAt: answer.nextAt) } else { gifts?.find = .init(ready: false, nextAt: answer.nextAt) }
+            // The talk goes on with the answers as they are now: the vial just drunk was still offered.
+            if let talk, TavernTalk.hostIds.contains(talk.who.id) {
+                self.talk = Talk(id: talk.id, who: TavernTalk.host(talk.who.id, hero: hero))
+            }
             HapticManager.success()
             SFXManager.shared.play(.uiRewardClaim)
             if let gold = answer.gold {
@@ -464,6 +468,8 @@ struct TavernDetailView: View {
                 appState.showToast(isStamina ? language("+1 Small Stamina Potion", "+1 Малое зелье выносливости")
                                              : language("+1 Small Health Potion", "+1 Малое зелье здоровья"),
                                    type: .reward)
+                // The flask by the HP bar counts the bag.
+                _ = await InventoryService(appState: appState).loadInventory()
             }
         }
     }

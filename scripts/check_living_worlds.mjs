@@ -21,6 +21,8 @@ const shared = new Set([...readFileSync(new URL('Views/Dungeon/Living/LivingSoun
 const isArt = (home, name) => existsSync(new URL(`Resources/Assets.xcassets/LivingWorlds/${home}/lw-${home}-${name}.dataset/Contents.json`, APP));
 
 function missing(world, kind, name) {
+  // the hero's own piece from three sides comes from Assets.xcassets/Figurines, the plain hood stands in for all three
+  if (kind === 'shared' && name.startsWith('hero')) return isArt('shared', 'hero') ? [] : ['shared hero'];
   if (kind === 'shared') return isArt('shared', name) ? [] : [`shared ${name}`];
   if (/^g\d+$/.test(name)) return isArt(world, name) ? [] : [name];
   const wanted = kind === 'boss' ? [name, 'bm'] : kind === 'picture' ? [name] : [name, `${name}-d`];

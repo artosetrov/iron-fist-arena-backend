@@ -382,7 +382,7 @@ struct NPCMiniButton: View {
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Image(systemName: "person.crop.circle.fill")
+                    GameGlyph("person.crop.circle.fill")
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }

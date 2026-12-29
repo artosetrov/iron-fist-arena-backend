@@ -76,7 +76,7 @@ struct WorldAtlasView: View {
                 AtlasPlate(land: land, layout: atlas.layout) { pick(land) }
             }
             if let hero = appState.currentCharacter {
-                AtlasHero(figurine: hero.figurineAsset, layout: atlas.layout, step: atlas.step)
+                AtlasHero(figurine: hero.figurineAsset, isOutward: here == .city, layout: atlas.layout, step: atlas.step)
             }
         }
         .opacity(showsPlates ? 1 : 0)
@@ -186,18 +186,31 @@ private struct AtlasPlate: View {
 // MARK: - Hero
 
 /// His wooden figure between the two open lands.
-private struct AtlasHero: View {
+private struct AtlasHero: View, Animatable {
     let figurine: String
+    /// From the city to the wild; the other way he comes home.
+    let isOutward: Bool
     let layout: AtlasLayout
-    let step: CGFloat
+    var step: CGFloat
+
+    var animatableData: CGFloat {
+        get { step }
+        set { step = newValue }
+    }
+
+    /// On the road he is seen from the side the road turns him to.
+    private var turn: FigurineTurn {
+        guard step > 0, step < 1 else { return .standing }
+        let reach: CGFloat = isOutward ? 0.02 : -0.02
+        let a = WorldAtlas.onRoad(step - reach), b = WorldAtlas.onRoad(step + reach)
+        return FigurineTurn(along: CGVector(dx: b.x - a.x, dy: b.y - a.y))
+    }
 
     private static let height: CGFloat = 62
 
     var body: some View {
-        Image(figurine)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
+        let at = layout.screen(WorldAtlas.onRoad(step), by: layout.home)
+        FigurinePiece(figurine: figurine, turn: turn)
             .frame(height: Self.height)
             .background(alignment: .bottom) {
                 Ellipse()
@@ -213,25 +226,10 @@ private struct AtlasHero: View {
             }
             .offset(y: -Self.height / 2 + 6)
             .scaleEffect(layout.plateScale)
-            .modifier(AtlasWalk(step: step, layout: layout))
+            // Along the road, a hop for every pace.
+            .position(x: at.x, y: at.y - abs(sin(step * .pi * 5)) * 6)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-}
-
-/// Along the road, a hop for every pace.
-private struct AtlasWalk: ViewModifier, Animatable {
-    var step: CGFloat
-    let layout: AtlasLayout
-
-    var animatableData: CGFloat {
-        get { step }
-        set { step = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        let at = layout.screen(WorldAtlas.onRoad(step), by: layout.home)
-        content.position(x: at.x, y: at.y - abs(sin(step * .pi * 5)) * 6)
     }
 }
 
@@ -285,7 +283,7 @@ private struct AtlasCard: View {
         .forgedPanel()
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                GameGlyph("xmark")
                     .font(.system(size: 16, weight: .heavy))
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }

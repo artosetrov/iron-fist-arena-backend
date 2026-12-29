@@ -125,7 +125,8 @@ enum WorldMap {
         WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
         WorldSpot("Glacier Edge", "ice", 716, 640, "There are faces in the ice. Each spring there are more."),
         WorldSpot("The Drowned Yard", "graves", 1372, 440, "The graves flooded first. The dead moved uphill."),
-        WorldSpot("The Shallows", "shallows", 812, 1905, "You can walk out to the skull at low tide. Mind the tide."),
+        // On the beach: out at sea the plate of the Infernal Throne lay over it.
+        WorldSpot("The Shallows", "shallows", 915, 1770, "You can walk out to the skull at low tide. Mind the tide."),
         WorldSpot("Glow Pool", "pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
         WorldSpot("The Hanged Lantern", "lantern", 72, 846, "Whoever lit it never came back for it."),
         WorldSpot("The Crossroads", "dice", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),
@@ -257,14 +258,14 @@ struct WorldRoute: Equatable {
 
     var length: CGFloat { marks.last ?? 0 }
 
-    /// Where a walker is, 0…1 of the way, and whether they face left.
-    func step(at progress: CGFloat) -> (point: CGPoint, isLeftward: Bool) {
-        guard points.count > 1, length > 0 else { return (points.first ?? WorldMap.gate, false) }
+    /// Where a walker is, 0…1 of the way, and which way the road goes there.
+    func step(at progress: CGFloat) -> (point: CGPoint, heading: CGVector) {
+        guard points.count > 1, length > 0 else { return (points.first ?? WorldMap.gate, .zero) }
         let target = length * min(1, max(0, progress))
         let index = max(1, marks.firstIndex { $0 >= target } ?? marks.count - 1)
         let (a, b) = (points[index - 1], points[index])
         let span = marks[index] - marks[index - 1]
         let part = span > 0 ? (target - marks[index - 1]) / span : 1
-        return (CGPoint(x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part), b.x < a.x)
+        return (CGPoint(x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part), CGVector(dx: b.x - a.x, dy: b.y - a.y))
     }
 }

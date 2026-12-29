@@ -53,7 +53,7 @@ export async function GET(
     const regenUpdates: Record<string, unknown> = {}
     if (staminaResult.updated) {
       regenUpdates.currentStamina = staminaResult.stamina
-      regenUpdates.lastStaminaUpdate = new Date()
+      regenUpdates.lastStaminaUpdate = staminaResult.since
     }
     if (hpResult.updated) {
       regenUpdates.currentHp = hpResult.hp
@@ -70,6 +70,7 @@ export async function GET(
       character: {
         ...withFreshDailyPvp(character),
         currentStamina: staminaResult.stamina,
+        lastStaminaUpdate: staminaResult.since,
         currentHp: hpResult.hp,
         gold: dbUser?.gold ?? 0,
         gems: dbUser?.gems ?? 0,

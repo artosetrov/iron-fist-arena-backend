@@ -25,6 +25,15 @@ extension BossInfo {
         let own = LoreKnown.entryId(title: name)
         return LorePlace.of(own) == .dungeon(dungeonId) ? own : LorePlace.dungeon(dungeonId).entryId
     }
+
+    /// His page, asked for from where he lives. The dungeon's page and those of the bosses
+    /// on the way open to whoever asks, a keeper's stays under wax till the level.
+    func askBook(in dungeon: DungeonInfo) -> LoreLink {
+        let entry = bookEntry(in: dungeon.id), home = LorePlace.dungeon(dungeon.id).entryId
+        LoreKnown.learn(home)
+        if id != dungeon.totalBosses { LoreKnown.learn(entry) }
+        return LoreLink(id: entry)
+    }
 }
 
 // MARK: - His room
@@ -188,11 +197,36 @@ struct BossLair<Spoils: View>: View {
         .accessibilityHidden(true)
     }
 
+    /// What the hero's level weighs against him, when he stands above the hero.
+    private var gap: LevelGapLine? { boss.door?.levelGap }
+
+    /// What VoiceOver says of him: who he is, slain or what his level costs, his tale.
+    /// Built in steps: one long sum of strings is more than the compiler will weigh.
+    private var spokenWords: String {
+        var said = "\(boss.name), boss \(boss.id), level \(boss.level)"
+        if state == .defeated {
+            said += ", slain"
+        } else if let gap {
+            said += ". " + gap.spoken
+        }
+        let tale: String = place?.lore ?? boss.description
+        return said + ". " + tale
+    }
+
     private var words: some View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text([place?.place, "Level \(boss.level)"].compactMap { $0 }.joined(separator: " · "))
                 .font(DarkFantasyTheme.worldLevel)
                 .foregroundStyle(DarkFantasyTheme.worldLine)
+            // He stands above the hero: the server's own numbers of what that costs.
+            if let gap, state != .defeated {
+                Text(gap.line)
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.danger)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+            }
             Text(boss.name)
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -208,8 +242,7 @@ struct BossLair<Spoils: View>: View {
         .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
         .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(boss.name), boss \(boss.id), level \(boss.level)"
-            + (state == .defeated ? ", slain" : "") + ". " + (place?.lore ?? boss.description)))
+        .accessibilityLabel(Text(spokenWords))
         .accessibilityAddTraits(.isHeader)
     }
 

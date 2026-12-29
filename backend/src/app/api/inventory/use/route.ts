@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
           where: { id: character_id },
           data: {
             currentStamina: newStamina,
-            lastStaminaUpdate: now,
+            lastStaminaUpdate: staminaResult.since,
             // Atomic increment under the lock; reset to 1 on day rollover.
             staminaPotionsToday: dayRolled ? 1 : { increment: 1 },
             ...(dayRolled ? { staminaPotionsDate: now } : {}),

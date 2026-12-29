@@ -17,7 +17,8 @@ import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { recordBossWin } from '@/lib/game/dungeon-laps'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
 import { chaGoldBonus } from '@/lib/game/balance'
-import { getBattlePassConfig, getDungeonLapsConfig } from '@/lib/game/live-config'
+import { getBattlePassConfig, getDungeonLapsConfig, getDungeonPayConfig } from '@/lib/game/live-config'
+import { bossPay } from '@/lib/game/dungeon-pay'
 import { degradeEquipment } from '@/lib/game/durability'
 import { lockDungeonRunForUpdate } from '@/lib/game/dungeon-run-lock'
 import { rateLimit } from '@/lib/rate-limit'
@@ -35,21 +36,6 @@ interface DungeonFightState {
   totalXpEarned: number
 }
 
-/** Gold reward per boss defeated, scaled by difficulty. */
-function bossGoldReward(floor: number, difficulty: string): number {
-  const base = 30 + floor * 15
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
-}
-
-/** XP reward per boss defeated, scaled by difficulty. */
-function bossXpReward(floor: number, difficulty: string): number {
-  const base = 20 + floor * 10
-  const mult = difficulty === 'hard' ? 1.5 : difficulty === 'easy' ? 0.7 : 1.0
-  return Math.round(base * mult)
-}
-
-/** Convert a dungeon Enemy into CharacterStats for combat. */
 function enemyToCharacterStats(enemy: Enemy): CharacterStats {
   return {
     id: enemy.id,
@@ -250,11 +236,17 @@ export async function POST(req: NextRequest) {
       }),
     ])
     const lapGold = (lapBefore?.lap ?? 1) > 1 ? LAPS.REPEAT_GOLD : 1
+    // The same pay as on the dice table (lib/game/dungeon-pay.ts).
+    const pay = bossPay(
+      { level: primaryEnemy?.level ?? character.level, floor: currentFloor, floors: await getDungeonBossCountFromDB(dungeonId) },
+      run.difficulty,
+      await getDungeonPayConfig(),
+    )
     const goldReward = Math.floor(
-      chaGoldBonus(bossGoldReward(currentFloor, run.difficulty) * lapGold, character.cha)
+      chaGoldBonus(pay.gold * lapGold, character.cha)
         * goldBonusMultiplier(character.user),
     )
-    const xpReward = bossXpReward(currentFloor, run.difficulty)
+    const xpReward = pay.xp
     const newTotalGold = state.totalGoldEarned + goldReward
     const newTotalXp = state.totalXpEarned + xpReward
     const newFloorsCleared = state.floorsCleared + 1

@@ -9,6 +9,8 @@ struct LeaderboardEntry: Codable, Identifiable {
     /// The hall and the frame he wears, as others see them (nil from old servers).
     var heroHall: String? = nil
     var portraitFrame: String? = nil
+    /// No player stands behind him; nil from old servers.
+    var isBot: Bool? = nil
     let level: Int?
     let value: Int
     var rank: Int
@@ -24,18 +26,12 @@ struct LeaderboardEntry: Codable, Identifiable {
         case characterId
         case characterName
         case characterClass = "class"  // Swift reserved word
-        case avatar, heroHall, portraitFrame, level, value, rank
+        case avatar, heroHall, portraitFrame, isBot, level, value, rank
         case tierKey, division, tierLabel
     }
 
     var classIcon: String {
-        switch characterClass {
-        case "warrior": "bolt.sword"
-        case "rogue": "arrow.trianglehead.up.and.arrow.trianglehead.down"
-        case "mage": "wand.and.stars"
-        case "tank": "shield.fill"
-        default: "person.fill"
-        }
+        CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
     }
 
     /// Portrait asset key derived from avatar string
@@ -55,22 +51,17 @@ struct LeaderboardSearchResult: Codable, Identifiable {
     let avatar: String?
     let rating: Int
     let level: Int
+    var isBot: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case characterId
         case characterName
         case characterClass = "class"
-        case avatar, rating, level
+        case avatar, rating, level, isBot
     }
 
     var classIcon: String {
-        switch characterClass {
-        case "warrior": "bolt.sword"
-        case "rogue": "arrow.trianglehead.up.and.arrow.trianglehead.down"
-        case "mage": "wand.and.stars"
-        case "tank": "shield.fill"
-        default: "person.fill"
-        }
+        CharacterClass(rawValue: characterClass)?.iconAsset ?? "icon-stranger"
     }
 
 }

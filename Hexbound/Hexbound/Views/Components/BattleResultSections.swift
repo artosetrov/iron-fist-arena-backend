@@ -422,7 +422,7 @@ extension BattleResultCardView {
                 Text("\(config.combatLog.count) \(config.combatLog.count == 1 ? "strike" : "strikes")")
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Image(systemName: "chevron.right")
+                GameGlyph("chevron.right")
                     .font(DarkFantasyTheme.caption.bold())
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -492,7 +492,9 @@ extension BattleResultCardView {
         let (word, icon, ink): (String, String, Color) = {
             if entry.isMiss { return ("Miss", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
             if entry.isDodge { return ("Dodged", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
-            if entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
+            // A blow that also heals its owner is a blow first: with any lifesteal on, the
+            // whole log read "Heal +11, Heal +4" and no damage at all (QA 2026-12-29).
+            if entry.damage == 0, entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
             if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
             if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
             // It landed and did nothing: "Hit −0" read as a mistake.
@@ -501,9 +503,11 @@ extension BattleResultCardView {
         }()
         let number: String = {
             if entry.isMiss || entry.isDodge { return "—" }
-            if entry.heal > 0 { return "+\(entry.heal)" }
-            return entry.damage == 0 ? "0" : "−\(entry.damage)"
+            if entry.damage == 0 { return entry.heal > 0 ? "+\(entry.heal)" : "0" }
+            return "−\(entry.damage)"
         }()
+        // What the blow gave back to the one who struck it.
+        let healed = entry.damage > 0 && entry.heal > 0 ? "+\(entry.heal) HP" : nil
         let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
         HStack(spacing: LayoutConstants.spaceMS) {
@@ -525,9 +529,16 @@ extension BattleResultCardView {
                     .foregroundStyle(mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(word)
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(ink)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text(word)
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(ink)
+                    if let healed {
+                        Text(healed)
+                            .font(DarkFantasyTheme.uiLabel)
+                            .foregroundStyle(DarkFantasyTheme.success)
+                    }
+                }
             }
             Spacer(minLength: 0)
             Text(number)
@@ -543,7 +554,7 @@ extension BattleResultCardView {
         .padding(.leading, mine ? 0 : LayoutConstants.spaceLG)
         .padding(.trailing, mine ? LayoutConstants.spaceLG : 0)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Blow \(index), \(entry.attackerName), \(word) \(number)")
+        .accessibilityLabel("Blow \(index), \(entry.attackerName), \(word) \(number)\(healed.map { ", \($0)" } ?? "")")
     }
 
     // MARK: - Buttons

@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else { AuthRouterView() }
+                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -157,6 +157,7 @@ struct HexboundApp: App {
             // The gate arrival (portal P2) — over everything: the hero select →
             // hub switch happens under its veil. Its own step, like the others.
             let arrived = layered
+            .modifier(StaminaClock(appState: appState, cache: cache, isActive: scenePhase == .active))
             .overlay {
                 if let arrival = appState.gateArrival {
                     GateArrivalOverlay(arrival: arrival)
@@ -189,6 +190,10 @@ struct HexboundApp: App {
                 // actually reported. No-op when no DSN is configured.
                 ObservabilityService.start()
                 PerfTrace.shared.begin(.launch)
+
+                // The road to the game's server is opened now, while the session
+                // is being restored elsewhere (APIClient.warmUp).
+                Task { await APIClient.shared.warmUp() }
 
                 // Latency pass (2026-10-15): warm the tap sounds and the
                 // Taptic Engine while the splash is up, so the first button
@@ -476,5 +481,50 @@ struct HexboundApp: App {
                 bootStage = nil
             }
         }
+    }
+}
+
+/// A point of stamina the moment it comes. The number stood still until the hero was
+/// loaded again, so the bar looked dead (QA 2026-12-28).
+private struct StaminaClock: ViewModifier {
+    let appState: AppState
+    let cache: GameDataCache
+    let isActive: Bool
+
+    private struct Tick: Equatable {
+        let heroId: String?
+        let stamina: Int?
+        let since: String?
+        let isActive: Bool
+    }
+
+    private var tick: Tick {
+        let hero = appState.currentCharacter
+        return Tick(heroId: hero?.id, stamina: hero?.currentStamina, since: hero?.lastStaminaUpdate, isActive: isActive)
+    }
+
+    private var serverNow: Date { Date().addingTimeInterval(-cache.serverTimeDelta) }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: tick) { old, new in
+                // Spent out of a full bar: the next point counts from now.
+                guard let hero = appState.currentCharacter, old.heroId == new.heroId, old.since == new.since,
+                      let before = old.stamina, before >= hero.maxStamina, hero.currentStamina < hero.maxStamina else { return }
+                appState.currentCharacter?.staminaSince = serverNow
+            }
+            .task(id: tick) { await waitForPoint() }
+    }
+
+    /// Sleeps until the next point is due and adds it; the changed number starts the next wait.
+    private func waitForPoint() async {
+        guard isActive, let hero = appState.currentCharacter, hero.currentStamina < hero.maxStamina,
+              let since = hero.staminaSince else { return }
+        let minutes = cache.gameConfig?.staminaRegenMinutes ?? AppConstants.staminaRegenMinutes
+        let perPoint = TimeInterval(max(1, minutes) * 60)
+        let wait = perPoint - serverNow.timeIntervalSince(since)
+        if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+        guard !Task.isCancelled else { return }
+        appState.currentCharacter?.regainStamina(now: serverNow, secondsPerPoint: perPoint)
     }
 }

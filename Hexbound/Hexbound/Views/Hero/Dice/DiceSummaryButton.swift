@@ -35,7 +35,7 @@ struct DiceSummaryButton: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: LayoutConstants.spaceXS)
-                Image(systemName: "chevron.right")
+                GameGlyph("chevron.right")
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
             .padding(LayoutConstants.spaceMS)

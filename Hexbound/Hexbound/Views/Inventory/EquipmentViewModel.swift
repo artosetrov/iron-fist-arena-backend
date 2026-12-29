@@ -19,17 +19,6 @@ enum EquipmentViewModel {
         "belt": "Belt", "relic": "Relic", "necklace": "Necklace"
     ]
 
-    // Nothing reads this table (checked 2026-10-14). Leaving it for now, but
-    // note that several of these are not SF Symbols — "swords" and "helmet"
-    // among them — so reviving it means checking every name against the
-    // catalogue first. See Theme/GameIcon.swift.
-    static let slotIcons: [String: String] = [
-        "weapon": "swords", "helmet": "helmet", "chest": "shield",
-        "gloves": "hand.raised", "legs": "pants", "boots": "shoe",
-        "amulet": "pendant", "ring": "wand.and.stars", "ring2": "wand.and.stars",
-        "belt": "square.and.line.vertical.and.square", "relic": "sparkles", "necklace": "pendant"
-    ]
-
     static let slotAssets: [String: String] = [
         "weapon": "icon-weapon-offhand", "helmet": "icon-helmet", "chest": "icon-chest",
         "gloves": "icon-gloves", "legs": "icon-legs", "boots": "icon-boots",

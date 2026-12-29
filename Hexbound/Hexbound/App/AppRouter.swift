@@ -223,6 +223,9 @@ struct MainRouterView: View {
                         .onAppear { AnalyticsService.shared.trackRoute(AnalyticsService.screenName(route)) }
                 }
         }
+        .fullScreenCover(item: $state.bookPage) { link in
+            LoreLibraryView(opening: link.id).environment(appState)
+        }
     }
 
     @ViewBuilder
@@ -374,7 +377,7 @@ struct UnavailableRouteView: View {
             DarkFantasyTheme.bgPrimary.ignoresSafeArea()
             
             VStack(spacing: 16) {
-                Image(systemName: "hammer.fill")
+                GameGlyph("hammer.fill")
                     .font(.system(size: 48))
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .modifier(BounceEffectModifier())

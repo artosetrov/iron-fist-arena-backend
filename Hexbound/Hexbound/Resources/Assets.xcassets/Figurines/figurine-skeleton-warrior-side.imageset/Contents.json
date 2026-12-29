@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "figurine-skeleton-warrior-side.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "figurine-skeleton-warrior-side@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "figurine-skeleton-warrior-side@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
