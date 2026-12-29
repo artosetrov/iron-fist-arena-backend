@@ -147,7 +147,7 @@ struct CharacterProfileView: View {
             .id(selectedTab)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if profile.id != appState.currentCharacter?.id { dock }
+            if profile.id != appState.currentCharacter?.id { dock(isBot: profile.isBot == true) }
         }
     }
 
@@ -173,7 +173,7 @@ struct CharacterProfileView: View {
         if profile.id != appState.currentCharacter?.id, let isBot = profile.isBot {
             VStack(spacing: LayoutConstants.spaceXS) {
                 OwnerTag(isBot: isBot, height: 28)
-                Text(isBot ? "One of Kazzar's own. No living player stands here." : "A living player.")
+                Text(isBot ? "One of Kazzar's own, not a living player." : "A living player.")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -235,18 +235,21 @@ struct CharacterProfileView: View {
 
     // MARK: - Dock
 
-    private var dock: some View {
+    /// A bot takes no allies and no letters: only the fight is left.
+    private func dock(isBot: Bool) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            allyButton
+            if !isBot {
+                allyButton
 
-            Button(action: navigateToMessage) {
-                HStack(spacing: LayoutConstants.spaceXS) {
-                    dockIcon("hud-inbox")
-                    Text("Message")
+                Button(action: navigateToMessage) {
+                    HStack(spacing: LayoutConstants.spaceXS) {
+                        dockIcon("hud-inbox")
+                        Text("Message")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.secondary)
             }
-            .buttonStyle(.secondary)
 
             Button(action: sendChallenge) {
                 HStack(spacing: LayoutConstants.spaceXS) {

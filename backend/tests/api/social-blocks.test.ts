@@ -9,10 +9,11 @@ const { heroes, ties, prismaMock, who } = vi.hoisted(() => {
     userId?: string; friendId?: string; user?: { userId: string }; friend?: { userId: string }
     OR?: Where[]; createdAt?: unknown
   }
-  const heroes: Record<string, { id: string; userId: string; characterName: string }> = {
+  const heroes: Record<string, { id: string; userId: string; characterName: string; user?: { authProvider: string } }> = {
     ann: { id: 'ann', userId: 'ann-user', characterName: 'Ann' },
     bad: { id: 'bad', userId: 'bad-user', characterName: 'Bad' },
     bad2: { id: 'bad2', userId: 'bad-user', characterName: 'Badder' },
+    bot: { id: 'bot', userId: 'bot-user', characterName: 'Mogg Nightshift', user: { authProvider: 'bot' } },
   }
   const ties: Tie[] = []
   const fits = (t: Tie, w: Where): boolean => {
@@ -115,4 +116,20 @@ it('blocking ends a friendship, and doing it twice is no error', async () => {
 it('a call to a duel carries no words that a message may not', async () => {
   ties.length = 0
   expect(await as('bad', challenges, { action: 'send', target_id: 'ann', message: 'come on, bitch' })).toBe(400)
+})
+
+describe("the arena's own fighter", () => {
+  beforeEach(() => { ties.length = 0 })
+
+  it('takes no ally requests and no letters', async () => {
+    expect(await friend('ann', 'request', 'bot')).toBe(403)
+    expect(ties).toHaveLength(0)
+    expect(await as('ann', messages, { action: 'send', target_id: 'bot', content: 'Well fought' })).toBe(403)
+    expect(await as('ann', messages, { action: 'send_quick', target_id: 'bot', quick_id: 'gg' })).toBe(403)
+  })
+
+  it('can still be let go by one who asked him before', async () => {
+    ties.push({ id: 'old', userId: 'ann', friendId: 'bot', status: 'accepted' })
+    expect(await friend('ann', 'remove', 'bot')).toBe(200)
+  })
 })

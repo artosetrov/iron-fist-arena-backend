@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
 
@@ -76,10 +77,10 @@ export async function GET(req: NextRequest) {
       take: limit,
       include: {
         player1: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
         player2: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
       },
     })
@@ -110,6 +111,8 @@ export async function GET(req: NextRequest) {
           class: opponent.class,
           level: opponent.level,
           avatar: opponent.avatar,
+          // A generated rival carries no account: he is a bot by his kind.
+          isBot: 'user' in opponent ? isBotAccount(opponent.user) : match.opponentType === 'bot',
         },
         won,
         ratingBefore,

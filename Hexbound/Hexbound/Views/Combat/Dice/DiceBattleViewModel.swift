@@ -1780,10 +1780,11 @@ final class DiceBattleViewModel {
             characterClass: me?.characterClass ?? appState.currentCharacter?.characterClass ?? .warrior,
             origin: appState.currentCharacter?.origin, level: me?.level ?? appState.currentCharacter?.level ?? 1,
             maxHp: playerMaxHp, currentHp: playerHp, avatar: me?.avatar ?? appState.currentCharacter?.avatar)
-        let enemy = CombatFighter(
+        var enemy = CombatFighter(
             id: defenderCharacterId, characterName: rival?.name ?? enemyName,
             characterClass: rival?.characterClass ?? .warrior, origin: nil, level: rival?.level ?? 1,
             maxHp: enemyMaxHp, currentHp: enemyHp, avatar: rival?.avatar)
+        enemy.isBot = rival?.isBot
         func line(_ attacker: String, _ damage: Int, crit: Bool) -> CombatLog {
             CombatLog(attackerId: attacker, action: "attack", targetZone: nil, defendZone: nil,
                       damage: max(0, damage), isCrit: crit, isMiss: false, isDodge: false, isBlocked: false,

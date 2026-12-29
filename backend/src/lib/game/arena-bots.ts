@@ -10,3 +10,7 @@ export const OWNER_KIND = { user: { select: { authProvider: true } } } as const
 
 export const isBotAccount = (user: { authProvider?: string | null } | null | undefined): boolean =>
   user?.authProvider === BOT_PROVIDER
+
+/** Nobody reads a bot's letters and nobody accepts for him (Art, 2026-12-28). */
+export const BOT_TAKES_NO_LETTERS = "This is the arena's own fighter. He does not read letters."
+export const BOT_TAKES_NO_ALLIES = "This is the arena's own fighter. He takes no allies."
