@@ -54,7 +54,6 @@ export const ORIGINS: ReadonlyArray<{ id: string; en: string; ru: string }> = [
   { id: 'reckoners', en: 'The Reckoners', ru: 'Счетоводы' },
   { id: 'quiet', en: 'The Quiet', ru: 'Тихие' },
   { id: 'castle', en: 'The King\'s Castle', ru: 'Замок короля' },
-  { id: 'church', en: 'The Church', ru: 'Церковь' },
   { id: 'temple', en: 'The Temple', ru: 'Храм' },
   { id: 'humans', en: 'Humans', ru: 'Люди' },
   { id: 'orcs', en: 'Orcs', ru: 'Орки' },
