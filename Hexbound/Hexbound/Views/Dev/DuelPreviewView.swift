@@ -1254,14 +1254,16 @@ struct DuelPreviewView: View {
         await wait(1.2)
         // The rival's row is full now: it flares.
         await model.previewPlay("[\(stance("o", 5)),\(stance("p", 3))]")
-        await wait(8)
+        // A slow camera hears the next stop only when it is done with the last picture,
+        // and the film is cut by when it heard: let it catch up first.
+        await hold("\(name) fell")
         stop("\(name) blows")
         await model.previewPlay("[\(blow("p", "blocked", "head")),\(blow("o", "blocked", "head"))]")
         await wait(0.5)
         await model.previewPlay("[\(blow("p", "hit")),\(blow("o", "hit"))]")
         await wait(0.5)
         await model.previewPlay("[\(blow("p", "blocked", "legs")),\(blow("o", "blocked", "legs"))]")
-        await wait(12)
+        await hold("\(name) done")
     }
 
     private func crowd(_ model: DiceBattleViewModel) async {

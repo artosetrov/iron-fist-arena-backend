@@ -43,6 +43,22 @@ extension DiceStrikeElement {
     }
 }
 
+/// Which way a weapon points in its own picture, degrees clockwise from straight up.
+/// Nearly all lie on the diagonal, the grip at the lower left. The rest are here: without
+/// it they would strike with the handle. A new weapon drawn another way joins the list.
+enum WeaponTip {
+    static func angle(_ imageKey: String?) -> Double { imageKey.flatMap { odd[$0] } ?? 45 }
+
+    private static let odd: [String: Double] = [
+        // Crossed pairs: blades up, blades down.
+        "wpn_eclipse_fangs": 0, "wpn_gutter_kisses": 0, "wpn_quiet_pair": 0,
+        "wpn_nightreapers": 180, "wpn_widowmakers": 180,
+        "brood-nobody-weapon": 180, "brood-rotshade-weapon": 180, "brood-silent-snow-weapon": 180,
+        // One blade, hanging from its grip.
+        "wpn_venom_fang": 225, "brood-black-sun-weapon": 225, "wpn_shadow_knife": 135,
+    ]
+}
+
 struct StrikeWeaponView: View {
     let weapon: StrikeWeapon
     /// Portrait width.
@@ -52,13 +68,13 @@ struct StrikeWeaponView: View {
 
     private var isMine: Bool { weapon.side == .player }
 
-    /// Item art lies on the diagonal, the grip at the lower left. Drawn back, it lies across
-    /// the portrait; the swing ends on the enemy: up from your corner, down from theirs. A mage's staff stands
-    /// upright and leans to the enemy as it casts.
+    /// Drawn back, the weapon lies across the portrait, its point still on the screen; the
+    /// swing ends with the point at the enemy: up from your corner, down from theirs. A
+    /// mage's staff stands upright and leans to the enemy as it casts.
     private var angle: Double {
         if weapon.isMagic { return weapon.swings ? (isMine ? -32 : -58) : -45 }
-        let ready: Double = isMine ? -125 : 55
-        return weapon.swings ? ready + 95 : ready
+        let back: Double = isMine ? -65 : 115
+        return (weapon.swings ? back + 80 : back) - WeaponTip.angle(weapon.piece.imageKey)
     }
 
     var body: some View {
