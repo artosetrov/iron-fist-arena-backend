@@ -299,7 +299,7 @@ private struct WorldHero: View {
             let step = stage.hero.step(at: walk?.progress(at: timeline.date) ?? 1)
             let isMoving = walk.map { !$0.isOver(at: timeline.date) } ?? false
             let hop = isMoving ? abs(sin(timeline.date.timeIntervalSinceReferenceDate * 9)) * 4 : 0
-            figure(isLeftward: isMoving && step.isLeftward, hop: hop)
+            figure(turn: isMoving ? FigurineTurn(along: step.heading) : .standing, hop: hop)
                 .scaleEffect(scale, anchor: .bottom)
                 .position(x: step.point.x * WorldStage.unit, y: step.point.y * WorldStage.unit - Self.height / 2 + 6)
         }
@@ -309,13 +309,9 @@ private struct WorldHero: View {
 
     private static let height: CGFloat = 68
 
-    private func figure(isLeftward: Bool, hop: Double) -> some View {
-        Image(figurine)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
+    private func figure(turn: FigurineTurn, hop: Double) -> some View {
+        FigurinePiece(figurine: figurine, turn: turn)
             .frame(height: Self.height)
-            .scaleEffect(x: isLeftward ? -1 : 1)
             .offset(y: -hop)
             .background(alignment: .bottom) {
                 Ellipse()

@@ -258,14 +258,14 @@ struct WorldRoute: Equatable {
 
     var length: CGFloat { marks.last ?? 0 }
 
-    /// Where a walker is, 0…1 of the way, and whether they face left.
-    func step(at progress: CGFloat) -> (point: CGPoint, isLeftward: Bool) {
-        guard points.count > 1, length > 0 else { return (points.first ?? WorldMap.gate, false) }
+    /// Where a walker is, 0…1 of the way, and which way the road goes there.
+    func step(at progress: CGFloat) -> (point: CGPoint, heading: CGVector) {
+        guard points.count > 1, length > 0 else { return (points.first ?? WorldMap.gate, .zero) }
         let target = length * min(1, max(0, progress))
         let index = max(1, marks.firstIndex { $0 >= target } ?? marks.count - 1)
         let (a, b) = (points[index - 1], points[index])
         let span = marks[index] - marks[index - 1]
         let part = span > 0 ? (target - marks[index - 1]) / span : 1
-        return (CGPoint(x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part), b.x < a.x)
+        return (CGPoint(x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part), CGVector(dx: b.x - a.x, dy: b.y - a.y))
     }
 }

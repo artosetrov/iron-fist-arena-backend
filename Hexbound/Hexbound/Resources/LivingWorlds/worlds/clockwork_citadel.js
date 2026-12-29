@@ -1611,6 +1611,7 @@
           l.x = CX + c * a - s * b;
           l.y = CY + s * a + c * b;
         }
+      hero.carried = riding === 1;
       if (riding) {
         if (riding === 1) {
           const p = onHand(hand);

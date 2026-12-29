@@ -108,7 +108,8 @@ struct Character: Codable, Identifiable {
     // Computed
 
     /// The hero as a wooden game piece, by race and class: the pawn on every map
-    /// (`Assets.xcassets/Figurines`). All twenty share one base and one torch.
+    /// (`Assets.xcassets/Figurines`). All twenty share one base and one torch. This is his
+    /// face; `-back` and `-side` are for the road (`FigurineTurn`).
     var figurineAsset: String { "figurine-\(origin.rawValue)-\(characterClass.rawValue)" }
 
     /// The hooded piece with no race and no class, while the hero is not loaded yet.

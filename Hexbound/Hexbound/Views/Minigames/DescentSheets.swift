@@ -122,6 +122,7 @@ struct DescentMapBoard: View {
             let eased: Double = step.map { Self.ease($0.progress) } ?? 1
             let resting: CGPoint = current.map { pos($0, s: s, origin: origin) } ?? start
             let heroPoint: CGPoint = walkCurve?.point(at: eased) ?? resting
+            let turn: FigurineTurn = walkCurve.flatMap { eased > 0 && eased < 1 ? FigurineTurn(along: $0.heading(at: eased)) : nil } ?? .standing
 
             ZStack {
                 Canvas { ctx, _ in
@@ -164,7 +165,7 @@ struct DescentMapBoard: View {
                 }
                 .animation(.easeOut(duration: 0.35), value: arrivedAt)
 
-                hero(s: s, at: heroPoint, phase: walkCurve == nil ? 1 : eased)
+                hero(s: s, at: heroPoint, phase: walkCurve == nil ? 1 : eased, turn: turn)
             }
         }
         .accessibilityElement(children: .contain)
@@ -174,13 +175,11 @@ struct DescentMapBoard: View {
     /// The figure stands on its room like a game piece — its base just below the
     /// token's centre, so it never reaches the room above — and walking, its base
     /// follows the route's ink: it hops once per step and leans into each one.
-    private func hero(s: CGFloat, at p: CGPoint, phase: Double) -> some View {
+    private func hero(s: CGFloat, at p: CGPoint, phase: Double, turn: FigurineTurn) -> some View {
         let pace = phase * Double(DescentWalk.steps)
         let hop = sin(.pi * (pace - pace.rounded(.down)))
         let size = 46 * s
-        return Image(appState.currentCharacter?.figurineAsset ?? Character.plainFigurine)
-            .resizable()
-            .scaledToFit()
+        return FigurinePiece(figurine: appState.currentCharacter?.figurineAsset ?? Character.plainFigurine, turn: turn)
             .frame(width: size, height: size)
             .rotationEffect(.degrees(4 * sin(.pi * pace)), anchor: .bottom)
             .position(x: p.x, y: p.y + 10 * s - size / 2 - CGFloat(hop) * 7 * s)
@@ -224,6 +223,14 @@ struct DescentMapBoard: View {
             return CGPoint(
                 x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
                 y: u * u * a.y + 2 * u * t * c.y + t * t * b.y
+            )
+        }
+
+        func heading(at t: Double) -> CGVector {
+            let t = CGFloat(t)
+            return CGVector(
+                dx: (1 - t) * (c.x - a.x) + t * (b.x - c.x),
+                dy: (1 - t) * (c.y - a.y) + t * (b.y - c.y)
             )
         }
     }
