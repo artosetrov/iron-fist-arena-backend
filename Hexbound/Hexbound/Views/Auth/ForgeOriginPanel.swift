@@ -126,6 +126,10 @@ struct ForgeMedalRow: View {
                     .frame(maxWidth: 118)
             }
         }
+        // Its own height, whatever the screen offers: the stack above deals the
+        // spare height out in equal shares, and lines that may shrink to fit a
+        // width shrank to fit that share (the class step, 2026-12-29).
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .animation(MotionConstants.snappy, value: medals)
     }

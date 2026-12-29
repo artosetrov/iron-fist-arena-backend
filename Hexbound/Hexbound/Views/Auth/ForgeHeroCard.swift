@@ -503,6 +503,8 @@ struct ForgeHeroSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
+        // Lines that shrink for a width, never for the height the stack deals out.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Max HP, Strike, Armor, Resist

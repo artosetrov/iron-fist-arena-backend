@@ -24,6 +24,7 @@ struct ForgeClassPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 22)
                 .contentTransition(.opacity)
 
