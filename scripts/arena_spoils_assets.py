@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
-Cut the arena spoils card's sheet into its three painted pieces.
+Cut the arena spoils card's sheet into its painted pieces.
 
 The sheet (docs/08_prompts/ARENA_SPOILS_PROMPTS.md) holds, on a flat green key:
 a blank bounty notice on two nails (left half), a cross slashed in blood (top
-right) and a blank wax seal (bottom right). This keys it with the steps of
-ingest_generated_sprite.py, cuts the three, and writes
+right; not in the game since 2026-12-28, when the coffin took the notice's place:
+arena_coffin_assets.py) and a blank wax seal (bottom right). This keys it with the
+steps of ingest_generated_sprite.py, cuts the notice and the seal, and writes
 
   Assets.xcassets/RewardArt/reward-bounty-notice   200 x 283 pt
-  Assets.xcassets/RewardArt/reward-bounty-cross    160 x 159 pt
   Assets.xcassets/RewardArt/reward-seal-blank       60 x  60 pt
 
 each at @1x / @2x / @3x. The notice's portrait window is measured on the cut
-and printed: its shares of the painting are ArenaSpoilsLayout.window* in
-Views/Components/ArenaSpoils.swift. If a new sheet moves the window, paste
-the printed shares there.
+and printed (the quest board, QuestBoardDone.swift, lays a banner in it).
 
 Usage:
   python3 scripts/arena_spoils_assets.py <sheet.png> [--out <RewardArt folder>]
@@ -36,7 +34,6 @@ SHEET = (4992, 3328)
 # name -> (region of the sheet, width of the keyed master in px, points wide at @1x)
 PIECES = {
     "reward-bounty-notice": ((0, 0, 2700, 3328), 690, 200),
-    "reward-bounty-cross": ((2800, 0, 4992, 1760), 560, 160),
     "reward-seal-blank": ((2800, 1800, 4992, 3328), 320, 60),
 }
 MARGIN = 10  # px of clear margin round each master
@@ -93,7 +90,7 @@ def window_shares(master):
         return
     x0, x1, y0, y1 = max(left) + 2, min(right) - 2, max(top) + 2, min(bottom) - 2
     print(f"  portrait window: x {x0}..{x1}, y {y0}..{y1} of {w} x {h}")
-    print(f"  ArenaSpoilsLayout: windowLeft {x0}/{w}, windowTop {y0}/{h}, "
+    print(f"  as shares: windowLeft {x0}/{w}, windowTop {y0}/{h}, "
           f"windowWidth {x1 - x0}/{w}, windowHeight {y1 - y0}/{h}")
 
 

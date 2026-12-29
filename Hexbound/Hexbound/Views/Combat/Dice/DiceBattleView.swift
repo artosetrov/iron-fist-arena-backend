@@ -202,7 +202,8 @@ struct DiceBattleView: View {
                         tally: DuelTally(rounds: min(vm.round, vm.maxRounds), dealt: vm.stats.dealt, taken: vm.stats.taken),
                         dice: vm.diceLook(.pa),
                         boss: bossFinale(finale),
-                        stands: vm.stands
+                        stands: vm.stands,
+                        carriesRival: !vm.fightsMonster
                     )
                     .transition(.opacity)
                     .zIndex(25)

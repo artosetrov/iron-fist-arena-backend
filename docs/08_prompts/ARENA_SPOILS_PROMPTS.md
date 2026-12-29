@@ -2,6 +2,8 @@
 
 Art on the arena victory card: "the stars are extra, and all of it could be cooler". He approved the prototype (the canvas "Hexbound: карта победы на арене") and asked for it in the game. Code: `Views/Components/ArenaSpoils.swift`; what the card is: `docs/07_ui_ux/REWARD_CARDS.md`, *The spoils card*.
 
+> **2026-12-28:** the notice and the cross left this card for the rival's coffin (`ARENA_COFFIN_PROMPTS.md`). The notice is still used by the quest board (`QuestBoardDone.swift`), the seal and the ribbon by this card; the cross is out of the app and the script no longer cuts it. What is said below of the print, the window and the cross is history.
+
 Three new painted pieces, on one sheet so they share light, line and blood. Nothing on them is text: the rival's name, the line under it, "First win" and the multiplier are set in code.
 
 | Asset (`Assets.xcassets/RewardArt/`) | What | Size |

@@ -631,41 +631,36 @@ extension BattleResultCardView {
     }
 
     // MARK: - Spoils layout (a won arena fight)
-    // `ArenaSpoils.swift`: the beaten rival hangs on a bounty notice where the
-    // title was; under it the arena medallion (when the rating moved), gold and
+    // `ArenaSpoils.swift`: the beaten rival's coffin stands where the title
+    // was (`RivalCoffin.swift`); under it the arena medallion (when the rating moved), gold and
     // XP on one forged panel, the loot, the combat log. No stars: they were
     // counted on the client and paid nothing (Art, 2026-12-26).
 
-    /// The notice in the card's header slot: the header itself is a thin strip,
-    /// the notice hangs up from its bottom edge over the illustration, under
-    /// the frame's crest.
-    func bountyHeader(_ spoils: ArenaSpoilsInfo, width: CGFloat, artRatio: CGFloat) -> some View {
+    /// The coffin in the card's header slot: the header itself is a thin strip,
+    /// the coffin stands on its bottom edge over the illustration, under the
+    /// frame's crest.
+    func coffinHeader(_ spoils: ArenaSpoilsInfo, width: CGFloat, artRatio: CGFloat) -> some View {
         let m = RewardCardFrameMetrics.of(config.cardFamily, config.resolvedCardTier)
         let windowW = width * (1 - m.insetL - m.insetR)
         let artH = (windowW * artRatio).rounded()
-        let noticeH = ArenaSpoilsLayout.noticeHeight(artHeight: artH)
+        let coffinH = ArenaSpoilsLayout.coffinHeight(artHeight: artH)
         return VStack(spacing: LayoutConstants.spaceXS) {
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: ArenaSpoilsLayout.headerHeight)
                 .overlay(alignment: .bottom) {
-                    BountyNotice(
-                        info: spoils,
-                        height: noticeH,
-                        hung: showTitle,
-                        struck: showCross
-                    )
+                    RivalCoffin(info: spoils, height: coffinH, start: coffinStart, isOver: isCoffinShut)
                 }
-            // A win with loot on a small phone leaves the paper no room for the
-            // name: it stands under the notice instead (QA 2026-12-28).
-            if noticeH < ArenaSpoilsLayout.roomForName {
+            // A win with loot on a small phone leaves no room for the board with
+            // the name: it stands under the coffin instead (QA 2026-12-28).
+            if coffinH < ArenaSpoilsLayout.roomForName {
                 Text(spoils.rivalName)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .opacity(showTitle ? 1 : 0)
-                    // The notice speaks it already.
+                    // The coffin speaks it already.
                     .accessibilityHidden(true)
             }
         }
