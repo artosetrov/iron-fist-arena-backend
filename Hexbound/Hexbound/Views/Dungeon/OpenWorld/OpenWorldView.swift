@@ -771,7 +771,7 @@ struct OpenWorldView: View {
             bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
+                cardText(spot.name, beast.line, level: "Lv. \(beast.level)", isAbove: isAboveHero(beast.level))
                 bookButton(.spot(spot.name), isKnownOnSight: true)
                 deedButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -845,7 +845,7 @@ struct OpenWorldView: View {
 
     private func turnKey(_ card: Selection) -> String { "\(card.key)-\(shownBoss ?? -1)-\(cardTurn)" }
 
-    private func cardText(_ title: String, _ line: String, level: String? = nil,
+    private func cardText(_ title: String, _ line: String, level: String? = nil, isAbove: Bool = false,
                           ink: Color = DarkFantasyTheme.worldInk) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
@@ -859,7 +859,7 @@ struct OpenWorldView: View {
                 if let level {
                     Text(level)
                         .font(DarkFantasyTheme.worldLevel)
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .foregroundStyle(isAbove ? DarkFantasyTheme.danger : DarkFantasyTheme.worldInkClosed)
                         .fixedSize()
                 }
             }
@@ -934,7 +934,8 @@ struct OpenWorldView: View {
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                cardText(dungeon.name, isCleared ? clearedLine(dungeon, vm: vm) : lore, level: levelLine(dungeon))
+                cardText(dungeon.name, isCleared ? clearedLine(dungeon, vm: vm) : lore, level: levelLine(dungeon),
+                         isAbove: isAboveHero(dungeon.minLevel))
                 // The server may have a dungeon the Book does not.
                 if WorldMap.place(for: dungeon.id) != nil { bookButton(.dungeon(dungeon.id)) }
                 if isClosed {
@@ -1053,6 +1054,13 @@ struct OpenWorldView: View {
         let now = vm.dungeons.firstIndex { $0.id == vm.nextDungeonId } ?? 0
         let left = index - now
         return (how, left > 1 ? "Last boss of \(before.name) · \(left) dungeons to clear" : "Last boss of \(before.name)")
+    }
+
+    /// The next dungeon opens with the last boss of the one before, whatever the
+    /// hero's level: a floor five levels above him is red, not a surprise inside.
+    private func isAboveHero(_ level: Int) -> Bool {
+        guard let hero = appState.currentCharacter else { return false }
+        return level - hero.level >= 5
     }
 
     private func levelLine(_ dungeon: DungeonInfo) -> String {

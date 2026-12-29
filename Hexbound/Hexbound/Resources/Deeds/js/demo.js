@@ -112,7 +112,7 @@
     } },
     tide: { play: async (k) => {
       const seen = new Set(); let next = null, got = 0;
-      k.say('Хватай всё, что блестит. Нужно шесть.');
+      k.say('Хватай всё, что блестит, пока вода не вернулась.');
       while (got < 5) {
         await k.till(() => (next = k.all('.glint').find((g) => !seen.has(g)))); seen.add(next);
         if (/crab/.test(next.firstChild.src)) { k.say('Краба не трогай: отнимет две секунды.'); await k.wait(1500); k.all('.glint').forEach((g) => seen.add(g)); k.say('И дальше, пока не вернулась вода.'); continue; }

@@ -541,6 +541,28 @@
   }
   HX.journal = journal;
 
+  // A finger lifted off a plate presses it at once. WebKit asks first whether the page changed under the finger and, when it did,
+  // takes the tap for a hover and sends no click: while a deed is running (things surface, seconds tick) the way out, the rules
+  // and the plates of the lesson stood dead. The late click of the same finger is dropped, or it would press what came up there.
+  function quick() {
+    const NEAR = 24, LATE = 600; let held = null, sent = null;
+    const far = (e, p) => Math.hypot(e.clientX - p.x, e.clientY - p.y) > NEAR;
+    document.addEventListener('pointerdown', (e) => {
+      const b = e.isTrusted && e.isPrimary && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button');
+      held = b ? { b, id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    }, true);
+    document.addEventListener('pointercancel', () => { held = null; }, true);
+    document.addEventListener('pointerup', (e) => {
+      const p = held; held = null;
+      if (!p || p.id !== e.pointerId || far(e, p) || !p.b.isConnected) return;
+      sent = { x: e.clientX, y: e.clientY, t: performance.now() }; p.b.click();
+    }, true);
+    addEventListener('click', (e) => {
+      if (!e.isTrusted || !sent || performance.now() - sent.t > LATE || far(e, sent)) return;
+      sent = null; e.stopImmediatePropagation(); e.preventDefault();
+    }, true);
+  }
+
   HX.start = function (boot) {
     HX.load(boot);
     buildPins(); bindMap(); hud(); omen();
@@ -549,6 +571,7 @@
     $('#b-sound').onclick = () => { S.sound = !S.sound; save(); hud(); sfx('ui_toggle', 0.5); ambient(live && live.s.id); HX.music(); };
     // Nothing is pressed in silence: a button that has no sound of its own still gets the plate tap.
     document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && performance.now() - lastSfx > 90) sfx('ui_tap', 0.35); });
+    quick();
     draw();
     if (window.HX_EMBED) {
       // One deed, always open. What it costs and pays is the server's to decide (SRV), not this page's.
