@@ -15,6 +15,12 @@ struct LootPreviewSheet: View {
         let judge = loot.isTrophy ? LootJudge(appState) : nil
         DropCard(item: loot.toItem(), worn: judge?.worn(for: loot),
                  drop: context(fit: judge?.fit(of: loot)), onClose: onClose)
+            // The verdict compares with what the hero wears.
+            .task {
+                if loot.isTrophy, appState.cachedInventory == nil {
+                    _ = await InventoryService(appState: appState).loadInventory()
+                }
+            }
     }
 
     private func context(fit: LootFit?) -> ItemDetailSheet.DropContext {

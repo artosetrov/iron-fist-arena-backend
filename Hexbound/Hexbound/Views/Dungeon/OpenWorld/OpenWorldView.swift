@@ -41,6 +41,8 @@ struct OpenWorldView: View {
     @State private var dungeonHint: NPCHint?
     /// The dungeon whose loot list is open.
     @State private var lootOf: DungeonInfo?
+    /// A boss's drop, its card open over the map.
+    @State private var openDrop: OpenDrop?
     /// The Book, opened at the entry of the spot on the card.
     @State private var bookLink: LoreLink?
     /// A spot's own business, open over the map: see `WorldDeed`.
@@ -138,6 +140,7 @@ struct OpenWorldView: View {
                 appState.openHero(from: .map)
             }
         }, bottomInset: measured?.cardHeight(.boss) ?? 0)
+        .dropCard($openDrop)
         .sheet(item: $lootOf) { dungeon in
             DungeonInfoSheet(dungeon: dungeon, defeatedCount: vm?.defeatedCount(for: dungeon) ?? 0)
         }
@@ -956,7 +959,10 @@ struct OpenWorldView: View {
                     .padding(.vertical, LayoutConstants.spaceXS)
                 }
                 if let boss, boss.randomGear != nil {
-                    WorldDropRow(boss: boss) {
+                    WorldDropRow(boss: boss) { loot in
+                        HapticManager.light()
+                        withAnimation(MotionConstants.snappy) { openDrop = OpenDrop(loot: loot, boss: boss) }
+                    } onAll: {
                         tapSound()
                         lootOf = dungeon
                     }
