@@ -808,7 +808,7 @@ struct DuelPreviewView: View {
             stop("open throw")
             await wait(2.5)
         }
-        if name.hasPrefix("runes") {
+        if name.hasPrefix("runes") || name.hasPrefix("courage") {
             var curtain = 0.0
             while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
             await wait(1)
@@ -823,7 +823,7 @@ struct DuelPreviewView: View {
             await wait(0.4)
             stop("empty news")
             await wait(3)
-        } else if name == "runes" || name == "runes-great" {
+        } else if name == "runes" || name == "runes-great" || name.hasPrefix("courage") {
             model.clockPaused = true
             await wait(3)
             await hold("\(name) table")
@@ -1131,8 +1131,8 @@ struct DuelPreviewView: View {
         #"{"out":"\#(out)","expected":\#(expected),"miss_chance":0,"opens":\#(opens),"halved":false}"#
     }
 
-    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false) -> String {
-        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":[],"boss":\#(boss)}"#
+    private static func side(_ id: String, hp: Int, max: Int, focus: Int, atk: String, grd: String? = nil, opened: Bool, boss: Bool = false, dots: String = "[]") -> String {
+        #"{"id":"\#(id)","hp":\#(hp),"max_hp":\#(max),"focus":\#(focus),"atk":\#(atk),"grd":\#(grd ?? "[null,null,null,null,null,null]"),"opened":\#(opened),"stunned":false,"frozen":false,"dots":\#(dots),"boss":\#(boss)}"#
     }
 
     private static func match(_ name: String) -> DiceMatchView? {
@@ -1161,12 +1161,12 @@ struct DuelPreviewView: View {
         let json = """
         {"round":\(isOpen ? 1 : 2),"max_rounds":15,"finished":false,"winner":null,"player_first":\(!isBroken),"omen":false,
          "roll":\(roll),"acted":null,"boss_next":\(isBoss ? "0" : "null"),
-         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd")),
+         "p":\(side("p", hp: 200, max: 220, focus: focus, atk: isBoss ? #"[null,null,null,null,"mage.flame",null]"# : runes?[0] ?? bare, grd: runes?[1], opened: isBroken || name == "empty" || name == "crowd", dots: name == "courage-dots" ? #"[{"kind":"poison","dmg":6,"rounds":2},{"kind":"bleed","dmg":9,"rounds":1}]"# : "[]")),
          "o":\(side("o", hp: 190, max: 210, focus: 3, atk: runes?[2] ?? bare, grd: runes?[3], opened: isBroken, boss: isBoss)),
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),
-         "courage":\(isOpen ? #"{"hero_blow":28,"foe_blow":-22}"# : "null"),
+         "courage":\(name.hasPrefix("courage") ? #"{"hero_blow":28,"foe_blow":-22}"# : "null"),
          "rules":{"reroll_cost":2,"set_face_cost":4,"focus_max":5,"window_ms":8000,"boss_phase2_hp":0.5}}
         """
         let decoder = JSONDecoder()
