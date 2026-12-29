@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
+import { BOT_PROVIDER, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
@@ -17,6 +18,7 @@ function botOpponent(snapshot: unknown) {
     class: bot.class,
     level: typeof bot.level === 'number' ? bot.level : 1,
     avatar: typeof bot.avatar === 'string' ? bot.avatar : null,
+    user: { authProvider: BOT_PROVIDER },
   }
 }
 
@@ -76,10 +78,10 @@ export async function GET(req: NextRequest) {
       take: limit,
       include: {
         player1: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
         player2: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
       },
     })
@@ -110,6 +112,8 @@ export async function GET(req: NextRequest) {
           class: opponent.class,
           level: opponent.level,
           avatar: opponent.avatar,
+          // No player stands behind him: not to be offered as an ally or a rival.
+          isBot: isBotAccount(opponent.user),
         },
         won,
         ratingBefore,

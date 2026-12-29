@@ -94,6 +94,8 @@ struct BlackMarketDetailView: View {
             .font(DarkFantasyTheme.caption)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)
+            // Both lines: cut at "even ones c…" it hid the price of every second crate.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, LayoutConstants.screenPadding)
     }
 

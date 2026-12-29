@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isBlockedPair } from '@/lib/game/blocks'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 
 const MAX_FRIENDS = 50
 const MAX_REQUESTS_PER_DAY = 20
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
     // Verify target exists
     const target = await prisma.character.findUnique({
       where: { id: target_id },
-      select: { id: true, characterName: true, userId: true },
+      select: { id: true, characterName: true, userId: true, ...OWNER_KIND },
     })
     if (!target) return NextResponse.json({ error: 'Target not found' }, { status: 404 })
 
@@ -150,6 +151,11 @@ export async function POST(req: NextRequest) {
       case 'request':
         if (await isBlockedPair(prisma, character, target)) {
           return NextResponse.json({ error: 'Cannot send request' }, { status: 403 })
+        }
+        // Nobody would ever answer it: all six requests in the game had gone to
+        // the arena's own fighters and still hung there (QA 2026-12-28).
+        if (isBotAccount(target.user)) {
+          return NextResponse.json({ error: 'The arena\'s own fighters join no banner' }, { status: 400 })
         }
         return await handleRequest(character_id, target_id)
       case 'accept':
@@ -285,6 +291,8 @@ async function handleRemove(characterId: string, friendId: string) {
       OR: [
         { userId: characterId, friendId, status: 'accepted' },
         { userId: friendId, friendId: characterId, status: 'accepted' },
+        // A request of his own that nobody has answered: he may take it back.
+        { userId: characterId, friendId, status: 'pending' },
       ],
     },
   })

@@ -45,7 +45,7 @@
 | POST | /pvp/fight | Yes | Closed: 410 `GONE` |
 | GET | /pvp/opponents | Yes | Five rivals for the arena, drawn from the 15 nearest by level; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
 | POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
-| GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
+| GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`). `opponent.isBot`: nobody plays this hero, so he is not offered as an ally or for a duel |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |
@@ -411,9 +411,9 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /social/friends | Yes | Friend list with status |
-| POST | /social/friends | Yes | Send/accept/decline/remove/block friend. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
+| POST | /social/friends | Yes | Send/accept/decline/remove/block friend. A request to one of the arena's own fighters is refused (400): nobody would answer. `remove` also takes back one's own unanswered request. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
-| POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
+| POST | /social/challenges | Yes | Send/accept/decline duel challenge. 400 for one of the arena's own fighters, before any energy is spent. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
 | GET | /social/messages | Yes | Conversation list |
 | POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |

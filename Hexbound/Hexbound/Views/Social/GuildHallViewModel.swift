@@ -245,6 +245,22 @@ class GuildHallViewModel {
         return .success
     }
 
+    /// The server's `remove` takes away an unanswered request of one's own too.
+    func takeBackRequest(_ request: FriendRequest) {
+        let saved = outgoingRequests
+        outgoingRequests.removeAll { $0.friendshipId == request.friendshipId }
+        HapticManager.light()
+
+        Task { [weak self] in
+            guard let self else { return }
+            let success = await self.socialService.removeFriend(characterId: self.characterId, friendId: request.id)
+            if !success {
+                self.outgoingRequests = saved
+                self.actionError = "Failed to take the request back"
+            }
+        }
+    }
+
     func removeFriend(_ friend: FriendEntry) -> ActionResult {
         let savedFriends = friends
         let savedCount = friendCount
@@ -764,8 +780,8 @@ class GuildHallViewModel {
     // MARK: - Warriors You've Met (empty Allies / Duels)
 
     /// Real players from recent Arena fights, newest first — the next step on
-    /// an empty Allies or Duels tab. Bot and boss fights carry no opponent row
-    /// in /api/pvp/history, so they never show up here.
+    /// an empty Allies or Duels tab. The arena's own fighters are left out: nobody
+    /// would answer, and every request in the game had gone to one (QA 2026-12-28).
     var metWarriors: [MetWarrior] = []
     /// False until the first history read — the empty tabs show skeletons
     /// meanwhile instead of jumping from the full scene to the list.
@@ -809,7 +825,7 @@ class GuildHallViewModel {
         var seen = Set<String>()
         return history.compactMap { match in
             let opponent = match.opponent
-            guard !match.isBotOpponent, opponent.id != selfId, seen.insert(opponent.id).inserted else { return nil }
+            guard match.hasLivingOpponent, opponent.id != selfId, seen.insert(opponent.id).inserted else { return nil }
             let ago = match.timeAgo
             let outcome = match.won ? "you won" : "beat you"
             return MetWarrior(
