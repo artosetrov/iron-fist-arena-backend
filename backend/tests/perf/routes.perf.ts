@@ -15,6 +15,7 @@ import fs from 'node:fs'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { NextRequest } from 'next/server'
+import { flushAfterResponse } from '@/lib/after-response'
 
 const h = vi.hoisted(() => ({
   user: { id: '00000000-0000-4000-8000-0000000be9c4', email: 'bench@perf.local' },
@@ -75,7 +76,10 @@ let heroId = ''
 const rows: Row[] = []
 
 async function measure(test: Case): Promise<Row> {
+  // Work a route leaves for after its answer (afterResponse) is let finish
+  // between calls, outside the clock, so it is not billed to the next one.
   await test.before?.()
+  await flushAfterResponse()
   queries = 0
   let start = performance.now()
   const first = await test.call()
@@ -88,10 +92,11 @@ async function measure(test: Case): Promise<Row> {
     row.error = text.slice(0, 160)
     console.log(`[perf] ${test.name} answered ${first.status}: ${row.error}`)
   }
-  for (let i = 0; i < 3; i++) { await test.before?.(); await (await test.call()).text() }
+  for (let i = 0; i < 3; i++) { await test.before?.(); await (await test.call()).text(); await flushAfterResponse() }
   const times: number[] = []
   for (let i = 0; i < RUNS; i++) {
     await test.before?.()
+    await flushAfterResponse()
     queries = 0
     statements = []
     start = performance.now()
@@ -100,8 +105,9 @@ async function measure(test: Case): Promise<Row> {
     times.push(performance.now() - start)
     row.queries = queries
     row.status = answer.status
-    row.sql = statements
+    row.sql = [...statements]
   }
+  await flushAfterResponse()
   times.sort((a, b) => a - b)
   row.medianMs = quantile(times, 0.5)
   row.p95Ms = quantile(times, 0.95)
@@ -202,15 +208,17 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
 
   // A whole fight, as the arena plays it: open, throw until one falls, settle.
   const post = async (path: string, body: unknown) => {
+    const handler = await route(path, 'POST')
+    await flushAfterResponse()
     queries = 0
     statements = []
     const start = performance.now()
-    const answer = await (await route(path, 'POST'))(request(path, body), none)
+    const answer = await handler(request(path, body), none)
     const text = await answer.text()
-    return { ms: performance.now() - start, queries, status: answer.status, bytes: Buffer.byteLength(text), json: JSON.parse(text || '{}'), sql: statements }
+    return { ms: performance.now() - start, queries, status: answer.status, bytes: Buffer.byteLength(text), json: JSON.parse(text || '{}'), sql: [...statements] }
   }
   type Sample = Awaited<ReturnType<typeof post>>
-  const fight: Record<string, Sample[]> = { 'POST pvp/match/start': [], 'POST pvp/dice/resolve': [], 'POST pvp/match/complete': [] }
+  const fight: Record<string, Sample[]> = { 'POST pvp/match/start': [], 'POST pvp/dice/act': [], 'POST pvp/dice/resolve': [], 'POST pvp/match/complete': [] }
   try {
     const list = await (await (await route('pvp/opponents', 'GET'))(request(`pvp/opponents?character_id=${heroId}`), none)).json()
     const rivals: Array<{ id: string }> = list.opponents ?? []
@@ -228,6 +236,11 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
       if (opened.status >= 400) throw new Error(`start answered ${opened.status}: ${JSON.stringify(opened.json).slice(0, 160)}`)
       let round: number = opened.json.dice?.round ?? 1
       for (let turn = 0; turn < 80; turn++) {
+        // Every other fight the hero rerolls his guard die first, when he can pay for it.
+        if (i % 2 === 1 && turn === 0) {
+          const acted = await post('pvp/dice/act', { match_id: opened.json.match_id, round, action: { type: 'reroll', die: 'd' } })
+          if (acted.status < 400) fight['POST pvp/dice/act'].push(acted)
+        }
         const thrown = await post('pvp/dice/resolve', { match_id: opened.json.match_id, round })
         fight['POST pvp/dice/resolve'].push(thrown)
         if (thrown.status >= 400) throw new Error(`resolve answered ${thrown.status}: ${JSON.stringify(thrown.json).slice(0, 160)}`)
@@ -262,5 +275,5 @@ it.runIf(Boolean(url))('times the routes a session leans on', async () => {
       console.log(`[perf] ${test.name} threw: ${message}`)
     }
   }
-  expect(rows.length).toBe(cases.length + 3)
+  expect(rows.length).toBe(cases.length + 4)
 })

@@ -3,15 +3,21 @@ import { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng } from '@/lib/game/combat'
-import { publicView, resolveRound, zoneOf, type DiceEvent, type DiceRoll } from '@/lib/game/dice'
-import { loadDiceMatch, saveDiceMatch, type DiceStoredRound } from '@/lib/game/dice-match'
+import { applyAction, publicView, resolveRound, validateAction, zoneOf, type DiceEvent, type DiceRoll } from '@/lib/game/dice'
+import { loadDiceMatch, readDiceAction, saveDiceMatch, type DiceStoredRound } from '@/lib/game/dice-match'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 
 /**
  * POST /api/pvp/dice/resolve — clash: the opponent's hidden action lands,
  * both strikes resolve with every rune, and the next round is rolled.
  *
- * Body: { match_id, round }
+ * Body: { match_id, round, action? }
+ * `action` is the round's one die change (the body of /pvp/dice/act), sent with
+ * the clash by an app that was told it may (`dice.rules.act_with_resolve`): the
+ * player who picks a face and presses FIGHT pays for one trip to the server, not
+ * two. It passes the same checks and is applied by the same code, in the same
+ * order, as /pvp/dice/act followed by this route; a refused action leaves the
+ * round untouched.
  * Returns: { round, events[], dice, match_finished, winner_id }
  * Each round is also appended to interactive_choices in the shape
  * /pvp/match/complete already reads, so finalize/rewards are unchanged.
@@ -37,6 +43,13 @@ export async function POST(req: NextRequest) {
     }
 
     const round = state.round
+    if (body?.action != null) {
+      const action = readDiceAction(body.action)
+      if (!action) return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
+      const invalid = validateAction(state, 'p', action)
+      if (invalid) return NextResponse.json({ error: invalid, dice: publicView(state) }, { status: 409 })
+      applyAction(state, 'p', action, createSeededRng(deriveCombatSeed(match.id, round, 'p-act')))
+    }
     const rollBefore: { p: DiceRoll; o: DiceRoll } = { p: { ...state.roll.p }, o: { ...state.roll.o } }
     const playerAction = state.acted.p
     const events = resolveRound(
