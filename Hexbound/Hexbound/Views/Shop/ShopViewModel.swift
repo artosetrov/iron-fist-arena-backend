@@ -387,13 +387,12 @@ final class ShopViewModel {
     }
 
     /// Whether the piece beats what's worn: nil when nothing comparable
-    /// (consumables), true for an empty slot or a higher stat total.
+    /// (consumables), true for an empty slot or when it is worth more to this class.
     func isUpgrade(_ shopItem: ShopItem) -> Bool? {
         guard !shopItem.isConsumable, ItemType(rawValue: shopItem.itemType) != nil else { return nil }
         guard let worn = equippedItemForSlot(shopItem) else { return true }
-        let newTotal = (shopItem.baseStats ?? [:]).values.reduce(0, +)
-        let oldTotal = worn.effectiveStats.values.reduce(0, +)
-        return newTotal > oldTotal
+        let hero = appState.currentCharacter?.characterClass
+        return GearWorth.power(shopItem.baseStats ?? [:], for: hero) > worn.power(for: hero)
     }
 
     /// "Buy & Equip": put the new piece on right away — the same server path

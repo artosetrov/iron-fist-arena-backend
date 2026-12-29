@@ -93,11 +93,12 @@ final class InventoryViewModel {
     /// the same comparison as the arrows in the bag, and an empty slot is always worse.
     var betterSlots: Set<String> {
         let worn = equippedBySlot
+        let hero = appState.currentCharacter?.characterClass
         return Set(items.compactMap { item -> String? in
             guard item.isEquipped != true, item.itemType != .consumable, canEquip(item),
                   let slot = Self.homeSlot(of: item) else { return nil }
             let rival = worn[item.equipSlot] ?? worn[slot]
-            return item.totalPower > (rival?.totalPower ?? 0) ? slot : nil
+            return item.power(for: hero) > (rival?.power(for: hero) ?? 0) ? slot : nil
         })
     }
 
@@ -108,11 +109,12 @@ final class InventoryViewModel {
             guard $0.isEquipped == true else { return false }
             return $0.equipSlot == slot || (slot == "ring" && $0.itemType == .ring)
         }
+        let hero = appState.currentCharacter?.characterClass
         let spare = items
             .filter { $0.isEquipped != true && $0.itemType != .consumable && Self.homeSlot(of: $0) == slot }
             .sorted { a, b in
                 let (canA, canB) = (canEquip(a), canEquip(b))
-                return canA == canB ? a.totalPower > b.totalPower : canA
+                return canA == canB ? a.power(for: hero) > b.power(for: hero) : canA
             }
         return worn + spare
     }

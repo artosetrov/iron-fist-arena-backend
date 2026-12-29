@@ -157,6 +157,14 @@ struct LivingLoot: View {
                 }
                 .font(DarkFantasyTheme.numeral)
                 .subtleShadow()
+                if let note = vm.victoryXPNote, vm.victoryXP > 0, vm.preFightLevel < Character.maxLevel {
+                    Text(note)
+                        .font(DarkFantasyTheme.caption)
+                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .livingWords()
+                }
                 ZStack {
                     Text(hint)
                         .font(DarkFantasyTheme.body.italic())
@@ -336,7 +344,8 @@ private struct LivingFind: View {
 
     private var isBetter: Bool {
         guard let item, bag != nil, item.itemType != .consumable, item.isEquipped != true else { return false }
-        return item.totalPower > (worn?.totalPower ?? 0)
+        let hero = appState.currentCharacter?.characterClass
+        return item.power(for: hero) > (worn?.power(for: hero) ?? 0)
     }
 
     private var neededLevel: Int? {

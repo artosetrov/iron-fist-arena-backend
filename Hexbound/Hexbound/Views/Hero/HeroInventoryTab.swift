@@ -238,7 +238,8 @@ extension HeroDetailView {
                                 item: item,
                                 context: .inventory(
                                     equippedItem: equipped[item.equipSlot],
-                                    canEquip: vm.canEquip(item)
+                                    canEquip: vm.canEquip(item),
+                                    wearer: appState.currentCharacter?.characterClass
                                 )
                             ) {
                                 vm.selectItem(item)

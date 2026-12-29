@@ -73,6 +73,8 @@ struct DiceTabView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: LayoutConstants.spaceSM), count: 3)
         let color = dieColor(kind)
         let freeSocket = die.used < die.sockets
+        // Nothing left to set: the way on is the Talents, not another tap on a face.
+        let needsRune = freeSocket && vm.idleRunes(kind) == 0
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
             // Header: the die itself, what it does, its sockets as gems.
             HStack(spacing: LayoutConstants.spaceMS) {
@@ -102,17 +104,29 @@ struct DiceTabView: View {
             }
 
             // What to do next, in words.
-            HStack(spacing: LayoutConstants.spaceSM) {
-                Image(die.sockets == 0 ? "rune-socket-locked" : "rune-socket-empty")
-                    .resizable().scaledToFit()
-                    .frame(width: 22, height: 22)
-                    .accessibilityHidden(true)
-                Text(nextStep(die))
-                    .font(DarkFantasyTheme.uiLabel)
-                    .foregroundStyle(freeSocket ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            Button(action: onOpenTalents) {
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Image(die.sockets == 0 ? "rune-socket-locked" : "rune-socket-empty")
+                        .resizable().scaledToFit()
+                        .frame(width: 22, height: 22)
+                        .accessibilityHidden(true)
+                    Text(nextStep(die, needsRune: needsRune))
+                        .font(DarkFantasyTheme.uiLabel)
+                        .foregroundStyle(freeSocket ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if needsRune {
+                        GameGlyph("chevron.right")
+                            .font(DarkFantasyTheme.caption.bold())
+                            .foregroundStyle(DarkFantasyTheme.goldBright)
+                    }
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .allowsHitTesting(needsRune)
+            .accessibilityRemoveTraits(needsRune ? [] : .isButton)
 
             if die.used > 0 {
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -133,12 +147,12 @@ struct DiceTabView: View {
         .forgedWell(tint: color)
     }
 
-    private func nextStep(_ die: DiceDieLoadout) -> String {
+    private func nextStep(_ die: DiceDieLoadout, needsRune: Bool) -> String {
         if die.sockets == 0 {
             return "The first rune socket opens at Lv. \(die.nextSocketLevel ?? 2)."
         }
         if die.used < die.sockets {
-            return "A socket is free — tap any face to set a rune."
+            return needsRune ? "A socket is free. Learn a rune for it in Talents." : "A socket is free. Tap any face to set a rune."
         }
         if let next = die.nextSocketLevel {
             return "All sockets used. Another opens at Lv. \(next)."
@@ -332,7 +346,7 @@ struct RunePickerOverlay: View {
                 }
 
                 if data.loadout(kind).sockets == 0 {
-                    Text("No socket on this die yet — the first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).")
+                    Text("No socket on this die yet. The first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).")
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -345,7 +359,7 @@ struct RunePickerOverlay: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        ForEach(vm.runes(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
+                        ForEach(vm.shelf(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
                             if rune.owned {
                                 Button { vm.socket(rune, kind: kind, face: face) } label: {
                                     row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",

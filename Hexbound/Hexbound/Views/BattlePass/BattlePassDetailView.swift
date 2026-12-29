@@ -127,6 +127,13 @@ struct BattlePassDetailView: View {
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .accessibilityLabel("Season: \(vm.seasonName)")
+            // The premium row is sold until the season ends: the day has to be in sight
+            // (QA 2026-12-29, fourteen days before the end and not a word of it).
+            if let days = vm.data?.daysLeft() {
+                Text(Self.seasonEnd(days))
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(days <= 14 ? DarkFantasyTheme.textWarning : DarkFantasyTheme.textTertiary)
+            }
 
             // Level + XP text
             HStack {
@@ -162,10 +169,16 @@ struct BattlePassDetailView: View {
     private var premiumCost: Int { vm?.data?.premiumCostGems ?? 0 }
     private var gemsShort: Int { max(0, premiumCost - (appState.currentCharacter?.gems ?? 0)) }
 
+    private static func inDays(_ days: Int) -> String {
+        days == 0 ? "today" : days == 1 ? "tomorrow" : "in \(days) days"
+    }
+
+    private static func seasonEnd(_ days: Int) -> String { "Ends \(inDays(days))" }
+
     private var premiumMessage: String {
         gemsShort > 0
             ? "It costs \(premiumCost) gems, you are \(gemsShort) short."
-            : "\(premiumCost) gems open the premium row until this season ends."
+            : "\(premiumCost) gems open the premium row until this season ends\(vm?.data?.daysLeft().map { ", \(Self.inDays($0))" } ?? "")."
     }
 
     private var premiumActions: [ForgedDialogAction] {

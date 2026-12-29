@@ -461,15 +461,19 @@ struct DungeonInfo: Identifiable {
 struct BossPower: Identifiable {
     let name: (en: String, ru: String)
     let text: (en: String, ru: String)
+    /// The blank die face that stood here had nothing on it: a pale empty square.
+    let icon: String
     var id: String { name.en }
 
     static let all: [BossPower] = [
         BossPower(name: ("Shown Hand", "Открытый замах"),
                   text: ("His next attack die glows a round early. Guard that spot.",
-                         "Его следующий кубик атаки светится за раунд. Прикрой это место.")),
+                         "Его следующий кубик атаки светится за раунд. Прикрой это место."),
+                  icon: "dice-showcase-attack"),
         BossPower(name: ("Second Strike", "Второй удар"),
                   text: ("At half health he rolls a second attack die. It hits weaker.",
-                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее.")),
+                         "На половине здоровья он бросает второй кубик атаки. Бьёт слабее."),
+                  icon: "icon-fights"),
     ]
 }
 
