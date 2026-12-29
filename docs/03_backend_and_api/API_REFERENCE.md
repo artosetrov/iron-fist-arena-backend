@@ -410,6 +410,14 @@ bounded route subset that does not require extra typed payloads: `inbox`,
 The live delivery transport in this repo is APNS-backed iOS push. Android tokens
 can still be stored, but they do not yet go through a shipped FCM sender.
 
+## The site (`/api/site/*`)
+
+What skargath.com asks from the browser. CORS opens `/auth/login` and this to the site's own address only (`SITE_PATHS` in `middleware.ts`).
+
+| Method | Path | Auth | What |
+|--------|------|------|------|
+| GET | /site/heroes | Yes | The caller's heroes for skargath.com/hero: worn gear, totals, arena record; `account.staff` shows the way to the admin panel. Writes nothing |
+
 ## Social (`/api/social/*`)
 
 | Method | Path | Auth | Purpose |

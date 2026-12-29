@@ -7,9 +7,9 @@ vi.mock('@/lib/rate-limit', () => ({
 
 const SITE = 'https://www.hexboundapp.com'
 
-async function allowedOrigin(path: string) {
+async function allowedOrigin(path: string, origin = SITE) {
   const { middleware } = await import('@/middleware')
-  const response = await middleware(new NextRequest(`https://api.test${path}`, { headers: { origin: SITE } }))
+  const response = await middleware(new NextRequest(`https://api.test${path}`, { headers: { origin } }))
   return response.headers.get('Access-Control-Allow-Origin')
 }
 
@@ -27,5 +27,18 @@ describe('middleware CORS', () => {
   it('keeps every other route closed to origins that are not listed', async () => {
     expect(await allowedOrigin('/api/characters')).toBeNull()
     expect(await allowedOrigin('/api/social/duel-link/other')).toBeNull()
+  })
+
+  it('lets the hero page sign in and read heroes, and nothing else', async () => {
+    const site = 'https://www.skargath.com'
+    expect(await allowedOrigin('/api/auth/login', site)).toBe(site)
+    expect(await allowedOrigin('/api/site/heroes', site)).toBe(site)
+    expect(await allowedOrigin('/api/characters', site)).toBeNull()
+    expect(await allowedOrigin('/api/user/delete', site)).toBeNull()
+  })
+
+  it('does not let other sites use the hero page routes', async () => {
+    expect(await allowedOrigin('/api/auth/login', 'https://skargath.com.evil.example')).toBeNull()
+    expect(await allowedOrigin('/api/site/heroes', 'https://evil.example')).toBeNull()
   })
 })
