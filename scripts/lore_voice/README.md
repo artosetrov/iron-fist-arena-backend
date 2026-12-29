@@ -19,6 +19,10 @@ first listener, no bill that grows with traffic.
 3. Download each take, then `… add ../hexbound-landing <hash> take.mp3`.
 4. `… prune ../hexbound-landing` after the book was rewritten.
 
+The whole Book but the beasts was read again on 2026-12-29 with `text2speech_v2` (variant `elevenlabs`): about 0.0032
+credits a character against 0.005, but one voice a take. So a page with a quote is two takes, joined by
+`join_takes.py`, which also gives the owner the tone he has in the game; then `add` as usual.
+
 ## Cast
 `cast.json`. The narrator is the Chronicler's voice (Fraser): it is his book, in English and in Russian. A quote is read by its
 owner, with the voice he has in the game (`scripts/npc_voice/README.md`: one voice, one character).
