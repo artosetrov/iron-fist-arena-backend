@@ -12,9 +12,10 @@ const { db, prismaMock, auth, forfeit } = vi.hoisted(() => {
     heroes: Record<string, Record<string, unknown>>
     challenges: Array<Record<string, unknown>>
     letter: Record<string, unknown> | null
+    gear: Record<string, Array<Record<string, unknown>>>
     conflicts: number
     writes: number
-  } = { match: null, heroes: {}, challenges: [], letter: null, conflicts: 0, writes: 0 }
+  } = { match: null, heroes: {}, challenges: [], letter: null, gear: {}, conflicts: 0, writes: 0 }
   const owners: Record<string, string> = { hero: 'u1', rival: 'u2' }
   const withSeats = (match: Record<string, unknown>) => ({
     ...structuredClone(match),
@@ -49,6 +50,7 @@ const { db, prismaMock, auth, forfeit } = vi.hoisted(() => {
       findUnique: vi.fn(async (args: { where: { id: string } }) => db.challenges.find((c) => c.id === args.where.id) ?? null),
     },
     mailMessage: { findFirst: vi.fn(async () => db.letter) },
+    equipmentInventory: { findMany: vi.fn(async (args: { where: { characterId: string } }) => db.gear[args.where.characterId] ?? []) },
   }
   return { db, prismaMock, auth: { user: 'u1' }, forfeit: vi.fn() }
 })
@@ -114,13 +116,14 @@ beforeEach(() => {
   db.writes = 0
   db.challenges = []
   db.letter = null
+  db.gear = {}
   db.heroes = {
     hero: {
-      id: 'hero', userId: 'u1', characterName: 'Varga', class: 'warrior', origin: 'human', level: 12, avatar: 'human-warrior-1',
+      id: 'hero', userId: 'u1', characterName: 'Varga', class: 'warrior', origin: 'human', gender: 'male', level: 12, avatar: 'human-warrior-1',
       portraitFrame: null, heroHall: null, diceNest: null, currentHp: 700, pvpRating: 1200, lastActiveAt: new Date(T0),
     },
     rival: {
-      id: 'rival', userId: 'u2', characterName: 'Mora', class: 'rogue', origin: 'orc', level: 9, avatar: 'orc-rogue-1',
+      id: 'rival', userId: 'u2', characterName: 'Mora', class: 'rogue', origin: 'orc', gender: 'female', level: 9, avatar: 'orc-rogue-1',
       portraitFrame: null, heroHall: null, diceNest: null, currentHp: 650, pvpRating: 1500, lastActiveAt: new Date(T0),
     },
   }
@@ -212,6 +215,32 @@ describe('the chair', () => {
     const mine = await get(tableState, { match_id: MATCH })
     expect(mine.body).toMatchObject({ attacker: { id: 'hero' }, defender: { id: 'rival' }, live: { seat: 'p', joined: true } })
     expect(mine.body.dice.roll.p).toEqual({ a: seated.body.dice.roll.o.a, d: seated.body.dice.roll.o.d })
+  })
+
+  it('shows the one who sits down what both of them strike and guard with', async () => {
+    const worn = (itemType: string, itemName: string, rarity = 'common') => ({
+      equippedSlot: itemType, upgradeLevel: 0,
+      item: { itemType, itemName, rarity, itemLevel: 1, imageKey: `key-${itemName}`, imageUrl: null },
+    })
+    db.gear = {
+      hero: [worn('weapon', 'Steel Longsword', 'uncommon'), worn('helmet', 'Iron Helm')],
+      rival: [worn('weapon', 'Shiv'), worn('weapon', 'Nightreapers', 'legendary')],
+    }
+    as('u2')
+    const { attacker, defender } = (await post(join, { match_id: MATCH })).body
+    expect(attacker).toMatchObject({ id: 'rival', gender: 'female', worn: { weapon: { name: 'Nightreapers', rarity: 'legendary' }, head: null } })
+    expect(defender).toMatchObject({
+      id: 'hero', gender: 'male',
+      worn: { weapon: { name: 'Steel Longsword' }, head: { name: 'Iron Helm', image_key: 'key-Iron Helm' }, chest: null, legs: null },
+    })
+  })
+
+  it('reads no gear for the owner who waits: he asks every second and has it already', async () => {
+    as('u1')
+    const { attacker } = (await get(tableState, { match_id: MATCH })).body
+    expect(prismaMock.equipmentInventory.findMany).not.toHaveBeenCalled()
+    expect(attacker).not.toHaveProperty('worn')
+    expect(attacker.gender).toBe('male')
   })
 
   it('goes to his shadow when he says no, and the owner fights at once', async () => {

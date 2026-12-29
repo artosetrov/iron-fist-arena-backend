@@ -21,6 +21,7 @@ import { diceTableFor } from './dice-tables'
 import { wearableFrame } from './portrait-frames'
 import { wornHall } from './hero-halls'
 import { wornNest } from './dice-nests'
+import { loadWornLook, type WornLook } from './worn-look'
 
 /** How a duel that is no longer fought came to its end, for whoever still asks. */
 export type LiveOver =
@@ -157,24 +158,32 @@ export function roundAnswer(table: LiveTable, round: number) {
 }
 
 const HERO = {
-  id: true, characterName: true, class: true, origin: true, level: true,
+  id: true, characterName: true, class: true, origin: true, gender: true, level: true,
   avatar: true, portraitFrame: true, heroHall: true, diceNest: true,
 } as const
 
 /**
  * The table as the app's duel screen opens on it: the shape of /pvp/match/start,
  * read from the caller's seat (he is `attacker`, his rival `defender`).
+ *
+ * `opensScreen`: also what each is seen striking and guarding with (`worn`), for
+ * the one who sits down. The owner has it from /pvp/match/start, and while he
+ * waits he asks for the table every second: no gear is read for that.
  */
-export async function tableAnswer(table: LiveTable) {
+export async function tableAnswer(table: LiveTable, opensScreen = false) {
   const { match, state, seat } = table
-  const heroes = await prisma.character.findMany({
-    where: { id: { in: [match.player1Id, ...(match.player2Id ? [match.player2Id] : [])] } },
-    select: HERO,
-  })
+  const [heroes, ownerLook, guestLook] = await Promise.all([
+    prisma.character.findMany({
+      where: { id: { in: [match.player1Id, ...(match.player2Id ? [match.player2Id] : [])] } },
+      select: HERO,
+    }),
+    opensScreen ? loadWornLook(prisma, match.player1Id) : null,
+    opensScreen && match.player2Id ? loadWornLook(prisma, match.player2Id) : null,
+  ])
   const owner = heroes.find((h) => h.id === match.player1Id)
   const guest = heroes.find((h) => h.id === match.player2Id)
   if (!owner || !guest) return null
-  const card = (hero: typeof owner, side: SideId) => ({
+  const card = (hero: typeof owner, side: SideId, look: WornLook | null) => ({
     id: hero.id,
     character_name: hero.characterName,
     class: hero.class,
@@ -184,6 +193,8 @@ export async function tableAnswer(table: LiveTable) {
     frame: wearableFrame(hero.portraitFrame),
     hero_hall: wornHall(hero.heroHall, hero.level),
     dice_nest: wornNest(hero.diceNest),
+    ...(opensScreen ? { worn: look } : {}),
+    gender: hero.gender,
     is_bot: false,
     max_hp: state[side].maxHp,
     current_hp: state[side].hp,
@@ -193,8 +204,8 @@ export async function tableAnswer(table: LiveTable) {
     max_rounds: state.cfg.MAX_ROUNDS,
     opponent_type: 'pvp',
     match_kind: pvpMatchKind(match.matchType, match.isRevenge),
-    attacker: seat === 'p' ? card(owner, 'p') : card(guest, 'o'),
-    defender: seat === 'p' ? card(guest, 'o') : card(owner, 'p'),
+    attacker: seat === 'p' ? card(owner, 'p', ownerLook) : card(guest, 'o', guestLook),
+    defender: seat === 'p' ? card(guest, 'o', guestLook) : card(owner, 'p', ownerLook),
     dice: liveView(state, seat),
     rune_info: runeInfoFor({ atk: state.p.atk, grd: state.p.grd }, { atk: state.o.atk, grd: state.o.grd }),
     // Both sit at one table: the one it was opened against, as in a duel fought alone.
