@@ -27,11 +27,17 @@ The same lines with exact times are the captions in `IntroFilm.lines`. Change th
 ## How it was made
 
 - **Art:** `nano_banana_3`, 4K, with the game's boss sheet as the style anchor (grimmer than the first pass).
-- **Motion:** Seedance 2.6 from each painted frame. The last scene is composited from layers, and since 2026-12-28 it ends on the title screen's crest (`scripts/intro_film_end_card.py`), not on the old one-piece logo. Chains, skulls, fog, embers, debris and the flying dice are drawn over every scene in code.
+- **Motion:** Seedance 2.6 from each painted frame. The last scene is composited from layers. Chains, skulls, fog, embers, debris and the flying dice are drawn over every scene in code.
 - **Voice:** Eleven v4, "Vlad". **Music:** Eleven Music v2.5. **Effects:** the game's own SFX.
 - **Mix:** -14 LUFS, true peak under -1.5 dB.
 
 Sources, layers, clips and the build scripts are on Art's Mac in `_build/intro_film/v3_grim/` (not in git). Job ids: project doc `INTRO_FILM_THE_THROW_2026-12-23`.
+
+## The name (2026-12-28)
+
+The game became Skargath. The film's last card is now the title screen's own crest, ribbon and all, drawn from the game's layers by `scripts/intro_film_end_card.py`, not the old one-piece emblem. Only frames 1229–1331 (51.2 s on) were rendered again.
+
+**A new wordmark** touches only that card. Render frames 1229–1331 with `render.py` (`source/source.zip` on the Mac), `LOGO` replaced by `crest(x)` from the script; take frames 0–1228 from the master `hexbound_the_throw_game.mp4`; keep the shipped sound (`-map 1:a -c:a copy`). The master's pixels were made with the BT.601 matrix and only tagged BT.709: give the new frames the same (`scale=out_color_matrix=bt601`), or the colour jumps at the join. The master and the Mac's own `LOGO` still say Hexbound.
 
 ## To replace the film
 
@@ -40,7 +46,5 @@ Export HEVC with the `hvc1` tag, 9:16, sound included, and overwrite `intro-film
 ```bash
 ffmpeg -i film.mp4 -c:v libx265 -crf 27 -tag:v hvc1 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart intro-film.mp4
 ```
-
-**A new wordmark** touches only the last card. Render frames 1229–1331 (51.2 s on) with `render.py`, `LOGO` replaced by `crest(x)` from `scripts/intro_film_end_card.py`; take frames 0–1228 from the master `hexbound_the_throw_game.mp4`; keep the shipped sound (`-map 1:a -c:a copy`). The master's pixels were made with the BT.601 matrix and only tagged BT.709: give the new frames the same (`scale=out_color_matrix=bt601`), or the colour jumps at the join.
 
 Keep faces and lettering inside the middle 90% of the width: tall phones crop up to 4% from each side.

@@ -1107,21 +1107,21 @@
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {
-  "id": "npc_tavern_85820478",
+  "id": "npc_tavern_db49879b",
   "speaker": "tavern",
-  "text": "Three seals, three scars. Hexbound is yours now, Gatebreaker.",
-  "key": "threesealsthreescarshexboundisyoursnowgatebreaker",
+  "text": "Three seals, three scars. Dregmar is yours now, Gatebreaker.",
+  "key": "threesealsthreescarsdregmarisyoursnowgatebreaker",
   "source": "gate:finale",
-  "tts": "Three seals, three scars. Hexbound is yours now, Gatebreaker.",
+  "tts": "Three seals, three scars. Dregmar is yours now, Gatebreaker.",
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {
-  "id": "npc_tavern_3183ef13",
+  "id": "npc_tavern_576c6b69",
   "speaker": "tavern",
-  "text": "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
-  "key": "welcometohexboundstrangernamesgrotmundstickcloseillshowyouhownottodie",
+  "text": "Welcome to Dregmar, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
+  "key": "welcometodregmarstrangernamesgrotmundstickcloseillshowyouhownottodie",
   "source": "guide:chapter1",
-  "tts": "Welcome to Hexbound, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
+  "tts": "Welcome to Dregmar, stranger. Name’s Grotmund. Stick close — I’ll show you how not to die.",
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  },
  {

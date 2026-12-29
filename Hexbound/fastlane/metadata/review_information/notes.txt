@@ -1,4 +1,4 @@
-Hexbound is an online RPG and needs an internet connection.
+Skargath (until now Hexbound) is an online RPG and needs an internet connection.
 
 SIGN-IN
 No account is needed: tap PLAY on the welcome screen to play as a guest. Email, Sign in with Apple and Google sign-in are also offered. Demo account: see Sign-In Information above.

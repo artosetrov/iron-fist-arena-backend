@@ -61,6 +61,10 @@ struct ForgeHeroCard: View {
             let ribbonDrop: CGFloat = 16
             let bottomBlock: CGFloat = compact ? 0 : 76 + ribbonDrop
             let artRect = CGRect(x: win.minX, y: win.minY, width: win.width, height: win.height - bottomBlock)
+            // The folded card is narrower than the ribbon's painted ends: its plate
+            // spans the window and the tails go under the rails, so the name gets
+            // the whole width.
+            let ribbonWidth = compact ? max(HeroNameRibbon.minWidth, win.width + 40) : win.width + w * 0.06
 
             ZStack(alignment: .topLeading) {
                 HeroCardWell(tier: tier, width: w, height: h)
@@ -83,11 +87,16 @@ struct ForgeHeroCard: View {
                 .offset(x: artRect.minX, y: artRect.minY)
 
                 // 2b. The name on the iron ribbon, across the seam under the art.
-                HeroNameRibbon(text: trimmedName.isEmpty ? "Nameless" : trimmedName,
-                               width: win.width + w * 0.06)
+                // The folded card has no seam: there the whole ribbon, tails too,
+                // stands inside the window. Hung over its edge it lost the lower
+                // half of the name under the frame's rail (iPhone SE, 2026-12-28).
+                HeroNameRibbon(text: trimmedName.isEmpty ? "Nameless" : trimmedName, width: ribbonWidth)
+                    // Nothing sticks out past the rails.
+                    .mask { Rectangle().frame(width: min(ribbonWidth, win.width + w * 0.1)).padding(.vertical, -20) }
                     .opacity(trimmedName.isEmpty ? 0.8 : 1)
                     .contentTransition(.opacity)
-                    .offset(x: win.minX - w * 0.03, y: artRect.maxY - 18)
+                    .offset(x: win.midX - ribbonWidth / 2,
+                            y: compact ? win.maxY - HeroNameRibbon.paintedHeight - LayoutConstants.space2XS : artRect.maxY - 18)
 
                 // 3. Class crest, top-right of the window, once a class is chosen.
                 if let heroClass {

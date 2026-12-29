@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
   return (
     <main style={styles.page}>
       <div style={styles.card}>
-        <h1 style={styles.brand}>HEXBOUND</h1>
+        <h1 style={styles.brand}>SKARGATH</h1>
         <div style={styles.ornament}>◆ • • • ◆</div>
         <h2 style={styles.title}>Reclaim your access</h2>
 
@@ -122,11 +122,11 @@ export default function ResetPasswordPage() {
 
         {phase === 'done' && (
           <p style={styles.success}>
-            Password updated. You can now sign in to Hexbound with your new password.
+            Password updated. You can now sign in to Skargath with your new password.
           </p>
         )}
 
-        <div style={styles.footer}>© 2026 Hexbound. All rights reserved.</div>
+        <div style={styles.footer}>© 2026 Skargath. All rights reserved.</div>
       </div>
     </main>
   )

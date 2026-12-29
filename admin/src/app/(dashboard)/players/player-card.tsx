@@ -166,7 +166,7 @@ export function PlayerCard({ player, fights, purchases, own, canGrant }: { playe
                 <label>Золото, до 10 000<input type="number" inputMode="numeric" min={0} max={10000} value={gold} onChange={(e) => setGold(e.target.value)} className="hx-input mt-1" placeholder="0" /></label>
                 <label>Гемы, до 500<input type="number" inputMode="numeric" min={0} max={500} value={gems} onChange={(e) => setGems(e.target.value)} className="hx-input mt-1" placeholder="0" /></label>
               </div>
-              <label>Письмо игроку, по-английски<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="hx-input mt-1" placeholder="A gift from the Hexbound team. Thank you for playing!" /></label>
+              <label>Письмо игроку, по-английски<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="hx-input mt-1" placeholder="A gift from the Skargath team. Thank you for playing!" /></label>
               <label>За что, для журнала<input value={reason} onChange={(e) => setReason(e.target.value)} className="hx-input mt-1" placeholder="Например: бой завис, вернули награду" /></label>
               <p className="text-parchment">После получения: {fmt(player.gold + Number(gold || 0))} золота, {fmt(player.gems + Number(gems || 0))} гемов</p>
               {error && <p role="alert" className="text-danger">{error}</p>}

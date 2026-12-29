@@ -242,7 +242,7 @@ struct ReferralSectionView: View {
     }
 
     private func shareReferralCode(_ code: String) {
-        let message = "Join me in Hexbound! Use my invite code \(code) for bonus gold. Download: https://hexboundapp.com"
+        let message = "Join me in Skargath! Use my invite code \(code) for bonus gold. Download: https://hexboundapp.com"
         let activityVC = UIActivityViewController(
             activityItems: [message],
             applicationActivities: nil

@@ -131,7 +131,7 @@ struct AchievementsDetailView: View {
                     ForgedTag(text: "The Book", ink: DarkFantasyTheme.goldBright, height: 28)
                         .frame(minHeight: 44)
                 }
-                .accessibilityLabel("Open the Book of Hexbound")
+                .accessibilityLabel("Open the Book of Skargath")
             }
             .noGlassPlatter()
         }
