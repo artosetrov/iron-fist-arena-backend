@@ -14,6 +14,8 @@ import {
   DROP_CHANCES, DUNGEON_LAPS, GOLD_REWARDS, RARITY_DISTRIBUTION, STAMINA, levelScaledReward, upgradeCost,
 } from '../src/lib/game/balance'
 import { FALLEN_ITEMS, FALLEN_LOOT } from '../src/lib/game/fallen-hundred'
+import { bossPay } from '../src/lib/game/dungeon-pay'
+import { BOSS_CURVE } from './generate-boss-curve-migration'
 
 type Row = { id: string; rarity: string; level: number; cls: string | null; sell: number; drop: number }
 const snapshot: Row[] = JSON.parse(readFileSync(join(__dirname, 'data/item-catalog.snapshot.json'), 'utf8')).items
@@ -23,7 +25,16 @@ const sellOf = new Map<string, number>([
 ])
 
 const FLOORS = Array.from({ length: 10 }, (_, i) => i + 1)
-const floorGold = (f: number) => 30 + f * 10
+/** Boss levels of the three dungeons that live in the code (lib/game/dungeon.ts; that module opens a DB client on import). */
+const CODE_LEVELS: Record<string, number[]> = {
+  training_camp: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  desecrated_catacombs: [10, 11, 12, 13, 14, 15, 16, 17, 18, 20],
+  volcanic_forge: [20, 21, 22, 23, 24, 25, 26, 27, 28, 30],
+}
+export const bossLevel = (dungeon: string, f: number): number =>
+  CODE_LEVELS[dungeon]?.[f - 1] ?? BOSS_CURVE.find((r) => r.slug === dungeon && r.floor === f)?.level ?? 1
+/** What the boss on a floor pays before laps and bonuses (lib/game/dungeon-pay.ts). */
+const floorGold = (dungeon: string, f: number) => bossPay({ level: bossLevel(dungeon, f), floor: f }).gold
 const SLOTS = 13
 const WEAR = 2 // average durability lost by each worn piece in a fight
 const repairPerFight = (mult: number) => SLOTS * WEAR * 5 * mult
@@ -52,11 +63,11 @@ export interface Lap { gold: number; chests: number; named: number; finds: numbe
 /** One repeated lap: `sale` is the share of the price a second copy of a named item brings. */
 export function repeatLap(dungeon: string, level: number, sale = 1, pityMean = 1.35): Lap {
   const win = levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, level)
-  const gold = FLOORS.reduce((s, f) => s + floorGold(f) * DUNGEON_LAPS.REPEAT_GOLD, 0)
+  const gold = FLOORS.reduce((s, f) => s + floorGold(dungeon, f) * DUNGEON_LAPS.REPEAT_GOLD, 0)
   const drop = randomSale(level)
   const chests = FLOORS.reduce((s, f) => {
     const c = f === 10 ? DROP_CHANCES.boss : DROP_CHANCES.dungeon_normal
-    return s + c * drop + (1 - c) * floorGold(f) * DUNGEON_LAPS.CHEST_GOLD
+    return s + c * drop + (1 - c) * floorGold(dungeon, f) * DUNGEON_LAPS.CHEST_GOLD
   }, 0)
   // Pity lifts the average chance while the hero still hunts the piece.
   const named_all = (FALLEN_LOOT[dungeon] ?? []).reduce((s, d) => s + (d.chance / 100) * (sellOf.get(d.catalogId) ?? 0), 0) * pityMean

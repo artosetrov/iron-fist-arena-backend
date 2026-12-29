@@ -17,6 +17,10 @@
 // rolls on drops, and any effect of gear on the win rate (the win rate is an
 // input). Read its numbers as "a PvP-only player who repairs and shops".
 //
+//   --kit     what a casual, a regular and a hardcore player wear at each level
+//             (the boss curve stands on it: tests/helpers/talent-sim.ts, expectedKit)
+//   --types   the same three at days 1, 7, 14, 30, 60 and 90
+//
 // The catalog is a snapshot (scripts/data/item-catalog.snapshot.json): prices
 // and drop weights live in the items table, not in code. Refresh the snapshot
 // when the catalog changes.
@@ -38,6 +42,8 @@ import {
   xpToNextLevel,
 } from '../src/lib/game/balance'
 import { CLASS_COMPAT } from '../src/lib/game/class-compat'
+import { ITEM_TYPE_TO_SLOTS } from '../src/lib/game/equip-slots'
+import { classStats, fitsWorn, lootLevelWindow, pityRarity } from '../src/lib/game/loot-fit'
 import { DAILY_BONUS_REWARD } from '../src/lib/game/daily-quests'
 import { MILESTONES } from '../src/lib/game/milestones'
 
@@ -49,8 +55,6 @@ export const SIM_REPAIR_GOLD_PER_POINT = 5
 export const SIM_REPAIR_RARITY_MULTIPLIERS: Record<Rarity, number> = {
   common: 1.0, uncommon: 1.2, rare: 1.5, epic: 1.5, legendary: 2.0,
 }
-/** loot.ts `GEAR_AWARE_ALPHA`: a drop must reach this share of the worn item's power. */
-const GEAR_AWARE_ALPHA = 0.9
 /** Production drop tuning (`game_config` item_balance.*). */
 const LEVEL_RARITY_BONUS_PER_LEVEL = 0.2
 const LEVEL_RARITY_BONUS_SHARE = { rare: 0.4, epic: 0.35, legendary: 0.25 } as const
@@ -134,8 +138,10 @@ export interface ScenarioResult {
   sinkRatio: number
   /** Items (not empty rolls) dropped per day over the last 30 days. */
   lateItemDropsPerDay: number
-  /** Mean day all 12 slots held a legendary; null when fewer than half got there. */
+  /** Mean day all eleven slots held a legendary; null when fewer than half got there. */
   fullLegendaryDay: number | null
+  /** What a hero wears on the day he reaches a level: mean pieces of each rarity, and the day. */
+  kitAtLevel: Record<number, Record<Rarity | 'day', number>>
 }
 
 export const BASELINE: Scenario = {
@@ -153,7 +159,9 @@ export const BASELINE: Scenario = {
 }
 
 const LEVEL_MARKS = [10, 20, 30, 40, 50] as const
-const DAY_MARKS = [7, 30, 90] as const
+const DAY_MARKS = [1, 7, 14, 30, 60, 90] as const
+/** Eleven slots for twelve kinds of gear (equip-slots.ts). */
+const SLOT_COUNT = 11
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0
@@ -172,12 +180,29 @@ export function loadCatalog(): CatalogItem[] {
   return parsed.items
 }
 
-function power(item: CatalogItem): number {
+/** A piece's power as the class feels it (loot-fit.ts `classStats`): what the bag and the loot filter weigh. */
+function power(item: CatalogItem, characterClass: string): number {
   let sum = 0
-  for (const [stat, value] of Object.entries(item.stats)) {
+  for (const [stat, value] of Object.entries(classStats(item.stats, characterClass))) {
     sum += (POWER_STAT_WEIGHTS[stat] ?? 0) * value
   }
   return sum * POWER_RARITY_MULT[item.rarity]
+}
+
+/** The slots a piece is weighed against: a weapon against the main hand alone (equip-slots.ts `rivalSlots`). */
+function slotsOf(type: string): string[] {
+  return type === 'weapon' ? ['weapon'] : (ITEM_TYPE_TO_SLOTS as Record<string, string[]>)[type] ?? [type]
+}
+
+/** Where a piece of this kind would go: the first empty slot, else the one with the weakest piece. */
+function placeFor(worn: Map<string, Worn>, type: string, characterClass: string): { slot: string; piece: Worn | undefined } {
+  let best: { slot: string; piece: Worn | undefined } | null = null
+  for (const slot of slotsOf(type)) {
+    const piece = worn.get(slot)
+    if (!piece) return { slot, piece: undefined }
+    if (!best || power(piece.item, characterClass) < power((best.piece as Worn).item, characterClass)) best = { slot, piece }
+  }
+  return best as { slot: string; piece: Worn | undefined }
 }
 
 function canWear(characterClass: string, restriction: string | null): boolean {
@@ -190,7 +215,7 @@ function xpNeeded(level: number, curve: Scenario['xpCurve']): number {
   return curve === 'live' ? xpToNextLevel(level) : 480 + 15 * level * level
 }
 
-/** loot.ts `rollRarityWith`, without the pity bump. */
+/** loot.ts `rollRarityWith` before the pity lift, which `pickDrop` adds. */
 function rollRarity(level: number, rng: () => number): Rarity {
   const bonus = Math.max(0, (level - 1) * LEVEL_RARITY_BONUS_PER_LEVEL)
   const weights: Record<Rarity, number> = {
@@ -208,23 +233,29 @@ function rollRarity(level: number, rng: () => number): Rarity {
   return 'common'
 }
 
-/** loot.ts `pickRelevantCatalogItem`: same pools, same gear-aware filter, same fallback ladder. */
+/**
+ * loot.ts `pickRelevantCatalogItem`: same pools, the level window, the slot and
+ * class filters of loot-fit.ts, same fallback ladder. `streak`: empty drops in a
+ * row, which lift the rarity to epic at most.
+ */
 function pickDrop(
   catalog: CatalogItem[],
-  rarity: Rarity,
+  rolled: Rarity,
   type: string,
   level: number,
   characterClass: string,
   worn: Map<string, Worn>,
   rng: () => number,
+  streak: number = 0,
 ): CatalogItem | null {
+  const rarity = pityRarity(rolled, streak >= 10 ? 2 : streak >= 5 ? 1 : 0)
+  const window = lootLevelWindow(level)
   const tryPool = (r: Rarity, t: string | null): CatalogItem | null => {
     const passing = catalog.filter((c) => {
       if (c.rarity !== r || (t !== null && c.type !== t)) return false
-      if (c.level > level + 2 || (c.drop ?? 0) <= 0 || !canWear(characterClass, c.cls)) return false
-      const equipped = worn.get(c.type)
-      const equippedPower = equipped ? power(equipped.item) : 0
-      return equippedPower <= 0 || power(c) >= GEAR_AWARE_ALPHA * equippedPower
+      if (c.level < window.min || c.level > window.max || (c.drop ?? 0) <= 0 || !canWear(characterClass, c.cls)) return false
+      const equipped = placeFor(worn, c.type, characterClass).piece
+      return fitsWorn(power(c, characterClass), equipped ? power(equipped.item, characterClass) : 0)
     })
     if (passing.length === 0) return null
     let roll = rng() * passing.reduce((sum, c) => sum + (c.drop ?? 1), 0)
@@ -249,6 +280,7 @@ interface PlayerRun {
   spentRepair: number
   lateItemDrops: number
   fullLegendaryDay: number | null
+  kitAtLevel: Map<number, Record<Rarity | 'day', number>>
 }
 
 function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rng: () => number): PlayerRun {
@@ -264,18 +296,20 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
   let xp = 0
   let gold = STARTING_GOLD
   let winStreak = 0
+  // loot.ts trashLootStreak: empty drops in a row.
+  let emptyDrops = 0
   const run: PlayerRun = {
     dayReached: new Map(), checkpoints: new Map(), goldIn: STARTING_GOLD,
-    spentShop: 0, spentRepair: 0, lateItemDrops: 0, fullLegendaryDay: null,
+    spentShop: 0, spentRepair: 0, lateItemDrops: 0, fullLegendaryDay: null, kitAtLevel: new Map(),
   }
 
   const equip = (item: CatalogItem): void => {
-    const old = worn.get(item.type)
+    const { slot, piece: old } = placeFor(worn, item.type, s.characterClass)
     if (old) {
       gold += old.item.sell
       run.goldIn += old.item.sell
     }
-    worn.set(item.type, { item, durability: MAX_DURABILITY })
+    worn.set(slot, { item, durability: MAX_DURABILITY })
     owned.add(item.id)
   }
 
@@ -316,11 +350,12 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
 
       if (won && rng() < dropChance) {
         const type = types[Math.floor(rng() * types.length)] as string
-        const item = pickDrop(catalog, rollRarity(level, rng), type, level, s.characterClass, worn, rng)
+        const item = pickDrop(catalog, rollRarity(level, rng), type, level, s.characterClass, worn, rng, emptyDrops)
+        emptyDrops = item ? 0 : Math.min(15, emptyDrops + 1)
         if (item) {
           if (day > s.days - 30) run.lateItemDrops++
-          const current = worn.get(item.type)
-          if (!current || power(item) > power(current.item)) {
+          const current = placeFor(worn, item.type, s.characterClass).piece
+          if (!current || power(item, s.characterClass) > power(current.item, s.characterClass)) {
             equip(item)
           } else {
             gold += item.sell
@@ -346,7 +381,7 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
     }
 
     // Repairs first, best gear first: a broken item gives no stats.
-    const byPower = [...worn.values()].sort((a, b) => power(b.item) - power(a.item))
+    const byPower = [...worn.values()].sort((a, b) => power(b.item, s.characterClass) - power(a.item, s.characterClass))
     for (const slot of byPower) {
       if (slot.durability >= REPAIR_BELOW) continue
       const cost = Math.ceil(
@@ -366,9 +401,9 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
         if (RARITIES.indexOf(c.rarity) > shopMaxIndex) continue
         const price = Math.round(c.buy * (c.rarity === 'legendary' ? s.legendaryPriceMult : 1))
         if (price <= 0 || price > gold) continue
-        const current = worn.get(c.type)
-        const currentPower = current ? power(current.item) : 0
-        const gain = power(c) - currentPower
+        const current = placeFor(worn, c.type, s.characterClass).piece
+        const currentPower = current ? power(current.item, s.characterClass) : 0
+        const gain = power(c, s.characterClass) - currentPower
         if (gain <= currentPower * 0.05) continue
         const score = gain / price
         if (!best || score > best.score) best = { item: c, price, score }
@@ -381,12 +416,18 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
 
     const rarities = [...worn.values()].map((slot) => slot.item.rarity)
     const legendary = rarities.filter((r) => r === 'legendary').length
-    if (run.fullLegendaryDay === null && legendary === types.length) run.fullLegendaryDay = day
+    // The kit a level is first seen in, after that day's shopping.
+    for (let l = (run.kitAtLevel.size ? Math.max(...run.kitAtLevel.keys()) : 0) + 1; l <= level; l++) {
+      const kit = { day, common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 0 }
+      for (const r of rarities) kit[r]++
+      run.kitAtLevel.set(l, kit)
+    }
+    if (run.fullLegendaryDay === null && legendary === SLOT_COUNT) run.fullLegendaryDay = day
     if ((DAY_MARKS as readonly number[]).includes(day)) {
       run.checkpoints.set(day, {
         day, level, wallet: gold, legendary,
         epic: rarities.filter((r) => r === 'epic').length,
-        emptySlots: types.length - worn.size,
+        emptySlots: SLOT_COUNT - worn.size,
       })
     }
   }
@@ -432,6 +473,12 @@ export function runScenario(s: Scenario, opts: { players: number; seed: number }
   const spentShop = mean(runs.map((r) => r.spentShop))
   const spentRepair = mean(runs.map((r) => r.spentRepair))
   const full = runs.flatMap((r) => (r.fullLegendaryDay === null ? [] : [r.fullLegendaryDay]))
+  const kitAtLevel: ScenarioResult['kitAtLevel'] = {}
+  for (let l = 1; l <= PRESTIGE.MAX_LEVEL; l++) {
+    const at = runs.flatMap((r) => (r.kitAtLevel.has(l) ? [r.kitAtLevel.get(l) as Record<Rarity | 'day', number>] : []))
+    if (at.length * 2 < runs.length) continue
+    kitAtLevel[l] = Object.fromEntries((['day', ...RARITIES] as const).map((key) => [key, Math.round(mean(at.map((x) => x[key])) * 10) / 10])) as Record<Rarity | 'day', number>
+  }
   return {
     name: s.name,
     dayReached,
@@ -442,6 +489,7 @@ export function runScenario(s: Scenario, opts: { players: number; seed: number }
     sinkRatio: goldIn > 0 ? (spentShop + spentRepair) / goldIn : 0,
     lateItemDropsPerDay: mean(runs.map((r) => r.lateItemDrops)) / Math.min(30, s.days),
     fullLegendaryDay: full.length * 2 >= runs.length ? Math.round(mean(full)) : null,
+    kitAtLevel,
   }
 }
 
@@ -471,11 +519,34 @@ function printResult(r: ScenarioResult): void {
   )
 }
 
+/** `--kit`: what heroes of three kinds wear at each level. The boss curve stands on it (lib/game/expected-gear.ts). */
+function printKits(players: number, seed: number, days: number): void {
+  for (const [name, fightsPerDay, winRate] of [['casual', 8, 0.6], ['regular', 14, 0.7], ['hardcore', BASELINE.fightsPerDay, 0.75]] as const) {
+    const r = runScenario({ ...BASELINE, name, fightsPerDay, winRate, days }, { players, seed })
+    console.log(`\n=== ${name}: ${fightsPerDay} fights/day, win rate ${winRate}, ${players} players, seed ${seed}\nlevel  day  common uncommon rare epic legendary`)
+    for (const [level, kit] of Object.entries(r.kitAtLevel)) {
+      if (Number(level) % 2 === 0 || Number(level) === 1) console.log(`${level.padStart(5)} ${String(kit.day).padStart(5)} ${RARITIES.map((x) => String(kit[x]).padStart(6)).join(' ')}`)
+    }
+  }
+}
+
+/** `--types`: a casual, a regular and a hardcore player at days 1, 7, 14, 30, 60 and 90. */
+function printTypes(players: number, seed: number): void {
+  console.log('| Player | Day | Level | Gold in the purse | Epics worn | Legendaries worn | Empty slots |\n|---|---|---|---|---|---|---|')
+  for (const [name, fightsPerDay, winRate] of [['casual', 8, 0.6], ['regular', 14, 0.7], ['hardcore', BASELINE.fightsPerDay, 0.75]] as const) {
+    const r = runScenario({ ...BASELINE, name, fightsPerDay, winRate, days: 90 }, { players, seed })
+    for (const c of r.checkpoints) console.log(`| ${name}, ${fightsPerDay} fights a day, ${Math.round(winRate * 100)}% won | ${c.day} | ${c.level} | ${c.wallet} | ${c.epic} | ${c.legendary} | ${c.emptySlots} |`)
+    console.log(`| ${name}: level 10/20/30/40/50 on day | ${LEVEL_MARKS.map((m) => r.dayReached[m] ?? 'not in 90').join(' / ')} | | gold in ${r.goldIn} | shop ${Math.round(100 * r.spentShop / r.goldIn)}% | repair ${Math.round(100 * r.spentRepair / r.goldIn)}% | all legendary on day ${r.fullLegendaryDay ?? 'not in 90'} |`)
+  }
+}
+
 function main(): void {
   const players = argNumber('--players', 200)
   const seed = argNumber('--seed', 20261218)
   const days = argNumber('--days', BASELINE.days)
   const winRate = argNumber('--wr', BASELINE.winRate)
+  if (process.argv.includes('--kit')) return printKits(players, seed, days)
+  if (process.argv.includes('--types')) return printTypes(players, seed)
   // The rules before 2026-12-18, kept as what-ifs: legendary gear at a third of
   // today's shop price, and repairs at epic x2 / legendary x3.
   const oldRepair: Record<Rarity, number> = { ...SIM_REPAIR_RARITY_MULTIPLIERS, epic: 2, legendary: 3 }

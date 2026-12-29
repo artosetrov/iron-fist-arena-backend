@@ -605,11 +605,42 @@ export const DICE = {
   /**
    * Arcane Ward: a mage meets a monster (dungeon boss, world beast, rush) with a
    * shield of this share of his full health. Not in PvP (MAGE_WARD_2026-12-25.md).
+   * 0.2 until 2026-12-29: against bosses that hit a hero in real gear he was last
+   * of the four at every boss, by 10 to 30 points (BOSS_CURVE_REAL_GEAR_2026-12-29.md).
    */
-  MAGE_WARD: 0.2,
+  MAGE_WARD: 0.3,
   /** The same for a rogue: against monsters he had a warrior's fight without his
    *  armor or healing (WARRIOR_ROGUE_VS_BOSSES_2026-12-27.md). */
   ROGUE_WARD: 0.15,
+} as const;
+
+// --- What a dungeon boss pays (2026-12-29, lib/game/dungeon-pay.ts) ---
+/**
+ * A boss pays a share of an arena win at ITS level, gold and XP alike: FIRST_FLOOR
+ * for the first of a dungeon, LAST_FLOOR for the last, a straight line between
+ * (ECONOMY_RULES R6.9). Until 2026-12-29 every boss of every dungeon paid 40-130
+ * gold and 28-100 XP by its floor alone: the Lava Crawler of level 20 paid 40
+ * where an arena win paid 264, a fifth of the repair after the fight.
+ * 0.4 and not more: a repeated lap must not out-earn the arena per stamina
+ * (R6.6, tests/lib/item-lore.test.ts).
+ */
+export const DUNGEON_PAY = {
+  FIRST_FLOOR: 0.4,
+  LAST_FLOOR: 1,
+} as const;
+
+// --- A monster above the hero's level (2026-12-29, lib/game/level-gap.ts) ---
+/**
+ * For every level a dungeon boss or a world beast stands above the hero, past the
+ * free ones, the hero's blow loses STEP and the monster's gains it, up to CAP.
+ * Set on the real dice engine (LEVEL_GAP_2026-12-29.md): two levels up is a hard
+ * fight, four take a good build and the hands, seven are for the best gear and
+ * luck, ten are a wall.
+ */
+export const LEVEL_GAP = {
+  FREE_LEVELS: 1,
+  STEP: 0.05,
+  CAP: 0.5,
 } as const;
 
 // --- Dungeon laps (2026-12-25) ---

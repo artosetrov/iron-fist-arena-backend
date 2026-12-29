@@ -188,11 +188,23 @@ struct BossLair<Spoils: View>: View {
         .accessibilityHidden(true)
     }
 
+    /// What the hero's level weighs against him, when he stands above the hero.
+    private var gap: LevelGapLine? { boss.door?.levelGap }
+
     private var words: some View {
         VStack(spacing: LayoutConstants.space2XS) {
             Text([place?.place, "Level \(boss.level)"].compactMap { $0 }.joined(separator: " · "))
                 .font(DarkFantasyTheme.worldLevel)
                 .foregroundStyle(DarkFantasyTheme.worldLine)
+            // He stands above the hero: the server's own numbers of what that costs.
+            if let gap, state != .defeated {
+                Text(gap.line)
+                    .font(DarkFantasyTheme.worldLevel)
+                    .foregroundStyle(DarkFantasyTheme.danger)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, LayoutConstants.spaceMD)
+            }
             Text(boss.name)
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
@@ -209,7 +221,7 @@ struct BossLair<Spoils: View>: View {
         .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("\(boss.name), boss \(boss.id), level \(boss.level)"
-            + (state == .defeated ? ", slain" : "") + ". " + (place?.lore ?? boss.description)))
+            + (state == .defeated ? ", slain" : gap.map { ". " + $0.spoken } ?? "") + ". " + (place?.lore ?? boss.description)))
         .accessibilityAddTraits(.isHeader)
     }
 

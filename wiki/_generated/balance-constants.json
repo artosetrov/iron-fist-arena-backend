@@ -3,7 +3,7 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 42,
+    "constants": 46,
     "functions": 12,
     "unevaluated": 2
   },
@@ -96,6 +96,13 @@
       },
       "doc": "--- XP rewards ---"
     },
+    "FREE_REMATCH": {
+      "value": {
+        "HP_FRACTION": 0.1,
+        "WINDOW_MS": 600000
+      },
+      "doc": "--- A duel lost by a hair is fought again for free (free-rematch.ts, R6.3) ---\nOnce a UTC day, within the window, when the rival had less than this share\nof his health left. The app's \"So close!\" line uses the same 10%."
+    },
     "FIRST_WIN_BONUS": {
       "value": {
         "GOLD_MULT": 2,
@@ -179,7 +186,7 @@
       "doc": "--- Daily login rewards (Economy v2 — reduced gold days to prevent passive > active income) ---"
     },
     "IAP_PRODUCTS": {
-      "__raw": "{\n  // Gem packs (core premium currency — always enabled)\n  gems_small:  { gems: 100,  gold: 0, premium: false, monthlyGemCard: false, price: 0.99 },\n  gems_medium: { gems: 550,  gold: 0, premium: false, monthlyGemCard: false, price: 4.99 },\n  gems_large:  { gems: 1200, gold: 0, premium: false, monthlyGemCard: false, price: 9.99 },\n  gems_huge:   { gems: 2500, gold: 0, premium: false, monthlyGemCard: false, price: 19.99 },\n  gems_mega:   { gems: 6500, gold: 0, premium: false, monthlyGemCard: false, price: 49.99 },\n  // Flat gold packs — DISABLED in Economy v3. Selling gold directly shortcuts the\n  // soft-currency loop and erodes the gem→gold shop. Replaced by Adventurer's Bundles.\n  // See ECONOMY_RULES.md R10.2, R15.\n  gold_500:    { gems: 0, gold: 500,   premium: false, monthlyGemCard: false, price: 0.99,  enabled: false },\n  gold_1200:   { gems: 0, gold: 1200,  premium: false, monthlyGemCard: false, price: 1.99,  enabled: false },\n  gold_3500:   { gems: 0, gold: 3500,  premium: false, monthlyGemCard: false, price: 4.99,  enabled: false },\n  gold_8000:   { gems: 0, gold: 8000,  premium: false, monthlyGemCard: false, price: 9.99,  enabled: false },\n  gold_20000:  { gems: 0, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99, enabled: false },\n  // Adventurer's Bundles — v3 replacement for flat gold packs. Mixed gems+gold + consumables.\n  // Extras route to the user's most-recently-updated character. See ECONOMY_RULES.md R10.3.\n  //   I   — 1× Protection Scroll (rationale: first-time +9 attempts).\n  //   II  — 3× Protection Scroll + 1× Legendary Shard (mid-game +10 push).\n  //   III — 5× Protection Scroll + 5× Legendary Shard (whale bundle, crafting-grade).\n  adventurer_bundle_I:   { gems: 600,  gold: 3000,  premium: false, monthlyGemCard: false, price: 4.99,\n    items: [{ type: 'protection_scroll', quantity: 1 }] },\n  adventurer_bundle_II:  { gems: 1400, gold: 10000, premium: false, monthlyGemCard: false, price: 9.99,\n    items: [{ type: 'protection_scroll', quantity: 3 }, { type: 'legendary_shard', quantity: 1 }] },\n  adventurer_bundle_III: { gems: 3200, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99,\n    items: [{ type: 'protection_scroll', quantity: 5 }, { type: 'legendary_shard', quantity: 5 }] },\n  // Monthly Gem Card (instant gems here + a daily_gem_card row; the daily part\n  // is granted lazily by /api/game/init — see MONTHLY_GEM_CARD)\n  monthly_gem_card: { gems: MONTHLY_GEM_CARD.INSTANT_GEMS, gold: 0, premium: false, monthlyGemCard: true, price: 4.99 },\n  // Starter Bundle — once per account for new players (creates habit)\n  starter_bundle: { gems: 200, gold: 3000, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true },\n  // Premium Forever — DISABLED for new purchases in Economy v3.\n  // Existing owners keep entitlement (server checks `premiumUntil`). New monetization path:\n  // Premium Pass (30-day subscription) — see docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_forever: { gems: 0, gold: 0, premium: true, monthlyGemCard: false, price: 9.99, enabled: false },\n  // Premium Pass — 30-day auto-renewable subscription. Economy v3 successor to premium_forever.\n  // Grants premium entitlement for the subscription window + 300 gems per renewal.\n  // Verified by Apple Server Notifications v2 webhook; tracked in premium_subscriptions table.\n  // Field mapping: price = introductory/list price; actual charge is Apple's renewal amount.\n  // See docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_pass_monthly: {\n    gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99,\n    subscription: { durationDays: 30, monthlyGems: 300 },\n  },\n}",
+      "__raw": "{\n  // Gem packs (core premium currency — always enabled)\n  gems_small:  { gems: 100,  gold: 0, premium: false, monthlyGemCard: false, price: 0.99 },\n  gems_medium: { gems: 550,  gold: 0, premium: false, monthlyGemCard: false, price: 4.99 },\n  gems_large:  { gems: 1200, gold: 0, premium: false, monthlyGemCard: false, price: 9.99 },\n  gems_huge:   { gems: 2500, gold: 0, premium: false, monthlyGemCard: false, price: 19.99 },\n  gems_mega:   { gems: 6500, gold: 0, premium: false, monthlyGemCard: false, price: 49.99 },\n  // Flat gold packs — DISABLED in Economy v3. Selling gold directly shortcuts the\n  // soft-currency loop and erodes the gem→gold shop. Replaced by Adventurer's Bundles.\n  // See ECONOMY_RULES.md R10.2, R15.\n  gold_500:    { gems: 0, gold: 500,   premium: false, monthlyGemCard: false, price: 0.99,  enabled: false },\n  gold_1200:   { gems: 0, gold: 1200,  premium: false, monthlyGemCard: false, price: 1.99,  enabled: false },\n  gold_3500:   { gems: 0, gold: 3500,  premium: false, monthlyGemCard: false, price: 4.99,  enabled: false },\n  gold_8000:   { gems: 0, gold: 8000,  premium: false, monthlyGemCard: false, price: 9.99,  enabled: false },\n  gold_20000:  { gems: 0, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99, enabled: false },\n  // Adventurer's Bundles — v3 replacement for flat gold packs. Mixed gems+gold + consumables.\n  // Extras route to the user's most-recently-updated character. See ECONOMY_RULES.md R10.3.\n  //   I   — 1× Protection Scroll (rationale: first-time +9 attempts).\n  //   II  — 3× Protection Scroll + 1× Legendary Shard (mid-game +10 push).\n  //   III — 5× Protection Scroll + 5× Legendary Shard (whale bundle, crafting-grade).\n  adventurer_bundle_I:   { gems: 600,  gold: 3000,  premium: false, monthlyGemCard: false, price: 4.99,\n    items: [{ type: 'protection_scroll', quantity: 1 }] },\n  adventurer_bundle_II:  { gems: 1400, gold: 10000, premium: false, monthlyGemCard: false, price: 9.99,\n    items: [{ type: 'protection_scroll', quantity: 3 }, { type: 'legendary_shard', quantity: 1 }] },\n  adventurer_bundle_III: { gems: 3200, gold: 20000, premium: false, monthlyGemCard: false, price: 19.99,\n    items: [{ type: 'protection_scroll', quantity: 5 }, { type: 'legendary_shard', quantity: 5 }] },\n  // Monthly Gem Card (instant gems here + a daily_gem_card row; the daily part\n  // is granted lazily by /api/game/init — see MONTHLY_GEM_CARD)\n  monthly_gem_card: { gems: MONTHLY_GEM_CARD.INSTANT_GEMS, gold: 0, premium: false, monthlyGemCard: true, price: 4.99 },\n  // Starter Bundle — once per account for new players (creates habit)\n  starter_bundle: { gems: 200, gold: 3000, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true },\n  // Premium Forever — DISABLED for new purchases in Economy v3.\n  // Existing owners keep entitlement (server checks `premiumUntil`). New monetization path:\n  // Premium Pass (30-day subscription) — see docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_forever: { gems: 0, gold: 0, premium: true, monthlyGemCard: false, price: 9.99, enabled: false },\n  // Premium Pass — 30-day auto-renewable subscription. Economy v3 successor to premium_forever.\n  // Grants premium entitlement for the subscription window + 300 gems per renewal.\n  // Verified by Apple Server Notifications v2 webhook; tracked in premium_subscriptions table.\n  // Field mapping: price = introductory/list price; actual charge is Apple's renewal amount.\n  // See docs/06_game_systems/PREMIUM_PASS_MIGRATION.md.\n  premium_pass_monthly: {\n    gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99,\n    subscription: { durationDays: 30, monthlyGems: 300 },\n  },\n  // Hero halls for real money (Art, 2026-12-27). Non-consumable: once per account, for every hero on it.\n  hall_weavers_lair:   { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'spider' },\n  hall_burnt_library:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 1.99, oneTime: true, hall: 'library' },\n  hall_sand_kings_tomb: { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'tomb' },\n  hall_crimson_baths:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 2.99, oneTime: true, hall: 'baths' },\n  hall_storm_spire:    { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'storm' },\n  hall_black_mirrors:  { gems: 0, gold: 0, premium: false, monthlyGemCard: false, price: 4.99, oneTime: true, hall: 'mirrors' },\n}",
       "error": "MONTHLY_GEM_CARD is not defined",
       "typeAnnotation": "Record<string, IapProduct>"
     },
@@ -204,7 +211,8 @@
         "K_CALIBRATION": 48,
         "K_DEFAULT": 32,
         "CALIBRATION_GAMES": 10,
-        "MIN_RATING": 0
+        "MIN_RATING": 0,
+        "RATED_PER_RIVAL_PER_DAY": 3
       },
       "doc": "--- ELO ---"
     },
@@ -325,10 +333,25 @@
         "BOSS_PHASE2_HP": 0.5,
         "BOSS_SECOND_DIE_MULT": 0.6,
         "FOCUS_POTION_WINS": 10,
-        "MAGE_WARD": 0.2,
+        "MAGE_WARD": 0.3,
         "ROGUE_WARD": 0.15
       },
       "doc": "Dice combat (docs/06_game_systems/DICE_RUNES_DESIGN.md). Two d6 per fighter —\nattack + guard, faces head/head/chest/chest/legs/legs. Same zone = block.\nPrototype sims: smart Focus use ≈53% vs smart, ≈16% never spending; ~7 rounds.\nTune live via game_config `dice.*` (see getDiceConfig in live-config.ts)."
+    },
+    "DUNGEON_PAY": {
+      "value": {
+        "FIRST_FLOOR": 0.4,
+        "LAST_FLOOR": 1
+      },
+      "doc": "--- What a dungeon boss pays (2026-12-29, lib/game/dungeon-pay.ts) ---\nA boss pays a share of an arena win at ITS level, gold and XP alike: FIRST_FLOOR\nfor the first of a dungeon, LAST_FLOOR for the last, a straight line between\n(ECONOMY_RULES R6.9). Until 2026-12-29 every boss of every dungeon paid 40-130\ngold and 28-100 XP by its floor alone: the Lava Crawler of level 20 paid 40\nwhere an arena win paid 264, a fifth of the repair after the fight.\n0.4 and not more: a repeated lap must not out-earn the arena per stamina\n(R6.6, tests/lib/item-lore.test.ts)."
+    },
+    "LEVEL_GAP": {
+      "value": {
+        "FREE_LEVELS": 1,
+        "STEP": 0.05,
+        "CAP": 0.5
+      },
+      "doc": "--- A monster above the hero's level (2026-12-29, lib/game/level-gap.ts) ---\nFor every level a dungeon boss or a world beast stands above the hero, past the\nfree ones, the hero's blow loses STEP and the monster's gains it, up to CAP.\nSet on the real dice engine (LEVEL_GAP_2026-12-29.md): two levels up is a hard\nfight, four take a good build and the hands, seven are for the best gear and\nluck, ten are a wall."
     },
     "DUNGEON_LAPS": {
       "value": {
@@ -462,6 +485,17 @@
         "UPGRADE_PROTECTION": 40
       },
       "doc": "--- Gem costs (Economy v3, 2026-04-13) ---\nSee ECONOMY_RULES.md R7.3 (protection), R8 (stamina), R11/R12 (BP), R13 (mine)."
+    },
+    "GUEST_BIND": {
+      "value": {
+        "GIFT_GOLD": 1500,
+        "GIFT_GEMS": 50,
+        "INVITE_LEVEL": 3,
+        "WALL_LEVEL": 5,
+        "WALL_FROM_DAY": 0,
+        "GRACE_DAYS": 7
+      },
+      "doc": "--- Binding a guest's hero to an account (Art, 2026-12-27; rules in guest-bind.ts) ---"
     },
     "STAT_PURCHASE": {
       "value": {

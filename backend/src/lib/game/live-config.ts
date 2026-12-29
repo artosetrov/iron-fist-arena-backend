@@ -13,6 +13,8 @@ import {
   UPGRADE_CHANCES, WIN_STREAK_BONUSES, DAILY_LOGIN_REWARDS, PVP_RANKS,
   STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
   type DailyLoginRewardDef,
+  LEVEL_GAP,
+  DUNGEON_PAY,
 } from './balance'
 
 // --- Stamina ---
@@ -200,6 +202,33 @@ export async function getDungeonLapsConfig(): Promise<{ -readonly [K in keyof ty
   for (const k of keys) {
     const v = Number(configs[`dungeon_laps.${k.toLowerCase()}`])
     out[k] = Number.isFinite(v) && v >= 0 ? v : DUNGEON_LAPS[k]
+  }
+  return out
+}
+
+// --- What a dungeon boss pays: DUNGEON_PAY, live as dungeon_pay.* (shares of an arena win, 0…3) ---
+export async function getDungeonPayConfig(): Promise<{ -readonly [K in keyof typeof DUNGEON_PAY]: number }> {
+  const keys = Object.keys(DUNGEON_PAY) as Array<keyof typeof DUNGEON_PAY>
+  const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`dungeon_pay.${k.toLowerCase()}`, DUNGEON_PAY[k]])))
+  const out = {} as { -readonly [K in keyof typeof DUNGEON_PAY]: number }
+  for (const k of keys) {
+    const v = Number(configs[`dungeon_pay.${k.toLowerCase()}`])
+    out[k] = Number.isFinite(v) && v >= 0 && v <= 3 ? v : DUNGEON_PAY[k]
+  }
+  return out
+}
+
+// --- A monster above the hero's level: every number of LEVEL_GAP, live as level_gap.* ---
+// A value out of its range is not taken: a typo in the admin must not turn a
+// dungeon into a wall or switch the rule's sign.
+export async function getLevelGapConfig(): Promise<{ -readonly [K in keyof typeof LEVEL_GAP]: number }> {
+  const keys = Object.keys(LEVEL_GAP) as Array<keyof typeof LEVEL_GAP>
+  const max: Record<keyof typeof LEVEL_GAP, number> = { FREE_LEVELS: 50, STEP: 0.25, CAP: 0.9 }
+  const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`level_gap.${k.toLowerCase()}`, LEVEL_GAP[k]])))
+  const out = {} as { -readonly [K in keyof typeof LEVEL_GAP]: number }
+  for (const k of keys) {
+    const v = Number(configs[`level_gap.${k.toLowerCase()}`])
+    out[k] = Number.isFinite(v) && v >= 0 && v <= max[k] ? v : LEVEL_GAP[k]
   }
   return out
 }

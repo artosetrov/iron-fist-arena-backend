@@ -15,7 +15,8 @@ import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats 
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
-import { getDiceConfig, getDungeonLapsConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { getDiceConfig, getDungeonLapsConfig, getLevelGapConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { levelGap, levelGapView, withLevelGap } from '@/lib/game/level-gap'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
 import { wornNest } from '@/lib/game/dice-nests'
@@ -579,7 +580,7 @@ export async function POST(req: NextRequest) {
       : null
     if (even) defenderStats = { ...defenderStats, maxHp: even.maxHp, agi: even.agi }
     if (even) { attackerMaxHp = even.maxHp; attackerStartHp = even.maxHp }
-    const [hitP, hitO] = even
+    const [rawP, rawO] = even
       ? [{ hit: even.hit, lifesteal: 0 }, { hit: even.hit, lifesteal: 0 }]
       : descentSides
       ? [
@@ -590,6 +591,14 @@ export async function POST(req: NextRequest) {
           diceHitProfile(attackerStats, defenderStats),
           diceHitProfile(defenderStats, attackerStats),
         ])
+    // A dungeon boss or a world beast above the hero's level: his blows land
+    // weaker and its blows harder (lib/game/level-gap.ts). Nobody else.
+    const gap = (opponentType === 'dungeon_boss' && dungeonBoss) || isBeast
+      ? levelGap(attacker.level, defenderStats.level, await getLevelGapConfig())
+      : levelGap(0, 0)
+    const gapped = withLevelGap(rawP.hit, rawO.hit, gap)
+    const hitP = { ...rawP, hit: gapped.heroHit }
+    const hitO = { ...rawO, hit: gapped.foeHit }
     const loadoutO = even
       ? emptyLoadout()
       : descentSides
@@ -848,6 +857,8 @@ export async function POST(req: NextRequest) {
       // Dice combat replaced active slots; kept empty for older clients' decoders.
       actives: { p1: [], p2: [] },
       dice: publicView(diceState),
+      // Null unless the monster stands above the hero: { levels, hero_blow, boss_blow } in percent.
+      level_gap: levelGapView(gap),
       rune_info: runeInfoFor(loadoutP, loadoutO),
       // The duel is fought on the defender's table (DICE_3D_THROW.md §7).
       dice_table: diceTableFor({

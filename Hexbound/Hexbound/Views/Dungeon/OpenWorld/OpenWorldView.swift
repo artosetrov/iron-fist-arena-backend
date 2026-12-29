@@ -773,7 +773,9 @@ struct OpenWorldView: View {
             bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, beast.line, level: "Lv. \(beast.level)", isAbove: isAboveHero(beast.level))
+                cardText(spot.name, beast.line, level: "Lv. \(beast.level)",
+                         isAbove: beast.levelGap != nil || isAboveHero(beast.level))
+                if let gap = beast.levelGap, !beast.beatenToday { gapLine(gap) }
                 bookButton(.spot(spot.name), isKnownOnSight: true)
                 deedButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -941,7 +943,8 @@ struct OpenWorldView: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 cardText(dungeon.name, dungeonLine(dungeon, isCleared: isCleared, hasRisen: !risen.isEmpty, vm: vm),
-                         level: levelLine(dungeon), isAbove: isAboveHero(dungeon.minLevel))
+                         level: levelLine(dungeon),
+                         isAbove: dungeon.bosses.first?.door?.levelGap != nil || isAboveHero(dungeon.minLevel))
                 // The server may have a dungeon the Book does not.
                 if WorldMap.place(for: dungeon.id) != nil { bookButton(.dungeon(dungeon.id)) }
                 if isClosed {
@@ -1066,8 +1069,19 @@ struct OpenWorldView: View {
         return (how, left > 1 ? "Last boss of \(before.name) · \(left) dungeons to clear" : "Last boss of \(before.name)")
     }
 
+    /// A monster above the hero: what the server says his level costs him there.
+    private func gapLine(_ gap: LevelGapLine) -> some View {
+        Text(gap.line)
+            .font(DarkFantasyTheme.worldLevel)
+            .foregroundStyle(DarkFantasyTheme.danger)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityLabel(gap.spoken)
+    }
+
     /// The next dungeon opens with the last boss of the one before, whatever the
     /// hero's level: a floor five levels above him is red, not a surprise inside.
+    /// With the server's doors (2026-12-29) red starts where the level rule does.
     private func isAboveHero(_ level: Int) -> Bool {
         guard let hero = appState.currentCharacter else { return false }
         return level - hero.level >= 5
