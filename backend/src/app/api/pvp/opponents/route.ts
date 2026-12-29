@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { arenaOdds } from '@/lib/game/arena-odds'
+import { courageRule } from '@/lib/game/courage'
 import { shouldFaceBots, generateBotCombatStats, generateBotOpponentCard, botClassFor, isNpcBot, MIN_OPPONENTS, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
 import { pickBotFighters } from '@/lib/game/bot-roster'
 import type { CharacterClassType } from '@/lib/game/combat'
@@ -216,10 +217,11 @@ export async function GET(req: NextRequest) {
 
     // The chance on the card, from the numbers the fight is fought with.
     if (me) {
+      const brave = await courageRule(user.id)
       opponents = await Promise.all(opponents.map(async (rival) => {
         const id = rival.id as string
         const him = isNpcBot(id) ? generateBotCombatStats(id, me, totalFights) : await loadCombatCharacter(id).catch(() => null)
-        return him ? { ...rival, odds: await arenaOdds(me, him) } : rival
+        return him ? { ...rival, odds: await arenaOdds(me, him, isNpcBot(id) ? null : brave) } : rival
       }))
     }
 

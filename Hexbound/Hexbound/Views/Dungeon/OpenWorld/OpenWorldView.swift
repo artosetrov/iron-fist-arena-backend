@@ -945,6 +945,12 @@ struct OpenWorldView: View {
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
+                // What the one in the window costs a hero under his level.
+                if !isClosed, !isBeaten, let gap = boss?.door?.levelGap {
+                    LevelGapPlate(gap: gap)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, LayoutConstants.spaceSM)
+                }
                 cardText(dungeon.name, dungeonLine(dungeon, isCleared: isCleared, hasRisen: !risen.isEmpty, vm: vm),
                          level: levelLine(dungeon),
                          isAbove: dungeon.bosses.first?.door?.levelGap != nil || isAboveHero(dungeon.minLevel))
@@ -954,7 +960,7 @@ struct OpenWorldView: View {
                     sealRow(dungeon, vm: vm)
                         .padding(.bottom, LayoutConstants.spaceMS)
                 } else {
-                    WorldBossRow(bosses: dungeon.bosses, slain: slain, met: defeated + 1, shown: shown + 1) { place in
+                    WorldBossRow(bosses: dungeon.bosses, slain: slain, beaten: slain.union(risen), met: defeated + 1, shown: shown + 1) { place in
                         tapSound()
                         shownBoss = place - 1
                     }

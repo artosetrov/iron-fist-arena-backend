@@ -96,6 +96,10 @@ struct ShopDetailView: View {
                 }
                 vm = shopVM
             }
+            if let wanted = appState.shopInitialItemId {
+                appState.shopInitialItemId = nil
+                vm?.openCard(of: wanted)
+            }
             await vm?.loadItems()
             updateShopHint()
         }
@@ -462,6 +466,8 @@ struct ShopDetailView: View {
                 onClose: { vm.closeDetail() },
                 shopMode: .init(
                     price: shopItem.isGemPurchase ? shopItem.gemPrice : shopItem.goldPrice,
+                    nextPrice: shopItem.isGemPurchase ? nil : shopItem.nextGoldPrice,
+                    dayFirstPrice: shopItem.dayFirstPrice,
                     isGemPurchase: shopItem.isGemPurchase,
                     canAfford: vm.canAfford(shopItem),
                     meetsLevel: vm.meetsLevel(shopItem),

@@ -673,7 +673,10 @@ struct DiceBattleView: View {
                 FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax,
                               brims: vm.focusBrims[side] ?? 0)
                 if player || boss == nil {
-                    DuelStatusRow(effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o))
+                    DuelStatusRow(
+                        effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o),
+                        courage: player ? vm.match?.courage?.heroBlow : nil
+                    )
                 }
             }
             .frame(height: FocusPipsView.height)

@@ -16,6 +16,7 @@ import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { isRepeatLap } from '@/lib/game/dungeon-laps'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getDiceConfig, getDungeonLapsConfig, getLevelGapConfig, getStaminaConfig } from '@/lib/game/live-config'
+import { courage, courageousKind, courageRule, courageView, withCourage } from '@/lib/game/courage'
 import { levelGap, levelGapView, withLevelGap } from '@/lib/game/level-gap'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
@@ -601,8 +602,15 @@ export async function POST(req: NextRequest) {
       ? levelGap(attacker.level, defenderStats.level, await getLevelGapConfig())
       : levelGap(0, 0)
     const gapped = withLevelGap(rawP.hit, rawO.hit, gap)
-    const hitP = { ...rawP, hit: gapped.heroHit }
-    const hitO = { ...rawO, hit: gapped.foeHit }
+    // A stronger hero, called out by this one (lib/game/courage.ts). Shut without its flag.
+    const braveRule = opponentType === 'pvp' && courageousKind(matchKind) ? await courageRule(user.id) : null
+    const brave = braveRule
+      ? courage({ maxHp: attackerMaxHp, hit: rawP.hit }, { maxHp: defenderStats.maxHp, hit: rawO.hit }, braveRule)
+      : null
+    const blows = brave ? withCourage(gapped.heroHit, gapped.foeHit, brave) : gapped
+    const braveView = brave ? courageView(brave) : null
+    const hitP = { ...rawP, hit: blows.heroHit }
+    const hitO = { ...rawO, hit: blows.foeHit }
     const loadoutO = even
       ? emptyLoadout()
       : descentSides
@@ -640,6 +648,8 @@ export async function POST(req: NextRequest) {
       }
     }
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
+    // Kept with the duel: the app shows it on the board, the history to both fighters.
+    if (braveView) diceState.courage = braveView
     const interactiveActives = { dice: diceState }
 
     const { match, newStamina } = await prisma.$transaction(async (tx) => {

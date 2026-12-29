@@ -43,11 +43,11 @@ L: Shields are an opinion.
 E: It hangs at the Bridge for people who say that they have already paid. The guard who carried it had been a lawyer. He used to win more often, he said, once he stopped quoting.
 Л: Щит это всего лишь мнение.
 Р: Висит на Мосту для тех, кто говорит, что уже заплатил. Стражник, который его носил, раньше был законником. Говорил, что стал выигрывать чаще, когда перестал цитировать.
-@wpn_dawnbreaker|church|night|church|church-of-the-last-blow,the-giants-sword|chest_godplate,chest_spiritweave
-L: The Church says the god was killed with it. He was not killed.
-E: It was forged in the week after, when people needed something to point at. The bishop blessed it at sunrise and it caught fire, which nobody had arranged. He preached on it for an hour, very fast. It has gone on burning, and the Church would rather you had it.
-Л: Церковь говорит, что им убили бога. Его не убили.
-Р: Меч отковали через неделю после той ночи: людям нужно было на что-то показывать. Епископ освятил его на рассвете, и меч загорелся, чего никто не устраивал. Епископ проповедовал об этом час, очень быстро. Меч горит до сих пор, и Церкви спокойнее, когда он у тебя.
+@wpn_dawnbreaker|castle|night|crown|herald,the-giants-sword|chest_godplate,chest_spiritweave
+L: The herald says it killed the Remembering. He was not killed.
+E: It was forged in the week after, when people needed something to point at. The herald raised it at sunrise and it caught fire, which nobody had arranged. He spoke about it for an hour, very fast. It has gone on burning, and the court would rather you had it.
+Л: Глашатай говорит, что им убили Помнящего. Его не убили.
+Р: Меч отковали через неделю после той ночи: людям нужно было на что-то показывать. Глашатай поднял его на рассвете, и меч загорелся, чего никто не устраивал. Глашатай говорил об этом час, очень быстро. Меч горит до сих пор, и двору спокойнее, когда он у тебя.
 @wpn_colossus_maul|first|fist|first|the-fallen-colossus,what-he-was-preparing-for|wpn_worldbreaker,boot_titan_stompers
 L: A knuckle. Somebody put a handle on it.
 E: Five of the First were killed, and four left something you can stand on: a ridge, a sea, a sword, some ribs. This is all that anyone admits to having found of the fifth. It is from a right hand. The Reckoners asked, in writing, where the left one was, and the correspondence stops there.
@@ -68,11 +68,11 @@ L: The roots put it on her. She still calls for her father.
 E: Silva, Fenrok's daughter, led the pack into the grotto to win back the forest. The forest did not know them, and then it did. She stands in the wall now, and Mycora borrows her voice for visitors. Snirk sells crowns cut from the same root. They all turn, a little, when somebody says “Fenrok”.
 Л: Корону ей надели корни. Она до сих пор зовёт отца.
 Р: Сильва, дочь Фенрока, привела стаю в грот отыграть лес. Лес не узнал их. Потом узнал. Теперь она стоит в стене, и Микора берёт её голос, когда приходят гости. Шнырк продаёт короны из того же корня. Все они чуть поворачиваются, если сказать «Фенрок».
-@chest_godplate|orcs|forty|hundred|magroth-the-molten-king,church-of-the-last-blow|rel_shift_whistle,glove_iron_gauntlets
-L: The Church blessed it. He wore it down to relieve the foreman.
-E: Orm the Quiet, relief man. The only orc who ever went down to tell Magroth that the shift was over. The Church lent him holy plate, since it was not using it. Magroth was moved, shook his hand, and entered him for the night shift. The plate was sent back up in a cart with a receipt.
-Л: Церковь её освятила. Он пошёл в ней сменить бригадира.
-Р: Орм Тихий, сменщик. Единственный орк, который спустился сказать Магроту, что смена кончилась. Церковь одолжила ему святые латы: сама ими не пользовалась. Магрот был тронут, пожал руку и записал его в ночную. Латы вернулись наверх в вагонетке, с распиской.
+@chest_godplate|orcs|forty|hundred|magroth-the-molten-king,king-rothgar|rel_shift_whistle,glove_iron_gauntlets
+L: The king's own plate. He wore it down to relieve the foreman.
+E: Orm the Quiet, relief man. The only orc who ever went down to tell Magroth that the shift was over. The king lent him his own plate, since he was not using it. Magroth was moved, shook his hand, and entered him for the night shift. The plate was sent back up in a cart with a receipt.
+Л: Латы короля. Он пошёл в них сменить бригадира.
+Р: Орм Тихий, сменщик. Единственный орк, который спустился сказать Магроту, что смена кончилась. Король одолжил ему свои латы: сам он ими не пользовался. Магрот был тронут, пожал руку и записал его в ночную. Латы вернулись наверх в вагонетке, с распиской.
 @glove_demongrasps|demons|night|hold|archfiend-malachar,the-right-hand|hlm_fallen_halo,glove_irongrip
 L: Malachar's. He used to bandage that hand himself.
 E: Before a Harvest the high priest wrapped the right hand, finger by finger, for forty years, and knew every joint in it the way you know a staircase in the dark. On that night he took off these gloves, pointed, and put them on again. He does not like fingerprints.
@@ -85,7 +85,7 @@ E: A messenger was standing on the shore when the scream left it. The scream too
 Р: Когда крик сорвался с берега, на берегу стоял гонец. Крик пошёл к краю света кратчайшим путём, а гонец стоял на пути. Поножи долетели. В одном всё ещё лежало письмо в город, который к тому часу уже высох.
 @boot_eternaltread|city|forty|osric|sir-osric-the-legless,mort-the-gravedigger|legs_chain_leggings,boot_sandals
 L: One of them has never stopped walking.
-E: Mort buried it with the leg. By spring there was a path worn in the churchyard from the grave to Sir Osric's window, and back, and back. Hargrim made a second boot to match, so that it could be sold. The new one follows. It is always half a step behind.
+E: Mort buried it with the leg. By spring there was a path worn in the graveyard from the grave to Sir Osric's window, and back, and back. Hargrim made a second boot to match, so that it could be sold. The new one follows. It is always half a step behind.
 Л: Один из них так и не остановился.
 Р: Морт закопал его вместе с ногой. К весне по кладбищу протопталась тропа от могилы до окна сэра Осрика, и обратно, и обратно. Харгрим сделал к нему второй сапог, чтобы можно было продать. Новый ходит следом. Всегда отстаёт на полшага.
 @acc_mirror_shield|abyss|forty|hundred|iskarn-the-eternal,frozen-abyss|helm_sentinels_visor,rel_crows_nest_glass
@@ -113,17 +113,17 @@ L: It was asked what year it was. It asked: “Whose?”
 E: Of all the order's instruments, this one was built only to keep the date. It keeps two. One is ours, and says the fortieth. The other began long before the First, and has been counting down, evenly, without any hurry.
 Л: Её спросили, какой год. Она спросила: «Чей?»
 Р: Остальные приборы ордена что-то считают, а этот построили только хранить дату. Он хранит две. Одна наша, сороковой год. Другая началась задолго до Первых и всё это время идёт к нулю, ровно и без спешки.
-@relic_crown_of_ashes|church|night|church|church-of-the-last-blow,volcanic-forge|helm_crown_of_thorns,rel_ashen_beads
-L: The Church says these are the god's ashes. It bought them by weight.
-E: No body, no funeral, and the city wanted a funeral. The carvers at the crater had a trough of bone dust and no use for it. The Church paid, pressed it into a crown, and wept over it in public. The dust is really his. It has been trying to be a hand ever since.
-Л: Церковь говорит, это прах бога. Прах брали на вес.
-Р: Тела нет, похорон нет, а город хотел похорон. У резчиков в кратере было корыто костяной пыли, им она ни к чему. Церковь заплатила, спрессовала пыль в корону и прилюдно плакала над ней. Пыль в самом деле его. С тех пор она пытается стать рукой.
+@relic_crown_of_ashes|castle|night|crown|king-rothgar,volcanic-forge|helm_crown_of_thorns,rel_ashen_beads
+L: The king calls these the ashes of the Remembering. Bought by weight.
+E: No body, no funeral, and the city wanted a funeral. The carvers at the crater had a trough of bone dust and no use for it. The king paid, had it pressed into a crown, and wept over it in public. The dust really is the Remembering's. It has been trying to be a hand ever since.
+Л: Король говорит, это прах Помнящего. Прах брали на вес.
+Р: Тела нет, похорон нет, а город хотел похорон. У резчиков в кратере было корыто костяной пыли, им она ни к чему. Король заплатил, велел спрессовать пыль в корону и прилюдно над ней плакал. Пыль в самом деле Помнящего. С тех пор она пытается стать рукой.
 @relic_heart_of_the_void|throne|forty|hundred|who-sent-you,the-hanged-lantern|ring_copper,amu_copper_chain
 L: Rowan's. The last one to get this far. Before that he was 417.
 E: First on the board before you. He carried a lantern that had been burning since that night, and hung it at the mouth of the trail for whoever came next. Then he went in to see Malachar about the thumb. This is what was in his chest when they opened it: a hole, and it was beating. On the rim someone has scratched one letter. R.
 Л: Роуэна. Последнего, кто дошёл. До этого он был 417-м.
 Р: Первый на доске до тебя. Он нёс фонарь, который горел с той самой ночи, и повесил его у начала тропы для следующего. Потом пошёл к Малахару за большим пальцем. Вот что нашли у него в груди: дыру, и она билась. По краю кто-то нацарапал одну букву. Р.
-@neck_soulbinder|dry|night|drink|the-dry-cities,church-of-the-last-blow|wpn_nightreapers,wpn_soulreaver
+@neck_soulbinder|dry|night|drink|the-dry-cities,skargath-the-blue-hunger|wpn_nightreapers,wpn_soulreaver
 L: From the fourth Dry City. A whole choir, on one chain.
 E: They had linked themselves together so that nobody would lose his place in the hymn. He drank them from the left, in order, and the last had time to hear where it was going. Wear it, and in a quiet room there is a breath being taken, all together, before the first word.
 Л: Из четвёртого Сухого города. Целый хор на одной цепи.

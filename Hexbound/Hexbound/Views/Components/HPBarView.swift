@@ -598,6 +598,8 @@ struct DuelStatusRow: View {
     var next: String? = nil
     /// A boss past its fang: it strikes twice.
     var enraged = false
+    /// He called out a stronger hero: percent on his blows (`CourageLine`).
+    var courage: Int? = nil
 
     static let height: CGFloat = 30
 
@@ -612,6 +614,8 @@ struct DuelStatusRow: View {
         var list: [Status] = []
         if let next { list.append(Status(id: "next", text: "Next: \(next)", ink: DarkFantasyTheme.diceSheetRuneText)) }
         if enraged { list.append(Status(id: "rage", text: "+1 Strike", ink: DarkFantasyTheme.diceSheetHitText)) }
+        // The seal with the war mask, `hp-status-taunt`.
+        if let courage { list.append(Status(id: "taunt", text: "Courage +\(courage)%", ink: DarkFantasyTheme.goldBright)) }
         for (kind, word) in [("poison", "Poison"), ("bleed", "Bleed"), ("burn", "Burn")] where effects.has(kind) {
             let rounds = effects.rounds(kind)
             list.append(Status(id: kind, text: "\(word) \(rounds)", count: rounds, ink: DarkFantasyTheme.diceSheetHitText))

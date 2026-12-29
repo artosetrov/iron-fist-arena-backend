@@ -145,4 +145,19 @@ describe('GET /api/pvp/history', () => {
     )
     await expect(older.json()).resolves.toMatchObject({ total: 0, history: [] })
   })
+
+  it("says which rival has no player behind him, and never the account's provider", async () => {
+    const fight = (id: string, name: string, authProvider: string | null) => ({
+      id: `m-${id}`, player1Id: 'char-1', player2Id: id, winnerId: 'char-1',
+      player1RatingBefore: 1000, player1RatingAfter: 1010, player2RatingBefore: 1000, player2RatingAfter: 990,
+      goldReward: 1, xpReward: 1, turnsTaken: 1, matchType: 'ranked', isRevenge: false, playedAt: new Date(),
+      player1: { id: 'char-1', characterName: 'Hero', class: 'warrior', level: 11, user: { authProvider: 'google' } },
+      player2: { id, characterName: name, class: 'tank', level: 11, avatar: null, user: { authProvider } },
+    })
+    prismaMock.pvpMatch.findMany.mockResolvedValue([fight('bot', 'ShadowEdge', 'bot'), fight('man', 'Ann', 'apple')])
+    const res = await GET(makeNextRequest('http://localhost/api/pvp/history?character_id=char-1'))
+    const text = JSON.stringify(await res.json())
+    expect(JSON.parse(text).history.map((m: { opponent: { isBot: boolean } }) => m.opponent.isBot)).toEqual([true, false])
+    expect(text).not.toContain('authProvider')
+  })
 })
