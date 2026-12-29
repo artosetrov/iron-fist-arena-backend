@@ -289,6 +289,8 @@ async function handleRemove(characterId: string, friendId: string) {
       OR: [
         { userId: characterId, friendId, status: 'accepted' },
         { userId: friendId, friendId: characterId, status: 'accepted' },
+        // A request of his own that nobody has answered: he may take it back.
+        { userId: characterId, friendId, status: 'pending' },
       ],
     },
   })

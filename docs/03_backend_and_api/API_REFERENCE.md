@@ -415,7 +415,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | /social/friends | Yes | Friend list with status |
-| POST | /social/friends | Yes | Send/accept/decline/remove/block friend. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
+| POST | /social/friends | Yes | Send/accept/decline/remove/block friend. `remove` also takes back one's own unanswered request. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
