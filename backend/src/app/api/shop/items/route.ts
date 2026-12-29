@@ -6,7 +6,9 @@ import { TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
 import { GEM_PACKS, GOLD_GEM_PACKS_ENABLED, isGemPackCatalogId } from '@/lib/game/gem-packs'
 import {
   DIRECT_PURCHASE_CONSUMABLES,
+  LARGE_STAMINA_POTION,
   getConsumablePriceMap,
+  getDayPrice,
   isDirectPurchaseConsumableType,
 } from '@/lib/game/consumable-pricing'
 import { wearableRestrictions } from '@/lib/game/class-compat'
@@ -187,6 +189,10 @@ export async function GET(req: NextRequest) {
     // Batch-load all direct-sale consumable prices from GameConfig once so
     // listing and transactional routes share the same fallback contract.
     const consumablePriceMap = await getConsumablePriceMap(DIRECT_PURCHASE_CONSUMABLES)
+    // The day's second large stamina potion costs more. `gold_price` stays the
+    // day's first price: an older app shows it and pays it.
+    const largeStamina = await getDayPrice(prisma, LARGE_STAMINA_POTION, { userId: user.id, characterId }, new Date())
+      .catch(() => null)
 
     // Transform consumable items — use pre-loaded GameConfig prices
     const consumableShopItems = consumableItems.map((item) => {
@@ -246,6 +252,10 @@ export async function GET(req: NextRequest) {
           unique_passive: item.uniquePassive,
           set_name: item.setName,
           consumable_type: catalogId,
+          ...(catalogId === LARGE_STAMINA_POTION && largeStamina && {
+            day_gold_price: largeStamina.now,
+            next_gold_price: largeStamina.after,
+          }),
         }
       })
 

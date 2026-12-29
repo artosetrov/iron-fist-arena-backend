@@ -194,6 +194,32 @@ struct LootJudge {
         return isUpgrade ? .upgrade : .weaker
     }
 
+    /// What to save for: for every slot with nothing worn and nothing in the bag,
+    /// the best piece the shop sells this hero today.
+    func goals(in shop: [ShopItem], slots: [String]) -> [String: SlotGoal] {
+        var best: [String: (item: ShopItem, power: Double)] = [:]
+        for item in shop where !item.isConsumable && !item.isGemPurchase && item.requiredLevel <= hero.gearLevel {
+            // The off hand takes a weapon too; what it is empty of is a relic.
+            let homes = slots.filter { slot in
+                let kinds: [String] = EquipmentViewModel.slotAccepts[slot] ?? [slot]
+                return kinds.contains(item.itemType) && (slot == "weapon" || item.itemType != "weapon")
+            }
+            guard !homes.isEmpty, fit(of: item.asLoot) == .upgrade else { continue }
+            let worth = power(item.baseStats ?? [:])
+            for slot in homes {
+                if let rival = best[slot] {
+                    let isCheaper = worth == rival.power && item.goldPrice < rival.item.goldPrice
+                    guard worth > rival.power || isCheaper else { continue }
+                }
+                best[slot] = (item, worth)
+            }
+        }
+        return best.mapValues { pick in
+            SlotGoal(itemId: pick.item.id, name: pick.item.itemName, price: pick.item.goldPrice,
+                     missing: max(0, pick.item.goldPrice - hero.gold))
+        }
+    }
+
     /// The class as the game names it: "Assassin" for rogue.
     private static func className(_ raw: String?) -> String {
         CharacterClass(rawValue: (raw ?? "").lowercased())?.displayName ?? (raw ?? "").capitalized
@@ -229,6 +255,27 @@ struct LootJudge {
         stats.reduce(0) { sum, stat in
             idleStats.contains(stat.key) ? sum : sum + Double(stat.value) * (Self.weights[stat.key] ?? 0)
         }
+    }
+}
+
+/// The piece an empty slot waits for.
+struct SlotGoal: Equatable {
+    let itemId: String
+    let name: String
+    let price: Int
+    /// Gold short of it; 0 when it can be bought now.
+    let missing: Int
+
+    var spoken: String {
+        missing > 0 ? "\(name), \(missing) gold to go" : "\(name) for \(price) gold"
+    }
+}
+
+extension ShopItem {
+    /// The same piece as the judge reads it.
+    var asLoot: LootPreview {
+        LootPreview(icon: "", name: itemName, detail: "", rarity: rarity, itemTypeRaw: itemType,
+                    level: requiredLevel, stats: baseStats ?? [:], classRestriction: classRestriction)
     }
 }
 

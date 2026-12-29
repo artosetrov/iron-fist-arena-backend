@@ -16,8 +16,9 @@ enum ItemCardContext {
     /// Shop grid — price bar at bottom, affordability/level dimming, buying spinner
     /// originalPrice + discountPct are optional (nil = no sale)
     case shop(price: Int, isGem: Bool, canAfford: Bool, meetsLevel: Bool, isBuying: Bool, originalPrice: Int? = nil, discountPct: Int? = nil)
-    /// Hero equipment grid — empty slot placeholder, broken indicator
-    case equipment(slotAsset: String?)
+    /// Hero equipment grid — empty slot placeholder, broken indicator.
+    /// `goal`: what the shop has for the empty slot, on its shelf.
+    case equipment(slotAsset: String?, goal: SlotGoal? = nil)
     /// Loot reveal in battle result — minimal (no functional overlays)
     case loot
     /// Preview in detail sheets — minimal, no button wrapping
@@ -301,7 +302,12 @@ struct ItemCardView: View {
     }
 
     private var strip: Strip? {
-        if isEmptySlot { return nil }
+        if isEmptySlot {
+            guard case .equipment(_, let goal?) = context else { return nil }
+            return goal.missing > 0
+                ? .label("\(goal.missing.formatted()) to go")
+                : .price(amount: goal.price, isGem: false, original: nil, canAfford: true)
+        }
         switch context {
         case .shop(let price, let isGem, let canAfford, _, _, let originalPrice, let discountPct):
             var original: Int? = nil
@@ -481,6 +487,7 @@ struct ItemCardView: View {
                 .offset(y: -side * 0.06)
         } else if isEmptySlot {
             emptySlotIcon(side: side)
+                .offset(y: -(shelf ?? 0) * 0.46)
         } else {
             // With a shelf under it the art is smaller and moves up to stay clear of the price.
             let fit: CGFloat = shelf == nil ? 1 : (twoLines ? 0.70 : 0.84)
@@ -506,7 +513,7 @@ struct ItemCardView: View {
 
     @ViewBuilder
     private func emptySlotIcon(side: CGFloat) -> some View {
-        if case .equipment(let slotAsset) = context, let assetName = slotAsset {
+        if case .equipment(let slotAsset, _) = context, let assetName = slotAsset {
             Image(decorative: assetName)
                 .renderingMode(.template)
                 .resizable()

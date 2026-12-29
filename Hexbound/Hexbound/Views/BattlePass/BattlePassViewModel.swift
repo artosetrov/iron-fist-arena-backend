@@ -32,6 +32,24 @@ final class BattlePassViewModel {
     var freeRewards: [BPReward] { data?.freeRewards ?? [] }
     var premiumRewards: [BPReward] { data?.premiumRewards ?? [] }
 
+    /// Premium rewards of the levels already passed: they open with the row, all at once.
+    var waitingPremium: [BPReward] {
+        hasPremium ? [] : premiumRewards.filter { !$0.claimed && $0.level <= currentLevel }
+    }
+
+    /// "1,800 gold · 15 gems · 1 item"
+    var waitingPremiumWorth: String {
+        let kinds: [(type: String, one: String, many: String)] = [
+            ("gold", "gold", "gold"), ("gems", "gem", "gems"), ("xp", "XP", "XP"),
+            ("stamina", "energy", "energy"), ("item", "item", "items"),
+            ("chest", "chest", "chests"), ("skin", "look", "looks"),
+        ]
+        return kinds.compactMap { kind in
+            let sum = waitingPremium.filter { $0.rewardType == kind.type }.reduce(0) { $0 + $1.amount }
+            return sum > 0 ? "\(sum.formatted()) \(sum == 1 ? kind.one : kind.many)" : nil
+        }.joined(separator: " · ")
+    }
+
     func rewardState(_ reward: BPReward) -> BPRewardState {
         if reward.claimed { return .claimed }
         if reward.level <= currentLevel {

@@ -382,6 +382,13 @@ struct HeroDetailView: View {
     // MARK: - One slot
 
     /// A tap on a slot shows what fits it in the bag; a second tap, the whole bag.
+    /// "340 to go": what an empty slot waits for (the shop's list comes with the hub).
+    private var slotGoals: [String: SlotGoal] {
+        guard let inventoryVM, let shop = cache.staleShop(), let judge = LootJudge(appState) else { return [:] }
+        let empty = EquipmentViewModel.slotAccepts.keys.filter { inventoryVM.shelf(for: $0).isEmpty }
+        return empty.isEmpty ? [:] : judge.goals(in: shop, slots: empty)
+    }
+
     func pick(_ slot: String) {
         let slot = slot == "ring2" ? "ring" : slot
         SFXManager.shared.play(.uiTap)
@@ -486,7 +493,9 @@ struct HeroDetailView: View {
                                     if inventoryVM?.shelf(for: slot).isEmpty == false {
                                         pick(slot)
                                     } else {
-                                        // Weapons tab for the weapon slot, Equipment for the rest.
+                                        // Weapons tab for the weapon slot, Equipment for the rest,
+                                        // and the very piece the slot spoke of.
+                                        appState.shopInitialItemId = slotGoals[slot]?.itemId
                                         appState.shopInitialTab = slot == "weapon" ? 1 : 2
                                         appState.mainPath.append(AppRoute.shop)
                                     }
@@ -494,6 +503,7 @@ struct HeroDetailView: View {
                                 stage: .init(
                                     picked: pickedSlot,
                                     better: inventoryVM?.betterSlots ?? [],
+                                    goals: slotGoals,
                                     arriving: gearFlight?.item.id,
                                     gains: gains
                                 ),

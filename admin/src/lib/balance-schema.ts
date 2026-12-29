@@ -195,7 +195,8 @@ const ROWS: Row[] = [
 
   ['price', 'consumable.price.stamina_potion_small', 'Малое зелье стамины', '', 'золота', 1, 1000000, 10],
   ['price', 'consumable.price.stamina_potion_medium', 'Среднее зелье стамины', '', 'золота', 1, 1000000, 10],
-  ['price', 'consumable.price.stamina_potion_large', 'Большое зелье стамины', '', 'золота', 1, 1000000, 50],
+  ['price', 'consumable.price.stamina_potion_large', 'Большое зелье стамины', 'первое за день', 'золота', 1, 1000000, 50],
+  ['price', 'consumable.price.stamina_potion_large_again', 'Большое зелье стамины ещё раз', 'каждое следующее в тот же день', 'золота', 1, 1000000, 50],
   ['price', 'consumable.price.health_potion_small', 'Малое зелье здоровья', '', 'золота', 1, 1000000, 10],
   ['price', 'consumable.price.health_potion_medium', 'Среднее зелье здоровья', '', 'золота', 1, 1000000, 10],
   ['price', 'consumable.price.health_potion_large', 'Большое зелье здоровья', '', 'золота', 1, 1000000, 10],

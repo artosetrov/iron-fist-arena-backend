@@ -231,12 +231,12 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /shop/items | Yes | Item catalog |
+| GET | /shop/items | Yes | Item catalog. The large stamina potion also carries `day_gold_price` (what it costs this hero now) and `next_gold_price` (each one after it today); its `gold_price` stays the day's first price for older apps |
 | GET | /shop/offers | Yes | Active offers |
 | POST | /shop/buy | Yes | Purchase an item that is for sale; potions go through `/shop/buy-consumable` |
 | POST | /shop/buy-gems | Yes | Buy gems (IAP) |
 | POST | /shop/buy-gold | Yes | Exchange gems for gold |
-| POST | /shop/buy-consumable | Yes | Buy potion |
+| POST | /shop/buy-consumable | Yes | Buy potion. `expected_cost` = the total the app showed; 409 `PRICE_CHANGED` and nothing taken if the server's is another. Without it the flat price is charged |
 | POST | /shop/upgrade | Yes | Upgrade equipment one level. 409 when the item has another level by now, 404 when it is no longer his |
 | POST | /shop/repair | Yes | Restore durability |
 
