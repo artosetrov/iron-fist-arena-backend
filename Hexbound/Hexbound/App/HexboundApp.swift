@@ -301,6 +301,7 @@ struct HexboundApp: App {
                 }
             }
             .onChange(of: appState.mainPath.count) { _, count in
+                if count == 0 { GuideManager.shared.backInCity() }
                 // Back in the city after finishing a trial: open the Gate of
                 // Trials so the player sees the seal break (2026-12-17).
                 guard count == 0, appState.currentScreen == .game,
