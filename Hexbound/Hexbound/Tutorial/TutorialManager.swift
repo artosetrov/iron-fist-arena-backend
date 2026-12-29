@@ -254,7 +254,7 @@ enum TutorialStep: String, CaseIterable {
 
 // MARK: - Server Tutorial DTOs
 
-struct TutorialQuestState: Decodable, Identifiable, Equatable {
+struct TutorialQuestState: Codable, Identifiable, Equatable {
     let id: String
     let questId: String
     let target: Int
@@ -317,7 +317,7 @@ struct TutorialQuestRequest: Encodable {
     let amount: Int?
 }
 
-struct TutorialQuestRewardPayload: Decodable, Equatable {
+struct TutorialQuestRewardPayload: Codable, Equatable {
     let gold: Int?
     let itemCatalogId: String?
     let consumableType: String?
@@ -555,10 +555,23 @@ final class TutorialManager {
     private(set) var unlockedBuildings: [String: Bool] = [:]
     /// Active tutorial quests from server
     private(set) var tutorialQuests: [TutorialQuestState] = []
+    /// Whose quests those are.
+    @ObservationIgnored private var questsHeroId: String?
     /// Available quests not yet started
     private(set) var availableQuests: [AvailableTutorialQuest] = []
     /// Referral code
     private(set) var referralCode: String?
+
+    private static func questsKey(_ characterId: String) -> String { "tutorial.quests.\(characterId)" }
+
+    /// The quests as they stood last time, until the server answers: the keeper's circle
+    /// came a second after the others and pushed them down under the finger (QA 2026-12-28).
+    func restoreQuests(characterId: String) {
+        guard questsHeroId != characterId else { return }
+        questsHeroId = characterId
+        tutorialQuests = defaults.data(forKey: Self.questsKey(characterId))
+            .flatMap { try? JSONDecoder().decode([TutorialQuestState].self, from: $0) } ?? []
+    }
 
     /// Fetch tutorial state from server
     func fetchTutorialState(characterId: String) async {
@@ -571,6 +584,8 @@ final class TutorialManager {
             tutorialSkipped = response.tutorialSkipped
             unlockedBuildings = response.unlockedBuildings
             tutorialQuests = response.quests
+            questsHeroId = characterId
+            defaults.set(try? JSONEncoder().encode(response.quests), forKey: Self.questsKey(characterId))
             availableQuests = response.availableQuests
             referralCode = response.referralCode
         } catch {

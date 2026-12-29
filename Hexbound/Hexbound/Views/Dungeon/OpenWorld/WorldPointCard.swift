@@ -498,9 +498,17 @@ struct WorldDropRow: View {
                     LootSlot(loot: gear, side: 38)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title)
-                        .font(DarkFantasyTheme.worldLevel)
-                        .foregroundStyle(boss.trophies.count == 1 ? boss.trophies[0].rarity.color : DarkFantasyTheme.worldInk)
+                    // A line each: two names on one were cut short.
+                    ForEach(boss.trophies) { loot in
+                        Text(Self.named(loot))
+                            .font(DarkFantasyTheme.worldLevel)
+                            .foregroundStyle(loot.rarity.color)
+                    }
+                    if boss.trophies.isEmpty {
+                        Text(title)
+                            .font(DarkFantasyTheme.worldLevel)
+                            .foregroundStyle(DarkFantasyTheme.worldInk)
+                    }
                     Text(line)
                         .font(DarkFantasyTheme.worldPinLine)
                         .foregroundStyle(DarkFantasyTheme.worldInkClosed)
@@ -522,9 +530,11 @@ struct WorldDropRow: View {
     }
 
     private var title: String {
-        let names = boss.trophies.map { "\($0.name) \($0.chanceText ?? "")" }
+        let names = boss.trophies.map(Self.named)
         return names.isEmpty ? "Random gear \(boss.randomGear?.chanceText ?? "")" : names.joined(separator: ", ")
     }
+
+    private static func named(_ loot: LootPreview) -> String { "\(loot.name) \(loot.chanceText ?? "")" }
 
     private var line: String {
         boss.trophies.isEmpty ? "This boss holds no item of his own"

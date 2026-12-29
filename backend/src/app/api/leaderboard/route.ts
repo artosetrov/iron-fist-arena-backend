@@ -5,11 +5,30 @@ import { rateLimit } from '@/lib/rate-limit'
 // W3.D5 — BAL-05 ladder: 8 tiers × 3 divisions + Master + GM + Challenger
 import { tierFromRating } from '@/lib/game/tier'
 import { getPvpLadderRanges } from '@/lib/game/live-config'
-import { RANKED_ACCOUNTS, RANKED_HEROES } from '@/lib/game/test-heroes'
+import { RANKED_ACCOUNTS, RANKED_HEROES, TEST_HERO_NAMES } from '@/lib/game/test-heroes'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 
 const LEADERBOARD_CACHE_TTL = 60 * 1000 // 60 seconds
+
+/**
+ * A hero's place on each board, past the hundred the list shows: his pinned row
+ * said "—" to everyone below it, and nobody saw himself climb (QA 2026-12-28).
+ * Equal scores share the better place.
+ */
+async function placesOf(characterId: string) {
+  const hero = await prisma.character.findUnique({
+    where: { id: characterId },
+    select: { characterName: true, pvpRating: true, level: true, user: { select: { gold: true } } },
+  })
+  if (!hero || TEST_HERO_NAMES.includes(hero.characterName)) return null
+  const [rating, level, gold] = await Promise.all([
+    prisma.character.count({ where: { ...RANKED_HEROES, pvpRating: { gt: hero.pvpRating } } }),
+    prisma.character.count({ where: { ...RANKED_HEROES, level: { gt: hero.level } } }),
+    prisma.user.count({ where: { ...RANKED_ACCOUNTS, gold: { gt: hero.user.gold } } }),
+  ])
+  return { rating: rating + 1, level: level + 1, gold: gold + 1 }
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,10 +40,16 @@ export async function GET(req: NextRequest) {
     const limitParam = req.nextUrl.searchParams.get('limit')
     const limit = Math.min(Math.max(parseInt(limitParam || '100', 10) || 100, 1), 500)
 
-    // Check cache first — leaderboard is the same for all users
+    // The list is the same for everybody and cached; the asking hero's own places
+    // are his, and are counted beside it.
+    const characterId = req.nextUrl.searchParams.get('character_id')
     const cacheKey = `leaderboard:${limit}`
-    const cached = await cacheGet<object>(cacheKey)
-    if (cached) return NextResponse.json(cached)
+    const [cached, mine] = await Promise.all([
+      cacheGet<object>(cacheKey),
+      // The boards are worth showing without his place.
+      characterId ? placesOf(characterId).catch(() => null) : null,
+    ])
+    if (cached) return NextResponse.json({ ...cached, mine })
 
     const baseSelect = { id: true, characterName: true, class: true, pvpRating: true, level: true, avatar: true, heroHall: true, portraitFrame: true }
 
@@ -105,7 +130,7 @@ export async function GET(req: NextRequest) {
     }
 
     await cacheSet(cacheKey, result, LEADERBOARD_CACHE_TTL)
-    return NextResponse.json(result)
+    return NextResponse.json({ ...result, mine })
   } catch (error) {
     console.error('leaderboard error:', error)
     return NextResponse.json({ error: 'Failed to fetch leaderboard' }, { status: 500 })

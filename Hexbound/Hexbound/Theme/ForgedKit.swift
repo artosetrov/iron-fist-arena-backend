@@ -175,7 +175,7 @@ struct ForgedIconPlate: View {
     }
 
     var body: some View {
-        Image(name)
+        Image(decorative: name)
             .resizable()
             .interpolation(.high)
             .accessibilityHidden(true)
@@ -193,7 +193,7 @@ struct ForgedPanel: View {
 
     var body: some View {
         let corner = small ? ForgedKitMetrics.panelCornerSmall : ForgedKitMetrics.panelCorner
-        Image(small ? "fk-panel-sm" : "fk-panel")
+        Image(decorative: small ? "fk-panel-sm" : "fk-panel")
             .resizable(
                 capInsets: EdgeInsets(top: corner, leading: corner, bottom: corner, trailing: corner),
                 resizingMode: .tile

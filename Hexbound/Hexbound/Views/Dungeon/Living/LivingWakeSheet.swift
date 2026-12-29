@@ -22,10 +22,11 @@ struct LivingWakeSheet: View {
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .accessibilityAddTraits(.isHeader)
-            Text("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not. This time you pick whom to fight.")
+            Text("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not. This time you pick whom to fight.\(fightPrice)")
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if let offer {
                 trophies(offer)
                 buttons(offer)
@@ -59,6 +60,12 @@ struct LivingWakeSheet: View {
         isLost = false
         offer = await vm.wakeOffer()
         isLost = offer == nil
+    }
+
+    /// Said before the gold is paid: the first lap cost its entry, and this one costs every fight (QA 2026-12-28).
+    private var fightPrice: String {
+        guard let stamina = offer?.fightStamina, stamina > 0 else { return "" }
+        return " Going in costs \(vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost) stamina, every fight \(stamina)."
     }
 
     private var tomorrow: String {
@@ -96,6 +103,8 @@ struct LivingWakeSheet: View {
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
+                    // On a short phone the grid took its second line and the sentence was cut.
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

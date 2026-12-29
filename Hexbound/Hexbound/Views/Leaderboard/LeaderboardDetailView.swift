@@ -144,7 +144,7 @@ struct LeaderboardDetailView: View {
     }
 
     /// Your own row, always on screen: from the board when you are on it (a tap
-    /// brings the list to you), else your hero with no place yet.
+    /// brings the list to you), else your hero with his place past the list's end.
     @ViewBuilder
     private func pinnedSelf(vm: LeaderboardViewModel, kind: LadderValueKind, proxy: ScrollViewProxy) -> some View {
         if let me = appState.currentCharacter {
@@ -158,7 +158,7 @@ struct LeaderboardDetailView: View {
                     }
                 } else {
                     LeaderboardRowView(
-                        place: nil,
+                        place: vm.myRank,
                         name: me.characterName,
                         characterClass: me.characterClass,
                         avatar: me.avatar,

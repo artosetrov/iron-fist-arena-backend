@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { mockGetStaminaConfig } = vi.hoisted(() => ({
@@ -23,7 +25,7 @@ describe('calculateCurrentStamina', () => {
   it('returns same stamina if already at max', async () => {
     const result = await calculateCurrentStamina(120, 120, new Date())
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 120,
       updated: false,
     })
@@ -35,7 +37,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 120, fifteenSecondsAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 50,
       updated: false,
     })
@@ -48,7 +50,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 120, eightMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 51,
       updated: true,
     })
@@ -61,7 +63,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 120, thirtyTwoMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 54,
       updated: true,
     })
@@ -74,7 +76,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(115, 120, eightyMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 120,
       updated: true,
     })
@@ -87,7 +89,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 120, fourMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 50,
       updated: false,
     })
@@ -106,7 +108,7 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 150, fourMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 52,
       updated: true,
     })
@@ -121,7 +123,7 @@ describe('calculateCurrentStamina', () => {
     const result = await calculateCurrentStamina(0, 120, oneDayAgo)
 
     // Should cap at 120, not 180
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 120,
       updated: true,
     })
@@ -140,9 +142,63 @@ describe('calculateCurrentStamina', () => {
 
     const result = await calculateCurrentStamina(50, 120, fifteenMinutesAgo)
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       stamina: 51,
       updated: true,
     })
+  })
+
+  /** Fights every five minutes for an hour: seven points came, and the odd minutes with them. */
+  it('hands back the moment of the last whole point, so a price does not burn the minutes since', async () => {
+    const start = Date.now() - 60 * 60_000
+    let stamina = 100
+    let since = new Date(start)
+    let regenerated = 0
+    vi.useFakeTimers()
+    try {
+      for (let minute = 5; minute <= 60; minute += 5) {
+        vi.setSystemTime(start + minute * 60_000)
+        const now = await calculateCurrentStamina(stamina, 180, since)
+        regenerated += now.stamina - stamina
+        // What every route stores after a fight: what is left, and `since`.
+        stamina = now.stamina - 1
+        since = now.since
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+    // 60 / 8 = 7.5. With "now" stored after each fight it was 0.
+    expect(regenerated).toBe(7)
+    expect(since.getTime()).toBe(start + 56 * 60_000)
+  })
+
+  it('starts the clock anew from a full bar', async () => {
+    const old = new Date(Date.now() - 5 * 60 * 60_000)
+    const full = await calculateCurrentStamina(120, 120, old)
+    expect(Date.now() - full.since.getTime()).toBeLessThan(1000)
+    const filled = await calculateCurrentStamina(118, 120, old)
+    expect(filled.stamina).toBe(120)
+    expect(Date.now() - filled.since.getTime()).toBeLessThan(1000)
+  })
+
+  it('leaves the clock alone while no point has come', async () => {
+    const last = new Date(Date.now() - 3 * 60_000)
+    expect((await calculateCurrentStamina(50, 120, last)).since).toEqual(last)
+  })
+})
+
+/** Every route that stores stamina stores the clock with it, never the moment of the request. */
+describe('the routes that store stamina', () => {
+  const API = join(__dirname, '../../src/app/api')
+  const routes = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? routes(join(dir, e.name)) : e.name === 'route.ts' ? [join(dir, e.name)] : []))
+
+  it('do not write "now"', () => {
+    const guilty = routes(API)
+      // A refill fills the bar: its clock does start now.
+      .filter((file) => !file.endsWith('stamina/refill/route.ts'))
+      .filter((file) => /lastStaminaUpdate(:| =) (now|new Date\(\))/.test(readFileSync(file, 'utf8')))
+      .map((file) => file.slice(API.length + 1))
+    expect(guilty).toEqual([])
   })
 })

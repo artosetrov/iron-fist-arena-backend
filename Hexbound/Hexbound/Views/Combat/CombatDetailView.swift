@@ -657,6 +657,8 @@ struct CombatDetailView: View {
 
 struct DamagePopupBubble: View {
     let popup: DamagePopup
+    /// How far it floats up.
+    var rise: CGFloat = 70
     @State private var offsetY: CGFloat = 0
     @State private var opacity: Double = 1
     @State private var scale: CGFloat = 1
@@ -677,7 +679,7 @@ struct DamagePopupBubble: View {
                     }
                 }
                 withAnimation(.easeOut(duration: MotionConstants.tickUpLong)) {
-                    offsetY = -70
+                    offsetY = -rise
                 }
                 withAnimation(.easeIn(duration: 0.4).delay(0.4)) {
                     opacity = 0

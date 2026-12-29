@@ -349,7 +349,7 @@ describe('POST /api/pvp/resolve', () => {
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
     mockIsNpcBot.mockReturnValue(false)
     mockGoldBonusMultiplier.mockReturnValue(1)
-    mockCalculateCurrentStamina.mockReturnValue({ stamina: 120, updated: false })
+    mockCalculateCurrentStamina.mockReturnValue({ stamina: 120, updated: false, since: new Date('2026-03-12T00:00:00.000Z') })
     seedCombatCharacters(1)
     mockRunCombat.mockReturnValue({
       winnerId: 'char-1',

@@ -248,7 +248,7 @@ export async function POST(
       }>>`SELECT current_stamina, max_stamina, last_stamina_update
           FROM characters WHERE id = ${attacker.id} FOR UPDATE`
       if (!locked) throw new Error('ATTACKER_NOT_FOUND')
-      const { stamina } = await calculateCurrentStamina(
+      const { stamina, since } = await calculateCurrentStamina(
         locked.current_stamina, locked.max_stamina, locked.last_stamina_update ?? now,
       )
       if (stamina < STAMINA.PVP_COST) throw new Error('NOT_ENOUGH_STAMINA')
@@ -256,7 +256,7 @@ export async function POST(
 
       const updatedAttacker = await tx.character.update({
         where: { id: attacker.id },
-        data: { ...attackerUpdate, currentStamina: newStamina, lastStaminaUpdate: now },
+        data: { ...attackerUpdate, currentStamina: newStamina, lastStaminaUpdate: since },
       })
       await tx.character.update({ where: { id: defender.id }, data: defenderUpdate })
       // Gold rewards on user level (shared wallet)

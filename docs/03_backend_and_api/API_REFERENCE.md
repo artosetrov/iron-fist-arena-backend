@@ -43,7 +43,7 @@
 | POST | /pvp/prepare | Yes | Old fights: battle ticket (see *Old fights*) |
 | POST | /pvp/resolve | Yes | Old fights: finalize the ticket's battle |
 | POST | /pvp/fight | Yes | Closed: 410 `GONE` |
-| GET | /pvp/opponents | Yes | Five rivals for the arena; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
+| GET | /pvp/opponents | Yes | Five rivals for the arena, drawn from the 15 nearest by level; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
 | POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
 | GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
@@ -149,10 +149,10 @@ Finalizes an `in_progress` match. Reads `interactive_choices`, computes rewards,
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /dungeons/list | Yes | Available dungeons. `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
+| GET | /dungeons/list | Yes | Available dungeons. With `character_id` the trophies' `chance` in `loot_tables` is that hero's own (it grows with every lap without one). `fingers`: which boss holds which bone of the hand (`finger`, `boss`, `dungeon_id`, `floor`, `beast_id`, `chance`), empty while `skargath_raid` is shut; `/pvp/match/complete` answers `bone_won: { finger, boss, bones[5] }` when one drops |
 | GET | /dungeons | Yes | Dungeon metadata |
 | POST | /dungeons/start | Yes | Start dungeon run (400 while a cleared dungeon sleeps; 403 `DUNGEON_LOCKED` until the dungeon before it is cleared; 404 for a name the game does not know). There is one difficulty |
-| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, and its trophies with their chance now |
+| GET | /dungeons/wake | Yes | What waking a cleared dungeon costs, what a fight of the new lap costs (`fight_stamina`), and its trophies with their chance now |
 | POST | /dungeons/wake | Yes | Wake it: `pay` = free, gold or gems |
 | POST | /dungeons/find | Yes | Pick up the small thing hidden at a place (1…10) of a dungeon that is open to the hero |
 | POST | /dungeons/fight | Yes | Old fights: combat |
@@ -347,7 +347,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /leaderboard | Yes | Top 100 |
+| GET | /leaderboard | Yes | Top 100. With `character_id` also `mine`: that hero's place on each board (`rating`, `level`, `gold`), past the hundred too |
 | GET | /leaderboard/search | No | Search characters by name (IP-rate-limited) |
 | GET | /game/init | Yes | Full game state |
 | GET | /me | Yes | Current user |
@@ -424,7 +424,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /milestones | Yes | Milestone progress |
+| GET | /milestones | Yes | Milestone progress. With `from_level` also `just_paid` `{gold, gems}`: what the level-up past it paid in the last 10 minutes, or null |
 | POST | /milestones | Yes | Claim milestone reward |
 
 ## Guild Challenge

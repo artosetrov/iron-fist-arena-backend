@@ -7,6 +7,8 @@ final class LeaderboardViewModel {
     private let service: LeaderboardService
 
     var data: [String: [LeaderboardEntry]] = [:]
+    /// My place on each board, also past the hundred it shows.
+    private var places: [String: Int] = [:]
     var isLoading = false
     var selectedTab = 0
     var errorMessage: String? = nil
@@ -40,7 +42,7 @@ final class LeaderboardViewModel {
     }
 
     var myRank: Int? {
-        currentEntries.first { $0.characterId == myCharacterId }?.rank
+        currentEntries.first { $0.characterId == myCharacterId }?.rank ?? places[Self.tabKeys[selectedTab]]
     }
 
     /// True only when the last refresh failed AND there is nothing to show.
@@ -62,8 +64,11 @@ final class LeaderboardViewModel {
         errorMessage = nil
         let outcome = await service.loadLeaderboard()
         outcome.apply(
-            assign: { self.data = $0 },
-            cache: { self.cache.cacheLeaderboard($0) },
+            assign: {
+                self.data = $0.entries
+                self.places = $0.places
+            },
+            cache: { self.cache.cacheLeaderboard($0.entries) },
             setError: { self.errorMessage = $0 }
         )
         isLoading = false

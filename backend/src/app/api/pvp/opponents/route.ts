@@ -1,6 +1,7 @@
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { shouldFaceBots, generateBotOpponentCard, botClassFor, MIN_OPPONENTS, NPC_FIGHT_THRESHOLD } from '@/lib/game/npc-bots'
@@ -15,6 +16,7 @@ const MAX_OPPONENTS = 5
 // LEVEL_RANGE / GEAR_SCORE_TOLERANCE come from live-config `matchmaking.*`
 // (admin Game Balance → Matchmaking). Hardcoded until AUDIT-2026-10-13 H7.
 const RATING_RANGE = 200 // ±200 ELO for Phase 1 matchmaking
+const PHASE_SIZE = 15
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -86,60 +88,46 @@ export async function GET(req: NextRequest) {
       luk: true,
     } as const
 
+    // The nearest by level, half from below and half from above. The phases used
+    // to take the fifteen LOWEST of the band ("level asc"), so a level 10 hero in
+    // a band of 1–20 was shown level 3 and never the level 9–11 standing next to
+    // him (QA 2026-12-28). Prisma cannot order by distance, hence two reads.
+    const nearest = async (where: Prisma.CharacterWhereInput) => {
+      const base = { ...where, ...excludeOwnCharacters(characterId, user.id) }
+      const [below, above] = await Promise.all([
+        prisma.character.findMany({
+          where: { ...base, level: { gte: minLevel, lte: character.level } },
+          select: selectFields, orderBy: { level: 'desc' }, take: PHASE_SIZE,
+        }),
+        prisma.character.findMany({
+          where: { ...base, level: { gt: character.level, lte: maxLevel } },
+          select: selectFields, orderBy: { level: 'asc' }, take: PHASE_SIZE,
+        }),
+      ])
+      return byLevelDistance([...below, ...above]).slice(0, PHASE_SIZE)
+    }
+    const byLevelDistance = <T extends { level: number }>(list: T[]) =>
+      [...list].sort((a, b) => Math.abs(a.level - character.level) - Math.abs(b.level - character.level))
+
     // Run all 4 matchmaking phases in parallel (was: sequential, each waiting on the previous).
     // Phase 1 (tightest): rating + level + gear. Phase 4 (broadest): any character.
-    const [resting, phase1, phase2, phase3, phase4] = await Promise.all([
+    const [resting, phase1, phase2, phase3, below, above] = await Promise.all([
       restingRivals(prisma, user.id, new Date(), RATED_PER_RIVAL_PER_DAY),
-      // Phase 1: Rating + Level + Gear score (tightest match)
+      nearest({ gearScore: { gte: minGear, lte: maxGear }, pvpRating: { gte: minRating, lte: maxRating } }),
+      nearest({ gearScore: { gte: minGear, lte: maxGear } }),
+      nearest({}),
+      // Phase 4: outside the band, for small pools. The nearest again: a read of
+      // "any 100" with no order handed over whichever hundred came first.
       prisma.character.findMany({
-        where: {
-          ...excludeOwnCharacters(characterId, user.id),
-          level: { gte: minLevel, lte: maxLevel },
-          gearScore: { gte: minGear, lte: maxGear },
-          pvpRating: { gte: minRating, lte: maxRating },
-        },
-        select: selectFields,
-        orderBy: { level: 'asc' },
-        take: 15,
+        where: { ...excludeOwnCharacters(characterId, user.id), level: { lt: minLevel } },
+        select: selectFields, orderBy: { level: 'desc' }, take: PHASE_SIZE,
       }),
-      // Phase 2: Level + Gear score only (drop rating filter)
       prisma.character.findMany({
-        where: {
-          ...excludeOwnCharacters(characterId, user.id),
-          level: { gte: minLevel, lte: maxLevel },
-          gearScore: { gte: minGear, lte: maxGear },
-        },
-        select: selectFields,
-        orderBy: { level: 'asc' },
-        take: 15,
-      }),
-      // Phase 3: Level only (drop gear filter)
-      prisma.character.findMany({
-        where: {
-          ...excludeOwnCharacters(characterId, user.id),
-          level: { gte: minLevel, lte: maxLevel },
-        },
-        select: selectFields,
-        orderBy: { level: 'asc' },
-        take: 15,
-      }),
-      // Phase 4: Any characters (last resort for small player pools).
-      // No DB-side orderBy — Prisma can't ORDER BY ABS(level - playerLevel).
-      // We fetch a wide sample and sort by level-proximity below in JS so
-      // a high-level player in a sparse pool gets the closest-level opponents
-      // (e.g. Lv18 → Lv7), not the lowest-level ones (Lv18 → Lv1).
-      prisma.character.findMany({
-        where: { ...excludeOwnCharacters(characterId, user.id) },
-        select: selectFields,
-        take: 100,
+        where: { ...excludeOwnCharacters(characterId, user.id), level: { gt: maxLevel } },
+        select: selectFields, orderBy: { level: 'asc' }, take: PHASE_SIZE,
       }),
     ])
-
-    // Sort Phase 4 by level proximity to the player. Phases 1–3 already
-    // constrain by level band, so proximity only matters for the fallback.
-    const phase4ByProximity = [...phase4].sort(
-      (a, b) => Math.abs(a.level - character.level) - Math.abs(b.level - character.level)
-    )
+    const phase4ByProximity = byLevelDistance([...below, ...above])
 
     // Merge phases in priority order, deduplicating by id
     const seen = new Set<string>()
