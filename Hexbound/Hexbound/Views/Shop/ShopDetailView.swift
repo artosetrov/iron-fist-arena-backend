@@ -159,6 +159,9 @@ struct ShopDetailView: View {
                     proxy.scrollTo(id, anchor: .center)
                 }
             }
+            .task(id: guideHasNoPick(vm)) {
+                if guideHasNoPick(vm) { GuideManager.shared.nothingToPick() }
+            }
         }
 
         // Item detail modal (unified template)
@@ -312,6 +315,11 @@ struct ShopDetailView: View {
     }
 
     // MARK: - Item Grid
+
+    /// The guide wants to show a piece, and the shop has none for this hero.
+    private func guideHasNoPick(_ vm: ShopViewModel) -> Bool {
+        GuideManager.shared.current?.id == GuideScript.shopPick && !vm.isLoading && vm.guideItemId == nil
+    }
 
     /// The tile the guide's shop part is about; nil outside it.
     private func guideTarget(_ vm: ShopViewModel) -> String? {
