@@ -269,6 +269,8 @@ with code defaults in `consumable-pricing.ts` — stamina 100 / 250 / **2,000**
 `levelScaledConsumableCost` was never built; the ratio scale above stays the
 target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 
+**Shipped (2026-12-28, Art):** the large stamina potion costs 2,000 for the first one a hero buys in a UTC day and **4,000** for each one after it the same day (`consumable.price.stamina_potion_large_again`). At level 11 potions had taken 6,400 of the 14,000 gold a hero had spent: two full bars a day for gold left no reason to look at the gem refill (50 for the first). The count is the wallet ledger's own reason, `shop_potion_large`. The app sends `expected_cost`, what its button showed; the server takes nothing and answers 409 `PRICE_CHANGED` if its price is another. An app that sends none is from before the rule: it shows the flat price and pays it.
+
 ---
 
 ## R8 — Stamina rules
@@ -392,12 +394,16 @@ subscriber shop slot below are spec, not built.
 - Season length: **8 weeks**.
 - Free track: **100 levels**, includes 50 gems total + cosmetics.
 - Premium track: **+50 levels** (150 total), includes 100+ gems, rare items, BP-exclusive cosmetics.
-- Premium price: **700 gems** (W4 — was 500; aligns with skip-level offers).
+- Premium price: **600 gems** (2026-12-28, Art; W4 had it at 700). The $4.99 Adventurer's Bundle holds 600 gems: at 700 the bundle bought for the pass left the player short of it.
 - BP XP: 100 + N × 50 to reach level N.
 - Skip offers: **+10 levels @ 300 gems**, **+25 levels @ 700 gems**, **Instant unlock (+50 levels + premium) @ $14.99**.
 - Weekly Challenges contribute ~750 BP XP/week for active players (5 slots × 150 each).
 
-**Rule:** premium track must include ≥ 1.5× the gem value of its purchase price. (700 gems in → 1,050+ gems out across the season.) This is the recurring-purchase trust contract.
+**Rule:** premium track must include ≥ 1.5× the gem value of its purchase price. (600 gems in → 900+ gems' worth out across the season.) This is the recurring-purchase trust contract.
+
+**Not met yet (counted 2026-12-28):** the live season's premium row has 30 rewards: 90 gems, 11,400 gold, 7,200 XP, 360 energy and 3 items.
+
+**Shipped (2026-12-28):** the pass screen says how many premium rewards the levels already passed have put aside, and what they add up to.
 
 ---
 

@@ -788,15 +788,15 @@
    ]
   },
   "chest_spiritweave": {
-   "line": "Communion linen. The Church says the blue is grace.",
-   "tale": "“Drink, and be grateful,” says the prayer along the hem. The cloth was used to wipe forty years of chins. It holds so much grace that it moves by itself at night, toward the cave. The Church keeps such linen folded, under a stone, and calls that reverence.",
-   "lineRu": "Причастный плат. Церковь зовёт синее благодатью.",
-   "taleRu": "«Пей и благодари», сказано в молитве по краю. Этим полотном сорок лет вытирали подбородки. Благодати в нём столько, что по ночам оно само ползёт к пещере. Церковь держит такие сложенными, под камнем, и называет это почтением.",
-   "origin": "church",
+   "line": "Well linen. The king says the blue is grace.",
+   "tale": "“Drink, and be grateful,” says the stitching along the hem. The cloth was used to wipe forty years of chins at the well. It holds so much grace that it moves by itself at night, toward the cave. The castle keeps such linen folded, under a stone, and calls that reverence.",
+   "lineRu": "Колодезный плат. Король зовёт синюю кровь благодатью.",
+   "taleRu": "«Пей и благодари», вышито по краю. Этим полотном сорок лет вытирали подбородки у колодца. Благодати в нём столько, что по ночам оно само ползёт к пещере. В замке такие держат сложенными, под камнем, и называют это почтением.",
+   "origin": "castle",
    "era": "forty",
-   "thread": "church",
+   "thread": "crown",
    "book": [
-    "church-of-the-last-blow",
+    "the-wells",
     "the-blood-in-the-wells"
    ],
    "rel": [
@@ -1128,15 +1128,15 @@
    ]
   },
   "helm_crown_of_thorns": {
-   "line": "Church work. The thorns point inward. That is the doctrine.",
-   "tale": "Worn by a bishop who preached that the god had died for us. A child asked: “If he is dead, why does it still hurt?” The bishop gave her a honey cake. Then he put this on and wore it for a year, to be certain. The verdict is not in the records.",
-   "lineRu": "Церковная работа. Шипы внутрь. Это и есть учение.",
-   "taleRu": "Его носил епископ, который проповедовал, что бог умер за нас. Девочка спросила: «Если он умер, почему до сих пор больно?» Епископ дал ей пряник. Потом надел этот венец и носил год, чтобы проверить. Вывода в записях нет.",
-   "origin": "church",
+   "line": "Court work. The thorns point inward. That is the king's truth.",
+   "tale": "Worn by a herald who announced every morning that the Remembering was dead. A child asked: “If he is dead, why does it still hurt?” The herald gave her a honey cake. Then he put this on and wore it for a year, to be certain. The verdict is not in the records.",
+   "lineRu": "Работа двора. Шипы внутрь. Это и есть королевская правда.",
+   "taleRu": "Его носил глашатай, который каждое утро объявлял, что Помнящий мёртв. Девочка спросила: «Если он умер, почему до сих пор больно?» Глашатай дал ей пряник. Потом надел этот венец и носил год, чтобы проверить. Вывода в записях нет.",
+   "origin": "castle",
    "era": "forty",
-   "thread": "church",
+   "thread": "crown",
    "book": [
-    "church-of-the-last-blow",
+    "herald",
     "the-cutters"
    ],
    "rel": [
@@ -1485,16 +1485,16 @@
    ]
   },
   "amu_phoenix_heart": {
-   "line": "The Church calls it a miracle. It has happened four times.",
-   "tale": "A saint was killed on the sand and got up. She was killed again next morning, to check, and got up. The third time she asked them to stop. The Church has the amulet because she has no more use for it: the fifth time she stayed down, and smiled about it.",
-   "lineRu": "Церковь зовёт это чудом. Чудо было четыре раза.",
-   "taleRu": "Святую убили на песке, она встала. Наутро убили ещё раз, проверить, встала. На третий попросила перестать. Амулет достался Церкви, потому что святой он больше ни к чему: на пятый раз она осталась лежать и улыбалась.",
-   "origin": "church",
+   "line": "The king calls it a miracle. It has happened four times.",
+   "tale": "A saint was killed on the sand and got up. She was killed again next morning, to check, and got up. The third time she asked them to stop. The king has the amulet because she has no more use for it: the fifth time she stayed down, and smiled about it.",
+   "lineRu": "Король зовёт это чудом. Чудо было четыре раза.",
+   "taleRu": "Святую убили на песке, она встала. Наутро убили ещё раз, проверить, встала. На третий попросила перестать. Амулет достался королю, потому что святой он больше ни к чему: на пятый раз она осталась лежать и улыбалась.",
+   "origin": "castle",
    "era": "forty",
-   "thread": "church",
+   "thread": "crown",
    "book": [
     "healer-and-medic",
-    "church-of-the-last-blow"
+    "king-rothgar"
    ],
    "rel": [
     "amu_doomward",
@@ -1554,9 +1554,9 @@
   },
   "belt_wyrmskin": {
    "line": "Shed, not cut. It was pleased to be rid of it.",
-   "tale": "The deep one of the brood lives on the seabed and grows every year. It leaves its old skins on the rocks by the Wreck, neatly, all facing the city. The first is the length of a belt. The last one found was used to roof a church.",
+   "tale": "The deep one of the brood lives on the seabed and grows every year. It leaves its old skins on the rocks by the Wreck, neatly, all facing the city. The first is the length of a belt. The last one found was used to roof the tavern.",
    "lineRu": "Сброшен, а не снят. Хозяин был только рад.",
-   "taleRu": "Глубинный из выводка живёт на дне и каждый год растёт. Старые шкуры он оставляет на камнях у Затонувшего корабля, аккуратно, все головой к городу. Первая длиной с пояс. Последней из найденных покрыли крышу церкви.",
+   "taleRu": "Глубинный из выводка живёт на дне и каждый год растёт. Старые шкуры он оставляет на камнях у Затонувшего корабля, аккуратно, все головой к городу. Первая длиной с пояс. Последней из найденных покрыли крышу таверны.",
    "origin": "brood",
    "era": "forty",
    "thread": "slayer",
@@ -1656,9 +1656,9 @@
   },
   "ring_blind_witness": {
    "line": "It was there. It saw nothing. It will swear to that.",
-   "tale": "A servant's ring, worn thin by washing somebody else's fists. It was on the hand that held out the bone. It knows left from right. It has been asked by the Church, by the king and by a storm, and each time it has turned a little on the finger, as if to look away.",
+   "tale": "A servant's ring, worn thin by washing somebody else's fists. It was on the hand that held out the bone. It knows left from right. It has been asked by the Reckoners, by the king and by a storm, and each time it has turned a little on the finger, as if to look away.",
    "lineRu": "Оно там было. Ничего не видело. И поклянётся в этом.",
-   "taleRu": "Кольцо слуги, истончённое мытьём чужих кулаков. Оно было на той руке, что протянула кость. Левую от правой отличает. Его спрашивали Церковь, король и одна гроза, и каждый раз оно чуть поворачивалось на пальце, будто отводило глаза.",
+   "taleRu": "Кольцо слуги, истончённое мытьём чужих кулаков. Оно было на той руке, что протянула кость. Левую от правой отличает. Его спрашивали Счетоводы, король и одна гроза, и каждый раз оно чуть поворачивалось на пальце, будто отводило глаза.",
    "origin": "harvest",
    "era": "night",
    "thread": "palm",
@@ -1859,15 +1859,15 @@
    ]
   },
   "wpn_dawnbreaker": {
-   "line": "The Church says the god was killed with it. He was not killed.",
-   "tale": "It was forged in the week after, when people needed something to point at. The bishop blessed it at sunrise and it caught fire, which nobody had arranged. He preached on it for an hour, very fast. It has gone on burning, and the Church would rather you had it.",
-   "lineRu": "Церковь говорит, что им убили бога. Его не убили.",
-   "taleRu": "Меч отковали через неделю после той ночи: людям нужно было на что-то показывать. Епископ освятил его на рассвете, и меч загорелся, чего никто не устраивал. Епископ проповедовал об этом час, очень быстро. Меч горит до сих пор, и Церкви спокойнее, когда он у тебя.",
-   "origin": "church",
+   "line": "The herald says it killed the Remembering. He was not killed.",
+   "tale": "It was forged in the week after, when people needed something to point at. The herald raised it at sunrise and it caught fire, which nobody had arranged. He spoke about it for an hour, very fast. It has gone on burning, and the court would rather you had it.",
+   "lineRu": "Глашатай говорит, что им убили Помнящего. Его не убили.",
+   "taleRu": "Меч отковали через неделю после той ночи: людям нужно было на что-то показывать. Глашатай поднял его на рассвете, и меч загорелся, чего никто не устраивал. Глашатай говорил об этом час, очень быстро. Меч горит до сих пор, и двору спокойнее, когда он у тебя.",
+   "origin": "castle",
    "era": "night",
-   "thread": "church",
+   "thread": "crown",
    "book": [
-    "church-of-the-last-blow",
+    "herald",
     "the-giants-sword"
    ],
    "rel": [
@@ -1946,16 +1946,16 @@
    "floor": 10
   },
   "chest_godplate": {
-   "line": "The Church blessed it. He wore it down to relieve the foreman.",
-   "tale": "Orm the Quiet, relief man. The only orc who ever went down to tell Magroth that the shift was over. The Church lent him holy plate, since it was not using it. Magroth was moved, shook his hand, and entered him for the night shift. The plate was sent back up in a cart with a receipt.",
-   "lineRu": "Церковь её освятила. Он пошёл в ней сменить бригадира.",
-   "taleRu": "Орм Тихий, сменщик. Единственный орк, который спустился сказать Магроту, что смена кончилась. Церковь одолжила ему святые латы: сама ими не пользовалась. Магрот был тронут, пожал руку и записал его в ночную. Латы вернулись наверх в вагонетке, с распиской.",
+   "line": "The king's own plate. He wore it down to relieve the foreman.",
+   "tale": "Orm the Quiet, relief man. The only orc who ever went down to tell Magroth that the shift was over. The king lent him his own plate, since he was not using it. Magroth was moved, shook his hand, and entered him for the night shift. The plate was sent back up in a cart with a receipt.",
+   "lineRu": "Латы короля. Он пошёл в них сменить бригадира.",
+   "taleRu": "Орм Тихий, сменщик. Единственный орк, который спустился сказать Магроту, что смена кончилась. Король одолжил ему свои латы: сам он ими не пользовался. Магрот был тронут, пожал руку и записал его в ночную. Латы вернулись наверх в вагонетке, с распиской.",
    "origin": "orcs",
    "era": "forty",
    "thread": "hundred",
    "book": [
     "magroth-the-molten-king",
-    "church-of-the-last-blow"
+    "king-rothgar"
    ],
    "rel": [
     "fallen_shift_whistle",
@@ -2000,7 +2000,7 @@
   },
   "boot_eternaltread": {
    "line": "One of them has never stopped walking.",
-   "tale": "Mort buried it with the leg. By spring there was a path worn in the churchyard from the grave to Sir Osric's window, and back, and back. Hargrim made a second boot to match, so that it could be sold. The new one follows. It is always half a step behind.",
+   "tale": "Mort buried it with the leg. By spring there was a path worn in the graveyard from the grave to Sir Osric's window, and back, and back. Hargrim made a second boot to match, so that it could be sold. The new one follows. It is always half a step behind.",
    "lineRu": "Один из них так и не остановился.",
    "taleRu": "Морт закопал его вместе с ногой. К весне по кладбищу протопталась тропа от могилы до окна сэра Осрика, и обратно, и обратно. Харгрим сделал к нему второй сапог, чтобы можно было продать. Новый ходит следом. Всегда отстаёт на полшага.",
    "origin": "city",
@@ -2105,15 +2105,15 @@
    ]
   },
   "relic_crown_of_ashes": {
-   "line": "The Church says these are the god's ashes. It bought them by weight.",
-   "tale": "No body, no funeral, and the city wanted a funeral. The carvers at the crater had a trough of bone dust and no use for it. The Church paid, pressed it into a crown, and wept over it in public. The dust is really his. It has been trying to be a hand ever since.",
-   "lineRu": "Церковь говорит, это прах бога. Прах брали на вес.",
-   "taleRu": "Тела нет, похорон нет, а город хотел похорон. У резчиков в кратере было корыто костяной пыли, им она ни к чему. Церковь заплатила, спрессовала пыль в корону и прилюдно плакала над ней. Пыль в самом деле его. С тех пор она пытается стать рукой.",
-   "origin": "church",
+   "line": "The king calls these the ashes of the Remembering. Bought by weight.",
+   "tale": "No body, no funeral, and the city wanted a funeral. The carvers at the crater had a trough of bone dust and no use for it. The king paid, had it pressed into a crown, and wept over it in public. The dust really is the Remembering's. It has been trying to be a hand ever since.",
+   "lineRu": "Король говорит, это прах Помнящего. Прах брали на вес.",
+   "taleRu": "Тела нет, похорон нет, а город хотел похорон. У резчиков в кратере было корыто костяной пыли, им она ни к чему. Король заплатил, велел спрессовать пыль в корону и прилюдно над ней плакал. Пыль в самом деле Помнящего. С тех пор она пытается стать рукой.",
+   "origin": "castle",
    "era": "night",
-   "thread": "church",
+   "thread": "crown",
    "book": [
-    "church-of-the-last-blow",
+    "king-rothgar",
     "volcanic-forge"
    ],
    "rel": [
@@ -2150,7 +2150,7 @@
    "thread": "drink",
    "book": [
     "the-dry-cities",
-    "church-of-the-last-blow"
+    "skargath-the-blue-hunger"
    ],
    "rel": [
     "wpn_nightreapers",
@@ -2598,15 +2598,15 @@
   },
   "fallen_gnawed_signet": {
    "line": "Found on the tail of the Rat King. The finger was not.",
-   "tale": "Brother Osmund, treasurer of the burial service. The Church had sent ten people to lay the dead back down. He went ahead to count the candles. The signet seals receipts, and the rats have learned this: there is a pile of small, neat accounts down there, all of them correct.",
+   "tale": "Brother Osmund, treasurer of the burial service. The king had sent ten people to lay the dead back down. He went ahead to count the candles. The signet seals receipts, and the rats have learned this: there is a pile of small, neat accounts down there, all of them correct.",
    "lineRu": "Найден на хвосте Крысиного короля. Палец не найден.",
-   "taleRu": "Брат Осмунд, казначей отпевальной службы. Церковь послала десять человек уложить мёртвых обратно. Он ушёл вперёд пересчитать свечи. Печаткой заверяют расписки, и крысы это усвоили: внизу лежит стопка маленьких аккуратных счетов, и все сходятся.",
+   "taleRu": "Брат Осмунд, казначей отпевальной службы. Король послал десять человек уложить мёртвых обратно. Он ушёл вперёд пересчитать свечи. Печаткой заверяют расписки, и крысы это усвоили: внизу лежит стопка маленьких аккуратных счетов, и все сходятся.",
    "origin": "catacombs",
    "era": "forty",
    "thread": "hundred",
    "book": [
     "catacombs",
-    "church-of-the-last-blow"
+    "mort-the-gravedigger"
    ],
    "rel": [
     "trophy_necrotic_tome",
@@ -2750,7 +2750,7 @@
    "thread": "hundred",
    "book": [
     "catacombs",
-    "church-of-the-last-blow"
+    "necro-priest"
    ],
    "rel": [
     "fallen_gnawed_signet",
@@ -3443,7 +3443,7 @@
    "thread": "hundred",
    "book": [
     "frozen-abyss",
-    "church-of-the-last-blow"
+    "glacier-edge"
    ],
    "rel": [
     "wpn_frostbite_staff",
@@ -3739,15 +3739,15 @@
   },
   "fallen_sixth_feather": {
    "line": "He knelt before an angel. It asks no questions.",
-   "tale": "Godric, a knight of the faith. He had prepared answers. He had them written on his cuff: obedience, poverty, and that he had never quite believed that the god was dead. The Seraph read the cuff first. It left the feather as a bookmark.",
+   "tale": "Godric, a knight of the faith. He had prepared answers. He had them written on his cuff: obedience, poverty, and that he had never quite believed that the Remembering was dead. The Seraph read the cuff first. It left the feather as a bookmark.",
    "lineRu": "Он преклонил колено перед ангелом. Тот не задаёт вопросов.",
-   "taleRu": "Годрик, рыцарь веры. Ответы он приготовил. Записал на манжете: послушание, бедность и то, что в смерть бога он никогда до конца не верил. Серафим первым делом прочёл манжету. Перо оставил как закладку.",
+   "taleRu": "Годрик, рыцарь веры. Ответы он приготовил. Записал на манжете: послушание, бедность и то, что в смерть Помнящего он никогда до конца не верил. Серафим первым делом прочёл манжету. Перо оставил как закладку.",
    "origin": "light",
    "era": "forty",
    "thread": "hundred",
    "book": [
     "realm-of-light",
-    "church-of-the-last-blow"
+    "he-who-remembers"
    ],
    "rel": [
     "amu_phoenix_heart",
@@ -4119,15 +4119,15 @@
   },
   "fallen_fallen_halo": {
    "line": "She asked an angel for help. He had already chosen a side.",
-   "tale": "Saint Iva, first on the board; the Church sainted her while she was still winning. She was not surprised. “I thought it might be you,” she said to the Dark Seraph, and gave him her halo to hold, as one does with a coat. People still pray to her. Sometimes she answers, for company.",
+   "tale": "Saint Iva, first on the board; the king declared her a saint while she was still winning. She was not surprised. “I thought it might be you,” she said to the Dark Seraph, and gave him her halo to hold, as one does with a coat. People still pray to her. Sometimes she answers, for company.",
    "lineRu": "Она попросила ангела о помощи. Он уже выбрал сторону.",
-   "taleRu": "Святая Ива, первая на доске. Церковь сделала её святой, пока она ещё побеждала. Она не удивилась. «Я так и думала, что это ты», сказала она Тёмному серафиму и дала ему подержать нимб, как дают пальто. Ей до сих пор молятся. Иногда она отвечает, чтобы не скучать.",
+   "taleRu": "Святая Ива, первая на доске. Святой её объявил король, пока она ещё побеждала. Она не удивилась. «Я так и думала, что это ты», сказала она Тёмному серафиму и дала ему подержать нимб, как дают пальто. Ей до сих пор молятся. Иногда она отвечает, чтобы не скучать.",
    "origin": "throne",
    "era": "forty",
    "thread": "hundred",
    "book": [
     "infernal-throne",
-    "church-of-the-last-blow"
+    "leaderboard"
    ],
    "rel": [
     "relic_demon_eye",
@@ -5576,11 +5576,6 @@
    "titleRu": "Катакомбы",
    "level": 10
   },
-  "church-of-the-last-blow": {
-   "title": "Church of the Last Blow",
-   "titleRu": "Церковь Последнего Удара",
-   "level": 1
-  },
   "clockwork-citadel": {
    "title": "Clockwork Citadel",
    "titleRu": "Заводная цитадель",
@@ -5686,6 +5681,11 @@
    "titleRu": "Шлем трёх похорон",
    "level": 4
   },
+  "herald": {
+   "title": "Herald",
+   "titleRu": "Глашатай",
+   "level": 8
+  },
   "hexbones": {
    "title": "Hexbones",
    "titleRu": "Кости Помнящего",
@@ -5760,6 +5760,11 @@
    "title": "Mycora, the Overgrowth",
    "titleRu": "Микора, Заросль",
    "level": 30
+  },
+  "necro-priest": {
+   "title": "Necro Priest",
+   "titleRu": "Некрожрец",
+   "level": 10
   },
   "nyxul-the-whispering-dark": {
    "title": "Nyxul, the Whispering Dark",
@@ -5863,12 +5868,12 @@
   },
   "snirk-the-merchant": {
    "title": "Snirk, the Merchant",
-   "titleRu": "Снирк, торговец",
+   "titleRu": "Шнырк, торговец",
    "level": 1
   },
   "stamina": {
    "title": "Stamina",
-   "titleRu": "Мера",
+   "titleRu": "Выносливость",
    "level": 1
   },
   "standing-stones": {

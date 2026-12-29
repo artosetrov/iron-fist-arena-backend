@@ -871,7 +871,7 @@ export const PASSIVES = {
 export const GEM_COSTS = {
   STAMINA_REFILL: 50,           // v3: 30 → 50 (1st of day). Diminishing curve via STAMINA_REFILL_DR: 50 / 80 / 140 / 240.
   EXTRA_PVP_COMBAT: 50,         // kept for backward compat, prefer STAMINA_REFILL
-  BATTLE_PASS_PREMIUM: 700,     // v3: 500 → 700. Brings BP price in line with industry mid-core (~$5 effective) and pushes whales into the Premium Pass funnel.
+  BATTLE_PASS_PREMIUM: 600,     // 700 → 600 (Art, 2026-12-28): the $4.99 bundle holds 600 gems and left the hero 9 short of the pass it was bought for.
   GOLD_MINE_BUY_SLOT: 50,
   GOLD_MINE_BOOST: 15,          // v3: 3 → 15. At 3💎 the boost was a no-op pricewise; at 15💎 it becomes a meaningful "skip the wait" choice while still F2P-affordable from daily gem income.
   UPGRADE_PROTECTION: 40,       // v3: 50 → 40. With downgrade-on-fail at +9/+10 (UPGRADE_DOWNGRADE_LEVELS) the scroll has higher utility, so the price drop keeps the EV positive for the player.

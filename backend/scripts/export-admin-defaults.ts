@@ -74,6 +74,7 @@ async function main() {
     str: 0, agi: 0, vit: 0, end: 0, int: 0, wis: 0, luk: 0, cha: 0,
   } as never)
   await pricing.getConsumablePriceMap()
+  await pricing.getLargeStaminaAgainPrice()
   for (const type of pricing.DIRECT_PURCHASE_CONSUMABLES) {
     for (const [name, fn] of Object.entries(effects)) {
       if (/^get\w+$/.test(name)) await Promise.resolve((fn as (t: string) => unknown)(type)).catch(() => undefined)

@@ -83,7 +83,7 @@ describe('POST /api/pvp/match/start: a dungeon boss above the hero', () => {
   it('seven levels above: his blows a third weaker, the boss a third harder, and the app is told', async () => {
     const got = await start(13)
     expect(got.status, JSON.stringify(got.body)).toBe(200)
-    expect(got.body.level_gap).toEqual({ levels: 7, hero_blow: -30, boss_blow: 30 })
+    expect(got.body.level_gap).toMatchObject({ levels: 7, hero_blow: -30, boss_blow: 30 })
     const plain = await raw()
     const want = withLevelGap(plain.hero, plain.boss, levelGap(13, 20))
     expect(got.hits).toEqual({ hero: want.heroHit, boss: want.foeHit })

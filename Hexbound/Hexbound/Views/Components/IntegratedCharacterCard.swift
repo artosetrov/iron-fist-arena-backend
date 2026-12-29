@@ -218,19 +218,20 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
             // coins fly here
             .flightAnchor(FlightAnchors.inventoryCell(item.id))
         } else {
+            let goal = onTapEmptySlot == nil ? nil : stage.goals[slot]
             ItemCardView(
                 rarity: .common,
                 imageKey: nil,
                 imageUrl: nil,
                 fallbackIcon: "",
-                context: .equipment(slotAsset: slotAsset)
+                context: .equipment(slotAsset: slotAsset, goal: goal)
             ) { }
             .frame(width: size, height: size)
             // The "+" button over it carries the slot's name; the bare cell
             // read a second "Empty slot" to VoiceOver (audit 2026-12-22).
             .accessibilityHidden(onTapEmptySlot != nil)
-            // Empty slots step back into the dark.
-            .opacity(0.72)
+            // Empty slots step back into the dark; one with a goal is there to be read.
+            .opacity(goal == nil ? 0.72 : 1)
             .overlay {
                 // QA 2026-12-16: empty slots were dead taps. With a handler they
                 // carry a "+" and open the Shop on the right tab.
@@ -238,7 +239,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
                     Button { onTapEmptySlot(slot) } label: {
                         Color.clear
                             .contentShape(Rectangle())
-                            .overlay(alignment: .bottomTrailing) {
+                            .overlay(alignment: goal == nil ? .bottomTrailing : .topTrailing) {
                                 Image(decorative: "slot-plus")
                                     .resizable()
                                     .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
@@ -248,6 +249,7 @@ struct IntegratedCharacterCard<Display: CharacterDisplay, PortraitInfo: View>: V
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Empty \(emptySlotName(slot)) slot")
+                    .accessibilityValue(goal?.spoken ?? "")
                     .accessibilityHint(stage.better.contains(slot) ? "Shows what fits it in the bag" : "Opens the Shop")
                 }
             }

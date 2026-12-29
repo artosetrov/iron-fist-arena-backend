@@ -18,10 +18,18 @@ describe('a monster above the hero', () => {
   })
   it('what the hero loses the monster gains, and a blow always lands', () => {
     const gap = levelGap(13, 20)
-    expect(gap).toEqual({ levels: 7, share: 0.3, hero: 0.7, foe: 1.3 })
+    expect(gap).toEqual({ levels: 7, share: 0.3, hero: 0.7, foe: 1.3, even: 19 })
     expect(withLevelGap(100, 80, gap)).toEqual({ heroHit: 70, foeHit: 104 })
     expect(withLevelGap(1, 1, levelGap(1, 50))).toEqual({ heroHit: 1, foeHit: 2 })
-    expect(levelGapView(gap)).toEqual({ levels: 7, hero_blow: -30, boss_blow: 30 })
+    expect(levelGapView(gap)).toEqual({ levels: 7, hero_blow: -30, boss_blow: 30, even_level: 19 })
+  })
+  it('the level that evens them is the one at which the rule takes nothing, whatever the admin sets', () => {
+    for (const FREE_LEVELS of [0, 1, 4]) {
+      const cfg = { ...LEVEL_GAP, FREE_LEVELS }
+      const even = levelGapView(levelGap(14, 30, cfg))!.even_level!
+      expect(levelGap(even, 30, cfg).share).toBe(0)
+      expect(levelGap(even - 1, 30, cfg).share).toBeGreaterThan(0)
+    }
   })
   it('the Training Camp is left as it is: the rule starts with monsters of level eleven', () => {
     // A new hero of 3 before the Arena Warden of 10: seven levels, and nothing taken.
@@ -29,7 +37,7 @@ describe('a monster above the hero', () => {
       expect(levelGap(hero, foe)).toEqual({ levels: 0, share: 0, hero: 1, foe: 1 })
       expect(levelGapView(levelGap(hero, foe))).toBeNull()
     }
-    expect(levelGap(8, 11)).toEqual({ levels: 3, share: 0.1, hero: 0.9, foe: 1.1 })
+    expect(levelGap(8, 11)).toEqual({ levels: 3, share: 0.1, hero: 0.9, foe: 1.1, even: 10 })
     // The admin may start it anywhere, from the first boss too.
     expect(levelGap(2, 5, { ...LEVEL_GAP, FROM_LEVEL: 1 }).share).toBe(0.1)
     expect(levelGap(14, 20, { ...LEVEL_GAP, FROM_LEVEL: 21 }).share).toBe(0)

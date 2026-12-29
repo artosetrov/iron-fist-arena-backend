@@ -14,7 +14,7 @@ describe('what stands on a boss\'s door', () => {
     expect(doors.map((d) => d.dungeon_id)).toEqual(['training_camp', 'desecrated_catacombs', 'volcanic_forge'])
     for (const d of doors) expect(d.bosses.map((b) => b.floor)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     const lich = doors[1].bosses[9]
-    expect(lich).toEqual({ floor: 10, level: 20, ...bossPay({ level: 20, floor: 10 }), level_gap: { levels: 6, hero_blow: -25, boss_blow: 25 } })
+    expect(lich).toEqual({ floor: 10, level: 20, ...bossPay({ level: 20, floor: 10 }), level_gap: { levels: 6, hero_blow: -25, boss_blow: 25, even_level: 19 } })
   })
   it('a boss at the hero\'s level or one above carries no line; without a hero nobody does', () => {
     const [camp, catacombs] = builtInDoors(14, DUNGEON_PAY, LEVEL_GAP)
@@ -32,7 +32,7 @@ describe('what stands on a boss\'s door', () => {
   })
   it('a dungeon of the database and the beasts read the same rule', () => {
     const rows = doorBosses([{ floor: 1, level: 30 }, { floor: 2, level: 30 }], 26, DUNGEON_PAY, LEVEL_GAP)
-    expect(rows[0].level_gap).toEqual({ levels: 4, hero_blow: -15, boss_blow: 15 })
+    expect(rows[0].level_gap).toMatchObject({ levels: 4, hero_blow: -15, boss_blow: 15 })
     // Two doors: the first pays two fifths of an arena win, the last a whole one.
     expect(rows.map((r) => r.gold)).toEqual([bossPay({ level: 30, floor: 1, floors: 2 }).gold, bossPay({ level: 30, floor: 2, floors: 2 }).gold])
     const beasts = beastDoors(30, DUNGEON_PAY, LEVEL_GAP)

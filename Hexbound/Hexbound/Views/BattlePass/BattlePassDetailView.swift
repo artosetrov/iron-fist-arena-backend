@@ -49,7 +49,10 @@ struct BattlePassDetailView: View {
 
                             // Premium button
                             if !vm.hasPremium {
-                                premiumButton(vm: vm)
+                                VStack(spacing: LayoutConstants.spaceXS) {
+                                    premiumButton(vm: vm)
+                                    premiumWaiting(vm: vm)
+                                }
                             }
 
                             // Free Rewards
@@ -174,9 +177,31 @@ struct BattlePassDetailView: View {
     private var gemsShort: Int { max(0, premiumCost - (appState.currentCharacter?.gems ?? 0)) }
 
     private var premiumMessage: String {
-        gemsShort > 0
+        let price = gemsShort > 0
             ? "It costs \(premiumCost) gems, you are \(gemsShort) short."
             : "\(premiumCost) gems open the premium row until this season ends."
+        guard let vm, !vm.waitingPremium.isEmpty else { return price }
+        let worth = vm.waitingPremiumWorth.replacingOccurrences(of: " · ", with: ", ")
+        return price + " Your levels have already put aside \(worth)."
+    }
+
+    /// What the levels already passed have put aside on the premium row.
+    @ViewBuilder
+    private func premiumWaiting(vm: BattlePassViewModel) -> some View {
+        let count = vm.waitingPremium.count
+        if count > 0 {
+            VStack(spacing: LayoutConstants.space2XS) {
+                Text(count == 1 ? "1 reward already waits for you" : "\(count) rewards already wait for you")
+                    .font(DarkFantasyTheme.body)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+                Text(vm.waitingPremiumWorth)
+                    .font(DarkFantasyTheme.caption)
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private var premiumActions: [ForgedDialogAction] {
