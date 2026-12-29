@@ -12,7 +12,7 @@ window.HX_DATA = (function () {
       g: { id: 'queens', name: 'The Five', kind: 'Puzzle', ref: 'Queens', cost: 5, pay: { g: .3, x: .3 },
         brief: 'That night five came out at once, against the rite. Put one in every row, every column and every land. Never side by side: they cannot stand each other as it is.' } },
     { id: 'sword', ru: 'The Giant\'s Sword', en: "The Giant's Sword", art: 'spot-sword', icon: 'spot-icon-sword', x: 918, y: 312, lvl: 1,
-      lore: 'Nobody has pulled it out. The Church shows it to pilgrims as the sword of the Remembering. The Remembering had no sword.',
+      lore: 'Nobody has pulled it out. Pilgrims are shown it as the sword of the Remembering. The Remembering had no sword.',
       g: { id: 'sword', name: 'Pull', kind: 'Reflex', ref: 'timing', cost: 0, pay: { g: .1, x: .2 }, noScrap: true,
         brief: 'Three pulls. Press when the ring meets the hilt. The sword will not come out. The notch will stay.' } },
     { id: 'colossus', ru: 'The Fallen Colossus', en: 'The Fallen Colossus', art: 'spot-colossus', icon: 'spot-icon-colossus', x: 742, y: 486, lvl: 10,

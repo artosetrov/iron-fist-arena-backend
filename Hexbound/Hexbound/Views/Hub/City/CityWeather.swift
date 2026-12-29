@@ -188,7 +188,7 @@ final class WeatherClock {
 
 /// In a storm, once in a great while, a strike shows He Who Remembers standing over the
 /// land: his shadow across the open world, the sockets blazing on the hub's horizon. The
-/// Church says he is dead. Art, 2026-12-26: "very rarely the lord of this world looks out,
+/// king's herald says he is dead. Art, 2026-12-26: "very rarely the lord of this world looks out,
 /// in the worst weather, with lightning", then "sew a secret into the omen".
 ///
 /// The secret is in the shadow itself: his right arm ends in a stump, his left hand is

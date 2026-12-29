@@ -128,7 +128,7 @@
       sw.classList.add('shake'); ctx.after(() => sw.classList.remove('shake'), 340);
       ctx.info(['A miss. It did not even notice.', 'It shook.', 'It moves! No. It only seemed so.'][q] + ' Pulls: ' + pulls + ' of 3.');
       t0 = performance.now();
-      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'It stayed in', art: 't-stone', text: 'Nobody has pulled it out, and you are not the first to think you would. There are more notches on the stone now.' + (HX.SRV ? '' : ' Seven days in a row, and the Church will pour you one from its own barrel.'), loot: [{ img: 't-stone', t: 'notch ×' + Math.max(1, good) }] }); }
+      if (pulls === 3) { if (!S().done.sword) S().notches += Math.max(1, good); b.remove(); ctx.win({ mult: Math.max(0.34, good / 3), title: 'It stayed in', art: 't-stone', text: 'Nobody has pulled it out, and you are not the first to think you would. There are more notches on the stone now.' + (HX.SRV ? '' : ' Seven days in a row, and the king will pour you one from his own barrel.'), loot: [{ img: 't-stone', t: 'notch ×' + Math.max(1, good) }] }); }
     });
     ctx.info('Pulls: 0 of 3. Press when the rings meet.');
   };
