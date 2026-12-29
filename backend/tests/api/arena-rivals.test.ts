@@ -42,7 +42,7 @@ const { state, prismaMock } = vi.hoisted(() => {
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'my-user' })) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
-vi.mock('@/lib/game/feature-flags', () => ({ isKillSwitchOn: vi.fn(async () => true) }))
+vi.mock('@/lib/game/feature-flags', () => ({ isKillSwitchOn: vi.fn(async () => true), isFeatureOpen: vi.fn(async () => false) }))
 vi.mock('@/lib/game/guest-bind', () => ({ refuseWalledGuest: vi.fn(async () => null) }))
 vi.mock('@/lib/game/pvp-forfeit', () => ({ forfeitAbandonedMatches: vi.fn() }))
 vi.mock('@/lib/game/config', () => ({

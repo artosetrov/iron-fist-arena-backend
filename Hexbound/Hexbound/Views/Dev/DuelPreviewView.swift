@@ -1025,7 +1025,7 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         } else {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
-                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850}"#)
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
             }
             if page == 3, let bot = rivals.first {
                 ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
@@ -1221,6 +1221,7 @@ struct DuelPreviewView: View {
          "preview":{"p":\(mine),"o":\(theirs),"o2":\(second)},
          "face_preview":{"a":[\(a)],"d":[\(d)],"d2":null},
          "focus_potion":\(isBoss ? #"{"price":4440,"used":false}"# : "null"),
+         "courage":\(isOpen ? #"{"hero_blow":28,"foe_blow":-22}"# : "null"),
          "rules":{"reroll_cost":2,"set_face_cost":4,"focus_max":5,"window_ms":8000,"boss_phase2_hp":0.5}}
         """
         let decoder = JSONDecoder()

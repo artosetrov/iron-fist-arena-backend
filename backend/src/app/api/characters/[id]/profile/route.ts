@@ -1,5 +1,6 @@
 import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { arenaOdds, attributeTotals } from '@/lib/game/arena-odds'
+import { courageRule } from '@/lib/game/courage'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { diceNestByKey } from '@/lib/game/dice-nests'
 import { shownHall } from '@/lib/game/hero-halls'
@@ -85,8 +86,11 @@ export async function GET(
     // Whose hero is looking: the page opens on the comparison of the two.
     const versus = req.nextUrl.searchParams.get('versus')
     const odds = versus && versus !== id
-      ? await Promise.all([loadCombatCharacter(versus), loadCombatCharacter(id)]).then(async ([me, him]) => ({
-          ...(await arenaOdds(me, him)),
+      ? await Promise.all([
+          loadCombatCharacter(versus), loadCombatCharacter(id),
+          prisma.character.findUnique({ where: { id: versus }, select: { userId: true } }).then((owner) => owner && courageRule(owner.userId)),
+        ]).then(async ([me, him, brave]) => ({
+          ...(await arenaOdds(me, him, brave)),
           // Both whole, or the page sets his attack with gear beside his strength without it.
           yours: attributeTotals(me),
           his: attributeTotals(him),

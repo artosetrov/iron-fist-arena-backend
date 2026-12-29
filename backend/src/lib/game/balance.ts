@@ -650,6 +650,18 @@ export const LEVEL_GAP = {
   FROM_LEVEL: 11,
 } as const;
 
+// --- A hero who calls out a stronger one (2026-12-29, lib/game/courage.ts) ---
+/**
+ * SHARE: how much of the rival's lead is taken off when the weaker hero opens the
+ * duel (0 = off, 1 = even sides). CAP: the most his blow can gain.
+ * Set on the real dice engine (COURAGE_2026-12-29.md). Shut until the `courage`
+ * feature flag opens it.
+ */
+export const COURAGE = {
+  SHARE: 0.5,
+  CAP: 0.5,
+} as const;
+
 // --- Dungeon laps (2026-12-25) ---
 /**
  * A cleared dungeon wakes by itself on the next UTC day, or at once for gold or
