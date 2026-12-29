@@ -267,6 +267,13 @@ struct HeroMath {
     let level: Int
     let value: (StatType) -> Int
 
+    /// From attributes already added up (the server's `RivalOdds.yours` / `.his`).
+    init(characterClass: CharacterClass, level: Int, totals: [String: Int]) {
+        self.characterClass = characterClass
+        self.level = level
+        value = { totals[$0.apiKey] ?? 0 }
+    }
+
     /// `gear`: what the worn things add, by the stat's API key; `extra`: points
     /// being placed and not saved yet.
     init(of character: Character, gear: [String: Int] = [:], extra: [StatType: Int] = [:]) {
@@ -277,14 +284,16 @@ struct HeroMath {
         }
     }
 
-    var damage: Int {
-        let base: Double = switch characterClass {
-        case .warrior: Double(value(.strength)) * Self.warriorDamage
-        case .tank: Double(value(.strength)) * Self.tankDamage + Double(value(.vitality)) * 0.3
-        case .rogue: Double(value(.agility)) * Self.rogueDamage
-        case .mage: Double(value(.intelligence)) * Self.mageDamage + Double(value(.wisdom)) * 0.25
+    var damage: Int { Int(Self.damage(of: characterClass, value)) + level * 2 }
+
+    /// What these stats, or a change in them, are worth in a class's blow.
+    static func damage(of heroClass: CharacterClass, _ value: (StatType) -> Int) -> Double {
+        switch heroClass {
+        case .warrior: Double(value(.strength)) * warriorDamage
+        case .tank: Double(value(.strength)) * tankDamage + Double(value(.vitality)) * 0.3
+        case .rogue: Double(value(.agility)) * rogueDamage
+        case .mage: Double(value(.intelligence)) * mageDamage + Double(value(.wisdom)) * 0.25
         }
-        return Int(base) + level * 2
     }
 
     var crit: Double {

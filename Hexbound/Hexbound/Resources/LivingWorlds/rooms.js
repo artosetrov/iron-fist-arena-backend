@@ -489,11 +489,17 @@ function drawLoot(a, dt) {
     shadowAt(x, p[1], w * (isGrave ? 0.95 : 1.15), 0.6 * a * (1 - k));
     // it waits for a finger
     const calls = RM.loot && !isOpen && screen === 'loot';
-    if (calls) glow(x, y - h * 0.45, w * (isGrave ? 0.62 : 0.95), [1, 0.68, 0.28], 0.2 + 0.1 * Math.sin(T * 3.2 + at[0] * 9));
+    if (calls) glow(x, y - h * 0.45, w * (isGrave ? 0.62 : 0.95), [1, 0.68, 0.28], (e.k === 'gem' ? 0.5 : 0.2) + 0.1 * Math.sin(T * 3.2 + at[0] * 9));
     if (isGrave && grave) quad(grave.C, 0, x, y - h / 2, w, h, 0, isOpen ? 0.502 : 0.001, 0, isOpen ? 0.999 : 0.498, 1, ...tint, a);
     else if (isGrave) spr(life, 'ash', x, y, 168 * RM.q.k, { a, c: [1, 0.92, 0.85] });
     else if (s) spr(loots, e.k === 'chest' && isOpen ? 'chestOpen' : e.k, x, y, h, { a: a * (1 - k), c: tint });
     if (isOpen && t < 0.7) glow(x, y - h * 0.5, w * 0.9, [1, 0.8, 0.45], 0.75 * (1 - t / 0.7));
+    // a crystal lies among the room's own ones: a glint tells it from them
+    if (calls && e.k === 'gem') {
+      const g = Math.max(0, Math.sin(T * 2.4));
+      dot(x + w * 0.14, y - h * 0.68, (2.6 + 2 * g) * RM.q.k, [1, 0.97, 0.86], g);
+      glow(x + w * 0.14, y - h * 0.68, 26 * RM.q.k, [1, 0.88, 0.6], 0.7 * g);
+    }
     if (calls && Math.random() < dt * 3)
       ember(x + rnd(-0.4, 0.4) * w, y - h * rnd(0.3, 0.9), 0, [1, 0.8, 0.4], { scr: 1, vy: rnd(-30, -10), l: rnd(0.5, 1) });
   }

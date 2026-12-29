@@ -237,8 +237,9 @@ extension HeroDetailView {
                             ItemCardView(
                                 item: item,
                                 context: .inventory(
-                                    equippedItem: equipped[item.equipSlot],
-                                    canEquip: vm.canEquip(item)
+                                    equippedItem: InventoryViewModel.rival(of: item, in: equipped),
+                                    canEquip: vm.canEquip(item),
+                                    wearer: appState.currentCharacter?.characterClass
                                 )
                             ) {
                                 vm.selectItem(item)

@@ -327,7 +327,7 @@ struct BossAwakeningOverlay: View {
                     }
                 }
                 .buttonStyle(.primary)
-                .accessibilityLabel(Text(energyCost.map { "Fight \(boss.name) now, costs \($0) energy" } ?? "Fight \(boss.name) now"))
+                .accessibilityLabel(Text(energyCost.map { "Fight \(boss.name) now, costs \($0) stamina" } ?? "Fight \(boss.name) now"))
 
                 Button { onLater() } label: {
                     Text("Later")

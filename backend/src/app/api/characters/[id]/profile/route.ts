@@ -1,5 +1,5 @@
 import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
-import { arenaOdds } from '@/lib/game/arena-odds'
+import { arenaOdds, attributeTotals } from '@/lib/game/arena-odds'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
 import { diceNestByKey } from '@/lib/game/dice-nests'
 import { shownHall } from '@/lib/game/hero-halls'
@@ -85,7 +85,12 @@ export async function GET(
     // Whose hero is looking: the page opens on the comparison of the two.
     const versus = req.nextUrl.searchParams.get('versus')
     const odds = versus && versus !== id
-      ? await Promise.all([loadCombatCharacter(versus), loadCombatCharacter(id)]).then(([me, him]) => arenaOdds(me, him)).catch(() => null)
+      ? await Promise.all([loadCombatCharacter(versus), loadCombatCharacter(id)]).then(async ([me, him]) => ({
+          ...(await arenaOdds(me, him)),
+          // Both whole, or the page sets his attack with gear beside his strength without it.
+          yours: attributeTotals(me),
+          his: attributeTotals(him),
+        })).catch(() => null)
       : null
 
     const profile = {

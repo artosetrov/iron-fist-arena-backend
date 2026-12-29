@@ -354,17 +354,19 @@ struct OpenWorldView: View {
         var result = vm.dungeons.compactMap { dungeon -> WorldPin? in
             guard let place = places[dungeon.id] else { return nil }
             let defeated = vm.defeatedCount(for: dungeon)
+            let risen = vm.risen(in: dungeon)
+            let guardian = risen.min().map { $0 - 1 } ?? defeated
             let state: WorldPin.State
             if !isOpen(dungeon, vm) {
                 state = .closed(line: levelLine(dungeon))
             } else if defeated >= dungeon.totalBosses {
-                state = .cleared
+                state = risen.isEmpty ? .cleared : .risen(risen.count)
             } else {
                 state = .open(line: "Boss \(defeated + 1) of \(dungeon.totalBosses)")
             }
             let isNext = opening == nil && dungeon.id == vm.nextDungeonId && defeated < dungeon.totalBosses
             return WorldPin(id: dungeon.id, name: dungeon.name, foot: place.foot, state: state, isNext: isNext,
-                            boss: dungeon.bosses.indices.contains(defeated) ? dungeon.bosses[defeated] : nil)
+                            boss: dungeon.bosses.indices.contains(guardian) ? dungeon.bosses[guardian] : nil)
         }
         for place in WorldMap.dungeons where WorldMap.landmarks.contains(place.id) && places[place.id] == nil {
             result.append(WorldPin(id: place.id, name: place.name, foot: place.foot, state: .unreachable, isNext: false))
@@ -771,7 +773,7 @@ struct OpenWorldView: View {
             bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, beast.line, level: "Lv. \(beast.level)")
+                cardText(spot.name, beast.line, level: "Lv. \(beast.level)", isAbove: isAboveHero(beast.level))
                 bookButton(.spot(spot.name), isKnownOnSight: true)
                 deedButton(spot)
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -845,7 +847,7 @@ struct OpenWorldView: View {
 
     private func turnKey(_ card: Selection) -> String { "\(card.key)-\(shownBoss ?? -1)-\(cardTurn)" }
 
-    private func cardText(_ title: String, _ line: String, level: String? = nil,
+    private func cardText(_ title: String, _ line: String, level: String? = nil, isAbove: Bool = false,
                           ink: Color = DarkFantasyTheme.worldInk) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
@@ -859,7 +861,7 @@ struct OpenWorldView: View {
                 if let level {
                     Text(level)
                         .font(DarkFantasyTheme.worldLevel)
-                        .foregroundStyle(DarkFantasyTheme.worldInkClosed)
+                        .foregroundStyle(isAbove ? DarkFantasyTheme.danger : DarkFantasyTheme.worldInkClosed)
                         .fixedSize()
                 }
             }
@@ -901,11 +903,14 @@ struct OpenWorldView: View {
         let defeated = vm.defeatedCount(for: dungeon)
         let isCleared = !isClosed && defeated >= dungeon.totalBosses
         let last = max(0, dungeon.bosses.count - 1)
+        // Cleared once: who of them stands again.
+        let risen = isClosed ? [] : vm.risen(in: dungeon)
+        let slain = Set(dungeon.bosses.prefix(defeated).map(\.id)).subtracting(risen)
         // Closed: whoever waits at the end. Open: the one tapped, or the next.
-        let shown = isClosed ? last : min(shownBoss ?? defeated, last)
+        let shown = isClosed ? last : min(shownBoss ?? risen.min().map { $0 - 1 } ?? defeated, last)
+        let isBeaten = slain.contains(shown + 1), standsAgain = risen.contains(shown + 1)
         let boss = dungeon.bosses.indices.contains(shown) ? dungeon.bosses[shown] : nil
         let tint = DarkFantasyTheme.worldTint(dungeon.id)
-        let lore = WorldMap.lore[dungeon.id] ?? dungeon.description
 
         return WorldPointCard(metrics: metrics, shape: .boss, tint: tint,
                               turn: turnKey(.dungeon(dungeon.id)), isUp: selection != nil, onClose: dismissCard,
@@ -915,9 +920,9 @@ struct OpenWorldView: View {
                 if isClosed {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldChained)
                         .shadow(color: tint.opacity(0.6), radius: 10)
-                } else if shown < defeated {
+                } else if isBeaten {
                     BossArtImage(boss: boss, style: .defeated)
-                } else if shown == defeated {
+                } else if standsAgain || shown == defeated {
                     BossArtImage(boss: boss)
                 } else {
                     BossArtImage(boss: boss).colorMultiply(DarkFantasyTheme.worldUnmet)
@@ -930,18 +935,20 @@ struct OpenWorldView: View {
         } aside: {
             if let boss {
                 bossPlate(isClosed ? "Final boss" : "Boss \(shown + 1) of \(dungeon.totalBosses)", boss.name,
-                          isClosed ? nil : shown < defeated ? "Beaten" : shown == defeated ? "Guards the way" : "Waits in the dark")
+                          isClosed ? nil : isBeaten ? "Beaten" : standsAgain ? "Stands again"
+                              : shown == defeated ? "Guards the way" : "Waits in the dark")
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                cardText(dungeon.name, isCleared ? clearedLine(dungeon, vm: vm) : lore, level: levelLine(dungeon))
+                cardText(dungeon.name, dungeonLine(dungeon, isCleared: isCleared, hasRisen: !risen.isEmpty, vm: vm),
+                         level: levelLine(dungeon), isAbove: isAboveHero(dungeon.minLevel))
                 // The server may have a dungeon the Book does not.
                 if WorldMap.place(for: dungeon.id) != nil { bookButton(.dungeon(dungeon.id)) }
                 if isClosed {
                     sealRow(dungeon, vm: vm)
                         .padding(.bottom, LayoutConstants.spaceMS)
                 } else {
-                    WorldBossRow(bosses: dungeon.bosses, slain: Set(dungeon.bosses.prefix(defeated).map(\.id)), met: defeated + 1, shown: shown + 1) { place in
+                    WorldBossRow(bosses: dungeon.bosses, slain: slain, met: defeated + 1, shown: shown + 1) { place in
                         tapSound()
                         shownBoss = place - 1
                     }
@@ -955,15 +962,16 @@ struct OpenWorldView: View {
                     }
                     .padding(.bottom, LayoutConstants.spaceSM)
                 }
-                dungeonButton(dungeon, isClosed: isClosed, isCleared: isCleared, vm: vm)
+                dungeonButton(dungeon, isClosed: isClosed, isCleared: isCleared, hasRisen: !risen.isEmpty, vm: vm)
             }
         }
     }
 
     @ViewBuilder
-    private func dungeonButton(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool, vm: DungeonSelectViewModel) -> some View {
+    private func dungeonButton(_ dungeon: DungeonInfo, isClosed: Bool, isCleared: Bool, hasRisen: Bool,
+                               vm: DungeonSelectViewModel) -> some View {
         // A run already paid for goes on for free.
-        let isUnderway = vm.currentRun?.dungeonId == dungeon.id
+        let isUnderway = vm.underway.contains(dungeon.id)
         if isClosed {
             // Never a dead button: it leads to the dungeon that opens this one.
             let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
@@ -972,6 +980,9 @@ struct OpenWorldView: View {
                 if let next { select(.dungeon(next.id)) }
             }
             .buttonStyle(.ghost)
+        } else if isCleared, hasRisen {
+            Button(isUnderway ? "Continue" : "Go in") { enter(dungeon, vm: vm) }
+                .buttonStyle(.primary)
         } else if isCleared {
             Button("Revisit") { enter(dungeon, vm: vm) }
                 .buttonStyle(.secondary)
@@ -1055,10 +1066,22 @@ struct OpenWorldView: View {
         return (how, left > 1 ? "Last boss of \(before.name) · \(left) dungeons to clear" : "Last boss of \(before.name)")
     }
 
+    /// The next dungeon opens with the last boss of the one before, whatever the
+    /// hero's level: a floor five levels above him is red, not a surprise inside.
+    private func isAboveHero(_ level: Int) -> Bool {
+        guard let hero = appState.currentCharacter else { return false }
+        return level - hero.level >= 5
+    }
+
     private func levelLine(_ dungeon: DungeonInfo) -> String {
         dungeon.maxLevel > dungeon.minLevel
             ? "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)"
             : "Lv. \(dungeon.minLevel)"
+    }
+
+    private func dungeonLine(_ dungeon: DungeonInfo, isCleared: Bool, hasRisen: Bool, vm: DungeonSelectViewModel) -> String {
+        if hasRisen { return "They stand again, and their chests are full. Fight whom you like." }
+        return isCleared ? clearedLine(dungeon, vm: vm) : WorldMap.lore[dungeon.id] ?? dungeon.description
     }
 
     private func clearedLine(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> String {
@@ -1403,7 +1426,7 @@ struct OpenWorldView: View {
         case .closed:
             SFXManager.shared.play(.chainRattle)
             select(.dungeon(pin.id))
-        case .open:
+        case .open, .risen:
             SFXManager.shared.play(.creatureGrowl)
             select(.dungeon(pin.id))
         case .cleared:

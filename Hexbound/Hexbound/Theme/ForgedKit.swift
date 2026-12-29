@@ -251,6 +251,8 @@ struct ForgedTag: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: iconSide, height: iconSide)
+                    // A sign (`mark-…`) takes the word's ink; a picture keeps its own colours.
+                    .foregroundStyle(ink)
             }
             Text(text)
                 .font(DarkFantasyTheme.itemSlotTab)

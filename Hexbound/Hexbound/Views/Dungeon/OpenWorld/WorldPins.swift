@@ -6,6 +6,8 @@ import SwiftUI
 struct WorldPin: Identifiable, Equatable {
     enum State: Equatable {
         case cleared
+        /// Cleared once, and this many bosses stand again.
+        case risen(Int)
         case open(line: String)
         case closed(line: String)
         /// Painted, but the server has no such dungeon open.
@@ -25,6 +27,7 @@ struct WorldPin: Identifiable, Equatable {
     var line: String {
         switch state {
         case .cleared: return "Cleared"
+        case .risen(let count): return count == 1 ? "1 stands again" : "\(count) stand again"
         case .open(let line), .closed(let line): return line
         case .unreachable: return "No road yet"
         case .dragon: return "Coming Soon"
@@ -153,7 +156,7 @@ private struct DungeonPlate: View {
 
     private var ink: Color {
         switch pin.state {
-        case .cleared, .open: return DarkFantasyTheme.worldInk
+        case .cleared, .risen, .open: return DarkFantasyTheme.worldInk
         case .closed, .unreachable: return DarkFantasyTheme.worldInkClosed
         case .dragon: return DarkFantasyTheme.lairSpark
         }
@@ -162,6 +165,7 @@ private struct DungeonPlate: View {
     private var lineInk: Color {
         switch pin.state {
         case .cleared: return DarkFantasyTheme.worldCleared
+        case .risen: return DarkFantasyTheme.goldBright
         case .open: return DarkFantasyTheme.worldInk
         case .closed, .unreachable: return DarkFantasyTheme.worldInkClosed
         case .dragon: return DarkFantasyTheme.lairSpark
@@ -204,7 +208,7 @@ private struct DungeonPlate: View {
     @ViewBuilder
     private var badge: some View {
         switch pin.state {
-        case .open:
+        case .open, .risen:
             if let boss = pin.boss {
                 BossArtImage(boss: boss, kind: .portrait, style: .lit, contentMode: .fill)
                     .frame(width: 34, height: 34)

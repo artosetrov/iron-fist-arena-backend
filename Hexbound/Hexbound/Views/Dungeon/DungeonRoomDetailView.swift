@@ -479,7 +479,7 @@ struct DungeonRoomDetailView: View {
                 .disabled(vm.isFighting || introBoss != nil)
                 .accessibilityLabel(Text(cost == 0
                                          ? "Fight \(boss.name)"
-                                         : "Fight \(boss.name), costs \(cost) energy"))
+                                         : "Fight \(boss.name), costs \(cost) stamina"))
 
                 Button {
                     openDossier(of: boss, vm: vm)

@@ -62,7 +62,7 @@
 - **Loss Streak Protection (W3.D3)**: 3 losses → next win **+20%**, 5 losses → **+35%**, 7+ → **+50%** (was +30/+50/+80%)
 - **First Win Bonus**: 2× gold + 2× XP for first PvP win each day
 - **Revenge Bonus**: 1.5× gold if fighting opponent who beat you previously
-- **Training XP Diminishing Returns (W3.D4)**: first 6 dungeon clears/day award 100% XP, next 6 clears award 50% XP, every clear after that awards a 10% floor. Counter resets at UTC midnight via lazy refresh. Applies to dungeon training loop only — PvP XP is unaffected.
+- **Training XP Diminishing Returns (W3.D4)**: first 6 dungeon clears/day award 100% XP, next 6 clears award 50% XP, every clear after that awards a 10% floor. Counter resets at UTC midnight via lazy refresh. Applies to repeated laps of a dungeon only: a boss of the first lap falls once in a hero's life and always pays in full (2026-12-29, `bossXpShare`; the clears still count towards the day). PvP XP is unaffected. The app says it under the boss's name when XP was cut.
 
 ##### Streak & CHA Caps — Why This Shape (W3.D3)
 

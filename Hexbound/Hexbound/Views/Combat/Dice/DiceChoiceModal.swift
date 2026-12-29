@@ -133,6 +133,7 @@ struct DiceChoiceModal: View {
                     .font(DarkFantasyTheme.diceRibbon)
                     .foregroundStyle(vm.choiceNote != nil ? DarkFantasyTheme.diceSheetNeed : DarkFantasyTheme.goldBright)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.75)
                     .multilineTextAlignment(.trailing)
                     .transition(.opacity)
             } else {
@@ -185,7 +186,7 @@ struct DiceChoiceModal: View {
         if let pick = vm.pick, let rune = vm.rune(vm.playerRuneKey(pick.kind, face: pick.face)) {
             return "\(rune.name): \(rune.desc)"
         }
-        if vm.match?.omen == true { return "Omen: every strike crits, nothing blocks." }
+        if vm.match?.omen == true { return "Omen: all crit, no blocks" }
         return nil
     }
 

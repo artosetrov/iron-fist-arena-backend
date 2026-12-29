@@ -160,6 +160,8 @@ struct ArenaOpponentDeck: View {
             .contentMargins(.horizontal, inset, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $position)
+            // A new set is a new deck: the old one kept its place on the table, not its card.
+            .id(opponents.map(\.id))
             .scrollClipDisabled()
             .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
             .scaleEffect(isOut || reduceMotion ? 1 : 0.08)
@@ -201,7 +203,7 @@ struct ArenaDeckPager: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMD) {
-            arrow("ui-arrow-left", label: "Previous opponent", step: -1)
+            arrow("chevron.left", label: "Previous opponent", step: -1)
                 .disabled(index == 0)
 
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -215,21 +217,24 @@ struct ArenaDeckPager: View {
             .accessibilityElement()
             .accessibilityLabel("Opponent \(index + 1) of \(opponents.count)")
 
-            arrow("ui-arrow-right", label: "Next opponent", step: 1)
+            arrow("chevron.right", label: "Next opponent", step: 1)
                 .disabled(index >= opponents.count - 1)
         }
     }
 
-    private func arrow(_ asset: String, label: String, step: Int) -> some View {
+    /// The bone sign, not the painted iron arrow: iron on the iron plate was not to be seen
+    /// (QA 2026-12-29).
+    private func arrow(_ sign: String, label: String, step: Int) -> some View {
         Button {
             let next = index + step
             guard opponents.indices.contains(next) else { return }
             withAnimation(MotionConstants.spring) { position = opponents[next].id }
         } label: {
-            Image(asset)
+            GameGlyph(sign)
                 .resizable()
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+                .foregroundStyle(DarkFantasyTheme.goldBright)
         }
         .buttonStyle(.forgedIcon(.round, size: 44))
         .accessibilityLabel(label)
@@ -507,7 +512,7 @@ struct VersusBar: View {
     var body: some View {
         let top = Double(max(1, row.mine, row.theirs))
         HStack(spacing: LayoutConstants.spaceXS) {
-            number(row.mine, leads: row.mine >= row.theirs, ink: DarkFantasyTheme.goldBright, side: .leading)
+            number(row.mine, over: row.theirs, ink: DarkFantasyTheme.goldBright, side: .leading)
             ForgedProgressBar(fraction: Double(row.mine) / top, height: LayoutConstants.versusBarHeight)
                 .scaleEffect(x: -1, y: 1)
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -524,17 +529,18 @@ struct VersusBar: View {
             }
             .frame(width: LayoutConstants.versusLabelWidth)
             ForgedProgressBar(fraction: Double(row.theirs) / top, height: LayoutConstants.versusBarHeight, tint: DarkFantasyTheme.danger)
-            number(row.theirs, leads: row.theirs >= row.mine, ink: DarkFantasyTheme.danger, side: .trailing)
+            number(row.theirs, over: row.mine, ink: DarkFantasyTheme.danger, side: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(row.label): you \(row.mine)\(row.suffix), \(rivalName) \(row.theirs)\(row.suffix)")
     }
 
-    private func number(_ value: Int, leads: Bool, ink: Color, side: Alignment) -> some View {
+    /// The bigger one takes its side's colour; equal ones are nobody's lead and stay bone.
+    private func number(_ value: Int, over other: Int, ink: Color, side: Alignment) -> some View {
         Text("\(value)\(row.suffix)")
             .font(DarkFantasyTheme.numeral)
             .monospacedDigit()
-            .foregroundStyle(leads ? ink : DarkFantasyTheme.textTertiaryAA)
+            .foregroundStyle(value > other ? ink : value == other ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textTertiaryAA)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(width: LayoutConstants.versusNumberWidth, alignment: side)
