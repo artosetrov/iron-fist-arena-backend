@@ -119,6 +119,8 @@ struct HeroSlotsStage {
     var picked: String? = nil
     /// Slots with something better in the bag.
     var better: Set<String> = []
+    /// What the shop has for an empty slot the bag has nothing for.
+    var goals: [String: SlotGoal] = [:]
     /// On its way from the bag: its slot stays empty until it lands.
     var arriving: String? = nil
     var gains: [HeroGain] = []

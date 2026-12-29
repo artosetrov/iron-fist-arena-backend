@@ -6,8 +6,11 @@ import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import {
+  dayTotal,
   getConsumablePrice,
+  getDayPrice,
   isDirectPurchaseConsumableType,
+  potionWalletReason,
 } from '@/lib/game/consumable-pricing'
 import { walletNote } from '@/lib/wallet-ledger'
 
@@ -21,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { character_id, consumable_type, quantity = 1 } = body
+    const { character_id, consumable_type, quantity = 1, expected_cost } = body
 
     if (!character_id || !consumable_type) {
       return NextResponse.json(
@@ -49,8 +52,11 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const unitPrice = await getConsumablePrice(consumable_type as ConsumableType)
-    const totalCost = unitPrice * quantity
+    // The app says what it showed. One from before the day's second large potion
+    // got dearer shows the flat price and says nothing: it pays what it showed.
+    const showedCost = typeof expected_cost === 'number' ? expected_cost : null
+    const flatCost = (await getConsumablePrice(consumable_type)) * quantity
+    const now = new Date()
 
     // Use interactive transaction with row-level lock to prevent TOCTOU
     const result = await prisma.$transaction(async (tx) => {
@@ -61,6 +67,12 @@ export async function POST(req: NextRequest) {
       )
 
       if (!userRow) throw new Error('USER_NOT_FOUND')
+
+      // Under the lock: two taps at once cannot both be the day's first.
+      const totalCost = showedCost === null
+        ? flatCost
+        : dayTotal(await getDayPrice(tx, consumable_type, { userId: user.id, characterId: character_id }, now), quantity)
+      if (showedCost !== null && showedCost !== totalCost) throw new Error('PRICE_CHANGED')
       if (userRow.gold < totalCost) throw new Error('NOT_ENOUGH_GOLD')
 
       // Verify character ownership
@@ -74,7 +86,7 @@ export async function POST(req: NextRequest) {
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
-        data: { gold: { decrement: totalCost }, ...walletNote('shop_potion', character_id) },
+        data: { gold: { decrement: totalCost }, ...walletNote(potionWalletReason(consumable_type), character_id) },
       })
 
       const consumable = await tx.consumableInventory.upsert({
@@ -94,7 +106,7 @@ export async function POST(req: NextRequest) {
         },
       })
 
-      return { updatedUser, consumable }
+      return { updatedUser, consumable, totalCost }
     })
 
     // BUG-58 (QA 2026-04-10): track gold_spent for Big Spender daily quest and
@@ -102,8 +114,8 @@ export async function POST(req: NextRequest) {
     // tracked gold spend, so consumable purchases were "free" from the quest
     // system's POV. Outside the tx — non-critical to the purchase result.
     await Promise.all([
-      updateDailyQuestProgress(prisma, character_id, 'gold_spent', totalCost),
-      updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', totalCost),
+      updateDailyQuestProgress(prisma, character_id, 'gold_spent', result.totalCost),
+      updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', result.totalCost),
     ])
 
     return NextResponse.json({
@@ -115,12 +127,15 @@ export async function POST(req: NextRequest) {
         gold: result.updatedUser.gold,
         gems: result.updatedUser.gems,
       },
-      cost: totalCost,
+      cost: result.totalCost,
     })
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'Character not found' }, { status: 404 })
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      if (error.message === 'PRICE_CHANGED') {
+        return NextResponse.json({ error: 'The price has changed. Look again.', code: 'PRICE_CHANGED' }, { status: 409 })
+      }
       if (error.message === 'NOT_ENOUGH_GOLD') return NextResponse.json({ error: 'Not enough gold' }, { status: 400 })
     }
     console.error('buy consumable error:', error)

@@ -22,11 +22,32 @@ struct ShopItem: Codable, Identifiable {
     var imageUrl: String?
     var imageKey: String?
     var isTwoHanded: Bool?
+    /// What it costs this hero right now, where the price climbs within the day
+    /// (the large stamina potion); `withDayPrice` puts it into `goldPrice`.
+    var dayGoldPrice: Int?
+    /// What each one after the next costs today.
+    var nextGoldPrice: Int?
+    /// The price a new day starts with; set where the price climbs.
+    var dayFirstPrice: Int?
     // APIClient already converts snake_case -> camelCase.
     // Keep this DTO as plain camelCase to avoid double-conversion bugs.
 
     var isConsumable: Bool {
         itemType == "consumable" || itemType == "potion"
+    }
+
+    /// `gold_price` is the day's first price, for older apps; here it is the price to pay.
+    var withDayPrice: ShopItem {
+        guard let dayGoldPrice else { return self }
+        var item = self
+        item.dayFirstPrice = goldPrice
+        item.goldPrice = dayGoldPrice
+        item.dayGoldPrice = nil
+        return item
+    }
+
+    func goldTotal(_ quantity: Int) -> Int {
+        goldPrice + (nextGoldPrice ?? goldPrice) * (quantity - 1)
     }
 
     var displayPrice: String {

@@ -351,7 +351,8 @@ extension ItemDetailSheet {
     /// Bug #20: compute the maximum quantity the player can afford.
     func maxAffordableQuantity(_ shop: ShopContext) -> Int {
         guard shop.isConsumable, !shop.isGemPurchase, shop.price > 0 else { return 1 }
-        return max(1, min(shop.playerGold / shop.price, Self.maxPurchaseQuantity))
+        let after = (shop.playerGold - shop.price) / max(1, shop.nextPrice ?? shop.price)
+        return max(1, min(1 + after, Self.maxPurchaseQuantity))
     }
 
     @ViewBuilder
@@ -378,7 +379,7 @@ extension ItemDetailSheet {
                     Text.plate("Opens at Level \(shop.requiredLevel)")
                 } else {
                     PlatePrice(word: shop.onBuyAndEquip != nil ? "Buy & Equip" : quantity > 1 ? "Buy \(quantity)" : "Buy",
-                               amount: shop.price * quantity, isGem: shop.isGemPurchase)
+                               amount: shop.total(quantity), isGem: shop.isGemPurchase)
                 }
             }
             .buttonStyle(.primary)
