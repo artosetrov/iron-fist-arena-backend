@@ -1,9 +1,12 @@
 • New name: Hexbound is now Skargath
+• Your gear now counts in every blow: a better weapon hits harder
+• Arena rivals come dressed and armed. Your chance to win is worked out from both heroes, and a tag tells bots from living players
+• Every icon is now painted in the game's own style
 • A door with a face: a quest from level 4 that leads down into the Descent
 • The day's quests are now a page of the book in the Library, with a board of their own once all are done
 • Win streaks show what the next win pays, and a ring waits in a new hero's second chest
 • Duels open behind a rotten curtain cut for your rival's race, then both heroes take their places
-• Duel halls: 42 rooms to fight in, yours on your side and your rival's on his. Earn them or buy them
+• Duel halls: dozens of rooms to fight in, yours on your side and your rival's on his
 • Dice nests: a frame for your dice on the board, from the shop or from a boss. Your rival sees it
 • The living tavern: one long hall of people with tales, and a room of your own that grows with your chest
 • A new title screen: a living scene at the city gate
@@ -17,7 +20,6 @@
 • The people of the city speak out loud, each in his own voice
 • Now partly in Russian: the Library, the big map, the city and the tavern. Choose it in Settings
 • Every item has its tale, and the Collection keeps what you have found
-• Your hero walks the maps as a carved figurine
 • An open world: every dungeon on its own land, on one big painted map, with a dragon's lair in the far corner
 • Tasks at over 20 places of that map: riddles, dice and a steady hand, for gold and XP once a day
 • The city is alive: one panorama, changing weather, people to question
@@ -33,7 +35,6 @@
 • Create your hero a new way: the Fate Dragon deals a deck of fates and reveals yours in his fire
 • Pick your hero before the city gate and watch him walk in
 • Daily Tribute: seven chests, one a day. A rebuilt Dice tab and Achievements
-• Rival profiles: hall, gear and stats next to yours
 • Talents rebuilt, and item cards tell you when a find is better, worse or a sidegrade
 • The Mage is now the Warlock, with a shield against monsters
 • A guided first chapter: your first fight, first gear and first dungeon, step by step
@@ -42,7 +43,5 @@
 • Dungeon bosses and talents rebalanced: an even climb, and four classes that stand level
 • Hall of Champions leaderboard and 40 new hero looks
 • Every rare or better item now has a real effect in battle: poison, burns, blocks that bite back
-• The raven post: letters, tags and duel cards in your inbox
 • Playing as a guest? Save your hero to an account and get gold and gems
-• Duels have their own battle music, heavier blows, and boards that keep the scars
 • Fixed: signing in with Apple or Google, the next Arena fight after a win, a stop in the Descent, and many smaller things

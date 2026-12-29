@@ -6,7 +6,7 @@ DICE DUELS
 Every round, both fighters roll an attack die and a guard die. Each face is a target: head, chest or legs. Head hits strike hardest and always crit; leg hits break the guard. Spend Focus to reroll a die or set it to the face you need, and watch for the Omen when all four dice match. Socket class runes onto your die faces to bend the odds your way.
 
 ARENA
-Fight champions built by real players: their gear, their stats, their runes, played by the AI while they are away. Win to climb from Bronze to Diamond, then Master, Grandmaster and Challenger, the top 100. Lost a fight? Take your revenge.
+Fight champions built by real players, played by the AI while they are away, and the Arena's own fighters, each tagged as a bot. Win to climb from Bronze to Diamond, then Master, Grandmaster and Challenger, the top 100. Lost a fight? Take your revenge.
 
 DUNGEONS & BOSSES
 Push through story dungeons, each deeper than the last. Every boss shows its next attack, so read it and answer it. Dungeon Rush throws twelve rooms at you in a row.

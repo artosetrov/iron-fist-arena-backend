@@ -1,23 +1,24 @@
 Skargath (until now Hexbound) is an online RPG and needs an internet connection.
 
 SIGN-IN
-No account is needed: tap PLAY on the welcome screen to play as a guest. Email, Sign in with Apple and Google sign-in are also offered. Demo account: see Sign-In Information above.
+No account is needed: tap PLAY on the welcome screen to play as a guest. Email, Sign in with Apple and Google sign-in are also offered. Demo account: see Sign-In Information above. Its hero is new (level 1) and starts with a short guided chapter.
 
 WHERE THINGS ARE (starting from the Hub)
-- PvP: Arena > pick an opponent. Opponents are other players' characters (their gear, stats and runes) played by the AI, so PvP is asynchronous.
+- Buildings open with the hero's level: Arena and Shop 1, Achievements 2, Dungeon Rush and Tavern 4, Gold Mine 6, Ranks and Battle Pass 8, Guild Hall and Black Market 12.
+- PvP: Arena > pick an opponent. Opponents are other players' characters or the Arena's own fighters, all played by the AI, so PvP is asynchronous. A tag on the card says PLAYER or BOT.
 - Combat: each side rolls an attack die and a guard die every round; Focus pays for a reroll (2) or for setting a face (4).
 - Dungeons: the ADVENTURES button at the bottom of the Hub.
 - Tasks on the world map: ADVENTURES > tap a place > Start. Each pays gold and XP once a day.
-- Purchases: Shop > GET MORE. Bundles tab: Starter Bundle and Adventurer's Bundles I-III. Gems tab: five gem packs. Special tab: Monthly Gem Card and Premium Pass. RESTORE PURCHASES is on this screen and on the Premium Pass screen.
+- Purchases: Shop > GET MORE opens The Hoard, one screen with every product on a shelf: the Starter Bundle on the counter, below it Adventurer's Bundles I-III, five gem packs, the Monthly Gem Card and Premium Pass. RESTORE PURCHASES is at the bottom of this screen and on the Premium Pass screen.
 
 IN-APP PURCHASES
-Every one-off purchase in the Shop is a consumable. Six hero halls are non-consumable: a painted room for the hero's card and his side of the duel, for looks only. They are sold on the hero's page > Appearance > HALLS and belong to the account for good, on every device it signs in on. The Starter Bundle can be bought once per account: the server enforces it and the offer disappears after purchase. The Monthly Gem Card gives 150 gems at once and 50 gems a day for 30 days (credited when the game is opened each day); buying it again while it is active adds 30 days. Premium Pass is a monthly auto-renewable subscription; its screen shows the price, the period, the renewal terms and links to the Terms of Use and the Privacy Policy.
+Every one-off purchase is a consumable. The Starter Bundle can be bought once per account: the server enforces it and the offer disappears after purchase. The Monthly Gem Card gives 150 gems at once and 50 gems a day for 30 days (credited when the game is opened each day); buying it again while it is active adds 30 days. Premium Pass is a monthly auto-renewable subscription; its screen shows the price, the period, the renewal terms and links to the Terms of Use and the Privacy Policy.
 
 NO SIMULATED GAMBLING
-This build has no wagering games. The Tavern holds the shared chest, the Gold Mine (a timed catch-the-drops minigame, no stakes) and the Descent dungeon run. Places on the world map (Adventures) open short tasks: puzzles, timing games, and two dice games against a character, Dice by the Fire and One Throw. A try costs at most some stamina. Gold, gems and items are never put at risk: the "stake" in One Throw is the reward of that try, not the player's own gold. Nothing is sold inside the tasks.
+This build has no wagering games. The Tavern is a hall of characters to talk to and the player's own room with a chest. The Gold Mine has a cart ride, a short timed minigame with no stakes. Dungeon Rush is a dungeon run. Places on the world map (Adventures) open short tasks: puzzles, timing games, and two dice games against a character, Dice by the Fire and One Throw. A try costs at most some stamina. Gold, gems and items are never put at risk: the "stake" in One Throw is the reward of that try, not the player's own gold. Nothing is sold inside the tasks.
 
 USER-GENERATED CONTENT
-Character names and messages are filtered on the server. Report a player from any player's profile (Report player); report a message in Guild Hall > Scrolls by long-pressing it (Report message). Allies can be blocked from the Allies tab. Reports are reviewed in our admin console.
+Character names and messages are filtered on the server. Report a player from his profile: Arena > tap the card of a rival tagged PLAYER > tap his portrait > Report player. Bots are ours, with no player behind them, so their profiles have no such button. Report a message in Guild Hall > Scrolls by long-pressing it (Report message). Allies can be blocked from the Allies tab. Reports are reviewed in our admin console.
 
 ACCOUNT DELETION
-Settings > Account > Delete Account.
+Settings > Account > Delete account.
