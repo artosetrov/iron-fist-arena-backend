@@ -191,6 +191,10 @@ struct HexboundApp: App {
                 ObservabilityService.start()
                 PerfTrace.shared.begin(.launch)
 
+                // The road to the game's server is opened now, while the session
+                // is being restored elsewhere (APIClient.warmUp).
+                Task { await APIClient.shared.warmUp() }
+
                 // Latency pass (2026-10-15): warm the tap sounds and the
                 // Taptic Engine while the splash is up, so the first button
                 // press in the hub pays no file I/O or engine spin-up.

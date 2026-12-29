@@ -1045,6 +1045,7 @@ final class DiceBattleViewModel {
                     await table.landHop(slot, face: self.face(slot) ?? 0)
                 }
                 self.tumbling.remove(slot)
+                if thenFight { PerfTrace.shared.drop(.round) }
                 self.phase = .decide
                 // FIGHT closed the modal on the way: back to it, the pick undone.
                 self.choiceNote = Self.message(for: error, kind: kind)
@@ -1065,13 +1066,20 @@ final class DiceBattleViewModel {
 
     func fight() {
         guard phase.isDeciding, !matchId.isEmpty else { return }
+        // FIGHT → the first blow. Kept when FIGHT comes back here after a pick.
+        PerfTrace.shared.begin(.round, restart: false)
         GuideManager.shared.fire(.fightPressed)
         choosing = false
         // The picked zone is paid for now: the die turns over on the table, then
         // the round goes on.
         if let pick, !hasActed {
             self.pick = nil
-            submit(DiceActionDTO(type: "set", die: pick.kind.combatKey, face: pick.face), thenFight: true)
+            let action = DiceActionDTO(type: "set", die: pick.kind.combatKey, face: pick.face)
+            if match?.rules.actWithResolve == true {
+                fightWithPick(action, face: pick.face)
+            } else {
+                submit(action, thenFight: true)
+            }
             return
         }
         stopTimer()
@@ -1082,33 +1090,120 @@ final class DiceBattleViewModel {
         flowTask = Task { [weak self] in await self?.performResolve() }
     }
 
-    private func performResolve() async {
-        let matchId = self.matchId
-        let request = DiceResolveRequest(matchId: matchId, round: round)
-        let res: DiceResolveResponse
+    /// FIGHT with a picked face, on a server that takes both in one request
+    /// (`DiceRules.actWithResolve`). The old way was two trips one after the
+    /// other, each a dead wait: the pick, the die's turn, then the clash. Here
+    /// the clash leaves with the pick and the die turns over at once: a picked
+    /// face is the face it will show, the server only checks that it may be
+    /// bought. By the time the die is down the round's answer is usually in.
+    /// Refused (the server's word is final): the die turns back, the Focus
+    /// returns, and the modal says why.
+    private func fightWithPick(_ action: DiceActionDTO, face: Int) {
+        guard phase.isDeciding, !matchId.isEmpty else { return }
+        phase = .busy
+        stopTimer()
+        let slot: Slot = action.die == "a" ? .pa : .pd
+        let kind: DiceKind = action.die == "a" ? .attack : .guardDie
+        let rolled = self.face(slot) ?? 0
+        let focusBefore = playerFocus
+        let cost = setFaceCost
+        let request = DiceResolveRequest(matchId: matchId, round: round, action: action)
+        flowTask = Task { [weak self] in
+            guard let self else { return }
+            async let answer = Self.resolveOutcome(request)
+            let table = self.table
+            if let table {
+                await table.setFace(slot, face: face)
+            } else {
+                try? await Task.sleep(for: .seconds(0.05))
+            }
+            // What /act's answer used to show for the beat before the clash.
+            self.setShown(slot, face)
+            self.changed.insert(slot)
+            self.playerFocus = max(0, focusBefore - cost)
+            if let chip = kind == .attack ? self.match?.facePreview?.a[safe: face] : self.match?.facePreview?.d[safe: face] {
+                let stunned = (kind == .attack ? self.match?.p.stunned : self.match?.o.stunned) ?? false
+                self.setChip(kind == .attack, Self.chip(chip, stunned: stunned))
+            }
+            HapticManager.medium()
+            SFXManager.shared.play(.uiConfirm)
+            try? await Task.sleep(for: .seconds(0.35))
+
+            switch await answer {
+            case .success(let res):
+                if Task.isCancelled { return }
+                self.stats.spent += cost
+                self.timeRemaining = 0
+                self.hint = ""
+                if !self.portraitFrames.isEmpty { table?.hideLabels() }
+                await self.continueRound(res)
+            case .failure(let error):
+                if Task.isCancelled { return }
+                // The same round, still open: the server did not take the pick.
+                if let synced = Self.resyncedMatch(from: error), !synced.finished, synced.round == request.round {
+                    PerfTrace.shared.drop(.round)
+                    self.apply(synced, syncHp: false)
+                    if let table { await table.setFace(slot, face: rolled) }
+                    self.shown = synced.roll
+                    self.changed.remove(slot)
+                    self.refreshChips()
+                    self.phase = .decide
+                    self.choiceNote = Self.message(for: error, kind: kind)
+                    if !self.autoMode { self.choosing = true }
+                    self.resumeTimer()
+                    HapticManager.error()
+                    return
+                }
+                self.timeRemaining = 0
+                self.hint = ""
+                await self.recoverRound(from: error)
+            }
+        }
+    }
+
+    /// The clash as a value, so it can travel while the table animates.
+    private static func resolveOutcome(_ request: DiceResolveRequest) async -> Result<DiceResolveResponse, Error> {
         do {
             // Stamina is already paid for this match: a dropped connection
             // must not throw the player out of it. Retry transient failures.
-            res = try await Self.withNetworkRetry { () async throws -> DiceResolveResponse in
+            let res: DiceResolveResponse = try await withNetworkRetry { () async throws -> DiceResolveResponse in
                 try await APIClient.shared.post(APIEndpoints.pvpDiceResolve, body: request)
             }
+            return .success(res)
         } catch {
-            // A retry of a round the server already resolved (the first
-            // answer was lost) gets 409 with the match as it stands now.
-            // Continue from there instead of failing.
-            if let synced = Self.resyncedMatch(from: error) {
-                apply(synced, syncHp: true)
-                if synced.finished {
-                    await finish(winnerId: synced.winner == "p" ? attackerCharacterId : defenderCharacterId)
-                    return
-                }
-                await rollIn(synced.roll)
-                beginDecide()
+            return .failure(error)
+        }
+    }
+
+    private func performResolve() async {
+        switch await Self.resolveOutcome(DiceResolveRequest(matchId: matchId, round: round)) {
+        case .success(let res): await continueRound(res)
+        case .failure(let error): await recoverRound(from: error)
+        }
+    }
+
+    /// A round whose answer did not come.
+    private func recoverRound(from error: Error) async {
+        PerfTrace.shared.drop(.round)
+        // A retry of a round the server already resolved (the first
+        // answer was lost) gets 409 with the match as it stands now.
+        // Continue from there instead of failing.
+        if let synced = Self.resyncedMatch(from: error) {
+            apply(synced, syncHp: true)
+            if synced.finished {
+                await finish(winnerId: synced.winner == "p" ? attackerCharacterId : defenderCharacterId)
                 return
             }
-            phase = .error(message: (error as? APIError)?.errorDescription ?? "Round failed")
+            await rollIn(synced.roll)
+            beginDecide()
             return
         }
+        phase = .error(message: (error as? APIError)?.errorDescription ?? "Round failed")
+    }
+
+    /// The round's answer is in: the blows, then the next roll or the end.
+    private func continueRound(_ res: DiceResolveResponse) async {
+        PerfTrace.shared.arrive(.round)
         await play(res.events)
         if Task.isCancelled { return }
         apply(res.dice, syncHp: true)
