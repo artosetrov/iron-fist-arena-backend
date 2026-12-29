@@ -153,7 +153,7 @@
     },
     {
       place: 'The Monstrance',
-      lore: 'They put the heart of a god behind glass. It learned to look out.',
+      lore: 'They put a heart behind glass. It learned to look out.',
       eye: [1.5, 1.2, 0.5],
       glow: 0.45,
       float: 0.5,
