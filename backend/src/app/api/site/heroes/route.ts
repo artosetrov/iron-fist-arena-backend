@@ -17,7 +17,7 @@ const STAFF = ['admin', 'moderator', 'developer']
  *
  * Read only: it writes nothing, not even HP and stamina it regenerates for the
  * answer, and creates no account for a stranger. One of the two routes the site
- * may call with a token (`SITE_PATHS` in middleware.ts).
+ * may call with a token (`SITE_PATHS` in src/lib/cors.ts).
  */
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
