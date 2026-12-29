@@ -33,7 +33,7 @@
 | `GET` | `/api/shop/items` | Список товаров |
 | `GET` | `/api/shop/offers` | Спецпредложения |
 | `POST` | `/api/shop/buy` | Покупка за gold |
-| `POST` | `/api/shop/buy-consumable` | Каноническая покупка direct-sale расходника |
+| `POST` | `/api/shop/buy-consumable` | Каноническая покупка direct-sale расходника; `expected_cost` — что показала кнопка, иначе 409 `PRICE_CHANGED`. Второе большое зелье стамины за день дороже |
 | `POST` | `/api/shop/buy-potion` | Legacy compatibility route для старых stamina-potion клиентов |
 | `POST` | `/api/shop/buy-gems` | IAP gems |
 | `POST` | `/api/shop/buy-gold` | Обмен gems → gold |

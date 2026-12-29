@@ -2,6 +2,23 @@ import Foundation
 
 /// How a fight with this rival should go, counted by the server from both heroes
 /// whole: worn gear, talents, armor. Nil from old servers.
+/// Courage (2026-12-29): the hero who calls out a stronger one strikes harder and is
+/// struck weaker. The server counts it, the app only says so.
+struct CourageLine: Codable, Hashable {
+    /// Percent: 28.
+    let heroBlow: Int
+    /// Percent, negative: -22.
+    let foeBlow: Int
+    /// In the history only: this hero was the one who called.
+    var mine: Bool? = nil
+
+    var title: String { "Courage +\(heroBlow)%" }
+    /// "Courage: your blows +28%, his −22%"
+    var line: String { "Courage: your blows +\(heroBlow)%, his \u{2212}\(abs(foeBlow))%" }
+    /// Whose it was, in a past fight.
+    var pastTitle: String { mine == false ? "His courage +\(heroBlow)%" : title }
+}
+
 struct RivalOdds: Codable, Hashable {
     let win: Int
     let attack: Int
@@ -9,6 +26,8 @@ struct RivalOdds: Codable, Hashable {
     /// Every attribute as it goes into the fight, by its API key ("str"); on a profile only.
     var yours: [String: Int]? = nil
     var his: [String: Int]? = nil
+    /// Nil from older servers, and against a rival who is not stronger.
+    var courage: CourageLine? = nil
 }
 
 struct Opponent: Codable, Identifiable {

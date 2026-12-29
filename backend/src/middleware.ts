@@ -15,7 +15,8 @@ function applyCorsHeaders(res: NextResponse, origin: string | null, pathname: st
   // If CORS_ORIGINS is configured, only allow listed origins.
   // Otherwise fall back to '*' (safe for mobile-only API in dev).
   if (ALLOWED_ORIGINS && !PUBLIC_READ_PATHS.has(pathname)) {
-    if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    const isSite = SITE_PATHS.has(pathname) && SITE_ORIGINS.has(origin ?? '')
+    if (origin && (isSite || ALLOWED_ORIGINS.includes(origin))) {
       res.headers.set('Access-Control-Allow-Origin', origin)
       res.headers.set('Vary', 'Origin')
     }
@@ -34,6 +35,13 @@ function applyCorsHeaders(res: NextResponse, origin: string | null, pathname: st
 // No cookies, no token, nothing private: any site may read it, whatever
 // CORS_ORIGINS says.
 const PUBLIC_READ_PATHS = new Set(['/api/social/duel-link'])
+
+// ── The player's page on the site ──
+// skargath.com/hero signs the player in and shows his heroes. Only these two
+// routes, only from the game's own address; the token travels in a header, no
+// cookies are involved.
+const SITE_ORIGINS = new Set(['https://www.skargath.com', 'https://skargath.com'])
+const SITE_PATHS = new Set(['/api/auth/login', '/api/site/heroes'])
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get('x-forwarded-for')

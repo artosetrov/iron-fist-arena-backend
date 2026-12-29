@@ -196,6 +196,8 @@ final class AppState {
 
     // MARK: - Shop
     var shopInitialTab: Int = 0
+    /// The piece whose card the shop opens with (an empty slot's goal).
+    var shopInitialItemId: String?
 
     // MARK: - FTUE
     var shouldCheckFTUE = false  // set true after first login to trigger tutorial check

@@ -228,16 +228,28 @@ extension GuildHallDetailView {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
 
-                        Text("Pending...")
+                        Text("No answer yet")
                             .font(DarkFantasyTheme.body)
-                            .foregroundStyle(DarkFantasyTheme.textTertiary)
+                            .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     }
 
                     Spacer()
 
-                    GameGlyph("hourglass")
-                        .font(DarkFantasyTheme.body)
-                        .foregroundStyle(DarkFantasyTheme.textTertiary)
+                    // It used to hang here for good, with nothing but an hourglass.
+                    Button {
+                        vm.takeBackRequest(request)
+                    } label: {
+                        GameGlyph("xmark")
+                            .font(DarkFantasyTheme.body.bold())
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                            .frame(width: 36, height: 36)
+                            .background(DarkFantasyTheme.bgTertiary)
+                            .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusSM))
+                            .frame(minWidth: LayoutConstants.touchMin, minHeight: LayoutConstants.touchMin)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Take back the request to \(request.characterName)")
                 }
                 .padding(LayoutConstants.spaceMS)
                 .forgedWell()
@@ -326,8 +338,9 @@ extension GuildHallDetailView {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
 
+                        // "Lv.11 · you won 2m a…": the button leaves half the row.
                         Text("Lv.\(warrior.level) · \(warrior.lastFight)")
-                            .font(DarkFantasyTheme.body)
+                            .font(DarkFantasyTheme.caption)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)

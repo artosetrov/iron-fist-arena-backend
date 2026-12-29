@@ -837,7 +837,7 @@
 },
 {
 "catalog_id": "wpn_dawnbreaker",
-"item_name": "The Bishop's Proof",
+"item_name": "The Herald's Proof",
 "item_type": "weapon",
 "rarity": "legendary",
 "item_level": 44,
@@ -1808,7 +1808,7 @@
 },
 {
 "catalog_id": "chest_godplate",
-"item_name": "Godplate Armor",
+"item_name": "Kingplate Armor",
 "item_type": "chest",
 "rarity": "legendary",
 "item_level": 35,

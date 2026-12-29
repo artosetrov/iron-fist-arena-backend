@@ -927,6 +927,13 @@ struct ArenaDetailView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 rivalLine(match.opponentClass, level: match.opponentLevel, timeAgo: match.timeAgo)
+                if let courage = match.courage {
+                    Text(courage.pastTitle)
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
             }
 
             Spacer(minLength: LayoutConstants.spaceXS)
@@ -954,7 +961,7 @@ struct ArenaDetailView: View {
         .forgedWell(tint: ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold."
+            "\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold.\(match.courage.map { " \($0.pastTitle)." } ?? "")"
         )
     }
 

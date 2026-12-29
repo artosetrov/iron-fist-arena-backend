@@ -764,6 +764,8 @@ final class DungeonRoomViewModel {
             }
         }
         showVictory = true
+        // A level closes the gap to every boss still ahead: their doors are asked anew.
+        if leveledUp { Task { await reloadDoors() } }
 
         // Celebrate epic+ drops; common/uncommon show on the victory screen.
         // In the living world they are still shut in his grave and his chest.
@@ -825,6 +827,12 @@ final class DungeonRoomViewModel {
     }
 
     // MARK: - Victory Actions
+
+    private func reloadDoors() async {
+        guard let id = dungeon?.id, let list = await service.listDungeons() else { return }
+        cache.cacheDungeonList(list)
+        dungeon = list.first { $0.id == id } ?? dungeon
+    }
 
     func dismissVictory() {
         showVictory = false

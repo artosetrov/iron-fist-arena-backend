@@ -16,7 +16,7 @@ ADMIN = Path(__file__).resolve().parent.parent / "admin" / "src"
 # hands the caller's own token to the backend, which checks it.
 GUARDS = {"requireAdmin", "getAdminUser", "requireConfigModifier", "requireStrictAdmin", "callBackendAdminJson"}
 # Where one signs in and out.
-OPEN = {"app/api/auth/login/route.ts", "app/api/auth/logout/route.ts"}
+OPEN = {"app/api/auth/login/route.ts", "app/api/auth/logout/route.ts", "app/api/auth/site/route.ts"}
 
 FUNCTION = re.compile(r"^(export (?:default )?)?(?:async )?function (\w+)", re.M)
 

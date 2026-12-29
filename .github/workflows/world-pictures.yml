@@ -7,6 +7,10 @@ name: World map - pictures
 # picture (scripts/living_tour.py, TOUR_ACK).
 on:
   workflow_dispatch:
+    inputs:
+      gap:
+        description: Levels every boss stands above the hero (the level gap's plate on the dungeon card); empty for none
+        default: ''
   push:
     branches: ['feat/open-world*', 'fix/map-plate*']
     paths:
@@ -23,6 +27,7 @@ jobs:
     timeout-minutes: 90
     env:
       SIMCTL_CHILD_WORLD_PREVIEW: '1'
+      SIMCTL_CHILD_PREVIEW_GAP: ${{ inputs.gap }}
     defaults:
       run:
         working-directory: Hexbound

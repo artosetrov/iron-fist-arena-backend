@@ -44,6 +44,7 @@ export const WALLET_REASON_RU: Record<string, string> = {
   tavern_find: 'Находка Вора в таверне',
   shop_item: 'Вещи в магазине',
   shop_potion: 'Зелья',
+  shop_potion_large: 'Большое зелье стамины',
   shop_offer: 'Акции',
   black_market: 'Чёрный рынок',
   sell_item: 'Продажа вещей',

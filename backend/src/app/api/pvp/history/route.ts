@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { courageOfMatch } from '@/lib/game/courage'
 import { prisma } from '@/lib/prisma'
 import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
 
@@ -96,6 +97,7 @@ export async function GET(req: NextRequest) {
         return []
       }
 
+      const brave = courageOfMatch(match.interactiveActives)
       const won = match.winnerId === characterId
       const ratingBefore = isPlayer1
         ? match.player1RatingBefore
@@ -124,6 +126,8 @@ export async function GET(req: NextRequest) {
         turnsTaken: match.turnsTaken,
         matchType: match.matchType,
         isRevenge: match.isRevenge,
+        // The one who called fought with Courage: both sides are told. `mine`: it was this hero.
+        courage: brave ? { ...brave, mine: isPlayer1 } : null,
         playedAt: match.playedAt,
       }]
     })
