@@ -5,6 +5,7 @@
 import { prisma } from '@/lib/prisma'
 import type { PrismaClient } from '@prisma/client'
 import { getPrestigeConfig } from './live-config'
+import { hpAtNewMax } from './fight-hp'
 import { aggregatePassiveBonuses, emptyPassiveBonuses, type PassiveBonuses } from './passives'
 import { calculateDerivedStatsFromConfig, getUpgradeStatBonus } from './item-balance'
 import { calculateEffectiveItemPower, sumCoreEquipmentStats } from './item-stats'
@@ -145,6 +146,8 @@ export async function recalculateFullDerivedStats(
       str: true, agi: true, vit: true, end: true,
       int: true, wis: true, luk: true, cha: true,
       prestigeLevel: true,
+      currentHp: true,
+      maxHp: true,
       equipment: {
         where: { isEquipped: true },
         select: {
@@ -216,6 +219,10 @@ export async function recalculateFullDerivedStats(
     where: { id: characterId },
     data: {
       maxHp: derived.maxHp,
+      // The share of health stays when the bar grows or shrinks (fight-hp.ts).
+      ...(character.maxHp !== derived.maxHp
+        ? { currentHp: hpAtNewMax(character.currentHp, character.maxHp, derived.maxHp) }
+        : {}),
       armor: derived.armor,
       magicResist: derived.magicResist,
       gearScore,

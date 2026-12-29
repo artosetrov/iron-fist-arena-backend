@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getMilestoneStatus, checkAndAwardMilestones } from '@/lib/game/milestones'
+import { getMilestoneStatus, checkAndAwardMilestones, freshMilestoneGift } from '@/lib/game/milestones'
 
 /**
- * GET /api/milestones?character_id=xxx
- * Returns all milestones with claim status.
+ * GET /api/milestones?character_id=xxx[&from_level=9]
+ * Returns all milestones with claim status. With `from_level` (the level before
+ * a level-up) also `just_paid`: { gold, gems } that level-up has paid, or null.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -26,9 +27,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Character not found' }, { status: 404 })
     }
 
-    const status = await getMilestoneStatus(prisma, characterId, character.level)
+    const fromLevel = Number(req.nextUrl.searchParams.get('from_level') ?? NaN)
+    const [status, justPaid] = await Promise.all([
+      getMilestoneStatus(prisma, characterId, character.level),
+      Number.isInteger(fromLevel) ? freshMilestoneGift(prisma, characterId, fromLevel, new Date()) : null,
+    ])
 
-    return NextResponse.json(status)
+    return NextResponse.json({ ...status, just_paid: justPaid })
   } catch (error) {
     console.error('milestones GET error:', error)
     return NextResponse.json({ error: 'Internal error' }, { status: 500 })

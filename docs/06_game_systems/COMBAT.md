@@ -379,6 +379,7 @@ and the calibration stay where they are.
 - A fight takes its place in the day when it is opened, so the order the fights are settled in changes nothing. Leaving
   a fight counts the same way.
 - The arena offers a rival whose three are over after the fresh ones of the hero's level range (`/pvp/opponents`).
+- Every step of that list takes the 15 heroes nearest by level (2026-12-28). It used to take the 15 lowest of the range, so a hero of level 10 was offered levels 2 and 3.
 
 ### PvP Rank Tiers (W3.D5 — BAL-05 ladder)
 

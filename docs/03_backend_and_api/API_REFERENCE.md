@@ -43,7 +43,7 @@
 | POST | /pvp/prepare | Yes | Old fights: battle ticket (see *Old fights*) |
 | POST | /pvp/resolve | Yes | Old fights: finalize the ticket's battle |
 | POST | /pvp/fight | Yes | Closed: 410 `GONE` |
-| GET | /pvp/opponents | Yes | Five rivals for the arena; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
+| GET | /pvp/opponents | Yes | Five rivals for the arena, drawn from the 15 nearest by level; whoever can still move the rating today comes first (COMBAT.md, *Rated Fights a Day with One Rival*) |
 | POST | /pvp/revenge/[id] | Yes | Old fights: revenge battle. The app opens a revenge with `/pvp/match/start { revenge_id }` |
 | GET | /pvp/history | Yes | Arena match history; `include_bots=1` adds the starter bots (`npc_…`) |
 | POST | /pvp/match/start | Yes | Interactive Combat v1 — create live match + return initial snapshot |
@@ -347,7 +347,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /leaderboard | Yes | Top 100 |
+| GET | /leaderboard | Yes | Top 100. With `character_id` also `mine`: that hero's place on each board (`rating`, `level`, `gold`), past the hundred too |
 | GET | /leaderboard/search | No | Search characters by name (IP-rate-limited) |
 | GET | /game/init | Yes | Full game state |
 | GET | /me | Yes | Current user |
@@ -424,7 +424,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /milestones | Yes | Milestone progress |
+| GET | /milestones | Yes | Milestone progress. With `from_level` also `just_paid` `{gold, gems}`: what the level-up past it paid in the last 10 minutes, or null |
 | POST | /milestones | Yes | Claim milestone reward |
 
 ## Guild Challenge

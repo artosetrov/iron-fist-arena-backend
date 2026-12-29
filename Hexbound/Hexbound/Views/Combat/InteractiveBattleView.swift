@@ -487,6 +487,17 @@ struct DuelFighterCard: View {
         arched ? PortraitFrameArt.worn(profile?.frame) : nil
     }
 
+    /// The rival's arched portrait stands in the corner under the clock.
+    private var isAtTop: Bool { arched && side == .enemy }
+
+    /// The arched portraits stand at the screen's left edge: words wider than one grow to the
+    /// right, and over the rival they start from his middle. "+1 ◆ Stance" used to run off
+    /// the corner and over the clock (QA 2026-12-28).
+    private var popupStart: Alignment {
+        if isAtTop { return .leading }
+        return arched ? .topLeading : .top
+    }
+
     private var tileShape: AnyShape {
         arched ? AnyShape(DicePortraitArchShape()) : AnyShape(RoundedRectangle(cornerRadius: LayoutConstants.radiusMD))
     }
@@ -557,10 +568,13 @@ struct DuelFighterCard: View {
                     }
                 }
                 // Floating damage / heal popups over the avatar
-                .overlay(alignment: .top) {
-                    ZStack {
+                .overlay(alignment: popupStart) {
+                    ZStack(alignment: arched ? .leading : .center) {
                         ForEach(popups) { popup in
-                            DamagePopupBubble(popup: popup)
+                            DamagePopupBubble(popup: popup, rise: isAtTop ? tileSize * tileAspect * 0.45 : 70)
+                                // As wide as the tile at least, so a number stays in its middle.
+                                .frame(minWidth: arched ? tileSize : nil)
+                                .fixedSize()
                         }
                     }
                     .allowsHitTesting(false)

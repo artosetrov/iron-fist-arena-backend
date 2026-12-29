@@ -201,6 +201,7 @@ export async function GET(req: NextRequest) {
       characters.map(async (char) => {
         let currentHp = char.currentHp
         let currentStamina = char.currentStamina
+        let staminaSince = char.lastStaminaUpdate
         const updates: Record<string, unknown> = {}
 
         try {
@@ -211,6 +212,7 @@ export async function GET(req: NextRequest) {
 
           currentHp = hpResult.hp
           currentStamina = staminaResult.stamina
+          staminaSince = staminaResult.since
 
           if (hpResult.updated) {
             updates.currentHp = hpResult.hp
@@ -218,7 +220,7 @@ export async function GET(req: NextRequest) {
           }
           if (staminaResult.updated) {
             updates.currentStamina = staminaResult.stamina
-            updates.lastStaminaUpdate = now
+            updates.lastStaminaUpdate = staminaResult.since
           }
         } catch (error) {
           console.warn(`list characters regen warning for ${char.id}:`, error)
@@ -236,6 +238,7 @@ export async function GET(req: NextRequest) {
           ...char,
           currentHp,
           currentStamina,
+          lastStaminaUpdate: staminaSince,
           gold: accountGold,
           gems: accountGems,
         }

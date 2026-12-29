@@ -397,7 +397,7 @@ async function handleSend(character: ChallengeActor, body: ChallengeSendBody) {
       where: { id: character.id },
       data: {
         currentStamina: staminaResult.stamina - staminaCost,
-        lastStaminaUpdate: now,
+        lastStaminaUpdate: staminaResult.since,
       },
     })
     return challenge

@@ -65,7 +65,7 @@ struct HeroClassScene: View {
 
     var body: some View {
         if let art {
-            Image(art)
+            Image(decorative: art)
                 .resizable()
                 .scaledToFill()
                 .frame(width: size.width, height: size.height, alignment: .top)

@@ -184,7 +184,7 @@ describe('POST /api/battle-pass/claim/[level]', () => {
     vi.clearAllMocks()
 
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
-    mockCalculateCurrentStamina.mockReturnValue({ stamina: 50, updated: false })
+    mockCalculateCurrentStamina.mockReturnValue({ stamina: 50, updated: false, since: new Date('2026-03-12T00:00:00.000Z') })
     mockGrantRewardEntries.mockResolvedValue({
       gold: 0,
       gems: 0,

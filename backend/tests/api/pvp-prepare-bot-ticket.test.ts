@@ -153,7 +153,7 @@ describe('POST /api/pvp/prepare bot tickets', () => {
     delete process.env.BOT_TICKET_SECRET
 
     mockGetAuthUser.mockResolvedValue({ id: 'user-1' })
-    mockCalculateCurrentStamina.mockResolvedValue({ stamina: 120, updated: false })
+    mockCalculateCurrentStamina.mockResolvedValue({ stamina: 120, updated: false, since: new Date('2026-03-12T00:00:00.000Z') })
     prismaMock.character.findUnique.mockResolvedValue({
       id: 'char-1',
       userId: 'user-1',

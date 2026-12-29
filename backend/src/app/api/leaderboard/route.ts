@@ -10,6 +10,25 @@ import { wearableFrame } from '@/lib/game/portrait-frames'
 
 const LEADERBOARD_CACHE_TTL = 60 * 1000 // 60 seconds
 
+/**
+ * A hero's place on each board, past the hundred the list shows: his pinned row
+ * said "—" to everyone below it, and nobody saw himself climb (QA 2026-12-28).
+ * Equal scores share the better place.
+ */
+async function placesOf(characterId: string) {
+  const hero = await prisma.character.findUnique({
+    where: { id: characterId },
+    select: { pvpRating: true, level: true, user: { select: { gold: true } } },
+  })
+  if (!hero) return null
+  const [rating, level, gold] = await Promise.all([
+    prisma.character.count({ where: { pvpRating: { gt: hero.pvpRating } } }),
+    prisma.character.count({ where: { level: { gt: hero.level } } }),
+    prisma.user.count({ where: { gold: { gt: hero.user.gold } } }),
+  ])
+  return { rating: rating + 1, level: level + 1, gold: gold + 1 }
+}
+
 export async function GET(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
@@ -20,10 +39,16 @@ export async function GET(req: NextRequest) {
     const limitParam = req.nextUrl.searchParams.get('limit')
     const limit = Math.min(Math.max(parseInt(limitParam || '100', 10) || 100, 1), 500)
 
-    // Check cache first — leaderboard is the same for all users
+    // The list is the same for everybody and cached; the asking hero's own places
+    // are his, and are counted beside it.
+    const characterId = req.nextUrl.searchParams.get('character_id')
     const cacheKey = `leaderboard:${limit}`
-    const cached = await cacheGet<object>(cacheKey)
-    if (cached) return NextResponse.json(cached)
+    const [cached, mine] = await Promise.all([
+      cacheGet<object>(cacheKey),
+      // The boards are worth showing without his place.
+      characterId ? placesOf(characterId).catch(() => null) : null,
+    ])
+    if (cached) return NextResponse.json({ ...cached, mine })
 
     const baseSelect = { id: true, characterName: true, class: true, pvpRating: true, level: true, avatar: true, heroHall: true, portraitFrame: true }
 
@@ -104,7 +129,7 @@ export async function GET(req: NextRequest) {
     }
 
     await cacheSet(cacheKey, result, LEADERBOARD_CACHE_TTL)
-    return NextResponse.json(result)
+    return NextResponse.json({ ...result, mine })
   } catch (error) {
     console.error('leaderboard error:', error)
     return NextResponse.json({ error: 'Failed to fetch leaderboard' }, { status: 500 })

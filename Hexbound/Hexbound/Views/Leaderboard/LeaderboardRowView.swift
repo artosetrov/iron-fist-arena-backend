@@ -201,7 +201,7 @@ struct LeaderboardRowView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .monospacedDigit()
-                        .frame(width: (place ?? 0) > 99 ? 38 : 28)
+                        .frame(width: (place ?? 0) > 999 ? 50 : (place ?? 0) > 99 ? 38 : 28)
                 }
 
                 ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
