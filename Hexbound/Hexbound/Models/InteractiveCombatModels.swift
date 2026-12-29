@@ -86,6 +86,8 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let worn: FighterWorn?
     /// `male` / `female`; nil for monsters and old servers.
     let gender: String?
+    /// Whether that player is in the game now; nil for bots and old servers.
+    let isOnline: Bool?
     let maxHp: Int
     let currentHp: Int
 
@@ -93,7 +95,7 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame, heroHall, diceNest, isBot, worn, gender
+        case origin, level, avatar, frame, heroHall, diceNest, isBot, worn, gender, isOnline
         case maxHp
         case currentHp
     }

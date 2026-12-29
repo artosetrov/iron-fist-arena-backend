@@ -45,6 +45,10 @@ The art is 1.06 of the plate's height and stands on its bottom rim, so about 9 p
 Check a new one at 18, 24 and 66 pt before it goes in: it also stands in the hero card's stud, the arena list and the guild's wax seal.
 
 ## The bot's eye (`icon-bot-eye`, 2026-12-29)
-Art: "instead of the word an icon from the lore, He Who Remembers himself plays for him"; of three drawings he took the eye in torn lids and asked for a pupil. It stands where a rival is a bot (`BotEye` in `ForgedKit.swift`); a living player wears no sign.
+Art: "instead of the word an icon from the lore, He Who Remembers himself plays for him"; of three drawings he took the eye in torn lids and asked for a pupil. It stands where a rival is a bot (`RivalEyeIcon` in `ForgedKit.swift`).
 
 Job `b88b35fa-9749-4cd4-93bd-748b20a05dbe` (nano_banana_3), an edit of `74d1e2b4-e887-482c-9811-46cfcfbd934d` on flat green, style reference `race-face-skeleton`. Cut: `scripts/bot_eye_asset.py`. The pupil is large and plain on purpose: a small one with a pale ring (`ed95703f-a96f-4d9c-bbe6-85fa77ecb602`) turns into a highlight at 16 pt. Not taken: a torn-out eyeball (`06de14d7-fc7a-4e07-9b8c-714602fcf806`) and a crowned one (`3dd678a3-43bc-49ee-9fe3-23ebabdc23c3`), both a blue ball when small.
+
+**The living player's eye** (`icon-living-eye`; Art, the same day: "if it is a real player he must have an icon too"). Job `11a237a5-674f-4b20-bfdc-db5e5cee65d3`, an edit of the bot's eye: living skin, white, an orange iris, no blood. Cut: `python3 scripts/bot_eye_asset.py <master.png> living`. Not taken: the same with the grey lids (`680d980e-e50b-4771-9bd5-6f233288dea9`), closer to the bot's when small.
+
+**Shut** (`icon-shut-eye`; Art: "the open and the shut eye can be used as online or not"). Job `d0cb9ab9-7a3f-4854-8958-b939308b73cf`, an edit of the open one, thick lashes. Cut with `shut`. Not taken: thin lashes (`d224f7cc-1bc8-4fbb-8de6-25792e20fca5`), a plain ball of skin when small.

@@ -147,6 +147,8 @@ struct HeroCardFace: View {
     /// A hall the hero wears (`HeroHall` key) stands behind him instead of his
     /// class's room — the room other players see on his card.
     var hall: String? = nil
+    /// A rival who is away: he and his room go grey, his name stays.
+    var eye: RivalEye? = nil
 
     private var size: CGSize {
         CGSize(width: window.width + bleed * 2, height: window.height + bleed * 2)
@@ -157,6 +159,7 @@ struct HeroCardFace: View {
 
         ZStack(alignment: .bottom) {
             HeroClassScene(characterClass: characterClass, size: size, hall: hall)
+                .greyWhenAway(eye)
 
             // Darker edges; no light behind the head (Art, 2026-12-22: no glow).
             EllipticalGradient(
@@ -179,6 +182,7 @@ struct HeroCardFace: View {
             .frame(width: portrait, height: portrait)
             .offset(y: portrait * LayoutConstants.heroFacePortraitDrop)
             .frame(width: size.width, height: size.height, alignment: .bottom)
+            .greyWhenAway(eye)
             .accessibilityHidden(true)
 
             LinearGradient(

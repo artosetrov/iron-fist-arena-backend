@@ -1187,6 +1187,8 @@ struct FighterProfile: Equatable, Sendable {
     var isOutline: Bool { id == "npc_outline" }
     /// No player stands behind him; nil = not a rival of the arena, or an old server.
     var isBot: Bool? = nil
+    var isOnline: Bool? = nil
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
     /// The weapon in his hand and the armour over each zone; nil = nobody knows (monsters).
@@ -1223,6 +1225,7 @@ struct FighterProfile: Equatable, Sendable {
         self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
         self.nest = DiceNest.worn(snapshot.diceNest)
         self.isBot = snapshot.isBot
+        self.isOnline = snapshot.isOnline
         self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
         self.worn = snapshot.worn
         self.isFemale = snapshot.gender == "female"
@@ -1253,6 +1256,7 @@ struct FighterProfile: Equatable, Sendable {
         self.frame = opponent.portraitFrame
         self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
         self.isBot = opponent.isBot
+        self.isOnline = opponent.isOnline
         self.origin = opponent.origin
     }
 }
