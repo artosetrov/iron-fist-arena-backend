@@ -427,12 +427,33 @@ struct WorldLandWindow: View {
 
 // MARK: - Boss sockets
 
-/// Ten sockets, one per boss: beaten ones crossed out in blood, the next one
-/// lit, the rest still in the dark. A tap calls that boss into the window.
+/// The green check of a boss the hero has beaten, now or on a lap before (Art, 2026-12-29:
+/// the dungeons fill up again, a red cross said he was gone for good). Whether he can be
+/// fought is said by his face: in colour he stands, grey he lies until the dungeon refills.
+struct BeatenCheck: View {
+    var side: CGFloat = 16
+
+    var body: some View {
+        GameGlyph("checkmark")
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(DarkFantasyTheme.bgAbyss)
+            .padding(side * 0.2)
+            .frame(width: side, height: side)
+            .background(Circle().fill(DarkFantasyTheme.success))
+            .overlay(Circle().strokeBorder(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Ten sockets, one per boss: a check on the beaten, the next one lit, the rest
+/// still in the dark. A tap calls that boss into the window.
 struct WorldBossRow: View {
     let bosses: [BossInfo]
-    /// Places 1…10, as everywhere in a dungeon.
+    /// Who lies now. Places 1…10, as everywhere in a dungeon.
     let slain: Set<Int>
+    /// Who was ever beaten, those who stand again too: the check stays on them.
+    let beaten: Set<Int>
     /// Up to this place they have been met; the others wait in the dark.
     let met: Int
     let shown: Int
@@ -453,7 +474,7 @@ struct WorldBossRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Boss \(boss.id), \(isKnown ? boss.name : "unknown")")
-                .accessibilityValue(isSlain ? "Beaten" : boss.id <= met ? "Next" : "Waits")
+                .accessibilityValue(isSlain ? "Beaten" : beaten.contains(boss.id) ? "Beaten before, stands again" : boss.id <= met ? "Next" : "Waits")
                 .accessibilityAddTraits(boss.id == shown ? .isSelected : [])
             }
         }
@@ -469,16 +490,15 @@ struct WorldBossRow: View {
                     .saturation(isMet ? 1 : 0)
                     .opacity(isMet ? 1 : DarkFantasyTheme.opacityDense)
             }
-            if isSlain {
-                SlainCross()
-                    .stroke(DarkFantasyTheme.worldSlain, style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
-                    .padding(6)
-            }
         }
         .frame(width: side, height: side)
         .overlay(Circle().strokeBorder(isShown ? DarkFantasyTheme.gold : DarkFantasyTheme.worldSocketRim,
                                        lineWidth: isShown ? 2 : 1))
         .shadow(color: isShown ? DarkFantasyTheme.gold.opacity(0.7) : .clear, radius: 6)
+        // On the rim, off his face.
+        .overlay(alignment: .bottomTrailing) {
+            if isSlain || beaten.contains(boss.id) { BeatenCheck().offset(x: 3, y: 4) }
+        }
     }
 }
 
@@ -590,13 +610,3 @@ extension View {
     }
 }
 
-private struct SlainCross: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        return path
-    }
-}

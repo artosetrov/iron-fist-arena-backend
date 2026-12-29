@@ -131,7 +131,9 @@ struct DungeonInfoSheet: View {
                                          ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
                         lootToken
                     }
-                    DungeonHeads(bosses: dungeon.bosses, state: state(of:), onPick: visit)
+                    DungeonHeads(bosses: dungeon.bosses, state: state(of:),
+                                 // Only a free lap sends the places: all ten have fallen before.
+                                 isBeaten: { slainPlaces != nil || state(of: $0) == .defeated }, onPick: visit)
                 }
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 1, y: 1)
                 .shadow(color: DarkFantasyTheme.livingDark, radius: 8)
@@ -545,16 +547,18 @@ private struct DungeonToken: View {
     }
 }
 
-/// Everyone who waits inside, on one chain: the slain grey under a slash of blood, the
+/// Everyone who waits inside, on one chain: a check on the beaten, the slain grey, the
 /// next one big in gold, those behind him still in the dark. The chain is red-hot as far
 /// as the hero has come. A tap opens that boss's lair.
 private struct DungeonHeads: View {
     let bosses: [BossInfo]
     let state: (BossInfo) -> BossState
+    /// Now or on a lap before.
+    let isBeaten: (BossInfo) -> Bool
     let onPick: (BossInfo) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The blood lands head by head when the page opens.
+    /// The checks land head by head when the page opens.
     @State private var isStruck = false
 
     private static let head: CGFloat = 32
@@ -617,15 +621,11 @@ private struct DungeonHeads: View {
                 Circle().strokeBorder(isNext ? DarkFantasyTheme.worldLine : DarkFantasyTheme.worldSocketRim, lineWidth: 2)
             }
             .shadow(color: isNext ? DarkFantasyTheme.worldLine.opacity(0.8) : .clear, radius: 6)
-            .overlay {
-                if state == .defeated {
-                    Image(decorative: "fx-blood-mark-2")
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: Self.head, height: Self.head)
-                        .opacity(isStruck ? 0.9 : 0)
-                        .offset(x: isStruck ? 0 : 6, y: isStruck ? 0 : -6)
+            .overlay(alignment: .bottomTrailing) {
+                if isBeaten(boss) {
+                    BeatenCheck()
+                        .opacity(isStruck ? 1 : 0)
+                        .offset(x: isStruck ? 3 : 9, y: isStruck ? 4 : -2)
                         .animation(reduceMotion ? nil : MotionConstants.snappy.delay(0.3 + Double(boss.id) * MotionConstants.cardStagger),
                                    value: isStruck)
                 }
@@ -635,7 +635,7 @@ private struct DungeonHeads: View {
     private func spoken(_ boss: BossInfo) -> String {
         switch state(boss) {
         case .defeated: "slain"
-        case .current: "waits for you"
+        case .current: isBeaten(boss) ? "beaten before, stands again" : "waits for you"
         case .locked: "not reached yet"
         }
     }

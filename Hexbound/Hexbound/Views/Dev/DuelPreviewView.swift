@@ -32,6 +32,7 @@ import SwiftUI
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
 /// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
+/// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
@@ -67,6 +68,7 @@ struct DuelPreviewView: View {
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
     @State private var bookPage: String?
+    @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
 
     var body: some View {
@@ -111,6 +113,7 @@ struct DuelPreviewView: View {
             if let hook { hookScreen(hook).id(hook) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
             if let title { titleScreen(title).id(title.name) }
@@ -157,6 +160,14 @@ struct DuelPreviewView: View {
                     await Self.lateScreen("icons \(page + 1)")
                 }
                 return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("bosses") {
+                for page in 0..<4 {
+                    bossMarks = page
+                    await wait(5)
+                    await hold("bosses \(page)")
+                }
+                return stop("end")
             }
             if Self.scenes.contains("owners") {
                 for page in 0..<4 {
@@ -918,6 +929,36 @@ struct DuelPreviewView: View {
             return []
         }
     }()
+
+    // MARK: Who of the bosses is beaten
+
+    /// The row on the first lap, all down, half of them risen; then the dungeon's page on both laps.
+    @ViewBuilder
+    private func bossMarksScreen(_ page: Int) -> some View {
+        let dungeon = DungeonInfo.trainingCamp, all = Set(1...dungeon.totalBosses)
+        switch page {
+        case 0:
+            let rows: [(String, Set<Int>, Set<Int>, Int, Int)] = [
+                ("First lap, two beaten", [1, 2], [1, 2], 3, 3),
+                ("First lap, a beaten one looked at", [1, 2, 3, 4], [1, 2, 3, 4], 5, 2),
+                ("All beaten", all, all, 10, 10),
+                ("Refilled", [], all, 10, 1),
+                ("Refilled, three beaten again", [2, 5, 9], all, 10, 1),
+            ]
+            VStack(alignment: .leading, spacing: LayoutConstants.spaceMD) {
+                ForEach(rows, id: \.0) { row in
+                    Text(row.0).font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textSecondary)
+                    WorldBossRow(bosses: dungeon.bosses, slain: row.1, beaten: row.2, met: row.3, shown: row.4) { _ in }
+                }
+            }
+            .padding(LayoutConstants.spaceMD)
+            .forgedPanel()
+            .padding(.horizontal, LayoutConstants.screenPadding)
+        case 1: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3)
+        case 2: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 10)
+        default: DungeonInfoSheet(dungeon: dungeon, defeatedCount: 3, slainPlaces: [2, 5, 9])
+        }
+    }
 
     // MARK: Bot or player
 

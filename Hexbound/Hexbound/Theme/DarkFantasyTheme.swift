@@ -1267,7 +1267,6 @@ extension DarkFantasyTheme {
     static let worldCleared = Color(hex: 0x9BD07A)
     static let worldSocket = Color(hex: 0x1B1815)
     static let worldSocketRim = Color(hex: 0x4A4238)
-    static let worldSlain = Color(hex: 0xC2281F)
     static let worldLantern = Color(hex: 0xFFAA46)
 
     static let worldName = Font.custom(displayFace, size: 36)
