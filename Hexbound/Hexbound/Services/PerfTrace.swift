@@ -104,15 +104,6 @@ final class PerfTrace: NSObject {
         runs[span]?.arriveRequested = true
     }
 
-    /// A piece of work that held the main thread, timed by whoever did it:
-    ///
-    ///     [perf] tableWarmUp: 212 ms
-    func note(_ name: String, seconds: CFTimeInterval) {
-        let ms = Int((seconds * 1000).rounded())
-        signposter.emitEvent("held", "\(name, privacy: .public) \(ms) ms")
-        logger.notice("[perf] \(name, privacy: .public): \(ms) ms")
-    }
-
     func arriveAtHub() {
         arrive(.launch)
         arrive(.forgeToHub)

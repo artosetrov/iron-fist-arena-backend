@@ -12,8 +12,8 @@ final class CityStage {
     /// Pt per city unit at zoom 1: the painting is as tall as the screen.
     fileprivate(set) var unit: CGFloat = 0
     fileprivate(set) var zoom: CGFloat = 1
-    /// The arena on screen while the tutorial points at it.
-    fileprivate(set) var arenaFrame: CGRect?
+    /// The building the tutorial points at, on screen.
+    fileprivate(set) var guideFrame: CGRect?
     /// A resident is being talked to: the hub's HUD steps aside.
     var isTalking = false
 
@@ -22,7 +22,8 @@ final class CityStage {
     @ObservationIgnored var isStill = false
     /// A screen lies over the hub: nothing moves under it.
     @ObservationIgnored var isPaused = false { didSet { if isPaused != oldValue { driver?.pauseChanged() } } }
-    @ObservationIgnored var marksArena = false
+    /// The same building in city units; nil = the tutorial points at none.
+    @ObservationIgnored var guideBox: CGRect?
     @ObservationIgnored var onTouch: () -> Void = {}
     @ObservationIgnored var onStrike: () -> Void = {}
     /// The strike that has just hit showed him awake (`Omen`).
@@ -324,7 +325,7 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
             frameStep += step
         }
         advanceTrip(now: now)
-        markArena()
+        markGuide()
         // Fires and rain run well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
         let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
@@ -426,16 +427,15 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         if k >= 1 { self.trip = nil }
     }
 
-    private func markArena() {
+    private func markGuide() {
         var next: CGRect?
-        if stage.marksArena, trip == nil {
+        if let box = stage.guideBox, trip == nil {
             let camera = camera
-            let box = CityMap.arena
             next = CGRect(x: ((box.minX - camera.center.x) * camera.zoom + scroll.bounds.width / 2).rounded(),
                           y: ((box.minY - camera.center.y) * camera.zoom + scroll.bounds.height / 2).rounded(),
                           width: (box.width * camera.zoom).rounded(), height: (box.height * camera.zoom).rounded())
         }
-        if stage.arenaFrame != next { stage.arenaFrame = next }
+        if stage.guideFrame != next { stage.guideFrame = next }
     }
 
     // MARK: Touch

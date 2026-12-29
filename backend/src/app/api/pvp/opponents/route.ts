@@ -1,4 +1,5 @@
-import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { rivalEye, RIVAL_EYE } from '@/lib/game/arena-bots'
+import { markActive } from '@/lib/game/mark-active'
 import { shownHall } from '@/lib/game/hero-halls'
 import { wearableFrame } from '@/lib/game/portrait-frames'
 import { NextRequest, NextResponse } from 'next/server'
@@ -59,6 +60,8 @@ export async function GET(req: NextRequest) {
     const minGear = Math.max(0, Math.floor(playerGearScore * (1 - GEAR_SCORE_TOLERANCE)))
     const maxGear = Math.ceil(playerGearScore * (1 + GEAR_SCORE_TOLERANCE)) + 10
 
+    markActive(characterId)
+
     // Rating range: ±200 ELO
     const playerRating = character.pvpRating ?? 1000
     const minRating = Math.max(0, playerRating - RATING_RANGE)
@@ -89,7 +92,7 @@ export async function GET(req: NextRequest) {
       int: true,
       wis: true,
       luk: true,
-      ...OWNER_KIND,
+      ...RIVAL_EYE,
     } as const
 
     // The nearest by level, half from below and half from above. The phases used
@@ -167,8 +170,8 @@ export async function GET(req: NextRequest) {
       }))
       .sort((a, b) => queue(a) - queue(b) || a.levelDiff - b.levelDiff || a.ratingDiff - b.ratingDiff || a.gearDiff - b.gearDiff)
       .slice(0, MAX_OPPONENTS)
-      // Whose account it is stays on the server: undefined is not sent.
-      .map((opp) => ({ ...opp, userId: undefined, user: undefined, isBot: isBotAccount(opp.user) }))
+      // Whose account it is and when he was here stay on the server: undefined is not sent.
+      .map((opp) => ({ ...opp, userId: undefined, user: undefined, lastActiveAt: undefined, lastPlayed: undefined, ...rivalEye(opp) }))
 
     // --- NPC Bot injection ---
     // Two independent reasons we mix in bots:

@@ -31,6 +31,7 @@
     "sim:loot": "tsx scripts/simulate-loot.ts",
     "sim:courage": "COURAGE_LAB=1 vitest run tests/lab/courage-lab.test.ts",
     "sim:bosses": "BOSS_LAB=1 vitest run tests/lab/boss-lab.test.ts",
+    "sim:live": "LIVE_SOAK=20000 vitest run tests/lab/live-soak.test.ts",
     "test:economy-sim": "vitest run tests/economy/sink-ratio.test.ts"
   },
   "dependencies": {

@@ -13,6 +13,12 @@
 //    both strikes, runes) → next round's dice tumble in.
 //  The server is authoritative for every number; this VM only animates.
 //
+//  Live duel (LIVE_DUELS.md): a challenge or a friend's duel whose rival is in
+//  the game is fought by both players. The same flow, three calls swapped:
+//  the table is read from /pvp/live/state (or joined), a die change goes to
+//  /pvp/live/act, FIGHT to /pvp/live/lock, and the round comes when both have
+//  said it. Before round 1 the curtain stays shut until the rival sits down.
+//
 //  3D table (DICE_3D_THROW.md): when the screen shows DiceTableScene the
 //  dice are thrown by the player at round start, rerolls hop, set faces turn
 //  over and strikes lunge on the table — the same server faces, just staged
@@ -56,8 +62,10 @@ final class DiceBattleViewModel {
         enum Stage: Equatable { case up, clang, broken, gone }
         let id = UUID()
         let side: DuelSide
-        /// The class emblem for the zone the guard die covers.
-        let emblem: String
+        /// What covers the zone the guard die shows.
+        let cover: GuardCover
+        /// The shield of the defender's class.
+        let art: GuardShieldArt
         var stage: Stage
     }
 
@@ -151,6 +159,8 @@ final class DiceBattleViewModel {
     var playerFocus: Int = 0
     var enemyFocus: Int = 0
     var focusMax: Int = 5
+    /// Focus won with every socket already taken, counted per side: the full row flares.
+    private(set) var focusBrims: [DuelSide: Int] = [:]
 
     var chipP = Chip(text: "—", style: .wait)
     var chipO = Chip(text: "—", style: .wait)
@@ -237,6 +247,40 @@ final class DiceBattleViewModel {
     /// Falls back to the table when Metal can't draw it.
     var lairDuel: Bool
 
+    // MARK: Live duel
+
+    /// The chairs and the clocks as the server last told them; nil = the duel is
+    /// fought against the server's hand.
+    private(set) var live: LiveStatus?
+    /// What the shut curtain waits for.
+    enum LiveWait: Equatable {
+        /// I called somebody out: his answer.
+        case answer
+        /// My table is open: the rival sitting down at it.
+        case rival
+    }
+    private(set) var liveWait: LiveWait?
+    /// My call was taken up: I am sitting down at its table.
+    private(set) var callAnswered = false
+    /// When that wait runs out, by this device's clock, and how long it is in all.
+    private(set) var liveWaitEnds: Date?
+    private(set) var liveWaitSpan: Double = 30
+    /// The rival has said FIGHT this round and waits for me.
+    private(set) var rivalReady = false
+    /// I have said FIGHT and the rival has not yet.
+    private(set) var awaitingRival = false
+    /// Why the screen closes without a fight ("No answer", "Too late"): told on
+    /// the ribbon in place of "Match failed".
+    struct ExitNote: Equatable {
+        let title: String
+        let subtitle: String
+    }
+    private(set) var exitNote: ExitNote?
+    /// The shadow's coming has been told.
+    @ObservationIgnored private var shadowTold = false
+    /// The player stopped waiting for an answer.
+    @ObservationIgnored private var leftTheCall = false
+
     var finalCombatData: CombatData?
     /// A nest fell out of the boss: `NestDropView` holds the way out until it is answered.
     private(set) var nestDrop: DiceNestWon?
@@ -258,6 +302,9 @@ final class DiceBattleViewModel {
     var damagePopups: [DamagePopup] = []
     /// Duel on the full 3D table: strikes fly into the portraits.
     var strikeShield: StrikeShield?
+    /// The striker's own weapon over their portrait, and the mage's bolt on its way.
+    var strikeWeapon: StrikeWeapon?
+    var strikeBolt: StrikeBolt?
     /// What is landing on the portraits right now (each drops itself when it is over).
     var splats: [Splat] = []
     /// What the blows have left on each portrait: the last three marks.
@@ -280,6 +327,13 @@ final class DiceBattleViewModel {
     private var matchId: String = ""
     /// Debug builds: the fight opens on this roll, no server asked (`DuelPreviewView`).
     @ObservationIgnored var previewMatch: DiceMatchView?
+    /// …and before it the curtain waits as in a live duel, until `previewArrive()`.
+    @ObservationIgnored var previewWait: LiveWait?
+    @ObservationIgnored private var previewArrived = false
+    /// Pictures only: the awaited one sits down.
+    func previewArrive() { previewArrived = true }
+    /// Pictures only: the rival has said FIGHT and waits (the ribbon's RIVAL READY).
+    func previewRivalReady() { rivalReady = true }
     private let appState: AppState
     private let attackerCharacterId: String
     private let defenderCharacterId: String
@@ -296,7 +350,11 @@ final class DiceBattleViewModel {
     let deedSessionId: String?
     /// Today's free rematch: the match just lost by a hair (server-checked).
     let rematchOf: String?
+    /// A live duel this screen did not open itself: a table that keeps my chair,
+    /// or a challenge I sent and wait on.
+    let liveEntry: LiveDuelEntry?
     private var timerTask: Task<Void, Never>?
+    private var liveWatchTask: Task<Void, Never>?
     private var flowTask: Task<Void, Never>?
     private var completeTask: Task<Void, Never>?
 
@@ -314,6 +372,7 @@ final class DiceBattleViewModel {
          friendCode: String? = nil,
          deedSessionId: String? = nil,
          rematchOf: String? = nil,
+         liveEntry: LiveDuelEntry? = nil,
          attackerProfile: FighterProfile?,
          defenderProfile: FighterProfile?) {
         self.appState = appState
@@ -326,6 +385,7 @@ final class DiceBattleViewModel {
         self.friendCode = friendCode
         self.deedSessionId = deedSessionId
         self.rematchOf = rematchOf
+        self.liveEntry = liveEntry
         self.attackerProfile = attackerProfile
         self.defenderProfile = defenderProfile
         self.playerHp = attackerMaxHp
@@ -379,9 +439,45 @@ final class DiceBattleViewModel {
     var fightsMonster: Bool { opponentType != .pvp && opponentType != .bot }
 
     /// A turn against another player's hero is timed. Never in a lesson, and never
-    /// with VoiceOver: the window can't be read out in fifteen seconds.
+    /// with VoiceOver: the window can't be read out in fifteen seconds. A live
+    /// duel is always timed: somebody is waiting, and the server's own clock runs.
     private var runsClock: Bool {
-        opponentType == .pvp && choosing && !GuideManager.shared.isRunning && !UIAccessibility.isVoiceOverRunning
+        guard opponentType == .pvp, choosing, !GuideManager.shared.isRunning else { return false }
+        return isLive || !UIAccessibility.isVoiceOverRunning
+    }
+
+    /// A turn's length. VoiceOver gets the most a live round's server clock leaves room for.
+    private var choiceSeconds: Double {
+        isLive && UIAccessibility.isVoiceOverRunning ? 25 : MotionConstants.choiceClock
+    }
+
+    // MARK: Live duel, read
+
+    /// Both players throw for themselves (or the far seat's shadow does, once he is gone).
+    var isLive: Bool { live != nil }
+    /// The server throws for the far seat: he never came, said no, or went away.
+    var foughtByShadow: Bool { live?.shadow != nil }
+    /// I sat down at somebody's table: leaving it loses nothing by itself, my shadow fights on.
+    var sitsAtFarSeat: Bool { live?.seat == "o" }
+    /// Nothing is at stake in this duel.
+    var isUnrated: Bool {
+        if friendCode != nil || deedSessionId != nil { return true }
+        if case .join(_, let isFriendly)? = liveEntry { return isFriendly }
+        return false
+    }
+    /// A challenge or a friend's duel: the server may keep a chair for the rival.
+    private var mayBeLive: Bool { liveEntry != nil || challengeId != nil || friendCode != nil }
+    /// The curtain stays shut: somebody is awaited, or the server has not yet said
+    /// whether this duel is a live one.
+    var curtainHolds: Bool {
+        if liveWait != nil { return true }
+        guard mayBeLive, case .intro = phase else { return false }
+        return match == nil
+    }
+    /// What is left of the wait at the curtain, 0…1.
+    func liveWaitFraction(at now: Date = Date()) -> Double {
+        guard let liveWaitEnds, liveWaitSpan > 0 else { return 0 }
+        return max(0, min(1, liveWaitEnds.timeIntervalSince(now) / liveWaitSpan))
     }
 
     func choiceLock(_ kind: DiceKind) -> ChoiceLock? {
@@ -571,7 +667,8 @@ final class DiceBattleViewModel {
 
     /// The thin "Connecting" pill: only while the first answer is overdue.
     var showsConnecting: Bool {
-        guard case .intro = phase else { return false }
+        // Waiting for somebody's answer is not a slow server: the wait says so itself.
+        guard case .intro = phase, liveWait == nil else { return false }
         return match == nil && slowStart
     }
 
@@ -579,6 +676,7 @@ final class DiceBattleViewModel {
         timerTask?.cancel()
         flowTask?.cancel()
         completeTask?.cancel()
+        liveWatchTask?.cancel()
         stands?.clear()
         // The fight is left while a nest lies on the screen: nobody will answer it.
         nestDrop = nil
@@ -591,6 +689,22 @@ final class DiceBattleViewModel {
         #if DEBUG
         if let previewMatch {
             matchId = "preview"
+            if let previewWait {
+                // The curtain waits as it does for a live duel; the fuse stands at
+                // its middle for as long as the picture takes.
+                liveWait = previewWait
+                liveWaitSpan = previewWait == .answer ? Self.ringSeconds : 30
+                while !previewArrived, !Task.isCancelled {
+                    liveWaitEnds = Date().addingTimeInterval(liveWaitSpan * 0.6)
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                liveWait = nil
+                liveWaitEnds = nil
+                let status = LiveStatus(seat: "p", joined: true, shadow: nil, locked: false, rivalLocked: false,
+                                        roundMs: 45_000, joinMs: nil, over: nil)
+                live = status
+                seated(status)
+            }
             apply(previewMatch, syncHp: true)
             await waitForTable()
             await table?.prepareFaces({ faceRunes($0) }, look: { diceLook($0) })
@@ -600,6 +714,10 @@ final class DiceBattleViewModel {
             return
         }
         #endif
+        if let liveEntry {
+            await performLiveStart(liveEntry)
+            return
+        }
         let body = InteractiveMatchStartRequest(
             characterId: attackerCharacterId,
             opponentId: defenderCharacterId,
@@ -609,11 +727,13 @@ final class DiceBattleViewModel {
             challengeId: challengeId,
             friendCode: friendCode,
             deedSessionId: deedSessionId,
-            rematchOf: rematchOf
+            rematchOf: rematchOf,
+            // A chair for the rival, if he is in the game: the server decides.
+            live: challengeId != nil || friendCode != nil ? true : nil
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
-            guard let dice = res.dice else {
+            guard res.dice != nil else {
                 phase = .error(message: "This server doesn't run dice combat yet")
                 return
             }
@@ -624,19 +744,7 @@ final class DiceBattleViewModel {
                 _ = try? await APIClient.shared.post(APIEndpoints.pvpMatchForfeit, body: ForfeitRequest(matchId: id)) as ForfeitResponse
                 return
             }
-            attackerProfile = FighterProfile(snapshot: res.attacker)
-            defenderProfile = FighterProfile(snapshot: res.defender)
-            tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
-                                            defenderClass: defenderProfile?.characterClass)
-            runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
-            apply(dice, syncHp: true)
-            await waitForTable()
-            // The match id seeds the dice skins: redraw before the first throw,
-            // so the dice waiting in the trays already wear this match's look.
-            await table?.prepareFaces({ faceRunes($0) }, look: { diceLook($0) })
-            table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
-            await rollIn(dice.roll)
-            beginDecide()
+            await open(res)
         } catch let APIError.clientError(409, _, body)
                     where opponentType == .descent && (body?["code"] as? String) == "DESCENT_SETTLE" {
             // This fight's duel already ended but never went back into the run
@@ -659,6 +767,259 @@ final class DiceBattleViewModel {
         } catch {
             phase = .error(message: (error as? APIError)?.errorDescription ?? "Failed to start match")
         }
+    }
+
+    /// The table is on the screen: both fighters, the dice of round 1, and, in a
+    /// live duel that still keeps a chair, the wait for whoever is called to it.
+    private func open(_ res: DiceMatchStartResponse) async {
+        guard let dice = res.dice else { return }
+        attackerProfile = FighterProfile(snapshot: res.attacker)
+        defenderProfile = FighterProfile(snapshot: res.defender)
+        res.attacker.worn?.prefetch()
+        res.defender.worn?.prefetch()
+        tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
+                                        defenderClass: defenderProfile?.characterClass)
+        runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        if liveWait == .answer {
+            liveWait = nil
+            liveWaitEnds = nil
+        }
+        // Before `apply`: the curtain reads both, and must not part between them.
+        if let status = res.live, status.awaitsRival {
+            liveWait = .rival
+            liveWaitSpan = max(1, Double(status.joinMs ?? 30_000) / 1000)
+            liveWaitEnds = Date().addingTimeInterval(liveWaitSpan)
+        }
+        live = res.live
+        apply(dice, syncHp: true)
+        await waitForTable()
+        // The match id seeds the dice skins: redraw before the first throw,
+        // so the dice waiting in the trays already wear this match's look.
+        await table?.prepareFaces({ faceRunes($0) }, look: { diceLook($0) })
+        table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
+        if liveWait == .rival {
+            guard await waitForRival() else { return }
+        } else if let status = res.live {
+            seated(status)
+        }
+        guard let first = match else { return }
+        await rollIn(first.roll)
+        beginDecide()
+    }
+
+    // MARK: - Live duel: the way to the table
+
+    /// A table somebody else opened: wait for the answer to my call if I sent
+    /// one, then sit down.
+    private func performLiveStart(_ entry: LiveDuelEntry) async {
+        let tableId: String
+        switch entry {
+        case .join(let id, _):
+            tableId = id
+        case .call(let challengeId):
+            guard let id = await waitForAnswer(challengeId) else { return }
+            tableId = id
+        }
+        do {
+            let res: DiceMatchStartResponse = try await APIClient.shared.post(
+                APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId))
+            guard res.dice != nil, res.live != nil else {
+                leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                return
+            }
+            matchId = res.matchId
+            if leftTheCall || forfeiting {
+                // Walked away while sitting down: the shadow has the chair.
+                _ = try? await APIClient.shared.post(
+                    APIEndpoints.pvpLiveLeave, body: LiveMatchRequest(matchId: tableId)) as LiveLeaveResponse
+                return
+            }
+            await open(res)
+        } catch let APIError.clientError(status, _, _) where status == 409 || status == 400 {
+            // Too late, or the duel was opened by an app that knows no live tables:
+            // my shadow has fought it, or is fighting it now.
+            leave(with: ExitNote(title: "Too Late",
+                                 subtitle: "\(enemyName) is fighting your shadow. The result will come by mail."))
+        } catch let APIError.clientError(status, _, _) where status == 404 {
+            leave(with: ExitNote(title: "The Duel Is Gone", subtitle: "Call \(enemyName) out again"))
+        } catch {
+            phase = .error(message: (error as? APIError)?.errorDescription ?? "Couldn't reach the table")
+        }
+    }
+
+    /// Closes the screen with a line on the ribbon that is not "Match failed".
+    private func leave(with note: ExitNote) {
+        exitNote = note
+        phase = .error(message: note.title)
+    }
+
+    /// How long a call rings (the server's RING_MS).
+    private static let ringSeconds: Double = 45
+
+    /// I called somebody out: ask about the challenge until it is taken up, turned
+    /// down or stops ringing. The asking itself keeps me "in the game" for him.
+    /// Returns the duel it opened.
+    private func waitForAnswer(_ challengeId: String) async -> String? {
+        liveWait = .answer
+        liveWaitSpan = Self.ringSeconds
+        let ends = Date().addingTimeInterval(Self.ringSeconds)
+        liveWaitEnds = ends
+        SFXManager.shared.play(.warDrums)
+        while !Task.isCancelled, !leftTheCall {
+            let answer = try? await APIClient.shared.post(
+                APIEndpoints.pvpLivePresence,
+                body: LivePresenceRequest(characterId: attackerCharacterId, watchChallenge: challengeId)
+            ) as LivePresenceResponse
+            if Task.isCancelled || leftTheCall { return nil }
+            if let watch = answer?.watch {
+                switch watch.status {
+                case "pending":
+                    break
+                case "accepted", "completed":
+                    if let tableId = watch.matchId {
+                        // The words stay up while I sit down (`open` takes them away).
+                        callAnswered = true
+                        liveWaitEnds = nil
+                        HapticManager.success()
+                        return tableId
+                    }
+                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    return nil
+                default:
+                    leave(with: ExitNote(title: "\(enemyName) Said No", subtitle: "The challenge is closed"))
+                    return nil
+                }
+            }
+            if Date() >= ends {
+                leave(with: ExitNote(title: "No Answer",
+                                     subtitle: "\(enemyName) has 24 hours to take your challenge"))
+                return nil
+            }
+            try? await Task.sleep(for: .milliseconds(1_500))
+        }
+        return nil
+    }
+
+    /// My table is open and keeps a chair: ask until the rival sits down or his
+    /// shadow does (he said no, or the chair's time ran out on the server).
+    private func waitForRival() async -> Bool {
+        SFXManager.shared.play(.warDrums)
+        var failures = 0
+        while !Task.isCancelled, !forfeiting {
+            try? await Task.sleep(for: .milliseconds(1_000))
+            if Task.isCancelled || forfeiting { return false }
+            do {
+                let table: DiceMatchStartResponse = try await APIClient.shared.get(
+                    APIEndpoints.pvpLiveState, params: ["match_id": matchId])
+                failures = 0
+                guard let status = table.live else { continue }
+                live = status
+                if status.over != nil {
+                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    return false
+                }
+                guard !status.awaitsRival else { continue }
+                if let dice = table.dice { apply(dice, syncHp: true) }
+                liveWait = nil
+                liveWaitEnds = nil
+                seated(status)
+                return true
+            } catch {
+                failures += 1
+                if failures >= 12 {
+                    phase = .error(message: (error as? APIError)?.errorDescription ?? "Lost the table")
+                    return false
+                }
+            }
+        }
+        return false
+    }
+
+    /// The owner stops waiting: the rival's shadow takes the chair now.
+    func fightTheShadow() {
+        guard liveWait == .rival, !matchId.isEmpty else { return }
+        HapticManager.medium()
+        let id = matchId
+        Task { @MainActor in
+            // The wait's own asking sees the shadow sit down and parts the curtain.
+            _ = try? await APIClient.shared.post(
+                APIEndpoints.pvpLiveSolo, body: LiveMatchRequest(matchId: id)) as DiceMatchStartResponse
+        }
+    }
+
+    /// The caller stops waiting for an answer. The challenge stays a letter.
+    func stopCalling() {
+        guard liveWait == .answer, !leftTheCall, !callAnswered else { return }
+        leftTheCall = true
+        flowTask?.cancel()
+        leave(with: ExitNote(title: "Challenge Sent",
+                             subtitle: "\(enemyName) has 24 hours to take it"))
+    }
+
+    /// Everybody who will fight is at the table: say who came.
+    private func seated(_ status: LiveStatus) {
+        if status.shadow != nil {
+            shadowTold = true
+            banner = Banner(title: "A Shadow Sits Down",
+                            subtitle: status.shadow == "declined" ? "\(enemyName) said not now" : "\(enemyName) did not come")
+            HapticManager.medium()
+        } else {
+            SFXManager.shared.play(.gongHit)
+            HapticManager.heavy()
+            AccessibilityNotification.Announcement("\(enemyName) is at the table").post()
+        }
+    }
+
+    /// The server's word on the chairs, taken with every answer of a live duel.
+    private func take(_ status: LiveStatus?) {
+        guard let status else { return }
+        let before = live
+        live = status
+        let ready = status.rivalLocked && !status.locked && status.shadow == nil && status.over == nil
+        if ready, !rivalReady {
+            HapticManager.light()
+            AccessibilityNotification.Announcement("\(enemyName) is ready").post()
+        }
+        rivalReady = ready
+        if status.shadow != nil, before?.shadow == nil, !shadowTold {
+            shadowTold = true
+            banner = Banner(title: "\(enemyName) Left", subtitle: "A shadow fights on in their place")
+            HapticManager.medium()
+        }
+    }
+
+    /// While I choose, ask what the rival is doing: "ready" lights up when he has
+    /// said FIGHT, and a round the server's clock fought without me is played.
+    private func startLiveWatch() {
+        liveWatchTask?.cancel()
+        liveWatchTask = nil
+        guard let live, live.shadow == nil, live.over == nil, !matchId.isEmpty else { return }
+        let watched = round
+        let id = matchId
+        liveWatchTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(1_500))
+                guard let self, !Task.isCancelled, self.round == watched else { return }
+                guard self.phase.isDeciding else { continue }
+                guard let answer = try? await APIClient.shared.get(
+                    APIEndpoints.pvpLiveRound, params: ["match_id": id, "round": String(watched)]
+                ) as LiveRoundResponse else { continue }
+                guard !Task.isCancelled, self.round == watched, self.phase.isDeciding else { continue }
+                self.take(answer.live)
+                if answer.resolved {
+                    // Its time ran out on the server: the round is fought as it stood.
+                    self.pick = nil
+                    self.fight()
+                    return
+                }
+            }
+        }
+    }
+
+    private func stopLiveWatch() {
+        liveWatchTask?.cancel()
+        liveWatchTask = nil
+        rivalReady = false
     }
 
     private func apply(_ m: DiceMatchView, syncHp: Bool) {
@@ -771,6 +1132,11 @@ final class DiceBattleViewModel {
         timeRemaining = windowSeconds
         phase = .decide
         PerfTrace.shared.arrive(.fightOpen)
+        if isLive {
+            awaitingRival = false
+            rivalReady = live?.rivalLocked == true && !foughtByShadow
+            startLiveWatch()
+        }
         if autoMode {
             startTimer()
             runAuto()
@@ -814,7 +1180,7 @@ final class DiceBattleViewModel {
         timerTask?.cancel()
         timerTask = nil
         countdown = nil
-        timeRemaining = autoMode ? windowSeconds : MotionConstants.choiceClock
+        timeRemaining = autoMode ? windowSeconds : choiceSeconds
         guard autoMode || runsClock else { return }
         timerTask = Task { [weak self] in
             while let self, self.timeRemaining > 0 {
@@ -1010,10 +1376,12 @@ final class DiceBattleViewModel {
                 self.tumbling.insert(slot)
             }
             do {
+                // Live: the change is mine alone until the clash, the rival sees it there.
                 let res: DiceActResponse = try await APIClient.shared.post(
-                    APIEndpoints.pvpDiceAct,
+                    self.isLive ? APIEndpoints.pvpLiveAct : APIEndpoints.pvpDiceAct,
                     body: DiceActRequest(matchId: self.matchId, round: self.round, action: action)
                 )
+                self.take(res.live)
                 self.stats.spent += action.type == "reroll" ? self.rerollCost : self.setFaceCost
                 let newFace = action.die == "a" ? res.dice.roll.p.a : res.dice.roll.p.d
                 if let table {
@@ -1083,6 +1451,7 @@ final class DiceBattleViewModel {
             return
         }
         stopTimer()
+        stopLiveWatch()
         timeRemaining = 0
         phase = .busy
         hint = ""
@@ -1102,6 +1471,7 @@ final class DiceBattleViewModel {
         guard phase.isDeciding, !matchId.isEmpty else { return }
         phase = .busy
         stopTimer()
+        stopLiveWatch()
         let slot: Slot = action.die == "a" ? .pa : .pd
         let kind: DiceKind = action.die == "a" ? .attack : .guardDie
         let rolled = self.face(slot) ?? 0
@@ -1110,7 +1480,7 @@ final class DiceBattleViewModel {
         let request = DiceResolveRequest(matchId: matchId, round: round, action: action)
         flowTask = Task { [weak self] in
             guard let self else { return }
-            async let answer = Self.resolveOutcome(request)
+            async let answer = self.outcome(of: request)
             let table = self.table
             if let table {
                 await table.setFace(slot, face: face)
@@ -1151,6 +1521,7 @@ final class DiceBattleViewModel {
                     self.choiceNote = Self.message(for: error, kind: kind)
                     if !self.autoMode { self.choosing = true }
                     self.resumeTimer()
+                    if self.isLive { self.startLiveWatch() }
                     HapticManager.error()
                     return
                 }
@@ -1176,9 +1547,62 @@ final class DiceBattleViewModel {
     }
 
     private func performResolve() async {
-        switch await Self.resolveOutcome(DiceResolveRequest(matchId: matchId, round: round)) {
+        switch await outcome(of: DiceResolveRequest(matchId: matchId, round: round)) {
         case .success(let res): await continueRound(res)
         case .failure(let error): await recoverRound(from: error)
+        }
+    }
+
+    /// The clash: fought by the server at once, or, in a live duel, when the
+    /// rival has said FIGHT too.
+    private func outcome(of request: DiceResolveRequest) async -> Result<DiceResolveResponse, Error> {
+        guard isLive else { return await Self.resolveOutcome(request) }
+        return await liveOutcome(of: request)
+    }
+
+    /// FIGHT in a live duel. Said once; then the round is asked for until both
+    /// have said it or the round's time is up on the server.
+    private func liveOutcome(of request: DiceResolveRequest) async -> Result<DiceResolveResponse, Error> {
+        defer {
+            if awaitingRival { hint = "" }
+            awaitingRival = false
+        }
+        do {
+            let lock = LiveLockRequest(matchId: request.matchId, round: request.round, action: request.action)
+            var answer: LiveRoundResponse = try await Self.withNetworkRetry { () async throws -> LiveRoundResponse in
+                try await APIClient.shared.post(APIEndpoints.pvpLiveLock, body: lock)
+            }
+            take(answer.live)
+            var failures = 0
+            while !answer.resolved {
+                if !awaitingRival {
+                    awaitingRival = true
+                    hint = "\(enemyName) is still choosing"
+                }
+                try? await Task.sleep(for: .milliseconds(800))
+                if Task.isCancelled { return .failure(CancellationError()) }
+                do {
+                    answer = try await APIClient.shared.get(
+                        APIEndpoints.pvpLiveRound,
+                        params: ["match_id": request.matchId, "round": String(request.round)])
+                    failures = 0
+                    take(answer.live)
+                } catch {
+                    // The round is waited out through a bad connection: only a
+                    // long silence or a refusal ends it.
+                    failures += 1
+                    if failures >= 15 || !Self.isTransient(error) { return .failure(error) }
+                }
+            }
+            guard let dice = answer.dice else { return .failure(APIError.noData) }
+            return .success(DiceResolveResponse(
+                round: answer.round,
+                events: answer.events ?? [],
+                dice: dice,
+                matchFinished: answer.matchFinished ?? dice.finished,
+                winnerId: answer.winnerId))
+        } catch {
+            return .failure(error)
         }
     }
 
@@ -1256,6 +1680,15 @@ final class DiceBattleViewModel {
 
     // MARK: - Event playback
 
+    #if DEBUG
+    /// Made-up events for `DuelPreviewView`, played like the server's.
+    func previewPlay(_ json: String) async {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do { await play(try decoder.decode([DiceEvent].self, from: Data(json.utf8))) } catch { print("[duel] \(error)") }
+    }
+    #endif
+
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
         for (index, e) in events.enumerated() {
@@ -1298,10 +1731,18 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
+                // Both dice on one zone. They light up, and the crystal falls into its
+                // socket beside the name (`FocusPipsView`): no words over the portrait.
                 let mine = e.side == "p"
+                let before = mine ? playerFocus : enemyFocus
+                pulse(mine ? .pa : .oa)
+                pulse(mine ? .pd : .od)
                 if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }
-                popup(text: "+1 ◆ Stance", color: DarkFantasyTheme.goldBright, crit: false, onEnemy: !mine)
-                try? await Task.sleep(for: .seconds(0.4 * sm))
+                if (e.focus ?? before) <= before { focusBrims[mine ? .player : .enemy, default: 0] += 1 }
+                try? await Task.sleep(for: .seconds(MotionConstants.focusDrop * sm))
+                SFXManager.shared.play(.armorClink)
+                if mine { HapticManager.light() }
+                try? await Task.sleep(for: .seconds(MotionConstants.fast * sm))
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
@@ -1495,15 +1936,33 @@ final class DiceBattleViewModel {
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
         lunging = slot
 
+        // The striker takes out what he wears.
+        let striker = mine ? attackerProfile : defenderProfile
+        if let piece = striker?.worn?.weapon, AssetManager.shared.image(forKey: piece.imageKey) != nil {
+            strikeWeapon = StrikeWeapon(side: mine ? .player : .enemy, piece: piece,
+                                        isMagic: striker?.characterClass == .mage, element: element)
+        }
+
         // 1. Guard die → shield.
         await table.raiseGuard(against: slot, to: target)
-        strikeShield = StrikeShield(side: defender, emblem: diceLook(guardSlot).emblemAsset(zone), stage: .up)
+        let look = diceLook(guardSlot)
+        let guarding = mine ? defenderProfile : attackerProfile
+        strikeShield = StrikeShield(side: defender,
+                                    cover: GuardCover(of: guarding, zone: zone, emblem: look.emblemAsset(zone)),
+                                    art: GuardShieldArt(look.characterClass), stage: .up)
         SFXManager.shared.play(.combatShield)
         try? await Task.sleep(for: .seconds(0.2 * sm))
 
         // 2. Strike die across the board — the swing cuts the air as it leaves.
         SFXManager.shared.play(.swingWhoosh)
+        strikeWeapon?.swings = true
+        if striker?.characterClass == .mage, let from = portraitFrames[mine ? .player : .enemy] {
+            strikeBolt = StrikeBolt(from: CGPoint(x: from.midX, y: from.midY), to: target, element: element)
+            SFXManager.shared.play(.magicShimmer)
+        }
         await table.throwStrike(from: slot, to: target)
+        strikeBolt = nil
+        strikeWeapon?.leaves = true
         stands?.react(from: mine ? .player : .enemy, landed: out != "miss" && out != "blocked", crit: out == "crit")
 
         switch out {
@@ -1568,6 +2027,7 @@ final class DiceBattleViewModel {
         if out == "blocked" { strikeShield?.stage = .gone }
         await table.returnHome(attacker: slot, from: target)
         if strikeShield?.side == defender { strikeShield = nil }
+        strikeWeapon = nil
         lunging = nil
         try? await Task.sleep(for: .seconds((out == "crit" ? 0.4 : 0.26) * sm))
         // Only a crit earns the rotten greens (Art, 2026-12-25), the last one too:
@@ -1649,6 +2109,7 @@ final class DiceBattleViewModel {
         // Walking out already ended it as a loss.
         guard !forfeiting else { return }
         timerTask?.cancel()
+        stopLiveWatch()
         let won = (winnerId ?? "") == attackerCharacterId || (match?.winner == "p")
         endWon = won
         phase = .ending
@@ -1723,7 +2184,14 @@ final class DiceBattleViewModel {
             appState.combatData = provisional
             let state = appState
             let id = matchId
-            Task { @MainActor in await Self.settle(matchId: id, appState: state) }
+            let seat = live?.seat
+            Task { @MainActor in
+                if let seat {
+                    await Self.settleLive(matchId: id, ownsTable: seat == "p", appState: state)
+                } else {
+                    await Self.settle(matchId: id, appState: state)
+                }
+            }
             try? await Task.sleep(for: endingCard)
             phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
             return
@@ -1813,8 +2281,13 @@ final class DiceBattleViewModel {
     /// defeat plays out on stage and the result screen opens on it.
     func forfeit() {
         guard canForfeit else { return }
+        if sitsAtFarSeat {
+            leaveTable()
+            return
+        }
         forfeiting = true
         stopTimer()
+        stopLiveWatch()
         choosing = false
         pick = nil
         Task { @MainActor [weak self] in
@@ -1862,6 +2335,26 @@ final class DiceBattleViewModel {
         }
     }
 
+    /// The far seat of a live duel gets up. Nothing is lost by that alone: my
+    /// shadow fights the duel out by the same rules, and its result comes by mail.
+    private func leaveTable() {
+        forfeiting = true
+        stopTimer()
+        stopLiveWatch()
+        choosing = false
+        pick = nil
+        flowTask?.cancel()
+        let id = matchId
+        Task { @MainActor [weak self] in
+            if !id.isEmpty {
+                _ = try? await APIClient.shared.post(
+                    APIEndpoints.pvpLiveLeave, body: LiveMatchRequest(matchId: id)) as LiveLeaveResponse
+            }
+            self?.leave(with: ExitNote(title: "You Left the Table",
+                                       subtitle: "Your shadow fights on. The result will come by mail."))
+        }
+    }
+
     /// The result as the duel showed it, for the result screen to open on
     /// while `/pvp/match/complete` is in flight: who won and the final HP.
     /// Gold, XP, rating and loot stay nil until the server answers. The log
@@ -1898,7 +2391,7 @@ final class DiceBattleViewModel {
             // "deed" leads back to the map the fight began on.
             result: result,
             source: deedSessionId != nil ? "deed"
-                : challengeId != nil || friendCode != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
+                : challengeId != nil || friendCode != nil || liveEntry != nil ? "challenge" : opponentType == .bot ? "bot" : "pvp",
             matchId: matchId)
     }
 
@@ -1927,6 +2420,58 @@ final class DiceBattleViewModel {
         case .failure(let error):
             await settlementFailed(matchId: matchId, error: error, appState: appState)
         }
+    }
+
+    /// A live duel ends for both fighters at once, and either app may be the one
+    /// that settles it. The owner's answer is the result itself; the far seat,
+    /// and an owner who came second, read theirs at /pvp/live/result.
+    static func settleLive(matchId: String, ownsTable: Bool, appState: AppState) async {
+        var data: CombatData?
+        var failure: Error?
+        if ownsTable {
+            switch await completeMatch(matchId: matchId) {
+            case .success(let mine): data = mine
+            case .failure(let error): failure = error
+            }
+        } else {
+            // Settled in the owner's name, for the same pay; the answer carries no result.
+            _ = try? await APIClient.shared.post(
+                APIEndpoints.pvpMatchComplete, body: InteractiveMatchCompleteRequest(matchId: matchId)) as LiveSettleAck
+        }
+        if data == nil { data = await liveResult(matchId: matchId) }
+        let stillWaiting = appState.combatSettling && appState.combatResult?.matchId == matchId
+        if appState.combatSettlingMatchId == matchId { appState.combatSettlingMatchId = nil }
+
+        guard let data else {
+            // Nobody's settlement went through from here. The owner is offered
+            // a retry, as after any duel; the far seat's letter will tell him.
+            if ownsTable, let failure {
+                await settlementFailed(matchId: matchId, error: failure, appState: appState)
+            } else {
+                await CharacterService(appState: appState).loadCharacter()
+            }
+            return
+        }
+        appState.announceHalls(data.hallsWon)
+        guard stillWaiting else {
+            await CharacterService(appState: appState).loadCharacter()
+            return
+        }
+        appState.pendingLoot = (data.loot ?? []).map { PendingLootItem($0) }
+        appState.combatRewardsNeedCredit = true
+        appState.combatResult = data
+        appState.combatData = data
+    }
+
+    /// The duel's result from my seat, once it is settled and its letter written.
+    private static func liveResult(matchId: String) async -> CombatData? {
+        for attempt in 0..<12 {
+            if attempt > 0 { try? await Task.sleep(for: .seconds(1)) }
+            let answer = try? await APIClient.shared.post(
+                APIEndpoints.pvpLiveResult, body: LiveMatchRequest(matchId: matchId)) as LiveResultAnswer
+            if case .ready(let data)? = answer { return data }
+        }
+        return nil
     }
 
     /// The settlement didn't go through: say so and offer a retry. A retry

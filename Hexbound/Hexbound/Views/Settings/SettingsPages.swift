@@ -166,6 +166,7 @@ struct SettingsGamePage: View {
     @Bindable var vm: SettingsViewModel
     let open: (SettingsPage) -> Void
 
+    @Environment(AppState.self) private var appState
     @Environment(PushNotificationService.self) private var push
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
@@ -177,6 +178,13 @@ struct SettingsGamePage: View {
                             note: language.name) { open(.language) }
             SettingsLeverRow(icon: "settings-icon-shake", title: language("Vibration", "Вибрация"),
                              note: language("Hits, buttons, dice", "Удары и кости"), isOn: $vm.vibrates)
+            // At the gate there is no city to walk through yet.
+            if appState.currentScreen == .game, appState.currentCharacter != nil {
+                SettingsLinkRow(icon: "hud-quests", title: language("Replay tutorial", "Пройти обучение"),
+                                note: language("City, a real fight, shop", "Город, настоящий бой, лавка")) {
+                    vm.replayTutorial(appState)
+                }
+            }
             reminders
         }
     }

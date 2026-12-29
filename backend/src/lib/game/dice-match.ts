@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server'
 import { Prisma, type PvpMatch } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
-import type { DiceAction, DiceState } from './dice'
+import type { DiceAction, DiceState, SideId } from './dice'
 
 export type LoadedDiceMatch =
   | { ok: true; match: PvpMatch; state: DiceState }
@@ -37,7 +37,37 @@ export async function loadDiceMatch(userId: string, matchId: unknown): Promise<L
   if (match.interactiveTimeoutAt && match.interactiveTimeoutAt < new Date()) return fail('Match timed out', 410)
   const state = (match.interactiveActives as unknown as { dice?: DiceState } | null)?.dice
   if (!state || state.v !== 1) return fail('Not a dice match', 409)
+  // Two fighters throw at this table: one of them alone can't fight a round of it
+  // (lib/game/live-duel.ts, /pvp/live/*).
+  if (state.live) {
+    return { ok: false, res: NextResponse.json({ error: 'This duel is fought live', code: 'LIVE_MATCH' }, { status: 409 }) }
+  }
   return { ok: true, match, state }
+}
+
+export type LoadedLiveMatch =
+  | { ok: true; match: PvpMatch; state: DiceState; seat: SideId }
+  | { ok: false; res: NextResponse }
+
+/**
+ * A live duel and the caller's seat at it: `p` opened the table, `o` was called
+ * to it. The match may be over already (its `status` says), so the routes that
+ * only read can still tell a fighter how it ended.
+ */
+export async function loadLiveMatch(userId: string, matchId: unknown): Promise<LoadedLiveMatch> {
+  const no = (error: string, status: number): LoadedLiveMatch => ({ ok: false, res: NextResponse.json({ error }, { status }) })
+  if (typeof matchId !== 'string' || matchId.length === 0) return no('match_id required', 400)
+  const found = await prisma.pvpMatch.findUnique({
+    where: { id: matchId },
+    include: { player1: { select: { userId: true } }, player2: { select: { userId: true } } },
+  })
+  if (!found) return no('Match not found', 404)
+  const { player1, player2, ...match } = found
+  const seat: SideId | null = player1.userId === userId ? 'p' : player2?.userId === userId ? 'o' : null
+  if (!seat) return no('Forbidden', 403)
+  const state = (match.interactiveActives as unknown as { dice?: DiceState } | null)?.dice
+  if (!state || state.v !== 1 || !state.live) return no('Not a live duel', 409)
+  return { ok: true, match, state, seat }
 }
 
 /**
@@ -78,19 +108,4 @@ export function readDiceAction(raw: unknown): DiceAction | null {
   return null
 }
 
-/** Shape /pvp/match/complete already reads (StoredRound) + the dice detail. */
-export interface DiceStoredRound {
-  idx: number
-  player_atk: string
-  player_def: string
-  opp_atk: string
-  opp_def: string
-  player_strike: {
-    attackerId: string; defenderId: string; damage: number; isCrit: boolean
-    targetZone?: string; defendZone?: string; outcome?: string; healAmount?: number
-  }
-  opp_strike: DiceStoredRound['player_strike'] | null
-  attacker_hp_after: number
-  defender_hp_after: number
-  dice: unknown
-}
+export { storedDiceRound, type DiceStoredRound } from './dice-record'

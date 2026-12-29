@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 228,
-    "withAuth": 165,
+    "total": 248,
+    "withAuth": 178,
     "admin": 34,
-    "rateLimited": 112,
-    "transactional": 92,
-    "namespaces": 45
+    "rateLimited": 126,
+    "transactional": 97,
+    "namespaces": 46
   },
   "routes": {
     "achievements": [
@@ -777,6 +777,19 @@
         "hasTransaction": true
       },
       {
+        "url": "/api/characters/:id/nest",
+        "file": "backend/src/app/api/characters/[id]/nest/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/characters/:id/origin",
         "file": "backend/src/app/api/characters/[id]/origin/route.ts",
         "methods": [
@@ -884,7 +897,7 @@
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": false
+        "hasTransaction": true
       }
     ],
     "combat": [
@@ -1173,11 +1186,11 @@
         "methods": [
           "POST"
         ],
-        "requiresAuth": true,
+        "requiresAuth": false,
         "adminOnly": false,
-        "rateLimited": true,
+        "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       },
       {
         "url": "/api/dungeon-rush/status",
@@ -1382,7 +1395,7 @@
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       }
     ],
     "iap": [
@@ -1847,11 +1860,11 @@
         "methods": [
           "POST"
         ],
-        "requiresAuth": true,
+        "requiresAuth": false,
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       },
       {
         "url": "/api/minigames/gold-mine/slot-minigame/submit",
@@ -1859,11 +1872,11 @@
         "methods": [
           "POST"
         ],
-        "requiresAuth": true,
+        "requiresAuth": false,
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       },
       {
         "url": "/api/minigames/gold-mine/start",
@@ -2110,11 +2123,11 @@
         "methods": [
           "POST"
         ],
-        "requiresAuth": true,
+        "requiresAuth": false,
         "adminOnly": false,
-        "rateLimited": true,
+        "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": true
+        "hasTransaction": false
       },
       {
         "url": "/api/pvp/find-match",
@@ -2137,6 +2150,126 @@
         "requiresAuth": true,
         "adminOnly": false,
         "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/act",
+        "file": "backend/src/app/api/pvp/live/act/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/decline",
+        "file": "backend/src/app/api/pvp/live/decline/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/join",
+        "file": "backend/src/app/api/pvp/live/join/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/leave",
+        "file": "backend/src/app/api/pvp/live/leave/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/lock",
+        "file": "backend/src/app/api/pvp/live/lock/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/presence",
+        "file": "backend/src/app/api/pvp/live/presence/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/result",
+        "file": "backend/src/app/api/pvp/live/result/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/round",
+        "file": "backend/src/app/api/pvp/live/round/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/solo",
+        "file": "backend/src/app/api/pvp/live/solo/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/state",
+        "file": "backend/src/app/api/pvp/live/state/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
         "idempotencyKey": false,
         "hasTransaction": false
       },
@@ -2273,7 +2406,33 @@
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": false
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/quests/face-door",
+        "file": "backend/src/app/api/quests/face-door/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/quests/story",
+        "file": "backend/src/app/api/quests/story/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
       }
     ],
     "session-summary": [
@@ -2428,6 +2587,20 @@
         "hasTransaction": true
       }
     ],
+    "site": [
+      {
+        "url": "/api/site/heroes",
+        "file": "backend/src/app/api/site/heroes/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      }
+    ],
     "skills": [
       {
         "url": "/api/skills/character",
@@ -2527,7 +2700,7 @@
         "adminOnly": false,
         "rateLimited": false,
         "idempotencyKey": false,
-        "hasTransaction": false
+        "hasTransaction": true
       },
       {
         "url": "/api/social/messages",
@@ -2866,6 +3039,78 @@
         "requiresAuth": true,
         "adminOnly": false,
         "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/world/finds",
+        "file": "backend/src/app/api/world/finds/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/world/finds/take",
+        "file": "backend/src/app/api/world/finds/take/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/world/skargath/act",
+        "file": "backend/src/app/api/world/skargath/act/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/world/skargath/hand",
+        "file": "backend/src/app/api/world/skargath/hand/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/world/skargath",
+        "file": "backend/src/app/api/world/skargath/route.ts",
+        "methods": [
+          "GET"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/world/skargath/start",
+        "file": "backend/src/app/api/world/skargath/start/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
         "idempotencyKey": false,
         "hasTransaction": true
       }

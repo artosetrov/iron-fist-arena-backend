@@ -158,6 +158,8 @@ struct HexboundApp: App {
             // hub switch happens under its veil. Its own step, like the others.
             let arrived = layered
             .modifier(StaminaClock(appState: appState, cache: cache, isActive: scenePhase == .active))
+            // "I am in the city": whoever calls the hero to a live duel is told here.
+            .modifier(LivePresenceClock(appState: appState, cache: cache, isActive: scenePhase == .active))
             .overlay {
                 if let arrival = appState.gateArrival {
                     GateArrivalOverlay(arrival: arrival)
@@ -214,11 +216,6 @@ struct HexboundApp: App {
                     try? await Task.sleep(for: .seconds(MotionConstants.fast))
                     finishBoot(with: result)
                 }
-
-                // The 3D table's engine is started now, on the title's first, still
-                // dark frame, so the first fight does not start it in mid-curtain
-                // (DiceTableWarmUp). Before the intro's clock: the intro plays whole.
-                DiceTableWarmUp.run()
 
                 // Restore the session while the title screen plays its intro.
                 let bootStart = ContinuousClock.now
@@ -301,6 +298,7 @@ struct HexboundApp: App {
                 }
             }
             .onChange(of: appState.mainPath.count) { _, count in
+                if count == 0 { GuideManager.shared.backInCity() }
                 // Back in the city after finishing a trial: open the Gate of
                 // Trials so the player sees the seal break (2026-12-17).
                 guard count == 0, appState.currentScreen == .game,

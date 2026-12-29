@@ -791,8 +791,8 @@ final class DiceTableScene {
         let home = die.entity.position
         strikeHomes[slot] = (home, die.entity.orientation)
         let up = home + [0, 0.55, 0]
-        await tween(0.15) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
-        await fly(die, to: to, duration: 0.43, lift: 1.5, turns: 2.25)
+        await tween(MotionConstants.strikeWindup) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
+        await fly(die, to: to, duration: MotionConstants.strikeFlight, lift: 1.5, turns: 2.25)
         impactFeedback(7, kind: .die)
     }
 
@@ -1093,9 +1093,13 @@ final class DiceTableScene {
     func pulse(_ slot: Slot) {
         guard let die = dice[slot], die.entity.isEnabled else { return }
         let geo = DiceCube.landedFace(die.entity.orientation)
+        // A rune keeps some of its light afterwards. A bare face (Stance) has none of its
+        // own: a softer flash, and nothing stays, or the picture under it is lost.
+        let hasRune = die.sign(on: geo) != nil
+        let peak: Float = hasRune ? 1.6 : 0.9, rest: Float = hasRune ? 0.3 : 0
         Task { [weak self] in
             await self?.tween(0.7, ease: Ease.linear) { k in
-                die.glow(face: geo, amount: k < 0.3 ? k / 0.3 * 1.6 : 1.6 - (k - 0.3) / 0.7 * 1.3)
+                die.glow(face: geo, amount: k < 0.3 ? k / 0.3 * peak : peak - (k - 0.3) / 0.7 * (peak - rest))
             }
         }
     }
@@ -1641,7 +1645,7 @@ private final class DieEntity {
                 m.emissiveColor = .init(texture: .init(light))
                 m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
             } else if glow > 0.01 {
-                m.emissiveColor = .init(color: .white, texture: .init(tex))
+                m.emissiveColor = .init(texture: .init(tex))
                 m.emissiveIntensity = glow
             }
         } else {
@@ -1652,102 +1656,5 @@ private final class DieEntity {
         plates[geo].model?.materials = [m]
         painted[geo] = true
         glows[geo] = glow
-    }
-}
-
-// MARK: - Warm-up
-
-/// Starts RealityKit before the first fight needs it.
-///
-/// The first table of a launch started the 3D engine on the fight's own first
-/// frames. Measured on an iPhone 17 Pro Max (2026-12-29, debug build): the
-/// first fight's opening held one frame for 525 ms, the second and third for
-/// 191 and 153 ms. The curtain was on screen by then, so it froze in mid-move.
-///
-/// The engine can only be started on the main thread, and somebody has to wait
-/// for it. Here it is the launch's first, still dark frame, before the title's
-/// scene has begun to move: nothing is in motion to be seen stopping. A table
-/// nobody sees is drawn for a moment with what the real one is drawn with (the
-/// same view settings, a light that casts a shadow, a point light, a lit box, a
-/// see-through unlit sheet with a texture) and thrown away. The engine and its
-/// compiled shaders stay with the app.
-///
-/// Skipped with Reduce Motion: those fights are on the 2D lanes.
-@MainActor
-enum DiceTableWarmUp {
-    private static var ran = false
-
-    static func run() {
-        guard !ran, !UIAccessibility.isReduceMotionEnabled else { return }
-        let windows = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-        guard let window = windows.first(where: \.isKeyWindow) ?? windows.first else { return }
-        ran = true
-        let started = CACurrentMediaTime()
-
-        let view = ARView(frame: CGRect(x: 0, y: 0, width: 32, height: 32), cameraMode: .nonAR,
-                          automaticallyConfigureSession: false)
-        view.environment.background = .color(.clear)
-        view.isOpaque = false
-        view.backgroundColor = .clear
-        view.renderOptions.insert(.disableMotionBlur)
-        view.renderOptions.insert(.disableDepthOfField)
-        view.renderOptions.insert(.disableCameraGrain)
-        view.renderOptions.insert(.disablePersonOcclusion)
-        view.isUserInteractionEnabled = false
-        view.accessibilityElementsHidden = true
-
-        let root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
-        let camera = PerspectiveCamera()
-        camera.camera.fieldOfViewInDegrees = 34
-        camera.look(at: .zero, from: [0, 6, 4], relativeTo: nil)
-        root.addChild(camera)
-
-        let key = DirectionalLight()
-        key.light.intensity = 3200
-        key.shadow = DirectionalLightComponent.Shadow(maximumDistance: 14, depthBias: 1.6)
-        key.look(at: .zero, from: [-3.2, 9, 3.5], relativeTo: nil)
-        root.addChild(key)
-        let candle = PointLight()
-        candle.light.intensity = 16000
-        candle.light.attenuationRadius = 9
-        candle.position = [-2.6, 2.2, 3.4]
-        root.addChild(candle)
-
-        let felt = ModelEntity(mesh: .generatePlane(width: 4, depth: 6),
-                               materials: [SimpleMaterial(color: .darkGray, roughness: 0.95, isMetallic: false)])
-        root.addChild(felt)
-        let die = ModelEntity(mesh: .generateBox(size: DiceCube.edge, cornerRadius: 0.05),
-                              materials: [SimpleMaterial(color: .gray, roughness: 0.6, isMetallic: false)])
-        die.position = [0, DiceCube.half, 0]
-        root.addChild(die)
-
-        // A textured, see-through unlit sheet: the board's shade, stains and scars.
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let speck = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4), format: format).image { ctx in
-            UIColor.white.setFill()
-            ctx.fill(CGRect(x: 1, y: 1, width: 2, height: 2))
-        }
-        if let art = speck.cgImage,
-           let texture = try? TextureResource.generate(from: art, options: .init(semantic: .raw)) {
-            var material = UnlitMaterial(color: .black)
-            material.blending = .transparent(opacity: .init(scale: 0.85, texture: .init(texture)))
-            let sheet = ModelEntity(mesh: .generatePlane(width: 1, depth: 1), materials: [material])
-            sheet.position = [1, 0.01, 0]
-            root.addChild(sheet)
-        }
-        view.scene.addAnchor(root)
-
-        // Under everything the app draws: it has to be in a window to be drawn at all.
-        window.insertSubview(view, at: 0)
-        PerfTrace.shared.note("tableWarmUp", seconds: CACurrentMediaTime() - started)
-
-        Task { @MainActor in
-            // A few frames are enough for the shaders; then it goes.
-            try? await Task.sleep(for: .milliseconds(700))
-            view.removeFromSuperview()
-        }
     }
 }

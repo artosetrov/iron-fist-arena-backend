@@ -8,6 +8,9 @@ import SwiftUI
 ///
 ///     DUEL_PREVIEW=open,broken,empty,crowd,boss
 ///
+/// `guards-one`, `guards-two`: Stance's crystal falls into its socket (then into a full row),
+/// and every class's shield: a block, then a blow that breaks it, a block again (head, body, legs).
+/// Yours strikes and guards in his own things, theirs has a weapon and is bare: a man, then a mage's bolt and a woman.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -36,6 +39,9 @@ import SwiftUI
 /// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
 /// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
+/// `live`, the same way: a live duel. The call on the hub (a friend's, a challenge, an
+/// answer to mine), the wait at the curtain (called out, and at my own table), the
+/// rival ready before me.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -189,7 +195,7 @@ struct DuelPreviewView: View {
                 }
                 rival = nil
                 // The pages are read from the live site: the eye's, a wide picture, a figure of the game's own.
-                for page in [BotEye.page, "the-right-hand", "catacombs"] {
+                for page in [RivalEye.page, "the-right-hand", "catacombs"] {
                     bookPage = page
                     await wait(10)
                     await hold("owners page \(page)")
@@ -197,7 +203,7 @@ struct DuelPreviewView: View {
                 bookPage = nil
                 UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey)
                 await wait(1)
-                bookPage = BotEye.page
+                bookPage = RivalEye.page
                 await wait(10)
                 await hold("owners page in Russian")
                 UserDefaults.standard.set(GameLanguage.en.rawValue, forKey: GameLanguage.storageKey)
@@ -785,14 +791,16 @@ struct DuelPreviewView: View {
         }
         if name == "rival" { return await rivals() }
         if name == "hud" { return await hudScreens() }
+        if name == "live" { return await liveScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
-        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17,
+                                  characterClass: name == "guards-one" ? .warrior : name == "guards-two" ? .rogue : .mage, avatar: nil)
         hero.origin = .orc
         var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
-                                   characterClass: name == "broken" ? .tank : .mage, avatar: nil)
+                                   characterClass: name == "broken" || name == "guards-one" ? .tank : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
         // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
@@ -807,6 +815,21 @@ struct DuelPreviewView: View {
             opponentType: isBoss ? .dungeonBoss : .pvp, dungeonRunId: nil,
             attackerProfile: hero, defenderProfile: rival
         )
+        if name.hasPrefix("guards") {
+            func piece(_ key: String, _ title: String, _ rarity: ItemRarity) -> FighterWorn.Piece {
+                .init(name: title, rarity: rarity, imageKey: key, imageUrl: nil)
+            }
+            let isFirst = name == "guards-one"
+            // Yours in his own things; theirs with a weapon and nothing on.
+            model.attackerProfile?.worn = isFirst
+                ? .init(weapon: piece("wpn_steel_longsword", "Steel Longsword", .uncommon), head: piece("helm_iron_helm", "Iron Helm", .common),
+                        chest: piece("chest_plate_armor", "Plate Armor", .rare), legs: piece("legs_chain_leggings", "Chain Leggings", .common))
+                : .init(weapon: piece("wpn_nightreapers", "Nightreapers", .legendary), head: piece("helm_leather_cap", "Leather Cap", .common),
+                        chest: piece("chest_shadow_vest", "Shadow Vest", .epic), legs: piece("legs_shadow_pants", "Shadow Pants", .rare))
+            model.defenderProfile?.worn = .init(weapon: isFirst ? piece("wpn_war_hammer", "War Hammer", .rare)
+                                                    : piece("wpn_frostbite_staff", "Frostbite Staff", .epic))
+            model.defenderProfile?.isFemale = !isFirst
+        }
         model.previewMatch = match
         scene = name
         vm = model
@@ -841,6 +864,9 @@ struct DuelPreviewView: View {
         } else if name == "crowd" {
             await wait(0.6)
             await crowd(model)
+        } else if name.hasPrefix("guards") {
+            await wait(0.6)
+            await guards(name, model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
@@ -887,6 +913,92 @@ struct DuelPreviewView: View {
             await hold("hud \(place.spokenName)")
         }
         hud = nil
+    }
+
+    /// A live duel without a server: who calls on the hub, the wait at the curtain,
+    /// the rival ready first.
+    private func liveScreens() async {
+        var hero = MockData.character
+        hero.avatar = "human_m_knight"
+        hero.statPoints = 0
+        appState.currentCharacter = hero
+        appState.dailyLoginCanClaim = false
+        TutorialManager.shared.skipAll()
+        cache.cacheDungeonList(WorldPreviewView.dungeons)
+        cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+
+        // The call under the hero's widget, in its three kinds.
+        let daria = LiveCaller(id: "live-daria", characterName: "Daria", characterClass: "warrior", origin: "human",
+                               level: 12, avatar: "human_f_knight", pvpRating: 1509)
+        let long = LiveCaller(id: "live-long", characterName: "Bloodtooth the Unbroken", characterClass: "rogue",
+                              origin: "orc", level: 27, avatar: nil, pvpRating: 1840)
+        let calls: [(String, LiveCall)] = [
+            ("live call friendly", LiveCall(id: "t1", type: "table", kind: "friendly", matchId: "m1", challengeId: nil, from: daria, msLeft: 18_000)),
+            ("live call challenge", LiveCall(id: "c1", type: "challenge", kind: "challenge", matchId: nil, challengeId: "c1", from: long, msLeft: 30_000)),
+            ("live call answered", LiveCall(id: "t2", type: "table", kind: "challenge", matchId: "m2", challengeId: nil, from: daria, msLeft: 4_000)),
+        ]
+        hud = .city
+        await wait(12)
+        for (name, call) in calls {
+            // The fuse stands still for as long as the picture takes.
+            let left = Double(call.msLeft) / 1000
+            let ringing = Task { @MainActor in
+                while !Task.isCancelled {
+                    LiveDuelCenter.shared.previewRing(call, left: left)
+                    try? await Task.sleep(for: .milliseconds(300))
+                }
+            }
+            await wait(1.5)
+            await hold(name)
+            ringing.cancel()
+        }
+        LiveDuelCenter.shared.previewRing(nil)
+        hud = nil
+
+        // The wait at the curtain: called out, then at my own table; then he sits down.
+        guard let match = Self.match("open") else { return stop("broken") }
+        var mine = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        mine.origin = .orc
+        let waits: [(String, DiceBattleViewModel.LiveWait)] = [("live wait answer", .answer), ("live wait rival", .rival)]
+        for (name, kind) in waits {
+            var rival = FighterProfile(id: "o", name: "Daria", level: 12, characterClass: .warrior, avatar: "human_f_knight")
+            rival.origin = .human
+            let model = DiceBattleViewModel(
+                appState: appState, attackerCharacterId: "p", defenderCharacterId: "o",
+                attackerMaxHp: 220, defenderMaxHp: 210,
+                opponentType: .pvp, dungeonRunId: nil,
+                attackerProfile: mine, defenderProfile: rival
+            )
+            model.previewMatch = match
+            model.previewWait = kind
+            scene = name
+            vm = model
+            await wait(6)
+            await hold(name)
+            guard kind == .rival else {
+                model.cancel()
+                vm = nil
+                await wait(0.6)
+                continue
+            }
+            // He sits down: his card flies in, the curtain parts, the duel is on.
+            model.previewArrive()
+            await wait(1.2)
+            stop("live rival arrives")
+            var curtain = 0.0
+            while model.versusBeat, curtain < 20 { await wait(0.1); curtain += 0.1 }
+            await wait(1)
+            model.table?.throwNow()
+            var waited = 0.0
+            while !model.choosing, waited < 15 { await wait(0.05); waited += 0.05 }
+            await wait(1)
+            model.previewRivalReady()
+            await wait(0.5)
+            await hold("live rival ready", model)
+            model.cancel()
+            vm = nil
+            await wait(0.6)
+        }
     }
 
     /// The hero's screen on a made-up bag.
@@ -1004,7 +1116,7 @@ struct DuelPreviewView: View {
 
     private func cacheOwners() {
         for who in Self.owners.prefix(2) {
-            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
+            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
             guard var profile: OpponentProfile = Self.decoded(json) else { continue }
             profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
             cache.cacheOpponentProfile(characterId: who.id, profile: profile)
@@ -1016,7 +1128,7 @@ struct DuelPreviewView: View {
         let looks = Self.owners.map { $0.look.isEmpty ? "null" : "\"\($0.look)\"" }
         if page == 2 {
             let entries = Self.owners.enumerated().compactMap { i, who -> LeaderboardEntry? in
-                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
+                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
             }
             VStack(spacing: 6) {
                 LeaderboardPodium(entries: Array(entries.prefix(3)), valueKind: .rating, myCharacterId: nil, onTap: { _ in })
@@ -1025,10 +1137,10 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         } else {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
-                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
             }
-            if page == 3, let bot = rivals.first {
-                ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
+            if page == 3, rivals.count > 1 {
+                ArenaVersusPanel(character: MockData.character, opponent: rivals[1], winChance: 52, onClose: {}, onOpenRival: {})
                     .padding(.horizontal, LayoutConstants.screenPadding)
             } else {
                 LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
@@ -1129,6 +1241,29 @@ struct DuelPreviewView: View {
     }
 
     /// The blows themselves need the server; the stands do not.
+    private func guards(_ name: String, _ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        let hp = #""hp":{"p":180,"o":170}"#
+        func stance(_ side: String, _ focus: Int) -> String { #"{"t":"stance","side":"\#(side)","focus":\#(focus),\#(hp)}"# }
+        func blow(_ from: String, _ out: String, _ zone: String = "chest") -> String {
+            #"{"t":"strike","from":"\#(from)","die":"a","out":"\#(out)","dmg":\#(out == "blocked" ? 0 : 24),"zone":"\#(zone)","guard":"\#(zone)","opens":false,"halved":false,"runes":[],"heal":0,\#(hp)}"#
+        }
+        await wait(2)
+        stop("\(name) fall")
+        await model.previewPlay("[\(stance("p", 2)),\(stance("o", 5))]")
+        await wait(1.2)
+        // The rival's row is full now: it flares.
+        await model.previewPlay("[\(stance("o", 5)),\(stance("p", 3))]")
+        await wait(8)
+        stop("\(name) blows")
+        await model.previewPlay("[\(blow("p", "blocked", "head")),\(blow("o", "blocked", "head"))]")
+        await wait(0.5)
+        await model.previewPlay("[\(blow("p", "hit")),\(blow("o", "hit"))]")
+        await wait(0.5)
+        await model.previewPlay("[\(blow("p", "blocked", "legs")),\(blow("o", "blocked", "legs"))]")
+        await wait(12)
+    }
+
     private func crowd(_ model: DiceBattleViewModel) async {
         model.clockPaused = true
         for (side, name) in [(DuelSide.player, "yours"), (.enemy, "theirs")] {

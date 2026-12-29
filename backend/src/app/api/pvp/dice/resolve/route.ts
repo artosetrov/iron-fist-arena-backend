@@ -3,8 +3,8 @@ import { Prisma } from '@prisma/client'
 import { getAuthUser } from '@/lib/auth'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng } from '@/lib/game/combat'
-import { applyAction, publicView, resolveRound, validateAction, zoneOf, type DiceEvent, type DiceRoll } from '@/lib/game/dice'
-import { loadDiceMatch, readDiceAction, saveDiceMatch, type DiceStoredRound } from '@/lib/game/dice-match'
+import { applyAction, publicView, resolveRound, validateAction, type DiceEvent, type DiceRoll } from '@/lib/game/dice'
+import { loadDiceMatch, readDiceAction, saveDiceMatch, storedDiceRound } from '@/lib/game/dice-match'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 
 /**
@@ -64,35 +64,7 @@ export async function POST(req: NextRequest) {
       p: { ...rollBefore.p },
       o: { ...rollBefore.o, ...(oAct ? { [oAct.action.die]: oAct.face } : {}) },
     }
-    const strikeOf = (from: 'p' | 'o') => {
-      const hits = events.filter((e): e is Extract<DiceEvent, { t: 'strike' }> => e.t === 'strike' && e.from === from)
-      if (hits.length === 0) return null
-      const main = hits[0]
-      return {
-        attackerId: from === 'p' ? state.p.id : state.o.id,
-        defenderId: from === 'p' ? state.o.id : state.p.id,
-        damage: hits.reduce((t, h) => t + h.dmg, 0),
-        isCrit: hits.some((h) => h.out === 'crit'),
-        targetZone: main.zone,
-        defendZone: main.guard,
-        outcome: main.out,
-        healAmount: hits.reduce((t, h) => t + h.heal, 0) || undefined,
-      }
-    }
-    const stored: DiceStoredRound = {
-      idx: round - 1,
-      player_atk: zoneOf(final.p.a),
-      player_def: zoneOf(final.p.d),
-      opp_atk: zoneOf(final.o.a),
-      opp_def: zoneOf(final.o.d),
-      player_strike: strikeOf('p') ?? {
-        attackerId: state.p.id, defenderId: state.o.id, damage: 0, isCrit: false, outcome: 'none',
-      },
-      opp_strike: strikeOf('o'),
-      attacker_hp_after: state.p.hp,
-      defender_hp_after: state.o.hp,
-      dice: { round, roll: final, player_action: playerAction, events },
-    }
+    const stored = storedDiceRound(state, round, final, playerAction, events)
     const choices = Array.isArray(match.interactiveChoices) ? (match.interactiveChoices as unknown[]) : []
 
     const saved = await saveDiceMatch(match, state, {

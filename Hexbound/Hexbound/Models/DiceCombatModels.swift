@@ -235,6 +235,8 @@ struct DiceMatchStartResponse: Decodable, Sendable {
     let runeInfo: [DiceRuneInfo]?
     /// The defender's table for the 3D dice (`DiceTableMat` raw value); nil on older servers.
     let diceTable: String?
+    /// The duel is fought live (`LiveDuelModels.swift`); nil = against the server's hand.
+    let live: LiveStatus?
 }
 
 struct DiceActRequest: Encodable, Sendable {
@@ -246,6 +248,8 @@ struct DiceActRequest: Encodable, Sendable {
 struct DiceActResponse: Decodable, Sendable {
     let face: Int
     let dice: DiceMatchView
+    /// A live duel's chairs and clocks; nil in a duel fought alone.
+    let live: LiveStatus?
 }
 
 struct DicePotionRequest: Encodable, Sendable {

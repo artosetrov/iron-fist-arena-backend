@@ -55,6 +55,9 @@ enum CityMap {
 
     static func sign(of id: String) -> CGPoint? { places[id]?.sign }
 
+    /// What the tutorial lights: the arena's painted bowl, any other place whole.
+    static func guideBox(of id: String) -> CGRect? { id == "arena" ? arena : body(of: id) }
+
     static func body(of id: String) -> CGRect? {
         places[id].map { $0.body.offsetBy(dx: $0.sign.x, dy: $0.sign.y) }
     }

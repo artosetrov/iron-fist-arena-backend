@@ -35,6 +35,7 @@ struct CharacterProfileView: View {
         ZStack {
             if selectedTab == 0, let profile {
                 HeroStage(character: profile, scroll: stageScroll)
+                    .greyWhenAway(profile.id == appState.currentCharacter?.id ? nil : profile.eye)
             } else {
                 // The same armory as behind your own hero: dark, so everything on it reads.
                 ScreenBackdrop(image: "bg-armory")
@@ -171,8 +172,8 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
-        if profile.isBot == true {
-            BotEyeNote(size: 44)
+        if let eye = profile.eye, profile.id != appState.currentCharacter?.id {
+            RivalEyeNote(eye: eye, size: 44)
                 .padding(.horizontal, LayoutConstants.screenPadding)
         }
 
@@ -429,11 +430,25 @@ struct CharacterProfileView: View {
         let targetId = characterId
         Task {
             do {
-                _ = try await ChallengeService.shared.sendChallenge(
+                let sent = try await ChallengeService.shared.sendChallenge(
                     characterId: charId,
                     targetId: targetId,
                     message: nil
                 )
+                // In the game right now: the call rings on their screen. Wait for
+                // the answer at the curtain; taken up, the duel is fought live.
+                if sent.defenderOnline == true {
+                    LiveDuelCenter.waitForAnswer(
+                        appState: appState,
+                        isDiceOn: cache.interactiveCombatEnabled,
+                        challengeId: sent.id,
+                        rivalId: targetId,
+                        rival: DuelRivalHint(name: profile?.characterName ?? characterName,
+                                             level: profile?.level ?? 1,
+                                             characterClass: profile?.characterClass ?? .warrior,
+                                             avatar: profile?.avatar)
+                    )
+                }
             } catch {
                 self.challengeSent = false
                 self.appState.showToast(

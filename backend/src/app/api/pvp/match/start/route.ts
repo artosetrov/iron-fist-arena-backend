@@ -7,7 +7,8 @@ import { getAuthUser } from '@/lib/auth'
 import { refuseWalledGuest } from '@/lib/game/guest-bind'
 import { freePvpPerDay, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
 import { prisma } from '@/lib/prisma'
-import { isBotAccount } from '@/lib/game/arena-bots'
+import { rivalEye } from '@/lib/game/arena-bots'
+import { markActive } from '@/lib/game/mark-active'
 import { minFightHp } from '@/lib/game/fight-hp'
 import { isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
@@ -21,6 +22,7 @@ import { levelGap, levelGapView, withLevelGap } from '@/lib/game/level-gap'
 import { GOLD_REWARDS, levelScaledReward } from '@/lib/game/balance'
 import { wornHall } from '@/lib/game/hero-halls'
 import { wornNest } from '@/lib/game/dice-nests'
+import { loadWornLook } from '@/lib/game/worn-look'
 import { facesBots, isNpcBot, generateBotCombatStats } from '@/lib/game/npc-bots'
 import { generateDungeonFloorFromDB, type Enemy } from '@/lib/game/dungeon'
 import { Prisma } from '@prisma/client'
@@ -36,6 +38,8 @@ import { checkDuelGo, OUTLINE_ID, outlineOf } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
 import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
+import { LIVE_MATCH_TIMEOUT_MS, liveInfo, liveView, openLive } from '@/lib/game/live-duel'
+import { isOnline } from '@/lib/game/live-presence'
 import { botDiceLoadout, emptyLoadout, loadDiceLoadout, runeInfoFor } from '@/lib/game/dice-loadout'
 import { diceTableFor } from '@/lib/game/dice-tables'
 import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBeast } from '@/lib/game/world-beasts'
@@ -111,6 +115,10 @@ function dungeonEnemyToCharacterStats(enemy: Enemy): CharacterStats {
  * `rematch_of` (the match just lost by a hair to this same arena rival) opens
  * today's free rematch: an ordinary arena fight that costs nothing
  * (lib/game/free-rematch.ts). Refused with 409 rather than charged for.
+ * `live: true` (with `challenge_id` or `friend_code`, when the app has just seen
+ * the rival in the game) opens the same duel with a chair kept for him: he may
+ * sit down and throw his own dice (lib/game/live-duel.ts, /pvp/live/*). The
+ * answer then carries `live`, and the duel is fought through /pvp/live/*.
  * Returns: { match_id, attacker{...}, defender{...}, stamina, max_rounds }
  */
 
@@ -165,6 +173,7 @@ export async function POST(req: NextRequest) {
       friend_code,
       deed_session_id,
       rematch_of,
+      live: wantsLiveRaw,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -205,6 +214,10 @@ export async function POST(req: NextRequest) {
     // The hero's own copy: he has no row of his own (lib/game/deed-duel.ts).
     const isOutline = isDeed && opponent_id === OUTLINE_ID
 
+    // Fought live when the rival sits down, against his shadow when he doesn't:
+    // the duel a challenge or a friend's link opens anyway (lib/game/live-duel.ts).
+    const asksLive = wantsLiveRaw === true && (isChallenge || isFriendly)
+
     // Today's free rematch of a duel lost by a hair: an arena fight, only free.
     const rematchOf = typeof rematch_of === 'string' && rematch_of.length > 0 ? rematch_of : null
     if (rematchOf && !(matchKind === 'ranked' && (opponentType === 'pvp' || opponentType === 'bot'))) {
@@ -226,12 +239,13 @@ export async function POST(req: NextRequest) {
     }
 
     const select = {
-      id: true, userId: true, characterName: true, class: true, origin: true,
+      id: true, userId: true, characterName: true, class: true, origin: true, gender: true,
       level: true, avatar: true, portraitFrame: true, heroHall: true, diceNest: true, maxHp: true, currentHp: true, lastHpUpdate: true,
       currentStamina: true, maxStamina: true, lastStaminaUpdate: true,
       pvpRating: true, freePvpToday: true, freePvpDate: true,
       user: { select: { ...PREMIUM_ENTITLEMENT_USER_SELECT, authProvider: true } },
       pvpWins: true, pvpLosses: true, referralCode: true,
+      lastActiveAt: true, lastPlayed: true,
     } as const
 
     // For PvP mode, defender is a real character row. For bot / dungeon_boss,
@@ -266,6 +280,9 @@ export async function POST(req: NextRequest) {
     if (opponentType === 'pvp' && !defender) {
       return NextResponse.json({ error: 'Opponent not found' }, { status: 409 })
     }
+    // A chair is kept only for somebody who is in the game right now: nobody
+    // waits half a minute for a hero whose app is shut.
+    const wantsLive = asksLive && !!found && isOnline(found.lastActiveAt, Date.now())
     if (defender && sameOwner(attacker, defender)) {
       console.warn(`[pvp] self-farm blocked on match start: user ${user.id}, ${character_id} vs ${opponent_id}`)
       return selfFarmResponse()
@@ -508,7 +525,7 @@ export async function POST(req: NextRequest) {
     const defenderSource = isOutline ? attacker.id : defender?.id
     // Combat config, both fighters' stats, the dice config and the players'
     // dice loadouts are independent of each other.
-    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO] = await Promise.all([
+    const [, loadedAttackerStats, loadedDefenderStats, DICE_CFG, loadoutP, playerLoadoutO, gearP, playerGearO, wornP, wornO] = await Promise.all([
       initCombatConfig(),
       loadCombatCharacter(attacker.id),
       opponentType === 'pvp' && defenderSource ? loadCombatCharacter(defenderSource) : Promise.resolve(null),
@@ -525,6 +542,9 @@ export async function POST(req: NextRequest) {
       opponentType === 'pvp' && defender && !isFriendly
         ? loadFightGear(prisma, isOutline ? attacker.id : defender.id)
         : Promise.resolve(null),
+      // What each is seen striking and guarding with: every kind of fight.
+      loadWornLook(prisma, attacker.id),
+      opponentType === 'pvp' && defenderSource ? loadWornLook(prisma, defenderSource) : Promise.resolve(null),
     ])
     let attackerStats = loadedAttackerStats
     // Rush: buffs + artifacts change the hero's stats, and HP% carries over.
@@ -569,7 +589,8 @@ export async function POST(req: NextRequest) {
             : generateBotCombatStats(opponent_id, attackerStats, attacker.pvpWins + attacker.pvpLosses)
 
     const now = new Date()
-    const timeoutAt = new Date(now.getTime() + MATCH_TIMEOUT_MS)
+    // Two fighters take their time by turns: a live duel may run longer.
+    const timeoutAt = new Date(now.getTime() + (wantsLive ? LIVE_MATCH_TIMEOUT_MS : MATCH_TIMEOUT_MS))
 
     // Dice combat (DICE_RUNES_DESIGN.md) — snapshot both fighters' dice, runes
     // and per-strike hit at match start; the whole duel then runs on this
@@ -646,6 +667,8 @@ export async function POST(req: NextRequest) {
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView
+    // A chair for the rival: until he sits down, or doesn't, nobody throws for him.
+    if (wantsLive) openLive(diceState, now.getTime())
     const interactiveActives = { dice: diceState }
 
     const { match, newStamina } = await prisma.$transaction(async (tx) => {
@@ -808,6 +831,9 @@ export async function POST(req: NextRequest) {
     const startAttackerHp = attackerStartHp
     const startDefenderHp = descentFoe ? diceState.o.hp : defenderStats.maxHp
 
+    markActive(character_id)
+    // The outline is the hero's own shadow: no eye over it.
+    const eye = isOutline ? { isBot: null, isOnline: null } : rivalEye(defender)
     const defenderPayload = opponentType === 'pvp' && defender
       ? {
           id: defender.id,
@@ -821,8 +847,11 @@ export async function POST(req: NextRequest) {
           hero_hall: wornHall(defender.heroHall, defender.level),
           // The nests round his dice: the other player sees them. Null = his hall's.
           dice_nest: wornNest(defender.diceNest),
-          // The app marks a rival BOT or PLAYER.
-          is_bot: isBotAccount(defender.user),
+          worn: wornO,
+          gender: defender.gender,
+          // The eye over him: a bot's, or a living player's, open or shut.
+          is_bot: eye.isBot,
+          is_online: eye.isOnline,
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -836,8 +865,11 @@ export async function POST(req: NextRequest) {
           frame: null as string | null, // bots and bosses wear no frame
           hero_hall: null as string | null, // nor a hall
           dice_nest: null as string | null,
+          worn: null, // and nobody knows what they wear
+          gender: null as string | null,
           // Null for monsters and the outline: nobody asks that of them.
           is_bot: opponentType === 'bot' ? true : (null as boolean | null),
+          is_online: null as boolean | null,
           max_hp: defenderStats.maxHp,
           current_hp: startDefenderHp,
         }
@@ -859,6 +891,8 @@ export async function POST(req: NextRequest) {
         // Null = none worn: his own card shows his class's room.
         hero_hall: wornHall(attacker.heroHall, attacker.level),
         dice_nest: wornNest(attacker.diceNest),
+        worn: wornP,
+        gender: attacker.gender,
         max_hp: attackerMaxHp,
         current_hp: startAttackerHp,
       },
@@ -866,7 +900,9 @@ export async function POST(req: NextRequest) {
       stamina: { current: newStamina, max: attacker.maxStamina },
       // Dice combat replaced active slots; kept empty for older clients' decoders.
       actives: { p1: [], p2: [] },
-      dice: publicView(diceState),
+      dice: wantsLive ? liveView(diceState, 'p') : publicView(diceState),
+      // A live duel: the chairs and the clocks (GET /pvp/live/state). Absent otherwise.
+      ...(wantsLive ? { live: { ...liveInfo(diceState, 'p', Date.now()), over: null } } : {}),
       // Null unless the monster stands above the hero: { levels, hero_blow, boss_blow } in percent.
       level_gap: levelGapView(gap),
       rune_info: runeInfoFor(loadoutP, loadoutO),

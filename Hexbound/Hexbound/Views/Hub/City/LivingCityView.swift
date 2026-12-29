@@ -82,11 +82,12 @@ struct LivingCityView: View {
                 onTap: { tapped(at: $0) },
                 onOpen: { $0 == CityMap.gateID ? leave() : open($0) }
             ))
-            // The guided tutorial lights the arena: this reports its frame.
-            if let frame = stage.arenaFrame {
+            // The guided tutorial lights a building: this reports its frame.
+            if let frame = stage.guideFrame, let focus = GuideManager.shared.hubFocus {
                 Color.clear
                     .frame(width: frame.width, height: frame.height)
-                    .guideAnchor(GuideAnchorID.hubArena)
+                    .guideAnchor(focus == "shop" ? GuideAnchorID.hubShop : GuideAnchorID.hubArena)
+                    .id(focus)
                     .position(x: frame.midX, y: frame.midY)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -150,12 +151,12 @@ struct LivingCityView: View {
         }
     }
 
-    /// The guide's "go to the Arena" step brings the arena to the middle.
+    /// The guide's "go to the Arena" (or the Shop) step brings it to the middle.
     private func followGuide(seconds: Double) {
-        let isWanted = GuideManager.shared.hubFocus != nil
-        stage.marksArena = isWanted
-        if isWanted {
-            stage.fly(.init(center: CGPoint(x: CityMap.arena.midX, y: CityMap.size.height / 2), duration: seconds))
+        let box = GuideManager.shared.hubFocus.flatMap { CityMap.guideBox(of: $0) }
+        stage.guideBox = box
+        if let box {
+            stage.fly(.init(center: CGPoint(x: box.midX, y: CityMap.size.height / 2), duration: seconds))
         }
     }
 

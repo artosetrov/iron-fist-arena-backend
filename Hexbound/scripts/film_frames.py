@@ -120,7 +120,8 @@ def life(folder: Path) -> None:
 
 
 # A ceremony that starts with its stop, and how many seconds of it are wanted.
-CEREMONIES = {"the board plays": 8.4}
+CEREMONIES = {"the board plays": 8.4,
+              "guards-one fall": 3.4, "guards-one blows": 13, "guards-two fall": 3.4, "guards-two blows": 13}
 
 
 def ceremony(folder: Path) -> None:
