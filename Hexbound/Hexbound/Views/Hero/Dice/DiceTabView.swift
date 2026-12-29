@@ -12,9 +12,8 @@ import SwiftUI
 
 struct DiceTabView: View {
     @Environment(AppState.self) private var appState
+    /// Its rune picker is not here but on the screen's root: `RunePickerHost`.
     @Bindable var vm: DiceTabViewModel
-    /// Jump to the TALENTS tab (to unlock a rune).
-    var onOpenTalents: () -> Void = {}
     @State private var bookLink: LoreLink?
 
     var body: some View {
@@ -32,16 +31,6 @@ struct DiceTabView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
         .task { await vm.load() }
-        .overlay {
-            if let pick = vm.picking, let data = vm.data {
-                RunePickerOverlay(vm: vm, data: data, kind: pick.kind, face: pick.face, onOpenTalents: {
-                    vm.picking = nil
-                    onOpenTalents()
-                })
-                .transition(.opacity)
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, openingRule: LoreHowTo.runesStep).environment(appState)
         }
@@ -304,7 +293,29 @@ private struct DiceRuneStrike: View {
 
 // MARK: - Rune picker
 
-struct RunePickerOverlay: View {
+/// The picker over the whole screen (Art, 2026-12-29: "why not open it higher, so all the
+/// runes fit without a scroll?"). Inside the tab it lay under the header and was cut by the
+/// scroll view it stood in.
+struct RunePickerHost: View {
+    @Bindable var vm: DiceTabViewModel
+    /// Jump to the TALENTS tab (to unlock a rune).
+    var onOpenTalents: () -> Void = {}
+
+    var body: some View {
+        ZStack {
+            if let pick = vm.picking, let data = vm.data {
+                RunePickerOverlay(vm: vm, data: data, kind: pick.kind, face: pick.face, onOpenTalents: {
+                    vm.picking = nil
+                    onOpenTalents()
+                })
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: vm.picking?.face)
+    }
+}
+
+private struct RunePickerOverlay: View {
     @Bindable var vm: DiceTabViewModel
     let data: DiceLoadoutResponse
     let kind: DiceKind
@@ -337,36 +348,44 @@ struct RunePickerOverlay: View {
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
 
-                ScrollView {
-                    VStack(spacing: LayoutConstants.spaceSM) {
-                        if let current = data.rune(vm.runeKey(kind, face: face)) {
-                            Button { vm.socket(nil, kind: kind, face: face) } label: {
-                                row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        ForEach(vm.runes(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
-                            if rune.owned {
-                                Button { vm.socket(rune, kind: kind, face: face) } label: {
-                                    row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
-                                        trailingColor: DarkFantasyTheme.goldBright, dim: false)
-                                }
-                                .buttonStyle(.plain)
-                            } else {
-                                Button(action: onOpenTalents) {
-                                    row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
-                                        footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
+                // As tall as its runes, five at most: it scrolls only where the phone is too short.
+                ViewThatFits(in: .vertical) {
+                    runeList
+                    ScrollView { runeList }
                 }
-                .frame(maxHeight: 420)
             }
             .padding(LayoutConstants.spaceLG)
             .forgedPanel()
             .padding(.horizontal, LayoutConstants.spaceSM)
+            .padding(.top, LayoutConstants.spaceMD)
+        }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { vm.picking = nil }
+    }
+
+    private var runeList: some View {
+        VStack(spacing: LayoutConstants.spaceSM) {
+            if let current = data.rune(vm.runeKey(kind, face: face)) {
+                Button { vm.socket(nil, kind: kind, face: face) } label: {
+                    row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
+                }
+                .buttonStyle(.plain)
+            }
+            ForEach(vm.runes(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
+                if rune.owned {
+                    Button { vm.socket(rune, kind: kind, face: face) } label: {
+                        row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
+                            trailingColor: DarkFantasyTheme.goldBright, dim: false)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: onOpenTalents) {
+                        row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
+                            footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 

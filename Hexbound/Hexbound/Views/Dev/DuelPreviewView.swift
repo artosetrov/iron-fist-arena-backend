@@ -92,6 +92,7 @@ struct DuelPreviewView: View {
                 LoreLibraryView(opening: "arena", openingRule: LoreHowTo.runesStep)
             } else if let diceTab {
                 ScrollView { DiceTabView(vm: diceTab).padding(.vertical, LayoutConstants.spaceMD) }
+                RunePickerHost(vm: diceTab)
             }
             if let bindScreen {
                 NavigationStack {
@@ -233,6 +234,9 @@ struct DuelPreviewView: View {
                 tab.data = Self.diceLoadout(head: nil)
                 diceTab = tab
                 await Self.lateScreen("dice tab")
+                tab.picking = (.attack, 0)
+                await Self.lateScreen("dice rune picker")
+                tab.picking = nil
                 tab.data = Self.diceLoadout(head: "blade")
                 if let rune = tab.data?.rune("blade") { tab.drop(rune, kind: .attack, face: 0) }
                 try? await Task.sleep(for: .milliseconds(400))
@@ -605,7 +609,10 @@ struct DuelPreviewView: View {
          "dice":{"atk":{"runes":[\(blade),null,"wrath",null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":20,"used":\(used),"landChance":\(Double(used) / 6)},
                  "grd":{"runes":[null,null,null,null,null,null],"sockets":2,"maxSockets":3,"nextSocketLevel":25,"used":0,"landChance":0}},
          "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"nodeKey":"a"},
-                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"}]}
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":true,"nodeKey":"b"},
+                  {"key":"frenzy","name":"Frenzy","desc":"On hit: a second strike at 40%","asset":"rune-warrior-frenzy","die":"atk","tier":"path","owned":false,"nodeKey":"c","nodeName":"Frenzy","nodeCost":3},
+                  {"key":"headsman","name":"Headsman","desc":"Enemy under 40% HP: crit ×2, can’t be blocked","asset":"rune-warrior-headsman","die":"atk","tier":"path","owned":false,"nodeKey":"d","nodeName":"Headsman","nodeCost":3},
+                  {"key":"beast","name":"Beast","desc":"×1.8 to any zone; you take +15% this round","asset":"rune-warrior-beast","die":"atk","tier":"great","owned":false,"nodeKey":"e","nodeName":"Unleash the Beast","nodeCost":5}]}
         """
         return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
     }
