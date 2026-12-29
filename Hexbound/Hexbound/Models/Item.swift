@@ -97,9 +97,10 @@ struct Item: Codable, Identifiable {
         return Self.fallbackUpgradeStatBonusPerLevel
     }
 
-    /// Sum of all effective stats — used for quick power comparison
-    var totalPower: Int {
-        effectiveStats.values.reduce(0, +)
+    /// What it is worth to a hero of this class: the one measure behind every
+    /// "better" and "worse" in the game.
+    func power(for heroClass: CharacterClass?) -> Double {
+        GearWorth.power(effectiveStats, for: heroClass)
     }
 
     /// Upgrade pricing from /api/game/init (server: item-balance.ts). The
@@ -188,5 +189,44 @@ struct Item: Codable, Identifiable {
             catalogId: catalogId,
             imageKey: imageKey
         ) ?? DarkFantasyTheme.goldBright
+    }
+}
+
+// MARK: - What gear is worth
+
+/// Weighs stats for one class. The plain sum of them called a warlock's orb "better"
+/// on a warrior, green arrow, Equip and all; since the worn gear counts in the damage
+/// (#414) that advice makes him weaker (QA 2026-12-29).
+enum GearWorth {
+    /// The server's weights (item-balance.ts, DEFAULT_POWER_STAT_WEIGHTS).
+    private static let weights: [String: Double] = [
+        "str": 1, "agi": 1, "int": 1, "vit": 0.8, "end": 0.7, "wis": 0.7, "luk": 0.5, "cha": 0.3,
+    ]
+
+    /// What the class hits with.
+    static func damageStat(of heroClass: CharacterClass) -> String {
+        switch heroClass {
+        case .warrior, .tank: "str"
+        case .rogue: "agi"
+        case .mage: "int"
+        }
+    }
+
+    /// Damage stats of other classes (backend combat.ts: warrior and tank hit with STR,
+    /// rogue with AGI, mage with INT). AGI also dodges and crits, so it is never idle.
+    static func idleStats(of heroClass: CharacterClass) -> Set<String> {
+        switch heroClass {
+        case .warrior, .tank: ["int"]
+        case .rogue: ["str", "int"]
+        case .mage: ["str"]
+        }
+    }
+
+    /// Without a class (nobody's hero is loaded yet) every stat counts.
+    static func power(_ stats: [String: Int], for heroClass: CharacterClass?) -> Double {
+        let idle = heroClass.map(idleStats) ?? []
+        return stats.reduce(0) { sum, stat in
+            idle.contains(stat.key) ? sum : sum + Double(stat.value) * (weights[stat.key] ?? 0)
+        }
     }
 }

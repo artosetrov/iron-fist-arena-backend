@@ -50,14 +50,16 @@ struct MineTagsLayer: View {
         let name = GoldMineViewModel.mineName(for: index)
         guard index < vm.maxSlots else {
             let price = index == vm.maxSlots ? vm.slotCost : nil
-            return (price.map { "\($0)" } ?? "Shut", "icon-mine-lock", DarkFantasyTheme.textSecondary, "\(name), boarded up")
+            // Its price in gems, or the lock: the painted lock was a dark spot on the iron tag.
+            return (price.map { "\($0)" } ?? "Shut", price == nil ? "mark-lock" : "icon-gems", DarkFantasyTheme.textSecondary,
+                    price.map { "\(name), boarded up, \($0) gems" } ?? "\(name), boarded up")
         }
         switch vm.phase(index, now: now) {
         case .idle:
-            return ("Send", "mine-cart-side-empty", DarkFantasyTheme.textPrimary, "\(name), empty")
+            return ("Send", "mark-arrow-down", DarkFantasyTheme.textPrimary, "\(name), empty")
         case .mining:
             let left = vm.timeLeft(index, now: now).map { GoldMineViewModel.clock($0) } ?? ""
-            return (left, "icon-hourglass", DarkFantasyTheme.textPrimary, "\(name), \(left) left")
+            return (left, "mark-clock", DarkFantasyTheme.textPrimary, "\(name), \(left) left")
         case .ready:
             let gold = vm.slot(index).reward
             return (gold.map { "\($0)" } ?? "Full", "icon-gold", DarkFantasyTheme.goldBright,

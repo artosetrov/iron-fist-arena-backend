@@ -10,6 +10,15 @@ struct BattlePassData: Codable {
     var premiumRewards: [BPReward]
     /// Gems for this season's premium track (the server's price).
     var premiumCostGems: Int? = nil
+    /// When the season's track closes; nil from a server before 2026-12-29.
+    var seasonEndsAt: String? = nil
+
+    /// Whole days left, 0 on the last one.
+    func daysLeft(now: Date = Date()) -> Int? {
+        guard let seasonEndsAt,
+              let end = try? Date(seasonEndsAt, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)) else { return nil }
+        return max(0, Int(end.timeIntervalSince(now) / 86_400))
+    }
 
     var xpProgress: Double {
         guard xpToNext > 0 else { return 0 }

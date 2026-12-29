@@ -22,8 +22,8 @@ final class DungeonSelectViewModel {
     // Progress: dungeonId → number of bosses defeated
     var dungeonProgress: [String: Int] = [:]
 
-    // Active run (if any)
-    var currentRun: DungeonActiveRunSnapshot?
+    /// Dungeons with a run left open: its stamina is paid.
+    private(set) var underway: Set<String> = []
 
     /// Beasts hiding at the map's points, by point name.
     var beasts: [String: WorldBeast] = [:]
@@ -139,6 +139,16 @@ final class DungeonSelectViewModel {
         dungeonProgress[dungeon.id] ?? 0
     }
 
+    /// Who stands again in a dungeon cleared before, as places 1…10; empty while they all lie.
+    /// The map said "Cleared" over nine bosses waiting with their trophies (QA 2026-12-29).
+    func risen(in dungeon: DungeonInfo) -> Set<Int> {
+        guard dungeon.totalBosses > 0, defeatedCount(for: dungeon) >= dungeon.totalBosses,
+              let lap = cache.dungeonLaps[dungeon.id] else { return [] }
+        let all = Set(1...dungeon.totalBosses)
+        if lap.wakesFreely() { return all }
+        return lap.isAsleep ? [] : all.subtracting(lap.slainPlaces)
+    }
+
     func isUnlocked(_ dungeon: DungeonInfo) -> Bool {
         switch stateFor(dungeon) {
         case .locked: return false
@@ -186,7 +196,8 @@ final class DungeonSelectViewModel {
         let data = await progressData
         if let snapshot = data {
             dungeonProgress = snapshot.progress
-            currentRun = snapshot.activeRun
+            underway = Set((snapshot.activeRuns ?? [snapshot.activeRun].compactMap { $0 }).map(\.dungeonId))
+            if let laps = snapshot.laps { cache.cacheDungeonLaps(laps) }
             // Cache only a real result. Caching whatever is in memory after a
             // failed refresh is how an empty list became permanent.
             cache.cacheDungeonProgress(dungeonProgress)

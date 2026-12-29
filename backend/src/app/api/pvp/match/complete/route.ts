@@ -15,7 +15,7 @@ import { ratingMoves } from '@/lib/game/rated-fights'
 import { rollAndPersistLoot, type LootResponseItem } from '@/lib/game/loot'
 import { rollBossTrophy } from '@/lib/game/dungeon-loot'
 import { rollFinger, type Slain } from '@/lib/game/skargath/fingers'
-import { SLAIN_SELECT, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
+import { SLAIN_SELECT, bossXpShare, isFreeLap, nextAlive, recordBossWin, withSlain } from '@/lib/game/dungeon-laps'
 import { CRYSTAL_FLOORS, openChest, splitGold } from '@/lib/game/dungeon-room'
 import { claimAccountOnce, crystalMark } from '@/lib/game/account-once'
 import {
@@ -32,7 +32,6 @@ import {
   chaGoldBonus,
   streakGoldMultiplier,
   levelScaledReward,
-  trainingXpMultiplier,
 } from '@/lib/game/balance'
 import { cacheDeletePrefix } from '@/lib/cache'
 import { afterResponse } from '@/lib/after-response'
@@ -645,7 +644,7 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
         new Date(),
       )
       dungeonClearsAfter = clearsUsedToday + 1
-      dungeonXpMultiplier = trainingXpMultiplier(clearsUsedToday, await getTrainingXpDRConfig())
+      dungeonXpMultiplier = bossXpShare(lapBefore, clearsUsedToday, await getTrainingXpDRConfig())
 
       const floorGold = dungeonFloorGoldReward(currentFloor, dungeonRun.difficulty)
       const baseGold = floorGold * ((lapBefore?.lap ?? 1) > 1 ? LAPS!.REPEAT_GOLD : 1)

@@ -82,7 +82,9 @@ struct InboxRowView: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 // Subject line
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text(message.subject)
+                    // A battle letter leads with the rival's whole name; how it ended is on the line below.
+                    Text(message.battleData?.opponentName ?? message.subject)
+                        .accessibilityLabel(message.subject)
                         .font(
                             message.isRead
                                 ? DarkFantasyTheme.body : DarkFantasyTheme.cardTitle
@@ -101,7 +103,7 @@ struct InboxRowView: View {
 
                 // Sender + date row
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(message.senderName)
+                    Text((message.battleData.map { $0.isWin ? "Victory · " : "Defeat · " } ?? "") + message.senderName)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
