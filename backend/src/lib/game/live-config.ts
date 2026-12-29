@@ -14,6 +14,7 @@ import {
   STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
   type DailyLoginRewardDef,
   LEVEL_GAP,
+  COURAGE,
   DUNGEON_PAY,
 } from './balance'
 
@@ -214,6 +215,18 @@ export async function getDungeonPayConfig(): Promise<{ -readonly [K in keyof typ
   for (const k of keys) {
     const v = Number(configs[`dungeon_pay.${k.toLowerCase()}`])
     out[k] = Number.isFinite(v) && v >= 0 && v <= 3 ? v : DUNGEON_PAY[k]
+  }
+  return out
+}
+
+// --- A hero who calls out a stronger one: COURAGE, live as courage.* (both 0…1) ---
+export async function getCourageConfig(): Promise<{ -readonly [K in keyof typeof COURAGE]: number }> {
+  const keys = Object.keys(COURAGE) as Array<keyof typeof COURAGE>
+  const configs = await getGameConfigs(Object.fromEntries(keys.map((k) => [`courage.${k.toLowerCase()}`, COURAGE[k]])))
+  const out = {} as { -readonly [K in keyof typeof COURAGE]: number }
+  for (const k of keys) {
+    const v = Number(configs[`courage.${k.toLowerCase()}`])
+    out[k] = Number.isFinite(v) && v >= 0 && v <= 1 ? v : COURAGE[k]
   }
   return out
 }

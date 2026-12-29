@@ -50,6 +50,8 @@
     "consumable.stamina_restore.stamina_potion_large": 999,
     "consumable.stamina_restore.stamina_potion_medium": 60,
     "consumable.stamina_restore.stamina_potion_small": 30,
+    "courage.cap": 0.5,
+    "courage.share": 0.5,
     "daily_login_rewards": [
       {
         "type": "gold",

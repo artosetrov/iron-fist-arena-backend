@@ -157,6 +157,8 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let facePreview: DiceFacePreview?
     /// Dungeon boss fights only (server since 2026-12-24): one potion a fight.
     let focusPotion: DiceFocusPotion?
+    /// The player called out a stronger hero; his blow already has it.
+    var courage: CourageLine? = nil
     let rules: DiceRules
 }
 

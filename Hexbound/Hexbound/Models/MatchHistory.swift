@@ -28,6 +28,8 @@ struct MatchHistory: Codable, Identifiable {
     let matchType: String?
     let isRevenge: Bool?
     let playedAt: String        // JSON: "playedAt"
+    /// The one who called was the weaker one; nil from old servers.
+    var courage: CourageLine? = nil
 
     enum CodingKeys: String, CodingKey {
         case id = "matchId"
@@ -40,6 +42,7 @@ struct MatchHistory: Codable, Identifiable {
         case matchType
         case isRevenge
         case playedAt
+        case courage
     }
 
     // Backward compatibility computed properties

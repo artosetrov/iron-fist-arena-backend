@@ -29,6 +29,7 @@
     "sim:economy": "tsx scripts/simulate-economy.ts",
     "sim:progression": "tsx scripts/simulate-progression.ts",
     "sim:loot": "tsx scripts/simulate-loot.ts",
+    "sim:courage": "COURAGE_LAB=1 vitest run tests/lab/courage-lab.test.ts",
     "sim:bosses": "BOSS_LAB=1 vitest run tests/lab/boss-lab.test.ts",
     "test:economy-sim": "vitest run tests/economy/sink-ratio.test.ts"
   },
