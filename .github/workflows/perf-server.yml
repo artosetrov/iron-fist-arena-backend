@@ -97,6 +97,12 @@ jobs:
           } | tee perf-report.md >> "$GITHUB_STEP_SUMMARY"
           cat perf-report.md
 
+      - name: The branch's statements, route by route
+        run: |
+          echo "::group::statements (database 2 ms away, last warm call)"
+          cat head/backend/lag.sql.txt
+          echo "::endgroup::"
+
       - uses: actions/upload-artifact@v4
         with:
           name: server-speed
