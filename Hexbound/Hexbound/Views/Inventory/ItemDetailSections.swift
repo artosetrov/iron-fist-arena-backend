@@ -455,7 +455,7 @@ extension ItemDetailSheet {
     @ViewBuilder
     private var healthPlate: some View {
         // A set's plate says more: beside it Vitality speaks for the health.
-        if showsCompare, comparedItem != nil, maxHpDelta != 0, ownSet == nil, brokenSet == nil {
+        if showsCompare, maxHpDelta != 0, ownSet == nil, brokenSet == nil {
             // Beside a long list of stats, or the attack's line, there is room for a line only.
             let tight = isShort || statEntries.count > 4 || attackDelta != 0
             if let now = currentMaxHp, now > 0, !tight {
@@ -490,7 +490,7 @@ extension ItemDetailSheet {
 
     @ViewBuilder
     private var attackPlate: some View {
-        if showsCompare, comparedItem != nil, attackDelta != 0, ownSet == nil, brokenSet == nil {
+        if showsCompare, attackDelta != 0, ownSet == nil, brokenSet == nil {
             HStack {
                 Text("Your attack")
                     .font(DarkFantasyTheme.itemCardLabel)

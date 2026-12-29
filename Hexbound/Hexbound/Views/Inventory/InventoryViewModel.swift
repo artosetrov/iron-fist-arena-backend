@@ -89,6 +89,13 @@ final class InventoryViewModel {
         serverSlotsByType[item.itemType.rawValue]?.first
     }
 
+    /// The worn thing a piece of the bag is measured against. A shield goes to the
+    /// off-hand, which it shares with the relics: by its own type it has no rival
+    /// and stood in the bag without an arrow.
+    static func rival(of item: Item, in worn: [String: Item]) -> Item? {
+        worn[item.equipSlot] ?? homeSlot(of: item).flatMap { worn[$0] }
+    }
+
     /// Slots of the doll with something better in the bag that the hero can wear:
     /// the same comparison as the arrows in the bag, and an empty slot is always worse.
     var betterSlots: Set<String> {
@@ -97,7 +104,7 @@ final class InventoryViewModel {
         return Set(items.compactMap { item -> String? in
             guard item.isEquipped != true, item.itemType != .consumable, canEquip(item),
                   let slot = Self.homeSlot(of: item) else { return nil }
-            let rival = worn[item.equipSlot] ?? worn[slot]
+            let rival = Self.rival(of: item, in: worn)
             return item.power(for: hero) > (rival?.power(for: hero) ?? 0) ? slot : nil
         })
     }
