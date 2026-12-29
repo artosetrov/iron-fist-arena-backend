@@ -175,7 +175,7 @@ struct ForgedIconPlate: View {
     }
 
     var body: some View {
-        Image(name)
+        Image(decorative: name)
             .resizable()
             .interpolation(.high)
             .accessibilityHidden(true)
