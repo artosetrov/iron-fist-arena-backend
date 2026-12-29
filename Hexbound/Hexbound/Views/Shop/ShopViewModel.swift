@@ -361,6 +361,12 @@ final class ShopViewModel {
         showItemDetail = true
     }
 
+    /// The card a slot of the hero sent him for, from the list that slot was read from.
+    func openCard(of itemId: String) {
+        guard let item = cache.staleShop()?.first(where: { $0.id == itemId }) else { return }
+        selectItem(item)
+    }
+
     func closeDetail() {
         showItemDetail = false
         selectedItem = nil
@@ -370,9 +376,7 @@ final class ShopViewModel {
 
     func equippedItemForSlot(_ shopItem: ShopItem) -> Item? {
         guard let inventory = appState.cachedInventory else { return nil }
-        return inventory.first {
-            $0.isEquipped == true && $0.itemType.rawValue == shopItem.itemType
-        }
+        return InventoryViewModel.wornRival(ofType: shopItem.itemType, in: inventory)
     }
 
     /// Max HP the item would add over what's in its slot now. Mirrors the
@@ -431,6 +435,20 @@ final class ShopViewModel {
     }
 
     // MARK: - Buy
+
+    /// The day's first is bought: the tile shows what the next one costs.
+    private func raiseDayPrice(of itemId: String) {
+        guard let index = items.firstIndex(where: { $0.id == itemId }),
+              let next = items[index].nextGoldPrice, items[index].goldPrice != next else { return }
+        items[index].goldPrice = next
+        cache.cacheShop(items)
+    }
+
+    private func refreshPrices() async {
+        guard let fresh = await service.getItems().value, !fresh.isEmpty else { return }
+        items = fresh
+        cache.cacheShop(fresh)
+    }
 
     func canAfford(_ item: ShopItem) -> Bool {
         if item.isGemPurchase {
@@ -495,8 +513,8 @@ final class ShopViewModel {
             qty = 1
         }
 
-        let unitPrice = item.isGemPurchase ? item.gemPrice : item.goldPrice
-        let totalCost = unitPrice * qty
+        // One of the kind may cost more after the first (the large stamina potion).
+        let totalCost = item.isGemPurchase ? item.gemPrice * qty : item.goldTotal(qty)
 
         // Validate currency against total cost, not unit price
         let hasEnoughForTotal: Bool = item.isGemPurchase
@@ -597,7 +615,8 @@ final class ShopViewModel {
             } else if item.isConsumable, !ct.isEmpty {
                 // Bug #20: pass quantity — backend /api/shop/buy-consumable
                 // already supports bulk purchase in one atomic transaction.
-                success = await service.buyConsumable(consumableType: ct, quantity: qty)
+                success = await service.buyConsumable(consumableType: ct, quantity: qty, expectedCost: totalCost)
+                if success { raiseDayPrice(of: item.id) }
             } else {
                 let catalogId = item.catalogId ?? item.id
                 boughtInventoryId = await service.buy(catalogId: catalogId)
@@ -626,6 +645,8 @@ final class ShopViewModel {
                     cache.cacheShop(items)
                 }
                 if lastPurchasedItemId == item.id { lastPurchasedItemId = nil }
+                // The price may have moved since the list came (a new day, another phone).
+                if item.nextGoldPrice != nil { await refreshPrices() }
                 // ShopService already showed the server's reason — a second
                 // toast here would just replace it.
             }

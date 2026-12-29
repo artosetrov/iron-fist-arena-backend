@@ -534,7 +534,7 @@ extension ItemDetailSheet {
     /// What is left in the purse, or how much is missing.
     @ViewBuilder
     private func shopPlates(_ shop: ShopContext) -> some View {
-        let price = shop.price * purchaseQuantity
+        let price = shop.total(purchaseQuantity)
         let purse = shop.isGemPurchase ? playerGems : shop.playerGold
         let coin = shop.isGemPurchase ? "icon-gems" : "icon-gold"
         if shop.meetsLevel {
@@ -545,6 +545,7 @@ extension ItemDetailSheet {
                 ItemCardFact(label: "You are short", value: max(0, price - purse).formatted(), icon: coin,
                              ink: DarkFantasyTheme.itemCardLoss)
             }
+            if let note = shop.dayPriceNote { ItemCardLine(text: note, ink: DarkFantasyTheme.textSecondary) }
         }
     }
 

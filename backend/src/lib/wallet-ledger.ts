@@ -30,7 +30,7 @@ export const WALLET_REASONS = [
   'mine_cart', 'mine_ride', 'mine_minigame', 'mine_chest', 'mine_boost', 'mine_slot',
   'shell_game', 'fortune_wheel', 'fortune_table', 'tavern_find',
   // Shop and gear
-  'shop_item', 'shop_potion', 'shop_offer', 'black_market', 'sell_item', 'repair',
+  'shop_item', 'shop_potion', 'shop_potion_large', 'shop_offer', 'black_market', 'sell_item', 'repair',
   'upgrade', 'upgrade_protection', 'inventory_slots', 'stash_chest', 'focus_potion',
   // Hero
   'skill_learn', 'skill_upgrade', 'stat_points', 'stat_respec', 'talent_respec',
