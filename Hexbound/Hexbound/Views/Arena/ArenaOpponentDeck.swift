@@ -155,6 +155,8 @@ struct ArenaOpponentDeck: View {
             .contentMargins(.horizontal, inset, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $position)
+            // A new set is a new deck: the old one kept its place on the table, not its card.
+            .id(opponents.map(\.id))
             .scrollClipDisabled()
             .frame(height: cardHeight + LayoutConstants.spaceLG * 2)
             .scaleEffect(isOut || reduceMotion ? 1 : 0.08)
