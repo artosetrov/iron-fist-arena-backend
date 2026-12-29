@@ -442,6 +442,12 @@ private struct RivalEyeOverRow: ViewModifier {
 }
 
 extension View {
+    /// A player who is away stands grey, so who is here is seen at a glance (Art,
+    /// 2026-12-29). Not in the duel: there grey is the dead.
+    func greyWhenAway(_ eye: RivalEye?) -> some View {
+        grayscale(eye == .shut ? 1 : 0)
+    }
+
     /// Marks the eye for `opensEyePage`.
     func eyeSpot() -> some View {
         anchorPreference(key: RivalEyeSpot.self, value: .bounds) { $0 }

@@ -288,7 +288,8 @@ struct ArenaDeckCard: View {
                     mirrored: true,
                     window: win.size,
                     bleed: bleed,
-                    hall: HeroHall.worn(opponent.heroHall, level: opponent.level)
+                    hall: HeroHall.worn(opponent.heroHall, level: opponent.level),
+                    eye: opponent.eye
                 )
                 .overlay {
                     if isCurrent && !reduceMotion {
@@ -473,16 +474,17 @@ struct ArenaVersusPanel: View {
         side(name: opponent.characterName, skin: opponent.avatar, cls: opponent.characterClass, seed: opponent.id,
              mirrored: true, level: opponent.level, rating: opponent.pvpRating,
              winRate: ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses),
-             alignment: .trailing)
+             alignment: .trailing, eye: opponent.eye)
     }
 
     private func side(name: String, skin: String?, cls: CharacterClass, seed: String?, mirrored: Bool,
-                      level: Int, rating: Int, winRate: Int, alignment: HorizontalAlignment) -> some View {
+                      level: Int, rating: Int, winRate: Int, alignment: HorizontalAlignment, eye: RivalEye? = nil) -> some View {
         VStack(alignment: alignment, spacing: LayoutConstants.space2XS) {
             AvatarImageView(skinKey: skin, characterClass: cls, size: 48, deterministicSeed: seed)
                 .scaleEffect(x: mirrored ? -1 : 1, y: 1)
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())
+                .greyWhenAway(eye)
                 .padding(5)
                 .background(ForgedIconPlate(kind: mirrored ? .iron : .gold))
                 .accessibilityHidden(true)

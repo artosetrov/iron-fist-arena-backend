@@ -35,6 +35,7 @@ struct CharacterProfileView: View {
         ZStack {
             if selectedTab == 0, let profile {
                 HeroStage(character: profile, scroll: stageScroll)
+                    .greyWhenAway(profile.id == appState.currentCharacter?.id ? nil : profile.eye)
             } else {
                 // The same armory as behind your own hero: dark, so everything on it reads.
                 ScreenBackdrop(image: "bg-armory")

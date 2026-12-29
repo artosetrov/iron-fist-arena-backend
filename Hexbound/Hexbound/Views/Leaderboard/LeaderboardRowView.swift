@@ -70,6 +70,8 @@ struct ArchPortrait: View {
     /// pool, not the bare class plate (the ladder's top rows were all plates,
     /// QA 2026-12-21).
     var seed: String? = nil
+    /// A rival who is away goes grey inside the gold arch.
+    var eye: RivalEye? = nil
 
     var body: some View {
         let arch = UnevenRoundedRectangle(
@@ -81,6 +83,7 @@ struct ArchPortrait: View {
         AvatarImageView(skinKey: avatar, characterClass: characterClass, size: size.width,
                         deterministicSeed: seed)
             .frame(width: size.width, height: size.height)
+            .greyWhenAway(eye)
             .background(DarkFantasyTheme.bgTertiary)
             .clipShape(arch)
             .overlay {
@@ -207,7 +210,8 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 999 ? 50 : (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
+                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name,
+                             eye: isSelf ? nil : eye)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
@@ -339,6 +343,7 @@ struct LeaderboardPodium: View {
                         hall: HeroHall.worn(entry.heroHall, level: entry.level ?? 1)
                     ))
                     .clipped()
+                    .greyWhenAway(isMe ? nil : entry.eye)
                     .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)

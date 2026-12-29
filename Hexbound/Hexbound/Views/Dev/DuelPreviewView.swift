@@ -1004,7 +1004,7 @@ struct DuelPreviewView: View {
 
     private func cacheOwners() {
         for who in Self.owners.prefix(2) {
-            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
+            let json = #"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":"\#(who.look)","class":"\#(who.cls)","origin":"orc","level":\#(who.level),"prestigeLevel":0,"currentHp":850,"maxHp":850,"pvpRating":1480,"pvpWins":41,"pvpLosses":22}"#
             guard var profile: OpponentProfile = Self.decoded(json) else { continue }
             profile.equipment = Self.heroBag.filter { $0.isEquipped == true }
             cache.cacheOpponentProfile(characterId: who.id, profile: profile)
@@ -1016,7 +1016,7 @@ struct DuelPreviewView: View {
         let looks = Self.owners.map { $0.look.isEmpty ? "null" : "\"\($0.look)\"" }
         if page == 2 {
             let entries = Self.owners.enumerated().compactMap { i, who -> LeaderboardEntry? in
-                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
+                Self.decoded(#"{"characterId":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":\#(looks[i]),"class":"\#(who.cls)","level":\#(who.level),"value":\#(2140 - i * 60),"rank":\#(i + 1)}"#)
             }
             VStack(spacing: 6) {
                 LeaderboardPodium(entries: Array(entries.prefix(3)), valueKind: .rating, myCharacterId: nil, onTap: { _ in })
@@ -1025,10 +1025,10 @@ struct DuelPreviewView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
         } else {
             let rivals = Self.owners.prefix(4).enumerated().compactMap { i, who -> Opponent? in
-                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player2"),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
+                Self.decoded(#"{"id":"\#(who.id)","characterName":"\#(who.name)","isBot":\#(who.isBot),"isOnline":\#(who.id != "o-player"),"avatar":\#(looks[i]),"class":"\#(who.cls)","origin":"orc","level":\#(who.level),"pvpRating":1480,"pvpWins":1,"pvpLosses":1,"maxHp":850,"odds":{"win":34,"attack":96,"yourAttack":81,"courage":{"heroBlow":28,"foeBlow":-22}}}"#)
             }
-            if page == 3, let bot = rivals.first {
-                ArenaVersusPanel(character: MockData.character, opponent: bot, winChance: 52, onClose: {}, onOpenRival: {})
+            if page == 3, rivals.count > 1 {
+                ArenaVersusPanel(character: MockData.character, opponent: rivals[1], winChance: 52, onClose: {}, onOpenRival: {})
                     .padding(.horizontal, LayoutConstants.screenPadding)
             } else {
                 LazyVGrid(columns: [GridItem(), GridItem()], spacing: LayoutConstants.spaceLG) {
