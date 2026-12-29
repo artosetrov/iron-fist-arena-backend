@@ -173,7 +173,7 @@ struct LootJudge {
     }
 
     func worn(for loot: LootPreview) -> Item? {
-        inventory.first { $0.isEquipped == true && $0.itemType.rawValue == loot.itemTypeRaw }
+        InventoryViewModel.wornRival(ofType: loot.itemTypeRaw, in: inventory)
     }
 
     func fit(of loot: LootPreview) -> LootFit {

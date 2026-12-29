@@ -376,9 +376,7 @@ final class ShopViewModel {
 
     func equippedItemForSlot(_ shopItem: ShopItem) -> Item? {
         guard let inventory = appState.cachedInventory else { return nil }
-        return inventory.first {
-            $0.isEquipped == true && $0.itemType.rawValue == shopItem.itemType
-        }
+        return InventoryViewModel.wornRival(ofType: shopItem.itemType, in: inventory)
     }
 
     /// Max HP the item would add over what's in its slot now. Mirrors the

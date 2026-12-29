@@ -89,6 +89,16 @@ final class InventoryViewModel {
         serverSlotsByType[item.itemType.rawValue]?.first
     }
 
+    /// The worn thing a piece of this type would replace. By slot, not by type:
+    /// an amulet shares its place with a necklace, a relic with a shield, and a
+    /// 2 Charisma chain was "Better" beside a rare necklace (QA 2026-12-28).
+    static func wornRival(ofType itemType: String, in items: [Item]) -> Item? {
+        let home = serverSlotsByType[itemType]?.first ?? itemType
+        return items.first { item in
+            item.isEquipped == true && (serverSlotsByType[item.equipSlot]?.first ?? item.equipSlot) == home
+        }
+    }
+
     /// Slots of the doll with something better in the bag that the hero can wear:
     /// the same comparison as the arrows in the bag, and an empty slot is always worse.
     var betterSlots: Set<String> {
