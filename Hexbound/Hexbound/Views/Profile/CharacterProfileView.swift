@@ -106,7 +106,7 @@ struct CharacterProfileView: View {
         HStack {
             HubLogoButton()
             Spacer()
-            if let tag = friendshipTag {
+            if profile?.isBot != true, let tag = friendshipTag {
                 ForgedTag(text: tag.text, icon: tag.icon, ink: tag.ink)
             }
         }
@@ -147,7 +147,8 @@ struct CharacterProfileView: View {
             .id(selectedTab)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if profile.id != appState.currentCharacter?.id { dock }
+            // A bot answers nobody: no letters, no allies, no challenges. He is fought in the arena.
+            if profile.id != appState.currentCharacter?.id, profile.isBot != true { dock }
         }
     }
 
@@ -173,7 +174,7 @@ struct CharacterProfileView: View {
         if profile.id != appState.currentCharacter?.id, let isBot = profile.isBot {
             VStack(spacing: LayoutConstants.spaceXS) {
                 OwnerTag(isBot: isBot, height: 28)
-                Text(isBot ? "One of Kazzar's own. No living player stands here." : "A living player.")
+                Text(isBot ? "One of Kazzar's own, not a living player." : "A living player.")
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -196,7 +197,8 @@ struct CharacterProfileView: View {
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
 
-        if profile.id != appState.currentCharacter?.id {
+        // Nobody to report behind a bot.
+        if profile.id != appState.currentCharacter?.id, profile.isBot != true {
             // Low-emphasis, required for UGC (App Store 1.2)
             Button {
                 showReportDialog = true

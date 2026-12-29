@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
+import { isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { DEED_MATCH_TYPE } from '@/lib/game/deed-duel'
 
@@ -76,10 +77,10 @@ export async function GET(req: NextRequest) {
       take: limit,
       include: {
         player1: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
         player2: {
-          select: { id: true, characterName: true, class: true, level: true, avatar: true },
+          select: { id: true, characterName: true, class: true, level: true, avatar: true, ...OWNER_KIND },
         },
       },
     })
@@ -87,8 +88,9 @@ export async function GET(req: NextRequest) {
     // Shape the response to indicate win/loss from this character's perspective
     const history = matches.flatMap((match) => {
       const isPlayer1 = match.player1Id === characterId
+      const hero = isPlayer1 ? match.player2 : match.player1
       const opponent =
-        (isPlayer1 ? match.player2 : match.player1) ??
+        hero ??
         (includeBots && match.opponentType === 'bot' ? botOpponent(match.opponentSnapshot) : null)
       if (!opponent) {
         return []
@@ -110,6 +112,8 @@ export async function GET(req: NextRequest) {
           class: opponent.class,
           level: opponent.level,
           avatar: opponent.avatar,
+          // A generated rival carries no account: he is a bot by his kind.
+          isBot: hero ? isBotAccount(hero.user) : match.opponentType === 'bot',
         },
         won,
         ratingBefore,

@@ -8,9 +8,11 @@ struct MatchOpponent: Codable {
     let level: Int
     /// Skin key; optional — older backends don't send it.
     let avatar: String?
+    /// No player stands behind him; nil from old servers.
+    var isBot: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, name, level, avatar
+        case id, name, level, avatar, isBot
         case characterClass = "class"
     }
 }
