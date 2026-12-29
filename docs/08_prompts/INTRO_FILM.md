@@ -1,7 +1,7 @@
 # Opening film: "The Throw"
 
 > 55.5 s, 9:16, 24 fps. Plays once before the first hero is forged (`IntroFilmView.swift`) and doubles as a Reel.
-> In the app: `Hexbound/Hexbound/Resources/intro-film.mp4` (HEVC, 1080 × 1920, 27 MB, no burnt-in captions).
+> In the app: `Hexbound/Hexbound/Resources/intro-film.mp4` (HEVC, 1080 × 1920, 24 MB, no burnt-in captions).
 
 ## Story
 
@@ -35,7 +35,9 @@ Sources, layers, clips and the build scripts are on Art's Mac in `_build/intro_f
 
 ## The name (2026-12-28)
 
-The game became Skargath. The word on the closing emblem was swapped in the finished film, frame by frame (old emblem out, new one in, same place, light and shake); the sources on the Mac still say Hexbound. A new export from them needs `Resources/SKARGATH.png` as the emblem.
+The game became Skargath. The film's last card is now the title screen's own crest, ribbon and all, drawn from the game's layers by `scripts/intro_film_end_card.py`, not the old one-piece emblem. Only frames 1229–1331 (51.2 s on) were rendered again.
+
+**A new wordmark** touches only that card. Render frames 1229–1331 with `render.py` (`source/source.zip` on the Mac), `LOGO` replaced by `crest(x)` from the script; take frames 0–1228 from the master `hexbound_the_throw_game.mp4`; keep the shipped sound (`-map 1:a -c:a copy`). The master's pixels were made with the BT.601 matrix and only tagged BT.709: give the new frames the same (`scale=out_color_matrix=bt601`), or the colour jumps at the join. The master and the Mac's own `LOGO` still say Hexbound.
 
 ## To replace the film
 
