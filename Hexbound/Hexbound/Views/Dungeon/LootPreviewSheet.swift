@@ -190,7 +190,7 @@ struct LootJudge {
             default: return .foreign("Made for a Warrior or a Guardian")
             }
         }
-        let isUpgrade = GearWorth.power(loot.stats, for: hero.characterClass) > (worn(for: loot)?.power(for: hero.characterClass) ?? 0)
+        let isUpgrade = power(loot.stats) > (worn(for: loot)?.power(for: hero.characterClass) ?? 0)
         if let level = loot.level, hero.gearLevel < level { return .later(level: level, isUpgrade: isUpgrade) }
         return isUpgrade ? .upgrade : .weaker
     }
@@ -202,6 +202,9 @@ struct LootJudge {
 
     private static let damageStats: Set<String> = ["str", "agi", "int"]
 
+    private func power(_ stats: [String: Int]) -> Double {
+        GearWorth.power(stats, for: hero.characterClass)
+    }
 }
 
 extension LootPreview {
