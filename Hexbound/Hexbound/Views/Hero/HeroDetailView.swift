@@ -272,9 +272,10 @@ struct HeroDetailView: View {
         let items = inventoryVM?.items ?? []
         let equippedCount = items.filter { $0.isEquipped == true }.count
         let potionCount = items.filter { $0.consumableType?.contains("health_potion") == true }.count
+        // A fight takes 1–3 points, so "any wear" cried ruin after two fights.
         let hasDamagedGear = items.contains { item in
             guard let dur = item.durability, let maxDur = item.maxDurability else { return false }
-            return dur < maxDur && (item.isEquipped ?? false)
+            return dur * 2 < maxDur && (item.isEquipped ?? false)
         }
         let quests = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
         let inventoryCount = items.count

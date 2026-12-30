@@ -144,7 +144,7 @@ struct HubView: View {
             "join_guild": .guildHall,
         ]
         if let route = routeMap[questId] {
-            // Warrior's Gear wants armor: open the Shop on Equipment, not on
+            // Suit Up wants armor: open the Shop on Equipment, not on
             // "All" where weapons and potions come first.
             if questId == "equip_gear" { appState.shopInitialTab = 2 }
             appState.mainPath.append(route)
@@ -184,7 +184,7 @@ struct HubView: View {
     /// Fallback quest titles (matches backend TUTORIAL_QUESTS)
     private func questTitle(for questId: String) -> String? {
         let titles: [String: String] = [
-            "equip_gear": "Warrior's Gear",
+            "equip_gear": "Suit Up",
             "win_3_pvp": "Battle Hardened",
             "first_dungeon": "Into the Depths",
             "start_mining": "Gold Vein",
@@ -557,8 +557,7 @@ struct HubView: View {
     private func updateHubHint() {
         guard let char = appState.currentCharacter else { return }
         let totalPvpFights = char.pvpWins + char.pvpLosses
-        let dungeonProgress = cache.cachedDungeonProgress() ?? [:]
-        let totalDungeonClears = dungeonProgress.values.reduce(0, +)
+        let totalDungeonClears = cache.lastKnownDungeonProgress()?.values.reduce(0, +)
         let mineCache = cache.cachedGoldMine()
         let hasVisitedMine = mineCache != nil
         // Derive actionable mine state from cached slots. A slot is "ready"

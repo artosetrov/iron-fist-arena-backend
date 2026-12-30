@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
       // W3.D5 — Weekly BP challenge: Spendthrift slot
       updateWeeklyChallengeProgress(prisma, character_id, 'gold_spent', item.buyPrice),
     ])
-    // "Warrior's Gear" now completes on equipping armor (inventory/equip),
+    // "Suit Up" now completes on equipping armor (inventory/equip),
     // not on buying — buying a robe no longer ticks a defense quest.
 
     return NextResponse.json({

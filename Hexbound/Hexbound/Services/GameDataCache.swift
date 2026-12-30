@@ -263,6 +263,13 @@ final class GameDataCache {
         return dungeonProgress
     }
 
+    /// What was last learned, however old; nil when nothing ever was. For
+    /// claims such as "you have never cleared one": an expired cache is not zero.
+    func lastKnownDungeonProgress() -> [String: Int]? {
+        guard dungeonProgressFetchedAt != nil || !dungeonProgress.isEmpty else { return nil }
+        return dungeonProgress
+    }
+
     func cacheDungeonProgress(_ data: [String: Int]) {
         dungeonProgress = data
         dungeonProgressFetchedAt = Date()
