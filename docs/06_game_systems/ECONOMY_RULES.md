@@ -500,7 +500,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 | Level | Quest | Counted when | Reward |
 |---|---|---|---|
-| 1 | Warrior's Gear | a non-weapon item is equipped | 200 gold |
+| 1 | Suit Up | a non-weapon item is equipped | 200 gold |
 | 1 | Battle Hardened | an arena win, bot or player, ×3 | 300 gold + 1 medium HP potion |
 | 3 | Into the Depths | a boss win | 200 gold |
 | 5 | Gold Vein | a dig is started | 250 gold |
@@ -508,7 +508,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
-**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Warrior's Gear and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
+**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Suit Up and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
 
 ### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
 

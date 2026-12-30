@@ -52,7 +52,7 @@ final class MerchantTipProvider {
         updateCurrentTip(animated: false)
     }
 
-    /// "Warrior's Gear" is open: the merchant leads with it (prototype,
+    /// "Suit Up" is open: the merchant leads with it (prototype,
     /// QA 2026-12-16) on the All and Equipment tabs.
     private var gearQuestOpen: Bool {
         TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }

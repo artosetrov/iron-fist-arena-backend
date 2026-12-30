@@ -145,7 +145,7 @@ const ALL_TUTORIAL_QUESTS: TutorialQuestDef[] = [
   {
     id: 'equip_gear',
     unlockLevel: 1,
-    title: "Warrior's Gear",
+    title: "Suit Up",
     npcMessage: 'You have a weapon, but no armor. Buy a piece in the Shop and put it on.',
     target: 1, // equip 1 armor piece (any non-weapon slot) — counted in inventory/equip
     rewards: { gold: 200 },

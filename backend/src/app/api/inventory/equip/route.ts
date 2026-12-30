@@ -189,7 +189,7 @@ export async function POST(req: NextRequest) {
       return inventoryItem.itemType as ItemType
     })
 
-    // Tutorial "Warrior's Gear" asks for armor: it completes when a piece of
+    // Tutorial "Suit Up" asks for armor: it completes when a piece of
     // armor goes ON, not when something is bought (it used to tick on any
     // purchase — QA 2026-12-16). Weapons don't count. Awaited: the client reads
     // the quest right after equip to claim it in place, and a serverless
