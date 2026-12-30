@@ -70,8 +70,8 @@ enum ShoutRows {
     /// want a row of their own.
     private static let sentence: CGFloat = 46, half: CGFloat = 14
     /// What it costs to leave at a row's end the first word of a sentence («Попрыгай! Что / звенит?»),
-    /// or a word of one or two letters.
-    private static let orphan: CGFloat = 26, crumb: CGFloat = 16
+    /// or a word of one or two letters («Кошелёк в / другом кармане»).
+    private static let orphan: CGFloat = 26, crumb: CGFloat = 50
     /// What the room left empty at the ends of rows costs.
     private static let unevenness: CGFloat = 0.12
 
@@ -85,9 +85,8 @@ enum ShoutRows {
         func breath(before next: Int) -> CGFloat {
             let word = words[next - 1]
             guard !ends(word) else { return sentence }
-            return (word.hasSuffix(",") || word.hasSuffix(":") ? half : 0)
-                - (word.count <= 2 ? crumb : 0)
-                - (next == 1 || ends(words[next - 2]) ? orphan : 0)
+            guard word.last != ",", word.last != ":" else { return half }
+            return -(word.count <= 2 ? crumb : 0) - (next == 1 || ends(words[next - 2]) ? orphan : 0)
         }
         var best: (cost: CGFloat, rows: [String])?
         func lay(_ cuts: [Int], left: Int) {

@@ -53,8 +53,9 @@ One take is one voice saying all its lines (`elevenlabs_v4`, eight turns of `dia
 0.3, about six credits). The throats are ffmpeg: an orc is lower and overdriven, a skeleton speaks through a pipe, a demon has
 somebody below saying it too, a beast growls under his words. They cost letters: the first orc (7 dB of drive, 3.6 semitones
 down) said «бесне» for «бей сильнее», so after any change of a throat let a speech model listen to the finished files.
-The Russian of 2026-12-30: 280 files, the model heard 268 of them right or nearly so; the rest are numerals written as figures
-and growls taken for words.
+The Russian of 2026-12-30: 280 files, and a model understands every one, right or nearly so (`small` 272 of them, `medium`
+the rest). Seven had to be asked for again: a line alone, three times over in turns of its own, "every word clear" in the
+direction, each cut and put through the throat, the one the model hears kept.
 
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
