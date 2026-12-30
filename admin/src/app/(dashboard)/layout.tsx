@@ -9,11 +9,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const admin = await getAdminUser()
   if (!admin) redirect('/login')
 
-  const [reports, switches] = await Promise.all([
+  const [reports, letters, switches] = await Promise.all([
     prisma.userReport.count({ where: { status: 'open' } }),
+    prisma.supportTicket.count({ where: { status: 'open' } }),
     getKillSwitches(),
   ])
-  const badges: Badges = reports > 0 ? { Игроки: { text: String(reports), label: 'открытых жалоб' } } : {}
+  const badges: Badges = reports + letters > 0 ? { Игроки: { text: String(reports + letters), label: `ждут ответа: писем ${letters}, жалоб ${reports}` } } : {}
 
   return (
     <div className="min-h-screen text-[0.9375rem] leading-normal">

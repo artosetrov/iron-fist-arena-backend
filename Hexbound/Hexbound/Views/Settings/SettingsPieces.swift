@@ -148,11 +148,12 @@ struct SettingsOptionKey: View {
     }
 }
 
-/// A line to write on: a code, the word that deletes an account.
+/// A line to write on: a code, the word that deletes an account, an address.
 struct SettingsField: View {
     let prompt: String
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
+    var isEmail = false
 
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
@@ -160,13 +161,23 @@ struct SettingsField: View {
         TextField("", text: $text, prompt: Text(prompt).foregroundStyle(DarkFantasyTheme.machineNote))
             .font(text.isEmpty ? language.machineNote : DarkFantasyTheme.numeral)
             .foregroundStyle(DarkFantasyTheme.machineIvory)
-            .textInputAutocapitalization(.characters)
+            .textInputAutocapitalization(isEmail ? .never : .characters)
+            .keyboardType(isEmail ? .emailAddress : .default)
+            .textContentType(isEmail ? .emailAddress : nil)
             .autocorrectionDisabled()
             .submitLabel(.done)
             .focused(isFocused)
             .padding(.horizontal, LayoutConstants.spaceMD)
             .frame(height: 54)
-            .background { Image(decorative: "settings-key-half").resizable() }
+            .background {
+                if isEmail {
+                    // The whole width: the half key's rim would be stretched under the words.
+                    Image(decorative: "settings-key-tall")
+                        .resizable(capInsets: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20), resizingMode: .stretch)
+                } else {
+                    Image(decorative: "settings-key-half").resizable()
+                }
+            }
             .contentShape(Rectangle())
             .onTapGesture { isFocused.wrappedValue = true }
             .accessibilityLabel(prompt)

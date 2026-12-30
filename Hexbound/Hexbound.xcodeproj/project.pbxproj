@@ -709,6 +709,7 @@
 		F5C5DE1FA594BC16CF70FA5D /* SettingsQuestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC510E6709B75DCD3E860E9E /* SettingsQuestion.swift */; };
 		C2FF9AC273EE1E3DBA481411 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F57B4841C7C08855E49AC5 /* SettingsPages.swift */; };
 		3B2E9D2FC1839EBD3E7630FF /* SettingsPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CAA488903F36D3AA0D8F8F /* SettingsPieces.swift */; };
+		367481C8F83D98F90739F7AE /* SupportLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 878DC24868E6EBF9F778DF03 /* SupportLetter.swift */; };
 		252E012493D75C523DC3B340 /* SettingsMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0D8D2B9D4046847A8F32CB /* SettingsMachine.swift */; };
 		C9436A885C23C4E4EA28DC63 /* hit_magical_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = 72EF7713231AE7CC70F90414 /* hit_magical_4.caf */; };
 		C9D0E1F2A3B4C5D6E7F8A9B0 /* PvPStatsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F2A3B4C5D6E7F8A9B0C1 /* PvPStatsWidget.swift */; };
@@ -1270,6 +1271,7 @@
 		CC510E6709B75DCD3E860E9E /* SettingsQuestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsQuestion.swift; sourceTree = "<group>"; };
 		02F57B4841C7C08855E49AC5 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPages.swift; sourceTree = "<group>"; };
 		75CAA488903F36D3AA0D8F8F /* SettingsPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPieces.swift; sourceTree = "<group>"; };
+		878DC24868E6EBF9F778DF03 /* SupportLetter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportLetter.swift; sourceTree = "<group>"; };
 		1C0D8D2B9D4046847A8F32CB /* SettingsMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMachine.swift; sourceTree = "<group>"; };
 		7C6AD4CE5C56E6E406DD1EAC /* hit_critical_5.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = hit_critical_5.caf; sourceTree = "<group>"; };
 		7C880E81BB00C0825153DE0E /* ui_open.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ui_open.caf; sourceTree = "<group>"; };
@@ -2178,6 +2180,7 @@
 				CC510E6709B75DCD3E860E9E /* SettingsQuestion.swift */,
 				02F57B4841C7C08855E49AC5 /* SettingsPages.swift */,
 				75CAA488903F36D3AA0D8F8F /* SettingsPieces.swift */,
+				878DC24868E6EBF9F778DF03 /* SupportLetter.swift */,
 				1C0D8D2B9D4046847A8F32CB /* SettingsMachine.swift */,
 				4DB29A5904727560971AAF5D /* ReferralSectionView.swift */,
 				5B6DF2AB4A5F6FDC34209975 /* SettingsViewModel.swift */,
@@ -3882,6 +3885,7 @@
 				F5C5DE1FA594BC16CF70FA5D /* SettingsQuestion.swift in Sources */,
 				C2FF9AC273EE1E3DBA481411 /* SettingsPages.swift in Sources */,
 				3B2E9D2FC1839EBD3E7630FF /* SettingsPieces.swift in Sources */,
+				367481C8F83D98F90739F7AE /* SupportLetter.swift in Sources */,
 				252E012493D75C523DC3B340 /* SettingsMachine.swift in Sources */,
 				77DFA39FC5C4215967DF859A /* ReferralSectionView.swift in Sources */,
 				2AF622924BD22E871CCC1E02 /* SettingsManager.swift in Sources */,

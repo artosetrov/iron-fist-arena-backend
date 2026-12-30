@@ -11,7 +11,7 @@ type Details = { reason?: string; note?: string; changes?: { id: string; from: n
 
 const FILTERS: [string, string, string[] | null][] = [
   ['', 'Всё', null],
-  ['money', 'Награды и письма', ['grant_reward', 'grant_gold', 'grant_gems', 'grant_item', 'send_mail', 'delete_mail', 'reset_inventory']],
+  ['money', 'Награды и письма', ['grant_reward', 'grant_gold', 'grant_gems', 'grant_item', 'send_mail', 'support_answer', 'support_close', 'delete_mail', 'reset_inventory']],
   ['balance', 'Баланс', ['batch_update_balance', 'revert_balance', 'reset_balance_defaults', 'update_config', 'update_config_batch', 'delete_config', 'restore_config_snapshot', 'seed_config_defaults']],
   ['players', 'Блокировки', ['ban_player', 'unban_player', 'report_ban', 'report_warn', 'report_dismiss']],
 ]

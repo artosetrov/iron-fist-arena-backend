@@ -298,6 +298,7 @@ model User {
   premiumSubscription PremiumSubscription?
   milestoneClaims MilestoneClaim[]
   walletLedger    WalletLedger[]
+  supportTickets  SupportTicket[]
 
   // Why this very update moves gold or gems. A trigger copies them into
   // wallet_ledger and clears them at once: always NULL at rest.
@@ -1827,4 +1828,29 @@ model UserReport {
   @@index([targetUserId])
   @@index([reporterUserId, createdAt])
   @@map("user_reports")
+}
+
+/// A letter to support from the app (POST /api/support). The panel's page
+/// /support reads and answers it. `user_id` is empty when nobody was signed in.
+model SupportTicket {
+  id          String    @id @default(uuid())
+  userId      String?   @map("user_id")
+  characterId String?   @map("character_id")
+  message     String    @db.VarChar(2000)
+  replyVia    String    @map("reply_via") // email | game
+  email       String?   @db.VarChar(254)
+  language    String    @default("en") // en | ru
+  appVersion  String?   @map("app_version") @db.VarChar(40)
+  device      String?   @db.VarChar(80)
+  status      String    @default("open") // open | answered | closed
+  reply       String?   @db.VarChar(2000)
+  resolvedBy  String?   @map("resolved_by")
+  resolvedAt  DateTime? @map("resolved_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("support_tickets")
 }
