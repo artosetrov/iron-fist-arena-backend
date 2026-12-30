@@ -40,7 +40,7 @@ def small(image: np.ndarray, width: int) -> np.ndarray:
     return cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
 
 
-def frames(film: Path, start: float, end: float) -> list[tuple[float, np.ndarray]]:
+def frames(film: Path, start: float, end: float, width: int = FRAME_WIDTH) -> list[tuple[float, np.ndarray]]:
     """Every frame of the film between two times, small."""
     capture = cv2.VideoCapture(str(film), cv2.CAP_FFMPEG)
     if not capture.isOpened():
@@ -53,7 +53,7 @@ def frames(film: Path, start: float, end: float) -> list[tuple[float, np.ndarray
         if not ok or at > end:
             break
         if at >= start:
-            found.append((at, small(image, FRAME_WIDTH)))
+            found.append((at, small(image, width)))
     capture.release()
     return found
 
@@ -150,6 +150,66 @@ def ceremony(folder: Path) -> None:
             picture(f"{folder.name}/{slug}-{sheet + 1}.jpg", np.hstack(picked[sheet * 6:(sheet + 1) * 6]))
 
 
+# The runes' spirits (`DuelPreviewView.spirits`): for every blow, the portrait it lands on, this
+# many seconds from the blow.
+SPIRIT_AT = (-0.25, -0.05, 0.08, 0.26, 0.5, 1.05)
+# Blows wanted whole, the full screen: from when to when.
+WHOLE = {"headsman": (-0.8, 0.9), "meteor": (-0.8, 0.9), "riposte": (-0.4, 2.2), "thorns": (-0.4, 1.9),
+         "headsman-into-bastion": (-0.4, 1.9)}
+
+
+def label(image: np.ndarray, text: str) -> np.ndarray:
+    image = image.copy()
+    cv2.rectangle(image, (0, 0), (12 + 9 * len(text), 22), (0, 0, 0), -1)
+    cv2.putText(image, text, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+    return image
+
+
+def spirits(folder: Path) -> None:
+    marks_file, film = folder / "marks.json", folder / "walk.mp4"
+    clock = json.loads(marks_file.read_text()) if marks_file.exists() else {}
+    if not clock.get("beats") or "film" not in clock or not film.exists():
+        return
+    rows, late = [], 0.0
+    for name, at, x, y, width, screen in clock["beats"]:
+        zero = at - clock["film"] + late
+        if name == "white":
+            # `simctl` says "Recording started" a second after it has; the white screen says by how much.
+            bright = [when for when, image in frames(film, zero - 3, zero + 6) if image.mean() > 225]
+            if bright:
+                late += bright[0] - zero
+            print(f"{folder.name}: the film runs {late:+.2f} s against the app's clock", flush=True)
+            continue
+        first, last = WHOLE.get(name, (0, 0))
+        shot = frames(film, zero + min(first, SPIRIT_AT[0]) - 0.2, zero + max(last, SPIRIT_AT[-1]) + 0.2, 480)
+        if not shot:
+            print(f"{folder.name}: no frames of {name} at {zero:.1f} s of the film", flush=True)
+            continue
+
+        def near(wanted: float) -> tuple[float, np.ndarray]:
+            return min(shot, key=lambda one: abs(one[0] - zero - wanted))
+
+        unit = shot[0][1].shape[1] / screen
+        side = round(2.6 * width * unit)
+        left, top = round((x - 0.75 * width) * unit), round((y - 1.35 * width) * unit)
+        row = []
+        for wanted in SPIRIT_AT:
+            when, image = near(wanted)
+            padded = cv2.copyMakeBorder(image, side, side, side, side, cv2.BORDER_CONSTANT)
+            cut = padded[top + side:top + 2 * side, left + side:left + 2 * side]
+            row.append(label(cv2.resize(cut, (220, 220), interpolation=cv2.INTER_AREA),
+                             f"{name if not row else ''} {when - zero:+.2f}".strip()))
+        rows.append(np.hstack(row))
+        if last:
+            step = (last - first) / 17
+            whole = [label(small(near(first + index * step)[1], FRAME_WIDTH), f"{near(first + index * step)[0] - zero:+.2f}")
+                     for index in range(18)]
+            for sheet in range(3):
+                picture(f"{folder.name}/spirit-{name}-{sheet + 1}.jpg", np.hstack(whole[sheet * 6:(sheet + 1) * 6]))
+    for sheet in range(0, len(rows), 5):
+        picture(f"{folder.name}/spirits-{sheet // 5 + 1}.jpg", np.vstack(rows[sheet:sheet + 5]), quality=66)
+
+
 def stills(folder: Path) -> None:
     for file in sorted(folder.glob("*.jpg")):
         if file.name.startswith("00-"):
@@ -164,4 +224,5 @@ for phone_folder in sorted(Path(sys.argv[1]).iterdir()):
         life(phone_folder)
         gate(phone_folder)
         ceremony(phone_folder)
+        spirits(phone_folder)
         stills(phone_folder)

@@ -89,6 +89,10 @@ with open(OUT / "console.txt", "w") as log:
         log.flush()
         if "[gap]" in line:
             print(line.strip(), flush=True)
+        # A moment for the film alone, by the app's own clock (one Mac, one clock): no picture.
+        beat = re.search(r"\[beat\] (\S+) ([\d. ]+)", line)
+        if beat:
+            clock.setdefault("beats", []).append([beat[1], *map(float, beat[2].split())])
         stop = re.search(r"\[tour\] (.*)", line)
         if not stop:
             continue

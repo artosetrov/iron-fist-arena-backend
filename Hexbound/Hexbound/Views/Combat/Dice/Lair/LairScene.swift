@@ -550,7 +550,8 @@ final class LairScene: DiceStage {
         }
     }
 
-    func throwStrike(from slot: Slot, to target: CGPoint) async {
+    /// No spirits here, so the die is never hidden.
+    func throwStrike(from slot: Slot, to target: CGPoint, hidesDie: Bool) async {
         guard let key = Self.key(slot), let die = engine.dice[key] else { return }
         let mine = Self.isMine(slot)
         let start = die.at, end = local(target)

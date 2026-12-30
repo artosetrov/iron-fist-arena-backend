@@ -11,6 +11,8 @@ import SwiftUI
 /// `guards-one`, `guards-two`: Stance's crystal falls into its socket (then into a full row),
 /// and every class's shield: a block, then a blow that breaks it, a block again (head, body, legs).
 /// Yours strikes and guards in his own things, theirs has a weapon and is bare: a man, then a mage's bolt and a woman.
+/// `spirits-one`, `spirits-two`: all 36 runes, each in the blow it is made for: the warrior's and
+/// the guardian's, then the warlock's and the assassin's.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -84,6 +86,8 @@ struct DuelPreviewView: View {
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
     @State private var forge: ForgeStop?
+    /// A white screen for a moment: `film_frames.py` sets its clock by it.
+    @State private var isWhite = false
 
     var body: some View {
         ZStack {
@@ -138,6 +142,7 @@ struct DuelPreviewView: View {
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
+            if isWhite { Color.white.ignoresSafeArea() }
         }
         .task {
             MockData.injectIntoAppState(appState)
@@ -887,10 +892,12 @@ struct DuelPreviewView: View {
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17,
-                                  characterClass: name == "guards-one" ? .warrior : name == "guards-two" ? .rogue : .mage, avatar: nil)
+                                  characterClass: name == "guards-one" || name == "spirits-one" ? .warrior
+                                      : name == "guards-two" ? .rogue : .mage, avatar: nil)
         hero.origin = .orc
         var rival = FighterProfile(id: "o", name: isBoss ? "Cave Spider" : "Vexara", level: 18,
-                                   characterClass: name == "broken" || name == "guards-one" ? .tank : .mage, avatar: nil)
+                                   characterClass: ["broken", "guards-one", "spirits-one"].contains(name) ? .tank
+                                       : name == "spirits-two" ? .rogue : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
         // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
@@ -905,10 +912,17 @@ struct DuelPreviewView: View {
             opponentType: isBoss ? .dungeonBoss : .pvp, dungeonRunId: nil,
             attackerProfile: hero, defenderProfile: rival
         )
+        func piece(_ key: String, _ title: String, _ rarity: ItemRarity) -> FighterWorn.Piece {
+            .init(name: title, rarity: rarity, imageKey: key, imageUrl: nil)
+        }
+        if name.hasPrefix("spirits") {
+            let isFirst = name == "spirits-one"
+            model.attackerProfile?.worn = .init(weapon: isFirst ? piece("wpn_steel_longsword", "Steel Longsword", .uncommon)
+                                                    : piece("wpn_frostbite_staff", "Frostbite Staff", .epic))
+            model.defenderProfile?.worn = .init(weapon: isFirst ? piece("wpn_war_hammer", "War Hammer", .rare)
+                                                    : piece("wpn_nightreapers", "Nightreapers", .legendary))
+        }
         if name.hasPrefix("guards") {
-            func piece(_ key: String, _ title: String, _ rarity: ItemRarity) -> FighterWorn.Piece {
-                .init(name: title, rarity: rarity, imageKey: key, imageUrl: nil)
-            }
             let isFirst = name == "guards-one"
             // Yours in his own things; theirs with a weapon and nothing on.
             model.attackerProfile?.worn = isFirst
@@ -957,6 +971,9 @@ struct DuelPreviewView: View {
         } else if name.hasPrefix("guards") {
             await wait(0.6)
             await guards(name, model)
+        } else if name.hasPrefix("spirits") {
+            await wait(0.6)
+            await spirits(name, model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
@@ -1423,6 +1440,85 @@ struct DuelPreviewView: View {
         await hold("\(name) done")
     }
 
+    /// What a rune's blow comes to, whether the strike names it, and what it gives after.
+    private static let runeBlows: [String: (out: String, isNamed: Bool, gifts: [(fx: String, value: Int)])] = [
+        "wrath": ("hit", false, [("focus", 1)]), "blade": ("hit", true, []), "frenzy": ("hit", true, []),
+        "headsman": ("crit", true, []), "beast": ("crit", true, []), "dagger": ("pierce", true, []),
+        "bloodletting": ("hit", false, [("bleed", 6)]), "shadowstrike": ("crit", true, []),
+        "venom": ("hit", false, [("poison", 7)]), "reaper": ("crit", true, []), "spark": ("hit", true, []),
+        "flame": ("hit", false, [("burn", 8)]), "meteor": ("crit", true, []), "ram": ("hit", true, []),
+        "challenge": ("hit", true, [("taunt", 1)]), "earthshatter": ("hit", false, [("stun", 1)]),
+        "mail": ("hit", true, []), "endurance": ("blocked", true, [("heal", 22)]),
+        "bulwark": ("blocked", true, [("heal", 13), ("focus", 1)]), "oath": ("hit", true, []),
+        "evasion": ("blocked", true, [("focus", 2)]), "smoke": ("miss", true, []),
+        "riposte": ("blocked", true, [("counter", 31)]), "vanish": ("miss", true, [("focus", 1)]),
+        "barrier": ("hit", true, []), "mirror": ("blocked", true, [("reflect", 26)]), "frost": ("hit", false, [("freeze", 1)]),
+        "stone": ("hit", true, []), "thorns": ("hit", false, [("reflect", 9)]), "fortify": ("blocked", true, [("heal", 26)]),
+        "wall": ("hit", true, []), "unbreakable": ("hit", true, []), "bastion": ("hit", true, [("reflect", 14)]),
+        "mana": ("", false, [("focus", 1)]), "flow": ("", false, [("focus", 1)]), "time": ("", false, [("focus", 1)]),
+    ]
+
+    private func spirits(_ name: String, _ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        let isFirst = name == "spirits-one"
+        let yours = isFirst ? ["wrath", "blade", "frenzy", "headsman", "beast", "mail", "endurance", "bulwark", "oath"]
+            : ["mana", "flow", "time", "spark", "flame", "meteor", "barrier", "mirror", "frost"]
+        let theirs = isFirst ? ["ram", "challenge", "earthshatter", "stone", "thorns", "fortify", "wall", "unbreakable", "bastion"]
+            : ["dagger", "bloodletting", "shadowstrike", "venom", "reaper", "evasion", "smoke", "riposte", "vanish"]
+        await hold(name)
+        Self.write(String(format: "[beat] white %.3f 0 0 0 0", Date().timeIntervalSince1970))
+        isWhite = true
+        await wait(1.5)
+        isWhite = false
+        await wait(1)
+        for (side, runes) in [("p", yours), ("o", theirs)] {
+            for rune in runes {
+                guard let spirit = RuneSpirit(rune), let blow = Self.runeBlows[rune] else { continue }
+                await land(rune, by: spirit.strikes ? side : side == "p" ? "o" : "p", out: blow.out,
+                           named: blow.isNamed ? [rune] : [], gifts: blow.gifts.map { (rune, side, spirit.strikes, $0.fx, $0.value) }, model)
+            }
+        }
+        // Two spirits in one blow: both names, and the answer.
+        if isFirst {
+            await land("headsman-into-bastion", by: "p", out: "crit", named: ["headsman", "bastion"], gifts: [("bastion", "o", false, "reflect", 21)], model)
+        } else {
+            await land("dagger-into-barrier", by: "o", out: "pierce", named: ["dagger", "barrier"], gifts: [], model)
+        }
+        await hold("\(name) done")
+    }
+
+    /// One made-up blow. `[beat] <name> <when it landed> <portrait's middle x, y> <its width> <the screen's>`
+    /// is for `scripts/film_frames.py`: no picture is taken, the film is cut there.
+    private func land(_ name: String, by striker: String, out: String, named: [String],
+                      gifts: [(rune: String, side: String, strikes: Bool, fx: String, value: Int)], _ model: DiceBattleViewModel) async {
+        let hp = #""hp":{"p":180,"o":170}"#
+        var events = gifts.map {
+            #"{"t":"rune","side":"\#($0.side)","die":"\#($0.strikes ? "a" : "d")","rune":"\#($0.rune)","fx":"\#($0.fx)","value":\#($0.value),"focus":\#(min(5, 2 + $0.value)),\#(hp)}"#
+        }
+        let lands = out == "hit" || out == "crit" || out == "pierce"
+        if !out.isEmpty {
+            let runes = named.map { "\"\($0)\"" }.joined(separator: ",")
+            events.insert(#"{"t":"strike","from":"\#(striker)","die":"a","out":"\#(out)","dmg":\#(lands ? out == "crit" ? 84 : 46 : 0),"zone":"chest","guard":"\#(lands ? "head" : "chest")","opens":false,"halved":false,"runes":[\#(runes)],"heal":0,\#(hp)}"#, at: 0)
+        }
+        // A waking rune shows itself over its owner, a blow over the one it is meant for.
+        let side: DuelSide = out.isEmpty ? (gifts.first?.side == "p" ? .player : .enemy) : striker == "p" ? .enemy : .player
+        let json = "[\(events.joined(separator: ","))]"
+        model.stands?.clear()
+        let played = Task { await model.previewPlay(json) }
+        if !out.isEmpty {
+            for stage in [DiceBattleViewModel.StrikeShield.Stage?.none, .up] {
+                var waited = 0.0
+                while model.strikeShield?.stage == stage, waited < 8 { await wait(0.004); waited += 0.004 }
+            }
+        }
+        if let frame = model.portraitFrames[side] {
+            Self.write(String(format: "[beat] %@ %.3f %.1f %.1f %.1f %.1f", name, Date().timeIntervalSince1970,
+                              frame.midX, frame.midY, frame.width, UIScreen.main.bounds.width))
+        }
+        await played.value
+        await wait(0.5)
+    }
+
     private func crowd(_ model: DiceBattleViewModel) async {
         model.clockPaused = true
         for (side, name) in [(DuelSide.player, "yours"), (.enemy, "theirs")] {
@@ -1494,6 +1590,11 @@ struct DuelPreviewView: View {
                       #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
             "runes-window": [#"[null,"mage.spark",null,null,"mage.flame",null]"#, #"[null,null,"mage.barrier",null,"mage.frost",null]"#,
                              #"[null,null,null,null,"rogue.venom",null]"#, #"[null,null,"warrior.endurance",null,null,null]"#],
+            // The great ones of the two classes in it lie on the faces that are up.
+            "spirits-one": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"warrior.oath",null]"#,
+                            #"[null,null,null,null,"tank.earthshatter",null]"#, #"[null,null,"tank.bastion",null,null,null]"#],
+            "spirits-two": [#"[null,null,null,null,"mage.meteor",null]"#, #"[null,null,null,null,"mage.time",null]"#,
+                            #"[null,null,null,null,"rogue.reaper",null]"#, #"[null,null,"rogue.vanish",null,null,null]"#],
             "runes-great": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"mage.time",null]"#,
                             #"[null,null,null,null,"tank.earthshatter",null]"#, #"[null,null,"tank.bastion",null,null,null]"#],
         ][name]

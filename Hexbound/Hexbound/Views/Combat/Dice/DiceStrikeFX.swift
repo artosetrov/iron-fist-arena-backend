@@ -73,8 +73,8 @@ struct DuelLowHPTint: View {
 }
 
 /// Everything the fight draws over one side's portrait, bottom to top: the light
-/// of a lasting status, the marks blows have left, the guard shield, and what is
-/// landing right now.
+/// of a lasting status, the marks blows have left, the guard shield, what is landing
+/// right now, and in the middle of it the spirits of the runes.
 struct DiceStrikeFXOverlay: View {
     let vm: DiceBattleViewModel
     let side: DuelSide
@@ -96,13 +96,24 @@ struct DiceStrikeFXOverlay: View {
                 StrikeWeaponView(weapon: weapon, width: width)
                     .id(weapon.id)
             }
-            ForEach(vm.splats.filter { $0.side == side }) { splat in
-                // your die flies up into their portrait, theirs down into yours
-                DiceImpactView(splat: splat, width: width, fromBelow: side == .enemy, leadingRoom: leadingRoom)
+            // The guard's spirit stands behind the one that strikes it.
+            let runes = vm.runeMoments.filter { $0.side == side && !$0.isStrike } + vm.runeMoments.filter { $0.side == side && $0.isStrike }
+            impacts(.behind)
+            ForEach(runes) { rune in
+                RuneMomentView(moment: rune, width: width,
+                               yields: rune.isStrike && runes.contains { $0.role == .guards && $0.name != nil })
             }
+            impacts(.front)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func impacts(_ layer: DiceImpactView.Layer) -> some View {
+        ForEach(vm.splats.filter { $0.side == side }) { splat in
+            // your die flies up into their portrait, theirs down into yours
+            DiceImpactView(layer: layer, splat: splat, width: width, fromBelow: side == .enemy, leadingRoom: leadingRoom)
+        }
     }
 }
 

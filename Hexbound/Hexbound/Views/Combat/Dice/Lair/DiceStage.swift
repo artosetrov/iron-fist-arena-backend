@@ -44,7 +44,10 @@ protocol DiceStage: AnyObject {
     func aim(_ slot: Slot, fallback: CGPoint) -> CGPoint
     func lunge(from slot: Slot, outcome: String) async
     func raiseGuard(against attacker: Slot, to target: CGPoint) async
-    func throwStrike(from slot: Slot, to target: CGPoint) async
+    /// Where a die is right now; nil = not on the screen.
+    func point(of slot: Slot) -> CGPoint?
+    /// `hidesDie`: the spirit of its rune flies in its place.
+    func throwStrike(from slot: Slot, to target: CGPoint, hidesDie: Bool) async
     func returnHome(attacker slot: Slot, from target: CGPoint) async
     func strikeStopped(at target: CGPoint)
     func bloodSpray(at target: CGPoint, crit: Bool)
@@ -58,6 +61,7 @@ protocol DiceStage: AnyObject {
 extension DiceStage {
     var fliesSecondDie: Bool { false }
     func dieFrame(_ slot: Slot) -> CGRect? { nil }
+    func point(of slot: Slot) -> CGPoint? { nil }
     func aim(_ slot: Slot, fallback: CGPoint) -> CGPoint { fallback }
     func strikeStopped(at target: CGPoint) {}
 }

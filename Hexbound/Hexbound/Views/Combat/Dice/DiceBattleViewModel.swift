@@ -81,6 +81,10 @@ final class DiceBattleViewModel {
             case status
             /// Poison, fire or a bleed taking its due at the top of a round.
             case tick
+            /// What a protecting rune threw back at the one who struck.
+            case answer
+            /// HP given back: only the number, green.
+            case mend
         }
         let id = UUID()
         let side: DuelSide
@@ -88,6 +92,9 @@ final class DiceBattleViewModel {
         let crit: Bool
         var element: DiceStrikeElement = .blood
         var kind: Kind = .hit
+        /// A rune's spirit stands in it, his or the other's; the blow itself is a spirit.
+        var hasSpirit = false
+        var isSpiritsBlow = false
         /// When it landed: the effect is drawn from the clock.
         let started = Date()
         /// The shards' courses come from this, so a redraw never reshuffles them.
@@ -329,6 +336,10 @@ final class DiceBattleViewModel {
     /// The striker's own weapon over their portrait, and the mage's bolt on its way.
     var strikeWeapon: StrikeWeapon?
     var strikeBolt: StrikeBolt?
+    /// The spirits of the runes that fire (`RuneSpiritFX.swift`), each over somebody's
+    /// portrait or on its way there; and what a protecting one throws back.
+    private(set) var runeMoments: [RuneMoment] = []
+    private(set) var runeSwarm: RuneSwarm?
     /// What is landing on the portraits right now (each drops itself when it is over).
     var splats: [Splat] = []
     /// What the blows have left on each portrait: the last three marks.
@@ -674,6 +685,7 @@ final class DiceBattleViewModel {
                                        .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
                                        .hitPhysical, .hitMagical, .hitCritical, .combatShield, .combatBlock, .combatMiss,
                                        .focusEmpty, .potionUse, .countDrum, .turnOver, .goblinSnort])
+        if prefers3DTable, !lairDuel { SFXManager.shared.preloadData(RuneSpirit.sounds) }
         if stands != nil {
             SFXManager.shared.preloadData([.standsCheer, .standsBoo, .vegToss, .vegSplat, .vegThud, .vegBone])
         }
@@ -852,6 +864,11 @@ final class DiceBattleViewModel {
         }
         live = res.live
         apply(dice, syncHp: true)
+        if prefers3DTable, !lairDuel {
+            RuneSpiritArt.prewarm([dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
+                RuneSpirit(key.flatMap { $0.split(separator: ".").last }.map(String.init))
+            })
+        }
         await waitForTable()
         // The match id seeds the dice skins: redraw before the first throw,
         // so the dice waiting in the trays already wear this match's look.
@@ -1921,6 +1938,8 @@ final class DiceBattleViewModel {
 
     private func play(_ events: [DiceEvent]) async {
         let sm = reduceMotion ? 0.35 : 1.0
+        // Walked out in the middle of a blow: nobody is left waiting to answer.
+        defer { runeMoments.filter { $0.leaves == .distantFuture }.forEach { dismiss($0) } }
         for (index, e) in events.enumerated() {
             if Task.isCancelled { return }
             switch e.t {
@@ -1964,22 +1983,20 @@ final class DiceBattleViewModel {
                 // Both dice on one zone. They light up, and the crystal falls into its
                 // socket beside the name (`FocusPipsView`): no words over the portrait.
                 let mine = e.side == "p"
-                let before = mine ? playerFocus : enemyFocus
                 pulse(mine ? .pa : .oa)
                 pulse(mine ? .pd : .od)
-                if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }
-                if (e.focus ?? before) <= before { focusBrims[mine ? .player : .enemy, default: 0] += 1 }
-                try? await Task.sleep(for: .seconds(MotionConstants.focusDrop * sm))
-                SFXManager.shared.play(.armorClink)
-                if mine { HapticManager.light() }
-                try? await Task.sleep(for: .seconds(MotionConstants.fast * sm))
+                await winFocus(e.focus, for: mine ? .player : .enemy, sm: sm)
 
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
-                await animateStrike(e, element: Self.strikeElement(at: index, in: events), sm: sm)
+                await animateStrike(e, runes: RunesInBlow(at: index, in: events),
+                                    element: Self.strikeElement(at: index, in: events), sm: sm)
 
             case "rune":
-                await animateRune(e, sm: sm)
+                // The spirit of a rune that gives twice (Bulwark) stays for the second gift.
+                let next = events[safe: index + 1]
+                let isLast = !(next?.t == "rune" && next?.rune == e.rune && next?.side == e.side)
+                await animateRune(e, isLast: isLast, sm: sm)
 
             default:
                 break
@@ -1988,11 +2005,25 @@ final class DiceBattleViewModel {
         activeLane = nil
     }
 
-    /// A blow takes the element of the rune it sets off. The rune's own event follows
-    /// the strike (the attacker's die, `bleed` / `poison` / `burn` / `stun`), so the
-    /// strike looks ahead for it; a blow that sets off nothing draws blood.
+    /// Crystals won fall into their sockets beside the name (`FocusPipsView`); with every
+    /// socket taken the row flares.
+    private func winFocus(_ total: Int?, for side: DuelSide, sm: Double) async {
+        let mine = side == .player
+        let before = mine ? playerFocus : enemyFocus
+        if let total { if mine { playerFocus = total } else { enemyFocus = total } }
+        if (total ?? before) <= before { focusBrims[side, default: 0] += 1 }
+        try? await Task.sleep(for: .seconds(MotionConstants.focusDrop * sm))
+        SFXManager.shared.play(.armorClink)
+        if mine { HapticManager.light() }
+        try? await Task.sleep(for: .seconds(MotionConstants.fast * sm))
+    }
+
+    /// A blow takes the power of the rune it sets off. A weapon's trait or a set only shows
+    /// in the event after the strike (the attacker's die, `bleed` / `poison` / `burn` /
+    /// `stun`), so the strike looks ahead for it; a blow that sets off nothing draws blood.
     static func strikeElement(at index: Int, in events: [DiceEvent]) -> DiceStrikeElement {
         guard events.indices.contains(index) else { return .blood }
+        if let rune = RunesInBlow(at: index, in: events).strike { return rune.element }
         let strike = events[index]
         for next in events.dropFirst(index + 1) {
             if next.t == "strike" || next.t == "act" { break }
@@ -2051,7 +2082,12 @@ final class DiceBattleViewModel {
         strikeMarks[side] = marks
     }
 
-    private func animateStrike(_ e: DiceEvent, element: DiceStrikeElement, sm: Double) async {
+    /// What a rune is called; a set or a trait comes with its own name.
+    private func runeName(_ slug: String) -> String {
+        runeInfo.values.first { $0.key.hasSuffix("." + slug) }?.name ?? slug.capitalized
+    }
+
+    private func animateStrike(_ e: DiceEvent, runes: RunesInBlow, element: DiceStrikeElement, sm: Double) async {
         let mine = e.from == "p"
         let slot: Slot = mine ? .pa : (e.die == "a2" ? .oa2 : .oa)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
@@ -2059,9 +2095,7 @@ final class DiceBattleViewModel {
         activeLane = mine ? .player : .enemy
         let out = e.out ?? "hit"
         let dmg = e.dmg ?? 0
-        let runeNames = (e.runes ?? []).compactMap { slug -> String? in
-            runeInfo.values.first { $0.key.hasSuffix("." + slug) }?.name ?? slug.capitalized
-        }
+        let runeNames = (e.runes ?? []).map { runeName($0) }
 
         if out == "stunned" {
             popup(text: "Stunned", color: DarkFantasyTheme.gold, crit: false, onEnemy: !mine)
@@ -2077,16 +2111,23 @@ final class DiceBattleViewModel {
             .compactMap { $0 }.joined(separator: " · ")
 
         if let table, slot != .oa2 || table.fliesSecondDie, let portrait = portraitFrames[mine ? .enemy : .player] {
-            await flyStrike(e, element: element, table: table, slot: slot, mine: mine, portrait: portrait, detail: detail, sm: sm)
+            await flyStrike(e, runes: showsSpirits ? runes : nil, element: element, table: table, slot: slot, mine: mine,
+                            portrait: portrait, detail: detail, sm: sm)
             return
         }
 
         lunging = slot
         if let table { Task { await table.lunge(from: slot, outcome: out) } }
+        // A boss's second die only lunges; the rune that meets it steps out all the same.
+        let contact = 0.18 * sm
+        if showsSpirits, let spirit = runes.guarding {
+            call(spirit, over: mine ? .enemy : .player, as: .guards, outcome: out, due: contact, waits: runes.answers)
+        }
         withAnimation(.easeOut(duration: 0.15 * sm)) {
             if mine { playerSlideX = 40 } else { enemySlideX = -40 }
         }
-        try? await Task.sleep(for: .seconds(0.18 * sm))
+        try? await Task.sleep(for: .seconds(contact))
+        landSpirits()
 
         switch out {
         case "miss":
@@ -2140,9 +2181,12 @@ final class DiceBattleViewModel {
     /// Blood from the struck portrait onto the 3D table (Art, 2026-12-17).
     private func sprayBlood(onto defender: DuelSide, crit: Bool) {
         guard let table, let portrait = portraitFrames[defender] else { return }
-        let target = CGPoint(x: portrait.midX,
-                             y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height)
-        table.bloodSpray(at: target, crit: crit)
+        table.bloodSpray(at: Self.strikePoint(on: portrait, of: defender), crit: crit)
+    }
+
+    /// Where a blow lands on a portrait: the part of it next to the table.
+    private static func strikePoint(on portrait: CGRect, of side: DuelSide) -> CGPoint {
+        CGPoint(x: portrait.midX, y: portrait.midY + (side == .enemy ? 0.3 : -0.3) * portrait.height)
     }
 
     /// Duel strike on the full table (prototype H1, Art 2026-12-11): the defender's
@@ -2150,8 +2194,10 @@ final class DiceBattleViewModel {
     /// the board into it — it rings off the shield on a block and smashes through
     /// otherwise — then both dice hop home. Same server outcome, same VFX and sounds
     /// as the lunge; the damage shows as a burst on the portrait.
-    private func flyStrike(_ e: DiceEvent, element: DiceStrikeElement, table: any DiceStage, slot: Slot, mine: Bool,
-                           portrait: CGRect, detail: String, sm: Double) async {
+    /// The runes that fire in it are seen as their spirits: the striker's flies in the
+    /// die's place, the guard's steps out in front of the shield.
+    private func flyStrike(_ e: DiceEvent, runes: RunesInBlow?, element: DiceStrikeElement, table: any DiceStage, slot: Slot,
+                           mine: Bool, portrait: CGRect, detail: String, sm: Double) async {
         let defender: DuelSide = mine ? .enemy : .player
         let out = e.out ?? "hit"
         let dmg = e.dmg ?? 0
@@ -2159,10 +2205,7 @@ final class DiceBattleViewModel {
         let zone = e.guardZone ?? DiceZone.of(face: face(guardSlot) ?? 2)
         // Your portrait sits under the board (hit its upper part), theirs above it (the lower part).
         // A lair picks its own spot: the zone your die shows, on her body.
-        let target = table.aim(slot, fallback: CGPoint(
-            x: portrait.midX,
-            y: portrait.midY + (defender == .enemy ? 0.3 : -0.3) * portrait.height
-        ))
+        let target = table.aim(slot, fallback: Self.strikePoint(on: portrait, of: defender))
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
         lunging = slot
 
@@ -2186,28 +2229,47 @@ final class DiceBattleViewModel {
         // 2. Strike die across the board — the swing cuts the air as it leaves.
         SFXManager.shared.play(.swingWhoosh)
         strikeWeapon?.swings = true
-        if striker?.characterClass == .mage, let from = portraitFrames[mine ? .player : .enemy] {
-            strikeBolt = StrikeBolt(from: CGPoint(x: from.midX, y: from.midY), to: target, element: element)
+        let hand = portraitFrames[mine ? .player : .enemy].map { CGPoint(x: $0.midX, y: $0.midY) }
+        let isMage = striker?.characterClass == .mage
+        if let spirit = runes?.strike {
+            // The rune's spirit comes out of the die, a mage's out of his portrait.
+            let from = (isMage ? hand : nil) ?? table.point(of: slot) ?? hand ?? target
+            call(spirit, over: defender, as: .strikes(from: from, to: target), outcome: out)
+            SFXManager.shared.play(spirit.sound)
+        } else if isMage, let hand {
+            strikeBolt = StrikeBolt(from: hand, to: target, element: element)
             SFXManager.shared.play(.magicShimmer)
         }
-        await table.throwStrike(from: slot, to: target)
+        if let runes, let spirit = runes.guarding {
+            call(spirit, over: defender, as: .guards, outcome: out, waits: runes.answers)
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(RunePose.way - MotionConstants.runeRise))
+                SFXManager.shared.play(spirit.sound)
+            }
+        }
+        await table.throwStrike(from: slot, to: target, hidesDie: runes?.strike != nil)
+        landSpirits()
         strikeBolt = nil
+        // Where a spirit stands the older sparks stay away: their flash is a flat disc over it.
+        let hasSpirit = runes?.strike != nil || runes?.guarding != nil
+        func spark(_ effect: VFXEffectType) { if !hasSpirit { vfxManager.trigger(effect, at: defenderPos, speed: sm) } }
         strikeWeapon?.leaves = true
         stands?.react(from: mine ? .player : .enemy, landed: out != "miss" && out != "blocked", crit: out == "crit")
 
         switch out {
         case "miss":
             strikeShield?.stage = .gone
-            vfxManager.trigger(.miss, at: defenderPos, speed: sm)
+            spark(.miss)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
             setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             strikeShield?.stage = .clang
-            vfxManager.trigger(.block, at: defenderPos, speed: sm)
+            spark(.block)
             SFXManager.shared.play(.combatBlock)
             // sparks, a ring, dust and stone off the shield — the bar does not move
-            land(Splat(side: defender, damage: 0, crit: false, kind: .blocked))
+            land(Splat(side: defender, damage: 0, crit: false, element: runes?.guarding?.element ?? .blood, kind: .blocked,
+                       hasSpirit: hasSpirit, isSpiritsBlow: runes?.strike != nil))
             table.strikeStopped(at: target)
             table.shake(MotionConstants.strikeKickBlocked)
             popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
@@ -2218,7 +2280,8 @@ final class DiceBattleViewModel {
             strikeShield?.stage = .broken
             // The blow lands: the streak of the swing is on the portrait and
             // everything holds for a moment (the hit-stop) before it bursts.
-            land(Splat(side: defender, damage: dmg, crit: crit, element: element))
+            land(Splat(side: defender, damage: dmg, crit: crit, element: element,
+                       hasSpirit: hasSpirit, isSpiritsBlow: runes?.strike != nil))
             impact = DuelImpact(point: target, crit: crit, heavy: dmg >= max(8, (mine ? enemyMaxHp : playerMaxHp) / 6), side: defender)
             try? await Task.sleep(for: .seconds((crit ? MotionConstants.strikeHitStopCrit : MotionConstants.strikeHitStop) * sm))
             let log = CombatLog(
@@ -2228,7 +2291,7 @@ final class DiceBattleViewModel {
                 statusApplied: nil, heal: e.heal, damageType: nil, skillUsed: nil
             )
             let vfx = VFXEffectType.from(log)
-            vfxManager.trigger(vfx, at: defenderPos, speed: sm)
+            spark(vfx)
             SFXManager.shared.play(SFX.from(vfxType: vfx))
             // The painted burst on the portrait (`DiceImpactView`) is the picture of
             // the hit here; the classic screens' image effect would only sit on top of it.
@@ -2285,6 +2348,9 @@ final class DiceBattleViewModel {
         case .bolt: sfx.play(.boltZap)
         case .ice: sfx.play(.frostCrackle)
         case .poison: sfx.play(.acidHiss)
+        case .arcane: sfx.play(.magicSpark)
+        case .stone: sfx.play(.rockCrumble)
+        case .shadow, .life: break
         case .blood: if crit { sfx.play(.boneCrunch) }
         }
         Task { @MainActor in
@@ -2294,12 +2360,118 @@ final class DiceBattleViewModel {
         }
     }
 
-    private func animateRune(_ e: DiceEvent, sm: Double) async {
+    // MARK: - The runes' spirits
+
+    /// Spirits stand over portraits: not in the flat lanes, not in a guardian's lair.
+    private var showsSpirits: Bool { table != nil && !lairDuel && portraitFrames.count == 2 }
+
+    /// A rune fires in a blow that is on its way: its spirit is due when the die is.
+    private func call(_ spirit: RuneSpirit, over side: DuelSide, as role: RuneMoment.Role, outcome: String,
+                      due: Double = RunePose.way, isNamed: Bool = true, waits: Bool = false) {
+        runeMoments.append(RuneMoment(spirit: spirit, name: isNamed ? runeName(spirit.slug) : nil, side: side, role: role,
+                                      outcome: outcome, at: Date().addingTimeInterval(due), hasLanded: false,
+                                      leaves: waits ? .distantFuture : nil))
+    }
+
+    /// The table says the blow has landed.
+    private func landSpirits() {
+        for i in runeMoments.indices where !runeMoments[i].hasLanded {
+            runeMoments[i].at = Date()
+            runeMoments[i].hasLanded = true
+            if runeMoments[i].leaves == nil { drop(runeMoments[i], after: MotionConstants.runeLife) }
+        }
+    }
+
+    /// It has given all it had.
+    private func dismiss(_ moment: RuneMoment) {
+        guard let i = runeMoments.firstIndex(where: { $0.id == moment.id }) else { return }
+        runeMoments[i].leaves = Date()
+        drop(moment, after: MotionConstants.runeLife)
+    }
+
+    private func drop(_ moment: RuneMoment, after seconds: Double) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            self?.runeMoments.removeAll { $0.id == moment.id }
+        }
+    }
+
+    /// A protecting rune answers the one who struck: the rapier itself flies at him, or a
+    /// pack of shards. Returns as it arrives.
+    private func answer(_ spirit: RuneSpirit, from owner: DuelSide, to foe: DuelSide) async {
+        guard let mine = portraitFrames[owner], let theirs = portraitFrames[foe] else { return }
+        let start = Self.strikePoint(on: mine, of: owner), end = Self.strikePoint(on: theirs, of: foe)
+        SFXManager.shared.play(spirit.answersItself ? .swingWhoosh : spirit.sound)
+        if spirit.answersItself {
+            var thrust = spirit
+            thrust.form = .darting
+            call(thrust, over: foe, as: .strikes(from: start, to: end), outcome: "hit", isNamed: false)
+            try? await Task.sleep(for: .seconds(RunePose.way))
+            landSpirits()
+        } else {
+            let swarm = RuneSwarm(element: spirit.element, light: spirit.light, from: start, to: end)
+            runeSwarm = swarm
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(MotionConstants.runeSwarm + 0.2))
+                if self?.runeSwarm == swarm { self?.runeSwarm = nil }
+            }
+            try? await Task.sleep(for: .seconds(MotionConstants.runeSwarm))
+        }
+    }
+
+    /// What a rune gives once the blow is over, or as its face lands. Its spirit is on the
+    /// portrait, so no words: crystals fall into their sockets, HP comes back as a green
+    /// number, an answer flies. `isLast`: it has nothing more to give.
+    /// false = a status on the rival, which is still told in words (`animateRune`).
+    private func spiritGives(_ spirit: RuneSpirit, _ e: DiceEvent, isLast: Bool, sm: Double) async -> Bool {
+        let owner: DuelSide = e.side == "p" ? .player : .enemy, foe: DuelSide = e.side == "p" ? .enemy : .player
+        let value = e.value ?? 0
+        let standing = runeMoments.first { $0.side == owner && $0.role == .guards && $0.leaves == .distantFuture }
+        switch e.fx {
+        case "focus":
+            if spirit.wakes {
+                let moment = RuneMoment(spirit: spirit, name: runeName(spirit.slug), side: owner, role: .wakes, at: Date())
+                runeMoments.append(moment)
+                drop(moment, after: MotionConstants.runeWake)
+                SFXManager.shared.play(spirit.sound)
+            }
+            await winFocus(e.focus, for: owner, sm: sm)
+        case "heal":
+            land(Splat(side: owner, damage: value, crit: false, element: .life, kind: .mend))
+            vfxManager.trigger(.heal, at: owner == .player ? playerAvatarPos : enemyAvatarPos, speed: sm)
+            SFXManager.shared.play(.combatHeal)
+            syncHp(e.hp)
+            try? await Task.sleep(for: .seconds(0.5 * sm))
+        case "counter", "reflect":
+            if let standing { dismiss(standing) }
+            await answer(spirit, from: owner, to: foe)
+            land(Splat(side: foe, damage: value, crit: false, element: spirit.element,
+                       kind: spirit.answersItself ? .hit : .answer, hasSpirit: true, isSpiritsBlow: true))
+            portraitShakes[foe, default: 0] += 1
+            SFXManager.shared.play(.combatSpecial)
+            HapticManager.medium()
+            if owner == .player { stats.dealt += value } else { stats.taken += value }
+            syncHp(e.hp)
+            try? await Task.sleep(for: .seconds(0.5 * sm))
+            return true
+        case "freeze":
+            if let standing { dismiss(standing) }
+            await answer(spirit, from: owner, to: foe)
+            return false
+        default:
+            return false
+        }
+        if isLast, let standing { dismiss(standing) }
+        return true
+    }
+
+    private func animateRune(_ e: DiceEvent, isLast: Bool, sm: Double) async {
         let mine = e.side == "p"
         let slot: Slot = mine ? (e.die == "a" ? .pa : .pd) : (e.die == "a" ? .oa : .od)
         pulse(slot)
+        if showsSpirits, let spirit = RuneSpirit(e.rune), await spiritGives(spirit, e, isLast: isLast, sm: sm) { return }
         let value = e.value ?? 0
-        let name = runeInfo.values.first { $0.key.hasSuffix("." + (e.rune ?? "")) }?.name ?? (e.rune ?? "Rune").capitalized
+        let name = runeName(e.rune ?? "Rune")
         switch e.fx {
         case "focus":
             if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }

@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "fx-stone-burst.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "fx-stone-burst@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "fx-stone-burst@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

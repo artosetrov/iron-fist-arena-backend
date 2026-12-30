@@ -34,11 +34,11 @@ extension DiceStrikeElement {
     /// The light of a mage's bolt; a plain blow is raw magic.
     var boltColor: Color {
         switch self {
-        case .blood: return DarkFantasyTheme.purple
+        case .blood, .arcane, .shadow: return DarkFantasyTheme.purple
         case .fire: return DarkFantasyTheme.diceSplatHot
         case .ice: return DarkFantasyTheme.cyan
-        case .poison: return DarkFantasyTheme.success
-        case .bolt: return DarkFantasyTheme.goldBright
+        case .poison, .life: return DarkFantasyTheme.success
+        case .bolt, .stone: return DarkFantasyTheme.goldBright
         }
     }
 }
@@ -85,7 +85,9 @@ struct StrikeWeaponView: View {
             .rotationEffect(.degrees(angle), anchor: .center)
             .animation(weapon.swings ? .easeIn(duration: MotionConstants.strikeWindup + MotionConstants.strikeFlight * 0.6) : nil,
                        value: weapon.swings)
-            .overlay(alignment: .leading) { plate }
+            // In the ribbon's own bone: rarity blue and violet drown in the iron, the
+            // weapon's light says the rarity.
+            .overlay { DuelNamePlate(text: weapon.piece.name, width: width) }
             .offset(y: isOut ? 0 : (isMine ? 22 : -22))
             .opacity(isOut && !weapon.leaves ? 1 : 0)
             .animation(.easeOut(duration: MotionConstants.instant), value: isOut)
@@ -95,13 +97,6 @@ struct StrikeWeaponView: View {
 
     private var glow: Color {
         weapon.isMagic ? weapon.element.boltColor : (weapon.piece.rarity ?? .common).color.opacity(0.8)
-    }
-
-    /// Its name, on the side of the table: off your HP bar and off theirs. In the ribbon's
-    /// own bone: rarity blue and violet drown in the iron. The weapon's light says the rarity.
-    private var plate: some View {
-        DiceForgedRibbon(text: weapon.piece.name)
-            .offset(y: width * (isMine ? -0.92 : 0.92))
     }
 }
 

@@ -785,13 +785,15 @@ final class DiceTableScene {
     }
 
     /// Step 2: the strike die winds up, then flies end over end into the portrait.
-    /// Returns at the moment of impact.
-    func throwStrike(from slot: Slot, to target: CGPoint) async {
+    /// `hidesDie`: the spirit of its rune has swelled out of it and flies in its place
+    /// (`RuneFlightLayer`). Returns at the moment of impact.
+    func throwStrike(from slot: Slot, to target: CGPoint, hidesDie: Bool) async {
         guard let die = dice[slot], let to = worldAt(window: target, height: 1.05) else { return }
         let home = die.entity.position
         strikeHomes[slot] = (home, die.entity.orientation)
         let up = home + [0, 0.55, 0]
         await tween(MotionConstants.strikeWindup) { k in die.entity.position = simd_mix(home, up, SIMD3(repeating: k)) }
+        if hidesDie { die.entity.isEnabled = false }
         await fly(die, to: to, duration: MotionConstants.strikeFlight, lift: 1.5, turns: 2.25)
         impactFeedback(7, kind: .die)
     }
@@ -803,6 +805,8 @@ final class DiceTableScene {
             die.entity.position = at
             die.entity.isEnabled = true
         }
+        // It flew unseen when its rune's spirit went instead.
+        dice[slot]?.entity.isEnabled = true
         await withTaskGroup(of: Void.self) { group in
             for (s, duration) in [(slot, 0.44), (guardSlot, 0.48)] {
                 group.addTask { @MainActor [weak self] in
@@ -1407,6 +1411,13 @@ final class DiceTableScene {
         let centre = view.convert(point, to: nil)
         let edge = overlay.dieSize * (slot == .oa2 ? CGFloat(Self.oa2Scale) : 1)
         return CGRect(x: centre.x - edge / 2, y: centre.y - edge / 2, width: edge, height: edge)
+    }
+
+    /// Where a die is on the screen right now, window coordinates.
+    func point(of slot: Slot) -> CGPoint? {
+        guard let view = arView, view.window != nil, let die = dice[slot],
+              let p = view.project(die.entity.position(relativeTo: nil)) else { return nil }
+        return view.convert(p, to: nil)
     }
 
     // MARK: - Tweens

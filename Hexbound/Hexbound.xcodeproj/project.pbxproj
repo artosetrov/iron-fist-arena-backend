@@ -126,6 +126,7 @@
 		24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */; };
 		D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */; };
 		A1C5E0F1D29B4A7E90215E02 /* StrikeWeaponFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */; };
+		A1C5E0F1D29B4A7E90215E04 /* RuneSpiritFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */; };
 		51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */; };
 		D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000A02 /* DiceLook.swift */; };
 		D1CE100C0DE0000000000F01 /* DiceRunePower.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE100C0DE0000000000F02 /* DiceRunePower.swift */; };
@@ -983,6 +984,7 @@
 		15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelShatter3D.swift; sourceTree = "<group>"; };
 		350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStrikeFX.swift; sourceTree = "<group>"; };
 		A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrikeWeaponFX.swift; sourceTree = "<group>"; };
+		A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuneSpiritFX.swift; sourceTree = "<group>"; };
 		5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceImpactFX.swift; sourceTree = "<group>"; };
 		D1CE100C0DE0000000000A02 /* DiceLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceLook.swift; sourceTree = "<group>"; };
 		D1CE100C0DE0000000000F02 /* DiceRunePower.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceRunePower.swift; sourceTree = "<group>"; };
@@ -2360,6 +2362,7 @@
 				D5E1B1A5700000000000004E /* DuelExplosion.metal */,
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */,
+				A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */,
 				5C891905D163FF57FE2656C6 /* DiceImpactFX.swift */,
 				D1CE100C0DE0000000000B02 /* DicePanelArt.swift */,
 				8618CAA2253A835C52D80CB6 /* DiceBattleViewModel.swift */,
@@ -3575,6 +3578,7 @@
 				1A1B0E57D1CE00000000000C /* Lair.metal in Sources */,
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				A1C5E0F1D29B4A7E90215E02 /* StrikeWeaponFX.swift in Sources */,
+				A1C5E0F1D29B4A7E90215E04 /* RuneSpiritFX.swift in Sources */,
 				51552E6E6D26D7A17CABEF54 /* DiceImpactFX.swift in Sources */,
 				D1CE100C0DE0000000000A01 /* DiceLook.swift in Sources */,
 				D1CE100C0DE0000000000F01 /* DiceRunePower.swift in Sources */,

@@ -297,4 +297,17 @@ extension MotionConstants {
     static let strikeKickBlocked: Float = 0.16
     /// One breath of the light a lasting status throws on a portrait.
     static let statusTintPulse: Double = 1.6
+    /// A rune's spirit (`RuneSpiritFX.swift`). A protecting one comes out this long before
+    /// the blow; one that struck sticks this long, then goes in this time.
+    static let runeRise: Double = 0.22
+    static let runeHold: Double = 0.34
+    static let runeLeave: Double = 0.22
+    /// One that fires as its face lands: from coming to gone.
+    static let runeWake: Double = 0.84
+    /// Longer than any of them stays, its name included.
+    static let runeLife: Double = 1.0
+    /// The spirit is seen first, the number comes this much later than after a bare blow.
+    static let runeNumberLag: Double = 0.14
+    /// Shards thrown back: the first of them reaches the one who struck.
+    static let runeSwarm: Double = 0.34
 }
