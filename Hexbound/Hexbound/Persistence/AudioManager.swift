@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import UIKit
 
 /// Where a finished one-shot `AVAudioPlayer` goes instead of being dropped.
 ///
@@ -62,6 +63,8 @@ final class AudioManager {
         case film
         /// A living dungeon carries its own music too (`LivingSound`).
         case world
+        /// A dungeon's card is up on the map: its theme plays instead (`playDungeonTheme`).
+        case dungeonTheme
         /// A cinematic beat — a boss reveal, a promotion. Near silence is
         /// the point: the moment lands because the music stepped out of it.
         case ceremony
@@ -75,7 +78,7 @@ final class AudioManager {
         var fraction: Float {
             switch self {
             case .voice: 0.45
-            case .film, .world: 0
+            case .film, .world, .dungeonTheme: 0
             case .finale: 0.15
             case .ceremony: 0.06
             case .sting: 0.15
@@ -141,6 +144,11 @@ final class AudioManager {
         currentBGM = nil
         isSessionActive = false
         if let track { playBGM(track) }
+        if let dungeonId = themeDungeon {
+            themePlayer = nil
+            themeDungeon = nil
+            playDungeonTheme(dungeonId)
+        }
         if let zone = AmbientManager.shared.currentZone { AmbientManager.shared.resumeZone(zone) }
     }
 
@@ -266,6 +274,7 @@ final class AudioManager {
         bgmPlayer?.stop()
         bgmPlayer = nil
         currentBGM = nil
+        playDungeonTheme(nil)
         // No track left to duck, so no reason outlives it.
         duckReasons.removeAll()
         stopVoice(fadeOut: false)
@@ -279,6 +288,14 @@ final class AudioManager {
     func syncVolume() {
         // The voice first: a line can be spoken with no music on.
         voicePlayer?.volume = settings.isMuted ? 0 : settings.voiceVolume
+        if let theme = themePlayer {
+            theme.volume = themeVolume
+            if effectiveVolume <= 0 {
+                theme.pause()
+            } else if !theme.isPlaying {
+                theme.play()
+            }
+        }
         guard let player = bgmPlayer else { return }
         let baseVol = effectiveVolume
         let vol = isBGMDucked ? baseVol * duckFraction : baseVol
@@ -293,6 +310,84 @@ final class AudioManager {
     /// Returns 0 if muted, otherwise bgmVolume
     private var effectiveVolume: Float {
         settings.isMuted ? 0 : settings.bgmVolume
+    }
+
+    // MARK: - A dungeon's theme over the map
+
+    private var themePlayer: AVAudioPlayer?
+    /// Whose theme plays, or is being loaded.
+    private var themeDungeon: String?
+    /// Bumped by every change, so a slow load can't start a theme nobody wants any more.
+    private var themeGeneration = 0
+    private static let themeFade: TimeInterval = 0.6
+    /// The themes are 1 to 3 dB quieter than the map's track; the same lift as in `LivingSound`.
+    private static let themeGain: Float = 1.2
+
+    /// Every reason to be quiet but its own: a voice over the card hushes the theme too.
+    private var themeVolume: Float {
+        let duck = duckReasons.subtracting([.dungeonTheme]).map(\.fraction).min() ?? 1
+        return min(1, effectiveVolume * Self.themeGain) * duck
+    }
+
+    /// The music of a dungeon whose card is up on the map (Art, 2026-12-30). The
+    /// map's track runs on in silence and is back where it was with `nil`. A
+    /// dungeon without a theme leaves the map's music alone.
+    func playDungeonTheme(_ dungeonId: String?) {
+        guard themeDungeon != dungeonId else { return }
+        themeDungeon = dungeonId
+        themeGeneration += 1
+        guard let dungeonId else { return endTheme() }
+        let generation = themeGeneration
+        let asset = "lw-\(LivingWorlds.art(of: dungeonId))-a-theme"
+        let isAudible = effectiveVolume > 0
+        let needsActivation = isAudible && !isSessionActive
+        if needsActivation { isSessionActive = true }
+        AudioLoadQueue.shared.async {
+            if needsActivation { try? AVAudioSession.sharedInstance().setActive(true) }
+            let player = NSDataAsset(name: asset).flatMap { try? AVAudioPlayer(data: $0.data) }
+            player?.numberOfLoops = -1
+            player?.volume = 0
+            player?.prepareToPlay()
+            if isAudible { player?.play() }
+            DispatchQueue.main.async {
+                self.finishThemeLoad(player, generation: generation)
+            }
+        }
+    }
+
+    private func finishThemeLoad(_ player: AVAudioPlayer?, generation: Int) {
+        guard generation == themeGeneration, let player else {
+            if let player { AudioPlayerRetirement.retire([player]) }
+            if generation == themeGeneration { endTheme() }
+            return
+        }
+        // From one dungeon's card to another's: the two cross.
+        fadeOutTheme()
+        themePlayer = player
+        duckBGM(for: .dungeonTheme)
+        // The sliders may have moved while it was loading.
+        if effectiveVolume <= 0 {
+            player.pause()
+        } else if !player.isPlaying {
+            player.play()
+        }
+        player.setVolume(themeVolume, fadeDuration: Self.themeFade)
+    }
+
+    private func endTheme() {
+        fadeOutTheme()
+        restoreBGM(for: .dungeonTheme)
+    }
+
+    private func fadeOutTheme() {
+        guard let player = themePlayer else { return }
+        themePlayer = nil
+        player.setVolume(0, fadeDuration: Self.themeFade)
+        // Holds the player until it is silent: a cut mid-note clicks.
+        Task {
+            try? await Task.sleep(for: .seconds(Self.themeFade))
+            AudioPlayerRetirement.retire([player])
+        }
     }
 
     // MARK: - Voice
@@ -572,16 +667,17 @@ final class AudioManager {
     /// reason is released. Calling twice for one reason is a no-op.
     func duckBGM(for reason: BGMDuckReason) {
         guard duckReasons.insert(reason).inserted else { return }
-        applyDuck(fadeDuration: reason == .ceremony ? 0.5 : reason == .blow ? 0.1 : 0.25)
+        applyDuck(fadeDuration: reason == .ceremony ? 0.5 : reason == .dungeonTheme ? Self.themeFade : reason == .blow ? 0.1 : 0.25)
     }
 
     /// Release one reason. The music comes back only once none are left.
     func restoreBGM(for reason: BGMDuckReason) {
         guard duckReasons.remove(reason) != nil else { return }
-        applyDuck(fadeDuration: reason == .ceremony ? 0.8 : 0.25)
+        applyDuck(fadeDuration: reason == .ceremony ? 0.8 : reason == .dungeonTheme ? Self.themeFade : 0.25)
     }
 
     private func applyDuck(fadeDuration: TimeInterval) {
+        themePlayer?.setVolume(themeVolume, fadeDuration: fadeDuration)
         guard let player = bgmPlayer else { return }
         let target = isBGMDucked ? effectiveVolume * duckFraction : effectiveVolume
         player.setVolume(target, fadeDuration: fadeDuration)
