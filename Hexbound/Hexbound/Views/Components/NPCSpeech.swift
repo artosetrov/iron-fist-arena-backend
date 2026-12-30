@@ -4,14 +4,14 @@ import SwiftUI
 //
 // Art: "the NPCs' answers have to be typed in a bubble everywhere, so that it is alive and
 // clear … bring them all to one standard" (canvas "Hexbound: как говорят NPC"). Whoever says
-// something in the game says it here: `NPCSpokenLine` in `.npcBubble(...)`. Four uses:
+// something in the game says it here: `NPCSpokenLine` in `.npcBubble(...)`. Three uses:
 //
 //   talk    a resident or a keeper, waist-up over his words (`NPCTalkPanel`)
 //   remark  a host in his own scene, a line beside his head (`NPCRemark`)
 //   hint    a coach with one button (`NPCGuideWidget`)
-//   shout   a hero in the middle of a duel (`HeroCryBubble`)
 //
-// Do not put an NPC's words on a screen in any other way.
+// Do not put an NPC's words on a screen in any other way. A hero who shouts in a duel is no NPC
+// at his ease: his words are hammered into the same panel (`HeroCryBubble`).
 
 // MARK: - A line
 
@@ -64,10 +64,6 @@ final class NPCTyping {
     private(set) var count = 0
     /// The line that stands whole.
     private(set) var finished: NPCLine.ID?
-    /// The share of the voice's time the letters take: a shout stands whole long before it is over.
-    private let haste: Double
-
-    init(haste: Double = 1) { self.haste = haste }
 
     /// True from the moment a new line is asked for, before its first letter.
     func isBusy(with line: NPCLine) -> Bool { finished != line.id }
@@ -91,7 +87,7 @@ final class NPCTyping {
         try? await Task.sleep(for: .milliseconds(20))
         let seconds = await NPCVoice.shared.seconds(ofPlaying: line.spoken, in: line.language)
         let letters = Array(line.text.characters)
-        let unit = Self.unit(for: letters, seconds: seconds.map { $0 * haste })
+        let unit = Self.unit(for: letters, seconds: seconds)
         let clock = ContinuousClock()
         let start = clock.now
         var due = 0.0
@@ -130,9 +126,8 @@ final class NPCTyping {
 
 /// The letters. The line takes its whole room from the first one, so nothing around it jumps.
 struct NPCSpokenLine: View {
-    /// `note` is for a screen with no room to spare (the Gate of Trials). A `shout` comes broken into
-    /// rows (`HeroCryBubble`) and takes their room; the others fill their bubble and wrap in it.
-    enum Size { case talk, remark, note, shout }
+    /// `note` is for a screen with no room to spare (the Gate of Trials).
+    enum Size { case talk, remark, note }
 
     let line: NPCLine
     let typing: NPCTyping
@@ -143,27 +138,17 @@ struct NPCSpokenLine: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if size == .shout {
-                letters.fixedSize()
-            } else {
-                letters
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .accessibilityLabel(line.plain)
-        .task(id: line.id) {
-            await typing.type(line, atOnce: reduceMotion || UIAccessibility.isVoiceOverRunning)
-        }
-    }
-
-    private var letters: some View {
         Text(words)
             .font(font)
             .foregroundStyle(isNarrated ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.medallionParchment)
             .lineSpacing(LayoutConstants.space2XS)
             .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(line.plain)
+            .task(id: line.id) {
+                await typing.type(line, atOnce: reduceMotion || UIAccessibility.isVoiceOverRunning)
+            }
     }
 
     private var font: Font {
@@ -171,7 +156,7 @@ struct NPCSpokenLine: View {
         case (.talk, false): DarkFantasyTheme.npcTalk
         case (.talk, true): DarkFantasyTheme.npcNarration
         case (.remark, _): DarkFantasyTheme.npcRemark
-        case (.note, _), (.shout, _): DarkFantasyTheme.npcNote
+        case (.note, _): DarkFantasyTheme.npcNote
         }
     }
 
@@ -214,10 +199,10 @@ extension View {
         tail: NPCBubbleTail = .none,
         nameEdge: HorizontalAlignment = .trailing,
         steps: NPCFrameSteps? = nil,
-        isSmall: Bool = false,
+        tailScale: CGFloat = 1,
         onClose: (() -> Void)? = nil
     ) -> some View {
-        modifier(NPCBubble(name: name, tail: tail, nameEdge: nameEdge, steps: steps, isSmall: isSmall, onClose: onClose))
+        modifier(NPCBubble(name: name, tail: tail, nameEdge: nameEdge, steps: steps, tailScale: tailScale, onClose: onClose))
     }
 }
 
@@ -226,18 +211,16 @@ private struct NPCBubble: ViewModifier {
     let tail: NPCBubbleTail
     let nameEdge: HorizontalAlignment
     let steps: NPCFrameSteps?
-    /// For two rows of small words: less air round them, a smaller tail.
-    let isSmall: Bool
+    let tailScale: CGFloat
     let onClose: (() -> Void)?
 
     private var showsSteps: Bool { (steps?.count ?? 0) > 1 }
-    private var pad: CGFloat { isSmall ? LayoutConstants.npcBubblePadSmall : LayoutConstants.npcBubblePad }
 
     func body(content: Content) -> some View {
         content
-            .padding(.top, name == nil ? pad : LayoutConstants.npcBubblePadNamed)
+            .padding(.top, name == nil ? LayoutConstants.npcBubblePad : LayoutConstants.npcBubblePadNamed)
             .padding(.horizontal, LayoutConstants.npcBubblePadH)
-            .padding(.bottom, showsSteps ? LayoutConstants.npcBubblePadNamed : pad)
+            .padding(.bottom, showsSteps ? LayoutConstants.npcBubblePadNamed : LayoutConstants.npcBubblePad)
             .background { ForgedPanel(small: true) }
             .overlay(alignment: tailAlignment) { tailPiece }
             .overlay(alignment: Alignment(horizontal: nameEdge, vertical: .top)) { plate }
@@ -272,8 +255,6 @@ private struct NPCBubble: ViewModifier {
         case .trailing(let along): tailArt(turned: 90).offset(x: out, y: -along)
         }
     }
-
-    private var tailScale: CGFloat { isSmall ? LayoutConstants.npcBubbleTailSmall : 1 }
 
     private func tailArt(turned degrees: Double) -> some View {
         let size = CGSize(width: LayoutConstants.npcBubbleTail.width * tailScale,

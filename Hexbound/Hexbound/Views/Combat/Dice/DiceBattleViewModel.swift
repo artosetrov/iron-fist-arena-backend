@@ -233,9 +233,11 @@ final class DiceBattleViewModel {
         var lastWords: LastWords?
     }
     var finale: Finale?
-    /// A line and the time it takes: his voice, or the reading of it.
+    /// A line, how loud it is said (nil: it has no recording) and the time it takes: his voice, or
+    /// the reading of it.
     struct LastWords: Equatable {
         let line: NPCLine
+        let track: VoiceTrack?
         let seconds: Double
     }
     /// The leave request is in flight (the flag button waits).
@@ -2420,21 +2422,20 @@ final class DiceBattleViewModel {
                 // The winner lets nobody finish.
                 self?.cries = [:]
             } else {
-                // One throat at a time: he hears the other out, but a joke a second late is no joke.
+                // One throat at a time: he hears the other out, but a curse a second late is no curse.
                 let patience = Date().addingTimeInterval(1)
                 while let ends = self?.cryEnds, ends > Date() {
                     guard ends < patience else { return }
                     try? await Task.sleep(for: .milliseconds(50))
                 }
             }
+            // Read while the dice were in the air (`prepare`).
+            let track = await NPCVoice.shared.track(of: line.spoken, in: line.language)
             guard let self, !Task.isCancelled, self.finale == nil else { return }
-            let cry = HeroCry(side: call.side, line: line), begun = Date()
+            let cry = HeroCry(side: call.side, line: line, stain: call.stain, track: track, silence: Self.reading(line))
             self.cries[call.side] = cry
-            self.cryEnds = begun.addingTimeInterval(Self.reading(line))
+            self.cryEnds = cry.began.addingTimeInterval(max(cry.track.seconds, Self.reading(line)))
             NPCVoice.shared.speak(line.spoken, in: line.language)
-            if let voice = await NPCVoice.shared.seconds(ofPlaying: line.spoken, in: line.language) {
-                self.cryEnds = max(self.cryEnds, begun.addingTimeInterval(voice))
-            }
             let stays = self.cryEnds.timeIntervalSinceNow + MotionConstants.cryStays
             try? await Task.sleep(for: .seconds(max(0, stays)))
             if self.cries[call.side]?.id == cry.id { self.cries[call.side] = nil }
@@ -2461,8 +2462,8 @@ final class DiceBattleViewModel {
         guard prefers3DTable, !lairDuel, !GuideManager.shared.isRunning, let call = shouter?.lastWords(of: loser) else { return nil }
         let line = Self.line(of: call)
         NPCVoice.shared.prepare(line.spoken, in: line.language)
-        let voice = await NPCVoice.shared.seconds(of: line.spoken, in: line.language) ?? 0
-        return LastWords(line: line, seconds: max(voice, Self.reading(line)))
+        let track = await NPCVoice.shared.track(of: line.spoken, in: line.language)
+        return LastWords(line: line, track: track, seconds: max(track?.seconds ?? 0, Self.reading(line)))
     }
 
     #if DEBUG
@@ -2471,7 +2472,9 @@ final class DiceBattleViewModel {
         cries = Dictionary(uniqueKeysWithValues: lines.compactMap { side, wanted -> (DuelSide, HeroCry)? in
             guard let voice = HeroVoice(side == .player ? attackerProfile : defenderProfile),
                   let shout = HeroShouts.book(of: voice.race)[wanted.moment]?[safe: wanted.index] else { return nil }
-            return (side, HeroCry(side: side, line: Self.line(of: .init(side: side, moment: wanted.moment, shout: shout, voice: voice))))
+            let call = HeroShouter.Call(side: side, moment: wanted.moment, shout: shout, voice: voice, isCrit: wanted.moment == .crit)
+            let line = Self.line(of: call)
+            return (side, HeroCry(side: side, line: line, stain: call.stain, track: nil, silence: Self.reading(line)))
         })
     }
 

@@ -13,8 +13,9 @@ import SwiftUI
 /// Yours strikes and guards in his own things, theirs has a weapon and is bare: a man, then a mage's bolt and a woman.
 /// `spirits-one`, `spirits-two`: all 36 runes, each in the blow it is made for: the warrior's and
 /// the guardian's, then the warlock's and the assassin's.
-/// `shouts`: what heroes shout (`HeroShouter`), in both languages: two rows and three on either side, the
-/// loser's last words on his card; then a blow with its shout and the end with last words, on the film.
+/// `shouts`: what heroes shout (`HeroShouter`), in both languages: a crit and a guard that held, the widest
+/// lines of both, the loser's last words on his card; then a blow with its shout and the end with last
+/// words, on the film.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -1534,8 +1535,8 @@ struct DuelPreviewView: View {
             model.previewCries([.player: (.crit, 0), .enemy: (.guarded, 0)])
             await wait(2)
             await hold("shouts \(language.rawValue) short")
-            // Three rows: hers in English, his in Russian.
-            model.previewCries([.player: (.strike, 2), .enemy: (.behind, 1)])
+            // The widest rows either of them has.
+            model.previewCries([.player: (.hurt, 1), .enemy: (.ahead, 0)])
             await wait(2)
             await hold("shouts \(language.rawValue) long")
             model.previewCries([:])
@@ -1543,7 +1544,7 @@ struct DuelPreviewView: View {
             ending = DuelFinaleOverlay(
                 finale: .init(won: true, loser: .enemy), loser: loser, winner: model.attackerProfile, startFrame: model.portraitFrames[.enemy],
                 tally: DuelTally(rounds: 7, dealt: 1240, taken: 386), dice: DiceLook(skin: .dragonHoard, characterClass: .warrior),
-                lastWords: .init(line: NPCLine(last.words(in: language), spoken: [], language: language), seconds: 240))
+                lastWords: .init(line: NPCLine(last.words(in: language), spoken: [], language: language), track: nil, seconds: 240))
             await wait(4)
             await hold("shouts \(language.rawValue) last words")
             ending = nil

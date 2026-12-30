@@ -362,9 +362,9 @@ struct DiceBattleView: View {
     /// How far the painted frame hangs under a portrait's tile.
     private static let frameOverhang: CGFloat = 14
     /// A shout's bubble starts this far before the column, by the portrait's frame, and its tail
-    /// this far from the bubble's end next to the portrait.
+    /// this far from the bubble's end next to the portrait: the middle of two rows.
     private static let cryReach: CGFloat = 4
-    private static let cryTail: CGFloat = 20
+    private static let cryTail: CGFloat = 14
     /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
     /// The painted frame hangs ~13 pt under the tile: this keeps your portrait's
     /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").
@@ -618,7 +618,7 @@ struct DiceBattleView: View {
         let width = column + Self.cryReach
         return ZStack(alignment: .leading) {
             if let cry = vm.cries[side], !vm.choosing {
-                HeroCryBubble(line: cry.line, tail: theirs ? .upperLeading(Self.cryTail) : .leading(Self.cryTail), width: width)
+                HeroCryBubble(cry: cry, tail: theirs ? .upperLeading(Self.cryTail) : .leading(Self.cryTail), width: width)
                     .id(cry.id)
                     .transition(.opacity.combined(with: .offset(y: theirs ? -8 : 8)))
             }
@@ -638,7 +638,7 @@ struct DiceBattleView: View {
     @ViewBuilder
     private func laneCry(_ side: DuelSide) -> some View {
         if let cry = vm.cries[side], !vm.choosing {
-            HeroCryBubble(line: cry.line, tail: .none, width: 240)
+            HeroCryBubble(cry: cry, tail: .none, width: 240)
                 .id(cry.id)
                 .alignmentGuide(.bottom) { _ in 0 }
                 .alignmentGuide(.top) { $0.height }
@@ -686,7 +686,9 @@ struct DiceBattleView: View {
             shakeTrigger: vm.portraitShakes[side] ?? 0,
             subtitleOverride: bossHere.map { "BOSS · LV \($0.level)" }
         )
-        .modifier(HeroCryJolt(cry: vm.cries[side]?.id))
+        // He throws himself at the other with every word.
+        .modifier(CryShake(cry: vm.cries[side], reach: LayoutConstants.cryShakeFace,
+                           lunge: player ? -LayoutConstants.cryLunge : LayoutConstants.cryLunge))
         .inShadow(!player && vm.defenderProfile?.isOutline == true)
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)

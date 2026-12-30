@@ -6,19 +6,22 @@
 //  foul lines, with black humour, depending on who strikes and who is winning").
 //  When they shout and who: `HeroShouter`.
 //
-//  A horror told in the bored voice of a trade: that is the joke (Art chose it out of three kinds
-//  the same day). Each race has its trade:
-//    human     a robber out of a back alley: feels you for a liver, likes your boots
-//    orc       a butcher behind his counter: weighs, wraps, and sells himself too; says «вы»
-//    skeleton  an undertaker who has been buried himself: oak or pine, your nails or ours
-//    demon     a doctor: does it hurt here, breathe in, no more complaints
-//    beastfolk a cook, and a hungry dog with fleas: you are underdone
-//  One line in twenty is a nursery rhyme gone bad: pat-a-cake, home base, this little piggy. The
-//  two languages need not tell the same joke, only one of the same trade for the same moment.
+//  A threat, a body, a grim last word. The first set told its horrors as shopkeepers' jokes, and
+//  Art turned it down the same day: "boring, too positive, too soft, it has to be more brutal".
+//  Each race hates in a way of its own:
+//    human     spite: your teeth, your guts, your face in the mud
+//    orc       weight: boots, bones, skulls; he will beat you with your own arm
+//    skeleton  the living make him sick: he is cold, he wants the skin, he has been killed before
+//    demon     a hangman who enjoys it: scream louder, slowly, you will die twice
+//    beastfolk hunger: throat, belly, liver; alive tastes better
+//  The two languages need not say the same thing, only as bad a one for the same moment.
 //
-//  Rules for a new line: 40 letters at most (it has to be read in the middle of a blow), the
-//  last words are the funny ones, no church, no words of our own time. In Russian neither the
-//  one who shouts nor the one shouted at may show a sex: no «я забыл», no «ты пришёл».
+//  Rules for a new line: 40 letters at most (it has to be read in the middle of a blow), two or
+//  three short cries, the worst of them last (it stands in red). Foul words yes (мразь, падаль,
+//  сдохни, жрать), obscene ones no; no jokes over a counter, no church, no words of our own time.
+//  In Russian neither the one who shouts nor the one shouted at may show a sex: no «я забыл», no
+//  «ты пришёл». `flesh: true` = it is about the other one's skin, guts or blood, or his dying for
+//  the first time: a skeleton does not hear it. Two lines of every kind must be fit for one.
 //  A new or changed line is silent until it is recorded: `scripts/npc_voice/hero_shouts.py`.
 //
 
@@ -26,9 +29,9 @@ import Foundation
 
 /// What has just happened to the one who shouts.
 enum ShoutMoment: String, CaseIterable {
-    /// His blow went through; it was a crit.
+    /// His blow went through with a rune in it; it was a crit.
     case strike, crit
-    /// A blow went through him; his guard took it, or it flew past.
+    /// Such a blow went through him; his guard held, thanks to a rune or against a crit.
     case hurt, guarded
     /// He is far ahead; there is little left of him.
     case ahead, behind
@@ -40,10 +43,13 @@ enum ShoutMoment: String, CaseIterable {
 struct HeroShout: Equatable {
     let english: String
     let russian: String
+    /// Only for somebody with skin and guts.
+    let needsFlesh: Bool
 
-    init(_ english: String, _ russian: String) {
+    init(_ english: String, _ russian: String, flesh: Bool = false) {
         self.english = english
         self.russian = russian
+        needsFlesh = flesh
     }
 
     func words(in language: GameLanguage) -> String { language(english, russian) }
@@ -62,248 +68,254 @@ enum HeroShouts {
         }
     }
 
-    // MARK: Human: a robber out of a back alley
+    // MARK: Human: spite
 
     private static let human: Book = [
         .strike: [
-            HeroShout("Got a liver on you? Mind if I look?", "Печень есть? А если найду?"),
-            HeroShout("What street you from? Not any more!", "Ты с какой улицы? Уже ни с какой!"),
-            HeroShout("Jump! What's that jingle? Your ribs?", "Попрыгай! Что звенит? Рёбра?"),
-            HeroShout("Hand over a kidney! Keep the spare!", "Гони почку! Вторую себе оставь!"),
-            HeroShout("Three, four! Teeth on the floor!", "Три, четыре, пять! Зубы собирать!"),
+            HeroShout("Eat your own teeth!", "Жри свои зубы!"),
+            HeroShout("Hold your guts! They're coming out!", "Кишки держи! Вываливаются!", flesh: true),
+            HeroShout("Face in the mud! That's your place!", "Рожей в грязь! Там твоё место!"),
+            HeroShout("Drink your own blood! All of it!", "Хлебай свою кровь! До дна!", flesh: true),
+            HeroShout("Squeal! That's how pigs die!", "Визжи! Так подыхают свиньи!"),
         ],
         .crit: [
-            HeroShout("Got a smoke? No? I'll take the lungs!", "Закурить нет? Давай лёгкие!"),
-            HeroShout("Your money or your life? Why not both?", "Кошелёк или жизнь? Беру всё!"),
-            HeroShout("Ooh, a spine! A long one! Mine now!", "О, позвоночник! Длинный! Беру!"),
+            HeroShout("Hear that crunch? That was you!", "Слышишь хруст? Это твои кости!"),
+            HeroShout("Choke on it, carrion!", "Захлебнись, падаль!", flesh: true),
+            HeroShout("Your back's in two! Now crawl!", "Хребет пополам! Теперь ползай!"),
         ],
         .hurt: [
-            HeroShout("Hold on! I'm the one robbing here!", "Стоп! Вообще-то граблю тут я!"),
-            HeroShout("My tooth! The gold one! Nobody move!", "Мой зуб! Золотой! Никому не двигаться!"),
-            HeroShout("Not the face! I need it for work!", "По роже? Она у меня рабочая!"),
-            HeroShout("That's my blood! You owe me a shirt!", "Это моя кровь! С тебя рубаха!"),
+            HeroShout("Blood? I wash my face in it!", "Кровь? Я ею умываюсь!"),
+            HeroShout("Cut deeper, you filth!", "Режь глубже, мразь!"),
+            HeroShout("For that I'll rip out your tongue!", "За это вырву тебе язык!", flesh: true),
+            HeroShout("That all? The dead hit harder!", "Мало! Мёртвые бьют больнее!"),
         ],
         .guarded: [
-            HeroShout("Is that a punch or a handshake?", "Ты бьёшь или здороваешься?"),
-            HeroShout("Again! I'll look away! To be fair!", "Ещё раз! Я отвернусь, чтобы честно!"),
-            HeroShout("Wrong pocket! The purse is over here!", "Мимо! Кошелёк в другом кармане!"),
-            HeroShout("Teeth too tight? I'll make some room!", "Зубы жмут? Сейчас будет просторно!"),
+            HeroShout("Want those arms off? You don't use them!", "Отрубить тебе руки? Всё равно лишние!"),
+            HeroShout("You hit like a corpse! You'll be one!", "Бьёшь, как труп! Сейчас им станешь!", flesh: true),
+            HeroShout("Missed, you louse! My turn!", "Мимо, гнида! Моя очередь!"),
+            HeroShout("I spit on your blow! And your grave!", "Плюю на твой удар! И на могилу!"),
         ],
         .ahead: [
-            HeroShout("Got a will? Write me in!", "Завещание есть? Впиши меня!"),
-            HeroShout("Ma know where you are? She never will!", "Мама знает, где ты? Уже не узнает!"),
-            HeroShout("Mind the boots! They're mine next!", "Сапоги не пачкай! Мне в них ходить!"),
+            HeroShout("Crawl! I like it when they crawl!", "Ползи! Люблю, когда ползут!"),
+            HeroShout("On your knees! Easier to chop!", "На колени! Так удобнее рубить!"),
+            HeroShout("Beg for mercy! I'll kill you anyway!", "Проси пощады! Всё равно убью!"),
         ],
         .behind: [
-            HeroShout("Easy! My arm's round here somewhere!", "Спокойно! Рука где-то тут!"),
-            HeroShout("Let me catch my breath! Seen my lungs?", "Дай отдышусь! Где мои лёгкие?"),
-            HeroShout("I can't die! I owe half the town!", "Мне умирать нельзя! Я в долгах!"),
+            HeroShout("I'll die with your throat in my teeth!", "Сдохну с твоим горлом в зубах!", flesh: true),
+            HeroShout("My guts can wait! You first!", "Кишки подберу потом! Сначала ты!"),
+            HeroShout("One hand left! Enough to choke you!", "Одной рукой придушу! Мне хватит!"),
         ],
         .won: [
-            HeroShout("Get up! Oh. Right. With what?", "Вставай! А, да. Нечем!"),
-            HeroShout("Nothing personal! I liked the boots!", "Ничего личного! Сапоги понравились!"),
-            HeroShout("No witnesses! There was one. You!", "Свидетелей нет! Был один! Ты!"),
+            HeroShout("Head on a spike! Pigs get the rest!", "Голову на кол! Остальное свиньям!"),
+            HeroShout("No grave for you! Rot right here!", "Могилы не будет! Сгниёшь тут!", flesh: true),
+            HeroShout("Done! Scrape that off the floor!", "Готово! Соскребите это с пола!"),
         ],
         .fallen: [
-            HeroShout("Let's split up! Legs right, me left!", "Расходимся! Ноги направо, я налево!"),
-            HeroShout("Don't tell mother! She bet against me!", "Маме не говорите! Она ставила против!"),
-            HeroShout("The boots were on credit! You pay now!", "Сапоги были в долг! Теперь плати ты!"),
+            HeroShout("I'll be waiting below! With a knife!", "Жду тебя внизу! С ножом!"),
+            HeroShout("You'll see me in your sleep, scum!", "Я тебе ещё приснюсь, мразь!"),
+            HeroShout("A curse on your blood!", "Будь проклята твоя кровь!", flesh: true),
         ],
     ]
 
-    // MARK: Orc: a butcher behind his counter
+    // MARK: Orc: weight
 
     private static let orc: Book = [
         .strike: [
-            HeroShout("One piece, or shall I slice it?", "Вам куском или порезать?"),
-            HeroShout("Fresh! It was running a minute ago!", "Свежее! Только что бегало!"),
-            HeroShout("Ribs! Get your ribs! Still warm!", "Рёбрышки! Кому рёбрышки? Ещё тёплые!"),
-            HeroShout("Fillet goes here! Screaming goes there!", "Филе сюда! Крики туда!"),
-            HeroShout("Bones in is cheaper! Want them out?", "С костями дешевле! Вынуть?"),
+            HeroShout("Brains on my boot! Yours!", "Мозги на сапоге! Твои!", flesh: true),
+            HeroShout("Ribs to splinters!", "Рёбра в труху!"),
+            HeroShout("Meat! Bone! Mud! That's all you are!", "Мясо! Кости! Грязь! Это всё ты!", flesh: true),
+            HeroShout("Your skull's cracking! Once more!", "Череп трещит! Ещё удар!"),
+            HeroShout("Crush! Crush! Crush!", "Топчу! Топчу! Топчу!"),
         ],
         .crit: [
-            HeroShout("It's a bit over! Shall I leave it?", "Вышло чуть больше! Оставить?"),
-            HeroShout("Half a pound! By eye! Your eye!", "Полфунта! На глаз! В глаз!"),
-            HeroShout("Pat-a-cake, pat-a-cake, butcher's man!", "Ладушки, ладушки! Где рука? У бабушки!"),
+            HeroShout("I'll beat you dead with your own arm!", "Руку вырву и ею добью!"),
+            HeroShout("In half! And in half again!", "Пополам! И ещё раз пополам!"),
+            HeroShout("I'll squash you like a louse!", "Раздавлю, как вошь!"),
         ],
         .hurt: [
-            HeroShout("No squeezing! Buy it first!", "Не мять! Сначала купите!"),
-            HeroShout("That's not for sale! That's my arm!", "Это не продаётся! Это моё плечо!"),
-            HeroShout("Oi! There's a line! Get in it!", "Эй! Куда без очереди?"),
-            HeroShout("Not me! I'm all gristle!", "Меня не берите! Там одни жилы!"),
+            HeroShout("Hit me again! Then it's my turn!", "Бей ещё! Потом моя очередь!"),
+            HeroShout("Stuck in me? I'll take the arm as well!", "Застряло? Вырву вместе с рукой!"),
+            HeroShout("Pain? I eat it for breakfast!", "Боль? Я ею завтракаю!"),
+            HeroShout("Now you die slowly!", "Теперь ты сдохнешь медленно!"),
         ],
         .guarded: [
-            HeroShout("That's no way to tenderize!", "Мясо так не отбивают!"),
-            HeroShout("Was that for the fly? Thank you!", "Это вы муху? Вот спасибо!"),
-            HeroShout("That knife? For butter, maybe!", "Таким ножом только масло мазать!"),
-            HeroShout("Blunt! The blade or the brain?", "Что тут тупое? Топор или голова?"),
+            HeroShout("Break your arms on me! I'll do the legs!", "Сломай об меня руки! Ноги сломаю я!"),
+            HeroShout("Weak! Now give me your head!", "Слабо! Дай сюда свою башку!"),
+            HeroShout("A gnat! I'll smear you!", "Комар! Размажу!"),
+            HeroShout("My shield's harder than your neck!", "Мой щит крепче твоей шеи!"),
         ],
         .ahead: [
-            HeroShout("Want the head? Makes a lovely broth!", "Голову брать будете? На холодец!"),
-            HeroShout("Don't go off! You're not sold yet!", "Не тухни! Ещё не продано!"),
-            HeroShout("Last breath! Half price!", "Последний вздох! Отдаю за полцены!"),
+            HeroShout("Still breathing? My mistake!", "Ещё дышишь? Недоработка!", flesh: true),
+            HeroShout("Lie down! Easier to stomp!", "Ложись! Топтать удобнее!"),
+            HeroShout("Give me your neck! My hands are itching!", "Шею подставь! Руки чешутся!"),
         ],
         .behind: [
-            HeroShout("Shop's open! It's just leaking a bit!", "Лавка открыта! Просто подтекает!"),
-            HeroShout("That's not my blood! Fine, it is!", "Это не моя кровь! Ладно, моя!"),
-            HeroShout("Who took my leg? Pay for it!", "Кто взял мою ногу? Платите!"),
+            HeroShout("No blood left! I fight on hate!", "Крови нет! Дерусь на злобе!"),
+            HeroShout("Kill me! Or I'll eat you alive!", "Убей! Или сожру живьём!", flesh: true),
+            HeroShout("Not enough holes in me! Not enough!", "Мало во мне дыр! Мало!"),
         ],
         .won: [
-            HeroShout("Thank you, come again! Take your legs!", "Спасибо за покупку! Ноги не забудьте!"),
-            HeroShout("Shall I wrap it? Or eating here?", "Завернуть? Или тут съедите?"),
-            HeroShout("Sold out! Only ears left!", "Всё разобрали! Остались уши!"),
+            HeroShout("Just a wet spot! Wipe it up!", "Мокрое место! Вытирайте!", flesh: true),
+            HeroShout("The skull's mine! I'll drink from it!", "Череп мой! Буду из него пить!"),
+            HeroShout("Who else wants to die?", "Кто ещё хочет сдохнуть?"),
         ],
         .fallen: [
-            HeroShout("Shop's closed! It all leaked out!", "Закрыто! Всё уже вытекло!"),
-            HeroShout("No mincing me! Make it a roast!", "На фарш не надо! Лучше на жаркое!"),
-            HeroShout("Don't let me go cheap!", "Дёшево меня не отдавайте!"),
+            HeroShout("I die standing! You'll die crawling!", "Умираю стоя! Ты сдохнешь лёжа!"),
+            HeroShout("Not enough blood! Not enough!", "Мало крови! Мало!"),
+            HeroShout("Under the dirt? I'll still get you!", "В землю? Я и там вас достану!"),
         ],
     ]
 
-    // MARK: Skeleton: an undertaker, buried before
+    // MARK: Skeleton: the living make him sick
 
     private static let skeleton: Book = [
         .strike: [
-            HeroShout("Stand straight! I'm measuring you!", "Стой ровно! Снимаю мерку!"),
-            HeroShout("Oak or pine for you?", "Тебе дуб или сосну?"),
-            HeroShout("Your own nails? Or ours?", "Гвозди свои? Или наши?"),
-            HeroShout("The box is one size! So we'll trim!", "Гроб один размер! Лишнее отрежем!"),
-            HeroShout("First shovelful's free!", "Первая лопата бесплатно!"),
+            HeroShout("Give me your skin! I'm cold!", "Сниму с тебя кожу! Мне холодно!", flesh: true),
+            HeroShout("Die! I managed it!", "Сдохни! У меня же получилось!"),
+            HeroShout("Off with the meat! The bones are mine!", "Мясо долой! Кости мне!", flesh: true),
+            HeroShout("To dust with you! To dirt! To nothing!", "В прах тебя! В пыль! В ничто!"),
+            HeroShout("Warm heart? Rip it out! Let it cool!", "Тёплое сердце? Вырву! Остынет!", flesh: true),
         ],
         .crit: [
-            HeroShout("Splendid! A shorter box will do!", "Отлично! Гроб нужен короче!"),
-            HeroShout("We'll bury you in two places!", "Хоронить будем в двух местах!"),
-            HeroShout("That'll do! Bring the lid!", "Можно закрывать! Несите крышку!"),
+            HeroShout("There's the skull! Yours!", "Вот и череп показался! Твой!", flesh: true),
+            HeroShout("Into the ground alive! To the worms!", "Живьём в землю! К червям!"),
+            HeroShout("Guts out! The dead don't need them!", "Кишки наружу! Мёртвым не нужны!", flesh: true),
+            HeroShout("One more sack of bones!", "Ещё один мешок с костями!"),
         ],
         .hurt: [
-            HeroShout("I've been buried! Didn't care for it!", "Меня уже хоронили! Не понравилось!"),
-            HeroShout("Give that rib back! They're counted!", "Верни ребро! Они все по счёту!"),
-            HeroShout("Careful! I'm fresh out of the grave!", "Аккуратнее! Я только из могилы!"),
-            HeroShout("Kill me? Get in line! Behind the worms!", "Убить? Встань в очередь! За червями!"),
+            HeroShout("I've been killed before! By better!", "Меня уже убивали! Лучше тебя!"),
+            HeroShout("Strike! There's nothing left to hurt!", "Бей! Тут нечему болеть!"),
+            HeroShout("Break a rib! I'll stick it in you!", "Сломай ребро! Я воткну его в тебя!"),
+            HeroShout("You threaten me with death? I eat it!", "Смертью пугаешь? Я её жру!"),
         ],
         .guarded: [
-            HeroShout("Coffin lids get hit harder than that!", "Крышку и ту забивают сильнее!"),
-            HeroShout("Home base! You can't touch me!", "Чур, я в домике!"),
-            HeroShout("Missed! Nothing in there! Never was!", "Мимо! Там и при жизни пусто было!"),
-            HeroShout("I've seen better fights at a wake!", "На поминках и то дерутся злее!"),
+            HeroShout("The worms bit harder!", "Черви кусали злее!"),
+            HeroShout("A living hand! It'll drop off soon!", "Живая рука! Скоро отвалится!", flesh: true),
+            HeroShout("Missed! Death has better aim!", "Мимо! Смерть бьёт точнее!"),
+            HeroShout("You knock like dirt on a lid!", "Стучишь, как земля о крышку!"),
         ],
         .ahead: [
-            HeroShout("What goes on the stone? Keep it short!", "Что писать на плите? Только коротко!"),
-            HeroShout("Ready or not, here comes the lid!", "Кто не спрятался, тому крышка!"),
-            HeroShout("The hole's dug! We're waiting on you!", "Яма готова! Ждём только тебя!"),
+            HeroShout("I smell rot! That's you already!", "Чую гниль! Это уже ты!"),
+            HeroShout("I'll bury you alive! Scream into dirt!", "Закопаю живьём! Ори в землю!"),
+            HeroShout("The dead are waiting! They're hungry!", "Мёртвые ждут! Они голодные!"),
         ],
         .behind: [
-            HeroShout("Half of me is home already! In the hole!", "Половина меня уже дома! В яме!"),
-            HeroShout("Dying's easy! By the third time!", "Умирать не страшно! В третий раз!"),
-            HeroShout("Is my head still on? Then go on!", "Голова на месте? Тогда продолжим!"),
+            HeroShout("I'll fall apart! Down your throat!", "Рассыплюсь! Тебе в глотку!"),
+            HeroShout("Break it all! My teeth will finish you!", "Ломай всё! Зубами догрызу!"),
+            HeroShout("Kill me! It's not my first time!", "Убей! Мне не впервой!"),
         ],
         .won: [
-            HeroShout("Sleep tight! With a rock on top!", "Земля тебе пухом! И камень сверху!"),
-            HeroShout("We'll tell the family you're asleep!", "Родным скажем, что спишь!"),
-            HeroShout("Lie down! If you wake up, knock!", "Лежи! Проснёшься, постучи!"),
+            HeroShout("Lie there! You'll be like me soon!", "Лежи! Скоро станешь, как я!", flesh: true),
+            HeroShout("Eyes for the crows! The rest is mine!", "Глаза воронам! Остальное мне!", flesh: true),
+            HeroShout("Silence! At last! Silence!", "Тишина! Наконец-то тишина!"),
+            HeroShout("Into the pit! Dirt in your teeth!", "В яму! И земли в зубы!"),
         ],
         .fallen: [
-            HeroShout("Same as last time! No flowers!", "Мне как в прошлый раз! Без цветов!"),
-            HeroShout("Home base! The wooden one!", "Я в домике! В деревянном!"),
-            HeroShout("Put me back together! Left to right!", "Соберите меня! Слева направо!"),
+            HeroShout("Kill me a hundred times! I'll be back!", "Убей хоть сто раз! Вернусь!"),
+            HeroShout("Back in the pit? Wait for me at night!", "Опять в яму? Жди меня ночью!"),
+            HeroShout("Dust! Breathe me in! Choke!", "Прах! Дыши мной! Давись!"),
         ],
     ]
 
-    // MARK: Demon: a doctor
+    // MARK: Demon: he enjoys it
 
     private static let demon: Book = [
         .strike: [
-            HeroShout("Does it hurt here? And now?", "Тут болит? А теперь?"),
-            HeroShout("Doesn't hurt? Give it a moment!", "Не болит? Подожди! Дойдёт!"),
-            HeroShout("Say aaah! Louder! There we are!", "Скажи а-а-а! Громче! Вот так!"),
-            HeroShout("Too much blood! Let's let some out!", "Кровь лишняя! Сейчас выпустим!"),
-            HeroShout("Kiss it better? With a hot iron!", "У кошки боли! У собаки! У тебя отвались!"),
+            HeroShout("Scream louder! I like it!", "Ори громче! Мне это нравится!"),
+            HeroShout("Slowly! So it reaches the bone!", "Медленно! Чтобы дошло до костей!"),
+            HeroShout("I'll peel you! Then put it back on!", "Кожу сдеру и натяну обратно!", flesh: true),
+            HeroShout("Burn! Fat burns well!", "Гори! Жир хорошо горит!", flesh: true),
+            HeroShout("Cry! I drink the tears as well!", "Плачь! Слёзы я тоже пью!"),
         ],
         .crit: [
-            HeroShout("Breathe in! Hold it! For good!", "Вдохни! Не дыши! Совсем!"),
-            HeroShout("There, it's off! Now, what hurt?", "Отрезали! А что болело?"),
-            HeroShout("You do have a heart! Want to see?", "Сердце есть! Показать?"),
+            HeroShout("Your heart! Still beating! Squeeze!", "Сердце в руке! Ещё бьётся! Давлю!", flesh: true),
+            HeroShout("I'll open you from throat to belly!", "Вспорю от горла до самого низа!", flesh: true),
+            HeroShout("Your soul's tearing! Hear it rip?", "Душа рвётся! Слышишь треск?"),
+            HeroShout("Bone by bone! I'm in no hurry!", "Ломаю по косточке! Не спеша!"),
         ],
         .hurt: [
-            HeroShout("An autopsy? Too soon! I'm still talking!", "Вскрытие? Рано! Я ещё говорю!"),
-            HeroShout("Steady hand! Ever tried surgery?", "Рука лёгкая! Может, в лекари?"),
-            HeroShout("Careful! You'll bend the scalpel!", "Осторожно! Скальпель погнёшь!"),
-            HeroShout("Bleeding me? How kind! I was due!", "Кровь пустили? Спасибо! Давно пора!"),
+            HeroShout("For that you'll die twice!", "За это ты умрёшь дважды!"),
+            HeroShout("I'll remember that! And carve it on you!", "Запомню! И вырежу на тебе!"),
+            HeroShout("My blood boils! Burn in it!", "Моя кровь кипит! Обожгись!"),
+            HeroShout("It hurts? Yours will hurt more!", "Мне больно? Тебе будет хуже!"),
         ],
         .guarded: [
-            HeroShout("Missed! The liver's on the other side!", "Мимо! Печень с другой стороны!"),
-            HeroShout("Shaky hands! Drink more!", "Рука дрожит! Пей больше!"),
-            HeroShout("That's not a cut! That's a tickle!", "Так не режут! Так чешут!"),
-            HeroShout("Weak pulse! Yours, not mine!", "Пульс слабый! У тебя, не у меня!"),
+            HeroShout("Pathetic meat! Again!", "Жалкое мясо! Ещё раз!", flesh: true),
+            HeroShout("Strike! I'm counting! Threefold back!", "Бей! Я считаю! Верну втрое!"),
+            HeroShout("Shaking? You should be!", "Дрожишь? Правильно!"),
+            HeroShout("A miss! Pay for it in skin!", "Промах! Плати кожей!", flesh: true),
         ],
         .ahead: [
-            HeroShout("You'll live! Three minutes or so!", "Жить будешь! Минуты три!"),
-            HeroShout("Too late to heal! Too soon to open up!", "Лечить поздно! Вскрывать рано!"),
-            HeroShout("You look awful! That's good!", "Плохо выглядишь! Это хорошо!"),
+            HeroShout("Kill you? Not yet! I'll break you first!", "Убить? Рано! Сначала сломаю!"),
+            HeroShout("Call for help! I'll listen!", "Зови на помощь! Я послушаю!"),
+            HeroShout("I won't let you die! Beg better!", "Смерти не дам! Проси лучше!"),
         ],
         .behind: [
-            HeroShout("It's nothing! Leeches! All of them!", "Пустяки! Где подорожник? Побольше!"),
-            HeroShout("Half a bucket left in me! Plenty!", "Крови ещё полведра! Хватит!"),
-            HeroShout("My diagnosis? I'm being stabbed!", "Диагноз? Меня режут!"),
+            HeroShout("I'll burn! With you in my claws!", "Сгорю, но с тобой в когтях!"),
+            HeroShout("I'll drag you down by the guts!", "Утащу тебя вниз за кишки!", flesh: true),
+            HeroShout("Down! Where I grow stronger!", "Вниз! Туда, где я сильнее!"),
         ],
         .won: [
-            HeroShout("No more complaints! Next!", "Не жалуется! Следующий!"),
-            HeroShout("Cured! Nothing will ever hurt again!", "Вылечили! Больше ничего не болит!"),
-            HeroShout("At least the teeth were healthy!", "Зато зубы были здоровые!"),
+            HeroShout("Body's dead! The soul's still screaming!", "Тело псам! Душа ещё орёт!"),
+            HeroShout("Die! And then we start again!", "Умри! А потом начнём сначала!"),
+            HeroShout("This one's used up! Bring me another!", "Кончилось! Дайте ещё тело!"),
         ],
         .fallen: [
-            HeroShout("Time of death? Right about now!", "Всё! До свадьбы не заживёт!"),
-            HeroShout("Who'll treat me now? Me?", "Кто теперь меня вылечит? Я?"),
-            HeroShout("Now you may do the autopsy!", "Вот теперь вскрывайте!"),
+            HeroShout("We'll meet below! It's all mine there!", "Внизу встретимся! Там всё моё!"),
+            HeroShout("Breathe my ash! And die of it!", "Пепел мой вдохнёшь и сдохнешь!"),
+            HeroShout("Remember my voice! It'll come for you!", "Запомни мой голос! Он придёт!"),
         ],
     ]
 
-    // MARK: Beastfolk (`dogfolk`): a cook, and a dog
+    // MARK: Beastfolk: hunger
 
     private static let beastfolk: Book = [
         .strike: [
-            HeroShout("Hold still! You'll make the meat tough!", "Не дёргайся! Мясо станет жёстким!"),
-            HeroShout("My onions! Your tears!", "Лук мой! Слёзы твои!"),
-            HeroShout("Cutlet! One more whack! Thinner!", "Отбивная! Ещё разок! Тоньше!"),
-            HeroShout("Salt in the wound! And some pepper!", "Соль на рану! И перчику!"),
-            HeroShout("Skin off! It tastes bitter!", "Кожицу снимаем! Она горчит!"),
+            HeroShout("The meat's screaming! Good meat!", "Мясо орёт! Вкусное мясо!", flesh: true),
+            HeroShout("Throat! Give me your throat!", "Горло! Дай сюда горло!", flesh: true),
+            HeroShout("Tear! Gnaw! Break! Devour!", "Рвать! Грызть! Ломать! Жрать!"),
+            HeroShout("You crunch! Give me another bone!", "Хрустишь! Дай ещё кость!"),
+            HeroShout("You're bleeding! You won't get far!", "Кровь пошла! Теперь не уйдёшь!", flesh: true),
         ],
         .crit: [
-            HeroShout("Rare! Just how I like it!", "С кровью! Как я люблю!"),
-            HeroShout("Giblets on the side! For the gravy!", "Потроха отдельно! На подливу!"),
-            HeroShout("The juice! A bowl! Where's my bowl?", "Сок пошёл! Миску! Где моя миска?"),
+            HeroShout("Got your face! Chewing it!", "Лицо снято! Жую!", flesh: true),
+            HeroShout("Torn off! Swallowed!", "Вырвано! Проглочено!"),
+            HeroShout("Belly's open! Time to feed!", "Брюхо вскрыто! Теперь жрать!", flesh: true),
+            HeroShout("Bone's cracked! The marrow's mine!", "Кость треснула! Мозг мой!"),
         ],
         .hurt: [
-            HeroShout("No salt! I'm still running!", "Не солить! Я ещё бегаю!"),
-            HeroShout("You don't eat the cook! The cook eats!", "Повара не едят! Повар ест!"),
-            HeroShout("Quiet! You'll wake the fleas!", "Тише! Блох разбудишь!"),
-            HeroShout("Tails don't go in soup! Give it back!", "Хвост в суп не кладут! Отдай!"),
+            HeroShout("Blood! Mine! Tastes good too!", "Кровь! Моя! Тоже вкусная!"),
+            HeroShout("For my tail I'll bite off your legs!", "За хвост отгрызу тебе ноги!"),
+            HeroShout("Wounds make me angry! Run!", "Рана злит! Беги!"),
+            HeroShout("That hurt! Now I'll kill and eat you!", "Больно! Теперь убью и съем!"),
         ],
         .guarded: [
-            HeroShout("You couldn't crack an egg!", "Так и яйцо не разобьёшь!"),
-            HeroShout("Is that a stick? Throw it further!", "Это палка? Кидай подальше!"),
-            HeroShout("What's that? A ladle?", "Чем бьёшь? Половником?"),
-            HeroShout("Undercooked! Do it again!", "Недожарено! Ещё раз!"),
+            HeroShout("A stick? I'll snap it! And the arm!", "Палка? Сломаю! И руку тоже!"),
+            HeroShout("You missed! My teeth won't!", "Промах! А у меня зубы!"),
+            HeroShout("You can't pierce my hide! Yours is thin!", "Шкуру не пробить! А твою легко!"),
+            HeroShout("You stink of fear! My mouth's watering!", "Воняешь страхом! Аж слюна пошла!"),
         ],
         .ahead: [
-            HeroShout("Don't die yet! You're still raw!", "Не спеши умирать! Ещё сыровато!"),
-            HeroShout("Favourite dish? You're about to be it!", "Любимое блюдо есть? Будешь им!"),
-            HeroShout("You smell like supper!", "Пахнешь ужином!"),
+            HeroShout("Run! I'll give you three steps!", "Беги! Дам тебе три шага!"),
+            HeroShout("I'll start at the belly! It's softer!", "Начну с живота! Там мягче!", flesh: true),
+            HeroShout("Don't die yet! Alive tastes better!", "Не подыхай! Живое вкуснее!", flesh: true),
+            HeroShout("Whining? Good! Food always whines!", "Скулишь? Правильно! Еда скулит!"),
         ],
         .behind: [
-            HeroShout("Don't eat me! I've got fleas!", "Меня не ешь! Я с блохами!"),
-            HeroShout("This little piggy fell off!", "Море волнуется раз! Кишки волнуются два!"),
-            HeroShout("Still got one paw! One's enough!", "Лапа ещё есть! Одной хватит!"),
+            HeroShout("No paw! Still got teeth!", "Лапы нет! Зубы есть!"),
+            HeroShout("A wounded beast eats first!", "Раненый зверь жрёт первым!"),
+            HeroShout("I'll die! But I'll die fed!", "Сдохну! Но сначала нажрусь!"),
         ],
         .won: [
-            HeroShout("Supper is served! It's you!", "Кушать подано! Это ты!"),
-            HeroShout("I'll bury you! And forget where!", "Закопаю! И забуду где!"),
-            HeroShout("Tasty! Any seconds?", "Вкусно было! Добавка есть?"),
+            HeroShout("My meat! Stay back!", "Моё мясо! Не подходи!", flesh: true),
+            HeroShout("Down to the bones! Then the bones!", "До костей! А потом и кости!"),
+            HeroShout("Liver's mine! Guts for the pups!", "Печень мне! Кишки щенкам!", flesh: true),
+            HeroShout("I'll bury the bones! For the winter!", "Закопаю кости! Достану зимой!"),
         ],
         .fallen: [
-            HeroShout("Turn me over! This side's done!", "Переверните! Тут уже готово!"),
-            HeroShout("Fleas! Save yourselves! Go!", "Блохи! Спасайтесь! Без меня!"),
-            HeroShout("Bury me deep! Or I'll dig out!", "Заройте глубже! А то выкопаюсь!"),
+            HeroShout("The pack will come! The pack will feed!", "Стая придёт! Стая сожрёт!"),
+            HeroShout("I'll smell you out! Even from the grave!", "Чую тебя! И под землёй учую!"),
+            HeroShout("Don't touch my carcass! It bites!", "Не трогай тушу! Укушу!"),
         ],
     ]
 }

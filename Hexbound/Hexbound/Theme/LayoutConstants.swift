@@ -235,11 +235,24 @@ enum LayoutConstants {
     static let npcBubblePadH: CGFloat = 20                 // Inside the panel's rail and its gold hairline
     static let npcBubblePad: CGFloat = 18                  // Top and bottom
     static let npcBubblePadNamed: CGFloat = 26             // Under the name, over the step rivets
-    static let npcBubblePadSmall: CGFloat = 14             // Top and bottom of a shout: two rows of 18 pt
     static let npcBubbleTail = CGSize(width: 44, height: 28)
     static let npcBubbleTailOut: CGFloat = 20              // The rest of the tail lies over the rail
-    static let npcBubbleTailSmall: CGFloat = 0.78          // A shout's tail, as a share of the full one
     static let npcNamePlateHeight: CGFloat = 34            // Half of it above the bubble
+
+    // A hero's shout in the duel (2026-12-30), `HeroCryBubble`: the same panel, small
+    static let cryPadH: CGFloat = 15
+    static let cryPadV: CGFloat = 12
+    static let cryRow: CGFloat = 21                        // From a row of 16 pt capitals to the next
+    static let cryRise: CGFloat = 15                       // From the top of the words' room to the first row's foot
+    static let cryTail: CGFloat = 0.78                     // As a share of an NPC's
+    static let cryDrop: CGFloat = 7                        // A word comes down from here
+    static let cryStain: CGFloat = 50                      // The blow's blood on the panel's corner
+    static let cryStainCrit: CGFloat = 66
+    // How far everything shakes at his loudest, from end to end
+    static let cryShake: CGFloat = 5.5                     // The bubble
+    static let cryShakeWord: CGFloat = 2.4                 // Each word in it
+    static let cryShakeFace: CGFloat = 4                   // His portrait, and how far he throws himself
+    static let cryLunge: CGFloat = 4
 
     // (Legacy merchant aliases removed — migrated to npc*/touchComfortable tokens)
 

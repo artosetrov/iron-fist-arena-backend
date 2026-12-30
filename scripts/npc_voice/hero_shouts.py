@@ -2,33 +2,40 @@
 """The voices of the heroes: what they shout in a duel (`HeroShouts.swift`), ten throats, two languages.
 
     python3 scripts/npc_voice/hero_shouts.py            # every line in both languages, recorded by both sexes?
-    … hero_shouts.py requests ru [voice…]               # what to ask of the speech model, as JSON
+    … hero_shouts.py requests ru 0 [voice…]             # what to ask of the speech model for take 0, 1 or 2, as JSON
     … hero_shouts.py words <take.mp3>…                  # which word stands where in a take (needs faster-whisper)
-    … hero_shouts.py cut <folder> [orcf_ru…]            # the takes of a folder into the game's files
+    … hero_shouts.py clips <folder>                     # every line out of every take of a folder
+    … hero_shouts.py moods <folder>                     # how angry each of them sounds (needs torch, transformers)
+    … hero_shouts.py forge <folder>                     # the angriest clear one of each line into the game's files
 
-A take is one voice saying all its race's lines in one language, eight turns of dialogue, a turn for each
-moment of the fight with its own direction. `elevenlabs_v4`, stability 0.3, about 6 credits a take. It is
-saved as `<voice>_<language>.mp3` (`orcf_ru.mp3`), `words` lays `<voice>_<language>.json` beside it, and
-`cut` finds every line by its words, takes the air out of it, gives it the throat of its race and files it:
-`shout_<voice>_<hash>[_ru].m4a` in `Resources/Audio/NPC`, listed in `hero_shouts_manifest.json` there.
+A take is one voice saying all its race's lines in one language one way; there are three ways (`HOW`), so three takes.
+`elevenlabs_v4`, the words in capitals, stability 0, a turn of dialogue for each line, about 6 credits a take. It is
+saved as `<voice>_<language>_<take>.mp3` (`orcf_ru_0.mp3`).
 
-A changed line loses its recording (its key is its English words): ask for a take of its race again, or of
-that line alone. After `cut` listen to it by machine: `words` on the new files, and compare.
+Rage is measured, not guessed: the first recordings (2026-12-30) were loud and sounded glad, and Art turned them down.
+`moods` asks a model of emotion (audeering's wav2vec2, trained on MSP-Podcast) how pleasant a voice is, 0…1. Those had
+0.37; the ones he liked have about 0.15. `forge` takes the least pleasant of the three whose words a speech model still
+understands after the throat of the race, and files it: `shout_<voice>_<hash>[_ru].m4a` in `Resources/Audio/NPC`, listed
+in `hero_shouts_manifest.json` there. What it chose and why stands in the folder's `chosen.json`.
+
+A changed line loses its recording (its key is its English words): ask for its voice's takes again, or for that line
+alone. Every step skips what is done and stops by itself after MINUTES (an environment variable), to be started again.
 """
-import hashlib, json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, "../../Hexbound/Hexbound")
 SWIFT = os.path.join(APP, "Views/Combat/Dice/HeroShouts.swift")
 OUT = os.path.join(APP, "Resources/Audio/NPC")
 MANIFEST = os.path.join(OUT, "hero_shouts_manifest.json")
+LANGUAGES = ("en", "ru")
 
 # One voice, one hero: none of these speaks for anybody else in the game (README.md, Cast).
-# Picked by Claude on measurements (2026-12-30): the sex a listener hears after the throat, the pitch of the
-# shout, how clear the Russian is. Ginger, Onyx and Raina sound like men when they shout.
+# Picked by Claude on measurements (2026-12-30): the sex a listener hears after the throat, how much hate there is in
+# the voice, how clear the Russian is. Roxie, the human woman of the first recordings, could not be made to hate.
 CAST = {
     "humanm": ("Callan", "d8061b90-ff25-5882-8384-7a6a28806f30"),
-    "humanf": ("Roxie", "f6448975-768e-4327-b932-1b7c973d58e9"),
+    "humanf": ("Marisol", "75e72cd5-011b-4130-a474-e8b1ab341f04"),
     "orcm": ("Orion", "ed69c516-92d2-4b30-a967-617737a342e5"),
     "orcf": ("Zelda", "b7aaea29-0c88-5925-90c0-8f66754cda53"),
     "skeletonm": ("Arthur", "30fc8796-ceb6-4a66-b3a7-4a145ef7f346"),
@@ -38,38 +45,42 @@ CAST = {
     "dogfolkm": ("Bram", "549ff70a-3ee7-4f04-a4d9-89a24fab7709"),
     "dogfolkf": ("Skye", "1fb253b8-928b-4d29-a349-f242a71eaddf"),
 }
+RACES = ["human", "orc", "skeleton", "demon", "dogfolk"]
 MOMENTS = ["strike", "crit", "hurt", "guarded", "ahead", "behind", "won", "fallen"]
-# How it is said. The model reads these, it does not speak them.
-DIRECTION = {
-    "human": ["cocky street robber, shouting", "greedy, delighted shout", "indignant, shouting in pain", "mocking, shouting",
-              "gloating, shouting", "panting, shouting", "triumphant shout", "dying, hoarse"],
-    "orc": ["cheerful market butcher, roaring", "delighted roar", "indignant roar of pain", "mocking roar",
-            "hawking his goods, roaring", "panting, roaring", "satisfied roar", "dying, hoarse"],
-    "skeleton": ["dry, polite undertaker, raspy shout", "delighted, raspy shout", "annoyed, raspy shout",
-                 "mocking, raspy shout", "solemn, gloating, raspy shout", "unworried, raspy shout",
-                 "mock-tender, raspy shout", "resigned, raspy"],
-    "demon": ["sinister, caring doctor, loud", "delighted, sinister shout", "offended, dignified shout", "sarcastic, loud",
-              "sinister, gloating", "panting, dignified shout", "sinister, satisfied", "dying, bitter"],
-    "dogfolk": ["excited cook, growling shout", "ravenous, growling shout", "yelping, indignant", "mocking growl",
-                "hungry, growling", "panting, snarling", "howling with joy", "dying, whimpering"],
+# How it is said, take by take. The model reads this, it does not speak it.
+HOW = {
+    "human": "vicious, hoarse, snarling", "orc": "guttural, hateful war roar", "skeleton": "cold, hateful, rasping shriek",
+    "demon": "deep, cruel, hateful roar", "dogfolk": "feral, slavering snarl, roaring",
 }
 
+
+def how(race, moment, language, take):
+    if take == 0: return "furious, hoarse, spitting the words"
+    if take == 1 and moment == "fallen": return "dying, choking, hoarse, hateful"
+    if take == 1: return "murderous rage, screaming" if language == "ru" else "disgusted, vicious, shouting"
+    return HOW[race]
+
+
 TARGET_LUFS = -16.0      # as every voice of the game
-LONGEST_PAUSE = 0.18     # before the last words: a beat, not a silence
-# A shout is quicker than the model's: about 17 letters a second. Last words may take their time.
-PACE = dict(start=0.35, letter=0.056, slowest=1.05, quickest=1.30, dying=1.15)
+LONGEST_PAUSE = 0.18     # between two cries: a beat, not a silence
+# A shout in the middle of a blow has no time: up to a sixth quicker than the model said it, never slower.
+PACE = dict(start=0.35, letter=0.062, slowest=1.0, quickest=1.18)
+CLEAR = 0.85             # the share of its letters a listener must get back
 
 
 # ---------------------------------------------------------------- the lines
 
+LINE = re.compile(r'HeroShout\("((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"(, flesh: true)?\)')
+
+
 def lines():
-    """{race: {moment: [(English, Russian)]}}, as they stand in the app."""
+    """{race: {moment: [(English, Russian, needs flesh)]}}, as they stand in the app."""
     source = open(SWIFT, encoding="utf-8").read()
     books, chunks = {}, re.split(r"private static let (\w+): Book = \[", source)[1:]
     for name, body in zip(chunks[::2], chunks[1::2]):
         race = {"beastfolk": "dogfolk"}.get(name, name)
         parts = re.split(r"\n        \.(\w+): \[", body)[1:]
-        books[race] = {moment: re.findall(r'HeroShout\("((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\)', text)
+        books[race] = {moment: [(en, ru, bool(flesh)) for en, ru, flesh in LINE.findall(text)]
                        for moment, text in zip(parts[::2], parts[1::2])}
     return books
 
@@ -92,35 +103,66 @@ def file_name(voice, english, language):
 def said(race, language):
     """The race's lines in the order of a take: [(moment, English, the words said)]."""
     book = lines()[race]
-    return [(m, en, en if language == "en" else ru) for m in MOMENTS for en, ru in book[m]]
+    return [(m, en, en if language == "en" else ru) for m in MOMENTS for en, ru, _ in book[m]]
 
 
 # ---------------------------------------------------------------- asking for takes
 
-def requests(language, voices):
+def requests(language, take, voices):
     out = []
     for index, voice in enumerate(voices, 1):
-        book, turns = lines()[race_of(voice)], []
-        for moment, how in zip(MOMENTS, DIRECTION[race_of(voice)]):
-            words = [en if language == "en" else ru for en, ru in book[moment]]
-            turns.append({"text": f"[{how}] " + "\n\n".join(words), "voice_type": "preset", "voice_id": CAST[voice][1]})
-        out.append({"index": index, "params": {"model": "elevenlabs_v4", "use_case": "character", "stability": 0.3,
-                                               "prompt": f"{voice}_{language}", "dialogue": turns}})
+        race = race_of(voice)
+        turns = [{"text": f"[{how(race, moment, language, take)}] {text.upper()}", "voice_type": "preset", "voice_id": CAST[voice][1]}
+                 for moment, _, text in said(race, language)]
+        out.append({"index": index, "params": {"model": "elevenlabs_v4", "use_case": "character", "stability": 0,
+                                               "prompt": f"{voice}_{language}_{take}", "dialogue": turns}})
     return {"requests": out}
 
 
-def words(paths, model="small"):
-    from faster_whisper import WhisperModel
-    ear = WhisperModel(model, device="cpu", compute_type="int8")
+# ---------------------------------------------------------------- listening
+
+STARTED = time.time()
+
+
+def out_of_time():
+    return time.time() - STARTED > float(os.environ.get("MINUTES", "1e9")) * 60
+
+
+_ear = None
+
+
+def ear():
+    global _ear
+    if _ear is None:
+        from faster_whisper import WhisperModel
+        _ear = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("THREADS", "0")))
+    return _ear
+
+
+def words(paths):
     for path in paths:
-        language = "ru" if os.path.splitext(path)[0].endswith("_ru") else "en"
-        heard, _ = ear.transcribe(path, language=language, word_timestamps=True, beam_size=5, condition_on_previous_text=False)
+        target = os.path.splitext(path)[0] + ".json"
+        if os.path.exists(target): continue
+        if out_of_time(): return print("out of time")
+        heard, _ = ear().transcribe(path, language=TAKE.fullmatch(os.path.basename(path))[2], word_timestamps=True,
+                                    beam_size=5, condition_on_previous_text=False)
         found = [(round(w.start, 3), round(w.end, 3), w.word.strip()) for part in heard for w in part.words]
-        json.dump(found, open(os.path.splitext(path)[0] + ".json", "w"), ensure_ascii=False)
+        json.dump(found, open(target, "w"), ensure_ascii=False)
         print(os.path.basename(path), len(found), "words", flush=True)
 
 
+def understood(path, text, language):
+    """What a listener makes of a finished shout, and how much of it is right, 0…1."""
+    heard, _ = ear().transcribe(path, language=language, beam_size=5, condition_on_previous_text=False)
+    heard = " ".join(part.text.strip() for part in heard)
+    whole = lambda t: "".join(plain(w) for w in t.split())
+    return round(alike(whole(text), whole(heard)), 2), heard
+
+
 # ---------------------------------------------------------------- cutting
+
+TAKE = re.compile(r"([a-z]+)_(en|ru)_(\d)\.mp3")
+
 
 def plain(word):
     return re.sub(r"[^0-9a-zа-я]", "", word.lower().replace("ё", "е"))
@@ -219,34 +261,131 @@ def tighten(x, rate=44100, step=0.01):
     return np.concatenate(pieces)
 
 
+def clips(folder):
+    """Every line of every take that has its words, as `clips/<voice>_<language>_<line>_<take>.f32`."""
+    os.makedirs(os.path.join(folder, "clips"), exist_ok=True)
+    for name in sorted(os.listdir(folder)):
+        take = TAKE.fullmatch(name)
+        heard = os.path.join(folder, name[:-4] + ".json")
+        if not take or take[1] not in CAST or not os.path.exists(heard): continue
+        voice, language, number = take.groups()
+        script = said(race_of(voice), language)
+        found = spans(script, json.load(open(heard)))
+        x = samples(os.path.join(folder, name)); track = loudness_track(x); got = 0
+
+        def border(line):
+            """A line whose last word was not heard ends at the last silence before the next line's first word is over:
+            the ear gives the lost word to that one."""
+            if line < 0 or line + 1 >= len(found) or not found[line] or not found[line + 1] or found[line][3]: return None
+            return last_silence(track, found[line][1] - 0.03, found[line + 1][4])
+
+        for line, place in enumerate(found):
+            if place is None or place[2] < 0.5:
+                print(f"  {name}: not found: {script[line][2]}"); continue
+            before = max([p[1] for p in found[:line] if p], default=0.0)
+            after = min([p[0] for p in found[line + 1:] if p], default=len(x) / 44100)
+            a = quietest(track, max(before, place[0] - 0.7), place[0] + 0.03) if line else max(0.0, place[0] - 0.2)
+            b = quietest(track, place[1] - 0.03, min(after, place[1] + 0.8)) if line + 1 < len(found) else len(x) / 44100
+            b = border(line) or b
+            a = border(line - 1) or a
+            tighten(x[int(a * 44100): int(b * 44100)]).tofile(
+                os.path.join(folder, "clips", f"{voice}_{language}_{line:02}_{number}.f32"))
+            got += 1
+        print(name, got, "of", len(found), flush=True)
+
+
+# ---------------------------------------------------------------- how it sounds
+
+def moods(folder):
+    """`moods.jsonl`: [clip, arousal, dominance, valence], each about 0…1. The lower the last, the more hate."""
+    import numpy as np, torch, torch.nn as nn
+    from transformers import Wav2Vec2FeatureExtractor
+    from transformers.models.wav2vec2.modeling_wav2vec2 import Wav2Vec2Model, Wav2Vec2PreTrainedModel
+
+    class Head(nn.Module):
+        def __init__(self, c):
+            super().__init__()
+            self.dense, self.dropout = nn.Linear(c.hidden_size, c.hidden_size), nn.Dropout(c.final_dropout)
+            self.out_proj = nn.Linear(c.hidden_size, c.num_labels)
+
+        def forward(self, x): return self.out_proj(self.dropout(torch.tanh(self.dense(self.dropout(x)))))
+
+    class Mood(Wav2Vec2PreTrainedModel):
+        def __init__(self, c):
+            super().__init__(c)
+            self.config, self.wav2vec2, self.classifier = c, Wav2Vec2Model(c), Head(c)
+            self.post_init()
+
+        def forward(self, x): return self.classifier(self.wav2vec2(x)[0].mean(1))
+
+    name = "audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim"
+    hears, feels = Wav2Vec2FeatureExtractor.from_pretrained(name), Mood.from_pretrained(name).eval()
+    target = os.path.join(folder, "moods.jsonl")
+    done = {json.loads(line)[0] for line in open(target)} if os.path.exists(target) else set()
+    with open(target, "a") as out:
+        for clip in sorted(os.listdir(os.path.join(folder, "clips"))):
+            if not clip.endswith(".f32") or clip in done: continue
+            if out_of_time(): return print("out of time")
+            x = np.fromfile(os.path.join(folder, "clips", clip), np.float32)
+            x = np.interp(np.arange(0, len(x), 44100 / 16000), np.arange(len(x)), np.convolve(x, np.ones(3) / 3, "same")).astype(np.float32)
+            with torch.no_grad():
+                mood = feels(hears(x, sampling_rate=16000, return_tensors="pt")["input_values"])[0].tolist()
+            out.write(json.dumps([clip] + [round(m, 3) for m in mood]) + "\n"); out.flush()
+    print("moods done")
+
+
 # ---------------------------------------------------------------- throats
 
 def semitones(n): return f"{2 ** (n / 12):.5f}"
 
+
 WALLS = "aecho=1:0.92:67|113:0.13|0.07"             # the arena answers
 
 
+def growl(pitch, rate, depth, level, top):
+    """Something rattles in the throat, `pitch` semitones under the voice."""
+    return (f"[b]rubberband=pitch={semitones(pitch)},tremolo=f={rate}:d={depth},volume=8dB,asoftclip=type=tanh:threshold=0.6,"
+            f"lowpass=f={top},volume={level}dB[low];[a][low]amix=inputs=2:normalize=0,{WALLS}[out]")
+
+
+def torn(drive, threshold): return f"volume={drive}dB,asoftclip=type=tanh:threshold={threshold}"
+
+
+SQUEEZED = "acompressor=threshold=-18dB:ratio=3:attack=4:release=80:makeup=1.5"
+
+
 def throat(voice, tempo):
-    """What a race does to the voice of an actor, as an ffmpeg graph. The words stay clear on a phone."""
-    race, woman = race_of(voice), voice.endswith("f")
+    """What a race does to the voice of an actor, as an ffmpeg graph: everybody shouts himself hoarse. The words stay clear
+    on a phone. A woman keeps her pitch and has less of a growl: lowered like the men, she was heard as one of them. The
+    she-demon is the exception, she has somebody else's voice under her own."""
     head = f"[0:a]aformat=channel_layouts=mono,aresample=44100,apad=pad_dur=0.3,rubberband=tempo={tempo:.3f}:formant=preserved,"
-    if race == "human":
-        return head + f"highpass=f=90,acompressor=threshold=-20dB:ratio=3:attack=4:release=90:makeup=2,{WALLS}[out]"
-    if race == "orc":                               # a bigger chest, overdriven
-        # A stronger drive (7 dB) and a lower pitch (-3.6) ate the consonants: «бей сильнее» was heard as «бесне».
-        return (head + f"rubberband=pitch={semitones(-2.4 if woman else -2.8)},highpass=f=70,volume=3dB,"
-                f"asoftclip=type=tanh:threshold=0.7,equalizer=f=190:t=q:w=1.1:g=3,equalizer=f=2600:t=q:w=1.4:g=3,lowpass=f=9500,{WALLS}[out]")
-    if race == "skeleton":                          # no flesh: a hollow pipe that rattles
-        return (head + "highpass=f=240,equalizer=f=850:t=q:w=1.6:g=4,equalizer=f=2300:t=q:w=1.8:g=3,lowpass=f=8500,"
-                f"tremolo=f=24:d=0.22,aecho=0.9:0.85:7|13|23:0.42|0.30|0.20,{WALLS}[out]")
-    if race == "demon":                             # somebody below says it too
-        return (head + f"rubberband=pitch={semitones(-1.0 if woman else -1.8)},highpass=f=70,asplit=3[a][b][c];"
-                f"[b]rubberband=pitch={semitones(-12)},lowpass=f=2600,volume=-9dB[low];"
-                f"[c]rubberband=pitch={semitones(0.35)},adelay=19,volume=-9dB[twin];"
-                "[a][low][twin]amix=inputs=3:normalize=0,aecho=1:0.9:61|109|173:0.20|0.13|0.08[out]")
-    return (head + f"rubberband=pitch={semitones(-0.8 if woman else -1.6)},highpass=f=80,asplit=2[a][b];"      # a growl under it
-            f"[b]rubberband=pitch={semitones(-7)},tremolo=f=34:d=0.92,volume=8dB,asoftclip=type=tanh:threshold=0.6,lowpass=f=3000,volume=-12dB[growl];"
-            f"[a][growl]amix=inputs=2:normalize=0,{WALLS}[out]")
+    pitch = lambda n, formant="": f"rubberband=pitch={semitones(n)}{formant},"
+    keeps = ":formant=preserved"
+    if voice == "humanm":
+        return (head + pitch(-1.4) + f"highpass=f=85,{torn(4, 0.72)},equalizer=f=2800:t=q:w=1.3:g=3.5,{SQUEEZED},asplit=2[a][b];"
+                + growl(-12, 29, 0.7, -17, 2000))
+    if voice == "humanf":
+        return (head + pitch(0.4, keeps) + f"highpass=f=95,{torn(4, 0.72)},equalizer=f=2900:t=q:w=1.3:g=3.5,{SQUEEZED},asplit=2[a][b];"
+                + growl(-12, 29, 0.7, -30, 2000))
+    if voice == "orcm":                             # a bigger chest
+        return (head + pitch(-3.4) + f"highpass=f=65,{torn(4.5, 0.7)},equalizer=f=170:t=q:w=1.1:g=4,equalizer=f=2700:t=q:w=1.3:g=5,"
+                "lowpass=f=9500,asplit=2[a][b];" + growl(-9, 31, 0.85, -12, 2600))
+    if voice == "orcf":
+        return (head + pitch(-1.8, keeps) + f"highpass=f=80,{torn(4.5, 0.7)},equalizer=f=210:t=q:w=1.1:g=3,equalizer=f=2800:t=q:w=1.3:g=5,"
+                "lowpass=f=9500,asplit=2[a][b];" + growl(-9, 31, 0.85, -15, 2600))
+    if race_of(voice) == "skeleton":                # no flesh: a hollow pipe that rattles
+        return (head + f"highpass=f=200,{torn(4, 0.7)},equalizer=f=850:t=q:w=1.6:g=4,equalizer=f=2400:t=q:w=1.6:g=5,lowpass=f=9000,"
+                f"tremolo=f=27:d=0.34,aecho=0.9:0.85:7|13|23:0.42|0.30|0.20,{WALLS}[out]")
+    if race_of(voice) == "demon":                   # somebody below says it too
+        return (head + pitch(-1.8 if voice.endswith("f") else -2.8) + f"highpass=f=65,{torn(3, 0.72)},asplit=3[a][b][c];"
+                f"[b]rubberband=pitch={semitones(-12)},lowpass=f=2800,volume=-6dB[low];"
+                f"[c]rubberband=pitch={semitones(0.4)},adelay=21,volume=-9dB[twin];"
+                "[a][low][twin]amix=inputs=3:normalize=0,equalizer=f=2700:t=q:w=1.3:g=3,aecho=1:0.9:61|109|173:0.22|0.15|0.10[out]")
+    if voice == "dogfolkm":
+        return (head + pitch(-2.4) + f"highpass=f=75,{torn(4, 0.72)},equalizer=f=2600:t=q:w=1.3:g=3.5,asplit=2[a][b];"
+                + growl(-7, 30, 0.95, -8, 3000))
+    return (head + pitch(0, keeps) + f"highpass=f=85,{torn(4, 0.72)},equalizer=f=2700:t=q:w=1.3:g=3.5,asplit=2[a][b];"
+            + growl(-7, 30, 0.95, -15, 3000))
 
 
 def measure(path):
@@ -256,16 +395,17 @@ def measure(path):
     return float(lufs[-1]), float(peak[-1])
 
 
-def tempo_for(seconds, words, moment):
-    wanted = (PACE["start"] + PACE["letter"] * len(words)) * (PACE["dying"] if moment == "fallen" else 1)
-    return min(PACE["quickest"], max(PACE["slowest"], seconds / wanted))
+def tempo_for(seconds, text):
+    return min(PACE["quickest"], max(PACE["slowest"], seconds / (PACE["start"] + PACE["letter"] * len(text))))
 
 
-def forge(x, voice, tempo, path):
-    """A clean line through the throat, to the level of the game's voices, into the app's file."""
+def through_throat(x, voice, tempo, path):
+    """A clean line through the throat, to the level of the game's voices, into a file as the app plays it."""
     import numpy as np
+
     def ffmpeg(*args, feed=None):
         return subprocess.run(["ffmpeg", "-y", "-v", "error", *args], input=feed, capture_output=True, check=True).stdout
+
     raw = ["-f", "f32le", "-ar", "44100", "-ac", "1"]
     said = np.frombuffer(ffmpeg(*raw, "-i", "-", "-filter_complex", throat(voice, tempo), "-map", "[out]", *raw, "-", feed=x.tobytes()), np.float32).copy()
     track = loudness_track(said)                    # the walls answer, then it is over: no empty tail
@@ -281,41 +421,42 @@ def forge(x, voice, tempo, path):
     os.remove(wav)
 
 
-def cut(folder, only=()):
+def forge(folder):
+    """One recording for each line: down the list from the angriest, till one is understood."""
+    import numpy as np
+    log = os.path.join(folder, "chosen.json")
+    chosen = json.load(open(log)) if os.path.exists(log) else {}
+    mood = {row[0]: row[1:] for row in map(json.loads, open(os.path.join(folder, "moods.jsonl")))}
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
-    for name in sorted(os.listdir(folder)):
-        take = re.fullmatch(r"(\w+?)_(en|ru)\.mp3", name)
-        if not take or take[1] not in CAST or (only and name[:-4] not in only): continue
-        voice, language = take[1], take[2]
-        script = said(race_of(voice), language)
-        found = spans(script, json.load(open(os.path.join(folder, name[:-4] + ".json"))))
-        x = samples(os.path.join(folder, name)); track = loudness_track(x)
-
-        def border(line):
-            """A line whose last word was not heard ends at the last silence before the next line's first word is over:
-            the ear gives the lost word to that one."""
-            if line < 0 or line + 1 >= len(found) or not found[line] or not found[line + 1] or found[line][3]: return None
-            return last_silence(track, found[line][1] - 0.03, found[line + 1][4])
-
-        for line, place in enumerate(found):
-            if place is None or place[2] < 0.5:
-                print(f"  {name}: not found: {script[line][2]}"); continue
-            before = max([p[1] for p in found[:line] if p], default=0.0)
-            after = min([p[0] for p in found[line + 1:] if p], default=len(x) / 44100)
-            a = quietest(track, max(before, place[0] - 0.7), place[0] + 0.03) if line else max(0.0, place[0] - 0.2)
-            b = quietest(track, place[1] - 0.03, min(after, place[1] + 0.7)) if line + 1 < len(found) else len(x) / 44100
-            b = border(line) or b
-            a = border(line - 1) or a
-            moment, english, text = script[line]
-            target, clean = file_name(voice, english, language), tighten(x[int(a * 44100): int(b * 44100)])
-            forge(clean, voice, tempo_for(len(clean) / 44100, text, moment), os.path.join(OUT, target))
-            manifest[key(voice, english, language)] = target
-        print(name, sum(p is not None and p[2] >= 0.5 for p in found), "of", len(found), flush=True)
-    wanted = {key(v, en, lang) for v in CAST for _, en, _ in said(race_of(v), "en") for lang in ("en", "ru")}
+    for voice in CAST:
+        for language in LANGUAGES:
+            for line, (_, english, text) in enumerate(said(race_of(voice), language)):
+                target = file_name(voice, english, language)
+                if target in chosen: continue
+                takes = sorted((mood[c][2], c) for c in mood if c.startswith(f"{voice}_{language}_{line:02}_"))
+                if not takes: continue
+                if out_of_time(): return print("out of time", len(chosen))
+                tried = []
+                for valence, clip in takes:
+                    x = np.fromfile(os.path.join(folder, "clips", clip), np.float32)
+                    path = os.path.join(folder, "clips", clip[:-4] + ".m4a")
+                    through_throat(x, voice, tempo_for(len(x) / 44100, text), path)
+                    clear, heard = understood(path, text, language)
+                    tried.append((clear, valence, path, heard))
+                    if clear >= CLEAR: break
+                clear, valence, path, heard = max(tried, key=lambda t: (t[0] >= CLEAR, t[0]))
+                os.replace(path, os.path.join(OUT, target))
+                manifest[key(voice, english, language)] = target
+                chosen[target] = dict(voice=voice, language=language, line=line, text=text, heard=heard, clear=clear, valence=valence,
+                                      take=os.path.basename(path)[:-4], tried=len(tried))
+                json.dump(chosen, open(log, "w"), ensure_ascii=False, indent=0)
+                if clear < CLEAR: print(f"  {voice} {language} {clear}: {text} | {heard}", flush=True)
+    wanted = {key(v, en, lang) for v in CAST for _, en, _ in said(race_of(v), "en") for lang in LANGUAGES}
     for stale in set(manifest) - wanted:              # a line that is no longer said
         path = os.path.join(OUT, manifest.pop(stale))
         if os.path.exists(path): os.remove(path)
     json.dump(manifest, open(MANIFEST, "w"), indent=0, sort_keys=True)
+    print("forged", len(chosen))
 
 
 # ---------------------------------------------------------------- the check
@@ -327,28 +468,31 @@ SEXED = re.compile(r"\b(я|ты)\s+(\w+\s+)?\w+(л|ла|лся|лась)\b|\b(с
 def check():
     wrong, books = [], lines()
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
-    for race in DIRECTION:
+    for race in RACES:
         for moment in MOMENTS:
             pool = books.get(race, {}).get(moment, [])
             if len(pool) < 3: wrong.append(f"{race} has {len(pool)} lines for .{moment}, 3 at least")
-            for english, russian in pool:
+            if sum(not flesh for _, _, flesh in pool) < 2: wrong.append(f"{race} has less than 2 lines for .{moment} that a skeleton may hear")
+            for english, russian, _ in pool:
                 for text in (english, russian):
-                    if len(text) > 41: wrong.append(f"{len(text)} letters, 40 at most: {text}")
+                    if len(text) > 40: wrong.append(f"{len(text)} letters, 40 at most: {text}")
                 if SEXED.search(russian): wrong.append(f"says who is a man or a woman: {russian}")
                 for voice in (race + "m", race + "f"):
-                    for language in ("en", "ru"):
+                    for language in LANGUAGES:
                         file = manifest.get(key(voice, english, language))
                         if not file or not os.path.exists(os.path.join(OUT, file)):
                             wrong.append(f"{voice} has no {language} recording: {english}")
-    everything = [t for book in books.values() for pool in book.values() for line in pool for t in line]
+    everything = [t for book in books.values() for pool in book.values() for line in pool for t in line[:2]]
     wrong += [f"said twice: {t}" for t in sorted({t for t in everything if everything.count(t) > 1})]
+    if os.path.isdir(OUT):
+        wrong += [f"nobody says it: {f}" for f in sorted(os.listdir(OUT)) if f.startswith("shout_") and f not in set(manifest.values())]
     print("\n".join(wrong) or f"{len(everything) // 2} shouts of {len(books)} races in both languages, {len(manifest)} recordings")
     return 1 if wrong else 0
 
 
 if __name__ == "__main__":
     order, rest = (sys.argv[1] if len(sys.argv) > 1 else "check"), sys.argv[2:]
-    if order == "requests": print(json.dumps(requests(rest[0], rest[1:] or list(CAST)), ensure_ascii=False))
+    if order == "requests": print(json.dumps(requests(rest[0], int(rest[1]), rest[2:] or list(CAST)), ensure_ascii=False))
+    elif order in ("clips", "moods", "forge"): {"clips": clips, "moods": moods, "forge": forge}[order](rest[0])
     elif order == "words": words(rest)
-    elif order == "cut": cut(rest[0], rest[1:])
     else: sys.exit(check())

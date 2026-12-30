@@ -28,6 +28,8 @@ final class NPCVoice {
     private var currentKey: String?
     /// Lines that should be voiced once per app launch (persistent banners).
     private var spokenThisLaunch: Set<String> = []
+    /// What `prepare` has asked for last.
+    private var coming: (file: String, track: Task<VoiceTrack?, Never>)?
 
     private init() {}
 
@@ -54,12 +56,26 @@ final class NPCVoice {
         start(parts.map { Self.key($0, in: language) })
     }
 
-    /// These words will be wanted in a moment: their player is made off the main thread, so that
-    /// `speak` costs the picture no frame.
+    /// These words will be wanted in a moment: their player is made and their `track` read off the
+    /// main thread, so that `speak` costs the picture no frame.
     func prepare(_ parts: [String], in language: GameLanguage) {
-        guard settings.npcVoiceEnabled, !settings.isMuted,
-              let file = parts.compactMap({ manifest[Self.key($0, in: language)] }).first else { return }
+        guard let file = parts.compactMap({ manifest[Self.key($0, in: language)] }).first else { return }
+        if coming?.file != file { coming = (file, Self.read(file)) }
+        guard settings.npcVoiceEnabled, !settings.isMuted else { return }
         AudioManager.shared.prepareVoice("NPC/\(file)")
+    }
+
+    /// How loud the recording is from moment to moment, played or not; nil for a line without one.
+    func track(of parts: [String], in language: GameLanguage) async -> VoiceTrack? {
+        guard let file = parts.compactMap({ manifest[Self.key($0, in: language)] }).first else { return nil }
+        if let coming, coming.file == file { return await coming.track.value }
+        return await Self.read(file).value
+    }
+
+    private static func read(_ file: String) -> Task<VoiceTrack?, Never> {
+        let name = file as NSString
+        let url = Bundle.main.url(forResource: name.deletingPathExtension, withExtension: name.pathExtension, subdirectory: "NPC")
+        return Task.detached(priority: .userInitiated) { url.flatMap { VoiceTrack(reading: $0) } }
     }
 
     private func start(_ wanted: [String]) {
@@ -113,12 +129,7 @@ final class NPCVoice {
     func seconds(ofPlaying parts: [String], in language: GameLanguage = .en) async -> Double? {
         let keys = parts.map { Self.key($0, in: language) }.filter { manifest[$0] != nil }
         guard !keys.isEmpty, currentKey == keys.joined() else { return nil }
-        return await seconds(of: parts, in: language)
-    }
-
-    /// How long the recording of these parts lasts, played or not; nil without one.
-    func seconds(of parts: [String], in language: GameLanguage) async -> Double? {
-        let files = parts.compactMap { manifest[Self.key($0, in: language)] }.compactMap { file -> URL? in
+        let files = keys.compactMap { manifest[$0] }.compactMap { file -> URL? in
             let name = file as NSString
             return Bundle.main.url(forResource: name.deletingPathExtension, withExtension: name.pathExtension, subdirectory: "NPC")
         }
@@ -182,6 +193,49 @@ final class NPCVoice {
             }
             lines.merge(map) { first, _ in first }
         }
+    }
+}
+
+// MARK: - How loud it is
+
+/// How loud a voice is from moment to moment: what stands in a shout's bubble and the face of the
+/// one who shouts shake with it (`HeroCryBubble.swift`).
+struct VoiceTrack: Equatable, Sendable {
+    /// Levels a second.
+    static let rate = 30.0
+
+    let seconds: Double
+    /// 0…1; his loud moments are 1.
+    let levels: [Double]
+
+    init(seconds: Double, levels: [Double]) {
+        self.seconds = seconds
+        self.levels = levels
+    }
+
+    /// Reads the whole recording: not on the main thread.
+    init?(reading url: URL) {
+        guard let file = try? AVAudioFile(forReading: url), file.length > 0,
+              let sound = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: sound)) != nil, let samples = sound.floatChannelData?[0] else { return nil }
+        let count = Int(sound.frameLength), rate = file.processingFormat.sampleRate, step = Int(rate / Self.rate)
+        guard step > 0, count >= step else { return nil }
+        let loudness = (0..<count / step).map { index -> Double in
+            var sum: Float = 0
+            for place in index * step..<(index + 1) * step { sum += samples[place] * samples[place] }
+            return Double((sum / Float(step)).squareRoot())
+        }
+        // Against his loud moments, not against one lucky peak.
+        let loud = loudness.sorted()[(loudness.count - 1) * 92 / 100]
+        guard loud > 0 else { return nil }
+        self.init(seconds: Double(count) / rate, levels: loudness.map { pow(min(1, $0 / loud), 1.3) })
+    }
+
+    func level(at time: Double) -> Double {
+        let place = time * Self.rate
+        guard place >= 0, place < Double(levels.count - 1) else { return 0 }
+        let index = Int(place)
+        return levels[index] + (levels[index + 1] - levels[index]) * (place - Double(index))
     }
 }
 
