@@ -182,7 +182,7 @@ struct TavernCard<Content: View>: View {
     @State private var room: CGFloat = 0
 
     /// The room above and below for the title and the thumb.
-    private static let air: CGFloat = 64
+    private var air: CGFloat { 64 }
 
     var body: some View {
         ZStack {
@@ -215,10 +215,10 @@ struct TavernCard<Content: View>: View {
                 .accessibilityLabel(language("Close", "Закрыть"))
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, Self.air)
+            .padding(.vertical, air)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - Self.air * 2 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - air * 2 }
         .transition(.opacity)
     }
 }
