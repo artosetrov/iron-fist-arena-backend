@@ -90,6 +90,8 @@ export const ACTION_RU: Record<string, string> = {
   unban_player: 'Игрок разблокирован',
   send_mail: 'Письмо отправлено',
   delete_mail: 'Письмо удалено',
+  support_answer: 'Ответ поддержки',
+  support_close: 'Письмо в поддержку закрыто',
   report_dismiss: 'Жалоба отклонена',
   report_warn: 'Предупреждение игроку',
   report_ban: 'Блокировка по жалобе',

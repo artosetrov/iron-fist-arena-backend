@@ -3,12 +3,12 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 251,
-    "withAuth": 181,
+    "total": 252,
+    "withAuth": 182,
     "admin": 34,
-    "rateLimited": 129,
+    "rateLimited": 130,
     "transactional": 99,
-    "namespaces": 46
+    "namespaces": 47
   },
   "routes": {
     "achievements": [
@@ -2839,6 +2839,20 @@
         "rateLimited": false,
         "idempotencyKey": false,
         "hasTransaction": true
+      }
+    ],
+    "support": [
+      {
+        "url": "/api/support",
+        "file": "backend/src/app/api/support/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
       }
     ],
     "tavern": [

@@ -10,7 +10,7 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 | Section | Pages | What it does |
 |---|---|---|
 | Город | `/` | Hub map with 30-day visitors per building, today's pulse, a live to-do list |
-| Игроки | `/players`, `/social`, `/moderation`, `/referrals` | Search, player card, reward by letter, ban, reports |
+| Игроки | `/players`, `/social`, `/support`, `/moderation`, `/referrals` | Search, player card, reward by letter, ban, letters to support (answered in the game or by email), reports |
 | Путь новичка | `/journey`, `/analytics` | Funnel, D1/D7/D30, screens, raw events |
 | Баланс | `/balance`, `/item-balance`, `/config`, `/snapshots` | Draft → compare → publish → revert; item power; raw keys; full snapshots |
 | Экономика | `/economy`, `/consumables` | Gold and gems held; where they come from and go to, by reason and hero level (`wallet_ledger`); item prices, potions |

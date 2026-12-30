@@ -227,6 +227,9 @@ enum APIEndpoints {
     static let socialRelationship = "/api/social/relationship"
     static let socialReport = "/api/social/report"
 
+    // MARK: - Support
+    static let support = "/api/support"
+
     // MARK: - Session
     static let sessionSummary = "/api/session-summary"
 }

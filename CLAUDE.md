@@ -1,6 +1,6 @@
 # Hexbound — Root Project Rules
 
-**The game is called Skargath (Art, 2026-12-28; until then Hexbound). The city in it is Dregmar.** What a player reads or hears says so. Kept on purpose, never "fix" them: the bundle id and product ids `com.hexbound.*`, the scheme `hexbound://`, hexboundapp.com and its addresses, config keys, Xcode project and type names, and *hexbound* in the Book ("bound by his blood").
+**The game is called Skargath (Art, 2026-12-28; until then Hexbound). The city in it is Dregmar.** What a player reads or hears says so. Kept on purpose, never "fix" them: the bundle id and product ids `com.hexbound.*`, the scheme `hexbound://`, hexboundapp.com for the API, the admin, the Book's files and duel links (pages for people are on www.skargath.com), config keys, Xcode project and type names, and *hexbound* in the Book ("bound by his blood").
 
 This file is the cross-domain bootstrap for the monorepo.
 
