@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeNextRequest } from '../helpers/next-request'
 
-const { prismaMock, made, hero } = vi.hoisted(() => {
+const { prismaMock, made, tx, hero } = vi.hoisted(() => {
   const made: { data: Record<string, unknown> | null } = { data: null }
   const tx = {
     $queryRawUnsafe: vi.fn(async () => [{
@@ -9,16 +9,18 @@ const { prismaMock, made, hero } = vi.hoisted(() => {
       last_stamina_update: new Date(), free_pvp_today: 0, free_pvp_date: null,
     }]),
     character: { update: vi.fn(async () => ({})) },
+    minigameSession: { updateMany: vi.fn(async () => ({ count: 1 })) },
     pvpMatch: { create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => { made.data = data; return { id: data.id } }) },
   }
   return {
-    made,
+    made, tx,
     hero: { level: 13 },
     prismaMock: {
       character: { findFirst: vi.fn(), findUnique: vi.fn() },
       dungeonRun: { findFirst: vi.fn() },
       dungeonProgress: { findUnique: vi.fn(async () => null) },
       equipmentInventory: { findMany: vi.fn(async () => []) },
+      minigameSession: { findUnique: vi.fn(async (): Promise<unknown> => null) },
       pvpMatch: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null) },
       $transaction: vi.fn(async (run: (t: typeof tx) => unknown) => run(tx)),
     },
@@ -107,5 +109,18 @@ describe('POST /api/pvp/match/start: a dungeon boss above the hero', () => {
       const plain = await raw()
       expect(got.hits).toEqual(plain)
     }
+  })
+
+  it('what Grotmund poured is in the fight and is spent with it; gone twice, no fight starts', async () => {
+    prismaMock.minigameSession.findUnique.mockResolvedValue({ status: 'held', secretData: { drink: 'beer_3' } })
+    const got = await start(13)
+    expect(got.status, JSON.stringify(got.body)).toBe(200)
+    expect(got.body.dice).toMatchObject({ drink: { id: 'beer_3', blood_throws: true }, p: { focus: 5 } })
+    expect(tx.minigameSession.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ id: expect.stringMatching(/^tavern_drink:/), status: 'held' }),
+    }))
+    tx.minigameSession.updateMany.mockResolvedValueOnce({ count: 0 })
+    expect((await start(13)).status).toBe(409)
+    prismaMock.minigameSession.findUnique.mockResolvedValue(null)
   })
 })
