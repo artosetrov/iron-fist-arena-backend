@@ -691,9 +691,38 @@ struct DiceBattleView: View {
                         courage: player ? vm.match?.courage?.heroBlow : nil
                     )
                 }
+                if !player, let sign = rivalSign {
+                    ForgedTag(text: sign.text, ink: sign.ink, dot: sign.dot)
+                        .transition(.opacity)
+                        .accessibilityLabel(sign.spoken)
+                }
             }
             .frame(height: FocusPipsView.height)
+            .animation(.easeOut(duration: MotionConstants.fast), value: rivalSign?.text)
         }
+    }
+
+    /// A live duel: what the rival does with his round, said by his own Focus.
+    /// The round's ribbon has no room for the phase beside ROUND on a phone
+    /// (`duelRoundRibbon` drops it), so RIVAL READY was never seen over the table
+    /// (the pictures of 2026-12-29).
+    private var rivalSign: RivalSign? {
+        if vm.awaitingRival {
+            return RivalSign(text: "CHOOSING", ink: DarkFantasyTheme.textSecondary, dot: nil,
+                             spoken: "\(vm.enemyName) is still choosing")
+        }
+        if vm.rivalReady, vm.phase.isDeciding {
+            return RivalSign(text: "READY", ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.goldBright,
+                             spoken: "\(vm.enemyName) is ready")
+        }
+        return nil
+    }
+
+    private struct RivalSign {
+        let text: String
+        let ink: Color
+        let dot: Color?
+        let spoken: String
     }
 
     /// HP beside a duel portrait: your forged bar (the heart) or theirs (the

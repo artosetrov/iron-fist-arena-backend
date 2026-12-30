@@ -13,10 +13,10 @@ Not tried on two phones yet. See *What is not checked*.
 1. **Calling somebody out.** A challenge (profile, conversation, Guild Hall) or a friend's link, as before. If the one called is in the game right now:
    - a challenge: the sender is taken to the duel's shut curtain, "Calling Daria", with a fuse of 45 seconds and one button, Stop Waiting (the challenge stays in the mail for 24 hours, as always);
    - a friend's link: the duel opens at once and its curtain waits, "Waiting for Daria", 30 seconds, with one button, Fight the Shadow Now.
-2. **The call.** On the hub of the one called, under the hero's widget and before every other banner: who calls, what is at stake, a fuse burning down, Fight and Not Now (`LiveCallBanner`). On any other screen it comes down on the ribbon with a Fight button. War drums and a heavy tap when it comes.
+2. **The call.** On the hub of the one called, under the hero's widget and before every other banner: who calls, what is at stake, a fuse burning down with the LIVE tag beside it (not beside the words: there it cut them), Fight and Not Now (`LiveCallBanner`). On any other screen it comes down on the ribbon with a Fight button. War drums and a heavy tap when it comes.
 3. **Sitting down.** Fight opens the duel. On the curtain of the one who waited the rival's card flies in beside his own, a gong, and the curtain parts for both.
    - **The hall** (Art, 2026-12-29: "both have to press Ready, only then the fight begins"; whoever does not in time, "his shadow takes his place"). The server has it; the app's screen for it, the cellar where He Who Remembers breaks the wall, comes in its own change. Once the one called has sat down both stand in the hall and each says Ready. The fight begins when both have. Whoever has kept silent when the hall's time is up is taken, and his shadow stands on his stone: the other one fights it at once, whichever of the two owns the table. An app that has no hall is not made to stand in one: with such an app on either side the fight begins as he sits down, as above.
-4. **The round.** Both throw their own dice. Each may make the round's one change, and it stays hidden from the rival until the clash. The ribbon by the round's number says who waits for whom: RIVAL READY when he has said FIGHT first, RIVAL CHOOSES when you have. The turn's fifteen seconds run as in any duel against a player.
+4. **The round.** Both throw their own dice. Each may make the round's one change, and it stays hidden from the rival until the clash. A tag by the rival's Focus says who waits for whom: READY when he has said FIGHT first, CHOOSING when you have (`rivalSign` in `DiceBattleView`). The ribbon by the round's number says the same, RIVAL READY / RIVAL CHOOSES, only where it fits beside ROUND: on a phone it does not, which is why the tag is there (the pictures of 2026-12-29). The turn's fifteen seconds run as in any duel against a player.
 5. **The end.** The same finale and the same result screen for both, each from his own side.
 
 Nobody is ever left waiting for somebody who is gone:
@@ -152,7 +152,7 @@ A screen comes to a live duel in one of three ways: it opens the duel itself (`c
 
 ## Pictures without a server
 
-`DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the wait at the curtain both ways, the rival sitting down, RIVAL READY.
+`DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the wait at the curtain both ways, the rival sitting down, the rival's READY and CHOOSING tags.
 
 ## The soak
 
