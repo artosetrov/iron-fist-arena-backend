@@ -14,7 +14,8 @@ Out: Assets.xcassets/LivingWorlds/<dungeon-id>/lw-<dungeon-id>-*.dataset  pictur
 Training Camp is in the app: every hero goes there first. The art of every other
 world carries the On-Demand Resources tag `world-<dungeon-id>` (`LivingPacks`). Its
 two marks of progress stay in the app, they tell `LivingWorlds.isReady` that the
-world exists, and so does the picture on its door.
+world exists, and so does the picture on its door. So does its theme: the map plays
+it while the dungeon's card is up, long before the pack is fetched.
 
 Not copied: `loot-*` and `hosts.json`. Names, health and loot come from the server.
 """
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent / "Hexbound/Hexbound/Resources"
 ART, NUMBERS = ROOT / "Assets.xcassets/LivingWorlds", ROOT / "LivingWorlds"
 INFO = {"author": "xcode", "version": 1}
 IN_THE_APP = {"training_camp"}
+SOUNDS_IN_THE_APP = {"theme"}
 
 
 def write(path: Path, value: dict) -> None:
@@ -100,7 +102,8 @@ def main() -> None:
         if tag:
             door(home, f"lw-{slug}-door", source / f"common/pick-{world}.webp")
         for file in sorted((source / "w" / world / "a").iterdir()):
-            total += data_set(home, f"lw-{slug}-a-{file.stem}", file, tag)
+            total += data_set(home, f"lw-{slug}-a-{file.stem}", file,
+                              None if file.stem in SOUNDS_IN_THE_APP else tag)
         write_numbers(NUMBERS / f"worlds/{world}.json", json.loads((source / "w" / world / "geo.json").read_text()))
         print(f"{world}: {total / 1e6:.1f} MB, {'in the app' if tag is None else tag}")
 

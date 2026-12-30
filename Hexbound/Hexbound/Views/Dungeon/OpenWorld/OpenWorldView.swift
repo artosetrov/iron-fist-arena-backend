@@ -57,6 +57,8 @@ struct OpenWorldView: View {
     @State private var meeting: WorldMeeting?
     @State private var isJournalOpen = false
     @State private var met = WorldFolkMet.all
+    /// Nothing lies over the map: only then does a card bring its music.
+    @State private var isOnScreen = false
 
     private enum Selection: Equatable {
         case dungeon(String), landmark(String), spot(WorldSpot), dragon
@@ -152,12 +154,29 @@ struct OpenWorldView: View {
         }
         .task { await open() }
         .onChange(of: appState.worldGoal) { rideToGoal() }
-        .onAppear { AmbientManager.shared.setZone(.dungeon) }
+        .onChange(of: cardDungeon) { _, id in
+            if isOnScreen { AudioManager.shared.playDungeonTheme(id) }
+        }
+        .onAppear {
+            isOnScreen = true
+            AmbientManager.shared.setZone(.dungeon)
+            AudioManager.shared.playDungeonTheme(cardDungeon)
+        }
         .onDisappear {
+            isOnScreen = false
+            AudioManager.shared.playDungeonTheme(nil)
             finishCeremony()
             arrival?.cancel()
             // Back in the city; a dungeon pushed on top keeps the dungeon sound.
             if appState.mainPath.isEmpty { AmbientManager.shared.setZone(.hub) }
+        }
+    }
+
+    /// The dungeon whose card is up: its own music plays while it is (Art, 2026-12-30).
+    private var cardDungeon: String? {
+        switch selection {
+        case .dungeon(let id), .landmark(let id): id
+        case .spot, .dragon, nil: nil
         }
     }
 
