@@ -190,7 +190,7 @@ struct LoreClue: Identifiable {
         LoreClue("magroth-the-molten-king", .dungeon("scorched_mines"), "When the shift sent up a ring finger along with the quota", "Когда смена прислала наверх вместе с нормой безымянный палец"),
         LoreClue("nyxul-the-whispering-dark", .dungeon("shadow_realm"), "His pledge lies at the bottom: a thumb.", "Его залог лежит на дне: большой палец."),
         LoreClue("the-old-gallery", .dungeon("scorched_mines"), "Magroth signed for it.", "Расписался за него Магрот."),
-        LoreClue("the-bone-lock", .spot("Buried Bell"), "Which one, the bell will say.", "Кто именно, скажет колокол."),
+        LoreClue("the-bone-lock", .spot("Buried Bell"), "Which one, the bell will show.", "Кто именно, покажет колокол."),
         // The way to the dragon
         LoreClue("the-seven-seals", .building("arena"), "A seal is given for a rank in the arena", "Печать ставят за ранг на арене"),
         LoreClue("the-seven-seals", .dragon, "The seventh is needed at the dragon’s door", "Седьмая нужна у двери дракона"),
@@ -216,7 +216,7 @@ struct LoreClue: Identifiable {
         LoreClue("ulghara-the-devourer", .spot("The Wreck"), "The ship with the bones and the little finger she swallowed, held for twenty years and spat out.", "Корабль с костями и мизинцем она проглотила, продержала двадцать лет и выплюнула."),
         LoreClue("shadow-realm", .spot("The Hanged Lantern"), "A lantern hangs at the edge.", "На краю висит фонарь."),
         LoreClue("the-fallen-colossus", .spot("The Fallen Colossus"), "The letter is in its chest, behind the rivets", "Письмо у него в груди, за заклёпками"),
-        LoreClue("buried-bell", .spot("Buried Bell"), "in a storm calls liars by name", "в грозу называет лжецов по именам"),
+        LoreClue("buried-bell", .spot("Buried Bell"), "the name of whoever lied lights up on the bronze", "на бронзе загорается имя того, кто соврал"),
         LoreClue("thorgul-the-mine-foreman", .spot("The Old Gallery"), "he has heard picks working in the sealed gallery", "он слышит, как в запечатанной галерее работают кирки"),
         LoreClue("the-cutters-knife", .building("tavern"), "is a bookmark in a certain ledger", "служит закладкой в одной книге"),
         // Where the brood's sets come from

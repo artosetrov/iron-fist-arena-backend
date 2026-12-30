@@ -4248,21 +4248,21 @@
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
-  "id": "npc_cultist_3e82b449",
+  "id": "npc_cultist_4b1a7782",
   "speaker": "cultist",
-  "text": "We found it under the city. It was already there. It was already waiting.",
-  "key": "wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "text": "We did not dig it up. It already stood there. It was already waiting.",
+  "key": "wedidnotdigitupitalreadystoodthereitwasalreadywaiting",
   "source": "city",
-  "tts": "We found it under the city. It was already there. It was already waiting.",
+  "tts": "We did not dig it up. It already stood there. It was already waiting.",
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
-  "id": "npc_cultist_3e82b449_ru",
+  "id": "npc_cultist_4b1a7782_ru",
   "speaker": "cultist",
-  "text": "We found it under the city. It was already there. It was already waiting.",
-  "key": "ru:wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "text": "We did not dig it up. It already stood there. It was already waiting.",
+  "key": "ru:wedidnotdigitupitalreadystoodthereitwasalreadywaiting",
   "source": "city:ru",
-  "tts": "Мы нашли её под городом. Она уже была там. Она уже ждала.",
+  "tts": "Мы её не откапывали. Она уже торчала здесь. Она уже ждала.",
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
@@ -5364,21 +5364,21 @@
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {
-  "id": "npc_knight_d45f658d",
+  "id": "npc_knight_313aadd5",
   "speaker": "knight",
-  "text": "The bell? Let it ring. It calls everyone that.",
-  "key": "thebellletitringitcallseveryonethat",
+  "text": "The bell? Let it ring. It lights that name for everyone.",
+  "key": "thebellletitringitlightsthatnameforeveryone",
   "source": "city",
-  "tts": "The bell? Let it ring. It calls everyone that.",
+  "tts": "The bell? Let it ring. It lights that name for everyone.",
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {
-  "id": "npc_knight_d45f658d_ru",
+  "id": "npc_knight_313aadd5_ru",
   "speaker": "knight",
-  "text": "The bell? Let it ring. It calls everyone that.",
-  "key": "ru:thebellletitringitcallseveryonethat",
+  "text": "The bell? Let it ring. It lights that name for everyone.",
+  "key": "ru:thebellletitringitlightsthatnameforeveryone",
   "source": "city:ru",
-  "tts": "Колокол? Пусть звонит. Он всех так зовёт.",
+  "tts": "Колокол? Пусть звонит. Он это имя всем показывает.",
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {

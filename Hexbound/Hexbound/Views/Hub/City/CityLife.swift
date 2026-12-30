@@ -246,7 +246,7 @@ struct CityTalk {
             Topic(id: "umber.long", question: "How long will this last?",
                   answers: ["Gyrrax worked it out. Then he locked himself in. I would not repeat the question."]),
             // The end of the omen's lead: the cultist has to be asked first.
-            Topic(id: "umber.stranger", question: "The hand under the city is not the Remembering's. Whose is it?",
+            Topic(id: "umber.stranger", question: "The hand on the waste ground is not the Remembering's. Whose is it?",
                   answers: ["The Remembering was a wall. A wall stands in front of someone. I would not repeat that question either."],
                   needs: "stranger"),
             Topic(id: "umber.drink", question: "And if I do not drink?",
@@ -303,7 +303,7 @@ struct CityTalk {
             Topic(id: "cultist.tale", question: "Whose hand is it?",
                   answers: ["His right hand was cut into five fingers. Each people took one."],
                   tale: ["Ours is whole. Ours is a left hand.",
-                         "We found it under the city. It was already there. It was already waiting.",
+                         "We did not dig it up. It already stood there. It was already waiting.",
                          "We do not ask whose. We feed it. Recently it closed a finger."],
                   book: "the-night-feeders"),
         ],

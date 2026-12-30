@@ -1214,9 +1214,9 @@
   },
   "chest_bloodweave": {
    "line": "The Feeders' apron. Volunteers were asked twice.",
-   "tale": "They feed a hand in a cellar. It has no mouth, so the food has to be brought very close. The apron is woven from sinew because cloth did not last. On the bib someone embroidered the second question, in case a volunteer should be too polite to remember it.",
+   "tale": "They feed a hand on the waste ground. It has no mouth, so the food has to be brought very close. The apron is woven from sinew because cloth did not last. On the bib someone embroidered the second question, in case a volunteer should be too polite to remember it.",
    "lineRu": "Фартук Кормильцев. Добровольцев спрашивали дважды.",
-   "taleRu": "В подвале кормят руку. Рта у неё нет, и еду приходится подносить вплотную. Фартук сплетён из жил: ткань не выдерживала. На груди вышит второй вопрос, на случай, если доброволец из вежливости о нём не напомнит.",
+   "taleRu": "На пустыре кормят руку. Рта у неё нет, и еду приходится подносить вплотную. Фартук сплетён из жил: ткань не выдерживала. На груди вышит второй вопрос, на случай, если доброволец из вежливости о нём не напомнит.",
    "origin": "city",
    "era": "forty",
    "thread": "butcher",
@@ -1299,9 +1299,9 @@
   },
   "glove_plaguegrip": {
    "line": "The left one is worn through. From being held.",
-   "tale": "A Night Feeder went down with the lantern every evening for nine years. In the ninth the hand in the cellar closed one finger, gently, around his. He stayed until morning. He says it was not a threat. He says it was counting.",
+   "tale": "A Night Feeder climbed up to the hand with his lantern every evening for nine years. In the ninth it closed one finger, gently, around his. He stayed until morning. He says it was not a threat. He says it was counting.",
    "lineRu": "Левая протёрта насквозь. Её держали.",
-   "taleRu": "Ночной кормилец девять лет каждый вечер спускался с фонарём. На девятый рука в подвале осторожно согнула палец вокруг его пальца. Он просидел до утра. Говорит, это была не угроза. Говорит, она считала.",
+   "taleRu": "Ночной кормилец девять лет каждый вечер лазил к руке с фонарём. На девятый она осторожно согнула палец вокруг его пальца. Он просидел до утра. Говорит, это была не угроза. Говорит, она считала.",
    "origin": "city",
    "era": "forty",
    "thread": "butcher",

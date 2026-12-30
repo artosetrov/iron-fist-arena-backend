@@ -93,17 +93,17 @@ enum WorldMap {
 
     /// What the land remembers. Two short sentences at most, like all lore here.
     static let lore: [String: String] = [
-        "training_camp": "The first Arena fighters built it. The Hex moved in after they left.",
-        "desecrated_catacombs": "Kings were buried here with their dice. The Hex woke them, and they want another throw.",
-        "volcanic_forge": "The five peoples hammered the first runes here. The fire has not gone out since.",
-        "fungal_grotto": "Something fell asleep under the swamp. What grows on it breathes in its place.",
+        "training_camp": "Here they hit you so that you understand how it is done.",
+        "desecrated_catacombs": "A whole people lies here whose death was taken. It is damp and very crowded.",
+        "volcanic_forge": "The first bones were cut here, from the forearm of the Remembering. The fire has not gone out since.",
+        "fungal_grotto": "The torn-off hand lay here for a week, and it dripped. What grew from it breathes.",
         "scorched_mines": "The orcs dug for clean water and struck fire. The carts still run. Nobody pushes them.",
-        "frozen_abyss": "An army marched in to hide from the Hex. The ice kept every one of them.",
+        "frozen_abyss": "The king sent here those who refused to fight. The ice kept every one of them.",
         "realm_of_light": "The temple of the Remembering. The priests are gone, the lamp still burns. It does not care whom.",
-        "shadow_realm": "The gate stood here before the city did. It opens from the other side.",
-        "clockwork_citadel": "It was built to outlast the Hex. The gears still turn. The builders are inside them.",
-        "abyssal_depths": "The sea took the temple in one night. Its bells still ring below.",
-        "infernal_throne": "Whoever sat here last ruled the dead. The seat is still warm.",
+        "shadow_realm": "His scream stopped here, because there is nothing further. It has learned to whisper.",
+        "clockwork_citadel": "It was built to add up every blow of the Remembering. The gears still turn. Nobody asked them to.",
+        "abyssal_depths": "The sea here is one of the First. The Remembering did not finish her off.",
+        "infernal_throne": "Here sits the one who showed them where his joint was. The seat is still warm.",
     ]
 
     static let spots: [WorldSpot] = [
@@ -121,8 +121,8 @@ enum WorldMap {
         WorldSpot("The Lost Cart", "cart", 1172, 880, "It comes back up full every morning. Nobody is left down there to load it."),
         WorldSpot("Horned Skull", "skull", 905, 948, "Too small for a dragon. Too big for anything else."),
         WorldSpot("The Lone Rock", "rock", 570, 1382, "Sailors swear it stood on the other bank last winter."),
-        WorldSpot("Buried Bell", "bell", 66, 1492, "It fell from the temple and still rings when the light goes out."),
-        WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
+        WorldSpot("Buried Bell", "bell", 66, 1492, "It rings by itself in a storm. The name of whoever lied lights up on it."),
+        WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way while the dragon sleeps."),
         WorldSpot("Glacier Edge", "ice", 716, 640, "There are faces in the ice. Each spring there are more."),
         WorldSpot("The Drowned Yard", "graves", 1372, 440, "The graves flooded first. The dead moved uphill."),
         // On the beach: out at sea the plate of the Infernal Throne lay over it.

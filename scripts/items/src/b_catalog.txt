@@ -176,9 +176,9 @@ E: Each patch is a spell that worked once. The ninth is a plain square of sackin
 Р: Каждая латка это заклинание, которое один раз сработало. Девятая просто кусок мешковины со словом «Подожди». Умбер говорит, что знал девятую. Что она подождала, что совет был верный, а день нет.
 @chest_bloodweave|city|forty|butcher|the-night-feeders,the-butcher|glove_plaguegrip,belt_leather
 L: The Feeders' apron. Volunteers were asked twice.
-E: They feed a hand in a cellar. It has no mouth, so the food has to be brought very close. The apron is woven from sinew because cloth did not last. On the bib someone embroidered the second question, in case a volunteer should be too polite to remember it.
+E: They feed a hand on the waste ground. It has no mouth, so the food has to be brought very close. The apron is woven from sinew because cloth did not last. On the bib someone embroidered the second question, in case a volunteer should be too polite to remember it.
 Л: Фартук Кормильцев. Добровольцев спрашивали дважды.
-Р: В подвале кормят руку. Рта у неё нет, и еду приходится подносить вплотную. Фартук сплетён из жил: ткань не выдерживала. На груди вышит второй вопрос, на случай, если доброволец из вежливости о нём не напомнит.
+Р: На пустыре кормят руку. Рта у неё нет, и еду приходится подносить вплотную. Фартук сплетён из жил: ткань не выдерживала. На груди вышит второй вопрос, на случай, если доброволец из вежливости о нём не напомнит.
 @chest_dragonhide|brood|forty|slayer|the-brood,scorched-mines|chs_whelphide,helm_dragon_visage
 L: Off a dragon the city does not count among the brood.
 E: She lived in the hills before the wells turned blue, ate sheep, and harmed nobody who left the sheep alone. When Skargath woke she came down to see. He did not drink her. He did not need to. The hide was found folded, as if she had taken it off to be polite.

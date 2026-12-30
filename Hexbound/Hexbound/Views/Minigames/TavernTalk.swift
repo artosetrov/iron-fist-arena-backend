@@ -304,7 +304,7 @@ enum TavernTalk {
                     answers: [t("Of course. Head, chest, legs, head. I stood right there. Nearly sober.",
                                 "Конечно. Голова, грудь, ноги, голова. Я стоял рядом. Почти трезвый.")],
                     gives: TavernQuest.clueOsric,
-                    tale: [t("The bell? Let it ring. It calls everyone that.", "Колокол? Пусть звонит. Он всех так зовёт.")],
+                    tale: [t("The bell? Let it ring. It lights that name for everyone.", "Колокол? Пусть звонит. Он это имя всем показывает.")],
                     book: "buried-bell"),
                 CityTalk.Topic(
                     id: "tavern.osric.toast",
