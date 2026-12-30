@@ -37,6 +37,7 @@ import SwiftUI
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
+/// `rune-lesson`, the same way: the first rune's lesson, step by step, then its last step in Russian.
 /// `title`, the same way: the title screen and every page of its sheet, the bind card's faces.
 /// `purse`, the same way: every screen that shows what the hero has, with a small purse and a full one.
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
@@ -281,6 +282,10 @@ struct DuelPreviewView: View {
                     try? await Task.sleep(for: .seconds(12))
                     await Self.picture(question.0)
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("rune-lesson") {
+                await runeLesson()
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("dice"), let character = appState.currentCharacter {
@@ -1129,6 +1134,45 @@ struct DuelPreviewView: View {
     }
 
     /// The hero's screen on a made-up bag.
+    /// The lesson as the hero gets it: a rune just learnt, his Dice tab, the runes, the rune set.
+    private func runeLesson() async {
+        guard let hero = appState.currentCharacter, let bare = Self.firstRuneLoadout(isSet: false) else { return }
+        let guide = GuideManager.shared
+        let tab = DiceTabViewModel(appState: appState, characterId: hero.id)
+        tab.data = bare
+        guide.runeLearnt(heroId: hero.id, dice: bare)
+        heroScreen = (0, HeroDetailView(diceVM: tab))
+        await Self.lateScreen("rune lesson: the tab")
+        heroScreen = (1, HeroDetailView(selectedTab: .dice, diceVM: tab))
+        await Self.lateScreen("rune lesson: the face")
+        tab.picking = (.attack, 0)
+        await Self.lateScreen("rune lesson: the rune")
+        guide.runeSet(.attack, face: 0)
+        tab.picking = nil
+        tab.data = Self.firstRuneLoadout(isSet: true)
+        await Self.lateScreen("rune lesson: done")
+        UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey)
+        await Self.lateScreen("rune lesson: done, in Russian")
+        UserDefaults.standard.removeObject(forKey: GameLanguage.storageKey)
+        heroScreen = nil
+    }
+
+    /// Level 3: one socket on the attack die, one rune learnt.
+    private static func firstRuneLoadout(isSet: Bool) -> DiceLoadoutResponse? {
+        let face = isSet ? "\"blade\"" : "null"
+        let place = isSet ? "{\"die\":\"atk\",\"face\":0}" : "null"
+        let json = """
+        {"characterId":"mock","level":3,"class":"warrior","inMatch":false,
+         "faces":["head","head","chest","chest","legs","legs"],
+         "dice":{"atk":{"runes":[\(face),null,null,null,null,null],"sockets":1,"maxSockets":3,"nextSocketLevel":8,"used":\(isSet ? 1 : 0),"landChance":\(isSet ? 1.0 / 6 : 0)},
+                 "grd":{"runes":[null,null,null,null,null,null],"sockets":0,"maxSockets":3,"nextSocketLevel":4,"used":0,"landChance":0}},
+         "runes":[{"key":"blade","name":"Blade","desc":"This face hits 15% harder","asset":"rune-warrior-blade","die":"atk","tier":"lesser","owned":true,"socketed":\(place),"nodeKey":"a"},
+                  {"key":"wrath","name":"Wrath","desc":"On hit: +1 Focus","asset":"rune-warrior-wrath","die":"atk","tier":"lesser","owned":false,"nodeKey":"b","nodeName":"Wrath","nodeCost":1},
+                  {"key":"frenzy","name":"Frenzy","desc":"On hit: a second strike at 40%","asset":"rune-warrior-frenzy","die":"atk","tier":"path","owned":false,"nodeKey":"c","nodeName":"Frenzy","nodeCost":3}]}
+        """
+        return try? JSONDecoder().decode(DiceLoadoutResponse.self, from: Data(json.utf8))
+    }
+
     private func heroScreens() async {
         var hero = MockData.character
         hero.characterName = "Degon"

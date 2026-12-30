@@ -37,6 +37,7 @@ A new player watches the opening film, forges a hero in three steps (origin, cla
 - character creation validates class/origin/gender/name server-side and applies the canonical fallback default skin for the chosen origin+gender
 - onboarding is intentionally thin on business logic: it is mostly a UX/state shell over character creation
 - after creation the player enters the city; the guided tutorial starts there
+- the first rune has its own guided lesson (`GuideScript.firstRune`): learnt in Talents → Dice tab → a face → the rune → done; soft, once per hero, waits if he leaves or has no socket for it yet
 
 ### Prisma models touched
 

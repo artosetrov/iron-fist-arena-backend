@@ -12,6 +12,8 @@ struct TabSwitcher: View {
     /// How `badges` read. `.points` — "+N" unspent points, gently pulsing (Hero).
     /// `.count` — plain "N" unread items, no pulse (Messages).
     var badgeStyle: BadgeStyle = .points
+    /// The tab the guide can light, and under what name.
+    var guideTab: (index: Int, anchor: String)?
     @Namespace private var tabNamespace
     @State private var badgePulse = false
 
@@ -54,6 +56,7 @@ struct TabSwitcher: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.scalePress)
+                .guideAnchor(guideTab?.index == index ? guideTab?.anchor : nil)
                 .accessibilityLabel(tabAccessibilityLabel(index))
             }
         }
