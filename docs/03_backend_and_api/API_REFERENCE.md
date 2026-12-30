@@ -461,12 +461,12 @@ What skargath.com asks from the browser. CORS opens `/auth/login` and this to th
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /social/friends | Yes | Friend list with status |
+| GET | /social/friends | Yes | Friend list with status. The arena's bots are left out, old requests to them too (`guildHero`) |
 | POST | /social/friends | Yes | Send/accept/decline/remove/block friend. `remove` also takes back one's own unanswered request. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
-| GET | /social/messages | Yes | Conversation list |
+| GET | /social/messages | Yes | Conversation list, without letters once sent to the arena's bots |
 | POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |
 | POST | /social/status | Yes | Get friendship status between two characters |

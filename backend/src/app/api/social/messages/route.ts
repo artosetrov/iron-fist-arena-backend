@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
-import { BOT_TAKES_NO_LETTERS, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { BOT_TAKES_NO_LETTERS, guildHero, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { containsBlockedWords } from '@/lib/moderation'
 import { isBlockedPair } from '@/lib/game/blocks'
@@ -216,15 +216,18 @@ export async function GET(req: NextRequest) {
             level: true,
             pvpRating: true,
             avatar: true,
+            ...OWNER_KIND,
           },
         })
       : []
-    const charMap = new Map(otherChars.map((c) => [c.id, c]))
+    const charMap = new Map(otherChars.map((c) => [c.id, guildHero(c)]))
 
-    const conversationDetails = conversations.map((conv) => ({
-      ...conv,
-      otherCharacter: charMap.get(conv.otherCharacterId) ?? null,
-    }))
+    const conversationDetails = conversations
+      .filter((conv) => charMap.get(conv.otherCharacterId) !== null)
+      .map((conv) => ({
+        ...conv,
+        otherCharacter: charMap.get(conv.otherCharacterId) ?? null,
+      }))
 
     // Sort: unread first, then by most recent message
     conversationDetails.sort((a, b) => {

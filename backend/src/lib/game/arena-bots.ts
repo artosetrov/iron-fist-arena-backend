@@ -32,3 +32,15 @@ export const BOT_TAKES_NO_LETTERS = "This is the arena's own fighter. He does no
 export const BOT_TAKES_NO_ALLIES = "This is the arena's own fighter. He takes no allies."
 /** A challenge costs stamina and waits a day for an answer that never comes. */
 export const BOT_TAKES_NO_CHALLENGES = "This is the arena's own fighter. Meet him in the arena."
+
+type Owned = { user?: { authProvider?: string | null } | null }
+
+/**
+ * A hero for the Guild Hall, without his account; null for the arena's own fighter.
+ * No bots in the guild (Art, 2026-12-30): requests and letters sent to them before the
+ * refusals above are still in the database and are left out of its lists.
+ */
+export function guildHero<T extends Owned>(hero: T): Omit<T, 'user'> | null {
+  const { user, ...rest } = hero
+  return isBotAccount(user) ? null : rest
+}
