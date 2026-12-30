@@ -41,6 +41,7 @@ import SwiftUI
 /// `icons`, the same way: every icon of `GameIcon.painted` small and large, then the screens that say what went wrong.
 /// `owners`, the same way: the bot's eye on the arena's cards, the duel's, the ladder, STATS and a profile.
 /// `bosses`, the same way: the check on the beaten, in the row of the map's card and on the dungeon's page.
+/// `support`, the same way: the letter to support for a guest, for a player with an account, over the sign-in pages.
 /// `purse-low`, the same way: stamina running out in the tavern and on the hub, then the shop's purse.
 /// `live`, the same way: a live duel. The call on the hub (a friend's, a challenge, an
 /// answer to mine), the wait at the curtain (called out, and at my own table), the
@@ -80,6 +81,7 @@ struct DuelPreviewView: View {
     @State private var title: TitlePose?
     @State private var iconPage: Int?
     @State private var ownerPage: Int?
+    @State private var supportPage: Int?
     @State private var bookPage: String?
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
@@ -128,6 +130,7 @@ struct DuelPreviewView: View {
             if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
+            if let supportPage { supportScreen(supportPage).id(supportPage) }
             if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
@@ -396,6 +399,20 @@ struct DuelPreviewView: View {
                     await Self.lateScreen(name)
                     try? await Task.sleep(for: .seconds(25))
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("support") {
+                let kept = UserDefaults.standard.string(forKey: GameLanguage.storageKey)
+                appState.currentUser = CurrentUserSnapshot(id: "me", email: "a.very.long.address@somewhere.example.com", username: nil,
+                                                           gold: 0, gems: 0, premiumUntil: nil, role: nil, createdAt: nil, lastLogin: nil)
+                appState.currentCharacter = MockData.character
+                for (page, name) in ["guest", "account", "help", "sign-in", "account in Russian"].enumerated() {
+                    appState.isGuest = page == 0
+                    if page == 4 { UserDefaults.standard.set(GameLanguage.ru.rawValue, forKey: GameLanguage.storageKey) }
+                    supportPage = page
+                    await Self.lateScreen("support \(name)")
+                }
+                UserDefaults.standard.set(kept, forKey: GameLanguage.storageKey)
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("title") || Self.scenes.contains("title-scene") {
@@ -1214,6 +1231,15 @@ struct DuelPreviewView: View {
     }()
 
     // MARK: Who of the bosses is beaten
+
+    @ViewBuilder
+    private func supportScreen(_ page: Int) -> some View {
+        switch page {
+        case 2: NavigationStack { SettingsDetailView(opening: .help) }
+        case 3: SupportLetterScreen()
+        default: NavigationStack { SettingsDetailView(opening: .support) }
+        }
+    }
 
     /// The row on the first lap, all down, half of them risen; then the dungeon's page on both laps.
     @ViewBuilder

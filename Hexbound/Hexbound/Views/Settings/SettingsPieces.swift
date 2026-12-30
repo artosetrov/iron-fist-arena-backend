@@ -148,11 +148,12 @@ struct SettingsOptionKey: View {
     }
 }
 
-/// A line to write on: a code, the word that deletes an account.
+/// A line to write on: a code, the word that deletes an account, an address.
 struct SettingsField: View {
     let prompt: String
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
+    var isEmail = false
 
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
@@ -160,7 +161,9 @@ struct SettingsField: View {
         TextField("", text: $text, prompt: Text(prompt).foregroundStyle(DarkFantasyTheme.machineNote))
             .font(text.isEmpty ? language.machineNote : DarkFantasyTheme.numeral)
             .foregroundStyle(DarkFantasyTheme.machineIvory)
-            .textInputAutocapitalization(.characters)
+            .textInputAutocapitalization(isEmail ? .never : .characters)
+            .keyboardType(isEmail ? .emailAddress : .default)
+            .textContentType(isEmail ? .emailAddress : nil)
             .autocorrectionDisabled()
             .submitLabel(.done)
             .focused(isFocused)

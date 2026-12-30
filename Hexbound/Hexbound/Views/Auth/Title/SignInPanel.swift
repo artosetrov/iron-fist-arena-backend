@@ -261,6 +261,7 @@ struct SignInPanel: View {
 /// "Still stuck? Write to support"
 struct SupportLine: View {
     let question: String
+    @State private var isWriting = false
 
     var body: some View {
         Text(LocalizedStringKey("\(question) [Write to support](\(AppConstants.supportURL))"))
@@ -270,17 +271,22 @@ struct SupportLine: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.top, LayoutConstants.spaceXS)
+            // The link opens the letter, not the site.
+            .environment(\.openURL, OpenURLAction { _ in
+                isWriting = true
+                return .handled
+            })
+            .fullScreenCover(isPresented: $isWriting) { SupportLetterScreen() }
     }
 }
 
 private struct SupportPlate: View {
-    @Environment(\.openURL) private var openURL
+    @State private var isWriting = false
 
     var body: some View {
-        Button("Write to support") {
-            if let url = URL(string: AppConstants.supportURL) { openURL(url) }
-        }
-        .buttonStyle(.primary)
+        Button("Write to support") { isWriting = true }
+            .buttonStyle(.primary)
+            .fullScreenCover(isPresented: $isWriting) { SupportLetterScreen() }
     }
 }
 

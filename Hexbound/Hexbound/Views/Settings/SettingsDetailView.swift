@@ -10,7 +10,7 @@ struct SettingsDetailView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var vm = SettingsViewModel()
-    @State private var page = SettingsPage.tab(.profile)
+    @State private var page: SettingsPage
     @State private var question: SettingsQuestion.Kind?
     #if DEBUG
     /// The Developer page: every strike of a storm shows him (`Omen`), until the app is closed.
@@ -19,6 +19,10 @@ struct SettingsDetailView: View {
 
     /// Where the iron plate begins on the 402-point board.
     private static let plateTop: CGFloat = 309
+
+    init(opening page: SettingsPage = .tab(.profile)) {
+        _page = State(initialValue: page)
+    }
 
     private var hero: Character? { appState.currentCharacter ?? appState.userCharacters.first }
 
@@ -84,7 +88,7 @@ struct SettingsDetailView: View {
                 .shadow(color: DarkFantasyTheme.loreNight, radius: 0, y: 2)
                 .shadow(color: DarkFantasyTheme.loreNight, radius: 8)
                 .accessibilityAddTraits(.isHeader)
-            HubLogoButton(action: page.isInner ? { page = .tab(page.root) } : nil)
+            HubLogoButton(action: page.isInner ? { page = page.parent } : nil)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, LayoutConstants.spaceSM)
         }
@@ -121,7 +125,7 @@ struct SettingsDetailView: View {
             ScrollView {
                 VStack(spacing: LayoutConstants.spaceSM) {
                     if page.isInner {
-                        SettingsInnerHeading(title: page.title(language)) { page = .tab(page.root) }
+                        SettingsInnerHeading(title: page.title(language)) { page = page.parent }
                     }
                     content
                 }
@@ -167,7 +171,9 @@ struct SettingsDetailView: View {
         case .friends:
             ReferralSectionView()
         case .help:
-            SettingsHelpPage()
+            SettingsHelpPage(open: { page = $0 })
+        case .support:
+            SupportLetterForm { page = page.parent }
         case .developer:
             SettingsLinkRow(icon: "icon-design-system", title: language("Screen catalog", "Каталог экранов"),
                             note: language("All screens, Living dungeons switch", "Все экраны и Living dungeons")) {

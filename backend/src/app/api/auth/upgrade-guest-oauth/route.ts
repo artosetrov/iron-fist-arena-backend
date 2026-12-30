@@ -252,6 +252,12 @@ export async function POST(req: NextRequest) {
           data: { userId: oauthUserId },
         })
 
+        // His letters to support, or they go with the guest's row
+        await tx.supportTicket.updateMany({
+          where: { userId: guestUser.id },
+          data: { userId: oauthUserId },
+        })
+
         // Transfer cosmetics
         await tx.cosmetic.updateMany({
           where: { userId: guestUser.id },

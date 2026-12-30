@@ -32,6 +32,7 @@ const {
     milestoneClaim: { findMany: vi.fn(), createMany: vi.fn(), updateMany: vi.fn() },
     cosmetic: { updateMany: vi.fn() },
     walletLedger: { updateMany: vi.fn() },
+    supportTicket: { updateMany: vi.fn() },
     pushToken: { updateMany: vi.fn() },
     iapTransaction: { updateMany: vi.fn(), count: vi.fn() },
     dailyGemCard: {
