@@ -9,6 +9,7 @@
 //    POST /api/pvp/live/join      — sit down at a table that keeps my chair
 //    POST /api/pvp/live/decline   — not now: his shadow takes my seat
 //    POST /api/pvp/live/solo      — the owner stops waiting: the shadow takes the seat
+//    POST /api/pvp/live/ready     — Ready, in the hall: the fight begins when both have said it
 //    GET  /api/pvp/live/state     — the table from my seat (shape of /pvp/match/start)
 //    POST /api/pvp/live/act       — the round's one die change, hidden until the clash
 //    POST /api/pvp/live/lock      — FIGHT; the clash comes when both have said it
@@ -36,8 +37,11 @@ struct LiveStatus: Decodable, Sendable, Equatable {
     let seat: String
     /// The far seat's player has sat down.
     let joined: Bool
-    /// absent | declined | left: the server throws for the far seat.
+    /// absent | declined | left | unready: the server throws for my rival.
     let shadow: String?
+    /// Not nil: the server throws for me. I kept silent in the hall too long (`unready`)
+    /// or went away; the duel goes on without me.
+    var gone: String? = nil
     /// I have said FIGHT this round.
     let locked: Bool
     let rivalLocked: Bool
@@ -47,14 +51,29 @@ struct LiveStatus: Decodable, Sendable, Equatable {
     let joinMs: Int?
     /// finished | walkout | expired; nil while it is fought.
     let over: String?
+    /// The hall: how long both may still say Ready; nil outside it.
+    var readyMs: Int? = nil
+    /// I have said Ready, and so has the rival.
+    var ready: Bool? = nil
+    var rivalReady: Bool? = nil
 
     var ownsTable: Bool { seat == "p" }
     /// The far seat is still awaited.
     var awaitsRival: Bool { !joined && shadow == nil && over == nil }
+    /// Both stand in the hall and the fight has not begun.
+    var inHall: Bool { joined && shadow == nil && gone == nil && over == nil && readyMs != nil }
 }
 
 struct LiveMatchRequest: Encodable, Sendable {
     let matchId: String
+    /// Sitting down: this app has the hall and can say Ready. Nil is left out of the body.
+    var hall: Bool? = nil
+}
+
+/// The answer to Ready.
+struct LiveReadyResponse: Decodable, Sendable {
+    let ready: Bool?
+    let live: LiveStatus?
 }
 
 struct LiveLockRequest: Encodable, Sendable {

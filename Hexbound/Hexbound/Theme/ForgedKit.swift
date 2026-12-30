@@ -230,6 +230,9 @@ struct ForgedTag: View {
     var iconSide: CGFloat = 18
     /// A gem set before the word, in this colour (a look's rarity).
     var dot: Color? = nil
+    /// The tag may be no wider than this: a name that can be long shrinks, then is cut,
+    /// where it would run off its place. Nil: as wide as its word.
+    var widest: CGFloat? = nil
 
     var body: some View {
         HStack(spacing: 5) {
@@ -270,7 +273,8 @@ struct ForgedTag: View {
                 .interpolation(.high)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
-        .fixedSize()
+        .fixedSize(horizontal: widest == nil, vertical: true)
+        .frame(maxWidth: widest)
     }
 }
 

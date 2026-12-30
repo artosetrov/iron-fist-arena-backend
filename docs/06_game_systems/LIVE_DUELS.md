@@ -11,8 +11,8 @@ Not tried on two phones yet. See *What is not checked*.
 ## What the player sees
 
 1. **Calling somebody out.** A challenge (profile, conversation, Guild Hall) or a friend's link, as before. If the one called is in the game right now:
-   - a challenge: the sender is taken to the duel's shut curtain, "Calling Daria", with a fuse of 45 seconds and one button, Stop Waiting (the challenge stays in the mail for 24 hours, as always);
-   - a friend's link: the duel opens at once and its curtain waits, "Waiting for Daria", 30 seconds, with one button, Fight the Shadow Now.
+   - a challenge: the sender is taken to the hall (below), "Calling Daria", with a fuse of 45 seconds and one button, Stop Waiting (the challenge stays in the mail for 24 hours, as always);
+   - a friend's link: the duel opens at once and waits in the hall, "Waiting for Daria", 30 seconds, with one button, Fight the Shadow Now.
 2. **The call.** On the hub of the one called, under the hero's widget and before every other banner: who calls, what is at stake, a fuse burning down with the LIVE tag beside it (not beside the words: there it cut them), Fight and Not Now (`LiveCallBanner`). On any other screen it comes down on the ribbon with a Fight button. War drums and a heavy tap when it comes.
 3. **Sitting down.** Fight opens the duel. On the curtain of the one who waited the rival's card flies in beside his own, a gong, and the curtain parts for both.
 4. **The round.** Both throw their own dice. Each may make the round's one change, and it stays hidden from the rival until the clash. A tag by the rival's Focus says who waits for whom: READY when he has said FIGHT first, CHOOSING when you have (`rivalSign` in `DiceBattleView`). The ribbon by the round's number says the same, RIVAL READY / RIVAL CHOOSES, only where it fits beside ROUND: on a phone it does not, which is why the tag is there (the pictures of 2026-12-29). The turn's fifteen seconds run as in any duel against a player.
@@ -135,15 +135,40 @@ Shapes: `docs/03_backend_and_api/API_REFERENCE.md`, *Live duels*.
 | `Models/LiveDuelModels.swift` | The contract |
 | `Services/LiveDuelCenter.swift` | Presence, the calls that ring, Fight and Not Now; the root's clock |
 | `Views/Hub/LiveCallBanner.swift` | The call on the hub |
-| `Views/Combat/Dice/LiveDuelWait.swift` | The wait on the curtain, the fuse |
+| `Views/Combat/Dice/LiveDuelHall.swift` | The hall: the wait, the wall, Ready, the count. Scenes and words only |
+| `Views/Combat/Dice/LiveHallStage.swift` | The hall's painting: wall, titan, torches, pieces, and the canvas of what flies |
+| `Views/Combat/Dice/LiveDuelWait.swift` | The fuse (`LiveFuse`) |
 | `Views/Combat/Dice/DiceBattleViewModel.swift` | The duel itself: *Live duel* sections. Three calls differ from a duel fought alone |
 | `Views/Combat/Dice/DuelStage.swift` | The curtain holds (`holds`) |
 
 A screen comes to a live duel in one of three ways: it opens the duel itself (`challengeId` / `friendCode`, the server says whether a chair is kept), it sits down at a table (`LiveDuelEntry.join`), or it waits for an answer to a challenge it sent (`LiveDuelEntry.call`).
 
+## The hall on the screen
+
+`LiveDuelHall` (2026-12-29, Art: "the waiting hall before the fight, with He Who Remembers"; prototype: the artifact "Skargath: ожидание живого соперника"). It lies over the duel's shut curtain in place of the wait panel that stood there (`DiceBattleViewModel.showsHall`), and the curtain is still what parts when it goes.
+
+| | What is on the screen |
+|---|---|
+| Somebody is awaited | A cellar. My piece on its stone, his **shadow** on the other (his own piece, darkened), the cracked wall, a fuse and one button. Now and then the wall is struck from the other side: dust, a small shake, the knock heard three times and then only seen. |
+| He comes (7.6 s, a tap or Skip ends it) | Two blows, the wall bursts and its stones fly at the glass, the eyes of He Who Remembers open in three groups, four fingers take the edge of the hole, he leans in and roars, chokes, and spits the rival onto his stone in blue blood, which runs off him. |
+| Ready | One gold button. Saying it lights your torch, turns your name gold and hangs READY over your head; the rival's does the same when the table says he has. He Who Remembers looks at whoever has not said it. The fuse is what is left of the server's 28 seconds. |
+| The rival kept silent, or ran | He is pulled off his stone into the mouth, and his shadow comes to stand there. Then the count. |
+| I kept silent | The hall closes with "You Were Too Slow": my shadow fights, the result comes by mail. |
+| Both ready | 3, 2, 1 (the turn's painted digits), the hall goes, his card flies onto the curtain and it parts. |
+
+The one who was called walks into a hall whose wall is already down: he sees Ready at once.
+
+- **Who decides what.** `DiceBattleViewModel` holds the stage (`HallStage`: breaking, gathered, taken, counting), who is ready and the clock, all from `live` in the server's answers; it asks `/pvp/live/state` every 0.7 s while the two stand there and sends `/pvp/live/ready`. `LiveDuelHall` plays the scenes and owns no rule. `LiveHallStage` is the painting: layers of plain pictures under SwiftUI's own animation, and one `Canvas` for what flies, which runs only while something does.
+- **An app that has no hall.** The start and the sitting down both say `hall: true`. If either side's app does not, the server begins the fight as he sits down and this screen only waits, as the panel did.
+- **The stage** is drawn for 402 x 874 points and scaled whole to the screen's height; the wall is painted wider than that, so the smallest phone shows more wall and no bars. Words and buttons are laid over it in real points.
+- **No way out while the two stand there**, on purpose for now: it lasts 28 seconds at most, and leaving it is keeping silent. Before he comes, Stop Waiting / Fight the Shadow Now are the ways out, as they were.
+- Reduce Motion: no wall scene (the hall opens on Ready), no shake, nothing flies; a silent rival's piece fades into his shadow.
+- **Art**: `Assets.xcassets/LiveHall`, cut by `python3 scripts/live_hall/build_assets.py <the prototype's a/ folder>` (the titan's face in layers of one box, the wall's stones in one sheet with a map). Sounds `wall_knock`, `wall_smash`, `wall_roar`, `wall_spit`: `python3 scripts/live_hall/level_audio.py`. Sources and job ids: `docs/08_prompts/LIVE_HALL_ASSETS.md`.
+- **Lore, not settled**: the Book says He Who Remembers is alive and far away, the last fight of the whole world. That he comes to watch the living fight is this screen's own idea (the prototype's), not the Book's.
+
 ## Pictures without a server
 
-`DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the wait at the curtain both ways, the rival sitting down, the rival's READY and CHOOSING tags.
+`DUEL_PREVIEW=live` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`): the call on the hub in its three kinds, the hall while somebody is awaited (both ways), He Who Remembers at the hole (the scene of the wall held at its roar), Ready from nobody, from me, from both, the silent rival taken, the count, then the rival's card on the curtain and his READY and CHOOSING tags.
 
 ## The soak
 
@@ -154,6 +179,7 @@ Its first run found that the far seat could change a die and say FIGHT before he
 ## What is not checked
 
 - **Two phones.** Nothing here was played by two people. The server's rules are covered by tests (`tests/lib/live-duel.test.ts`, `tests/api/pvp-live.test.ts`, `match-start-live.test.ts`, the far seat in `match-settle-limits.test.ts`; the flag in `tests/lib/live-flag.test.ts`, `tests/api/duel-link-online.test.ts`, `tests/api/challenge-send-online.test.ts`). The app's side has no tests of its own: it was never run against the server.
+- **The hall's screen was written without a compiler and never seen move.** Its layers were laid over one another in still pictures made from the same numbers (wall, hole, eyes, lids, gaze, leaning in); the scenes' timing, the stones, the flight and the blood have only been read, not watched. The first build that runs it is its first test.
 - **Feel of the clocks.** 45 seconds a round is a guess that leaves room for the last round's blows, the throw and the fifteen seconds to choose. If rounds get cut short on a slow phone, raise `ROUND_MS`.
 - **Load.** Every player in the game asks once in 5 seconds: one row read, three small queries. At today's numbers that is nothing; with thousands online it is the first thing to look at (`every_ms` slows every app down without a release).
 

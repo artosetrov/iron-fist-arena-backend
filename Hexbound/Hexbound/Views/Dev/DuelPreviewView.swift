@@ -955,7 +955,8 @@ struct DuelPreviewView: View {
         LiveDuelCenter.shared.previewRing(nil)
         hud = nil
 
-        // The wait at the curtain: called out, then at my own table; then he sits down.
+        // The wait in the hall: called out, then at my own table. Then he comes: the wall,
+        // Ready from both, the silent one taken, the count; and the duel behind the curtain.
         guard let match = Self.match("open") else { return stop("broken") }
         var mine = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
         mine.origin = .orc
@@ -981,7 +982,31 @@ struct DuelPreviewView: View {
                 await wait(0.6)
                 continue
             }
-            // He sits down: his card flies in, the curtain parts, the duel is on.
+            // He comes. The scene of the wall stands at the roar for its picture.
+            LiveDuelHall.previewHoldsAt = 5.2
+            model.previewHall(.breaking)
+            await wait(7)
+            await hold("live hall he looks in")
+            LiveDuelHall.previewHoldsAt = nil
+            model.previewHall(.gathered)
+            await wait(1.5)
+            await hold("live hall gathered")
+            model.previewHall(.gathered, ready: true)
+            await wait(1.5)
+            await hold("live hall ready mine")
+            model.previewHall(.gathered, ready: true, rivalReady: true)
+            await wait(1.5)
+            await hold("live hall ready both")
+            // He kept silent instead: he is taken, and his shadow stands on his stone.
+            model.previewHall(.taken, ready: true, shadow: true)
+            await wait(3.2)
+            await hold("live hall taken")
+            model.previewHall(.counting, ready: true, count: 2, shadow: true)
+            await wait(1)
+            await hold("live hall count")
+            model.previewHall(nil)
+            await wait(0.6)
+            // The hall is gone: his card flies in, the curtain parts, the duel is on.
             model.previewArrive()
             await wait(1.2)
             stop("live rival arrives")

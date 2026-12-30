@@ -55,6 +55,7 @@ enum APIEndpoints {
     static let pvpLiveJoin = "/api/pvp/live/join"
     static let pvpLiveDecline = "/api/pvp/live/decline"
     static let pvpLiveSolo = "/api/pvp/live/solo"
+    static let pvpLiveReady = "/api/pvp/live/ready"
     static let pvpLiveState = "/api/pvp/live/state"
     static let pvpLiveAct = "/api/pvp/live/act"
     static let pvpLiveLock = "/api/pvp/live/lock"

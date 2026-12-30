@@ -136,6 +136,13 @@ enum SFX: String, CaseIterable {
     // The title: He Who Remembers, touched (`TitleStage.roar`, scripts/sfx/titan_roar.py)
     case titanRoar = "titan_roar"
 
+    // The hall of a live duel: He Who Remembers behind the wall (`LiveDuelHall`).
+    // The prototype's own takes, levelled by scripts/live_hall/level_audio.py.
+    case wallKnock = "wall_knock"          // Something pounds on the wall from the other side
+    case wallSmash = "wall_smash"          // The wall bursts into the cellar
+    case wallRoar = "wall_roar"            // He leans into the hole and roars
+    case wallSpit = "wall_spit"            // He chokes, and spits the rival onto his stone
+
     // Duel table — the blow itself and what it leaves on the board (2026-12-21)
     case swingWhoosh = "swing_whoosh"      // Weapon cutting air as the lunge starts
     case bodyThud = "body_thud"            // Meaty layer under a landed blow
@@ -229,6 +236,8 @@ enum SFX: String, CaseIterable {
             return 2.5
         case .titanRoar:
             return 4
+        case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
+            return 2.5
         case .swingWhoosh:
             return 3
         case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
@@ -429,6 +438,10 @@ enum SFX: String, CaseIterable {
 
         // Dice table — DiceTableScene fires its own haptics by impact strength
         case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings, .titanRoar:
+            return nil
+
+        // The hall of a live duel — `LiveDuelHall` fires its own with each beat
+        case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
             return nil
 
         // Duel table layers — the hit sound under them already carries the haptic
