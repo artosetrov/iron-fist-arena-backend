@@ -354,9 +354,10 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}}`, once per account per UTC day (ECONOMY_RULES R22) |
+| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}, glove: {ready}}`; the first two once per account per UTC day, the glove once per account (ECONOMY_RULES R22) |
 | POST | /tavern/vial | Yes | `{character_id}` — Grotmund's vial: +1 `health_potion_small`. Answers `{gift, consumable_type, quantity, next_at}`; 409 `ALREADY_TAKEN` |
 | POST | /tavern/find | Yes | `{character_id}` — the Thief's find: 150 gold (`tavern_find`) or one small health or stamina potion. Answers `{gift, gold?, consumable_type?, quantity?, next_at}`; 409 `ALREADY_TAKEN` |
+| POST | /tavern/glove | Yes | `{character_id}` — the Thief gives the hero's glove back: Iron Gauntlets, once per account, from level 4. Answers `{glove: {name, rarity, image_key, is_shard}}`; 409 `ALREADY_TAKEN`, 403 `LEVEL_TOO_LOW` |
 
 ## Daily Systems
 

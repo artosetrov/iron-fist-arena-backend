@@ -28,6 +28,12 @@ export const TAVERN_FINDS: readonly TavernFind[] = [
   { kind: 'potion', consumableType: 'stamina_potion_small', amount: 1 },
 ]
 
+/**
+ * The glove the Thief took off the hero's chest and gives back when he is caught in the city:
+ * once per account (`ACCOUNT_ONCE.thiefGlove`), from the level the tavern opens at.
+ */
+export const THIEF_GLOVE = { catalogId: 'glove_iron_gauntlets', fromLevel: 4 } as const
+
 export function utcDay(now: Date): string {
   return now.toISOString().slice(0, 10)
 }

@@ -185,8 +185,11 @@ struct WorldFolkCard: View {
             withAnimation(reduceMotion ? nil : MotionConstants.sheetSpring) { hasRisen = true }
             if UIAccessibility.isVoiceOverRunning {
                 AccessibilityNotification.Announcement("\(meeting.name(language)). \(meeting.line(language))").post()
+            } else {
+                NPCVoice.shared.speak(meeting.line.en, in: language)
             }
         }
+        .onDisappear { NPCVoice.shared.stop(meeting.line.en) }
     }
 
     /// What the fight costs and pays, and one button with one word.

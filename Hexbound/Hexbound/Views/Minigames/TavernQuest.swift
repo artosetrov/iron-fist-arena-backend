@@ -110,8 +110,20 @@ struct TavernGiftState: Decodable {
         let nextAt: String
     }
 
+    /// The glove the Thief took off the hero's chest: once per account.
+    struct Glove: Decodable {
+        let ready: Bool
+    }
+
     var vial: Gift
     var find: Gift
+    /// nil from a server that knows nothing of it.
+    var glove: Glove?
+}
+
+/// What the caught Thief gave back (`POST /api/tavern/glove`).
+struct ThiefGloveAnswer: Decodable {
+    let glove: TributeGift
 }
 
 struct TavernGiftAnswer: Decodable {
@@ -135,6 +147,13 @@ enum TavernGifts {
     static func take(_ gift: TavernTalk.Deed, characterId: String) async -> TavernGiftAnswer? {
         let path = gift == .vial ? APIEndpoints.tavernVial : APIEndpoints.tavernFind
         return try? await APIClient.shared.post(path, body: TavernGiftRequest(characterId: characterId))
+    }
+
+    /// The hero's glove out of the Thief's bag; nil when he gave nothing.
+    static func takeGlove(characterId: String) async -> TributeGift? {
+        let answer: ThiefGloveAnswer? = try? await APIClient.shared.post(
+            APIEndpoints.tavernGlove, body: TavernGiftRequest(characterId: characterId))
+        return answer?.glove
     }
 
     /// "5h 12m" / "5 ч 12 мин" until the next gift.

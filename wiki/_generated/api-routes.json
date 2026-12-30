@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 249,
-    "withAuth": 179,
+    "total": 250,
+    "withAuth": 180,
     "admin": 34,
-    "rateLimited": 127,
-    "transactional": 97,
+    "rateLimited": 128,
+    "transactional": 98,
     "namespaces": 46
   },
   "routes": {
@@ -2853,6 +2853,18 @@
         "rateLimited": false,
         "idempotencyKey": false,
         "hasTransaction": false
+      },
+      {
+        "url": "/api/tavern/glove",
+        "file": "backend/src/app/api/tavern/glove/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
       },
       {
         "url": "/api/tavern",

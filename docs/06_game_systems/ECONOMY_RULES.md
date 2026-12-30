@@ -623,6 +623,8 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 
 Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
+**The glove** (Art, 2026-12-30: "let him give me my glove back, as if we caught him"): the Thief in the city, caught, gives the hero's glove back once per **account** (`ACCOUNT_ONCE.thiefGlove`), from level 4, when the tavern opens. It is a pair of Iron Gauntlets (uncommon, level 3, 250 gold in the shop); a full bag turns it into a shard. The talk then leads to the room above the tavern.
+
 ### R23. What lies about beyond the wall
 
 Art, 2026-12-28 ("a coin drops, or some gem"), prototype approved the same day. **Shipped shut behind the `world_finds` flag** (`world-finds.ts`). Small finds on the open world, and three walkers with a coin on them. A treat for looking closer, not an income:
@@ -679,7 +681,7 @@ Quick reference for code reviewers:
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
-| R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
+| R22 | `TAVERN_VIAL`, `TAVERN_FINDS`, `THIEF_GLOVE` (`tavern.ts`) |
 | R25 | `KNOT`, `purseGold()` (`face-door.ts`) |
 | R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |

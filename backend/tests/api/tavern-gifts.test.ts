@@ -5,17 +5,21 @@ import { makeNextRequest } from '../helpers/next-request'
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     character: { findUnique: vi.fn() },
-    milestoneClaim: { findMany: vi.fn() },
+    milestoneClaim: { findMany: vi.fn(), findUnique: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => ({ id: 'user-1' })) }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => true) }))
+vi.mock('@/lib/game/dungeon-loot', () => ({ putCatalogItem: vi.fn() }))
 
 import { GET } from '@/app/api/tavern/route'
 import { POST as vial } from '@/app/api/tavern/vial/route'
 import { POST as find } from '@/app/api/tavern/find/route'
+import { POST as glove } from '@/app/api/tavern/glove/route'
+import { ACCOUNT_ONCE } from '@/lib/game/account-once'
+import { putCatalogItem } from '@/lib/game/dungeon-loot'
 import { GIFT_MARKS, giftRowId, nextGiftAt, pickFind, TAVERN_FINDS } from '@/lib/game/tavern'
 
 /** `row`: today's row is still there. `marks`: what the account remembers, the hero who took it may be gone. */
@@ -95,5 +99,49 @@ describe('the tavern’s daily gifts', () => {
     const response = await ask(vial, { character_id: 'hero-1', ...body })
     expect(response.status).toBe(status)
     expect(tx.consumableInventory.upsert).not.toHaveBeenCalled()
+  })
+})
+
+describe('the glove the Thief gives back', () => {
+  const given = { name: 'Iron Gauntlets', rarity: 'uncommon', image_key: 'glove_iron_gauntlets' }
+  const hero = (level: number, userId = 'user-1') => prismaMock.character.findUnique.mockResolvedValue({ id: 'hero-1', userId, level })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(putCatalogItem).mockResolvedValue(given as never)
+  })
+
+  it('is given once per account, and the tavern says so', async () => {
+    const tx = setup()
+    hero(4)
+    prismaMock.milestoneClaim.findMany.mockResolvedValue([])
+    prismaMock.milestoneClaim.findUnique.mockImplementation(tx.milestoneClaim.findUnique)
+    const ready = async () => (await (await GET(makeNextRequest('http://localhost/api/tavern'))).json()).glove.ready
+    expect(await ready()).toBe(true)
+    const first = await ask(glove)
+    expect(first.status).toBe(200)
+    await expect(first.json()).resolves.toEqual({ glove: { ...given, is_shard: false } })
+    expect(await ready()).toBe(false)
+    expect((await ask(glove)).status).toBe(409)
+    expect(putCatalogItem).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a hero the tavern is shut for, and another player\u2019s', async () => {
+    setup()
+    hero(3)
+    expect((await ask(glove)).status).toBe(403)
+    hero(9, 'user-2')
+    expect((await ask(glove)).status).toBe(403)
+    expect(putCatalogItem).not.toHaveBeenCalled()
+  })
+
+  it('keeps no mark when nothing could be given', async () => {
+    setup({ marks: markTable([{ userId: 'user-2', milestoneLevel: ACCOUNT_ONCE.thiefGlove, claimedAt: new Date() }]) })
+    hero(4)
+    vi.mocked(putCatalogItem).mockResolvedValue(null)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    // Thrown inside the transaction: Postgres takes the mark back with it.
+    expect((await ask(glove)).status).toBe(500)
+    vi.restoreAllMocks()
   })
 })

@@ -95,6 +95,31 @@ struct CityTalk {
         return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
     }
 
+    // MARK: The glove
+
+    /// What a question of the Thief's does (`Topic.deed`): takes the glove, leads to the tavern.
+    enum ThiefDeed: String { case glove, tavern }
+
+    /// His first words once the glove is back with its owner.
+    static let thiefAfter = "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon."
+
+    /// He is caught with the hero's glove (Art, 2026-12-30). `hasGlove`: it is still in his bag;
+    /// false: given back, and he tells where he took it; nil: the server has not said.
+    static func thiefTopics(hasGlove: Bool?) -> [Topic] {
+        guard let hasGlove else { return topics(for: "thief") }
+        let caught = hasGlove
+            ? Topic(id: "thief.glove", question: "That is my glove!",
+                    answers: ["All right, you caught me. Take it. And I had just got used to it."],
+                    deed: ThiefDeed.glove.rawValue, isDeed: true, isQuest: true)
+            : Topic(id: "thief.where", question: "Where did you get it?",
+                    answers: ["In the tavern. It lay on your chest. On it, not in it. I could not get in."],
+                    tale: ["Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+                           "Keep your things there. It is a good lock. I tried it three times."],
+                    deed: ThiefDeed.tavern.rawValue, deedTitle: "To the tavern", isQuest: true)
+        // Four questions at most: the one about the bag has had its answer.
+        return [caught] + topics(for: "thief").filter { $0.id != "thief.bag" }
+    }
+
     /// The half-length picture of a resident walking the city.
     static func portrait(ofWalker id: String) -> String { "npc-city-\(id)" }
 
@@ -246,7 +271,7 @@ struct CityTalk {
             Topic(id: "umber.long", question: "How long will this last?",
                   answers: ["Gyrrax worked it out. Then he locked himself in. I would not repeat the question."]),
             // The end of the omen's lead: the cultist has to be asked first.
-            Topic(id: "umber.stranger", question: "The hand under the city is not the Remembering's. Whose is it?",
+            Topic(id: "umber.stranger", question: "The hand on the waste ground is not the Remembering's. Whose is it?",
                   answers: ["The Remembering was a wall. A wall stands in front of someone. I would not repeat that question either."],
                   needs: "stranger"),
             Topic(id: "umber.drink", question: "And if I do not drink?",
@@ -303,7 +328,7 @@ struct CityTalk {
             Topic(id: "cultist.tale", question: "Whose hand is it?",
                   answers: ["His right hand was cut into five fingers. Each people took one."],
                   tale: ["Ours is whole. Ours is a left hand.",
-                         "We found it under the city. It was already there. It was already waiting.",
+                         "We did not dig it up. It already stood there. It was already waiting.",
                          "We do not ask whose. We feed it. Recently it closed a finger."],
                   book: "the-night-feeders"),
         ],
@@ -464,7 +489,7 @@ struct CityWalker {
         digger.lamp = SIMD3(1, 0.69, 0.33)
         digger.walked = 90
         var butcher = CityWalker("butcher", CityAtlas.butcher, name: "The Butcher",
-            line: "Buy or step aside. The meat is looking at you.", height: 59, speed: 5,
+            line: "Buy or move along. Stand here long enough and I will weigh you too.", height: 59, speed: 5,
             path: [SIMD2(628, 566), SIMD2(666, 562)])
         butcher.rest = 7
         var cultist = CityWalker("cultist", CityAtlas.cultist, name: "The Night Feeder",

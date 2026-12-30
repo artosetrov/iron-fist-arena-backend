@@ -30,7 +30,7 @@ enum TavernLore {
             "Bragg is not a monster. He was third on the board when he realised teaching pays better than going on. In his chest lies the first page, with a corner torn off for kindling.",
         ]),
         "buried-bell": Page(title: "Buried Bell", lead: "Fell from the temple and rings when the light goes out.", text: [
-            "The bell from the Realm of Light was cast to ring when someone lied to the Remembering. Now it lies in the ground and in a storm calls liars by name. More than any other it says the same one.",
+            "The bell from the Realm of Light was cast to ring when someone lied to the Remembering. Now it lies in the ground. In a storm it rings by itself, and the name of whoever lied lights up on the bronze. More often than any other it is the same name.",
         ]),
         "fortunes-table": Page(title: "Fortune’s Table", lead: "A stone from the Standing Stones. He knelt on it.", text: [
             "Grotmund carried it off that same night, alone, while the rest were dividing the hand. The slab has a dent from a knee and one stain that will not scrub out. You may play on it. Resting your elbows on it is not advised: by morning they are blue.",
@@ -93,7 +93,7 @@ enum TavernLore {
         "pyrox-the-eternal": Page(title: "Pyrox the Eternal", lead: "The twelfth carver. Forty years trying to carve a bone with the Hand face.", text: [
             "Eleven masters sawed up the forearm, armed the city and left. Pyrox stayed. He alone saw the shards of the Hexbone up close, and he has been carving one like it ever since. The head comes out, the body comes out, the legs come out. The Hand does not. The heat of the crater burned everything out of him but the craft.",
         ]),
-        "rothgars-castle": Page(title: "Rothgar’s Castle", lead: "It stands above the arena so the king can see the sand and the sand cannot see the king.", text: [
+        "rothgars-castle": Page(title: "Rothgar’s Castle", lead: "It stands on a rock above the city, in the mist: the king can see the sand, and the sand cannot see the king.", text: [
             "Water is carted there in barrels from beyond the pass, once a week, under guard. There is no blue in the king or in his court.",
             "A cup from the king’s barrel costs what a good helmet does on the black market. Head included.",
             "In the castle nobody glows in the dark. Those who have seen it say there is nothing more frightening in the city.",
@@ -105,7 +105,7 @@ enum TavernLore {
         ]),
         "sir-osric-the-legless": Page(title: "Sir Osric the Legless", lead: "Refused to walk onto the sand for a year. It walked out by itself.", text: [
             "The blood of the Remembering that you do not spill does not go anywhere. In Osric it gathered in a leg. The leg turned blue and began to live separately: at night it fought with him.",
-            "They cut it off and buried it. It objects. Osric lies easily and with dignity, and in a storm the bell calls his name first. But he is the only one in the city who tried not to bleed, and lived. Not all of him.",
+            "They cut it off and buried it. It objects: by day it digs itself out and hops along the road beyond the wall. Osric lies easily and with dignity, and when the bell rings in a storm, his name is the first to light up on it. But he is the only one in the city who tried not to bleed, and lived. Not all of him.",
         ]),
         "standing-stones": Page(title: "Standing Stones", lead: "Five stones, one for each people, and a sixth, fallen.", text: [
             "For four hundred years the best were led out here for the Harvest. The ground inside the ring grows nothing and will not take the dead: what is buried lies on top by morning. The fallen stone has a dent from a knee. It is all the Remembering left behind when they tore his hand off.",
@@ -122,7 +122,7 @@ enum TavernLore {
             "Of the rest, places remain: the ribs in the field, the sword nobody has pulled out, and the sea he did not quite finish killing.",
         ]),
         "the-bone-lock": Page(title: "The Bone Lock", lead: "Four bones, three tries. The city knows the order, and one of those who know is lying.", text: [
-            "This is how the five peoples locked up what they hid from each other. The lock has four bones, and on each you must set head, chest or legs. The order is remembered by those who did the burying, those who stood nearby and those who dreamed it. One of the three will lie. Which one, the bell will say.",
+            "This is how the five peoples locked up what they hid from each other. The lock has four bones, and on each you must set head, chest or legs. The order is remembered by those who did the burying, those who stood nearby and those who dreamed it. One of the three will lie. Which one, the bell will show.",
         ]),
         "the-cutters-knife": Page(title: "The Cutter’s Knife", lead: "The very one that cut the hand into fingers. Or one of the five very ones.", text: [
             "Every people has a knife that ‘really’ did the cutting. The true one, rumour says, is a bookmark in a certain ledger. Whoever takes it begins to feel an extra finger on the right hand.",
@@ -228,7 +228,7 @@ enum TavernLore {
         "Bragg is not a monster. He was third on the board when he realised teaching pays better than going on. In his chest lies the first page, with a corner torn off for kindling.": "Брагг не чудовище. Он был третьим на доске, когда сообразил, что учить выгоднее, чем идти дальше. В сундуке у него лежит первая страница, с уголком, оторванным на растопку.",
         "Buried Bell": "Упавший колокол",
         "Fell from the temple and rings when the light goes out.": "Упал с храма и звонит, когда гаснет свет.",
-        "The bell from the Realm of Light was cast to ring when someone lied to the Remembering. Now it lies in the ground and in a storm calls liars by name. More than any other it says the same one.": "Колокол из Царства света отлили, чтобы звонил, когда кто-то солгал Помнящему. Теперь он лежит в земле и в грозу называет лжецов по именам. Чаще других он называет одно и то же.",
+        "The bell from the Realm of Light was cast to ring when someone lied to the Remembering. Now it lies in the ground. In a storm it rings by itself, and the name of whoever lied lights up on the bronze. More often than any other it is the same name.": "Колокол из Царства света отлили, чтобы звонил, когда кто-то солгал Помнящему. Теперь он лежит в земле. В грозу он звонит сам, и на бронзе загорается имя того, кто соврал. Чаще других одно и то же.",
         "Fortune’s Table": "Стол Фортуны",
         "A stone from the Standing Stones. He knelt on it.": "Камень от Стоячих камней. На нём он стоял на колене.",
         "Grotmund carried it off that same night, alone, while the rest were dividing the hand. The slab has a dent from a knee and one stain that will not scrub out. You may play on it. Resting your elbows on it is not advised: by morning they are blue.": "Гротмунд унёс его в ту же ночь, один, пока остальные делили руку. На плите вмятина от колена и одно пятно, которое не оттирается. Играть на ней можно. Ставить локти не советуют: к утру они синие.",
@@ -291,7 +291,7 @@ enum TavernLore {
         "The twelfth carver. Forty years trying to carve a bone with the Hand face.": "Двенадцатый резчик. Сорок лет пытается вырезать кость с гранью Рука.",
         "Eleven masters sawed up the forearm, armed the city and left. Pyrox stayed. He alone saw the shards of the Hexbone up close, and he has been carving one like it ever since. The head comes out, the body comes out, the legs come out. The Hand does not. The heat of the crater burned everything out of him but the craft.": "Одиннадцать мастеров распилили предплечье, вооружили город и ушли. Пирокс остался. Он один видел вблизи осколки Кости Хексара и с тех пор режет такую же. Голова выходит, туловище выходит, ноги выходят. Рука нет. Жар кратера выжег из него всё, кроме ремесла.",
         "Rothgar’s Castle": "Замок Ротгара",
-        "It stands above the arena so the king can see the sand and the sand cannot see the king.": "Стоит над ареной, чтобы король видел песок, а песок не видел короля.",
+        "It stands on a rock above the city, in the mist: the king can see the sand, and the sand cannot see the king.": "Стоит на скале над городом, в тумане: король видит песок, а песок короля не видит.",
         "Water is carted there in barrels from beyond the pass, once a week, under guard. There is no blue in the king or in his court.": "Воду туда возят бочками из-за перевала, раз в неделю, под охраной. Ни в короле, ни в его дворе нет синего.",
         "A cup from the king’s barrel costs what a good helmet does on the black market. Head included.": "Кружка из королевской бочки стоит на чёрном рынке как хороший шлем. Вместе с головой.",
         "In the castle nobody glows in the dark. Those who have seen it say there is nothing more frightening in the city.": "В замке не светятся в темноте. Кто это видел, говорит, что страшнее ничего в городе нет.",
@@ -303,7 +303,7 @@ enum TavernLore {
         "Sir Osric the Legless": "Сэр Осрик Безногий",
         "Refused to walk onto the sand for a year. It walked out by itself.": "Год отказывался выходить на песок. Она вышла сама.",
         "The blood of the Remembering that you do not spill does not go anywhere. In Osric it gathered in a leg. The leg turned blue and began to live separately: at night it fought with him.": "Кровь Помнящего, которую не проливаешь, никуда не девается. У Осрика она собралась в ноге. Нога посинела и стала жить отдельно: по ночам дралась с ним самим.",
-        "They cut it off and buried it. It objects. Osric lies easily and with dignity, and in a storm the bell calls his name first. But he is the only one in the city who tried not to bleed, and lived. Not all of him.": "Отрезали, похоронили. Она против. Осрик врёт легко и с достоинством, и в грозу колокол называет его имя первым. Но он единственный в городе, кто пробовал не течь, и выжил. Не весь.",
+        "They cut it off and buried it. It objects: by day it digs itself out and hops along the road beyond the wall. Osric lies easily and with dignity, and when the bell rings in a storm, his name is the first to light up on it. But he is the only one in the city who tried not to bleed, and lived. Not all of him.": "Отрезали, похоронили. Она против: днём выкапывается и скачет по дороге за стеной. Осрик врёт легко и с достоинством, и когда в грозу звонит колокол, его имя загорается на нём первым. Но он единственный в городе, кто пробовал не течь, и выжил. Не весь.",
         "Standing Stones": "Стоячие камни",
         "Five stones, one for each people, and a sixth, fallen.": "Пять камней, по одному на народ, и шестой, упавший.",
         "For four hundred years the best were led out here for the Harvest. The ground inside the ring grows nothing and will not take the dead: what is buried lies on top by morning. The fallen stone has a dent from a knee. It is all the Remembering left behind when they tore his hand off.": "Четыреста лет сюда выводили лучших на Жатву. Земля внутри круга не родит и не принимает мёртвых: закопанное к утру лежит сверху. На упавшем камне вмятина от колена. Это всё, что Помнящий оставил, когда ему рвали руку.",
@@ -320,7 +320,7 @@ enum TavernLore {
         "Of the rest, places remain: the ribs in the field, the sword nobody has pulled out, and the sea he did not quite finish killing.": "От остальных остались места: рёбра в поле, меч, который никто не вытащил, и море, которое он убил не до конца.",
         "The Bone Lock": "Костяной замок",
         "Four bones, three tries. The city knows the order, and one of those who know is lying.": "Четыре кости, три попытки. Город знает порядок, и один из знающих врёт.",
-        "This is how the five peoples locked up what they hid from each other. The lock has four bones, and on each you must set head, chest or legs. The order is remembered by those who did the burying, those who stood nearby and those who dreamed it. One of the three will lie. Which one, the bell will say.": "Так пять народов запирали то, что прятали друг от друга. На замке четыре кости, и на каждой надо выставить голову, грудь или ноги. Порядок помнят те, кто хоронил, те, кто стоял рядом, и те, кому это снилось. Один из троих соврёт. Кто именно, скажет колокол.",
+        "This is how the five peoples locked up what they hid from each other. The lock has four bones, and on each you must set head, chest or legs. The order is remembered by those who did the burying, those who stood nearby and those who dreamed it. One of the three will lie. Which one, the bell will show.": "Так пять народов запирали то, что прятали друг от друга. На замке четыре кости, и на каждой надо выставить голову, грудь или ноги. Порядок помнят те, кто хоронил, те, кто стоял рядом, и те, кому это снилось. Один из троих соврёт. Кто именно, покажет колокол.",
         "The Cutter’s Knife": "Нож Обрезчика",
         "The very one that cut the hand into fingers. Or one of the five very ones.": "Тот самый, которым руку резали на пальцы. Или один из пяти тех самых.",
         "Every people has a knife that ‘really’ did the cutting. The true one, rumour says, is a bookmark in a certain ledger. Whoever takes it begins to feel an extra finger on the right hand.": "У каждого народа есть нож, которым резали «на самом деле». Настоящий, по слухам, служит закладкой в одной книге. Кто его берёт, начинает чувствовать на правой руке лишний палец.",

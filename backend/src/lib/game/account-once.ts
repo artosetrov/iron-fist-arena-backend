@@ -26,6 +26,8 @@ export const ACCOUNT_ONCE = {
   countedAsFriend: -1005,
   // The thing to wear in the second day's chest (day-two-gift.ts).
   dayTwoGift: -1006,
+  // The hero's glove, given back by the Thief (tavern.ts).
+  thiefGlove: -1007,
   // Starter quests (TUTORIAL_QUESTS ids).
   'quest:equip_gear': -1101,
   'quest:win_3_pvp': -1102,

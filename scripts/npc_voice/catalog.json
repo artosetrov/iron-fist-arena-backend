@@ -4248,21 +4248,21 @@
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
-  "id": "npc_cultist_3e82b449",
+  "id": "npc_cultist_4b1a7782",
   "speaker": "cultist",
-  "text": "We found it under the city. It was already there. It was already waiting.",
-  "key": "wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "text": "We did not dig it up. It already stood there. It was already waiting.",
+  "key": "wedidnotdigitupitalreadystoodthereitwasalreadywaiting",
   "source": "city",
-  "tts": "We found it under the city. It was already there. It was already waiting.",
+  "tts": "We did not dig it up. It already stood there. It was already waiting.",
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
-  "id": "npc_cultist_3e82b449_ru",
+  "id": "npc_cultist_4b1a7782_ru",
   "speaker": "cultist",
-  "text": "We found it under the city. It was already there. It was already waiting.",
-  "key": "ru:wefounditunderthecityitwasalreadythereitwasalreadywaiting",
+  "text": "We did not dig it up. It already stood there. It was already waiting.",
+  "key": "ru:wedidnotdigitupitalreadystoodthereitwasalreadywaiting",
   "source": "city:ru",
-  "tts": "Мы нашли её под городом. Она уже была там. Она уже ждала.",
+  "tts": "Мы её не откапывали. Она уже торчала здесь. Она уже ждала.",
   "voice": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
  },
  {
@@ -4750,24 +4750,6 @@
   "source": "city:ru",
   "tts": "Слышишь, внизу стучит? Не обращай внимания. Я не обращаю.",
   "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
- },
- {
-  "id": "npc_butcher_439ba53d",
-  "speaker": "butcher",
-  "text": "Buy or step aside. The meat is looking at you.",
-  "key": "buyorstepasidethemeatislookingatyou",
-  "source": "city",
-  "tts": "Buy or step aside. The meat is looking at you.",
-  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
- },
- {
-  "id": "npc_butcher_439ba53d_ru",
-  "speaker": "butcher",
-  "text": "Buy or step aside. The meat is looking at you.",
-  "key": "ru:buyorstepasidethemeatislookingatyou",
-  "source": "city:ru",
-  "tts": "Бери или отойди. Мясо на тебя смотрит.",
-  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
  },
  {
   "id": "npc_cultist_096af10d",
@@ -5364,21 +5346,21 @@
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {
-  "id": "npc_knight_d45f658d",
+  "id": "npc_knight_313aadd5",
   "speaker": "knight",
-  "text": "The bell? Let it ring. It calls everyone that.",
-  "key": "thebellletitringitcallseveryonethat",
+  "text": "The bell? Let it ring. It lights that name for everyone.",
+  "key": "thebellletitringitlightsthatnameforeveryone",
   "source": "city",
-  "tts": "The bell? Let it ring. It calls everyone that.",
+  "tts": "The bell? Let it ring. It lights that name for everyone.",
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {
-  "id": "npc_knight_d45f658d_ru",
+  "id": "npc_knight_313aadd5_ru",
   "speaker": "knight",
-  "text": "The bell? Let it ring. It calls everyone that.",
-  "key": "ru:thebellletitringitcallseveryonethat",
+  "text": "The bell? Let it ring. It lights that name for everyone.",
+  "key": "ru:thebellletitringitlightsthatnameforeveryone",
   "source": "city:ru",
-  "tts": "Колокол? Пусть звонит. Он всех так зовёт.",
+  "tts": "Колокол? Пусть звонит. Он это имя всем показывает.",
   "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
  },
  {
@@ -6523,5 +6505,1463 @@
   "source": "forge:greeting:ru",
   "tts": "Стена с ногами. Арена ломает почти всё. Тебя, думаю, не сломает.",
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_thief_1097bc8c",
+  "speaker": "thief",
+  "text": "All right, you caught me. Take it. And I had just got used to it.",
+  "key": "allrightyoucaughtmetakeitandihadjustgotusedtoit",
+  "source": "city",
+  "tts": "All right, you caught me. Take it. And I had just got used to it.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_1097bc8c_ru",
+  "speaker": "thief",
+  "text": "All right, you caught me. Take it. And I had just got used to it.",
+  "key": "ru:allrightyoucaughtmetakeitandihadjustgotusedtoit",
+  "source": "city:ru",
+  "tts": "Ладно, поймал. Забирай. А я уже к ней привык.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_2e1d4c58",
+  "speaker": "thief",
+  "text": "In the tavern. It lay on your chest. On it, not in it. I could not get in.",
+  "key": "inthetavernitlayonyourchestonitnotiniticouldnotgetin",
+  "source": "city",
+  "tts": "In the tavern. It lay on your chest. On it, not in it. I could not get in.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_2e1d4c58_ru",
+  "speaker": "thief",
+  "text": "In the tavern. It lay on your chest. On it, not in it. I could not get in.",
+  "key": "ru:inthetavernitlayonyourchestonitnotiniticouldnotgetin",
+  "source": "city:ru",
+  "tts": "В таверне. Лежала на твоём сундуке. На нём, а не в нём. Внутрь я не попал.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_ae7c221e",
+  "speaker": "thief",
+  "text": "Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+  "key": "upstairsonthelefttheroomisyoursgrotmundkeepsthekey",
+  "source": "city",
+  "tts": "Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_ae7c221e_ru",
+  "speaker": "thief",
+  "text": "Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+  "key": "ru:upstairsonthelefttheroomisyoursgrotmundkeepsthekey",
+  "source": "city:ru",
+  "tts": "Наверху, слева. Комната твоя. Ключ у Гротмунда.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_0e3606a6",
+  "speaker": "thief",
+  "text": "Keep your things there. It is a good lock. I tried it three times.",
+  "key": "keepyourthingsthereitisagoodlockitrieditthreetimes",
+  "source": "city",
+  "tts": "Keep your things there. It is a good lock. I tried it three times.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_0e3606a6_ru",
+  "speaker": "thief",
+  "text": "Keep your things there. It is a good lock. I tried it three times.",
+  "key": "ru:keepyourthingsthereitisagoodlockitrieditthreetimes",
+  "source": "city:ru",
+  "tts": "Держи вещи там. Замок хороший. Я проверял трижды.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_9c54a518",
+  "speaker": "thief",
+  "text": "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon.",
+  "key": "thisbagnotminethatisminethegloveigavebackthatmakestwothingsinmylifethefirstwasaspoon",
+  "source": "city",
+  "tts": "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_9c54a518_ru",
+  "speaker": "thief",
+  "text": "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon.",
+  "key": "ru:thisbagnotminethatisminethegloveigavebackthatmakestwothingsinmylifethefirstwasaspoon",
+  "source": "city:ru",
+  "tts": "Мешок? Не мой. То есть мой. Перчатку я отдал. Это вторая вещь, которую я вернул. Первая была ложка.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_butcher_5e845b86",
+  "speaker": "butcher",
+  "text": "Buy or move along. Stand here long enough and I will weigh you too.",
+  "key": "buyormovealongstandherelongenoughandiwillweighyoutoo",
+  "source": "city",
+  "tts": "Buy or move along. Stand here long enough and I will weigh you too.",
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+ },
+ {
+  "id": "npc_butcher_5e845b86_ru",
+  "speaker": "butcher",
+  "text": "Buy or move along. Stand here long enough and I will weigh you too.",
+  "key": "ru:buyormovealongstandherelongenoughandiwillweighyoutoo",
+  "source": "city:ru",
+  "tts": "Бери или проходи. Будешь долго стоять, я и тебя взвешу.",
+  "voice": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+ },
+ {
+  "id": "npc_narrator_6ed26c46",
+  "speaker": "narrator",
+  "text": "They drink from the ditch under the arena. So they are blue. So they do not die.",
+  "key": "theydrinkfromtheditchunderthearenasotheyarebluesotheydonotdie",
+  "source": "world",
+  "tts": "They drink from the ditch under the arena. So they are blue. So they do not die.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6ed26c46_ru",
+  "speaker": "narrator",
+  "text": "They drink from the ditch under the arena. So they are blue. So they do not die.",
+  "key": "ru:theydrinkfromtheditchunderthearenasotheyarebluesotheydonotdie",
+  "source": "world:ru",
+  "tts": "Пьют из рва под ареной. Поэтому синие. Поэтому не дохнут.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3cc82739",
+  "speaker": "narrator",
+  "text": "They leave people alone. They wait for people to do it themselves.",
+  "key": "theyleavepeoplealonetheywaitforpeopletodoitthemselves",
+  "source": "world",
+  "tts": "They leave people alone. They wait for people to do it themselves.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3cc82739_ru",
+  "speaker": "narrator",
+  "text": "They leave people alone. They wait for people to do it themselves.",
+  "key": "ru:theyleavepeoplealonetheywaitforpeopletodoitthemselves",
+  "source": "world:ru",
+  "tts": "Людей не трогают. Ждут, пока люди сами друг друга.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_282fb6f1",
+  "speaker": "narrator",
+  "text": "They follow the king's barrel all the way to the pass. Once a week it leaks.",
+  "key": "theyfollowthekingsbarrelallthewaytothepassonceaweekitleaks",
+  "source": "world",
+  "tts": "They follow the king's barrel all the way to the pass. Once a week it leaks.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_282fb6f1_ru",
+  "speaker": "narrator",
+  "text": "They follow the king's barrel all the way to the pass. Once a week it leaks.",
+  "key": "ru:theyfollowthekingsbarrelallthewaytothepassonceaweekitleaks",
+  "source": "world:ru",
+  "tts": "За королевской бочкой идут до самого перевала. Раз в неделю она подтекает.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_226156be",
+  "speaker": "narrator",
+  "text": "Buried. Dug itself out. Does not write to its owner.",
+  "key": "burieddugitselfoutdoesnotwritetoitsowner",
+  "source": "world",
+  "tts": "Buried. Dug itself out. Does not write to its owner.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_226156be_ru",
+  "speaker": "narrator",
+  "text": "Buried. Dug itself out. Does not write to its owner.",
+  "key": "ru:burieddugitselfoutdoesnotwritetoitsowner",
+  "source": "world:ru",
+  "tts": "Похоронена. Выкопалась. Хозяину не пишет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_61d616bc",
+  "speaker": "narrator",
+  "text": "Osric would not walk onto the sand for a year. Now it walks out for both of them.",
+  "key": "osricwouldnotwalkontothesandforayearnowitwalksoutforbothofthem",
+  "source": "world",
+  "tts": "Osric would not walk onto the sand for a year. Now it walks out for both of them.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_61d616bc_ru",
+  "speaker": "narrator",
+  "text": "Osric would not walk onto the sand for a year. Now it walks out for both of them.",
+  "key": "ru:osricwouldnotwalkontothesandforayearnowitwalksoutforbothofthem",
+  "source": "world:ru",
+  "tts": "Осрик год не выходил на песок. Она теперь выходит за двоих.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_87659145",
+  "speaker": "narrator",
+  "text": "It kicked you. That means it likes you.",
+  "key": "itkickedyouthatmeansitlikesyou",
+  "source": "world",
+  "tts": "It kicked you. That means it likes you.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_87659145_ru",
+  "speaker": "narrator",
+  "text": "It kicked you. That means it likes you.",
+  "key": "ru:itkickedyouthatmeansitlikesyou",
+  "source": "world:ru",
+  "tts": "Пнула. Значит, признала.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a2768db1",
+  "speaker": "narrator",
+  "text": "His grave flooded. He is looking for a drier one. He brings the slab: the bill is on it.",
+  "key": "hisgravefloodedheislookingforadrieronehebringstheslabthebillisonit",
+  "source": "world",
+  "tts": "His grave flooded. He is looking for a drier one. He brings the slab: the bill is on it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a2768db1_ru",
+  "speaker": "narrator",
+  "text": "His grave flooded. He is looking for a drier one. He brings the slab: the bill is on it.",
+  "key": "ru:hisgravefloodedheislookingforadrieronehebringstheslabthebillisonit",
+  "source": "world:ru",
+  "tts": "Могилу залило. Ищет, где посуше. Плиту носит с собой: на ней счёт.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_4eddd7dd",
+  "speaker": "narrator",
+  "text": "At every hole he asks politely: “Is this one taken?”",
+  "key": "ateveryholeheaskspolitelyisthisonetaken",
+  "source": "world",
+  "tts": "At every hole he asks politely: “Is this one taken?”",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_4eddd7dd_ru",
+  "speaker": "narrator",
+  "text": "At every hole he asks politely: “Is this one taken?”",
+  "key": "ru:ateveryholeheaskspolitelyisthisonetaken",
+  "source": "world:ru",
+  "tts": "Про каждую яму вежливо спрашивает: «Здесь занято?»",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_9ddaf714",
+  "speaker": "narrator",
+  "text": "He lay down twice. Both times he was on top again by morning. He took it personally.",
+  "key": "helaydowntwicebothtimeshewasontopagainbymorninghetookitpersonally",
+  "source": "world",
+  "tts": "He lay down twice. Both times he was on top again by morning. He took it personally.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_9ddaf714_ru",
+  "speaker": "narrator",
+  "text": "He lay down twice. Both times he was on top again by morning. He took it personally.",
+  "key": "ru:helaydowntwicebothtimeshewasontopagainbymorninghetookitpersonally",
+  "source": "world:ru",
+  "tts": "Ложился дважды. К утру оба раза оказывался сверху. Обиделся.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7aab9bfd",
+  "speaker": "narrator",
+  "text": "The beastfolk lost this forest, but it never stopped listening. This one watches, too.",
+  "key": "thebeastfolklostthisforestbutitneverstoppedlisteningthisonewatchestoo",
+  "source": "world",
+  "tts": "The beastfolk lost this forest, but it never stopped listening. This one watches, too.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7aab9bfd_ru",
+  "speaker": "narrator",
+  "text": "The beastfolk lost this forest, but it never stopped listening. This one watches, too.",
+  "key": "ru:thebeastfolklostthisforestbutitneverstoppedlisteningthisonewatchestoo",
+  "source": "world:ru",
+  "tts": "Лес зверолюды проиграли, но слушать он не перестал. Эта ещё и смотрит.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1be52428",
+  "speaker": "narrator",
+  "text": "It does not chew the coin. It holds it until somebody puts a hand in.",
+  "key": "itdoesnotchewthecoinitholdsituntilsomebodyputsahandin",
+  "source": "world",
+  "tts": "It does not chew the coin. It holds it until somebody puts a hand in.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1be52428_ru",
+  "speaker": "narrator",
+  "text": "It does not chew the coin. It holds it until somebody puts a hand in.",
+  "key": "ru:itdoesnotchewthecoinitholdsituntilsomebodyputsahandin",
+  "source": "world:ru",
+  "tts": "Монету не жуёт. Держит, пока кто-нибудь не сунет руку.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_9f10d8af",
+  "speaker": "narrator",
+  "text": "It has followed you since the pines. It pretends it has always been lying here.",
+  "key": "ithasfollowedyousincethepinesitpretendsithasalwaysbeenlyinghere",
+  "source": "world",
+  "tts": "It has followed you since the pines. It pretends it has always been lying here.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_9f10d8af_ru",
+  "speaker": "narrator",
+  "text": "It has followed you since the pines. It pretends it has always been lying here.",
+  "key": "ru:ithasfollowedyousincethepinesitpretendsithasalwaysbeenlyinghere",
+  "source": "world:ru",
+  "tts": "Шла за тобой от самых сосен. Делает вид, что всегда тут лежала.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_b873b35b",
+  "speaker": "narrator",
+  "text": "The shift is not over. So they were told. Then there was nobody left to tell them.",
+  "key": "theshiftisnotoversotheyweretoldthentherewasnobodylefttotellthem",
+  "source": "world",
+  "tts": "The shift is not over. So they were told. Then there was nobody left to tell them.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_b873b35b_ru",
+  "speaker": "narrator",
+  "text": "The shift is not over. So they were told. Then there was nobody left to tell them.",
+  "key": "ru:theshiftisnotoversotheyweretoldthentherewasnobodylefttotellthem",
+  "source": "world:ru",
+  "tts": "Смена не кончена. Им так сказали. Потом говорить стало некому.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a605ab7",
+  "speaker": "narrator",
+  "text": "You have been counted. It did not add up. You have been counted again.",
+  "key": "youhavebeencounteditdidnotaddupyouhavebeencountedagain",
+  "source": "world",
+  "tts": "You have been counted. It did not add up. You have been counted again.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a605ab7_ru",
+  "speaker": "narrator",
+  "text": "You have been counted. It did not add up. You have been counted again.",
+  "key": "ru:youhavebeencounteditdidnotaddupyouhavebeencountedagain",
+  "source": "world:ru",
+  "tts": "Тебя пересчитали. Не сошлось. Пересчитали ещё раз.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_031c0122",
+  "speaker": "narrator",
+  "text": "The lantern went out twenty years ago. Nobody noticed.",
+  "key": "thelanternwentouttwentyyearsagonobodynoticed",
+  "source": "world",
+  "tts": "The lantern went out twenty years ago. Nobody noticed.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_031c0122_ru",
+  "speaker": "narrator",
+  "text": "The lantern went out twenty years ago. Nobody noticed.",
+  "key": "ru:thelanternwentouttwentyyearsagonobodynoticed",
+  "source": "world:ru",
+  "tts": "Фонарь не горит лет двадцать. Никто не заметил.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a7241705",
+  "speaker": "narrator",
+  "text": "They are going to bow to the sword of the Remembering. He never had a sword. There is nobody to tell them.",
+  "key": "theyaregoingtobowtotheswordoftherememberingheneverhadaswordthereisnobodytotellthem",
+  "source": "world",
+  "tts": "They are going to bow to the sword of the Remembering. He never had a sword. There is nobody to tell them.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_a7241705_ru",
+  "speaker": "narrator",
+  "text": "They are going to bow to the sword of the Remembering. He never had a sword. There is nobody to tell them.",
+  "key": "ru:theyaregoingtobowtotheswordoftherememberingheneverhadaswordthereisnobodytotellthem",
+  "source": "world:ru",
+  "tts": "Идут кланяться мечу Помнящего. Меча у него никогда не было. Сказать им некому.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7f2acbf4",
+  "speaker": "narrator",
+  "text": "They bow to the sword. They bow to the barrel. They bow to you, to be safe.",
+  "key": "theybowtotheswordtheybowtothebarreltheybowtoyoutobesafe",
+  "source": "world",
+  "tts": "They bow to the sword. They bow to the barrel. They bow to you, to be safe.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7f2acbf4_ru",
+  "speaker": "narrator",
+  "text": "They bow to the sword. They bow to the barrel. They bow to you, to be safe.",
+  "key": "ru:theybowtotheswordtheybowtothebarreltheybowtoyoutobesafe",
+  "source": "world:ru",
+  "tts": "Кланяются мечу. Кланяются бочке. Тебе тоже, на всякий случай.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_8df14e22",
+  "speaker": "narrator",
+  "text": "All three are missing a little finger. You do not ask a pilgrim about that.",
+  "key": "allthreearemissingalittlefingeryoudonotaskapilgrimaboutthat",
+  "source": "world",
+  "tts": "All three are missing a little finger. You do not ask a pilgrim about that.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_8df14e22_ru",
+  "speaker": "narrator",
+  "text": "All three are missing a little finger. You do not ask a pilgrim about that.",
+  "key": "ru:allthreearemissingalittlefingeryoudonotaskapilgrimaboutthat",
+  "source": "world:ru",
+  "tts": "У всех троих нет мизинца. Паломников про это не спрашивают.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_48cc498c",
+  "speaker": "narrator",
+  "text": "The Reckoners left. The beetle goes on counting. Right now it is counting you.",
+  "key": "thereckonersleftthebeetlegoesoncountingrightnowitiscountingyou",
+  "source": "world",
+  "tts": "The Reckoners left. The beetle goes on counting. Right now it is counting you.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_48cc498c_ru",
+  "speaker": "narrator",
+  "text": "The Reckoners left. The beetle goes on counting. Right now it is counting you.",
+  "key": "ru:thereckonersleftthebeetlegoesoncountingrightnowitiscountingyou",
+  "source": "world:ru",
+  "tts": "Счетоводы ушли. Жук считает дальше. Сейчас он считает тебя.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_46b795b9",
+  "speaker": "narrator",
+  "text": "It wrote you down. It thought. It crossed you out.",
+  "key": "itwroteyoudownitthoughtitcrossedyouout",
+  "source": "world",
+  "tts": "It wrote you down. It thought. It crossed you out.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_46b795b9_ru",
+  "speaker": "narrator",
+  "text": "It wrote you down. It thought. It crossed you out.",
+  "key": "ru:itwroteyoudownitthoughtitcrossedyouout",
+  "source": "world:ru",
+  "tts": "Записал. Подумал. Зачеркнул.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5c52ac0a",
+  "speaker": "narrator",
+  "text": "There is a coin in its belly. The ledger says there is not.",
+  "key": "thereisacoininitsbellytheledgersaysthereisnot",
+  "source": "world",
+  "tts": "There is a coin in its belly. The ledger says there is not.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5c52ac0a_ru",
+  "speaker": "narrator",
+  "text": "There is a coin in its belly. The ledger says there is not.",
+  "key": "ru:thereisacoininitsbellytheledgersaysthereisnot",
+  "source": "world:ru",
+  "tts": "В брюхе монета. По ведомости её нет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a1c80b7",
+  "speaker": "narrator",
+  "text": "He refused to fight. The king did not like that. The ice did.",
+  "key": "herefusedtofightthekingdidnotlikethattheicedid",
+  "source": "world",
+  "tts": "He refused to fight. The king did not like that. The ice did.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a1c80b7_ru",
+  "speaker": "narrator",
+  "text": "He refused to fight. The king did not like that. The ice did.",
+  "key": "ru:herefusedtofightthekingdidnotlikethattheicedid",
+  "source": "world:ru",
+  "tts": "Отказался драться. Короля это не устроило. Лёд устроило.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_ca1cea4f",
+  "speaker": "narrator",
+  "text": "He has walked eleven steps. This winter's record.",
+  "key": "hehaswalkedelevenstepsthiswintersrecord",
+  "source": "world",
+  "tts": "He has walked eleven steps. This winter's record.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_ca1cea4f_ru",
+  "speaker": "narrator",
+  "text": "He has walked eleven steps. This winter's record.",
+  "key": "ru:hehaswalkedelevenstepsthiswintersrecord",
+  "source": "world:ru",
+  "tts": "Прошёл одиннадцать шагов. Рекорд этой зимы.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_666f627a",
+  "speaker": "narrator",
+  "text": "Touch him and he freezes back. It is quieter in there.",
+  "key": "touchhimandhefreezesbackitisquieterinthere",
+  "source": "world",
+  "tts": "Touch him and he freezes back. It is quieter in there.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_666f627a_ru",
+  "speaker": "narrator",
+  "text": "Touch him and he freezes back. It is quieter in there.",
+  "key": "ru:touchhimandhefreezesbackitisquieterinthere",
+  "source": "world:ru",
+  "tts": "Тронешь, и он замёрзнет обратно. Там спокойнее.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c6eb8957",
+  "speaker": "narrator",
+  "text": "A skull off Edric's ship. The gold tooth is his, the lodger is new.",
+  "key": "askulloffedricsshipthegoldtoothishisthelodgerisnew",
+  "source": "world",
+  "tts": "A skull off Edric's ship. The gold tooth is his, the lodger is new.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c6eb8957_ru",
+  "speaker": "narrator",
+  "text": "A skull off Edric's ship. The gold tooth is his, the lodger is new.",
+  "key": "ru:askulloffedricsshipthegoldtoothishisthelodgerisnew",
+  "source": "world:ru",
+  "tts": "Череп с корабля Эдрика. Зуб золотой, жилец новый.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_623c4596",
+  "speaker": "narrator",
+  "text": "Knock. It will pretend nobody is home.",
+  "key": "knockitwillpretendnobodyishome",
+  "source": "world",
+  "tts": "Knock. It will pretend nobody is home.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_623c4596_ru",
+  "speaker": "narrator",
+  "text": "Knock. It will pretend nobody is home.",
+  "key": "ru:knockitwillpretendnobodyishome",
+  "source": "world:ru",
+  "tts": "Постучи. Он сделает вид, что никого нет.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_faae5b51",
+  "speaker": "narrator",
+  "text": "The last lodger did not mind the tide either.",
+  "key": "thelastlodgerdidnotmindthetideeither",
+  "source": "world",
+  "tts": "The last lodger did not mind the tide either.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_faae5b51_ru",
+  "speaker": "narrator",
+  "text": "The last lodger did not mind the tide either.",
+  "key": "ru:thelastlodgerdidnotmindthetideeither",
+  "source": "world:ru",
+  "tts": "Прошлый жилец тоже считал, что прилив ему не помеха.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5473c6af",
+  "speaker": "narrator",
+  "text": "It is going where you are going. A little sooner.",
+  "key": "itisgoingwhereyouaregoingalittlesooner",
+  "source": "world",
+  "tts": "It is going where you are going. A little sooner.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5473c6af_ru",
+  "speaker": "narrator",
+  "text": "It is going where you are going. A little sooner.",
+  "key": "ru:itisgoingwhereyouaregoingalittlesooner",
+  "source": "world:ru",
+  "tts": "Идёт туда же, куда ты. Чуть раньше.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_b6b45189",
+  "speaker": "narrator",
+  "text": "It did what you did. Then it did something you have not done yet.",
+  "key": "itdidwhatyoudidthenitdidsomethingyouhavenotdoneyet",
+  "source": "world",
+  "tts": "It did what you did. Then it did something you have not done yet.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_b6b45189_ru",
+  "speaker": "narrator",
+  "text": "It did what you did. Then it did something you have not done yet.",
+  "key": "ru:itdidwhatyoudidthenitdidsomethingyouhavenotdoneyet",
+  "source": "world:ru",
+  "tts": "Повторил за тобой. Потом сделал то, чего ты ещё не делал.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_8bb0738f",
+  "speaker": "narrator",
+  "text": "It will strike where you strike. So think about where.",
+  "key": "itwillstrikewhereyoustrikesothinkaboutwhere",
+  "source": "world",
+  "tts": "It will strike where you strike. So think about where.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_8bb0738f_ru",
+  "speaker": "narrator",
+  "text": "It will strike where you strike. So think about where.",
+  "key": "ru:itwillstrikewhereyoustrikesothinkaboutwhere",
+  "source": "world:ru",
+  "tts": "Ударит туда же, куда и ты. Так что подумай куда.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2ac1764b",
+  "speaker": "narrator",
+  "text": "Water from beyond the pass. No blue in it. A mug costs as much as your helmet, head included.",
+  "key": "waterfrombeyondthepassnoblueinitamugcostsasmuchasyourhelmetheadincluded",
+  "source": "world",
+  "tts": "Water from beyond the pass. No blue in it. A mug costs as much as your helmet, head included.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2ac1764b_ru",
+  "speaker": "narrator",
+  "text": "Water from beyond the pass. No blue in it. A mug costs as much as your helmet, head included.",
+  "key": "ru:waterfrombeyondthepassnoblueinitamugcostsasmuchasyourhelmetheadincluded",
+  "source": "world:ru",
+  "tts": "Вода из-за перевала. Чистая, без синей крови. Кружка стоит как твой шлем, вместе с головой.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_85dd8e2d",
+  "speaker": "narrator",
+  "text": "“Step away from the barrel. You glow.”",
+  "key": "stepawayfromthebarrelyouglow",
+  "source": "world",
+  "tts": "“Step away from the barrel. You glow.”",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_85dd8e2d_ru",
+  "speaker": "narrator",
+  "text": "“Step away from the barrel. You glow.”",
+  "key": "ru:stepawayfromthebarrelyouglow",
+  "source": "world:ru",
+  "tts": "«Отойди от бочки. Ты светишься».",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7ac0bf96",
+  "speaker": "narrator",
+  "text": "The boot on the axle belonged to somebody who asked for a sip.",
+  "key": "thebootontheaxlebelongedtosomebodywhoaskedforasip",
+  "source": "world",
+  "tts": "The boot on the axle belonged to somebody who asked for a sip.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7ac0bf96_ru",
+  "speaker": "narrator",
+  "text": "The boot on the axle belonged to somebody who asked for a sip.",
+  "key": "ru:thebootontheaxlebelongedtosomebodywhoaskedforasip",
+  "source": "world:ru",
+  "tts": "Ботинок на оси остался от того, кто попросил глоток.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d0d96fe3",
+  "speaker": "narrator",
+  "text": "The carver has been cutting one bone for forty years. Nobody was hired to sweep up.",
+  "key": "thecarverhasbeencuttingoneboneforfortyyearsnobodywashiredtosweepup",
+  "source": "world",
+  "tts": "The carver has been cutting one bone for forty years. Nobody was hired to sweep up.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d0d96fe3_ru",
+  "speaker": "narrator",
+  "text": "The carver has been cutting one bone for forty years. Nobody was hired to sweep up.",
+  "key": "ru:thecarverhasbeencuttingoneboneforfortyyearsnobodywashiredtosweepup",
+  "source": "world:ru",
+  "tts": "Резчик сорок лет режет одну кость. Подметать за ним никого не наняли.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6d2fdb55",
+  "speaker": "narrator",
+  "text": "They fell apart. They will pull themselves together. There is always one piece left over.",
+  "key": "theyfellaparttheywillpullthemselvestogetherthereisalwaysonepieceleftover",
+  "source": "world",
+  "tts": "They fell apart. They will pull themselves together. There is always one piece left over.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6d2fdb55_ru",
+  "speaker": "narrator",
+  "text": "They fell apart. They will pull themselves together. There is always one piece left over.",
+  "key": "ru:theyfellaparttheywillpullthemselvestogetherthereisalwaysonepieceleftover",
+  "source": "world:ru",
+  "tts": "Развалились. Сейчас соберутся. Одна деталь всегда лишняя.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d1fb31e2",
+  "speaker": "narrator",
+  "text": "They run in circles. The bone still remembers it was a hand.",
+  "key": "theyrunincirclesthebonestillremembersitwasahand",
+  "source": "world",
+  "tts": "They run in circles. The bone still remembers it was a hand.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d1fb31e2_ru",
+  "speaker": "narrator",
+  "text": "They run in circles. The bone still remembers it was a hand.",
+  "key": "ru:theyrunincirclesthebonestillremembersitwasahand",
+  "source": "world:ru",
+  "tts": "Бегают кругами. Кость ещё помнит, что была рукой.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3435b608",
+  "speaker": "narrator",
+  "text": "Sailors steered by it. Then it opened its eyes.",
+  "key": "sailorssteeredbyitthenitopeneditseyes",
+  "source": "world",
+  "tts": "Sailors steered by it. Then it opened its eyes.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3435b608_ru",
+  "speaker": "narrator",
+  "text": "Sailors steered by it. Then it opened its eyes.",
+  "key": "ru:sailorssteeredbyitthenitopeneditseyes",
+  "source": "world:ru",
+  "tts": "Моряки сверяли по ней курс. Потом она открыла глаза.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_171cb33b",
+  "speaker": "narrator",
+  "text": "Rocks do not blink. You are asked not to call this one a rock.",
+  "key": "rocksdonotblinkyouareaskednottocallthisonearock",
+  "source": "world",
+  "tts": "Rocks do not blink. You are asked not to call this one a rock.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_171cb33b_ru",
+  "speaker": "narrator",
+  "text": "Rocks do not blink. You are asked not to call this one a rock.",
+  "key": "ru:rocksdonotblinkyouareaskednottocallthisonearock",
+  "source": "world:ru",
+  "tts": "Скалы не моргают. Эту просят не называть скалой.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_02686cec",
+  "speaker": "narrator",
+  "text": "Ulghara knows what it is. Ulghara is not telling.",
+  "key": "ulgharaknowswhatitisulgharaisnottelling",
+  "source": "world",
+  "tts": "Ulghara knows what it is. Ulghara is not telling.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_02686cec_ru",
+  "speaker": "narrator",
+  "text": "Ulghara knows what it is. Ulghara is not telling.",
+  "key": "ru:ulgharaknowswhatitisulgharaisnottelling",
+  "source": "world:ru",
+  "tts": "Что она такое, знает Ульгара. Ульгара молчит.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6746486b",
+  "speaker": "narrator",
+  "text": "They circle over whoever will lie down soon. They have circled over the Colossus for a long time.",
+  "key": "theycircleoverwhoeverwillliedownsoontheyhavecircledoverthecolossusforalongtime",
+  "source": "world",
+  "tts": "They circle over whoever will lie down soon. They have circled over the Colossus for a long time.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6746486b_ru",
+  "speaker": "narrator",
+  "text": "They circle over whoever will lie down soon. They have circled over the Colossus for a long time.",
+  "key": "ru:theycircleoverwhoeverwillliedownsoontheyhavecircledoverthecolossusforalongtime",
+  "source": "world:ru",
+  "tts": "Кружат над тем, кто скоро ляжет. Над Колоссом кружат давно.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7956ad4b",
+  "speaker": "narrator",
+  "text": "They do not eat coins. They take them to somebody who counts.",
+  "key": "theydonoteatcoinstheytakethemtosomebodywhocounts",
+  "source": "world",
+  "tts": "They do not eat coins. They take them to somebody who counts.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7956ad4b_ru",
+  "speaker": "narrator",
+  "text": "They do not eat coins. They take them to somebody who counts.",
+  "key": "ru:theydonoteatcoinstheytakethemtosomebodywhocounts",
+  "source": "world:ru",
+  "tts": "Монеты не едят. Носят тому, кто их пересчитает.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fa03c540",
+  "speaker": "narrator",
+  "text": "One dropped something. The others acted as if they had never met.",
+  "key": "onedroppedsomethingtheothersactedasiftheyhadnevermet",
+  "source": "world",
+  "tts": "One dropped something. The others acted as if they had never met.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_fa03c540_ru",
+  "speaker": "narrator",
+  "text": "One dropped something. The others acted as if they had never met.",
+  "key": "ru:onedroppedsomethingtheothersactedasiftheyhadnevermet",
+  "source": "world:ru",
+  "tts": "Одна обронила. Остальные сделали вид, что не с ней.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a0d148b",
+  "speaker": "narrator",
+  "text": "They dug him in shallow. He will not lie still, but he gives honest change.",
+  "key": "theydughiminshallowhewillnotliestillbuthegiveshonestchange",
+  "source": "world",
+  "tts": "They dug him in shallow. He will not lie still, but he gives honest change.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a0d148b_ru",
+  "speaker": "narrator",
+  "text": "They dug him in shallow. He will not lie still, but he gives honest change.",
+  "key": "ru:theydughiminshallowhewillnotliestillbuthegiveshonestchange",
+  "source": "world:ru",
+  "tts": "Зарыли мелко. Лежать не хочет, но сдачу отдаёт честно.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_346a91dd",
+  "speaker": "narrator",
+  "text": "The fist held on for forty years. It let go for you. Do not flatter yourself.",
+  "key": "thefistheldonforfortyyearsitletgoforyoudonotflatteryourself",
+  "source": "world",
+  "tts": "The fist held on for forty years. It let go for you. Do not flatter yourself.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_346a91dd_ru",
+  "speaker": "narrator",
+  "text": "The fist held on for forty years. It let go for you. Do not flatter yourself.",
+  "key": "ru:thefistheldonforfortyyearsitletgoforyoudonotflatteryourself",
+  "source": "world:ru",
+  "tts": "Кулак держал сорок лет. Тебе разжал. Не обольщайся.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5121da78",
+  "speaker": "narrator",
+  "text": "Mort did say: bury it shallow and it is on top by morning.",
+  "key": "mortdidsayburyitshallowanditisontopbymorning",
+  "source": "world",
+  "tts": "Mort did say: bury it shallow and it is on top by morning.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_5121da78_ru",
+  "speaker": "narrator",
+  "text": "Mort did say: bury it shallow and it is on top by morning.",
+  "key": "ru:mortdidsayburyitshallowanditisontopbymorning",
+  "source": "world:ru",
+  "tts": "Морт говорил: мелко зароешь, к утру сверху.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_94b68934",
+  "speaker": "narrator",
+  "text": "He made it. Most of him.",
+  "key": "hemadeitmostofhim",
+  "source": "world",
+  "tts": "He made it. Most of him.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_94b68934_ru",
+  "speaker": "narrator",
+  "text": "He made it. Most of him.",
+  "key": "ru:hemadeitmostofhim",
+  "source": "world:ru",
+  "tts": "Дошёл. Почти весь.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1986dadc",
+  "speaker": "narrator",
+  "text": "You touched him and he crumbled. Coins do not crumble.",
+  "key": "youtouchedhimandhecrumbledcoinsdonotcrumble",
+  "source": "world",
+  "tts": "You touched him and he crumbled. Coins do not crumble.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1986dadc_ru",
+  "speaker": "narrator",
+  "text": "You touched him and he crumbled. Coins do not crumble.",
+  "key": "ru:youtouchedhimandhecrumbledcoinsdonotcrumble",
+  "source": "world:ru",
+  "tts": "Тронул, и он осыпался. Монеты не осыпаются.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1023a780",
+  "speaker": "narrator",
+  "text": "Light as a wasps' nest. The wasps, by the way, are alive.",
+  "key": "lightasawaspsnestthewaspsbythewayarealive",
+  "source": "world",
+  "tts": "Light as a wasps' nest. The wasps, by the way, are alive.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1023a780_ru",
+  "speaker": "narrator",
+  "text": "Light as a wasps' nest. The wasps, by the way, are alive.",
+  "key": "ru:lightasawaspsnestthewaspsbythewayarealive",
+  "source": "world:ru",
+  "tts": "Лёгкий, как осиное гнездо. Осы, к слову, живы.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_900f7785",
+  "speaker": "narrator",
+  "text": "Gretta has not been here yet. You are first. It is not theft. It is order.",
+  "key": "grettahasnotbeenhereyetyouarefirstitisnottheftitisorder",
+  "source": "world",
+  "tts": "Gretta has not been here yet. You are first. It is not theft. It is order.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_900f7785_ru",
+  "speaker": "narrator",
+  "text": "Gretta has not been here yet. You are first. It is not theft. It is order.",
+  "key": "ru:grettahasnotbeenhereyetyouarefirstitisnottheftitisorder",
+  "source": "world:ru",
+  "tts": "Гретта сюда ещё не дошла. Ты первый. Это не воровство. Это порядок.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a9203f8",
+  "speaker": "narrator",
+  "text": "Bread, a boot, a purse. The other boot left with its owner.",
+  "key": "breadabootapursetheotherbootleftwithitsowner",
+  "source": "world",
+  "tts": "Bread, a boot, a purse. The other boot left with its owner.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_3a9203f8_ru",
+  "speaker": "narrator",
+  "text": "Bread, a boot, a purse. The other boot left with its owner.",
+  "key": "ru:breadabootapursetheotherbootleftwithitsowner",
+  "source": "world:ru",
+  "tts": "Хлеб, сапог, кошель. Второй сапог ушёл с хозяином.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c091ee7d",
+  "speaker": "narrator",
+  "text": "He meant to be back for supper. Supper is still here.",
+  "key": "hemeanttobebackforsuppersupperisstillhere",
+  "source": "world",
+  "tts": "He meant to be back for supper. Supper is still here.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c091ee7d_ru",
+  "speaker": "narrator",
+  "text": "He meant to be back for supper. Supper is still here.",
+  "key": "ru:hemeanttobebackforsuppersupperisstillhere",
+  "source": "world:ru",
+  "tts": "Собирался вернуться к ужину. Ужин ещё тут.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_90a03a41",
+  "speaker": "narrator",
+  "text": "The Cutters bring one little finger a year. Somebody forgot to take his ring off.",
+  "key": "thecuttersbringonelittlefingerayearsomebodyforgottotakehisringoff",
+  "source": "world",
+  "tts": "The Cutters bring one little finger a year. Somebody forgot to take his ring off.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_90a03a41_ru",
+  "speaker": "narrator",
+  "text": "The Cutters bring one little finger a year. Somebody forgot to take his ring off.",
+  "key": "ru:thecuttersbringonelittlefingerayearsomebodyforgottotakehisringoff",
+  "source": "world:ru",
+  "tts": "Обрезчики носят сюда по мизинцу в год. Кольцо кто-то снять забыл.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_150eb44c",
+  "speaker": "narrator",
+  "text": "Full. It was a good year.",
+  "key": "fullitwasagoodyear",
+  "source": "world",
+  "tts": "Full. It was a good year.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_150eb44c_ru",
+  "speaker": "narrator",
+  "text": "Full. It was a good year.",
+  "key": "ru:fullitwasagoodyear",
+  "source": "world:ru",
+  "tts": "Полный. Хороший был год.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c60a6aa0",
+  "speaker": "narrator",
+  "text": "The fingers are not yours. The ring is now.",
+  "key": "thefingersarenotyourstheringisnow",
+  "source": "world",
+  "tts": "The fingers are not yours. The ring is now.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_c60a6aa0_ru",
+  "speaker": "narrator",
+  "text": "The fingers are not yours. The ring is now.",
+  "key": "ru:thefingersarenotyourstheringisnow",
+  "source": "world:ru",
+  "tts": "Пальцы не твои. Кольцо теперь твоё.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_89c3e38c",
+  "speaker": "narrator",
+  "text": "The crow has gone to complain. A stone, a tooth and a key. The key is not yours. Not yet.",
+  "key": "thecrowhasgonetocomplainastoneatoothandakeythekeyisnotyoursnotyet",
+  "source": "world",
+  "tts": "The crow has gone to complain. A stone, a tooth and a key. The key is not yours. Not yet.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_89c3e38c_ru",
+  "speaker": "narrator",
+  "text": "The crow has gone to complain. A stone, a tooth and a key. The key is not yours. Not yet.",
+  "key": "ru:thecrowhasgonetocomplainastoneatoothandakeythekeyisnotyoursnotyet",
+  "source": "world:ru",
+  "tts": "Ворона улетела жаловаться. Камень, зуб и ключ. Ключ не твой. Пока.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a5c2e9b",
+  "speaker": "narrator",
+  "text": "She saved up for this all her life. It took you one touch.",
+  "key": "shesavedupforthisallherlifeittookyouonetouch",
+  "source": "world",
+  "tts": "She saved up for this all her life. It took you one touch.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2a5c2e9b_ru",
+  "speaker": "narrator",
+  "text": "She saved up for this all her life. It took you one touch.",
+  "key": "ru:shesavedupforthisallherlifeittookyouonetouch",
+  "source": "world:ru",
+  "tts": "Она копила это всю жизнь. Ты справился за одно касание.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_4854687b",
+  "speaker": "narrator",
+  "text": "Leave the tooth. It is dear to somebody.",
+  "key": "leavethetoothitisdeartosomebody",
+  "source": "world",
+  "tts": "Leave the tooth. It is dear to somebody.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_4854687b_ru",
+  "speaker": "narrator",
+  "text": "Leave the tooth. It is dear to somebody.",
+  "key": "ru:leavethetoothitisdeartosomebody",
+  "source": "world:ru",
+  "tts": "Зуб оставь. Он кому-то дорог.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_262e725c",
+  "speaker": "narrator",
+  "text": "He asked for one thing: to open his fist. It is open.",
+  "key": "heaskedforonethingtoopenhisfistitisopen",
+  "source": "world",
+  "tts": "He asked for one thing: to open his fist. It is open.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_262e725c_ru",
+  "speaker": "narrator",
+  "text": "He asked for one thing: to open his fist. It is open.",
+  "key": "ru:heaskedforonethingtoopenhisfistitisopen",
+  "source": "world:ru",
+  "tts": "Просил об одном: разжать ему кулак. Разжали.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1222dcd2",
+  "speaker": "narrator",
+  "text": "The hand is blue, the stone is violet, and Iskarn has it all written down.",
+  "key": "thehandisbluethestoneisvioletandiskarnhasitallwrittendown",
+  "source": "world",
+  "tts": "The hand is blue, the stone is violet, and Iskarn has it all written down.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_1222dcd2_ru",
+  "speaker": "narrator",
+  "text": "The hand is blue, the stone is violet, and Iskarn has it all written down.",
+  "key": "ru:thehandisbluethestoneisvioletandiskarnhasitallwrittendown",
+  "source": "world:ru",
+  "tts": "Рука синяя, камень фиолетовый. У Искарна всё записано.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_57ddd337",
+  "speaker": "narrator",
+  "text": "In spring there will be one more face here.",
+  "key": "inspringtherewillbeonemorefacehere",
+  "source": "world",
+  "tts": "In spring there will be one more face here.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_57ddd337_ru",
+  "speaker": "narrator",
+  "text": "In spring there will be one more face here.",
+  "key": "ru:inspringtherewillbeonemorefacehere",
+  "source": "world:ru",
+  "tts": "Весной здесь станет на одно лицо больше.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_57b3b9b9",
+  "speaker": "narrator",
+  "text": "A bone with the Hand face. The Hand came out wrong again. Pyrox threw it out with the rest.",
+  "key": "abonewiththehandfacethehandcameoutwrongagainpyroxthrewitoutwiththerest",
+  "source": "world",
+  "tts": "A bone with the Hand face. The Hand came out wrong again. Pyrox threw it out with the rest.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_57b3b9b9_ru",
+  "speaker": "narrator",
+  "text": "A bone with the Hand face. The Hand came out wrong again. Pyrox threw it out with the rest.",
+  "key": "ru:abonewiththehandfacethehandcameoutwrongagainpyroxthrewitoutwiththerest",
+  "source": "world:ru",
+  "tts": "Кость с гранью Рука. Рука опять не вышла. Пирокс выбросил её к остальным.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2332a596",
+  "speaker": "narrator",
+  "text": "The carver calls it waste. The mill calls it grain.",
+  "key": "thecarvercallsitwastethemillcallsitgrain",
+  "source": "world",
+  "tts": "The carver calls it waste. The mill calls it grain.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2332a596_ru",
+  "speaker": "narrator",
+  "text": "The carver calls it waste. The mill calls it grain.",
+  "key": "ru:thecarvercallsitwastethemillcallsitgrain",
+  "source": "world:ru",
+  "tts": "Резчик считает это браком. Мельница считает это сырьём.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2461ef8e",
+  "speaker": "narrator",
+  "text": "Warm. Forty years out of the oven and still warm.",
+  "key": "warmfortyyearsoutoftheovenandstillwarm",
+  "source": "world",
+  "tts": "Warm. Forty years out of the oven and still warm.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2461ef8e_ru",
+  "speaker": "narrator",
+  "text": "Warm. Forty years out of the oven and still warm.",
+  "key": "ru:warmfortyyearsoutoftheovenandstillwarm",
+  "source": "world:ru",
+  "tts": "Тёплая. Сорок лет как из печи.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_75368c77",
+  "speaker": "narrator",
+  "text": "It added up to the last coin. Now it will not.",
+  "key": "itaddeduptothelastcoinnowitwillnot",
+  "source": "world",
+  "tts": "It added up to the last coin. Now it will not.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_75368c77_ru",
+  "speaker": "narrator",
+  "text": "It added up to the last coin. Now it will not.",
+  "key": "ru:itaddeduptothelastcoinnowitwillnot",
+  "source": "world:ru",
+  "tts": "Сошлось до последней монеты. Теперь не сойдётся.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_63af4c2e",
+  "speaker": "narrator",
+  "text": "The box clicked and wrote your name down. There is one bead more on it.",
+  "key": "theboxclickedandwroteyournamedownthereisonebeadmoreonit",
+  "source": "world",
+  "tts": "The box clicked and wrote your name down. There is one bead more on it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_63af4c2e_ru",
+  "speaker": "narrator",
+  "text": "The box clicked and wrote your name down. There is one bead more on it.",
+  "key": "ru:theboxclickedandwroteyournamedownthereisonebeadmoreonit",
+  "source": "world:ru",
+  "tts": "Ящик щёлкнул и записал твоё имя. На счётах стало одной костяшкой больше.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6c853bdd",
+  "speaker": "narrator",
+  "text": "The Reckoners will come back and count again. It is the one thing they are sure of.",
+  "key": "thereckonerswillcomebackandcountagainitistheonethingtheyaresureof",
+  "source": "world",
+  "tts": "The Reckoners will come back and count again. It is the one thing they are sure of.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6c853bdd_ru",
+  "speaker": "narrator",
+  "text": "The Reckoners will come back and count again. It is the one thing they are sure of.",
+  "key": "ru:thereckonerswillcomebackandcountagainitistheonethingtheyaresureof",
+  "source": "world:ru",
+  "tts": "Счетоводы вернутся и пересчитают. Это единственное, в чём они уверены.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2e1d42fc",
+  "speaker": "narrator",
+  "text": "They heard you coming. They repeat in somebody else's voice: “Edric is still aboard. He will not give up the chest. He will tell it.”",
+  "key": "theyheardyoucomingtheyrepeatinsomebodyelsesvoiceedricisstillaboardhewillnotgiveupthechesthewilltellit",
+  "source": "world",
+  "tts": "They heard you coming. They repeat in somebody else's voice: “Edric is still aboard. He will not give up the chest. He will tell it.”",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_2e1d42fc_ru",
+  "speaker": "narrator",
+  "text": "They heard you coming. They repeat in somebody else's voice: “Edric is still aboard. He will not give up the chest. He will tell it.”",
+  "key": "ru:theyheardyoucomingtheyrepeatinsomebodyelsesvoiceedricisstillaboardhewillnotgiveupthechesthewilltellit",
+  "source": "world:ru",
+  "tts": "Слышали, как ты подходил. Повторяют чужим голосом: «Эдрик всё ещё на борту. Сундук он не отдаст. Он его расскажет».",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_f5ad97df",
+  "speaker": "narrator",
+  "text": "They whisper: “Whoever first said to cut is the loudest at keeping quiet.”",
+  "key": "theywhisperwhoeverfirstsaidtocutistheloudestatkeepingquiet",
+  "source": "world",
+  "tts": "They whisper: “Whoever first said to cut is the loudest at keeping quiet.”",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_f5ad97df_ru",
+  "speaker": "narrator",
+  "text": "They whisper: “Whoever first said to cut is the loudest at keeping quiet.”",
+  "key": "ru:theywhisperwhoeverfirstsaidtocutistheloudestatkeepingquiet",
+  "source": "world:ru",
+  "tts": "Шепчут: «Кто первым предложил резать, тот громче всех молчит».",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_f5491e4f",
+  "speaker": "narrator",
+  "text": "They whisper in your voice. You have not said it yet.",
+  "key": "theywhisperinyourvoiceyouhavenotsaidityet",
+  "source": "world",
+  "tts": "They whisper in your voice. You have not said it yet.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_f5491e4f_ru",
+  "speaker": "narrator",
+  "text": "They whisper in your voice. You have not said it yet.",
+  "key": "ru:theywhisperinyourvoiceyouhavenotsaidityet",
+  "source": "world:ru",
+  "tts": "Шепчут твоим голосом. Ты этого ещё не говорил.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d45ae8ce",
+  "speaker": "narrator",
+  "text": "The teeth are human. Whose, the sea does not remember. The sea gives little back.",
+  "key": "theteetharehumanwhosetheseadoesnotremembertheseagiveslittleback",
+  "source": "world",
+  "tts": "The teeth are human. Whose, the sea does not remember. The sea gives little back.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_d45ae8ce_ru",
+  "speaker": "narrator",
+  "text": "The teeth are human. Whose, the sea does not remember. The sea gives little back.",
+  "key": "ru:theteetharehumanwhosetheseadoesnotremembertheseagiveslittleback",
+  "source": "world:ru",
+  "tts": "Зубы человечьи. Чьи, море не помнит. Море вообще мало что отдаёт.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_80bb9941",
+  "speaker": "narrator",
+  "text": "The tongue held out a coin and is waiting for a tip.",
+  "key": "thetongueheldoutacoinandiswaitingforatip",
+  "source": "world",
+  "tts": "The tongue held out a coin and is waiting for a tip.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_80bb9941_ru",
+  "speaker": "narrator",
+  "text": "The tongue held out a coin and is waiting for a tip.",
+  "key": "ru:thetongueheldoutacoinandiswaitingforatip",
+  "source": "world:ru",
+  "tts": "Язык подал монету и ждёт чаевых.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_ddb862d9",
+  "speaker": "narrator",
+  "text": "It was smiling before you came.",
+  "key": "itwassmilingbeforeyoucame",
+  "source": "world",
+  "tts": "It was smiling before you came.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_ddb862d9_ru",
+  "speaker": "narrator",
+  "text": "It was smiling before you came.",
+  "key": "ru:itwassmilingbeforeyoucame",
+  "source": "world:ru",
+  "tts": "Улыбалась ещё до того, как ты подошёл.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7e2ff1e4",
+  "speaker": "narrator",
+  "text": "It clicked its teeth. It meant to say where the treasure is. It thought better of it.",
+  "key": "itclickeditsteethitmeanttosaywherethetreasureisitthoughtbetterofit",
+  "source": "world",
+  "tts": "It clicked its teeth. It meant to say where the treasure is. It thought better of it.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_7e2ff1e4_ru",
+  "speaker": "narrator",
+  "text": "It clicked its teeth. It meant to say where the treasure is. It thought better of it.",
+  "key": "ru:itclickeditsteethitmeanttosaywherethetreasureisitthoughtbetterofit",
+  "source": "world:ru",
+  "tts": "Щёлкнул зубами. Хотел сказать, где клад. Передумал.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_91683ff5",
+  "speaker": "narrator",
+  "text": "Hanged for being late to his fight. He hangs on time.",
+  "key": "hangedforbeinglatetohisfighthehangsontime",
+  "source": "world",
+  "tts": "Hanged for being late to his fight. He hangs on time.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_91683ff5_ru",
+  "speaker": "narrator",
+  "text": "Hanged for being late to his fight. He hangs on time.",
+  "key": "ru:hangedforbeinglatetohisfighthehangsontime",
+  "source": "world:ru",
+  "tts": "Повешен за опоздание на бой. Висит вовремя.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6f69ad9f",
+  "speaker": "narrator",
+  "text": "Empty. The city is counting on you.",
+  "key": "emptythecityiscountingonyou",
+  "source": "world",
+  "tts": "Empty. The city is counting on you.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_6f69ad9f_ru",
+  "speaker": "narrator",
+  "text": "Empty. The city is counting on you.",
+  "key": "ru:emptythecityiscountingonyou",
+  "source": "world:ru",
+  "tts": "Пустая. Город надеется на тебя.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  }
 ]

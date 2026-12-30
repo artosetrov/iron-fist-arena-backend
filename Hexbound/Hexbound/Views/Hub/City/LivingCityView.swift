@@ -39,6 +39,10 @@ struct LivingCityView: View {
         let turn: Int
     }
 
+    /// The hero's glove is still in the Thief's bag; nil until the server has said.
+    @State private var thiefHasGlove: Bool?
+    @State private var isTakingGlove = false
+
     /// The Book, opened at the entry a resident spoke of.
     @State private var bookLink: LoreLink?
 
@@ -104,6 +108,7 @@ struct LivingCityView: View {
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
         }
+        .task(id: gloveAsker) { await askAboutGlove() }
         .onChange(of: isActive) { _, active in
             stage.isPaused = !active
             if !active { hideNote(); endTalk() }
@@ -355,7 +360,8 @@ struct LivingCityView: View {
         noteTurn += 1
         stage.isTalking = true
         withAnimation(.easeOut(duration: MotionConstants.fast)) {
-            talk = Talk(walker: walker.id, name: walker.name, line: walker.line, turn: noteTurn)
+            let line = walker.id == "thief" && thiefHasGlove == false ? CityTalk.thiefAfter : walker.line
+            talk = Talk(walker: walker.id, name: walker.name, line: line, turn: noteTurn)
         }
     }
 
@@ -379,11 +385,58 @@ struct LivingCityView: View {
     /// A resident over the wall; the hub's own things step aside meanwhile (`CityStage.isTalking`).
     private func talkView(_ talk: Talk) -> some View {
         NPCTalkPanel(portrait: CityTalk.portrait(ofWalker: talk.walker), name: talk.name, greeting: talk.line,
-                     topics: { CityTalk.topics(for: talk.walker) },
+                     topics: { talk.walker == "thief" ? CityTalk.thiefTopics(hasGlove: thiefHasGlove) : CityTalk.topics(for: talk.walker) },
                      bottomInset: LayoutConstants.safeAreaBottom,
-                     onBook: { bookLink = LoreLink(id: $0) })
+                     onBook: { bookLink = LoreLink(id: $0) },
+                     isQuest: talk.walker == "thief" && thiefHasGlove == true && talk.line != CityTalk.thiefAfter,
+                     onDeed: perform)
             .id(talk.turn)
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+    }
+
+    // MARK: - The Thief's bag
+
+    /// Who may ask for the glove: a hero the tavern is open to, on the city's own screen.
+    private var gloveAsker: String? {
+        guard isActive, let hero = appState.currentCharacter,
+              BuildingUnlockConfig.isUnlocked("tavern", characterLevel: hero.level) else { return nil }
+        return hero.id
+    }
+
+    private func askAboutGlove() async {
+        // Given back is given back: it is not asked again.
+        guard gloveAsker != nil, thiefHasGlove != false else { return }
+        guard let said = await TavernGifts.load(), !Task.isCancelled else { return }
+        thiefHasGlove = said.glove?.ready
+    }
+
+    private func perform(_ deed: String) {
+        switch CityTalk.ThiefDeed(rawValue: deed) {
+        case .glove: takeGlove()
+        case .tavern: open("tavern")
+        case nil: break
+        }
+    }
+
+    /// He has said "take it"; the server puts it in the bag, the ribbon says what it was.
+    private func takeGlove() {
+        guard !isTakingGlove, let characterId = appState.currentCharacter?.id else { return }
+        isTakingGlove = true
+        Task { @MainActor in
+            defer { isTakingGlove = false }
+            guard let glove = await TavernGifts.takeGlove(characterId: characterId) else {
+                appState.showToast(language("He would not let go of it", "Не отпускает"),
+                                   subtitle: language("Try again", "Попробуй ещё раз"), type: .error)
+                await askAboutGlove()
+                return
+            }
+            thiefHasGlove = false
+            HapticManager.success()
+            SFXManager.shared.play(.uiRewardClaim)
+            appState.showToast(glove.name, subtitle: glove.isShard ? language("Your bag is full: a shard", "Сумка полна: осколок")
+                                                                    : language("In your bag", "В сумке"), type: .reward)
+            _ = await InventoryService(appState: appState).loadInventory()
+        }
     }
 
     // MARK: - Signs
