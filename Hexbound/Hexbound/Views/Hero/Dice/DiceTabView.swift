@@ -22,8 +22,8 @@ struct DiceTabView: View {
         VStack(spacing: LayoutConstants.sectionGap) {
             if let data = vm.data {
                 rules
-                diePanel(.attack, data: data)
-                diePanel(.guardDie, data: data)
+                diePanel(.attack, data: data).id(Self.panelID(.attack))
+                diePanel(.guardDie, data: data).id(Self.panelID(.guardDie))
             } else if vm.isLoading {
                 HexPulseLoader(.compact)
                     .frame(maxWidth: .infinity, minHeight: 200)
@@ -32,11 +32,16 @@ struct DiceTabView: View {
             }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
+        // Not while the runes lie open over it.
+        .guideAnchor(vm.data == nil || vm.picking != nil ? nil : GuideAnchorID.diceScreen)
         .task { await vm.load() }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, openingRule: LoreHowTo.runesStep).environment(appState)
         }
     }
+
+    /// The first rune's lesson scrolls to its die.
+    static func panelID(_ kind: DiceKind) -> String { "dice-panel-\(kind.profileKey)" }
 
     // MARK: - How it works
 
@@ -221,6 +226,7 @@ struct DiceTabView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
+        .guideAnchor(GuideManager.shared.runeTarget?.isOn(kind, face) == true ? GuideAnchorID.diceFace : nil)
         .accessibilityLabel(Text("\(kind.title), \(DiceZone.of(face: face).label) face\(rune.map { ", rune \($0.name)" } ?? ", empty")"))
         .accessibilityHint(Text("Choose a rune for this face"))
     }
@@ -394,6 +400,7 @@ private struct RunePickerOverlay: View {
                             trailingColor: DarkFantasyTheme.goldBright, dim: false)
                     }
                     .buttonStyle(.plain)
+                    .guideAnchor(GuideManager.shared.runeTarget?.rune == rune.key ? GuideAnchorID.diceRune : nil)
                 } else {
                     Button(action: onOpenTalents) {
                         row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,

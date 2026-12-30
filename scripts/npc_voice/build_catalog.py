@@ -57,7 +57,7 @@ for x in re.findall(r'return "([^"]+)"', gl): add("Tavern Keeper", x, "gate")
 tv = open(f"{SRC}/Views/Tutorial/TutorialView.swift").read()
 for x in re.findall(r'\? "(Three seals, three scars[^"]+)"', tv): add("Tavern Keeper", x, "gate:finale")
 
-# 9. Guided tutorial, chapter I (GuideManager): fixed lines, and the numberless
+# 9. Guided tutorial, chapter I and the first rune (GuideManager): fixed lines, and the numberless
 #    `voice:` recordings of the lines that hold numbers
 gm = open(f"{SRC}/Tutorial/GuideManager.swift").read()
 for step in gm[gm.index("static let chapterOne"):gm.index("static func verdictLine")].split("GuideStep(")[1:]:

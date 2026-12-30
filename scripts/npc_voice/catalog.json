@@ -7963,5 +7963,77 @@
   "source": "world:ru",
   "tts": "Пустая. Город надеется на тебя.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_tavern_cdecdea6",
+  "speaker": "tavern",
+  "text": "A rune! In the tree it only gathers dust. Its place is in your bones. Tap DICE.",
+  "key": "aruneinthetreeitonlygathersdustitsplaceisinyourbonestapdice",
+  "source": "guide:firstRune",
+  "tts": "A rune! In the tree it only gathers dust. Its place is in your bones. Tap Dice.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_6bde0ba6",
+  "speaker": "tavern",
+  "text": "Six faces on a bone. The rune wakes when its face lands up. Tap the lit one.",
+  "key": "sixfacesonabonetherunewakeswhenitsfacelandsuptapthelitone",
+  "source": "guide:firstRune",
+  "tts": "Six faces on a bone. The rune wakes when its face lands up. Tap the lit one.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_4e55b0d8",
+  "speaker": "tavern",
+  "text": "There it is. Tap it, and it sits down in the face. Free of charge. I was surprised too.",
+  "key": "thereitistapitanditsitsdowninthefacefreeofchargeiwassurprisedtoo",
+  "source": "guide:firstRune",
+  "tts": "There it is. Tap it, and it sits down in the face. Free of charge. I was surprised too.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_a8f4fadb",
+  "speaker": "tavern",
+  "text": "Done. It wakes in one throw out of six. Move it whenever you like, just not in the middle of a fight.",
+  "key": "doneitwakesinonethrowoutofsixmoveitwheneveryoulikejustnotinthemiddleofafight",
+  "source": "guide:firstRune",
+  "tts": "Done. It wakes in one throw out of six. Move it whenever you like, just not in the middle of a fight.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_cdecdea6_ru",
+  "speaker": "tavern",
+  "text": "A rune! In the tree it only gathers dust. Its place is in your bones. Tap DICE.",
+  "key": "ru:aruneinthetreeitonlygathersdustitsplaceisinyourbonestapdice",
+  "source": "guide:firstRune:ru",
+  "tts": "Руна! В дереве она только пылится. Её место в костях. Жми DICE.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_6bde0ba6_ru",
+  "speaker": "tavern",
+  "text": "Six faces on a bone. The rune wakes when its face lands up. Tap the lit one.",
+  "key": "ru:sixfacesonabonetherunewakeswhenitsfacelandsuptapthelitone",
+  "source": "guide:firstRune:ru",
+  "tts": "У кости шесть граней. Руна проснётся, когда выпадет её грань. Жми на ту, что светится.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_4e55b0d8_ru",
+  "speaker": "tavern",
+  "text": "There it is. Tap it, and it sits down in the face. Free of charge. I was surprised too.",
+  "key": "ru:thereitistapitanditsitsdowninthefacefreeofchargeiwassurprisedtoo",
+  "source": "guide:firstRune:ru",
+  "tts": "Вот она. Нажми, и она сядет в грань. Бесплатно. Я сам удивился.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_a8f4fadb_ru",
+  "speaker": "tavern",
+  "text": "Done. It wakes in one throw out of six. Move it whenever you like, just not in the middle of a fight.",
+  "key": "ru:doneitwakesinonethrowoutofsixmoveitwheneveryoulikejustnotinthemiddleofafight",
+  "source": "guide:firstRune:ru",
+  "tts": "Готово. Проснётся в одном броске из шести. Переставляй когда угодно, только не посреди боя.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  }
 ]

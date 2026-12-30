@@ -141,6 +141,7 @@ final class DiceTabViewModel {
             fits($0, kind: kind, face: face, in: current) ? Drop(kind: kind, face: face, rune: $0) : nil
         }
         pending = early
+        if rune != nil { GuideManager.shared.runeSet(kind, face: face) }
         if let early { drop(early.rune, kind: kind, face: face) }
         Task { [weak self] in
             guard let self else { return }
@@ -164,6 +165,7 @@ final class DiceTabViewModel {
                 }
             } catch {
                 self.falling = nil
+                if rune != nil { GuideManager.shared.runeRefused() }
                 HapticManager.error()
                 let msg = (error as? APIError)?.errorDescription ?? "Couldn't change the rune"
                 self.appState.showToast("Rune not socketed", subtitle: msg, type: .error,
