@@ -254,70 +254,66 @@ struct CharacterSelectionView: View {
         !entering && !reduceMotion && drawsLife && !vm.characters.isEmpty && appState.authPath.isEmpty
     }
 
-    /// Rats on the shelf; then somebody pounds on the gate, a rat bolts along a bar and
-    /// one of the townsfolk leans out to look; a rest, and again (`GateLife`).
+    /// A rat along the bottom edge; somebody breaking in, twice three blows, the second
+    /// time harder; the lamplighter past the gate, a beast after him; a rest, and again (`GateLife`).
     /// Cancelled by ENTER: it leaves the gate as it found it.
     private func liveAtGate() async {
         defer {
             life = GateLife()
+            SFXManager.shared.fadeOut(.gateChaseRight)
+            SFXManager.shared.fadeOut(.gateChaseLeft)
         }
         func rest(_ seconds: Double) async -> Bool {
             try? await Task.sleep(for: .seconds(seconds))
             return !Task.isCancelled
         }
 
-        var round = Int.random(in: 0..<GateLife.folk.count)
         var knocks = 0
-        guard await rest(2.5) else { return }
+        guard await rest(1.5) else { return }
         while true {
             life.shelfRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: Bool.random())
-            guard await rest(4.5) else { return }
+            guard await rest(4) else { return }
             life.shelfRun = nil
 
             // Heard three times, then only seen: a player may stand here for long.
-            for blow in 0..<3 {
-                pound(heard: knocks < 3, last: blow == 2)
-                try? await Task.sleep(for: .milliseconds(70))
+            for blow in 0..<6 {
+                pound(heard: knocks < 3, hard: blow >= 3)
+                try? await Task.sleep(for: .milliseconds(60))
                 // ENTER starts from a gate at rest, also when it cuts a blow short.
                 withAnimation(.interpolatingSpring(stiffness: 700, damping: 14)) {
                     gate.doors = 0
                     gate.jolt = 0
                     gate.kick = 0
                 }
-                guard await rest(blow == 1 ? 0.42 : 0.24) else { return }
+                guard await rest(blow == 2 ? 0.6 : 0.17) else { return }
             }
             knocks += 1
-
-            life.barRun = GateLife.Run(start: .now, toRight: Bool.random(), pair: false)
-            guard await rest(0.6) else { return }
-            life.peek = GateLife.folk[round % GateLife.folk.count]
-            round += 1
-            // One frame behind the wall, or he would be out at once.
-            guard await rest(0.05) else { return }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { life.isOut = true }
-            guard await rest(2.3) else { return }
-            withAnimation(.easeIn(duration: 0.28)) { life.isOut = false }
-            guard await rest(0.4) else { return }
-            life.peek = nil
-            guard await rest(1.5) else { return }
-            life.barRun = nil
+            // The grit has to reach the ground.
+            guard await rest(GateLifeScene.gritSeconds) else { return }
             life.blow = nil
-            guard await rest(Double.random(in: 5...9)) else { return }
+
+            let toRight = Bool.random()
+            // Steps, fire and growl in one take, panned along with them.
+            if knocks <= 3 { SFXManager.shared.play(toRight ? .gateChaseRight : .gateChaseLeft) }
+            life.torchRun = GateLife.Run(start: .now, toRight: toRight, pair: false)
+            // Longer than the widest phone needs.
+            guard await rest(GateRunner.seconds(width: 480)) else { return }
+            life.torchRun = nil
+            guard await rest(Double.random(in: 4...7)) else { return }
         }
     }
 
     /// One blow on the doors from the city side: the leaves bulge towards us, the
     /// portcullis in front of them jumps, mortar falls. No haptic: nobody touched it.
-    private func pound(heard: Bool, last: Bool) {
+    private func pound(heard: Bool, hard: Bool) {
         if heard {
-            SFXManager.shared.play(filename: SFX.bodyThud.filename, gain: last ? 0.6 : 0.42)
-            SFXManager.shared.play(filename: SFX.footstepWood.filename, gain: last ? 0.8 : 0.6)
+            SFXManager.shared.play(.wallKnock, level: hard ? 0.7 : 0.45)
         }
         life.blow = .now
         withAnimation(.easeOut(duration: 0.05)) {
-            gate.doors = last ? -2.2 : -1.5
-            gate.jolt = last ? 3 : 2
-            if GraphicsLoad.shakes { gate.kick = last ? 2.5 : 1.5 }
+            gate.doors = hard ? -3.4 : -2
+            gate.jolt = hard ? 5 : 3
+            if GraphicsLoad.shakes { gate.kick = hard ? 4 : 2 }
         }
     }
 
@@ -513,12 +509,6 @@ struct CharacterSelectionView: View {
             onSelect: { select($0) }
         )
         .padding(.horizontal, LayoutConstants.screenPadding)
-        // Rats run on the stone behind the pieces, glass to glass.
-        .background(alignment: .bottom) {
-            GateRatLane(run: life.shelfRun)
-                .colorMultiply(Color(white: 0.8))
-                .padding(.bottom, GateRosterMetrics.shelfFoot + GateRosterMetrics.plateHeight + GateRosterMetrics.shelfLip - 3)
-        }
     }
 
     private var bottomBar: some View {

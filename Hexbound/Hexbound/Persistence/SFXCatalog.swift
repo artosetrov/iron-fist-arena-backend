@@ -141,6 +141,8 @@ enum SFX: String, CaseIterable {
     case wallKnock = "wall_knock"          // Something pounds on the wall from the other side
     case wallSmash = "wall_smash"          // The wall bursts into the cellar
     case wallRoar = "wall_roar"            // He leans into the hole and roars
+    case gateChaseRight = "gate_chase_right" // Hero select: the lamplighter and the beast run past
+    case gateChaseLeft = "gate_chase_left"   // the same, its channels swapped (scripts/sfx/gate_chase.py)
     case wallSpit = "wall_spit"            // He chokes, and spits the rival onto his stone
 
     // Duel table — the blow itself and what it leaves on the board (2026-12-21)
@@ -241,7 +243,7 @@ enum SFX: String, CaseIterable {
         case .swingWhoosh:
             return 3
         case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .diceHit, .vegSplat, .vegThud, .vegBone:
+             .diceHit, .vegSplat, .vegThud, .vegBone, .gateChaseRight, .gateChaseLeft:
             return 1.8
         default:
             return 1
@@ -442,6 +444,10 @@ enum SFX: String, CaseIterable {
 
         // The hall of a live duel — `LiveDuelHall` fires its own with each beat
         case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
+            return nil
+
+        // Hero select: nobody touched anything
+        case .gateChaseRight, .gateChaseLeft:
             return nil
 
         // Duel table layers — the hit sound under them already carries the haptic
