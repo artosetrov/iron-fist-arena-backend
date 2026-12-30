@@ -58,6 +58,11 @@ final class SFXManager {
         engine.play(filename: filename, volume: min(1, vol * gain))
     }
 
+    /// Quiet a long sound that has outlived its scene (a chase cut short by ENTER).
+    func fadeOut(_ sfx: SFX, over seconds: Double = 0.25) {
+        engine.fadeOut(filename: sfx.filename, over: seconds)
+    }
+
     /// Preload SFX (and their variations) into prepared players off the
     /// main thread, so the first playback has no file I/O. For short lists:
     /// every prepared player holds an audio queue.
@@ -134,6 +139,15 @@ final class SFXPlaybackEngine: @unchecked Sendable {
                 #if DEBUG
                 print("[SFXManager] play() refused twice: \(filename)")
                 #endif
+            }
+        }
+    }
+
+    func fadeOut(filename: String, over seconds: Double) {
+        queue.async { [self] in
+            // It runs out in silence; the next `play` sets the volume again.
+            for player in pools[filename] ?? [] where player.isPlaying {
+                player.setVolume(0, fadeDuration: seconds)
             }
         }
     }

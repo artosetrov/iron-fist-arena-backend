@@ -77,7 +77,11 @@ Before these were painted the PR carried stand-ins for half a day: the stub of t
 
 ## Rats at the gate (2026-12-27)
 
-`gate-rat-1` … `-6` (`CityGate/`, 168×88 @3x): one run cycle, job `dfa1fe8b-ac8a-4403-92c9-0783b1c1db71` (first painted for the new title screen), cut off its green key by `python3 scripts/gate_rat_frames.py <rats.png>`. The onlookers are the townsfolk of the duel's stands (`DuelCrowd`), nothing new painted.
+`gate-rat-1` … `-6` (`CityGate/`, 168×88 @3x): one run cycle, job `dfa1fe8b-ac8a-4403-92c9-0783b1c1db71` (first painted for the new title screen), cut off its green key by `python3 scripts/gate_rat_frames.py <rats.png>`.
+
+## The lamplighter (2026-12-30)
+
+`gate-runner-1` … `-5` (`CityGate/`, 486×504 @3x): a goblin running with a torch, one step. `nano_banana_3`, 2k, 3:2, thinking high, magenta key, job `1721bc8f-22a3-4864-a489-04ec0a8ab1b1`; reference = `crowd-goblin-cheer`, `crowd-ratman-cheer`, `crowd-hag-boo` on one white sheet (media `c9635dee-7998-43c6-accb-5eab7961ff4f`). Cut by `python3 scripts/gate_runner_frames.py <runner.png>`. His light on the gate is code. Behind him `gate-beast-1` … `-6` and `gate-beast-glow-1` … `-6`: `nano_banana_3`, 4k, 21:9, job `a7fabe03-6d85-4cdb-b4cf-69c4a9642356`, references = the same sheet and the lamplighter; cut by `python3 scripts/gate_beast_frames.py <beast.png>`. It is painted in full light; the dark is code. Rejected: `a414264b-7f2b-4d09-b94e-da765282aeb2`, made without a reference or the style bible, a painterly human ("не в стиле игры").
 
 ## The city behind the gate is the hub's city (2026-12-28)
 

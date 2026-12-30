@@ -98,6 +98,8 @@
 		F531A1C7C18DCE02FBD560EF /* wall_roar.caf in Resources */ = {isa = PBXBuildFile; fileRef = 714C3FA223D76ED6A4CB6275 /* wall_roar.caf */; };
 		FBF63CD75107D6BB5382DD9B /* wall_smash.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8737843CEAA91F1678F41085 /* wall_smash.caf */; };
 		727BCF03FB2099DBAFD314A5 /* wall_spit.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6E97F33C7F5A548D22D56230 /* wall_spit.caf */; };
+		72638A334077D960093E8DFA /* gate_chase_right.caf in Resources */ = {isa = PBXBuildFile; fileRef = BF475225374CA104A5F18752 /* gate_chase_right.caf */; };
+		976DC213C070E50DF60278FE /* gate_chase_left.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6418AD99B3B0C02231F9BE7E /* gate_chase_left.caf */; };
 		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
 		D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000000 /* VictoryEmblem.swift */; };
 		7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E13A5F21003693406B79FF /* DuelStands.swift */; };
@@ -953,6 +955,8 @@
 		714C3FA223D76ED6A4CB6275 /* wall_roar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wall_roar.caf; sourceTree = "<group>"; };
 		8737843CEAA91F1678F41085 /* wall_smash.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wall_smash.caf; sourceTree = "<group>"; };
 		6E97F33C7F5A548D22D56230 /* wall_spit.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wall_spit.caf; sourceTree = "<group>"; };
+		BF475225374CA104A5F18752 /* gate_chase_right.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gate_chase_right.caf; sourceTree = "<group>"; };
+		6418AD99B3B0C02231F9BE7E /* gate_chase_left.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gate_chase_left.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
 		D5E1B1A57100000000000000 /* VictoryEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VictoryEmblem.swift; sourceTree = "<group>"; };
 		F4E13A5F21003693406B79FF /* DuelStands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStands.swift; sourceTree = "<group>"; };
@@ -2041,6 +2045,8 @@
 				714C3FA223D76ED6A4CB6275 /* wall_roar.caf */,
 				8737843CEAA91F1678F41085 /* wall_smash.caf */,
 				6E97F33C7F5A548D22D56230 /* wall_spit.caf */,
+				BF475225374CA104A5F18752 /* gate_chase_right.caf */,
+				6418AD99B3B0C02231F9BE7E /* gate_chase_left.caf */,
 				FC15BB8FDFD7CC2BEE0A2F98 /* crowd_roar_2.caf */,
 				B698D5CED6FEC43EB2AD372F /* door_creak.caf */,
 				2030DE65D1FAA604E54302E1 /* door_creak_2.caf */,
@@ -3139,6 +3145,8 @@
 				F531A1C7C18DCE02FBD560EF /* wall_roar.caf in Resources */,
 				FBF63CD75107D6BB5382DD9B /* wall_smash.caf in Resources */,
 				727BCF03FB2099DBAFD314A5 /* wall_spit.caf in Resources */,
+				72638A334077D960093E8DFA /* gate_chase_right.caf in Resources */,
+				976DC213C070E50DF60278FE /* gate_chase_left.caf in Resources */,
 				9B07E5487D407789565B29C8 /* crowd_roar_2.caf in Resources */,
 				9F6F7144900A120991842BF7 /* door_creak.caf in Resources */,
 				AFFACC4C6E727EEE5445B08C /* door_creak_2.caf in Resources */,

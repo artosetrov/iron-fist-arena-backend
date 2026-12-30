@@ -1071,6 +1071,8 @@ extension DarkFantasyTheme {
     /// The Fate Dragon's runes and eyes (`FateDeckScene`).
     static let fateViolet = Color(hex: 0xA56BFF)
     static let gateFog = Color(hex: 0xAAAABE)
+    /// Multiplied over the beast that keeps to the dark at the city gate.
+    static let gateBeastDark = Color(hex: 0x42586A)
     static let gateDoorLight = Color(hex: 0xFFCF6A)
 
     static let gateTrialTitle = Font.custom("Oswald-Regular", size: 32)
