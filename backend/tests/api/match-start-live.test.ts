@@ -102,6 +102,10 @@ describe('POST /api/pvp/match/start with live: true', () => {
     expect(got.status, JSON.stringify(got.body)).toBe(200)
     expect(got.row).toMatchObject({ matchType: 'friendly', player1Id: 'c1', player2Id: 'c2', status: 'in_progress' })
     expect(got.dice?.live).toMatchObject({ joined: false, shadow: null, locked: { p: false, o: false } })
+    // An app that says nothing of the hall is not made to stand in one.
+    expect(got.dice?.live).toMatchObject({ hall: false, readyBy: null, ownerShadow: null })
+    expect((await start({ live: true, hall: true })).dice?.live).toMatchObject({ hall: true, readyBy: null })
+    expect((await start({ live: true, hall: 'yes' })).dice?.live).toMatchObject({ hall: false })
     // Nobody throws for him while his chair is kept.
     expect(got.dice?.acted.o).toBeNull()
     expect(got.body.live).toMatchObject({ seat: 'p', joined: false, shadow: null, over: null })

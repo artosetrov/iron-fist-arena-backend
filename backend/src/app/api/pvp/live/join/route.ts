@@ -9,7 +9,10 @@ const GONE = { error: 'He did not wait: the duel goes on without you.', code: 'L
 /**
  * POST /api/pvp/live/join — the one called to a live duel sits down.
  *
- * Body: { match_id }
+ * Body: { match_id, hall? }
+ *   hall — his app has the hall and can say Ready (/pvp/live/ready). When the
+ *     owner's app said the same, both stand in the hall first (`live.ready_ms`);
+ *     otherwise the fight begins as he sits down.
  * Returns: the table as /pvp/match/start gives it, read from his seat (he is
  * `attacker`), plus `live`. 409 LIVE_GONE: the chair is taken by his shadow
  * (he came too late or said no) or the duel is over.
@@ -27,7 +30,7 @@ export async function POST(req: NextRequest) {
       if (table.seat !== 'o') {
         return { respond: () => NextResponse.json({ error: 'This table is yours already' }, { status: 409 }) }
       }
-      const seated = table.open ? joinLive(table.state, table.now) : 'gone'
+      const seated = table.open ? joinLive(table.state, table.now, body?.hall === true) : 'gone'
       if (seated === 'gone') {
         return { respond: () => NextResponse.json(GONE, { status: 409 }) }
       }

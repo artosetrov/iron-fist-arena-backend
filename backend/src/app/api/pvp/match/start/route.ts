@@ -175,6 +175,7 @@ export async function POST(req: NextRequest) {
       deed_session_id,
       rematch_of,
       live: wantsLiveRaw,
+      hall: knowsHallRaw,
     } = body ?? {}
 
     if (typeof character_id !== 'string' || typeof opponent_id !== 'string') {
@@ -672,7 +673,8 @@ export async function POST(req: NextRequest) {
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView
     // A chair for the rival: until he sits down, or doesn't, nobody throws for him.
-    if (wantsLive) openLive(diceState, now.getTime())
+    // `hall`: this app can say Ready in the hall (/pvp/live/ready); an older one cannot, and is not made to.
+    if (wantsLive) openLive(diceState, now.getTime(), knowsHallRaw === true)
     const interactiveActives = { dice: diceState }
 
     const { match, newStamina } = await prisma.$transaction(async (tx) => {
