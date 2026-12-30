@@ -19,8 +19,10 @@ PITCH = {"tavern": 0, "arena": -2, "merchant": 0, "sage": -1, "smith": -2.5, "du
          "mine": -2, "herald": -1, "chronicler": 0, "finch": -0.5,
          "healer": 0, "medic": 0, "fortuna": 0, "scavenger": 0,
          # The city's residents and the narrator speak raw; the cultist is lowered away from
-         # the narrator, the rat is small.
-         "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 2.5}
+         # the narrator. The rat's lines are squeaks, recorded as such.
+         "narrator": 0, "digger": 0, "knight": 0, "cultist": -2, "butcher": -5, "doctor": 0, "thief": 0, "rat": 0,
+         # Those who drink on the tavern's balcony (2026-12-30).
+         "skeleton": 0, "orc": -3, "wolf": -4, "smoker": 0}
 # Grotmund is Holden since 2026-12-26: low and dry, and heard on a phone. Caspian before him
 # kept nearly all his level at a 77 Hz fundamental that a phone speaker does not play (Art:
 # «скелета вообще не слышно»). No pitch-down; the rumble off, and the short cellar echo he had.
@@ -30,7 +32,7 @@ WARM = "equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,lowpass=f=
 # What a phone speaker plays, and how far under the whole line a speaker's speech may sit
 # before a low shelf takes the rest. Only for the voices named here: the others keep their sound.
 SPEECH_BAND = "highpass=f=300,highpass=f=300,"
-SPEECH_UNDER_DB = {"tavern": 6.0}
+SPEECH_UNDER_DB = {"tavern": 6.0, "mine": 11.0}
 TARGET_LUFS = -16.0
 
 
@@ -65,6 +67,8 @@ def main(src):
                 if st < 0: chain.append(WARM)
             if speaker == "tavern":
                 chain.append(CELLAR)
+            if speaker == "skeleton":
+                chain.append("aecho=0.9:0.7:17|29:0.3|0.18")  # an empty chest
             chain.append("silenceremove=start_periods=1:start_threshold=-50dB")
             chain.append("aresample=44100")
             toned = os.path.join(tmp, lid + ".wav")

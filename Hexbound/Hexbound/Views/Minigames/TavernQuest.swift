@@ -119,6 +119,8 @@ struct TavernGiftState: Decodable {
     var find: Gift
     /// nil from a server that knows nothing of it.
     var glove: Glove?
+    /// Grotmund's drinks, when asked for a hero; nil from an older server.
+    var bar: TavernBarState?
 }
 
 /// What the caught Thief gave back (`POST /api/tavern/glove`).
@@ -139,8 +141,9 @@ private struct TavernGiftRequest: Encodable {
 
 @MainActor
 enum TavernGifts {
-    static func load() async -> TavernGiftState? {
-        try? await APIClient.shared.get(APIEndpoints.tavern)
+    /// `characterId`: whose drinks to show too.
+    static func load(characterId: String? = nil) async -> TavernGiftState? {
+        try? await APIClient.shared.get(APIEndpoints.tavern, params: characterId.map { ["character_id": $0] } ?? [:])
     }
 
     /// nil when the gift could not be taken (already taken today, no connection).
@@ -170,7 +173,7 @@ enum TavernGifts {
 
 /// A card over the tavern: nothing behind it can be touched while it is up, the cross is the
 /// way out (as an item's card, Art 2026-12-27).
-private struct TavernCard<Content: View>: View {
+struct TavernCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder let content: Content
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone

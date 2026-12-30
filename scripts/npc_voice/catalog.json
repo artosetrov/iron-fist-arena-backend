@@ -4632,7 +4632,7 @@
   "key": "squeak",
   "source": "city",
   "tts": "Squeak.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+  "voice": "rat_squeak"
  },
  {
   "id": "npc_rat_5373e5cc_ru",
@@ -4641,25 +4641,7 @@
   "key": "ru:squeak",
   "source": "city:ru",
   "tts": "Пи.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
- },
- {
-  "id": "npc_rat_bd46e76f",
-  "speaker": "rat",
-  "text": "I drink from the puddle under the castle. Look at me. I am grey.",
-  "key": "idrinkfromthepuddleunderthecastlelookatmeiamgrey",
-  "source": "city",
-  "tts": "I drink from the puddle under the castle. Look at me. I am grey.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
- },
- {
-  "id": "npc_rat_bd46e76f_ru",
-  "speaker": "rat",
-  "text": "I drink from the puddle under the castle. Look at me. I am grey.",
-  "key": "ru:idrinkfromthepuddleunderthecastlelookatmeiamgrey",
-  "source": "city:ru",
-  "tts": "Я пью из лужи под замком. Посмотри на меня. Я серая.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+  "voice": "rat_squeak"
  },
  {
   "id": "npc_doctor_f217c31c",
@@ -4696,24 +4678,6 @@
   "source": "city:ru",
   "tts": "Мешок? Не мой. То есть мой. Перчатка в нём твоя, но я её нашёл.",
   "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
- },
- {
-  "id": "npc_rat_05e89746",
-  "speaker": "rat",
-  "text": "Squeak! That was my tail.",
-  "key": "squeakthatwasmytail",
-  "source": "city",
-  "tts": "Squeak! That was my tail.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
- },
- {
-  "id": "npc_rat_05e89746_ru",
-  "speaker": "rat",
-  "text": "Squeak! That was my tail.",
-  "key": "ru:squeakthatwasmytail",
-  "source": "city:ru",
-  "tts": "Пи! Это был мой хвост.",
-  "voice": "0178ef57-ada4-43d9-992b-8d9221045bb4"
  },
  {
   "id": "npc_knight_b69ff815",
@@ -5829,24 +5793,6 @@
   "key": "ru:thelastsoundshaftthegoldbuysthekinghiswater",
   "source": "city:ru",
   "tts": "Последняя целая штольня. На её золото король покупает воду.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_39aa97c3",
-  "speaker": "narrator",
-  "text": "Someone snores behind it. Grotmund lets in those who are already being bet on.",
-  "key": "someonesnoresbehinditgrotmundletsinthosewhoarealreadybeingbeton",
-  "source": "city",
-  "tts": "Someone snores behind it. Grotmund lets in those who are already being bet on.",
-  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
- },
- {
-  "id": "npc_narrator_39aa97c3_ru",
-  "speaker": "narrator",
-  "text": "Someone snores behind it. Grotmund lets in those who are already being bet on.",
-  "key": "ru:someonesnoresbehinditgrotmundletsinthosewhoarealreadybeingbeton",
-  "source": "city:ru",
-  "tts": "За дверью храпят. Гротмунд пускает тех, на кого уже ставят.",
   "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
  },
  {
@@ -8034,6 +7980,780 @@
   "key": "ru:doneitwakesinonethrowoutofsixmoveitwheneveryoulikejustnotinthemiddleofafight",
   "source": "guide:firstRune:ru",
   "tts": "Готово. Проснётся в одном броске из шести. Переставляй когда угодно, только не посреди боя.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_rat_2a775f03",
+  "speaker": "rat",
+  "text": "Squeak! Squeak.",
+  "key": "squeaksqueak",
+  "source": "city",
+  "tts": "Squeak! Squeak.",
+  "voice": "rat_squeak"
+ },
+ {
+  "id": "npc_rat_2a775f03_ru",
+  "speaker": "rat",
+  "text": "Squeak! Squeak.",
+  "key": "ru:squeaksqueak",
+  "source": "city:ru",
+  "tts": "Пи! Пи.",
+  "voice": "rat_squeak"
+ },
+ {
+  "id": "npc_rat_87af22e5",
+  "speaker": "rat",
+  "text": "Squeak, squeak, squeak.",
+  "key": "squeaksqueaksqueak",
+  "source": "city",
+  "tts": "Squeak, squeak, squeak.",
+  "voice": "rat_squeak"
+ },
+ {
+  "id": "npc_rat_87af22e5_ru",
+  "speaker": "rat",
+  "text": "Squeak, squeak, squeak.",
+  "key": "ru:squeaksqueaksqueak",
+  "source": "city:ru",
+  "tts": "Пи, пи, пи.",
+  "voice": "rat_squeak"
+ },
+ {
+  "id": "npc_narrator_34ee6dee",
+  "speaker": "narrator",
+  "text": "The mugs stay here while Gretta works out whose face this was.",
+  "key": "themugsstayherewhilegrettaworksoutwhosefacethiswas",
+  "source": "city",
+  "tts": "The mugs stay here while Gretta works out whose face this was.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_34ee6dee_ru",
+  "speaker": "narrator",
+  "text": "The mugs stay here while Gretta works out whose face this was.",
+  "key": "ru:themugsstayherewhilegrettaworksoutwhosefacethiswas",
+  "source": "city:ru",
+  "tts": "Кружки стоят, пока Гретта разбирает, чьё это было лицо.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_digger_20359fc9",
+  "speaker": "digger",
+  "text": "Hear that? Knocking.",
+  "key": "hearthatknocking",
+  "source": "city",
+  "tts": "Hear that? Knocking.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_20359fc9_ru",
+  "speaker": "digger",
+  "text": "Hear that? Knocking.",
+  "key": "ru:hearthatknocking",
+  "source": "city:ru",
+  "tts": "Стучит. Слышишь?",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_edaa1bcf",
+  "speaker": "digger",
+  "text": "The city is dying. Business is up.",
+  "key": "thecityisdyingbusinessisup",
+  "source": "city",
+  "tts": "The city is dying. Business is up.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_edaa1bcf_ru",
+  "speaker": "digger",
+  "text": "The city is dying. Business is up.",
+  "key": "ru:thecityisdyingbusinessisup",
+  "source": "city:ru",
+  "tts": "Город умирает. У меня дела идут в гору.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f699b150",
+  "speaker": "digger",
+  "text": "I moved closer. To take your measurements.",
+  "key": "imovedclosertotakeyourmeasurements",
+  "source": "city",
+  "tts": "I moved closer. To take your measurements.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_f699b150_ru",
+  "speaker": "digger",
+  "text": "I moved closer. To take your measurements.",
+  "key": "ru:imovedclosertotakeyourmeasurements",
+  "source": "city:ru",
+  "tts": "Подвинулся поближе. Мерку снять.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_thief_09536b3a",
+  "speaker": "thief",
+  "text": "I took nothing. Yet.",
+  "key": "itooknothingyet",
+  "source": "city",
+  "tts": "I took nothing. Yet.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_09536b3a_ru",
+  "speaker": "thief",
+  "text": "I took nothing. Yet.",
+  "key": "ru:itooknothingyet",
+  "source": "city:ru",
+  "tts": "Я ничего не брал. Пока.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_07051f59",
+  "speaker": "thief",
+  "text": "What falls belongs to nobody.",
+  "key": "whatfallsbelongstonobody",
+  "source": "city",
+  "tts": "What falls belongs to nobody.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_thief_07051f59_ru",
+  "speaker": "thief",
+  "text": "What falls belongs to nobody.",
+  "key": "ru:whatfallsbelongstonobody",
+  "source": "city:ru",
+  "tts": "Что упало, то ничьё.",
+  "voice": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+ },
+ {
+  "id": "npc_tavern_aa2c8161",
+  "speaker": "tavern",
+  "text": "I am not topping you up.",
+  "key": "iamnottoppingyouup",
+  "source": "city",
+  "tts": "I am not topping you up.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_aa2c8161_ru",
+  "speaker": "tavern",
+  "text": "I am not topping you up.",
+  "key": "ru:iamnottoppingyouup",
+  "source": "city:ru",
+  "tts": "Доливать не буду.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_45c09fe9",
+  "speaker": "tavern",
+  "text": "I take bets. I do not make them.",
+  "key": "itakebetsidonotmakethem",
+  "source": "city",
+  "tts": "I take bets. I do not make them.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_45c09fe9_ru",
+  "speaker": "tavern",
+  "text": "I take bets. I do not make them.",
+  "key": "ru:itakebetsidonotmakethem",
+  "source": "city:ru",
+  "tts": "Ставки принимаю. Сам не ставлю.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_ea4381d5",
+  "speaker": "tavern",
+  "text": "Dripping from the balcony again. I am adding it to the bill.",
+  "key": "drippingfromthebalconyagainiamaddingittothebill",
+  "source": "city",
+  "tts": "Dripping from the balcony again. I am adding it to the bill.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_ea4381d5_ru",
+  "speaker": "tavern",
+  "text": "Dripping from the balcony again. I am adding it to the bill.",
+  "key": "ru:drippingfromthebalconyagainiamaddingittothebill",
+  "source": "city:ru",
+  "tts": "Опять с балкона капает. В счёт запишу.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_951d5e65",
+  "speaker": "tavern",
+  "text": "The crown on the barrels is real. Clean water is only in the top one.",
+  "key": "thecrownonthebarrelsisrealcleanwaterisonlyinthetopone",
+  "source": "city",
+  "tts": "The crown on the barrels is real. Clean water is only in the top one.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_951d5e65_ru",
+  "speaker": "tavern",
+  "text": "The crown on the barrels is real. Clean water is only in the top one.",
+  "key": "ru:thecrownonthebarrelsisrealcleanwaterisonlyinthetopone",
+  "source": "city:ru",
+  "tts": "Корона на бочках настоящая. Чистая вода только в верхней.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_69a712c8",
+  "speaker": "tavern",
+  "text": "Leaking? Then it's full.",
+  "key": "leakingthenitsfull",
+  "source": "city",
+  "tts": "Leaking? Then it's full.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_69a712c8_ru",
+  "speaker": "tavern",
+  "text": "Leaking? Then it's full.",
+  "key": "ru:leakingthenitsfull",
+  "source": "city:ru",
+  "tts": "Течёт? Значит, полная.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_dungeon_dbec64b1",
+  "speaker": "dungeon",
+  "text": "The lantern is not for light. It helps me identify people.",
+  "key": "thelanternisnotforlightithelpsmeidentifypeople",
+  "source": "city",
+  "tts": "The lantern is not for light. It helps me identify people.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_dungeon_dbec64b1_ru",
+  "speaker": "dungeon",
+  "text": "The lantern is not for light. It helps me identify people.",
+  "key": "ru:thelanternisnotforlightithelpsmeidentifypeople",
+  "source": "city:ru",
+  "tts": "Фонарь не для света. Опознавать удобнее.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_dungeon_7310f1d1",
+  "speaker": "dungeon",
+  "text": "How far have they heard of you? Not far.",
+  "key": "howfarhavetheyheardofyounotfar",
+  "source": "city",
+  "tts": "How far have they heard of you? Not far.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_dungeon_7310f1d1_ru",
+  "speaker": "dungeon",
+  "text": "How far have they heard of you? Not far.",
+  "key": "ru:howfarhavetheyheardofyounotfar",
+  "source": "city:ru",
+  "tts": "Думаешь, о тебе далеко слышали? Недалеко.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_mine_7e5a8d1a",
+  "speaker": "mine",
+  "text": "Miss your quota and you don't go home. Not that you have one.",
+  "key": "missyourquotaandyoudontgohomenotthatyouhaveone",
+  "source": "city",
+  "tts": "Miss your quota and you don't go home. Not that you have one.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_7e5a8d1a_ru",
+  "speaker": "mine",
+  "text": "Miss your quota and you don't go home. Not that you have one.",
+  "key": "ru:missyourquotaandyoudontgohomenotthatyouhaveone",
+  "source": "city:ru",
+  "tts": "Норму не сделал, домой не идёшь. Дома, правда, тоже нет.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_52779a61",
+  "speaker": "mine",
+  "text": "The cart is full again.",
+  "key": "thecartisfullagain",
+  "source": "city",
+  "tts": "The cart is full again.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_mine_52779a61_ru",
+  "speaker": "mine",
+  "text": "The cart is full again.",
+  "key": "ru:thecartisfullagain",
+  "source": "city:ru",
+  "tts": "Вагонетка опять полная.",
+  "voice": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+ },
+ {
+  "id": "npc_knight_bed23af4",
+  "speaker": "knight",
+  "text": "To those nobody pours for!",
+  "key": "tothosenobodypoursfor",
+  "source": "city",
+  "tts": "To those nobody pours for!",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_bed23af4_ru",
+  "speaker": "knight",
+  "text": "To those nobody pours for!",
+  "key": "ru:tothosenobodypoursfor",
+  "source": "city:ru",
+  "tts": "За тех, кому уже не наливают!",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_6a6dc849",
+  "speaker": "knight",
+  "text": "Seen my leg? It ran out of its grave again.",
+  "key": "seenmylegitranoutofitsgraveagain",
+  "source": "city",
+  "tts": "Seen my leg? It ran out of its grave again.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_knight_6a6dc849_ru",
+  "speaker": "knight",
+  "text": "Seen my leg? It ran out of its grave again.",
+  "key": "ru:seenmylegitranoutofitsgraveagain",
+  "source": "city:ru",
+  "tts": "Ногу мою не видели? Опять из могилы сбежала.",
+  "voice": "563f728c-e249-5a85-97ab-8461e8c09da6"
+ },
+ {
+  "id": "npc_skeleton_29fdbd33",
+  "speaker": "skeleton",
+  "text": "Third hour of drinking. It all goes right through me.",
+  "key": "thirdhourofdrinkingitallgoesrightthroughme",
+  "source": "city",
+  "tts": "Third hour of drinking. It all goes right through me.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_skeleton_29fdbd33_ru",
+  "speaker": "skeleton",
+  "text": "Third hour of drinking. It all goes right through me.",
+  "key": "ru:thirdhourofdrinkingitallgoesrightthroughme",
+  "source": "city:ru",
+  "tts": "Третий час пью. Всё мимо.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_skeleton_bc3dc4c5",
+  "speaker": "skeleton",
+  "text": "I cannot die. Turns out I cannot get drunk either.",
+  "key": "icannotdieturnsouticannotgetdrunkeither",
+  "source": "city",
+  "tts": "I cannot die. Turns out I cannot get drunk either.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_skeleton_bc3dc4c5_ru",
+  "speaker": "skeleton",
+  "text": "I cannot die. Turns out I cannot get drunk either.",
+  "key": "ru:icannotdieturnsouticannotgetdrunkeither",
+  "source": "city:ru",
+  "tts": "Умереть мне нельзя. Напиться, выходит, тоже.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_skeleton_1448ecd2",
+  "speaker": "skeleton",
+  "text": "They are swearing down there again. What did I do? I am just drinking.",
+  "key": "theyareswearingdownthereagainwhatdididoiamjustdrinking",
+  "source": "city",
+  "tts": "They are swearing down there again. What did I do? I am just drinking.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_skeleton_1448ecd2_ru",
+  "speaker": "skeleton",
+  "text": "They are swearing down there again. What did I do? I am just drinking.",
+  "key": "ru:theyareswearingdownthereagainwhatdididoiamjustdrinking",
+  "source": "city:ru",
+  "tts": "Снизу опять ругаются. А я при чём? Я пью.",
+  "voice": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
+ },
+ {
+  "id": "npc_orc_88879d0e",
+  "speaker": "orc",
+  "text": "Orcs do not sleep. Orcs wait for a refill.",
+  "key": "orcsdonotsleeporcswaitforarefill",
+  "source": "city",
+  "tts": "Orcs do not sleep. Orcs wait for a refill.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_88879d0e_ru",
+  "speaker": "orc",
+  "text": "Orcs do not sleep. Orcs wait for a refill.",
+  "key": "ru:orcsdonotsleeporcswaitforarefill",
+  "source": "city:ru",
+  "tts": "Орки не спят. Орки ждут, когда нальют.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_fc4d4363",
+  "speaker": "orc",
+  "text": "That is not drool. I am giving it back.",
+  "key": "thatisnotdrooliamgivingitback",
+  "source": "city",
+  "tts": "That is not drool. I am giving it back.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_fc4d4363_ru",
+  "speaker": "orc",
+  "text": "That is not drool. I am giving it back.",
+  "key": "ru:thatisnotdrooliamgivingitback",
+  "source": "city:ru",
+  "tts": "Это не слюни. Это я возвращаю.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_886b1796",
+  "speaker": "orc",
+  "text": "My hands wanted work. I gave them a mug.",
+  "key": "myhandswantedworkigavethemamug",
+  "source": "city",
+  "tts": "My hands wanted work. I gave them a mug.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_886b1796_ru",
+  "speaker": "orc",
+  "text": "My hands wanted work. I gave them a mug.",
+  "key": "ru:myhandswantedworkigavethemamug",
+  "source": "city:ru",
+  "tts": "Руки просят работы. Дал им кружку.",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_wolf_3e96d602",
+  "speaker": "wolf",
+  "text": "They took our forest. They gave us a drink for it.",
+  "key": "theytookourforesttheygaveusadrinkforit",
+  "source": "city",
+  "tts": "They took our forest. They gave us a drink for it.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_wolf_3e96d602_ru",
+  "speaker": "wolf",
+  "text": "They took our forest. They gave us a drink for it.",
+  "key": "ru:theytookourforesttheygaveusadrinkforit",
+  "source": "city:ru",
+  "tts": "Лес у нас забрали. Взамен налили.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_wolf_cfb71010",
+  "speaker": "wolf",
+  "text": "Say \"good boy\" one more time and I take the hand.",
+  "key": "saygoodboyonemoretimeanditakethehand",
+  "source": "city",
+  "tts": "Say \"good boy\" one more time and I take the hand.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_wolf_cfb71010_ru",
+  "speaker": "wolf",
+  "text": "Say \"good boy\" one more time and I take the hand.",
+  "key": "ru:saygoodboyonemoretimeanditakethehand",
+  "source": "city:ru",
+  "tts": "Ещё раз скажешь «хороший мальчик», откушу руку.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_wolf_973f842d",
+  "speaker": "wolf",
+  "text": "I am shedding. They say it is the water. They say it, and they drink it.",
+  "key": "iamsheddingtheysayitisthewatertheysayitandtheydrinkit",
+  "source": "city",
+  "tts": "I am shedding. They say it is the water. They say it, and they drink it.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_wolf_973f842d_ru",
+  "speaker": "wolf",
+  "text": "I am shedding. They say it is the water. They say it, and they drink it.",
+  "key": "ru:iamsheddingtheysayitisthewatertheysayitandtheydrinkit",
+  "source": "city:ru",
+  "tts": "Шерсть лезет. Говорят, от воды. Говорят и пьют.",
+  "voice": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+ },
+ {
+  "id": "npc_smoker_75f81972",
+  "speaker": "smoker",
+  "text": "Four days without a drink. On the fifth, everyone drinks.",
+  "key": "fourdayswithoutadrinkonthefiftheveryonedrinks",
+  "source": "city",
+  "tts": "Four days without a drink. On the fifth, everyone drinks.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_smoker_75f81972_ru",
+  "speaker": "smoker",
+  "text": "Four days without a drink. On the fifth, everyone drinks.",
+  "key": "ru:fourdayswithoutadrinkonthefiftheveryonedrinks",
+  "source": "city:ru",
+  "tts": "Четвёртый день не пью. На пятый пьют все.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_smoker_dd623cc2",
+  "speaker": "smoker",
+  "text": "There is a lodger in the far room. His eyes are blue. I hold the door.",
+  "key": "thereisalodgerinthefarroomhiseyesareblueiholdthedoor",
+  "source": "city",
+  "tts": "There is a lodger in the far room. His eyes are blue. I hold the door.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_smoker_dd623cc2_ru",
+  "speaker": "smoker",
+  "text": "There is a lodger in the far room. His eyes are blue. I hold the door.",
+  "key": "ru:thereisalodgerinthefarroomhiseyesareblueiholdthedoor",
+  "source": "city:ru",
+  "tts": "В дальней комнате жилец. Глаза у него синие. Дверь держу я.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_smoker_47fa6493",
+  "speaker": "smoker",
+  "text": "Smoke is more honest. At least it gets out of this city.",
+  "key": "smokeismorehonestatleastitgetsoutofthiscity",
+  "source": "city",
+  "tts": "Smoke is more honest. At least it gets out of this city.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_smoker_47fa6493_ru",
+  "speaker": "smoker",
+  "text": "Smoke is more honest. At least it gets out of this city.",
+  "key": "ru:smokeismorehonestatleastitgetsoutofthiscity",
+  "source": "city:ru",
+  "tts": "Дым честнее. Он хотя бы уходит из города.",
+  "voice": "7c2133e5-68ab-511f-9aed-9a67664382b1"
+ },
+ {
+  "id": "npc_digger_949ddd3e",
+  "speaker": "digger",
+  "text": "He smells of nothing. Creepy. Even mine smell.",
+  "key": "hesmellsofnothingcreepyevenminesmell",
+  "source": "city",
+  "tts": "He smells of nothing. Creepy. Even mine smell.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_digger_949ddd3e_ru",
+  "speaker": "digger",
+  "text": "He smells of nothing. Creepy. Even mine smell.",
+  "key": "ru:hesmellsofnothingcreepyevenminesmell",
+  "source": "city:ru",
+  "tts": "Не пахнет ничем. Жуть. Даже мои пахнут.",
+  "voice": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
+ },
+ {
+  "id": "npc_dungeon_e7387ddf",
+  "speaker": "dungeon",
+  "text": "Everyone is staring at you. You do not glow.",
+  "key": "everyoneisstaringatyouyoudonotglow",
+  "source": "city",
+  "tts": "Everyone is staring at you. You do not glow.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_dungeon_e7387ddf_ru",
+  "speaker": "dungeon",
+  "text": "Everyone is staring at you. You do not glow.",
+  "key": "ru:everyoneisstaringatyouyoudonotglow",
+  "source": "city:ru",
+  "tts": "На тебя смотрят все. Ты не светишься.",
+  "voice": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
+ },
+ {
+  "id": "npc_orc_2d5c91ab",
+  "speaker": "orc",
+  "text": "He isn't blue. Is he from the castle?",
+  "key": "heisntblueishefromthecastle",
+  "source": "city",
+  "tts": "He isn't blue. Is he from the castle?",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_2d5c91ab_ru",
+  "speaker": "orc",
+  "text": "He isn't blue. Is he from the castle?",
+  "key": "ru:heisntblueishefromthecastle",
+  "source": "city:ru",
+  "tts": "Он не синий. Он из замка?",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_fccd9385",
+  "speaker": "orc",
+  "text": "To the ones nobody bet on!",
+  "key": "totheonesnobodybeton",
+  "source": "city",
+  "tts": "To the ones nobody bet on!",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_orc_fccd9385_ru",
+  "speaker": "orc",
+  "text": "To the ones nobody bet on!",
+  "key": "ru:totheonesnobodybeton",
+  "source": "city:ru",
+  "tts": "За тех, на кого не ставили!",
+  "voice": "ceee41dc-0ee8-59a7-b3e8-2744116fcb5e"
+ },
+ {
+  "id": "npc_narrator_bc18ce4f",
+  "speaker": "narrator",
+  "text": "Your room. The lock runs on trust. The Thief gave his word.",
+  "key": "yourroomthelockrunsontrustthethiefgavehisword",
+  "source": "city",
+  "tts": "Your room. The lock runs on trust. The Thief gave his word.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_narrator_bc18ce4f_ru",
+  "speaker": "narrator",
+  "text": "Your room. The lock runs on trust. The Thief gave his word.",
+  "key": "ru:yourroomthelockrunsontrustthethiefgavehisword",
+  "source": "city:ru",
+  "tts": "Твоя комната. Замок держится на честном слове. Слово дал Вор.",
+  "voice": "6705e465-7b52-5915-a1d8-b1222885e01d"
+ },
+ {
+  "id": "npc_tavern_78ccaa38",
+  "speaker": "tavern",
+  "text": "Drink. It is well water. Almost.",
+  "key": "drinkitiswellwateralmost",
+  "source": "city",
+  "tts": "Drink. It is well water. Almost.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_78ccaa38_ru",
+  "speaker": "tavern",
+  "text": "Drink. It is well water. Almost.",
+  "key": "ru:drinkitiswellwateralmost",
+  "source": "city:ru",
+  "tts": "Пей. Это вода из колодца. Почти.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_719bf855",
+  "speaker": "tavern",
+  "text": "You are glowing already. Lovely. The doctors say it is a bad sign.",
+  "key": "youareglowingalreadylovelythedoctorssayitisabadsign",
+  "source": "city",
+  "tts": "You are glowing already. Lovely. The doctors say it is a bad sign.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_719bf855_ru",
+  "speaker": "tavern",
+  "text": "You are glowing already. Lovely. The doctors say it is a bad sign.",
+  "key": "ru:youareglowingalreadylovelythedoctorssayitisabadsign",
+  "source": "city:ru",
+  "tts": "Уже светишься. Красиво. Врачи говорят, зря.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_132924af",
+  "speaker": "tavern",
+  "text": "A third? Pouring. Tell me your name now. You will not remember it later.",
+  "key": "athirdpouringtellmeyournamenowyouwillnotrememberitlater",
+  "source": "city",
+  "tts": "A third? Pouring. Tell me your name now. You will not remember it later.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_132924af_ru",
+  "speaker": "tavern",
+  "text": "A third? Pouring. Tell me your name now. You will not remember it later.",
+  "key": "ru:athirdpouringtellmeyournamenowyouwillnotrememberitlater",
+  "source": "city:ru",
+  "tts": "Третью? Наливаю. Имя скажи сейчас, потом не вспомнишь.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_070eca8b",
+  "speaker": "tavern",
+  "text": "From the king's own barrel. You never drank it, I never sold it.",
+  "key": "fromthekingsownbarrelyouneverdrankitineversoldit",
+  "source": "city",
+  "tts": "From the king's own barrel. You never drank it, I never sold it.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_070eca8b_ru",
+  "speaker": "tavern",
+  "text": "From the king's own barrel. You never drank it, I never sold it.",
+  "key": "ru:fromthekingsownbarrelyouneverdrankitineversoldit",
+  "source": "city:ru",
+  "tts": "Из королевской бочки. Ты её не пил, я её не продавал.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_b42a613b",
+  "speaker": "tavern",
+  "text": "He remembers every blow. Now so do you. Don't thank me.",
+  "key": "herememberseveryblownowsodoyoudontthankme",
+  "source": "city",
+  "tts": "He remembers every blow. Now so do you. Don't thank me.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_b42a613b_ru",
+  "speaker": "tavern",
+  "text": "He remembers every blow. Now so do you. Don't thank me.",
+  "key": "ru:herememberseveryblownowsodoyoudontthankme",
+  "source": "city:ru",
+  "tts": "Он помнит каждый удар. Теперь помнишь и ты. Не благодари.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_5de1649c",
+  "speaker": "tavern",
+  "text": "What'll it be, warrior? If you don't spend Focus in a fight, skip the beer. It won't help.",
+  "key": "whatllitbewarriorifyoudontspendfocusinafightskipthebeeritwonthelp",
+  "source": "city",
+  "tts": "What'll it be, warrior? If you don't spend Focus in a fight, skip the beer. It won't help.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_5de1649c_ru",
+  "speaker": "tavern",
+  "text": "What'll it be, warrior? If you don't spend Focus in a fight, skip the beer. It won't help.",
+  "key": "ru:whatllitbewarriorifyoudontspendfocusinafightskipthebeeritwonthelp",
+  "source": "city:ru",
+  "tts": "Чё налить тебе, воин? Не тратишь фокус в бою, пиво не бери. Толку не будет.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_82c2d899",
+  "speaker": "tavern",
+  "text": "You have had enough. That is not concern. That is sanitation.",
+  "key": "youhavehadenoughthatisnotconcernthatissanitation",
+  "source": "city",
+  "tts": "You have had enough. That is not concern. That is sanitation.",
+  "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
+ },
+ {
+  "id": "npc_tavern_82c2d899_ru",
+  "speaker": "tavern",
+  "text": "You have had enough. That is not concern. That is sanitation.",
+  "key": "ru:youhavehadenoughthatisnotconcernthatissanitation",
+  "source": "city:ru",
+  "tts": "Тебе хватит. Это не забота, это санитария.",
   "voice": "3c9d6053-6334-592c-8997-4e325286af3f"
  }
 ]

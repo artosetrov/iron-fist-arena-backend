@@ -27,6 +27,8 @@ enum TavernTalk {
         case lock, fingers, room, chests, descent, mine, groth, mort, gretta, thorgul, vial, find
         /// The door with a face: take the quest, go under the tavern, go to the door.
         case takeDoor, cellar, door
+        /// Grotmund's drinks.
+        case bar
     }
 
     /// What the talk needs to know of the hero.
@@ -44,6 +46,8 @@ enum TavernTalk {
         var hasGloveBack = false
         /// Where the quest of the door with a face stands; nil while unknown.
         var door: FaceDoorQuest.Stage? = nil
+        /// The server knows of Grotmund's drinks.
+        var hasBar = false
     }
 
     // MARK: Russian
@@ -70,21 +74,61 @@ enum TavernTalk {
         case "groth": t("Grotmund", "Гротмунд")
         case "gretta": t("Gretta", "Гретта")
         case "thorgul": t("Thorgul", "Торгул")
+        case "skeleton": t("Leaky", "Дырявый")
+        case "orc": t("Sleepless", "Бессонный")
+        case "wolf": t("Mangy", "Облезлый")
+        case "smoker": t("The Smoker", "Курильщик")
         default: t("Sir Osric", "Сэр Осрик")
         }
     }
 
-    /// What each of them mutters now and then, unasked.
+    /// What each of them mutters now and then, unasked. All of it has a voice (`city_lines.py`).
     static func remarks(_ id: String) -> [String] {
         switch id {
-        case "mort": [t("Hear that? Knocking.", "Стучит. Слышишь?"), t("The city is dying. Business is up.", "Город умирает. У меня дела идут в гору.")]
+        case "mort": [t("Hear that? Knocking.", "Стучит. Слышишь?"), t("The city is dying. Business is up.", "Город умирает. У меня дела идут в гору."),
+                      t("I moved closer. To take your measurements.", "Подвинулся поближе. Мерку снять.")]
         case "thief": [t("I took nothing. Yet.", "Я ничего не брал. Пока."), t("What falls belongs to nobody.", "Что упало, то ничьё.")]
-        case "groth": [t("I am not topping you up.", "Доливать не буду."), t("I take bets. I do not make them.", "Ставки принимаю. Сам не ставлю.")]
-        case "gretta": [t("The lamp smokes.", "Фонарь чадит."), t("How far have they heard of you? Not far.", "Думаешь, о тебе далеко слышали? Недалеко.")]
-        case "thorgul": [t("Quota.", "Норма."), t("The cart is full again.", "Вагонетка опять полная.")]
-        default: [t("To the ones on ice!", "За тех, кто во льду!"), t("The leg is knocking. Let it.", "Нога стучит. Пусть.")]
+        case "groth": [t("I am not topping you up.", "Доливать не буду."), t("I take bets. I do not make them.", "Ставки принимаю. Сам не ставлю."),
+                       t("Dripping from the balcony again. I am adding it to the bill.", "Опять с балкона капает. В счёт запишу."),
+                       t("The crown on the barrels is real. Clean water is only in the top one.", "Корона на бочках настоящая. Чистая вода только в верхней."),
+                       t("Leaking? Then it's full.", "Течёт? Значит, полная.")]
+        case "gretta": [t("The lantern is not for light. It helps me identify people.", "Фонарь не для света. Опознавать удобнее."),
+                        t("How far have they heard of you? Not far.", "Думаешь, о тебе далеко слышали? Недалеко.")]
+        case "thorgul": [t("Miss your quota and you don't go home. Not that you have one.", "Норму не сделал, домой не идёшь. Дома, правда, тоже нет."),
+                         t("The cart is full again.", "Вагонетка опять полная.")]
+        case "osric": [t("To those nobody pours for!", "За тех, кому уже не наливают!"),
+                       t("Seen my leg? It ran out of its grave again.", "Ногу мою не видели? Опять из могилы сбежала.")]
+        case "skeleton": [t("Third hour of drinking. It all goes right through me.", "Третий час пью. Всё мимо."),
+                          t("I cannot die. Turns out I cannot get drunk either.", "Умереть мне нельзя. Напиться, выходит, тоже."),
+                          t("They are swearing down there again. What did I do? I am just drinking.", "Снизу опять ругаются. А я при чём? Я пью.")]
+        case "orc": [t("Orcs do not sleep. Orcs wait for a refill.", "Орки не спят. Орки ждут, когда нальют."),
+                     t("That is not drool. I am giving it back.", "Это не слюни. Это я возвращаю."),
+                     t("My hands wanted work. I gave them a mug.", "Руки просят работы. Дал им кружку."), toast]
+        case "wolf": [t("They took our forest. They gave us a drink for it.", "Лес у нас забрали. Взамен налили."),
+                      t("Say \"good boy\" one more time and I take the hand.", "Ещё раз скажешь «хороший мальчик», откушу руку."),
+                      t("I am shedding. They say it is the water. They say it, and they drink it.", "Шерсть лезет. Говорят, от воды. Говорят и пьют.")]
+        case "smoker": [t("Four days without a drink. On the fifth, everyone drinks.", "Четвёртый день не пью. На пятый пьют все."),
+                        t("There is a lodger in the far room. His eyes are blue. I hold the door.", "В дальней комнате жилец. Глаза у него синие. Дверь держу я."),
+                        t("Smoke is more honest. At least it gets out of this city.", "Дым честнее. Он хотя бы уходит из города.")]
+        default: []
         }
     }
+
+    /// The orc says it, and everyone lifts his mug.
+    static let toast = t("To the ones nobody bet on!", "За тех, на кого не ставили!")
+
+    /// What they say of a hero who has drunk clean water: he does not smell, and does not glow.
+    static func aboutSober(_ id: String) -> String? {
+        switch id {
+        case "mort": t("He smells of nothing. Creepy. Even mine smell.", "Не пахнет ничем. Жуть. Даже мои пахнут.")
+        case "gretta": t("Everyone is staring at you. You do not glow.", "На тебя смотрят все. Ты не светишься.")
+        case "orc": t("He isn't blue. Is he from the castle?", "Он не синий. Он из замка?")
+        default: nil
+        }
+    }
+
+    /// The narrator, as the hero comes up to his room.
+    static let yourRoom = t("Your room. The lock runs on trust. The Thief gave his word.", "Твоя комната. Замок держится на честном слове. Слово дал Вор.")
 
     static func host(_ id: String, hero: Hero) -> Who {
         switch id {
@@ -165,7 +209,8 @@ enum TavernTalk {
     private static func groth(_ hero: Hero) -> Who {
         Who(id: "groth", portrait: "npc-tavern",
             name: t("Grotmund", "Гротмунд"),
-            greeting: t("I pour exactly. I count in my head.", "Наливаю ровно. Считаю в уме.")) {
+            greeting: hero.hasBar ? TavernDrink.greeting : t("I pour exactly. I count in my head.", "Наливаю ровно. Считаю в уме.")) {
+            let pour = CityTalk.Topic(id: "tavern.groth.bar", question: t("Pour me one", "Налей мне"), answers: [], deed: Deed.bar.rawValue, isDeed: true)
             let room: CityTalk.Topic = hero.hasChest
                     ? CityTalk.Topic(
                         id: "tavern.groth.room",
@@ -199,7 +244,7 @@ enum TavernTalk {
                                 "Ошибся. Сорок Жатв смотрел, считал и ждал, когда выйдут сразу пятеро. Дождался. И ошибся.")],
                     book: "who-stole-the-bone", level: 45),
             ]
-            return vialTopic(hero) + [room] + rest
+            return (hero.hasBar ? [pour] : []) + vialTopic(hero) + [room] + rest
         }
     }
 
@@ -389,14 +434,6 @@ enum TavernTalk {
                                      answers: [t("Snirk and Rix sell receipts. One, they say, lies in Mort's box. Under a bone lock.",
                                                  "Расписки продают Шнырк и Рикс. Одна, говорят, лежит в ящике у Морта, под костяным замком.")])]
             }
-        case "rat":
-            return Who(id: id, portrait: "npc-city-rat", name: "The Rat",
-                       greeting: t("Squeak! That was my tail.", "Пи! Это был мой хвост.")) {
-                [CityTalk.Topic(id: "tavern.rat.know", question: t("What do you know?", "Что ты знаешь?"),
-                                answers: [t("Squeak.", "Пи."), t("Squeak.", "Пи."), t("Squeak.", "Пи."),
-                                          t("I drink from the puddle under the castle. Look at me. I am grey.", "Я пью из лужи под замком. Посмотри на меня. Я серая.")],
-                                book: "the-rat")]
-            }
         case "mug":
             return Who(id: id, portrait: "tavern-thing-mug", name: title("the-sixth-mug"), greeting: lead("the-sixth-mug"), isThing: true) {
                 [page("the-sixth-mug", fromLead: false)]
@@ -430,7 +467,10 @@ enum TavernTalk {
             }
         case "slab":
             return Who(id: id, portrait: "tavern-thing-slab", name: title("fortunes-table"), greeting: lead("fortunes-table"), isThing: true) {
-                [page("fortunes-table", fromLead: false), page("standing-stones", "Where is it from?", "Откуда она?")]
+                [page("fortunes-table", fromLead: false), page("standing-stones", "Where is it from?", "Откуда она?"),
+                 CityTalk.Topic(id: "tavern.slab.mugs", question: t("Whose mugs are these?", "Чьи это кружки?"),
+                                answers: [t("The mugs stay here while Gretta works out whose face this was.",
+                                            "Кружки стоят, пока Гретта разбирает, чьё это было лицо.")])]
             }
         case "shards":
             return Who(id: id, portrait: "tavern-thing-shards", name: t("Belongings of the unidentified", "Вещи неопознанных"),
@@ -443,12 +483,6 @@ enum TavernTalk {
             return Who(id: id, portrait: "tavern-thing-gold", name: title("gold-mine"), greeting: lead("gold-mine"), isThing: true) {
                 [CityTalk.Topic(id: "tavern.gold.thorgul", question: t("Ask Thorgul", "Спросить Торгула"), answers: [], deed: Deed.thorgul.rawValue, isDeed: true),
                  page("gold-mine", fromLead: false)]
-            }
-        case "door2":
-            return Who(id: id, portrait: "tavern-thing-door", name: t("Someone else's door", "Чужая дверь"),
-                       greeting: t("Someone snores behind it. Grotmund lets in those who are already being bet on.",
-                                   "За дверью храпят. Гротмунд пускает тех, на кого уже ставят."), isThing: true) {
-                [page("tavern", "About the tavern", "Про таверну")]
             }
         case "tavern":
             return Who(id: id, portrait: "tavern-thing-slab", name: title("tavern"), greeting: lead("tavern"), isThing: true) {

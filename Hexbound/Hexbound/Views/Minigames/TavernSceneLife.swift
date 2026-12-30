@@ -2,8 +2,9 @@ import SwiftUI
 
 // MARK: - The hall
 
-/// The tavern is one painted hall (`tavern-hall`, 4672 × 3504) swiped sideways like the hub:
-/// Mort on the stairs, the Thief on his sacks, Grotmund behind the bar, Gretta with her lantern,
+/// The tavern is one painted hall (`tavern-hall`, 4672 × 3504) swiped sideways like the hub;
+/// what moves in it is in `TavernHallLife.swift`. Upstairs those who drink, and one who does not;
+/// below them Mort on the stairs, the Thief on his sacks, Grotmund behind the bar, Gretta with her lantern,
 /// Thorgul at his table, Sir Osric by the fire. All coordinates are hall pixels.
 enum TavernScene {
     struct Host: Identifiable {
@@ -12,15 +13,22 @@ enum TavernScene {
         /// Where his name hangs, and where his remarks are said.
         let tab: CGPoint
         let mouth: CGPoint
+        /// Up on the balcony: he has no talk, a tap gives his next line. It hangs under him,
+        /// because over him is the title.
+        var isUpstairs = false
     }
 
     static let hosts: [Host] = [
-        Host(id: "mort", box: box(100, 2200, 545, 2745), tab: CGPoint(x: 330, y: 2170), mouth: CGPoint(x: 330, y: 2130)),
+        Host(id: "mort", box: box(30, 2015, 612, 3037), tab: CGPoint(x: 409, y: 1985), mouth: CGPoint(x: 409, y: 1945)),
         Host(id: "thief", box: box(900, 2110, 1330, 2780), tab: CGPoint(x: 1150, y: 2070), mouth: CGPoint(x: 1150, y: 2030)),
         Host(id: "groth", box: box(1640, 1530, 2010, 2060), tab: CGPoint(x: 1830, y: 1478), mouth: CGPoint(x: 1830, y: 1440)),
         Host(id: "gretta", box: box(2250, 1930, 2720, 2700), tab: CGPoint(x: 2480, y: 1890), mouth: CGPoint(x: 2480, y: 1850)),
         Host(id: "thorgul", box: box(2960, 1790, 3600, 2620), tab: CGPoint(x: 3300, y: 1712), mouth: CGPoint(x: 3300, y: 1672)),
         Host(id: "osric", box: box(3690, 1960, 4560, 3300), tab: CGPoint(x: 4190, y: 1890), mouth: CGPoint(x: 4190, y: 1850)),
+        Host(id: "skeleton", box: box(1845, 700, 2056, 1241), tab: .zero, mouth: CGPoint(x: 1986, y: 1040), isUpstairs: true),
+        Host(id: "orc", box: box(2062, 730, 2313, 1241), tab: .zero, mouth: CGPoint(x: 2210, y: 1040), isUpstairs: true),
+        Host(id: "wolf", box: box(2324, 818, 2543, 1241), tab: .zero, mouth: CGPoint(x: 2424, y: 1080), isUpstairs: true),
+        Host(id: "smoker", box: box(2710, 870, 2908, 1308), tab: .zero, mouth: CGPoint(x: 2791, y: 1130), isUpstairs: true),
     ]
 
     struct Thing: Identifiable {
@@ -32,7 +40,7 @@ enum TavernScene {
 
     static let things: [Thing] = [
         Thing(id: "rat", box: box(770, 1950, 990, 2115), stud: nil),
-        Thing(id: "box", box: box(55, 2750, 265, 2925), stud: CGPoint(x: 160, y: 2770)),
+        Thing(id: "box", box: box(0, 2715, 275, 2925), stud: CGPoint(x: 160, y: 2770)),
         Thing(id: "helm", box: box(615, 2255, 840, 2420), stud: CGPoint(x: 725, y: 2275)),
         Thing(id: "portrait", box: box(585, 215, 965, 765), stud: CGPoint(x: 775, y: 240)),
         Thing(id: "tapestry", box: box(55, 165, 390, 1030), stud: CGPoint(x: 220, y: 200)),
@@ -45,34 +53,35 @@ enum TavernScene {
         Thing(id: "slab", box: box(2060, 2610, 3560, 3150), stud: CGPoint(x: 2810, y: 2700)),
         Thing(id: "shards", box: box(2375, 2415, 2875, 2600), stud: CGPoint(x: 2600, y: 2440)),
         Thing(id: "gold", box: box(2965, 2325, 3335, 2495), stud: CGPoint(x: 3150, y: 2350)),
-        Thing(id: "door2", box: box(2085, 725, 2355, 1255), stud: CGPoint(x: 2240, y: 1000)),
     ]
 
     /// The door up to the rented rooms, and its plate.
     static let door = box(1000, 455, 1405, 1165)
-    static let doorTab = CGPoint(x: 1205, y: 400)
+    static let doorTab = CGPoint(x: 1238, y: 880)
     /// The hall opens on the bar.
     static let start: CGFloat = 2180
 
-    /// Hosts first: their boxes overlap the things they sit by.
+    /// Hosts first: their boxes overlap the things they sit by. Only Mort's box is in front of him.
     static func target(at p: CGPoint) -> String? {
+        if let box = things.first(where: { $0.id == "box" }), box.box.contains(p) { return box.id }
         if let host = hosts.first(where: { $0.box.contains(p) }) { return host.id }
         if let thing = things.first(where: { $0.box.contains(p) }) { return thing.id }
         return door.contains(p) ? "door" : nil
     }
 
     static let lighting = TavernLighting(
-        ambient: (96, 104, 138),
+        ambient: (120, 125, 158),
         lights: [
-            TavernLight(id: "chandelier", x: 3200, y: 800, r: 1700, color: (255, 214, 160), alpha: 0.7, falloff: 1.3, amp: 0.05, hz: (1.1, 2.7, 6.1)),
-            TavernLight(id: "fire", x: 3930, y: 1980, r: 1900, color: (255, 172, 96), alpha: 1, falloff: 1.4, amp: 0.16, hz: (1.7, 3.9, 8.3), gust: true),
-            TavernLight(id: "lantern", x: 2795, y: 2290, r: 900, color: (255, 200, 120), alpha: 0.85, falloff: 1.5, amp: 0.09, hz: (1.3, 3.1, 7.7)),
+            TavernLight(id: "chandelier", x: 3200, y: 800, r: 1700, color: (255, 214, 160), alpha: 0.75, falloff: 1.3, amp: 0.06, hz: (1.1, 2.7, 6.1)),
+            TavernLight(id: "fire", x: 3930, y: 1980, r: 1900, color: (255, 172, 96), alpha: 1, falloff: 1.4, amp: 0.18, hz: (1.7, 3.9, 8.3), gust: true),
+            TavernLight(id: "lantern", x: 2795, y: 2290, r: 900, color: (255, 200, 120), alpha: 0.9, falloff: 1.5, amp: 0.09, hz: (1.3, 3.1, 7.7)),
             TavernLight(id: "helmet", x: 3272, y: 1840, r: 650, color: (255, 205, 140), alpha: 0.7, falloff: 1.5, amp: 0.12, hz: (1.9, 4.6, 9.4)),
-            TavernLight(id: "bar", x: 2066, y: 1981, r: 1350, color: (255, 200, 130), alpha: 0.85, falloff: 1.5, amp: 0.11, hz: (1.5, 4.2, 8.9)),
-            TavernLight(id: "fill", x: 1120, y: 2330, r: 950, color: (235, 190, 140), alpha: 0.5, falloff: 1.3),
-            TavernLight(id: "fill2", x: 380, y: 2520, r: 820, color: (235, 190, 140), alpha: 0.45, falloff: 1.3),
-            TavernLight(id: "fill3", x: 560, y: 600, r: 900, color: (225, 195, 160), alpha: 0.42, falloff: 1.2),
-            TavernLight(id: "fill4", x: 1600, y: 690, r: 520, color: (225, 195, 160), alpha: 0.35, falloff: 1.2),
+            TavernLight(id: "bar", x: 2066, y: 1981, r: 1350, color: (255, 200, 130), alpha: 0.9, falloff: 1.5, amp: 0.11, hz: (1.5, 4.2, 8.9)),
+            TavernLight(id: "fill", x: 1120, y: 2330, r: 950, color: (235, 190, 140), alpha: 0.68, falloff: 1.3),
+            TavernLight(id: "fill2", x: 380, y: 2480, r: 1050, color: (244, 200, 150), alpha: 0.82, falloff: 1.3),
+            TavernLight(id: "fill3", x: 560, y: 600, r: 900, color: (225, 195, 160), alpha: 0.45, falloff: 1.2),
+            TavernLight(id: "balcony", x: 2330, y: 900, r: 900, color: (235, 200, 160), alpha: 0.62, falloff: 1.3, amp: 0.04, hz: (1, 2.2, 5)),
+            TavernLight(id: "doorlamp", x: 1510, y: 640, r: 620, color: (255, 198, 110), alpha: 0.95, falloff: 1.4, amp: 0.12, hz: (1.3, 3.7, 8.1)),
         ],
         blooms: [
             TavernBloom(x: 3930, y: 1960, r: 620, color: (255, 150, 60), alpha: 0.34, follow: "fire"),
