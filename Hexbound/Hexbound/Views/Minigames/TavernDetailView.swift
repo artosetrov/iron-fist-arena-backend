@@ -62,7 +62,9 @@ struct TavernDetailView: View {
 
     private func answer(_ ask: TavernPreviewView.Ask) {
         switch ask {
-        case .look(let x): lookAt = x
+        case .look(let x):
+            lookAt = x
+            print("[tavern] looks from \(camera.x), \(camera.width) wide, scale \(camera.scale), guide \(GuideManager.shared.isRunning)")
         case .tap("bar"): perform(TavernTalk.Deed.bar.rawValue)
         case .tap(let id): tapped(id)
         case .bar(let bar):
@@ -156,6 +158,7 @@ struct TavernDetailView: View {
         .overlay(alignment: .top) { topScrim }
         .overlay(alignment: .top) { purse.opacity(isStamping ? 0 : 1) }
         .navigationBarBackButtonHidden(true)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -275,17 +278,9 @@ struct TavernDetailView: View {
                                 .id(remark.turn)
                         }
 
-                        Color.clear
-                            .frame(width: 1, height: 1)
-                            .id("start")
-                            .position(x: TavernScene.start * scale, y: geo.size.height / 2)
-                            .allowsHitTesting(false)
+                        mark("start", at: TavernScene.start * scale)
                         #if DEBUG
-                        Color.clear
-                            .frame(width: 1, height: 1)
-                            .id("look")
-                            .position(x: lookAt * scale, y: geo.size.height / 2)
-                            .allowsHitTesting(false)
+                        mark("look", at: lookAt * scale)
                         #endif
                     }
                     .frame(width: width, height: geo.size.height, alignment: .topLeading)
@@ -305,6 +300,8 @@ struct TavernDetailView: View {
                     camera.scale = scale
                 }
                 .onAppear {
+                    camera.width = geo.size.width
+                    camera.scale = scale
                     guard !camera.hasStarted else { return }
                     camera.hasStarted = true
                     proxy.scrollTo("start", anchor: .center)
@@ -315,6 +312,17 @@ struct TavernDetailView: View {
             }
         }
         .ignoresSafeArea()
+    }
+
+    /// A place to scroll to. Laid out there, not moved there: `.position` leaves the view as wide as
+    /// the hall, and the hall opened on its middle.
+    private func mark(_ id: String, at x: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Color.clear.frame(width: max(0, x), height: 1)
+            Color.clear.frame(width: 1, height: 1).id(id)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// The blue blood of the painting, alone: it glows over the dark.

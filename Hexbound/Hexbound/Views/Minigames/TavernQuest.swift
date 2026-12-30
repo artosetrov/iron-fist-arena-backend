@@ -177,6 +177,12 @@ struct TavernCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder let content: Content
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+    /// How tall its words are, and how much room the screen leaves them.
+    @State private var wanted: CGFloat = 0
+    @State private var room: CGFloat = 0
+
+    /// The room above and below for the title and the thumb.
+    private static let air: CGFloat = 64
 
     var body: some View {
         ZStack {
@@ -192,8 +198,11 @@ struct TavernCard<Content: View>: View {
                 .padding(.horizontal, LayoutConstants.spaceLG)
                 .padding(.vertical, LayoutConstants.spaceLG)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { wanted = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // As tall as its words, but never taller than the screen: then it scrolls.
+            .frame(height: wanted > 0 && room > 0 ? min(wanted, room) : nil)
             .background { ForgedPanel() }
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) {
@@ -206,9 +215,10 @@ struct TavernCard<Content: View>: View {
                 .accessibilityLabel(language("Close", "Закрыть"))
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, 90)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Self.air)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - Self.air * 2 }
         .transition(.opacity)
     }
 }

@@ -552,32 +552,30 @@ struct TavernDaze: ViewModifier {
     let drink: TavernDrink?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isOver = false
 
     private var mugs: Double { Double(drink?.mugs ?? 0) }
-    /// Wide enough for its corners never to show as it rocks.
-    private var zoom: CGFloat { reduceMotion ? 1 : 1 + 0.013 * CGFloat(mugs) }
-    private var tilt: Angle { .degrees(reduceMotion ? 0 : (isOver ? 0.25 : -0.25) * mugs) }
+    private var isSteady: Bool { reduceMotion || (mugs == 0 && drink != .blood) }
 
+    // On the clock, not a repeating animation: that one caught the layout too and went on
+    // swinging after the drink was gone.
     func body(content: Content) -> some View {
-        content
-            .scaleEffect(zoom)
-            .rotationEffect(tilt)
-            .overlay {
-                if mugs > 0 {
-                    edge(DarkFantasyTheme.classMage, 0.18 * mugs)
-                } else if drink == .blood {
-                    edge(DarkFantasyTheme.bgAbyss, isOver ? 0.85 : 0.35)
-                }
-            }
-            .task(id: drink) {
-                isOver = false
-                guard !reduceMotion, mugs > 0 || drink == .blood else { return }
-                // After the hall has been laid out: its first layout must not swing too.
-                try? await Task.sleep(for: .milliseconds(400))
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: drink == .blood ? 0.62 : 2.4).repeatForever(autoreverses: true)) { isOver = true }
-            }
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: isSteady)) { timeline in
+            let t = isSteady ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            content
+                // Wide enough for its corners never to show as it rocks.
+                .scaleEffect(reduceMotion ? 1 : 1 + 0.013 * CGFloat(mugs))
+                .rotationEffect(.degrees(isSteady ? 0 : 0.25 * mugs * sin(t * 1.3)))
+                .overlay { edges(t) }
+        }
+    }
+
+    @ViewBuilder
+    private func edges(_ t: Double) -> some View {
+        if mugs > 0 {
+            edge(DarkFantasyTheme.classMage, 0.18 * mugs)
+        } else if drink == .blood {
+            edge(DarkFantasyTheme.bgAbyss, isSteady ? 0.5 : 0.45 + 0.4 * pow(max(0, sin(t * 5)), 6))
+        }
     }
 
     private func edge(_ color: Color, _ strength: Double) -> some View {

@@ -67,7 +67,9 @@ struct TavernPreviewView: View {
         Self.ask?(.look(2300))
         for id in ["skeleton", "orc", "wolf", "smoker"] {
             Self.ask?(.tap(id))
-            await stop("a word from the " + id)
+            // The bubble stands four seconds.
+            await stop("a word from the " + id, after: 0.8)
+            try? await Task.sleep(for: .seconds(4))
         }
         Self.ask?(.look(1500))
         Self.ask?(.tap("groth"))
@@ -82,6 +84,8 @@ struct TavernPreviewView: View {
             Self.ask?(.tap("bar"))
         }
         Self.ask?(.closeAll)
+        Self.ask?(.tap("door"))
+        await stop("up to the room")
         language = .en
         Self.ask?(.bar(Self.counter(.beer1)))
         Self.ask?(.tap("bar"))
@@ -89,8 +93,8 @@ struct TavernPreviewView: View {
         say("end")
     }
 
-    @MainActor private func stop(_ name: String) async {
-        try? await Task.sleep(for: .seconds(3))
+    @MainActor private func stop(_ name: String, after seconds: Double = 3) async {
+        try? await Task.sleep(for: .seconds(seconds))
         say(name)
         await photographed()
     }

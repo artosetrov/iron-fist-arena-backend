@@ -171,31 +171,38 @@ struct TavernBarCard: View {
         .onDisappear { NPCVoice.shared.stop() }
     }
 
+    /// The name and the price on one line, what it does under both.
     private func row(_ drink: TavernDrink, _ offer: TavernBarState.Offer) -> some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             Image(decorative: drink.art)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
-                .frame(width: 52, height: 60)
+                .frame(width: 48, height: 60)
                 .saturation(offer.refusal == nil ? 1 : 0.35)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(language.city(drink.name))
-                    .font(language == .en ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.npcNameCyrillic)
-                    .foregroundStyle(DarkFantasyTheme.textPrimary)
-                Text(drink.effect(in: language, killers: bar.killers))
-                    .font(DarkFantasyTheme.itemCardLabel)
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                if let warning = drink.warning(in: language) {
-                    Text(warning)
-                        .font(DarkFantasyTheme.itemCardLabel)
-                        .foregroundStyle(DarkFantasyTheme.textDanger)
+                HStack(spacing: LayoutConstants.spaceSM) {
+                    Text(language.city(drink.name))
+                        .font(language == .en ? DarkFantasyTheme.cardTitle : DarkFantasyTheme.npcNameCyrillic)
+                        .foregroundStyle(DarkFantasyTheme.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    deal(drink, offer)
                 }
+                .frame(minHeight: LayoutConstants.buttonHeightSM)
+                VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
+                    Text(drink.effect(in: language, killers: bar.killers))
+                        .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    if let warning = drink.warning(in: language) {
+                        Text(warning)
+                            .foregroundStyle(DarkFantasyTheme.textDanger)
+                    }
+                }
+                .font(DarkFantasyTheme.itemCardLabel)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            deal(drink, offer)
         }
         .padding(LayoutConstants.spaceMS)
         .forgedWell()
@@ -208,8 +215,8 @@ struct TavernBarCard: View {
             Text(why)
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                .multilineTextAlignment(.center)
-                .frame(width: 84)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 110, alignment: .trailing)
         } else {
             Button { onBuy(drink) } label: {
                 if pouring == drink {
@@ -221,7 +228,6 @@ struct TavernBarCard: View {
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .fixedSize()
-            .frame(minWidth: 84)
             .contentShape(Rectangle().inset(by: -6))
             .disabled(pouring != nil || gold < offer.price)
             .accessibilityLabel(language("Buy \(language.city(drink.name)) for \(offer.price) gold",
