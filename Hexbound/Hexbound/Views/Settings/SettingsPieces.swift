@@ -169,7 +169,15 @@ struct SettingsField: View {
             .focused(isFocused)
             .padding(.horizontal, LayoutConstants.spaceMD)
             .frame(height: 54)
-            .background { Image(decorative: "settings-key-half").resizable() }
+            .background {
+                if isEmail {
+                    // The whole width: the half key's rim would be stretched under the words.
+                    Image(decorative: "settings-key-tall")
+                        .resizable(capInsets: EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20), resizingMode: .stretch)
+                } else {
+                    Image(decorative: "settings-key-half").resizable()
+                }
+            }
             .contentShape(Rectangle())
             .onTapGesture { isFocused.wrappedValue = true }
             .accessibilityLabel(prompt)
