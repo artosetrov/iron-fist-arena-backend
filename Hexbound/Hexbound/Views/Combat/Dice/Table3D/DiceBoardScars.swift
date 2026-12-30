@@ -32,7 +32,7 @@ enum DiceBoardScars {
             case .bolt: self = .bolt
             case .ice: self = .frost
             case .poison: self = .acid
-            case .blood: return nil
+            case .blood, .shadow, .arcane, .stone, .life: return nil
             }
         }
     }

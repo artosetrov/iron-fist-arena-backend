@@ -186,6 +186,12 @@ struct DiceBattleView: View {
                         .zIndex(11)
                 }
 
+                let striking = vm.runeMoments.last { $0.isStrike }
+                if striking != nil || vm.runeSwarm != nil {
+                    RuneFlightLayer(strike: striking, swarm: vm.runeSwarm, width: vm.portraitFrames[.enemy]?.width ?? 0)
+                        .zIndex(11)
+                }
+
                 if let impact = vm.impact, !vm.lairDuel {
                     DuelImpactLayer(impact: impact)
                         .id(impact.id)
@@ -288,6 +294,7 @@ struct DiceBattleView: View {
         }
         .onDisappear {
             AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
+            RuneSpiritArt.release()
         }
         .onChange(of: phaseKey(vm.phase)) { _, _ in
             switch vm.phase {
