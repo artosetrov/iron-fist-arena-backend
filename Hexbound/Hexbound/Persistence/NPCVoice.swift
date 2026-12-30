@@ -12,6 +12,8 @@ import Foundation
 /// Normalization = lowercase ASCII letters and digits only. It must match
 /// `scripts/npc_voice/build_catalog.py`, which produced the manifest.
 /// A line with no recording (new copy, server text) is simply silent.
+/// What heroes shout in a duel is listed beside it, in `hero_shouts_manifest.json`
+/// (`scripts/npc_voice/hero_shouts.py`): the voice's name stands before the line.
 ///
 /// Playback goes through `AudioManager.playVoice`, so BGM is ducked while the
 /// NPC talks and the existing mute switch applies.
@@ -50,6 +52,14 @@ final class NPCVoice {
 
     func speak(_ parts: [String], in language: GameLanguage) {
         start(parts.map { Self.key($0, in: language) })
+    }
+
+    /// These words will be wanted in a moment: their player is made off the main thread, so that
+    /// `speak` costs the picture no frame.
+    func prepare(_ parts: [String], in language: GameLanguage) {
+        guard settings.npcVoiceEnabled, !settings.isMuted,
+              let file = parts.compactMap({ manifest[Self.key($0, in: language)] }).first else { return }
+        AudioManager.shared.prepareVoice("NPC/\(file)")
     }
 
     private func start(_ wanted: [String]) {
@@ -103,7 +113,12 @@ final class NPCVoice {
     func seconds(ofPlaying parts: [String], in language: GameLanguage = .en) async -> Double? {
         let keys = parts.map { Self.key($0, in: language) }.filter { manifest[$0] != nil }
         guard !keys.isEmpty, currentKey == keys.joined() else { return nil }
-        let files = keys.compactMap { manifest[$0] }.compactMap { file -> URL? in
+        return await seconds(of: parts, in: language)
+    }
+
+    /// How long the recording of these parts lasts, played or not; nil without one.
+    func seconds(of parts: [String], in language: GameLanguage) async -> Double? {
+        let files = parts.compactMap { manifest[Self.key($0, in: language)] }.compactMap { file -> URL? in
             let name = file as NSString
             return Bundle.main.url(forResource: name.deletingPathExtension, withExtension: name.pathExtension, subdirectory: "NPC")
         }
@@ -156,15 +171,17 @@ final class NPCVoice {
     }
 
     private static func loadManifest() -> [String: String] {
-        guard let url = Bundle.main.url(forResource: "npc_voice_manifest", withExtension: "json", subdirectory: "NPC"),
-              let data = try? Data(contentsOf: url),
-              let map = try? JSONDecoder().decode([String: String].self, from: data) else {
-            #if DEBUG
-            print("[NPCVoice] manifest missing — NPC lines will be silent")
-            #endif
-            return [:]
+        ["npc_voice_manifest", "hero_shouts_manifest"].reduce(into: [:]) { lines, name in
+            guard let url = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "NPC"),
+                  let data = try? Data(contentsOf: url),
+                  let map = try? JSONDecoder().decode([String: String].self, from: data) else {
+                #if DEBUG
+                print("[NPCVoice] \(name) is missing: its lines will be silent")
+                #endif
+                return
+            }
+            lines.merge(map) { first, _ in first }
         }
-        return map
     }
 }
 

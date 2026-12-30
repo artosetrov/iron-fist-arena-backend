@@ -235,8 +235,10 @@ enum LayoutConstants {
     static let npcBubblePadH: CGFloat = 20                 // Inside the panel's rail and its gold hairline
     static let npcBubblePad: CGFloat = 18                  // Top and bottom
     static let npcBubblePadNamed: CGFloat = 26             // Under the name, over the step rivets
+    static let npcBubblePadSmall: CGFloat = 14             // Top and bottom of a shout: two rows of 18 pt
     static let npcBubbleTail = CGSize(width: 44, height: 28)
     static let npcBubbleTailOut: CGFloat = 20              // The rest of the tail lies over the rail
+    static let npcBubbleTailSmall: CGFloat = 0.78          // A shout's tail, as a share of the full one
     static let npcNamePlateHeight: CGFloat = 34            // Half of it above the bubble
 
     // (Legacy merchant aliases removed — migrated to npc*/touchComfortable tokens)

@@ -13,6 +13,8 @@ import SwiftUI
 /// Yours strikes and guards in his own things, theirs has a weapon and is bare: a man, then a mage's bolt and a woman.
 /// `spirits-one`, `spirits-two`: all 36 runes, each in the blow it is made for: the warrior's and
 /// the guardian's, then the warlock's and the assassin's.
+/// `shouts`: what heroes shout (`HeroShouter`), in both languages: two rows and three on either side, the
+/// loser's last words on his card; then a blow with its shout and the end with last words, on the film.
 /// `victory`, `victory-boss`: the end of a won fight, the emblem with its numbers.
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
@@ -899,6 +901,13 @@ struct DuelPreviewView: View {
                                    characterClass: ["broken", "guards-one", "spirits-one"].contains(name) ? .tank
                                        : name == "spirits-two" ? .rogue : .mage, avatar: nil)
         rival.origin = isBoss ? nil : .demon
+        if name == "shouts" {
+            hero = FighterProfile(id: "p", name: "Krag", level: 17, characterClass: .warrior, avatar: "orc_m_ironjaw")
+            hero.origin = .orc
+            rival = FighterProfile(id: "o", name: "Iris", level: 18, characterClass: .rogue, avatar: "human_f_duelist")
+            rival.origin = .human
+            rival.isFemale = true
+        }
         // "broken" and the boss stand in their own rooms, the rest in halls they won or bought.
         let halls = ["open": ("storm", "library"), "empty": ("dragon", "witch"), "crowd": ("blood-moon", "spider")][name]
         hero.hall = halls?.0
@@ -935,6 +944,7 @@ struct DuelPreviewView: View {
             model.defenderProfile?.isFemale = !isFirst
         }
         model.previewMatch = match
+        model.previewShouts = name == "shouts"
         scene = name
         vm = model
         await wait(4.5)
@@ -974,6 +984,9 @@ struct DuelPreviewView: View {
         } else if name.hasPrefix("spirits") {
             await wait(0.6)
             await spirits(name, model)
+        } else if name == "shouts" {
+            await wait(0.6)
+            await shouts(model)
         } else {
             while !model.choosing, waited < 15 { await wait(0.02); waited += 0.02 }
             await wait(2)
@@ -1487,6 +1500,47 @@ struct DuelPreviewView: View {
         await hold("\(name) done")
     }
 
+    private func shouts(_ model: DiceBattleViewModel) async {
+        model.clockPaused = true
+        let store = UserDefaults.standard, kept = store.string(forKey: GameLanguage.storageKey)
+        for language in GameLanguage.allCases {
+            store.set(language.rawValue, forKey: GameLanguage.storageKey)
+            model.previewCries([.player: (.crit, 0), .enemy: (.guarded, 1)])
+            await wait(2)
+            await hold("shouts \(language.rawValue) short")
+            model.previewCries([.player: (.strike, 4), .enemy: (.hurt, 0)])
+            await wait(2)
+            await hold("shouts \(language.rawValue) long")
+            model.previewCries([:])
+            guard let last = HeroShouts.book(of: .human)[.fallen]?.first, let loser = model.defenderProfile else { continue }
+            ending = DuelFinaleOverlay(
+                finale: .init(won: true, loser: .enemy), loser: loser, winner: model.attackerProfile, startFrame: model.portraitFrames[.enemy],
+                tally: DuelTally(rounds: 7, dealt: 1240, taken: 386), dice: DiceLook(skin: .dragonHoard, characterClass: .warrior),
+                lastWords: .init(line: NPCLine(last.words(in: language), spoken: [], language: language), seconds: 240))
+            await wait(4)
+            await hold("shouts \(language.rawValue) last words")
+            ending = nil
+            await wait(1)
+        }
+        // The same in the time it takes: a blow that lands is shouted over, then the end.
+        Self.write(String(format: "[beat] white %.3f 0 0 0 0", Date().timeIntervalSince1970))
+        isWhite = true
+        await wait(1.5)
+        isWhite = false
+        await wait(1)
+        await land("shout-blow", by: "p", out: "crit", named: ["headsman"], gifts: [], model)
+        await wait(2)
+        if let frame = model.portraitFrames[.enemy] {
+            Self.write(String(format: "[beat] shout-last %.3f %.1f %.1f %.1f %.1f", Date().timeIntervalSince1970,
+                              frame.midX, frame.midY, frame.width, UIScreen.main.bounds.width))
+        }
+        await model.previewEnd(won: true)
+        await wait(10)
+        if let kept { store.set(kept, forKey: GameLanguage.storageKey) } else { store.removeObject(forKey: GameLanguage.storageKey) }
+        stop("shouts done")
+        await wait(3)
+    }
+
     /// One made-up blow. `[beat] <name> <when it landed> <portrait's middle x, y> <its width> <the screen's>`
     /// is for `scripts/film_frames.py`: no picture is taken, the film is cut there.
     private func land(_ name: String, by striker: String, out: String, named: [String],
@@ -1593,6 +1647,7 @@ struct DuelPreviewView: View {
             // The great ones of the two classes in it lie on the faces that are up.
             "spirits-one": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"warrior.oath",null]"#,
                             #"[null,null,null,null,"tank.earthshatter",null]"#, #"[null,null,"tank.bastion",null,null,null]"#],
+            "shouts": [#"[null,null,null,null,"warrior.headsman",null]"#, bare, #"[null,null,null,null,"rogue.venom",null]"#, bare],
             "spirits-two": [#"[null,null,null,null,"mage.meteor",null]"#, #"[null,null,null,null,"mage.time",null]"#,
                             #"[null,null,null,null,"rogue.reaper",null]"#, #"[null,null,"rogue.vanish",null,null,null]"#],
             "runes-great": [#"[null,null,null,null,"warrior.beast",null]"#, #"[null,null,null,null,"mage.time",null]"#,

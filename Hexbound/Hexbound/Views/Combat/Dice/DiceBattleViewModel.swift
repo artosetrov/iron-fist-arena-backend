@@ -229,8 +229,15 @@ final class DiceBattleViewModel {
         let loser: DuelSide
         /// The player walked out: the defeat came from leaving.
         var forfeited = false
+        /// What the loser says on his card before it breaks.
+        var lastWords: LastWords?
     }
     var finale: Finale?
+    /// A line and the time it takes: his voice, or the reading of it.
+    struct LastWords: Equatable {
+        let line: NPCLine
+        let seconds: Double
+    }
     /// The leave request is in flight (the flag button waits).
     private(set) var forfeiting = false
     /// /match/start has been silent for a beat: the Connecting pill shows.
@@ -348,6 +355,13 @@ final class DiceBattleViewModel {
     @ObservationIgnored private var markCounts: [DuelSide: Int] = [:]
     /// Bumped on a hit — that portrait shakes.
     var portraitShakes: [DuelSide: Int] = [:]
+    /// What each side is shouting right now (`HeroCryBubble` beside his portrait).
+    private(set) var cries: [DuelSide: HeroCry] = [:]
+    /// Who shouts and when; nil until the fighters are known.
+    @ObservationIgnored private var shouter: HeroShouter?
+    /// When the shout that is being said is over.
+    @ObservationIgnored private var cryEnds = Date.distantPast
+    @ObservationIgnored private var cryTask: Task<Void, Never>?
     /// The blow that just landed, for the screen-wide impact layer (flash,
     /// shock ring, crit freeze) and the screen shake (Art, 2026-12-20: "a kick
     /// from every little animation").
@@ -362,6 +376,8 @@ final class DiceBattleViewModel {
     private var matchId: String = ""
     /// Debug builds: the fight opens on this roll, no server asked (`DuelPreviewView`).
     @ObservationIgnored var previewMatch: DiceMatchView?
+    /// …with the fighters' voices in it: off, or every other scene's pictures would get bubbles.
+    @ObservationIgnored var previewShouts = false
     /// …and before it the curtain waits as in a live duel, until `previewArrive()`.
     @ObservationIgnored var previewWait: LiveWait?
     @ObservationIgnored private var previewArrived = false
@@ -740,6 +756,7 @@ final class DiceBattleViewModel {
         completeTask?.cancel()
         liveWatchTask?.cancel()
         stands?.clear()
+        hush()
         // The fight is left while a nest lies on the screen: nobody will answer it.
         nestDrop = nil
         nestAnswer?.resume()
@@ -751,6 +768,7 @@ final class DiceBattleViewModel {
         #if DEBUG
         if let previewMatch {
             matchId = "preview"
+            if previewShouts { giveVoices() }
             if let previewWait {
                 // The curtain waits as it does for a live duel; the fuse stands at
                 // its middle for as long as the picture takes.
@@ -863,6 +881,7 @@ final class DiceBattleViewModel {
             liveWaitEnds = nil
         }
         live = res.live
+        giveVoices()
         apply(dice, syncHp: true)
         if prefers3DTable, !lairDuel {
             RuneSpiritArt.prewarm([dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
@@ -1940,6 +1959,7 @@ final class DiceBattleViewModel {
         let sm = reduceMotion ? 0.35 : 1.0
         // Walked out in the middle of a blow: nobody is left waiting to answer.
         defer { runeMoments.filter { $0.leaves == .distantFuture }.forEach { dismiss($0) } }
+        let shouts = self.shouts(of: events)
         for (index, e) in events.enumerated() {
             if Task.isCancelled { return }
             switch e.t {
@@ -1990,7 +2010,7 @@ final class DiceBattleViewModel {
             case "strike":
                 if e.from == "p", e.out == "crit" { playerLandedCrit = true }
                 await animateStrike(e, runes: RunesInBlow(at: index, in: events),
-                                    element: Self.strikeElement(at: index, in: events), sm: sm)
+                                    element: Self.strikeElement(at: index, in: events), shout: shouts[index], sm: sm)
 
             case "rune":
                 // The spirit of a rune that gives twice (Bulwark) stays for the second gift.
@@ -2087,7 +2107,8 @@ final class DiceBattleViewModel {
         runeInfo.values.first { $0.key.hasSuffix("." + slug) }?.name ?? slug.capitalized
     }
 
-    private func animateStrike(_ e: DiceEvent, runes: RunesInBlow, element: DiceStrikeElement, sm: Double) async {
+    private func animateStrike(_ e: DiceEvent, runes: RunesInBlow, element: DiceStrikeElement,
+                               shout: HeroShouter.Call?, sm: Double) async {
         let mine = e.from == "p"
         let slot: Slot = mine ? .pa : (e.die == "a2" ? .oa2 : .oa)
         let defenderPos = mine ? enemyAvatarPos : playerAvatarPos
@@ -2106,13 +2127,15 @@ final class DiceBattleViewModel {
 
         AudioManager.shared.duckBGM(for: .blow)
         defer { AudioManager.shared.restoreBGM(for: .blow) }
+        // His voice is read while the dice are in the air.
+        if let shout { NPCVoice.shared.prepare(shout.voice.asks(for: shout.shout), in: .chosen) }
 
         let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
             .compactMap { $0 }.joined(separator: " · ")
 
         if let table, slot != .oa2 || table.fliesSecondDie, let portrait = portraitFrames[mine ? .enemy : .player] {
             await flyStrike(e, runes: showsSpirits ? runes : nil, element: element, table: table, slot: slot, mine: mine,
-                            portrait: portrait, detail: detail, sm: sm)
+                            portrait: portrait, detail: detail, shout: shout, sm: sm)
             return
         }
 
@@ -2171,6 +2194,7 @@ final class DiceBattleViewModel {
         }
 
         syncHp(e.hp)
+        cry(shout)
         try? await Task.sleep(for: .seconds(0.25 * sm))
         withAnimation(.easeInOut(duration: 0.1)) { enemyFlash = false; playerFlash = false }
         withAnimation(.easeIn(duration: 0.15 * sm)) { playerSlideX = 0; enemySlideX = 0 }
@@ -2197,7 +2221,7 @@ final class DiceBattleViewModel {
     /// The runes that fire in it are seen as their spirits: the striker's flies in the
     /// die's place, the guard's steps out in front of the shield.
     private func flyStrike(_ e: DiceEvent, runes: RunesInBlow?, element: DiceStrikeElement, table: any DiceStage, slot: Slot,
-                           mine: Bool, portrait: CGRect, detail: String, sm: Double) async {
+                           mine: Bool, portrait: CGRect, detail: String, shout: HeroShouter.Call?, sm: Double) async {
         let defender: DuelSide = mine ? .enemy : .player
         let out = e.out ?? "hit"
         let dmg = e.dmg ?? 0
@@ -2313,6 +2337,7 @@ final class DiceBattleViewModel {
             if mine { stats.dealt += dmg } else { stats.taken += dmg }
         }
         syncHp(e.hp)
+        cry(shout)
 
         // 3. Both dice home.
         try? await Task.sleep(for: .seconds((out == "blocked" ? 0.16 : 0.09) * sm))
@@ -2359,6 +2384,106 @@ final class DiceBattleViewModel {
             sfx.play(.debrisSettle)
         }
     }
+
+    // MARK: - Shouts
+
+    /// Heroes have voices, monsters have none.
+    private func giveVoices() {
+        var voices: [DuelSide: HeroVoice] = [:]
+        voices[.player] = HeroVoice(attackerProfile)
+        if !fightsMonster { voices[.enemy] = HeroVoice(defenderProfile) }
+        shouter = HeroShouter(matchId: matchId, voices: voices, remembers: !isLive)
+    }
+
+    /// The round's shouts, by the blow they go with. Never in the lesson: there the guide speaks.
+    private func shouts(of events: [DiceEvent]) -> [Int: HeroShouter.Call] {
+        guard !lairDuel, !GuideManager.shared.isRunning else { return [:] }
+        return shouter?.listen(to: events, round: round, full: [.player: playerMaxHp, .enemy: enemyMaxHp]) ?? [:]
+    }
+
+    private static func line(of call: HeroShouter.Call) -> NPCLine {
+        let language = GameLanguage.chosen
+        return NPCLine(call.shout.words(in: language), spoken: call.voice.asks(for: call.shout), language: language)
+    }
+
+    /// The least time a line stands, with or without a voice.
+    private static func reading(_ line: NPCLine) -> Double {
+        MotionConstants.cryRead + MotionConstants.cryLetter * Double(line.text.characters.count)
+    }
+
+    /// He shouts it: the words beside his portrait, the voice over the fight. The fight does not wait.
+    private func cry(_ call: HeroShouter.Call?) {
+        guard let call else { return }
+        let line = Self.line(of: call)
+        cryTask = Task { @MainActor [weak self] in
+            if call.moment == .won {
+                // The winner lets nobody finish.
+                self?.cries = [:]
+            } else {
+                // One throat at a time: he hears the other out, but a joke a second late is no joke.
+                let patience = Date().addingTimeInterval(1)
+                while let ends = self?.cryEnds, ends > Date() {
+                    guard ends < patience else { return }
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+            }
+            guard let self, !Task.isCancelled, self.finale == nil else { return }
+            let cry = HeroCry(side: call.side, line: line), begun = Date()
+            self.cries[call.side] = cry
+            self.cryEnds = begun.addingTimeInterval(Self.reading(line))
+            NPCVoice.shared.speak(line.spoken, in: line.language)
+            if let voice = await NPCVoice.shared.seconds(ofPlaying: line.spoken, in: line.language) {
+                self.cryEnds = max(self.cryEnds, begun.addingTimeInterval(voice))
+            }
+            let stays = self.cryEnds.timeIntervalSinceNow + MotionConstants.cryStays
+            try? await Task.sleep(for: .seconds(max(0, stays)))
+            if self.cries[call.side]?.id == cry.id { self.cries[call.side] = nil }
+        }
+    }
+
+    /// The screen goes while somebody is shouting.
+    private func hush() {
+        cryTask?.cancel()
+        let lines = cries.values.map(\.line) + [finale?.lastWords?.line].compactMap { $0 }
+        lines.forEach { NPCVoice.shared.stop(parts: $0.spoken, in: $0.language) }
+        cries = [:]
+    }
+
+    /// Whoever is shouting as the fight ends, the winner most of all, is heard out before the card flies.
+    private func letHimFinish() async {
+        let left = min(2, cryEnds.timeIntervalSinceNow - 0.2)
+        if left > 0 { try? await Task.sleep(for: .seconds(left)) }
+    }
+
+    /// The loser's last words, unless the winner has had the end of the fight to himself. With Reduce
+    /// Motion his card only fades: there is no moment for them.
+    private func lastWords(of loser: DuelSide) async -> LastWords? {
+        guard prefers3DTable, !lairDuel, !GuideManager.shared.isRunning, let call = shouter?.lastWords(of: loser) else { return nil }
+        let line = Self.line(of: call)
+        NPCVoice.shared.prepare(line.spoken, in: line.language)
+        let voice = await NPCVoice.shared.seconds(of: line.spoken, in: line.language) ?? 0
+        return LastWords(line: line, seconds: max(voice, Self.reading(line)))
+    }
+
+    #if DEBUG
+    /// Pictures only: these shouts stand until the next ones, silent, for as long as a picture takes.
+    func previewCries(_ lines: [DuelSide: (moment: ShoutMoment, index: Int)]) {
+        cries = Dictionary(uniqueKeysWithValues: lines.compactMap { side, wanted -> (DuelSide, HeroCry)? in
+            guard let voice = HeroVoice(side == .player ? attackerProfile : defenderProfile),
+                  let shout = HeroShouts.book(of: voice.race)[wanted.moment]?[safe: wanted.index] else { return nil }
+            return (side, HeroCry(side: side, line: Self.line(of: .init(side: side, moment: wanted.moment, shout: shout, voice: voice))))
+        })
+    }
+
+    /// Pictures only: the end as `finish` stages it, without the server.
+    func previewEnd(won: Bool) async {
+        phase = .ending
+        await letHimFinish()
+        let words = await lastWords(of: won ? .enemy : .player)
+        cries = [:]
+        finale = Finale(won: won, loser: won ? .enemy : .player, lastWords: words)
+    }
+    #endif
 
     // MARK: - The runes' spirits
 
@@ -2515,6 +2640,8 @@ final class DiceBattleViewModel {
         let won = (winnerId ?? "") == attackerCharacterId || (match?.winner == "p")
         endWon = won
         phase = .ending
+        await letHimFinish()
+        let words = await lastWords(of: won ? .enemy : .player)
         GuideManager.shared.fire(.battleEnded)
         if won {
             HapticManager.victory()
@@ -2531,9 +2658,12 @@ final class DiceBattleViewModel {
         // pause is the finale: the loser's card shatters, the banner drops (Art,
         // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
         // same way, in his pit. A win ends under the emblem (Art, 2026-12-26).
-        finale = Finale(won: won, loser: won ? .enemy : .player)
+        // Before that he has his say, if the winner has not had his (`HeroShouter`).
+        cries = [:]
+        finale = Finale(won: won, loser: won ? .enemy : .player, lastWords: words)
         stands?.celebrate(won ? .player : .enemy)
-        let endingCard: Duration = won && !lairDuel ? Self.victoryDuration : Self.finaleDuration
+        let endingCard: Duration = (won && !lairDuel ? Self.victoryDuration : Self.finaleDuration)
+            + .seconds(DuelFinaleOverlay.wait(for: words))
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
         // room) and its response goes back to the rush screen.

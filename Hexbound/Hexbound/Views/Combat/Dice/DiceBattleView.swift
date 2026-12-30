@@ -105,6 +105,9 @@ struct DiceBattleView: View {
                             bossHeader(boss, stageHeight: stageHeight)
                         } else {
                             duelHeader(compact: compact)
+                                .overlay(alignment: .bottomLeading) { laneCry(.player) }
+                                .overlay(alignment: .bottomTrailing) { laneCry(.enemy) }
+                                .zIndex(1)
                         }
                         if vm.choosing {
                             // The same choice as over the 3D table, in the lanes' place.
@@ -120,6 +123,7 @@ struct DiceBattleView: View {
                             )
                             if boss != nil {
                                 playerStrip
+                                    .overlay(alignment: .topLeading) { laneCry(.player) }
                             }
                             hintLine
                         }
@@ -226,7 +230,8 @@ struct DiceBattleView: View {
                         dice: vm.diceLook(.pa),
                         boss: bossFinale(finale),
                         stands: vm.stands,
-                        carriesRival: !vm.fightsMonster
+                        carriesRival: !vm.fightsMonster,
+                        lastWords: finale.lastWords
                     )
                     .transition(.opacity)
                     .zIndex(25)
@@ -356,6 +361,10 @@ struct DiceBattleView: View {
     private static let ribbonHeight: CGFloat = 30
     /// How far the painted frame hangs under a portrait's tile.
     private static let frameOverhang: CGFloat = 14
+    /// A shout's bubble starts this far before the column, by the portrait's frame, and its tail
+    /// this far from the bubble's end next to the portrait.
+    private static let cryReach: CGFloat = 4
+    private static let cryTail: CGFloat = 20
     /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
     /// The painted frame hangs ~13 pt under the tile: this keeps your portrait's
     /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").
@@ -457,11 +466,13 @@ struct DiceBattleView: View {
 
         VStack(spacing: 0) {
             enemyRow(edge: edge, barWidth: barWidth)
+                .overlay(alignment: .topLeading) { cry(.enemy, edge: edge, column: column, zone: lowerZone) }
                 .padding(.top, LayoutConstants.spaceSM)
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
             Spacer(minLength: 0)
             playerRow(edge: edge, zone: lowerZone, barWidth: barWidth)
+                .overlay(alignment: .topLeading) { cry(.player, edge: edge, column: column, zone: lowerZone) }
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
                 // Laid out all the same: the dice need to know where to fly.
@@ -598,6 +609,45 @@ struct DiceBattleView: View {
         .frame(height: zone)
     }
 
+    /// What a hero shouts (`HeroShouter`), beside his portrait: the rival's under his bar, over the
+    /// round's ribbon; yours over your name, on the bare end of the mat. Nothing there is read during
+    /// a blow, and the bubble goes with the voice.
+    private func cry(_ side: DuelSide, edge: CGFloat, column: CGFloat, zone: CGFloat) -> some View {
+        let theirs = side == .enemy
+        // The tail reaches back to the portrait's frame.
+        let width = column + Self.cryReach
+        return ZStack(alignment: .leading) {
+            if let cry = vm.cries[side], !vm.choosing {
+                HeroCryBubble(line: cry.line, tail: theirs ? .upperLeading(Self.cryTail) : .leading(Self.cryTail), width: width)
+                    .id(cry.id)
+                    .transition(.opacity.combined(with: .offset(y: theirs ? -8 : 8)))
+            }
+        }
+        .frame(width: width, alignment: .leading)
+        .alignmentGuide(.top) { theirs ? $0[.top] : $0[.bottom] }
+        .offset(x: edge + Self.sideGap - Self.cryReach,
+                y: theirs ? Self.columnHeight(.foe) + LayoutConstants.spaceXS
+                    : zone - Self.columnHeight(.hero) - LayoutConstants.space2XS)
+        .animation(.easeOut(duration: MotionConstants.cryFade), value: vm.cries[side]?.id)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The same in the flat lanes: hung under its side of the header, or over your strip in a boss's
+    /// fight. No tail: the side says whose it is.
+    @ViewBuilder
+    private func laneCry(_ side: DuelSide) -> some View {
+        if let cry = vm.cries[side], !vm.choosing {
+            HeroCryBubble(line: cry.line, tail: .none, width: 240)
+                .id(cry.id)
+                .alignmentGuide(.bottom) { _ in 0 }
+                .alignmentGuide(.top) { $0.height }
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// AUTO and FIGHT across the screen under your portrait (Art, 2026-12-19: "the
     /// fight controls the full width of the screen").
     private var duelControls: some View {
@@ -636,6 +686,7 @@ struct DiceBattleView: View {
             shakeTrigger: vm.portraitShakes[side] ?? 0,
             subtitleOverride: bossHere.map { "BOSS · LV \($0.level)" }
         )
+        .modifier(HeroCryJolt(cry: vm.cries[side]?.id))
         .inShadow(!player && vm.defenderProfile?.isOutline == true)
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)

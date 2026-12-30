@@ -12,6 +12,11 @@ enum GameLanguage: String, CaseIterable, Identifiable {
         Locale.preferredLanguages.first?.hasPrefix("ru") == true ? .ru : .en
     }
 
+    /// The player's choice, for whoever is not a view (a view watches it: `@AppStorage(storageKey)`).
+    static var chosen: GameLanguage {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(GameLanguage.init(rawValue:)) ?? .ofPhone
+    }
+
     var id: String { rawValue }
 
     /// The language in its own words.
