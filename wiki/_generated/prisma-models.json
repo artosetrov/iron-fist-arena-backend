@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/prisma/schema.prisma",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-prisma-models.mjs",
   "counts": {
-    "models": 70,
+    "models": 72,
     "enums": 19,
-    "totalFields": 901
+    "totalFields": 928
   },
   "enums": {
     "CharacterClass": [
@@ -90,7 +90,8 @@
       "title",
       "effect",
       "skin",
-      "hall"
+      "hall",
+      "nest"
     ],
     "EventType": [
       "boss_rush",
@@ -700,6 +701,27 @@
           "optional": false,
           "array": true,
           "modelRef": true
+        },
+        {
+          "name": "walletLedger",
+          "type": "WalletLedger",
+          "optional": false,
+          "array": true,
+          "modelRef": true
+        },
+        {
+          "name": "walletReason",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "wallet_reason"
+        },
+        {
+          "name": "walletCharacterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "wallet_character_id"
         }
       ],
       "indexes": [
@@ -900,6 +922,13 @@
           "optional": true,
           "array": false,
           "dbColumn": "hero_hall"
+        },
+        {
+          "name": "diceNest",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "dice_nest"
         },
         {
           "name": "level",
@@ -1465,6 +1494,13 @@
           "type": "DungeonProgress",
           "optional": false,
           "array": true,
+          "modelRef": true
+        },
+        {
+          "name": "skargathHand",
+          "type": "SkargathHand",
+          "optional": true,
+          "array": false,
           "modelRef": true
         },
         {
@@ -2631,6 +2667,97 @@
           "status"
         ]
       ],
+      "uniques": []
+    },
+    "SkargathHand": {
+      "name": "SkargathHand",
+      "tableName": "skargath_hands",
+      "fields": [
+        {
+          "name": "characterId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "character_id",
+          "isId": true
+        },
+        {
+          "name": "pinky",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "0"
+        },
+        {
+          "name": "ring",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "0"
+        },
+        {
+          "name": "middle",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "0"
+        },
+        {
+          "name": "forefinger",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "0"
+        },
+        {
+          "name": "thumb",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "default": "0"
+        },
+        {
+          "name": "winsLeft",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "wins_left",
+          "default": "0"
+        },
+        {
+          "name": "fingerNotes",
+          "type": "Json",
+          "optional": false,
+          "array": false,
+          "dbColumn": "finger_notes",
+          "default": "\"{}\""
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "created_at",
+          "default": "now("
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "updated_at",
+          "isUpdatedAt": true,
+          "default": "now("
+        },
+        {
+          "name": "character",
+          "type": "Character",
+          "optional": false,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [],
       "uniques": []
     },
     "DungeonProgress": {
@@ -7672,6 +7799,101 @@
           "name",
           "createdAt"
         ],
+        [
+          "userId",
+          "createdAt"
+        ],
+        [
+          "createdAt"
+        ]
+      ],
+      "uniques": []
+    },
+    "WalletLedger": {
+      "name": "WalletLedger",
+      "tableName": "wallet_ledger",
+      "fields": [
+        {
+          "name": "id",
+          "type": "BigInt",
+          "optional": false,
+          "array": false,
+          "isId": true,
+          "default": "autoincrement("
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "user_id"
+        },
+        {
+          "name": "characterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "character_id"
+        },
+        {
+          "name": "level",
+          "type": "Int",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "goldDelta",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "gold_delta",
+          "default": "0"
+        },
+        {
+          "name": "gemsDelta",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "gems_delta",
+          "default": "0"
+        },
+        {
+          "name": "goldAfter",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "gold_after"
+        },
+        {
+          "name": "gemsAfter",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "gems_after"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "created_at",
+          "default": "now("
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "optional": false,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [
         [
           "userId",
           "createdAt"

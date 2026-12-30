@@ -26,6 +26,7 @@
 | GET | /characters/[id] | Yes | Get character |
 | PUT | /characters/[id] | Yes | Update character |
 | POST | /characters/check-name | Yes | Check name availability |
+| GET | /characters/creation-options | No | The stat tables creation applies (`baseStat`, `origins`, `classes`) and `preview`: origin → class or `none` → `{ maxHp, armor, magicResist, strike }` at level 1 before gear, counted by the game's own formulas (`creation-preview.ts`; `strike` is null with no class). The app shows them on the back of the Forge card and keeps no formula of its own |
 | PUT | /characters/[id]/appearance | Yes | Update appearance |
 | PUT | /characters/[id]/origin | Yes | Change origin |
 | PUT | /characters/[id]/profile | Yes | Update profile |

@@ -861,6 +861,11 @@ enum DarkFantasyTheme {
     static let statPlaqueValue = Font.custom("Oswald-Regular", size: 21)
     static let statLedgerValue = Font.custom("Oswald-Regular", size: 20)
     static let statBonusTag = Font.custom("Oswald-Regular", size: 17)
+    // The forge (hero creation, 2026-12-29): medals under the card, the sheet on its back
+    static let forgeMedalName = Font.custom(displayFace, size: 18)
+    static let forgeMedalValue = Font.custom("Oswald-Regular", size: 17)
+    static let forgeSheetStat = Font.custom("Oswald-Regular", size: 16)
+    static let forgeSheetValue = Font.custom("Oswald-Regular", size: 18)
     // The wardrobe (appearance, 2026-12-19)
     static let wardrobeLookName = Font.custom(displayFace, size: 40)
     // Notifications (2026-12-18): a ribbon's line, "+75" beside the wallet, "NEED 320 MORE" under it

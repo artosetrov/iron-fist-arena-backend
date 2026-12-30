@@ -433,6 +433,14 @@ Sticky title + tabs (OPPONENTS / REVENGE / HISTORY). OPPONENTS is a fixed screen
 - Nothing on the shelf moves by itself. No round faces, no dashed plus, no single plate under the row: do not bring them back.
 - Pictures without a server: `DUEL_PREVIEW=roster` (`DuelPreviewView`, `.github/workflows/duel-pictures.yml`).
 
+### The Hero Forge (creation)
+`OnboardingDetailView` (`Views/Auth/`): Origin → Class → Name on one stage. 2026-12-29, Art on the card with tiles inside it and a table under it: "очень маленькая аватарка", "не совсем нравится экран со статами"; canvas "Создание героя: крупная карта и статы".
+- **The card is the hero** (`ForgeHeroCard`): the gate deck's iron frame, up to 340 pt wide, the art over the whole window. A cutout on the avatar grid stands `ForgeHeroCard.lean` (1.18) of the window's height, so his head comes over the top rail; it is drawn under the frame and again over it, masked to the top band, and the level socket goes back on top. No tiles and no status line inside the card: do not bring them back.
+- **What a choice gives is medals** (`ForgeMedalRow`, in `ForgeOriginPanel.swift`): a round iron plate with the stat's sign, "+3" on the gold seal or "−1" on the red one, the name and what a point buys. They hang on the card's lower rail (`ForgeMedalRow.hang`), on the open scene, no panel behind them. A class adds the skull with one to three studs: "Easy to play", "Takes practice", "Hard to master". No tables.
+- **Every number is on the card's back** (`ForgeHeroSheet`), turned by the round button on the corner: eight stats (gold above ten, red under it) and Max HP, Strike, Armor, Resist. Those four are the server's (`CreationOptions.preview`, `creation-preview.ts`): never count them in the app. It turns from 280 pt wide; Reduce Motion cross-fades.
+- The screen owns the turn (`sheetUp`): a new race deals a new card and the sheet stays up. The crowd of the race fades out before the medals (`ForgeRaceCrowdView.fade`).
+- Pictures without a server: `DUEL_PREVIEW=forge`.
+
 ### Get Currency (The Hoard)
 2026-12-23, prototype "Hexbound goblin shop" (Art: "not a template, everything custom, animated, so you want to buy it all"). `CurrencyPurchaseView` is the business (StoreKit, retries, what the goblin says); the scene is `Views/Shop/Hoard/`. No tabs, no cards: do not bring them back.
 - **Shelves** (`HoardShelves.swift`): the goblin behind the counter, the Starter Bundle on it, `hoard-cabinet` with four shelves. A product = one row in `HoardOffer.all` (shelf, x, height, light, his line), measured on a 393-wide canvas and scaled by `HoardLayout.u`. Prices hang on `HoardPriceTag`s, StoreKit's `displayPrice` only; all tags swing on one `ShaftPendulum` clock.
