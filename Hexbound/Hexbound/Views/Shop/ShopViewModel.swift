@@ -401,7 +401,7 @@ final class ShopViewModel {
 
     /// "Buy & Equip": put the new piece on right away — the same server path
     /// as the EQUIP button — then refresh derived stats and quest progress
-    /// (Warrior's Gear completes on equipping armor).
+    /// (Suit Up completes on equipping armor).
     private func equipBought(_ item: ShopItem, inventoryId: String, hpGain: Int) async {
         guard let updated = await inventoryService.equip(inventoryId: inventoryId) else { return }
         appState.cachedInventory = updated
@@ -416,7 +416,7 @@ final class ShopViewModel {
         let tutorial = TutorialManager.shared
         await tutorial.fetchTutorialState(characterId: charId)
 
-        // The quest closes where it's done: "Warrior's Gear" is claimed right
+        // The quest closes where it's done: "Suit Up" is claimed right
         // here, not on a trip back to the Hub banner (prototype, QA 2026-12-16).
         let gearQuestReady = tutorial.tutorialQuests.contains {
             $0.questId == "equip_gear" && $0.isCompleted && !$0.rewardClaimed
@@ -424,12 +424,12 @@ final class ShopViewModel {
         guard gearQuestReady,
               let result = await tutorial.claimQuestReward(characterId: charId, questId: "equip_gear")
         else { return }
-        if let config = TutorialManager.rewardConfig(from: result, title: "Warrior's Gear") {
+        if let config = TutorialManager.rewardConfig(from: result, title: "Suit Up") {
             appState.claimRewardConfig = config
         } else {
             // Starter-quest gold is paid once per account, so a second hero's
             // claim can carry nothing — still say the quest is done.
-            appState.showToast("Quest complete", subtitle: "Warrior's Gear", type: .reward)
+            appState.showToast("Quest complete", subtitle: "Suit Up", type: .reward)
         }
         await appState.reloadCharacter()
     }

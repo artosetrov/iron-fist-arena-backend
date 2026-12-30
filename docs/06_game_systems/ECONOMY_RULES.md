@@ -194,7 +194,7 @@ Until 2026-12-29 every boss of every dungeon paid `30 + 10 × floor` gold and `2
 Gold and gems live on the account, so whatever pays them once or a few times a UTC day is counted on the account and remembered by it, never by the hero who took it (`lib/game/account-day.ts`, 2026-12-28):
 
 - the daily tribute: one a day whichever hero opens the chest, one ladder of seven days and one streak for all of them (it used to be one for each hero);
-- the tavern's vial and find (R22);
+- the tavern's vial and find (R22), its clean water and blood (R22.1);
 - a deed's pay and its notches (R20);
 - the rides of the Runaway Cart (R13);
 - what lies about beyond the wall, and its gem of the week (R23).
@@ -500,7 +500,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 | Level | Quest | Counted when | Reward |
 |---|---|---|---|
-| 1 | Warrior's Gear | a non-weapon item is equipped | 200 gold |
+| 1 | Suit Up | a non-weapon item is equipped | 200 gold |
 | 1 | Battle Hardened | an arena win, bot or player, ×3 | 300 gold + 1 medium HP potion |
 | 3 | Into the Depths | a boss win | 200 gold |
 | 5 | Gold Vein | a dig is started | 250 gold |
@@ -508,7 +508,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
-**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Warrior's Gear and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
+**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Suit Up and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
 
 ### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
 
@@ -621,9 +621,26 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. Beyond the gifts the tavern sells only Grotmund's drinks (R22.1), and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
 
 **The glove** (Art, 2026-12-30: "let him give me my glove back, as if we caught him"): the Thief in the city, caught, gives the hero's glove back once per **account** (`ACCOUNT_ONCE.thiefGlove`), from level 4, when the tavern opens. It is a pair of Iron Gauntlets (uncommon, level 3, 250 gold in the shop); a full bag turns it into a shard. The talk then leads to the room above the tavern.
+
+### R22.1. Grotmund's drinks
+
+Art, 2026-12-30: the barkeep sells swill, clean water and the blood of the Remembering. A drink works in the hero's **next fight with a dungeon boss or a beast of the world**, one fight, and never in the Arena (R17). Gold only. Prices follow the hero's level (`levelScaledReward(PVP_WIN_BASE)` × wins, `tavern-drinks.ts`):
+
+| Drink | Arena wins | What it does |
+|---|---|---|
+| Blue beer, first mug | 2 | he starts with 3 Focus |
+| second mug | +3 | with 4 |
+| third mug, Flooded | +5 | with 5; for the first 3 rounds his blood throws the attack die: always the head, and he cannot touch it. The foe's blows are 10 % harder for the whole fight |
+| Clean water | 10, once a day per account | the foe does not smell him and misses the first round |
+| Blood of the Remembering | 8, once a day per account | only against a foe that has already killed this hero: the place it wounds first takes half damage from then on |
+
+- Mugs go in order, 1, 2, 3; nothing else mixes. The hero carries one drink, spent when the fight starts. Blood is not spent on a foe that never killed him.
+- Three mugs cost the ten wins of the Focus potion (R7.4) and are worth about the same.
+- **Measured** (12,000 fights a cell, 4 classes × 3 paths × 5 bosses, boss 3 levels above the hero, base 55 %): +3 / +7 / +12 points for the mugs, +13 water, +12 blood. At his own level, base 92 %: +1 to +5. `docs` of the run: project note `TAVERN_DRINKS_SIM_2026-12-30`.
+- Wallet reason `tavern_drink`; marks `ACCOUNT_DAY.tavernWater`, `tavernBlood`; the drink held is the row `tavern_drink:<hero>` in `minigame_sessions`.
 
 ### R23. What lies about beyond the wall
 
@@ -682,6 +699,7 @@ Quick reference for code reviewers:
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
 | R22 | `TAVERN_VIAL`, `TAVERN_FINDS`, `THIEF_GLOVE` (`tavern.ts`) |
+| R22.1 | `DRINK_WINS`, `DRINK_EFFECTS` (`tavern-drinks.ts`) |
 | R25 | `KNOT`, `purseGold()` (`face-door.ts`) |
 | R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |

@@ -354,7 +354,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}, glove: {ready}}`; the first two once per account per UTC day, the glove once per account (ECONOMY_RULES R22) |
+| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}, glove: {ready}}`; the first two once per account per UTC day, the glove once per account (ECONOMY_RULES R22). With `?character_id=` also `bar: {held, killers, drinks: [{id, price, refusal}], next_at}`: Grotmund's counter for that hero; `refusal` is null or `drunk`, `no_mixing`, `too_early`, `tomorrow`, `nobody_killed_you` |
+| POST | /tavern/drink | Yes | `{character_id, drink}`, drink = `beer_1`, `beer_2`, `beer_3`, `water`, `blood` (R22.1): works in the next fight with a dungeon boss or a beast. Answers `{gold, bar}`; 409 with `code` = a refusal above or `not_enough_gold`. In that fight `dice.drink` is `{id, blood_throws, head_rounds, scar}`, and `/pvp/dice/act` refuses the attack die with `blood_throws` |
 | POST | /tavern/vial | Yes | `{character_id}` — Grotmund's vial: +1 `health_potion_small`. Answers `{gift, consumable_type, quantity, next_at}`; 409 `ALREADY_TAKEN` |
 | POST | /tavern/find | Yes | `{character_id}` — the Thief's find: 150 gold (`tavern_find`) or one small health or stamina potion. Answers `{gift, gold?, consumable_type?, quantity?, next_at}`; 409 `ALREADY_TAKEN` |
 | POST | /tavern/glove | Yes | `{character_id}` — the Thief gives the hero's glove back: Iron Gauntlets, once per account, from level 4. Answers `{glove: {name, rarity, image_key, is_shard}}`; 409 `ALREADY_TAKEN`, 403 `LEVEL_TOO_LOW` |

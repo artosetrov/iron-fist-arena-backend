@@ -63,7 +63,7 @@ struct ShopDetailView: View {
         )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        // One coach at a time: while "Warrior's Gear" is open the merchant
+        // One coach at a time: while "Suit Up" is open the merchant
         // overlay leads with the quest tip, so the generic intro waits.
         .npcHint(.shop, isReady: vm != nil && !gearQuestOpen)
         .contextualHint(vm?.showItemDetail == true ? nil : shopHint)
@@ -106,7 +106,7 @@ struct ShopDetailView: View {
         }
     }
 
-    /// Tutorial quest "Warrior's Gear" is open (QA 2026-12-16 prototype).
+    /// Tutorial quest "Suit Up" is open (QA 2026-12-16 prototype).
     private var gearQuestOpen: Bool {
         TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
     }

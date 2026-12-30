@@ -129,8 +129,9 @@ enum AmbientZone: String, CaseIterable {
             ]
         case .tavern:
             return [
-                AmbientLayer(file: "amb_tavern_bustle", volume: 0.22),
-                AmbientLayer(file: "amb_torch_crackle", volume: 0.12),
+                // The recording is quiet (-34 LUFS): at 0.22 a full tavern was silent (Art, 2026-12-30).
+                AmbientLayer(file: "amb_tavern_bustle", volume: 0.9),
+                AmbientLayer(file: "amb_torch_crackle", volume: 0.25),
             ]
         case .cinematic:
             return [

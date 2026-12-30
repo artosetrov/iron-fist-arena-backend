@@ -548,6 +548,7 @@ private struct ChoiceLane: View {
     private static func reason(_ lock: DiceBattleViewModel.ChoiceLock) -> String? {
         switch lock {
         case .frozen: return "Frozen"
+        case .flooded: return "Flooded"
         case .stunned: return "You’re stunned"
         case .noStrike: return "They’re stunned"
         case .guardBroken, .acted: return nil

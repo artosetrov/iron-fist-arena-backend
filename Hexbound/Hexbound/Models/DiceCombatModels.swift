@@ -159,7 +159,21 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let focusPotion: DiceFocusPotion?
     /// The player called out a stronger hero; his blow already has it.
     var courage: CourageLine? = nil
+    /// What Grotmund poured before this fight (server since 2026-12-30); nil without a drink.
+    var drink: DiceDrink? = nil
     let rules: DiceRules
+}
+
+/// Grotmund's drink in a fight with a boss or a beast (ECONOMY_RULES R22.1).
+struct DiceDrink: Decodable, Sendable, Equatable {
+    /// beer_1 | beer_2 | beer_3 | water | blood
+    let id: String
+    /// His blood throws the attack die this round: always the head, and he may not touch it.
+    let bloodThrows: Bool
+    /// How many first rounds it does so.
+    let headRounds: Int
+    /// Where the foe wounded him first: it hits half as hard there now.
+    let scar: DiceZone?
 }
 
 /// The Focus potion: fills Focus to the max, once a fight, for gold.

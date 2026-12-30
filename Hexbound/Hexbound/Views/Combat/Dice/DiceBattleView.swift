@@ -749,7 +749,8 @@ struct DiceBattleView: View {
                 if player || boss == nil {
                     DuelStatusRow(
                         effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o),
-                        courage: player ? vm.match?.courage?.heroBlow : nil
+                        courage: player ? vm.match?.courage?.heroBlow : nil,
+                        drink: player ? DuelDrink(vm.match) : nil
                     )
                 }
                 if !player, let sign = rivalSign {

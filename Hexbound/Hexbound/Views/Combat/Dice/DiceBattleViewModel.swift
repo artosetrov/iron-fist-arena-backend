@@ -129,6 +129,8 @@ final class DiceBattleViewModel {
     enum ChoiceLock: Equatable {
         /// Frost holds the attack die.
         case frozen
+        /// Three mugs of the blue: the blood throws the attack die.
+        case flooded
         /// You are stunned: no strike to aim.
         case stunned
         /// Your guard is broken: no zone blocks, so Focus on it is thrown away.
@@ -563,6 +565,7 @@ final class DiceBattleViewModel {
         if kind == .attack {
             if match?.p.stunned == true { return .stunned }
             if match?.p.frozen == true { return .frozen }
+            if match?.drink?.bloodThrows == true { return .flooded }
         } else {
             if match?.o.stunned == true { return .noStrike }
             if match?.p.opened == true { return .guardBroken }
@@ -615,7 +618,7 @@ final class DiceBattleViewModel {
             yourDamage: match?.preview.p?.expected ?? 0,
             theirOut: match?.preview.o?.out,
             theirDamage: match?.preview.o?.expected ?? 0,
-            canReroll: canAct && !playerFrozen,
+            canReroll: canAct && choiceLock(.attack) == nil,
             rerollCost: rerollCost
         )
     }
@@ -1616,7 +1619,7 @@ final class DiceBattleViewModel {
     /// that is about to eat a crit, then fight. The server still validates.
     private func runAuto() {
         guard let m = match, phase.isDeciding else { return }
-        if !hasActed, playerFocus >= rerollCost, !m.p.frozen, m.preview.p?.out == "blocked" {
+        if !hasActed, playerFocus >= rerollCost, choiceLock(.attack) == nil, m.preview.p?.out == "blocked" {
             submit(DiceActionDTO(type: "reroll", die: "a", face: nil), thenFight: true)
         } else if !hasActed, playerFocus >= rerollCost, m.preview.o?.out == "crit" {
             submit(DiceActionDTO(type: "reroll", die: "d", face: nil), thenFight: true)
@@ -3143,6 +3146,7 @@ final class DiceBattleViewModel {
             switch body?["error"] as? String ?? msg {
             case "not_enough_focus": return "Not enough Focus."
             case "frozen": return "Your attack die is frozen this round."
+            case "blood_throws": return "The blood throws your attack die this round."
             case "already_acted": return "One action per round."
             case "same_face": return "That face is already up."
             default: return msg

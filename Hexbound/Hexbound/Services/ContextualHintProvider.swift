@@ -79,7 +79,7 @@ enum ContextualHintProvider {
     static func hubHint(
         character: Character,
         totalPvpFights: Int,
-        totalDungeonClears: Int,
+        totalDungeonClears: Int?,
         hasVisitedMine: Bool,
         mineReadySlots: Int,
         mineIdleSlots: Int,
@@ -95,7 +95,7 @@ enum ContextualHintProvider {
             return .hubFirstPvp
         }
 
-        // Priority 3: Never cleared a dungeon
+        // Priority 3: Never cleared a dungeon (nil: not known yet, say nothing)
         if totalDungeonClears == 0 {
             return .hubFirstDungeon
         }
