@@ -448,6 +448,10 @@ enum SFX: String, CaseIterable {
         case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
             return nil
 
+        // The tavern's rat squeaks unasked too; a tap has its own haptic
+        case .ratSqueak:
+            return nil
+
         // Hero select: nobody touched anything
         case .gateChaseRight, .gateChaseLeft:
             return nil

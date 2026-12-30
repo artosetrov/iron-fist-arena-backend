@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 250,
-    "withAuth": 180,
+    "total": 251,
+    "withAuth": 181,
     "admin": 34,
-    "rateLimited": 128,
-    "transactional": 98,
+    "rateLimited": 129,
+    "transactional": 99,
     "namespaces": 46
   },
   "routes": {
@@ -2842,6 +2842,18 @@
       }
     ],
     "tavern": [
+      {
+        "url": "/api/tavern/drink",
+        "file": "backend/src/app/api/tavern/drink/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
       {
         "url": "/api/tavern/find",
         "file": "backend/src/app/api/tavern/find/route.ts",
