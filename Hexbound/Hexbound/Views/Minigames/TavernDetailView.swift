@@ -73,6 +73,7 @@ struct TavernDetailView: View {
         case .closeAll:
             endTalk()
             closeCard()
+            isChestShopOpen = false
         }
     }
     #endif

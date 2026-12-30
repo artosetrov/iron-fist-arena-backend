@@ -86,6 +86,7 @@ struct TavernPreviewView: View {
         Self.ask?(.closeAll)
         Self.ask?(.tap("door"))
         await stop("up to the room")
+        Self.ask?(.closeAll)
         language = .en
         Self.ask?(.bar(Self.counter(.beer1)))
         Self.ask?(.tap("bar"))
