@@ -2250,20 +2250,22 @@ final class DiceBattleViewModel {
         await table.throwStrike(from: slot, to: target, hidesDie: runes?.strike != nil)
         landSpirits()
         strikeBolt = nil
+        // Where a spirit stands the older sparks stay away: their flash is a flat disc over it.
         let hasSpirit = runes?.strike != nil || runes?.guarding != nil
+        func spark(_ effect: VFXEffectType) { if !hasSpirit { vfxManager.trigger(effect, at: defenderPos, speed: sm) } }
         strikeWeapon?.leaves = true
         stands?.react(from: mine ? .player : .enemy, landed: out != "miss" && out != "blocked", crit: out == "crit")
 
         switch out {
         case "miss":
             strikeShield?.stage = .gone
-            vfxManager.trigger(.miss, at: defenderPos, speed: sm)
+            spark(.miss)
             SFXManager.shared.play(.combatMiss)
             popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
             setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             strikeShield?.stage = .clang
-            vfxManager.trigger(.block, at: defenderPos, speed: sm)
+            spark(.block)
             SFXManager.shared.play(.combatBlock)
             // sparks, a ring, dust and stone off the shield — the bar does not move
             land(Splat(side: defender, damage: 0, crit: false, element: runes?.guarding?.element ?? .blood, kind: .blocked,
@@ -2289,7 +2291,7 @@ final class DiceBattleViewModel {
                 statusApplied: nil, heal: e.heal, damageType: nil, skillUsed: nil
             )
             let vfx = VFXEffectType.from(log)
-            vfxManager.trigger(vfx, at: defenderPos, speed: sm)
+            spark(vfx)
             SFXManager.shared.play(SFX.from(vfxType: vfx))
             // The painted burst on the portrait (`DiceImpactView`) is the picture of
             // the hit here; the classic screens' image effect would only sit on top of it.

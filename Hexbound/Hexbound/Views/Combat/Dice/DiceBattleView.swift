@@ -186,7 +186,7 @@ struct DiceBattleView: View {
                         .zIndex(11)
                 }
 
-                let striking = vm.runeMoments.last { $0.isStrike }
+                let striking = vm.runeMoments.last { $0.isInAir }
                 if striking != nil || vm.runeSwarm != nil {
                     RuneFlightLayer(strike: striking, swarm: vm.runeSwarm, width: vm.portraitFrames[.enemy]?.width ?? 0)
                         .zIndex(11)

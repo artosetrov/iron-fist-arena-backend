@@ -176,16 +176,20 @@ struct RuneMoment: Equatable, Identifiable {
     /// A protecting rune goes; nil = when its form says so.
     var leaves: Date?
 
-    /// Seconds from the blow; before it, less than nothing.
+    /// Seconds from the blow; before it, less than nothing. A frame's date is a little older
+    /// than the word that the blow has landed: it must not put the spirit back in the air.
     func time(_ now: Date) -> Double {
         let t = now.timeIntervalSince(at)
-        return hasLanded ? t : min(t, -0.0001)
+        return hasLanded ? max(0, t) : min(t, -0.0001)
     }
 
     var isStrike: Bool {
         if case .strikes = role { return true }
         return false
     }
+    /// Drawn over the whole screen (`RuneFlightLayer`); landed, it belongs to the portrait,
+    /// under the number (`RuneMomentView`). One that missed flies on.
+    var isInAir: Bool { isStrike && (!hasLanded || outcome == "miss") }
 }
 
 /// The pictures of the runes in this fight, unpacked before the first blow: a first draw
@@ -491,6 +495,34 @@ private extension GraphicsContext {
         }
         paint(spirit, pose(t, from), width: width)
     }
+
+    /// Embers along the way, thinning out behind it; `t` seconds from the throw.
+    func trail(_ color: Color, _ t: Double, from: CGPoint, to: CGPoint) {
+        let lift = MotionConstants.strikeWindup, flight = MotionConstants.strikeFlight
+        let k = RuneBeat.ramp(t, lift, lift + flight)
+        let dying = 1 - RuneBeat.ramp(t, lift + flight, lift + flight + 0.25)
+        guard k > 0, dying > 0 else { return }
+        for i in 1...14 {
+            let back = k - Double(i) * 0.03
+            guard back > 0 else { break }
+            let fade = 1 - Double(i) / 15
+            shine(color, at: from.towards(to, back * back), radius: 30 * fade + 5, strength: 0.34 * fade * dying)
+        }
+        for i in 0..<16 {
+            let born = Double(i) / 16
+            let age = t - lift - born * flight
+            guard age > 0, age < 0.45 else { continue }
+            let angle = Double(i) * 2.4
+            let dx: Double = cos(angle) * age * 90
+            let dy: Double = sin(angle) * age * 90 + age * age * 220
+            let p = from.towards(to, born * born).moved(dx, dy)
+            var glint = self
+            glint.blendMode = .plusLighter
+            glint.opacity = 1 - age / 0.45
+            glint.fill(Path(ellipseIn: CGRect(x: p.x - 1.7, y: p.y - 1.7, width: 3.4, height: 3.4)),
+                       with: .color(i.isMultiple(of: 2) ? DarkFantasyTheme.forgedGlowCore : color))
+        }
+    }
 }
 
 /// What a rune has in the air, over the whole screen: the spirit with a tail of its light,
@@ -521,38 +553,8 @@ struct RuneFlightLayer: View {
     private func fly(_ moment: RuneMoment, at now: Date, in air: GraphicsContext) {
         guard case .strikes(let from, let to) = moment.role else { return }
         let t = moment.time(now)
-        trail(moment.spirit.light, t + RunePose.way, from: from, to: to, in: air)
-        // Landed, it belongs to the portrait: under the number (`RuneMomentView`).
-        guard t < 0 || moment.outcome == "miss" else { return }
+        air.trail(moment.spirit.light, t + RunePose.way, from: from, to: to)
         air.paint(moment, t, from: from, to: to, centre: to, width: Double(width))
-    }
-
-    /// Embers along the way, thinning out behind it.
-    private func trail(_ color: Color, _ t: Double, from: CGPoint, to: CGPoint, in air: GraphicsContext) {
-        let lift = MotionConstants.strikeWindup, flight = MotionConstants.strikeFlight
-        let k = RuneBeat.ramp(t, lift, lift + flight)
-        let dying = 1 - RuneBeat.ramp(t, lift + flight, lift + flight + 0.25)
-        guard k > 0, dying > 0 else { return }
-        for i in 1...14 {
-            let back = k - Double(i) * 0.03
-            guard back > 0 else { break }
-            let fade = 1 - Double(i) / 15
-            air.shine(color, at: from.towards(to, back * back), radius: 30 * fade + 5, strength: 0.34 * fade * dying)
-        }
-        for i in 0..<16 {
-            let born = Double(i) / 16
-            let age = t - lift - born * flight
-            guard age > 0, age < 0.45 else { continue }
-            let angle = Double(i) * 2.4
-            let dx: Double = cos(angle) * age * 90
-            let dy: Double = sin(angle) * age * 90 + age * age * 220
-            let p = from.towards(to, born * born).moved(dx, dy)
-            var glint = air
-            glint.blendMode = .plusLighter
-            glint.opacity = 1 - age / 0.45
-            glint.fill(Path(ellipseIn: CGRect(x: p.x - 1.7, y: p.y - 1.7, width: 3.4, height: 3.4)),
-                       with: .color(i.isMultiple(of: 2) ? DarkFantasyTheme.forgedGlowCore : color))
-        }
     }
 
     /// Nine shards in a loose pack.
@@ -616,9 +618,11 @@ struct RuneMomentView: View {
         let w = Double(width)
         switch moment.role {
         case .strikes(let from, let to):
-            guard t >= 0, moment.outcome != "miss" else { return }
+            guard !moment.isInAir else { return }
             let start = from.moved(-Double(origin.x), -Double(origin.y))
             let end = to.moved(-Double(origin.x), -Double(origin.y))
+            // What is left of the trail lies under it: over it the dark metal went pale.
+            context.trail(moment.spirit.light, t + RunePose.way, from: start, to: end)
             context.paint(moment, t, from: start, to: end, centre: centre, width: w)
         case .guards:
             guard t > -MotionConstants.runeRise else { return }

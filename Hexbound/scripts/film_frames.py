@@ -170,9 +170,16 @@ def spirits(folder: Path) -> None:
     clock = json.loads(marks_file.read_text()) if marks_file.exists() else {}
     if not clock.get("beats") or "film" not in clock or not film.exists():
         return
-    rows = []
+    rows, late = [], 0.0
     for name, at, x, y, width, screen in clock["beats"]:
-        zero = at - clock["film"]
+        zero = at - clock["film"] + late
+        if name == "white":
+            # `simctl` says "Recording started" a second after it has; the white screen says by how much.
+            bright = [when for when, image in frames(film, zero - 3, zero + 6) if image.mean() > 225]
+            if bright:
+                late += bright[0] - zero
+            print(f"{folder.name}: the film runs {late:+.2f} s against the app's clock", flush=True)
+            continue
         first, last = WHOLE.get(name, (0, 0))
         shot = frames(film, zero + min(first, SPIRIT_AT[0]) - 0.2, zero + max(last, SPIRIT_AT[-1]) + 0.2, 480)
         if not shot:

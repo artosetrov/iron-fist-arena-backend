@@ -96,7 +96,8 @@ struct DiceStrikeFXOverlay: View {
                 StrikeWeaponView(weapon: weapon, width: width)
                     .id(weapon.id)
             }
-            let runes = vm.runeMoments.filter { $0.side == side }
+            // The guard's spirit stands behind the one that strikes it.
+            let runes = vm.runeMoments.filter { $0.side == side && !$0.isStrike } + vm.runeMoments.filter { $0.side == side && $0.isStrike }
             impacts(.behind)
             ForEach(runes) { rune in
                 RuneMomentView(moment: rune, width: width,

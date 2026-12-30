@@ -86,6 +86,8 @@ struct DuelPreviewView: View {
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
     @State private var forge: ForgeStop?
+    /// A white screen for a moment: `film_frames.py` sets its clock by it.
+    @State private var isWhite = false
 
     var body: some View {
         ZStack {
@@ -140,6 +142,7 @@ struct DuelPreviewView: View {
             if let curtain {
                 DuelDrapes(race: curtain, isOpen: false).ignoresSafeArea()
             }
+            if isWhite { Color.white.ignoresSafeArea() }
         }
         .task {
             MockData.injectIntoAppState(appState)
@@ -1463,6 +1466,11 @@ struct DuelPreviewView: View {
         let theirs = isFirst ? ["ram", "challenge", "earthshatter", "stone", "thorns", "fortify", "wall", "unbreakable", "bastion"]
             : ["dagger", "bloodletting", "shadowstrike", "venom", "reaper", "evasion", "smoke", "riposte", "vanish"]
         await hold(name)
+        Self.write(String(format: "[beat] white %.3f 0 0 0 0", Date().timeIntervalSince1970))
+        isWhite = true
+        await wait(1.5)
+        isWhite = false
+        await wait(1)
         for (side, runes) in [("p", yours), ("o", theirs)] {
             for rune in runes {
                 guard let spirit = RuneSpirit(rune), let blow = Self.runeBlows[rune] else { continue }
@@ -1495,6 +1503,7 @@ struct DuelPreviewView: View {
         // A waking rune shows itself over its owner, a blow over the one it is meant for.
         let side: DuelSide = out.isEmpty ? (gifts.first?.side == "p" ? .player : .enemy) : striker == "p" ? .enemy : .player
         let json = "[\(events.joined(separator: ","))]"
+        model.stands?.clear()
         let played = Task { await model.previewPlay(json) }
         if !out.isEmpty {
             for stage in [DiceBattleViewModel.StrikeShield.Stage?.none, .up] {
