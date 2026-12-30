@@ -42,6 +42,20 @@ stands beside the English in `t("…", "…")`. People say their first line them
 the hero's trophies and the first line of a page of the Book. Left without a voice on purpose: what people mutter to
 themselves, the Book's paragraphs after the first line, the receipt, a line with a number in it.
 
+## What heroes shout
+A duel has voices of its own since 2026-12-30: ten throats, a man and a woman of each race, 28 lines each, in both languages.
+The words are in `HeroShouts.swift`; everything about the recordings is one script, `hero_shouts.py`: it writes the requests,
+cuts the takes at their words, gives a race its throat and lists the files in `hero_shouts_manifest.json`, beside the NPCs'
+manifest. The key is the voice's name before the English line ("orcf Finally! A lie-down!"). Run without arguments it names
+every line that has no recording, is too long, or shows in Russian who is a man and who a woman.
+
+One take is one voice saying all its lines (`elevenlabs_v4`, eight turns of `dialogue`, a direction for each moment, stability
+0.3, about six credits). The throats are ffmpeg: an orc is lower and overdriven, a skeleton speaks through a pipe, a demon has
+somebody below saying it too, a beast growls under his words. They cost letters: the first orc (7 dB of drive, 3.6 semitones
+down) said «бесне» for «бей сильнее», so after any change of a throat let a speech model listen to the finished files.
+The Russian of 2026-12-30: 280 files, the model heard 268 of them right or nearly so; the rest are numerals written as figures
+and growls taken for words.
+
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
 take (`audeering/wav2vec2-large-robust-6-ft-age-gender`). Pitch alone does not tell.
@@ -74,6 +88,10 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | butcher | the Butcher | Bob, five semitones down (Onyx is a woman: Art heard it, 2026-12-26) |
 | thief | the Thief | Benji (Remy is a woman too) |
 | rat | the Rat | Pixie, two and a half semitones up |
+
+The heroes' shouts (2026-12-30, picked by Claude on measurements: the sex a listener hears after the throat, the pitch of the
+shout, how clear the Russian is; Ginger, Onyx and Raina sound like men when they shout): human Callan and Roxie, orc Orion and
+Zelda, skeleton Arthur and Mabel, demon Alexey and Sloane, beastfolk Bram and Skye.
 
 Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
 The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,

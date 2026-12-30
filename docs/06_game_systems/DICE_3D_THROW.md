@@ -63,6 +63,7 @@ cd scripts/dice-throws && npm install && npm run generate
 | `Views/Combat/Dice/DiceStrikeFX.swift` | duel: arched portrait shape, shield over a portrait, the overlay over a portrait, throw cue, AUTO icon (§9) |
 | `Views/Combat/Dice/DiceImpactFX.swift` | what a blow looks like when it lands: `DiceStrikeElement`, `DiceImpactView`, the marks that stay, the light of a status (§9, *Painted impact*) |
 | `Views/Combat/Dice/RuneSpiritFX.swift` | what a rune looks like when it fires: `RuneSpirit` (the 36), `RunePose` (their motion), `RuneFlightLayer`, `RuneMomentView` (§9, *Rune spirits*) |
+| `Views/Combat/Dice/HeroShouts.swift`, `HeroShouter.swift`, `HeroCryBubble.swift` | what heroes shout, who and when, the bubble beside the portrait (§9, *Shouts*) |
 | `Persistence/SFXCatalog.swift` + `Audio/SFX/dice_hit*.wav`, `dice_shake*.wav` | dice sounds cut from generated foley by `scripts/sfx/dice_foley.py` (2026-12-24; the synthesised set sounded like corks) |
 | backend `lib/game/dice-tables.ts` | `dice_table` in `/pvp/match/start` |
 
@@ -172,6 +173,17 @@ Portrait frames are published in window coordinates (`portraitFrames`); the scen
 - **The clock**: a spirit's landing is expected at 0.58 s after the throw and confirmed by the table (`landSpirits`); on a slow phone it waits at the mark.
 - Not in the flat lanes of Reduce Motion and not in a guardian's lair: there the words stay.
 - Pictures without a phone: `duel-pictures.yml`, scenes `spirits-one,spirits-two`; `film_frames.py` cuts the film by the app's own clock (`[beat]` lines).
+
+**Shouts (2026-12-30, `HeroShouts.swift`, `HeroShouter.swift`, `HeroCryBubble.swift`).** Art: "the heroes also have to shout all sorts of foul lines, with black humour, depending on who strikes and who is winning".
+
+- **What**: 28 lines a race, in English and Russian, five for a blow and three or four for each of the rest: a crit, struck, the guard held (a block or a miss), far ahead (35 points of the HP share), almost gone (under 30 %), won, fallen. A race jokes about what it lost to the Remembering: the human his name, the orc his rest, the skeleton his death, the demon his sky, the beastfolk their forest.
+- **When** (`HeroShouter.listen`): the first blow that lands in a fight always; after it a crit 50 %, a heavy blow 35 %, any other and a held guard 25 %, a third of that when somebody has shouted this round. Of the two the striker 60 %. Listened to by 2,993 fights of the server's engine (9.5 rounds each): 6.2 shouts a fight and an ending, against a monster 4.5; the same line of one hero comes back after six fights at the median. Lines of the last fights wait their turn (`recent`), but not in a live duel.
+- **The same on both phones**: every draw comes from the duel's id, the round and the blow (`StageRNG`) and speaks of roles. Checked on the same 28,340 rounds seen from both seats: no difference.
+- **The end has one voice**: the winner's as the last blow lands (the screen lets him finish, two seconds at most), or the loser's on his card: it flies in, he says it, then it cracks.
+- **Who has a voice**: a hero whose race is known, from his skin if need be. Monsters, the guided lesson and the lair have none.
+- **On the screen**: the rival's bubble hangs under his HP bar over the round's ribbon, yours stands over your name on the bare end of the mat; two rows (three when long), typed in 60 % of the voice's time, gone 0.45 s after it. In the flat lanes of Reduce Motion it hangs under the header; there the loser has no last words.
+- **The voice** starts with the blow and is read off the main thread while the dice fly (`AudioManager.prepareVoice`). One throat at a time: a later shout waits a second at most, or is not said; the winner lets nobody finish.
+- Recordings, cast and the check: `scripts/npc_voice/README.md`, *What heroes shout*. Pictures without a phone: `duel-pictures.yml`, scene `shouts` (the simulator's film has no sound).
 
 **Blood on the board (2026-12-17, prototype 2026-12-16).** Every hit (`hit`, `pierce`, `crit`) sprays blood from the struck portrait back across the board (`DiceTableScene.bloodSpray(at:crit:)`, called from `flyStrike` and from the lunge path when the portrait frame is known): 24 drops (44 on a crit) fly under gravity, and each one that lands leaves a stain; a big splat lands under the portrait. Stains stay for the whole fight (oldest go past 110) and are cleared in `teardown`. Splats are drawn once in code (`DiceBloodSplat`: the prototype's seeded ellipses in three passes, a colour texture plus a grey mask used as the material's opacity), 3 big and 4 small; past the board they fall out of sight.
 
