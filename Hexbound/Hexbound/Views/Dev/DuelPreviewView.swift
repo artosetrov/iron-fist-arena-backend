@@ -1505,10 +1505,11 @@ struct DuelPreviewView: View {
         let store = UserDefaults.standard, kept = store.string(forKey: GameLanguage.storageKey)
         for language in GameLanguage.allCases {
             store.set(language.rawValue, forKey: GameLanguage.storageKey)
-            model.previewCries([.player: (.crit, 0), .enemy: (.guarded, 1)])
+            model.previewCries([.player: (.crit, 0), .enemy: (.guarded, 0)])
             await wait(2)
             await hold("shouts \(language.rawValue) short")
-            model.previewCries([.player: (.strike, 4), .enemy: (.hurt, 0)])
+            // Three rows: hers in English, his in Russian.
+            model.previewCries([.player: (.strike, 2), .enemy: (.behind, 1)])
             await wait(2)
             await hold("shouts \(language.rawValue) long")
             model.previewCries([:])

@@ -41,15 +41,16 @@ CAST = {
 MOMENTS = ["strike", "crit", "hurt", "guarded", "ahead", "behind", "won", "fallen"]
 # How it is said. The model reads these, it does not speak them.
 DIRECTION = {
-    "human": ["shouting", "shouting gleefully", "shouting in pain", "mocking, shouting", "gloating, shouting",
-              "panting, shouting", "triumphant shout", "dying, hoarse"],
-    "orc": ["roaring", "gleeful roar", "roaring in pain", "mocking roar", "gloating roar",
-            "panting, roaring", "triumphant roar", "dying, relieved"],
-    "skeleton": ["raspy shout", "delighted, raspy shout", "annoyed, raspy shout", "mocking, raspy shout",
-                 "gloating, raspy shout", "desperate, raspy shout", "envious, raspy shout", "disappointed, raspy"],
-    "demon": ["sinister, polite shout", "delighted, sinister shout", "outraged shout", "sarcastic, loud",
-              "sinister, gloating", "panting, dignified shout", "sinister, triumphant", "dying, bitter"],
-    "dogfolk": ["growling shout", "ravenous, growling shout", "snarling in pain", "mocking growl",
+    "human": ["cocky street robber, shouting", "greedy, delighted shout", "indignant, shouting in pain", "mocking, shouting",
+              "gloating, shouting", "panting, shouting", "triumphant shout", "dying, hoarse"],
+    "orc": ["cheerful market butcher, roaring", "delighted roar", "indignant roar of pain", "mocking roar",
+            "hawking his goods, roaring", "panting, roaring", "satisfied roar", "dying, hoarse"],
+    "skeleton": ["dry, polite undertaker, raspy shout", "delighted, raspy shout", "annoyed, raspy shout",
+                 "mocking, raspy shout", "solemn, gloating, raspy shout", "unworried, raspy shout",
+                 "mock-tender, raspy shout", "resigned, raspy"],
+    "demon": ["sinister, caring doctor, loud", "delighted, sinister shout", "offended, dignified shout", "sarcastic, loud",
+              "sinister, gloating", "panting, dignified shout", "sinister, satisfied", "dying, bitter"],
+    "dogfolk": ["excited cook, growling shout", "ravenous, growling shout", "yelping, indignant", "mocking growl",
                 "hungry, growling", "panting, snarling", "howling with joy", "dying, whimpering"],
 }
 

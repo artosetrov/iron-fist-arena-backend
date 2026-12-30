@@ -61,9 +61,10 @@ struct HeroShouter {
     /// The winner has the last word (else the loser has it, on his card); a monster has none to say.
     private static let winner = 0.5, overMonster = 0.85
     /// A blow this big is heavy, and who is so far ahead or so far gone says so, as shares of all HP.
-    private static let heavy = 1.0 / 6, farAhead = 0.35, almostGone = 0.3
-    /// How often he says it then, and how often a crit gets a line of its own.
-    private static let onLead = 0.5, onLastLegs = 0.65, ofCrit = 0.7
+    private static let heavy = 1.0 / 6, farAhead = 0.2, almostGone = 0.4
+    /// How often he says it then, and how often a crit gets a line of its own. Who is winning comes up in
+    /// three fights out of four this way, and at the end of every one.
+    private static let onLead = 0.8, onLastLegs = 0.75, ofCrit = 0.7
 
     private let seed: String
     private let voices: [DuelSide: HeroVoice]

@@ -66,8 +66,12 @@ struct HeroCryJolt: ViewModifier {
 enum ShoutRows {
     /// The face of `NPCSpokenLine`'s shout.
     private static let font = UIFont(name: "Inter-Regular", size: 18) ?? .systemFont(ofSize: 18)
-    /// How much wider a row may be for the sake of a breath after it.
-    private static let sentence: CGFloat = 30, half: CGFloat = 14
+    /// How much wider a row may be for the sake of a breath after it: the last words, the funny ones,
+    /// want a row of their own.
+    private static let sentence: CGFloat = 46, half: CGFloat = 14
+    /// What it costs to leave at a row's end the first word of a sentence («Попрыгай! Что / звенит?»),
+    /// or a word of one or two letters.
+    private static let orphan: CGFloat = 26, crumb: CGFloat = 16
     /// What the room left empty at the ends of rows costs.
     private static let unevenness: CGFloat = 0.12
 
@@ -76,12 +80,14 @@ enum ShoutRows {
         let widths = words.map { measure($0) }
         let space = measure(" ")
         func room(_ from: Int, _ to: Int) -> CGFloat { widths[from..<to].reduce(0, +) + space * CGFloat(to - from - 1) }
-        func breath(after word: String) -> CGFloat {
-            switch word.last {
-            case "!", "?", ".": sentence
-            case ",", ":": half
-            default: 0
-            }
+        func ends(_ word: String) -> Bool { word.last.map { "!?.".contains($0) } ?? false }
+        /// What a row's end before this word is worth.
+        func breath(before next: Int) -> CGFloat {
+            let word = words[next - 1]
+            guard !ends(word) else { return sentence }
+            return (word.hasSuffix(",") || word.hasSuffix(":") ? half : 0)
+                - (word.count <= 2 ? crumb : 0)
+                - (next == 1 || ends(words[next - 2]) ? orphan : 0)
         }
         var best: (cost: CGFloat, rows: [String])?
         func lay(_ cuts: [Int], left: Int) {
@@ -94,7 +100,7 @@ enum ShoutRows {
             let widest = rooms.max() ?? 0
             guard widest <= width else { return }
             let empty: CGFloat = rooms.reduce(0) { $0 + widest - $1 }
-            let breaths: CGFloat = cuts.reduce(0) { $0 + breath(after: words[$1 - 1]) }
+            let breaths: CGFloat = cuts.reduce(0) { $0 + breath(before: $1) }
             let cost = widest + empty * unevenness - breaths
             if cost < best?.cost ?? .infinity { best = (cost, rows.map { words[$0..<$1].joined(separator: " ") }) }
         }

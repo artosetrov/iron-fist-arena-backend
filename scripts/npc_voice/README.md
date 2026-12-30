@@ -46,7 +46,7 @@ themselves, the Book's paragraphs after the first line, the receipt, a line with
 A duel has voices of its own since 2026-12-30: ten throats, a man and a woman of each race, 28 lines each, in both languages.
 The words are in `HeroShouts.swift`; everything about the recordings is one script, `hero_shouts.py`: it writes the requests,
 cuts the takes at their words, gives a race its throat and lists the files in `hero_shouts_manifest.json`, beside the NPCs'
-manifest. The key is the voice's name before the English line ("orcf Finally! A lie-down!"). Run without arguments it names
+manifest. The key is the voice's name before the English line ("orcf Don't let me go cheap!"). Run without arguments it names
 every line that has no recording, is too long, or shows in Russian who is a man and who a woman.
 
 One take is one voice saying all its lines (`elevenlabs_v4`, eight turns of `dialogue`, a direction for each moment, stability
