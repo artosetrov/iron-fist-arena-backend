@@ -76,6 +76,7 @@ def spoken():
             block = re.search(field + r":\s*\[(.*?)\](?=[,)])", topic, re.S)
             if block:
                 out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
+    out += [("thief", line) for line in re.findall(r'static let thiefAfter = ' + STRING, source)]
     out += re.findall(r'CityWalker\("(\w+)".*?line: ' + STRING, source, re.S)
     # The painted things and the skies: the narrator too.
     out += [("narrator", line) for line in re.findall(r"\bline: " + STRING, read("CityMap.swift"))]
@@ -85,11 +86,20 @@ def spoken():
     return list(dict.fromkeys(out))
 
 
+def folk():
+    """{English: Russian} of what is said about whoever walks and lies beyond the wall: the narrator's."""
+    source = read("WorldFolkKinds.swift", os.path.join(ROOT, "Views/Dungeon/OpenWorld"))
+    pair = r"FolkWords\(\s*" + STRING + r"\s*,\s*" + STRING + r"\s*\)"
+    said = [p for block in re.findall(r"\blines: \[\n(.*?)\n        \],", source, re.S) for p in re.findall(pair, block)]
+    said += re.findall(r"\bline: " + pair, source)
+    return {plain(english): plain(russian) for english, russian in said}
+
+
 def shown():
     """Every line and name of the city's talk that has to have its Russian."""
     source = read("CityLife.swift")
     out = [line for _, line in spoken()]
-    out += re.findall(r"\bquestion: " + STRING, source) + re.findall(r"\bname: " + STRING, source)
+    out += re.findall(r"\bdeedTitle: " + STRING, source) + re.findall(r"\bquestion: " + STRING, source) + re.findall(r"\bname: " + STRING, source)
     spots = read("CityMap.swift")
     out += re.findall(r"\bname: " + STRING, spots) + re.findall(r"\bline: " + STRING, spots)
     weather = read("CityWeather.swift")
@@ -118,11 +128,12 @@ if __name__ == "__main__":
     spoken_here = tavern()
     in_tavern = tavern_russian()
     problems += [f"no Russian: {line}" for _, line in spoken_here if line not in said and line not in in_tavern]
-    voiced = list(dict.fromkeys(line for _, line in spoken() + spoken_here))
+    beyond = folk()
+    voiced = list(dict.fromkeys([line for _, line in spoken() + spoken_here] + list(beyond)))
     for line in voiced:
         for language in ("en", "ru"):
             file = manifest.get(key(line, language))
             if not file or not os.path.exists(os.path.join(ROOT, "Resources/Audio/NPC", file)):
                 problems.append(f"no {language} recording: {line}")
-    print("\n".join(problems) or f"{len(lines)} lines of the city and {len(spoken_here)} of the tavern in both languages, {len(voiced)} voiced")
+    print("\n".join(problems) or f"{len(lines)} lines of the city and {len(spoken_here)} of the tavern and {len(beyond)} of the open world in both languages, {len(voiced)} voiced")
     sys.exit(bool(problems))

@@ -57,6 +57,7 @@ struct TavernDetailView: View {
         TavernTalk.Hero(level: level, hasChest: ChestStore.shared.isOwned, hasThumb: slain.contains(TavernKeeper.all.count - 1),
                         vial: gifts?.vial.ready, find: gifts?.find.ready,
                         nextGift: gifts.map { TavernGifts.wait(until: $0.vial.ready ? $0.find.nextAt : $0.vial.nextAt, in: language) } ?? "",
+                        hasGloveBack: gifts?.glove?.ready == false,
                         door: FaceDoorStore.shared.stage(of: appState.currentCharacter))
     }
 

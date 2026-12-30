@@ -86,6 +86,7 @@ enum APIEndpoints {
     static let tavern = "/api/tavern"
     static let tavernVial = "/api/tavern/vial"
     static let tavernFind = "/api/tavern/find"
+    static let tavernGlove = "/api/tavern/glove"
     /// The door with a face: GET where the quest stands, POST its next step.
     static let faceDoor = "/api/quests/face-door"
     /// The quest book: where the hero stands in the story.

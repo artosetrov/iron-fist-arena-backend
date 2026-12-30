@@ -40,6 +40,8 @@ enum TavernTalk {
         var vial: Bool? = nil
         var find: Bool? = nil
         var nextGift = ""
+        /// The Thief has given the hero's glove back in the city.
+        var hasGloveBack = false
         /// Where the quest of the door with a face stands; nil while unknown.
         var door: FaceDoorQuest.Stage? = nil
     }
@@ -133,7 +135,9 @@ enum TavernTalk {
     private static func thief(_ hero: Hero) -> Who {
         Who(id: "thief", portrait: "npc-city-thief",
             name: t("The Thief", "Вор"),
-            greeting: t("This bag? Not mine. That is, mine. The glove in it is yours, but I found it.", "Мешок? Не мой. То есть мой. Перчатка в нём твоя, но я её нашёл.")) {
+            greeting: hero.hasGloveBack
+                ? CityTalk.thiefAfter
+                : t("This bag? Not mine. That is, mine. The glove in it is yours, but I found it.", "Мешок? Не мой. То есть мой. Перчатка в нём твоя, но я её нашёл.")) {
             let rest: [CityTalk.Topic] = [
                 CityTalk.Topic(
                     id: "tavern.thief.bag",
@@ -154,7 +158,7 @@ enum TavernTalk {
                            t("I took a spoon from one. I put it back. I do not put things back.", "У одного я взял ложку. И вернул. А я ничего не возвращаю.")],
                     book: "the-dry-cities"),
             ]
-            return findTopic(hero) + rest
+            return findTopic(hero) + rest.filter { !hero.hasGloveBack || $0.id != "tavern.thief.bag" }
         }
     }
 

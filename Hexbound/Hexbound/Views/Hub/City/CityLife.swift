@@ -95,6 +95,31 @@ struct CityTalk {
         return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
     }
 
+    // MARK: The glove
+
+    /// What a question of the Thief's does (`Topic.deed`): takes the glove, leads to the tavern.
+    enum ThiefDeed: String { case glove, tavern }
+
+    /// His first words once the glove is back with its owner.
+    static let thiefAfter = "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon."
+
+    /// He is caught with the hero's glove (Art, 2026-12-30). `hasGlove`: it is still in his bag;
+    /// false: given back, and he tells where he took it; nil: the server has not said.
+    static func thiefTopics(hasGlove: Bool?) -> [Topic] {
+        guard let hasGlove else { return topics(for: "thief") }
+        let caught = hasGlove
+            ? Topic(id: "thief.glove", question: "That is my glove!",
+                    answers: ["All right, you caught me. Take it. And I had just got used to it."],
+                    deed: ThiefDeed.glove.rawValue, isDeed: true, isQuest: true)
+            : Topic(id: "thief.where", question: "Where did you get it?",
+                    answers: ["In the tavern. It lay on your chest. On it, not in it. I could not get in."],
+                    tale: ["Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+                           "Keep your things there. It is a good lock. I tried it three times."],
+                    deed: ThiefDeed.tavern.rawValue, deedTitle: "To the tavern", isQuest: true)
+        // Four questions at most: the one about the bag has had its answer.
+        return [caught] + topics(for: "thief").filter { $0.id != "thief.bag" }
+    }
+
     /// The half-length picture of a resident walking the city.
     static func portrait(ofWalker id: String) -> String { "npc-city-\(id)" }
 
@@ -464,7 +489,7 @@ struct CityWalker {
         digger.lamp = SIMD3(1, 0.69, 0.33)
         digger.walked = 90
         var butcher = CityWalker("butcher", CityAtlas.butcher, name: "The Butcher",
-            line: "Buy or step aside. The meat is looking at you.", height: 59, speed: 5,
+            line: "Buy or move along. Stand here long enough and I will weigh you too.", height: 59, speed: 5,
             path: [SIMD2(628, 566), SIMD2(666, 562)])
         butcher.rest = 7
         var cultist = CityWalker("cultist", CityAtlas.cultist, name: "The Night Feeder",
