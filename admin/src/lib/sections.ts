@@ -7,6 +7,7 @@ export const SECTIONS: Section[] = [
   { label: 'Игроки', icon: 'icon-guild', tabs: [
     { label: 'Все игроки', href: '/players' },
     { label: 'Друзья и вызовы', href: '/social' },
+    { label: 'Поддержка', href: '/support' },
     { label: 'Жалобы', href: '/moderation' },
     { label: 'Приглашения', href: '/referrals' },
   ] },
