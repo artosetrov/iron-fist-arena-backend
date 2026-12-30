@@ -27,6 +27,8 @@ struct TavernDetailView: View {
         let turn: Int
         /// He has no name in the hall: it stands on his bubble.
         var isNamed = false
+        /// Where the bubble's middle is, in points of the hall: over him, but whole on the screen.
+        var middle: CGFloat
     }
 
     @State private var place: Place = .hall
@@ -105,6 +107,8 @@ struct TavernDetailView: View {
 
             hall
                 .modifier(TavernDaze(drink: drink))
+                // Outside the rocking: a tilted view loses the way under the bars.
+                .ignoresSafeArea()
                 .opacity(place == .hall ? 1 : 0)
                 .allowsHitTesting(place == .hall && talk == nil)
 
@@ -269,11 +273,11 @@ struct TavernDetailView: View {
                             let below = host.isUpstairs
                             NPCRemark(name: remark.isNamed ? language.city(TavernTalk.tab(host.id)) : nil,
                                       line: NPCLine(language.city(remark.line), spoken: [remark.line], language: language, turn: remark.turn),
-                                      tail: below ? .none : .bottom(92)) { hush() }
+                                      tail: below ? .none : .bottom(min(170, max(14, 92 + host.mouth.x * scale - remark.middle)))) { hush() }
                                 .frame(width: 210)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(width: 210, height: 1, alignment: below ? .top : .bottom)
-                                .position(x: host.mouth.x * scale,
+                                .position(x: remark.middle,
                                           y: host.mouth.y * scale + (below ? 0 : -LayoutConstants.npcBubbleTailOut))
                                 .transition(.opacity)
                                 .id(remark.turn)
@@ -312,7 +316,6 @@ struct TavernDetailView: View {
                 #endif
             }
         }
-        .ignoresSafeArea()
     }
 
     /// A place to scroll to. Laid out there, not moved there: `.position` leaves the view as wide as
@@ -728,8 +731,10 @@ struct TavernDetailView: View {
         let mine = turn
         if line == TavernTalk.toast { clock.toast() } else { clock.poke(host.id) }
         NPCVoice.shared.speak(line, in: language)
+        let half: CGFloat = 105 + LayoutConstants.spaceSM
+        let middle = min(camera.x + camera.width - half, max(camera.x + half, host.mouth.x * camera.scale))
         withAnimation(.easeOut(duration: MotionConstants.fast)) {
-            remark = Remark(host: host.id, line: line, turn: mine, isNamed: host.isUpstairs)
+            remark = Remark(host: host.id, line: line, turn: mine, isNamed: host.isUpstairs, middle: middle)
         }
         let voice = await NPCVoice.shared.seconds(ofPlaying: [line], in: language)
         let read = 1.6 + Double(language.city(line).count) * 0.06

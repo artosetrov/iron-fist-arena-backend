@@ -182,7 +182,9 @@ struct TavernCard<Content: View>: View {
     @State private var room: CGFloat = 0
 
     /// The room above and below for the title and the thumb.
-    private var air: CGFloat { 64 }
+    private var air: CGFloat { LayoutConstants.spaceLG }
+    /// The panel's rim: what scrolls is cut before it, not on it.
+    private var rim: CGFloat { LayoutConstants.spaceSM }
 
     var body: some View {
         ZStack {
@@ -196,13 +198,14 @@ struct TavernCard<Content: View>: View {
                     content
                 }
                 .padding(.horizontal, LayoutConstants.spaceLG)
-                .padding(.vertical, LayoutConstants.spaceLG)
+                .padding(.vertical, LayoutConstants.spaceMD)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { wanted = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
             // As tall as its words, but never taller than the screen: then it scrolls.
             .frame(height: wanted > 0 && room > 0 ? min(wanted, room) : nil)
+            .padding(.vertical, rim)
             .background { ForgedPanel() }
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) {
@@ -218,7 +221,7 @@ struct TavernCard<Content: View>: View {
             .padding(.vertical, air)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - air * 2 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - (air + rim) * 2 }
         .transition(.opacity)
     }
 }

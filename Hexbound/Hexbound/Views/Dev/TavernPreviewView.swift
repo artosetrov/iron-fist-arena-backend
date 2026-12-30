@@ -60,7 +60,7 @@ struct TavernPreviewView: View {
     @MainActor private func walk() async {
         try? await Task.sleep(for: .seconds(8))
         Self.ask?(.bar(Self.counter(nil)))
-        for (name, x) in [("stairs", 0), ("the bar", 1830), ("the balcony", 2500), ("the table", 3100), ("the fire", 4672)] as [(String, CGFloat)] {
+        for (name, x) in [("stairs", 330), ("the bar", 1830), ("the balcony", 2500), ("the table", 3100), ("the fire", 4672)] as [(String, CGFloat)] {
             Self.ask?(.look(x))
             await stop(name)
         }

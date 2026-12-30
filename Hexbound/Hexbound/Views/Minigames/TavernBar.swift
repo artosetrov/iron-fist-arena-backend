@@ -216,7 +216,8 @@ struct TavernBarCard: View {
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 110, alignment: .trailing)
+                // Only the long one wraps: the short ones leave the name its line.
+                .fixedSize(horizontal: offer.refusal != "nobody_killed_you", vertical: true)
         } else {
             Button { onBuy(drink) } label: {
                 if pouring == drink {
