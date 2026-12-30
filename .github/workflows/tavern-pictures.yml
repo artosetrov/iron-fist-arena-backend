@@ -10,6 +10,7 @@ on:
     branches: ['feat/tavern-*']
     paths:
       - 'Hexbound/Hexbound/Views/Minigames/Tavern*'
+      - 'Hexbound/Hexbound/Views/Components/NPCSpeech.swift'
       - 'Hexbound/Hexbound/Views/Dev/TavernPreviewView.swift'
       - 'Hexbound/Hexbound/Resources/Assets.xcassets/Tavern/**'
       - '.github/workflows/tavern-pictures.yml'

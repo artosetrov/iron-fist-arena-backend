@@ -453,6 +453,7 @@ struct LairDuelView: View {
     private func lockLine(_ kind: DiceKind) -> String? {
         switch vm.choiceLock(kind) {
         case .frozen: "Frost holds your attack die."
+        case .flooded: "The blood throws your attack die: only the head."
         case .stunned: "You are stunned. No strike this round."
         case .guardBroken: "Your guard is broken. Nothing blocks this round."
         case .noStrike: "She is stunned. Nothing to guard against."
