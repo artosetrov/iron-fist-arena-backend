@@ -22,6 +22,9 @@ import SwiftUI
 //   the current part (the Arena for the fight, the shop for the shop).
 // - Settings → Game plays it again (`replay`, 2026-12-29): the same steps, all
 //   soft, so a seasoned hero can leave at any moment. Nothing of it is saved.
+// - The first rune has a lesson of its own (`GuideScript.firstRune`, 2026-12-30,
+//   Art: "a live overlay when you get it"): learnt in the Talents, set on a die.
+//   All soft. Walked out of, it waits and is offered again on the hero's screen.
 
 enum GuideEvent: String {
     case diceLanded
@@ -29,6 +32,7 @@ enum GuideEvent: String {
     case fightPressed
     case battleEnded
     case itemBought
+    case runeSet
 }
 
 enum GuideMode: Equatable {
@@ -128,6 +132,16 @@ final class GuideManager {
     private(set) var steps: [GuideStep] = GuideScript.chapterOne
     /// Asked for in Settings, by a hero who has been through it or skipped it.
     private(set) var isReplay = false
+    /// The rune the lesson is about and the face it goes to; nil outside that lesson.
+    private(set) var runeTarget: RuneTarget?
+
+    struct RuneTarget: Equatable {
+        let rune: String
+        var kind: DiceKind
+        var face: Int
+
+        func isOn(_ kind: DiceKind, _ face: Int) -> Bool { self.kind == kind && self.face == face }
+    }
 
     private init() {}
 
@@ -163,6 +177,82 @@ final class GuideManager {
         frames[id] = rect
         if rect != nil, case .appears(let wanted)? = current?.advance, wanted == id {
             advance()
+        }
+        // The runes were closed with nothing set: back to the face.
+        if rect == nil, id == GuideAnchorID.diceRune, current?.id == GuideScript.runePick,
+           let face = position(of: GuideScript.runeFace) {
+            jump(to: face)
+        }
+    }
+
+    // MARK: The first rune
+
+    /// A talent was learnt: if a rune lies unset, its lesson is due, now or later.
+    func runeLearnt(heroId: String, dice: DiceLoadoutResponse) {
+        guard dice.runes.contains(where: \.owned) else { return }
+        UserDefaults.standard.set(true, forKey: runeDueKey(heroId))
+    }
+
+    /// Starts the lesson if it is due and there is a socket for the rune. A guard rune
+    /// learnt before the guard die has one waits for its level.
+    func offerRuneLesson(heroId: String, dice: DiceLoadoutResponse) {
+        let defaults = UserDefaults.standard
+        guard !isRunning, !dice.inMatch, defaults.bool(forKey: runeDueKey(heroId)),
+              !defaults.bool(forKey: runeDoneKey(heroId)) else { return }
+        // He has set one himself: nothing to teach.
+        if dice.runes.contains(where: { $0.socketed != nil }) {
+            defaults.set(true, forKey: runeDoneKey(heroId))
+            return
+        }
+        for kind in [DiceKind.attack, .guardDie] {
+            let die = dice.loadout(kind)
+            guard die.used < die.sockets, let face = die.runes.firstIndex(where: { $0 == nil }),
+                  let rune = dice.runes.first(where: { $0.owned && $0.die == kind.profileKey }) else { continue }
+            self.heroId = heroId
+            runeTarget = RuneTarget(rune: rune.key, kind: kind, face: face)
+            steps = GuideScript.firstRune
+            index = 0
+            enterStep()
+            return
+        }
+    }
+
+    /// The rune goes to this face, whichever he chose.
+    func runeSet(_ kind: DiceKind, face: Int) {
+        guard runeTarget != nil else { return }
+        runeTarget?.kind = kind
+        runeTarget?.face = face
+        fire(.runeSet)
+    }
+
+    /// The server would not have it: show the face again.
+    func runeRefused() {
+        guard runeTarget != nil, let face = position(of: GuideScript.runeFace) else { return }
+        jump(to: face)
+    }
+
+    /// The hero's screen shows another tab: the lesson points at the Dice tab again.
+    func leftDiceTab() {
+        guard runeTarget != nil, let step = current else { return }
+        switch step.id {
+        case GuideScript.runeFace, GuideScript.runePick:
+            frames[GuideAnchorID.diceScreen] = nil
+            jump(to: 0)
+        case GuideScript.runeDone:
+            finish(skipped: false)
+        default:
+            break
+        }
+    }
+
+    /// He walked away from the hero's screen: the lesson stays due.
+    func leaveRuneLesson() {
+        guard runeTarget != nil else { return }
+        if current?.id == GuideScript.runeDone {
+            finish(skipped: false)
+        } else {
+            index = nil
+            useScript(replay: false)
         }
     }
 
@@ -213,6 +303,7 @@ final class GuideManager {
 
     private func useScript(replay: Bool) {
         isReplay = replay
+        runeTarget = nil
         steps = replay ? GuideScript.chapterOneAgain : GuideScript.chapterOne
     }
 
@@ -284,7 +375,7 @@ final class GuideManager {
         missCount = 0
         guard let i = index, let heroId else { return }
         // A replay is not taken up again after the app is closed.
-        if !isReplay { UserDefaults.standard.set(i, forKey: stepKey(heroId)) }
+        if !isReplay, runeTarget == nil { UserDefaults.standard.set(i, forKey: stepKey(heroId)) }
         if let step = current, !step.silent {
             track(step.id, "shown")
         }
@@ -306,10 +397,21 @@ final class GuideManager {
     func holeUnreachable(stepId: String) {
         guard current?.id == stepId else { return }
         track(stepId, "anchor_missing")
-        advance()
+        if runeTarget != nil {
+            leaveRuneLesson()
+        } else {
+            advance()
+        }
     }
 
     private func finish(skipped: Bool) {
+        if runeTarget != nil {
+            if let heroId { UserDefaults.standard.set(true, forKey: runeDoneKey(heroId)) }
+            track("first_rune", skipped ? "skipped" : "complete")
+            index = nil
+            useScript(replay: false)
+            return
+        }
         if let heroId {
             UserDefaults.standard.set(true, forKey: doneKey(heroId))
             UserDefaults.standard.removeObject(forKey: stepKey(heroId))
@@ -344,6 +446,8 @@ final class GuideManager {
 
     private func stepKey(_ hero: String) -> String { "guide.chapter1.step.\(hero)" }
     private func doneKey(_ hero: String) -> String { "guide.chapter1.done.\(hero)" }
+    private func runeDueKey(_ hero: String) -> String { "guide.firstRune.due.\(hero)" }
+    private func runeDoneKey(_ hero: String) -> String { "guide.firstRune.done.\(hero)" }
 }
 
 // MARK: - Anchors
@@ -362,6 +466,10 @@ enum GuideAnchorID {
     static let shopScreen = "shop.screen"
     static let shopPick = "shop.pick"
     static let shopBuy = "shop.buy"
+    static let heroDiceTab = "hero.diceTab"
+    static let diceScreen = "dice.screen"
+    static let diceFace = "hero.dieFace"
+    static let diceRune = "dice.rune"
 }
 
 extension View {
@@ -374,13 +482,22 @@ extension View {
 
 private struct GuideAnchorModifier: ViewModifier {
     let id: String?
+    /// The last frame, for an anchor that gets its name after it was laid out.
+    @State private var seen = Seen()
+
+    private final class Seen { var frame: CGRect? }
 
     func body(content: Content) -> some View {
         content
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .global)
             } action: { frame in
+                seen.frame = frame
                 if let id { GuideManager.shared.setFrame(id, frame) }
+            }
+            .onChange(of: id) { old, new in
+                if let old { GuideManager.shared.setFrame(old, nil) }
+                if let new, let frame = seen.frame { GuideManager.shared.setFrame(new, frame) }
             }
             .onDisappear {
                 if let id { GuideManager.shared.setFrame(id, nil) }
@@ -501,6 +618,35 @@ enum GuideScript {
             return [step]
         }
     }
+
+    static let runeFace = "rune.face"
+    static let runePick = "rune.pick"
+    static let runeDone = "rune.done"
+
+    /// The first rune, from the Talents where it was learnt onto a face of a die.
+    static let firstRune: [GuideStep] = [
+        GuideStep(
+            id: "rune.toDice", screen: GuideAnchorID.heroDiceTab, anchor: GuideAnchorID.heroDiceTab,
+            mode: .soft, advance: .appears(GuideAnchorID.diceScreen),
+            line: { _ in "A rune! In the tree it only gathers dust. Its place is in your bones. Tap DICE." },
+            skip: { _ in GuideManager.shared.frames[GuideAnchorID.diceScreen] != nil }
+        ),
+        GuideStep(
+            id: runeFace, screen: GuideAnchorID.diceScreen, anchor: GuideAnchorID.diceFace,
+            mode: .soft, advance: .appears(GuideAnchorID.diceRune),
+            line: { _ in "Six faces on a bone. The rune wakes when its face lands up. Tap the lit one." }
+        ),
+        GuideStep(
+            id: runePick, screen: GuideAnchorID.diceRune, anchor: GuideAnchorID.diceRune,
+            mode: .soft, advance: .event(.runeSet),
+            line: { _ in "There it is. Tap it, and it sits down in the face. Free of charge. I was surprised too." }
+        ),
+        GuideStep(
+            id: runeDone, screen: GuideAnchorID.diceScreen, anchor: GuideAnchorID.diceFace,
+            mode: .soft, advance: .tap,
+            line: { _ in "Done. It wakes in one throw out of six. Move it whenever you like, just not in the middle of a fight." }
+        ),
+    ]
 
     /// Round 1's two verdicts in words, from the server's preview.
     @MainActor

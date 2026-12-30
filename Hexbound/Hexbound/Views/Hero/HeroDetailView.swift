@@ -64,6 +64,8 @@ struct HeroDetailView: View {
     @State var chestVM: StashViewModel?
     @State var openSet: BroodSet?
     @State var showsHunts = false
+    /// Talents were just learnt: a rune among them starts its lesson.
+    @State var hasForged = false
 
     /// He came to place his points: no advice about the bag over them.
     private var isSpending: Bool {
@@ -201,6 +203,7 @@ struct HeroDetailView: View {
         }
         .onDisappear {
             AmbientManager.shared.setZone(.hub)
+            GuideManager.shared.leaveRuneLesson()
         }
         .task(id: inventoryVM != nil) {
             guard let vm = inventoryVM else { return }
@@ -225,9 +228,13 @@ struct HeroDetailView: View {
             // A potion drunk from the widget leaves the bag too.
             if let bag = appState.cachedInventory { inventoryVM?.items = bag }
         }
-        .onChange(of: selectedTab) { _, _ in pickedSlot = nil }
+        .onChange(of: selectedTab) { _, tab in
+            pickedSlot = nil
+            if tab != .dice { GuideManager.shared.leftDiceTab() }
+        }
+        .task(id: diceVM?.data) { await offerRuneLesson() }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(isCovered || isPhotographed || isSpending ? nil : heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed || isSpending || GuideManager.shared.isRunning ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {
@@ -240,6 +247,22 @@ struct HeroDetailView: View {
                 }
             }
         })
+    }
+
+    // MARK: - The first rune
+
+    /// The lesson of the first rune, right after it is learnt; one he walked out of
+    /// comes back when he opens his dice or talents again.
+    private func offerRuneLesson() async {
+        guard let dice = diceVM?.data, let hero = appState.currentCharacter?.id else { return }
+        if hasForged {
+            hasForged = false
+            GuideManager.shared.runeLearnt(heroId: hero, dice: dice)
+            // "Talents Forged" names the rune first.
+            try? await Task.sleep(for: .seconds(1.4))
+            guard !Task.isCancelled else { return }
+        }
+        GuideManager.shared.offerRuneLesson(heroId: hero, dice: dice)
     }
 
     // MARK: - Contextual Hint
@@ -435,7 +458,8 @@ struct HeroDetailView: View {
                     }
                 }
             ),
-            badges: badges
+            badges: badges,
+            guideTab: (HeroTab.dice.rawValue, GuideAnchorID.heroDiceTab)
         )
     }
 
@@ -569,6 +593,13 @@ struct HeroDetailView: View {
                 }
                 .animation(.none, value: selectedTab)
                 .transition(.identity)
+                // The lesson's die may lie under the fold.
+                .onChange(of: GuideManager.shared.current?.id) { _, step in
+                    guard step == GuideScript.runeFace, let die = GuideManager.shared.runeTarget?.kind else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(DiceTabView.panelID(die), anchor: die == .attack ? nil : .top)
+                    }
+                }
                 // On a small phone the bag starts under the lower edge: a slot was
                 // picked and nothing seemed to happen (QA 2026-12-28). No anchor:
                 // it moves only as far as the bag needs, the hero stays in view.
@@ -592,7 +623,10 @@ struct HeroDetailView: View {
                 vm: vm,
                 diceRunes: diceVM?.data?.runes ?? [],
                 onOpenDice: { selectedTab = .dice },
-                onForged: { Task { await diceVM?.load() } }
+                onForged: {
+                    hasForged = true
+                    Task { await diceVM?.load() }
+                }
             )
             .task(id: char.id) {
                 // The tree shows where each learned rune sits on the dice.
