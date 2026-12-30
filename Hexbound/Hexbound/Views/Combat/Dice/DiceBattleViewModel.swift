@@ -2118,10 +2118,16 @@ final class DiceBattleViewModel {
 
         lunging = slot
         if let table { Task { await table.lunge(from: slot, outcome: out) } }
+        // A boss's second die only lunges; the rune that meets it steps out all the same.
+        let contact = 0.18 * sm
+        if showsSpirits, let spirit = runes.guarding {
+            call(spirit, over: mine ? .enemy : .player, as: .guards, outcome: out, due: contact, waits: runes.answers)
+        }
         withAnimation(.easeOut(duration: 0.15 * sm)) {
             if mine { playerSlideX = 40 } else { enemySlideX = -40 }
         }
-        try? await Task.sleep(for: .seconds(0.18 * sm))
+        try? await Task.sleep(for: .seconds(contact))
+        landSpirits()
 
         switch out {
         case "miss":
@@ -2359,9 +2365,9 @@ final class DiceBattleViewModel {
 
     /// A rune fires in a blow that is on its way: its spirit is due when the die is.
     private func call(_ spirit: RuneSpirit, over side: DuelSide, as role: RuneMoment.Role, outcome: String,
-                      isNamed: Bool = true, waits: Bool = false) {
+                      due: Double = RunePose.way, isNamed: Bool = true, waits: Bool = false) {
         runeMoments.append(RuneMoment(spirit: spirit, name: isNamed ? runeName(spirit.slug) : nil, side: side, role: role,
-                                      outcome: outcome, at: Date().addingTimeInterval(RunePose.way), hasLanded: false,
+                                      outcome: outcome, at: Date().addingTimeInterval(due), hasLanded: false,
                                       leaves: waits ? .distantFuture : nil))
     }
 
