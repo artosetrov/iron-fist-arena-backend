@@ -59,6 +59,8 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// A challenge or a friend's duel: keep a chair for the rival if he is in the
     /// game right now (`LiveStatus` in the answer says whether one is kept).
     var live: Bool? = nil
+    /// This app has the hall of a live duel and can say Ready there (`LiveDuelHall`).
+    var hall: Bool? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers

@@ -163,10 +163,11 @@ struct DiceBattleView: View {
                     }
                 }
 
-                // A live duel waits for the rival on the shut curtain: who is awaited,
-                // the fuse, one way out (`LiveDuelWait.swift`).
-                if vm.liveWait != nil {
-                    LiveDuelWaitOverlay(vm: vm, onBareScreen: !vm.prefers3DTable)
+                // A live duel waits for the rival in the hall, over the shut curtain: the
+                // cellar, He Who Remembers behind its wall, Ready from both (`LiveDuelHall`).
+                // When the hall goes the curtain is there, and parts.
+                if vm.showsHall {
+                    LiveDuelHall(vm: vm)
                         .transition(.opacity)
                         .zIndex(16)
                 }
@@ -252,7 +253,7 @@ struct DiceBattleView: View {
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(impact: vm.impact))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
-            .animation(.easeOut(duration: MotionConstants.normal), value: vm.liveWait)
+            .animation(.easeOut(duration: MotionConstants.normal), value: vm.showsHall)
             // In a live duel somebody is waiting, and the server's clock runs on.
             .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking && !vm.isLive }
         }

@@ -708,6 +708,9 @@ enum DarkFantasyTheme {
     static let glowShadow = Color(hex: 0x424242)
     static let glowStone = Color(hex: 0x78909C)
     static let glowBlood = Color(hex: 0xB71C1C)
+    /// The blue blood of He Who Remembers: what the wall of a live duel's hall bleeds
+    /// and what the rival comes out of his mouth in (`LiveHallStage`).
+    static let hallBlood = Color(hex: 0x2F3D6E)
 
     // MARK: - Daily Login Gradients
 

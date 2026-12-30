@@ -80,7 +80,7 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `Hexbound/Hexbound/Views/Combat/CombatLogRow.swift` — row in combat log
 - `Hexbound/Hexbound/Views/Combat/LogDivider.swift` — visual separator
 - `Hexbound/Hexbound/Views/Combat/YourChoiceButton.swift` — player action button
-- Live duels (2026-12-29): `Hexbound/Hexbound/Models/LiveDuelModels.swift` (contract), `Hexbound/Hexbound/Services/LiveDuelCenter.swift` (presence, the calls that ring), `Hexbound/Hexbound/Views/Hub/LiveCallBanner.swift` (the call under the hero's widget), `Hexbound/Hexbound/Views/Combat/Dice/LiveDuelWait.swift` (the wait on the shut curtain); the duel itself is `Views/Combat/Dice/DiceBattleViewModel.swift`, *Live duel* sections
+- Live duels (2026-12-29): `Hexbound/Hexbound/Models/LiveDuelModels.swift` (contract), `Hexbound/Hexbound/Services/LiveDuelCenter.swift` (presence, the calls that ring), `Hexbound/Hexbound/Views/Hub/LiveCallBanner.swift` (the call under the hero's widget), `Hexbound/Hexbound/Views/Combat/Dice/LiveDuelHall.swift` (the hall: the wait, the wall, Ready from both, the count) with its painting `LiveHallStage.swift` and art `Assets.xcassets/LiveHall`, `Hexbound/Hexbound/Views/Combat/Dice/LiveDuelWait.swift` (the fuse); the duel itself is `Views/Combat/Dice/DiceBattleViewModel.swift`, *Live duel* sections
 
 #### VFX
 - `Hexbound/Hexbound/Views/Combat/VFX/CombatVFXOverlay.swift`

@@ -265,6 +265,30 @@ final class DiceBattleViewModel {
     /// When that wait runs out, by this device's clock, and how long it is in all.
     private(set) var liveWaitEnds: Date?
     private(set) var liveWaitSpan: Double = 30
+    /// The hall of a live duel (`LiveDuelHall`): where the two stand before the fight.
+    /// Nil while somebody is still awaited (`liveWait`) and once the fight is on.
+    enum HallStage: Equatable {
+        /// The rival has come: the wall is broken before my eyes.
+        case breaking
+        /// Both stand on their stones and each says Ready.
+        case gathered
+        /// The rival kept silent too long, or ran: he is taken, his shadow stands on his stone.
+        case taken
+        /// Three, two, one.
+        case counting
+    }
+    private(set) var hallStage: HallStage?
+    /// I have said Ready, and so has the rival.
+    private(set) var hallReady = false
+    private(set) var hallRivalReady = false
+    /// When the hall's time is up, by this device's clock.
+    private(set) var hallEnds: Date?
+    /// The digit of the count before the curtain.
+    private(set) var hallCount: Int?
+    /// The player would rather not watch the wall come down.
+    @ObservationIgnored private var hallSkipped = false
+    /// When the wall began to break.
+    @ObservationIgnored private var hallBroke: Date?
     /// The rival has said FIGHT this round and waits for me.
     private(set) var rivalReady = false
     /// I have said FIGHT and the rival has not yet.
@@ -332,6 +356,23 @@ final class DiceBattleViewModel {
     @ObservationIgnored private var previewArrived = false
     /// Pictures only: the awaited one sits down.
     func previewArrive() { previewArrived = true }
+    /// Pictures only: the hall as it stands at one moment, held for as long as the picture takes.
+    func previewHall(_ stage: HallStage?, ready: Bool = false, rivalReady: Bool = false, count: Int? = nil,
+                     shadow: Bool = false) {
+        if stage != nil {
+            liveWait = nil
+            liveWaitEnds = nil
+        }
+        hallStage = stage
+        hallReady = ready
+        hallRivalReady = rivalReady
+        hallCount = count
+        hallEnds = stage == .gathered ? Date().addingTimeInterval(17) : nil
+        if shadow {
+            live = LiveStatus(seat: "p", joined: true, shadow: "unready", locked: false, rivalLocked: false,
+                              roundMs: nil, joinMs: nil, over: nil)
+        }
+    }
     /// Pictures only: the rival has said FIGHT and waits (the ribbon's RIVAL READY).
     func previewRivalReady() { rivalReady = true }
     /// Pictures only: I have said FIGHT and the rival has not (the rival's CHOOSING tag).
@@ -475,10 +516,14 @@ final class DiceBattleViewModel {
     /// The curtain stays shut: somebody is awaited, or the server has not yet said
     /// whether this duel is a live one.
     var curtainHolds: Bool {
-        if liveWait != nil { return true }
+        if liveWait != nil || hallStage != nil { return true }
         guard mayBeLive, case .intro = phase else { return false }
         return match == nil
     }
+    /// The hall is on the screen: somebody is awaited in it, or the two stand in it.
+    var showsHall: Bool { liveWait != nil || hallStage != nil }
+    /// The rival's shadow stands on his stone: he was taken in the hall.
+    var hallRivalTaken: Bool { hallStage != nil && live?.shadow != nil }
     /// What is left of the wait at the curtain, 0…1.
     func liveWaitFraction(at now: Date = Date()) -> Double {
         guard let liveWaitEnds, liveWaitSpan > 0 else { return 0 }
@@ -700,11 +745,14 @@ final class DiceBattleViewModel {
                 liveWait = previewWait
                 liveWaitSpan = previewWait == .answer ? Self.ringSeconds : 30
                 while !previewArrived, !Task.isCancelled {
-                    liveWaitEnds = Date().addingTimeInterval(liveWaitSpan * 0.6)
+                    if liveWait != nil { liveWaitEnds = Date().addingTimeInterval(liveWaitSpan * 0.6) }
+                    // The hall's fuse stands too (`previewHall`).
+                    if hallStage == .gathered { hallEnds = Date().addingTimeInterval(17) }
                     try? await Task.sleep(for: .milliseconds(100))
                 }
                 liveWait = nil
                 liveWaitEnds = nil
+                closeHall()
                 let status = LiveStatus(seat: "p", joined: true, shadow: nil, locked: false, rivalLocked: false,
                                         roundMs: 45_000, joinMs: nil, over: nil)
                 live = status
@@ -734,7 +782,9 @@ final class DiceBattleViewModel {
             deedSessionId: deedSessionId,
             rematchOf: rematchOf,
             // A chair for the rival, if he is in the game: the server decides.
-            live: challengeId != nil || friendCode != nil ? true : nil
+            live: challengeId != nil || friendCode != nil ? true : nil,
+            // And this app can stand in the hall and say Ready there.
+            hall: challengeId != nil || friendCode != nil ? true : nil
         )
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
@@ -785,15 +835,20 @@ final class DiceBattleViewModel {
         tableMat = DiceTableMat.resolve(serverKey: res.diceTable, opponentType: opponentType,
                                         defenderClass: defenderProfile?.characterClass)
         runeInfo = Dictionary((res.runeInfo ?? []).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
-        if liveWait == .answer {
-            liveWait = nil
-            liveWaitEnds = nil
-        }
-        // Before `apply`: the curtain reads both, and must not part between them.
+        // Before the wait is taken down and before `apply`: the curtain and the hall
+        // read these, and neither may go between two of them.
         if let status = res.live, status.awaitsRival {
             liveWait = .rival
             liveWaitSpan = max(1, Double(status.joinMs ?? 30_000) / 1000)
             liveWaitEnds = Date().addingTimeInterval(liveWaitSpan)
+        } else if let status = res.live, status.inHall {
+            // I waited for an answer in the hall and he came: the wall breaks. If it
+            // was I who was called, the wall is down already when I walk in.
+            enterHall(status, breaks: liveWait == .answer)
+        }
+        if liveWait == .answer {
+            liveWait = nil
+            liveWaitEnds = nil
         }
         live = res.live
         apply(dice, syncHp: true)
@@ -804,6 +859,9 @@ final class DiceBattleViewModel {
         table?.refreshFaces({ faceRunes($0) }, look: { diceLook($0) })
         if liveWait == .rival {
             guard await waitForRival() else { return }
+        } else if hallStage != nil {
+            guard await standInHall() else { return }
+            if let live { seated(live) }
         } else if let status = res.live {
             seated(status)
         }
@@ -827,7 +885,7 @@ final class DiceBattleViewModel {
         }
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(
-                APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId))
+                APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId, hall: true))
             guard res.dice != nil, res.live != nil else {
                 leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
                 return
@@ -925,6 +983,15 @@ final class DiceBattleViewModel {
                 }
                 guard !status.awaitsRival else { continue }
                 if let dice = table.dice { apply(dice, syncHp: true) }
+                if status.inHall {
+                    // He has come: the wall breaks. The hall is up before the wait is taken down.
+                    enterHall(status, breaks: true)
+                    liveWait = nil
+                    liveWaitEnds = nil
+                    guard await standInHall() else { return false }
+                    if let live { seated(live) }
+                    return true
+                }
                 liveWait = nil
                 liveWaitEnds = nil
                 seated(status)
@@ -938,6 +1005,153 @@ final class DiceBattleViewModel {
             }
         }
         return false
+    }
+
+    // MARK: - Live duel: the hall
+
+    /// How long the wall takes to come down and the rival to land on his stone
+    /// (`LiveDuelHall`'s beats), and how long a taken rival is chewed.
+    static let hallBreakIn: Double = 7.6
+    static let hallTaken: Double = 3.4
+
+    /// Both are at the table and the server keeps the hall open.
+    /// `breaks`: I was here waiting when he came.
+    private func enterHall(_ status: LiveStatus, breaks: Bool) {
+        hallReady = status.ready == true
+        hallRivalReady = status.rivalReady == true
+        hallEnds = Date().addingTimeInterval(Double(status.readyMs ?? 0) / 1000)
+        hallSkipped = false
+        hallCount = nil
+        let watches = breaks && !UIAccessibility.isReduceMotionEnabled
+        hallBroke = watches ? Date() : nil
+        hallStage = watches ? .breaking : .gathered
+        HapticManager.heavy()
+        AccessibilityNotification.Announcement("\(enemyName) is here. Say Ready to fight.").post()
+    }
+
+    /// The player taps through the breaking of the wall.
+    func skipBreakIn() {
+        guard hallStage == .breaking else { return }
+        hallSkipped = true
+    }
+
+    /// Ready. The fight begins when the rival has said it too.
+    func sayReady() {
+        guard hallStage == .gathered, !hallReady, !matchId.isEmpty else { return }
+        hallReady = true
+        HapticManager.medium()
+        SFXManager.shared.play(.torchIgnite)
+        let id = matchId
+        Task { @MainActor [weak self] in
+            for attempt in 0..<3 {
+                do {
+                    _ = try await APIClient.shared.post(
+                        APIEndpoints.pvpLiveReady, body: LiveMatchRequest(matchId: id)) as LiveReadyResponse
+                    return
+                } catch let APIError.clientError(status, _, _) where status == 409 {
+                    // Too late: the hall's own asking tells how it ended.
+                    return
+                } catch {
+                    if attempt < 2 { try? await Task.sleep(for: .milliseconds(500)) }
+                }
+            }
+            // The word never reached the table: the button comes back.
+            if self?.hallStage == .gathered { self?.hallReady = false }
+        }
+    }
+
+    /// Stand in the hall until the fight begins: watch the wall come down, say
+    /// Ready, and ask the table what the other one did. False: no fight for me
+    /// (I was taken, the duel is over, or I left).
+    private func standInHall() async -> Bool {
+        if hallStage == .breaking, let hallBroke {
+            while !Task.isCancelled, !hallSkipped, Date().timeIntervalSince(hallBroke) < Self.hallBreakIn {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            if Task.isCancelled || forfeiting { return false }
+            hallStage = .gathered
+        }
+        var failures = 0
+        while !Task.isCancelled, !forfeiting {
+            try? await Task.sleep(for: .milliseconds(700))
+            if Task.isCancelled || forfeiting { return false }
+            do {
+                let table: DiceMatchStartResponse = try await APIClient.shared.get(
+                    APIEndpoints.pvpLiveState, params: ["match_id": matchId])
+                failures = 0
+                guard let status = table.live else { continue }
+                live = status
+                if status.over != nil {
+                    closeHall()
+                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    return false
+                }
+                if status.gone != nil {
+                    closeHall()
+                    leave(with: ExitNote(title: "You Were Too Slow",
+                                         subtitle: "Your shadow fights \(enemyName). The result will come by mail."))
+                    return false
+                }
+                if status.ready == true { hallReady = true }
+                if status.rivalReady == true, !hallRivalReady {
+                    hallRivalReady = true
+                    HapticManager.light()
+                    SFXManager.shared.play(.torchIgnite)
+                    AccessibilityNotification.Announcement("\(enemyName) is ready").post()
+                }
+                if let left = status.readyMs {
+                    hallEnds = Date().addingTimeInterval(Double(left) / 1000)
+                    continue
+                }
+                // The hall is left: the fight begins, against him or against his shadow.
+                if let dice = table.dice { apply(dice, syncHp: true) }
+                hallEnds = nil
+                if status.shadow != nil {
+                    shadowTold = true
+                    hallRivalReady = false
+                    hallStage = .taken
+                    HapticManager.heavy()
+                    try? await Task.sleep(for: .seconds(Self.hallTaken))
+                } else {
+                    hallReady = true
+                    hallRivalReady = true
+                }
+                if Task.isCancelled || forfeiting { return false }
+                await countDown()
+                closeHall()
+                return !Task.isCancelled && !forfeiting
+            } catch {
+                failures += 1
+                if failures >= 12 {
+                    closeHall()
+                    phase = .error(message: (error as? APIError)?.errorDescription ?? "Lost the table")
+                    return false
+                }
+            }
+        }
+        return false
+    }
+
+    /// Three, two, one: the curtain parts after it.
+    private func countDown() async {
+        hallStage = .counting
+        SFXManager.shared.play(.warDrums)
+        try? await Task.sleep(for: .milliseconds(900))
+        for digit in [3, 2, 1] {
+            if Task.isCancelled { break }
+            hallCount = digit
+            SFXManager.shared.play(.countDrum)
+            HapticManager.light()
+            try? await Task.sleep(for: .milliseconds(780))
+        }
+        hallCount = nil
+    }
+
+    private func closeHall() {
+        hallStage = nil
+        hallEnds = nil
+        hallCount = nil
+        hallBroke = nil
     }
 
     /// The owner stops waiting: the rival's shadow takes the chair now.
@@ -965,8 +1179,14 @@ final class DiceBattleViewModel {
     private func seated(_ status: LiveStatus) {
         if status.shadow != nil {
             shadowTold = true
-            banner = Banner(title: "A Shadow Sits Down",
-                            subtitle: status.shadow == "declined" ? "\(enemyName) said not now" : "\(enemyName) did not come")
+            let why: String
+            switch status.shadow {
+            case "declined": why = "\(enemyName) said not now"
+            case "unready": why = "\(enemyName) never said Ready"
+            case "left": why = "\(enemyName) left the hall"
+            default: why = "\(enemyName) did not come"
+            }
+            banner = Banner(title: "A Shadow Sits Down", subtitle: why)
             HapticManager.medium()
         } else {
             SFXManager.shared.play(.gongHit)
@@ -980,6 +1200,11 @@ final class DiceBattleViewModel {
         guard let status else { return }
         let before = live
         live = status
+        if status.gone != nil, before?.gone == nil, !forfeiting {
+            // The table says my seat is my shadow's now: I let it stand too long.
+            takenByShadow()
+            return
+        }
         let ready = status.rivalLocked && !status.locked && status.shadow == nil && status.over == nil
         if ready, !rivalReady {
             HapticManager.light()
@@ -2358,6 +2583,19 @@ final class DiceBattleViewModel {
             self?.leave(with: ExitNote(title: "You Left the Table",
                                        subtitle: "Your shadow fights on. The result will come by mail."))
         }
+    }
+
+    /// The server throws for me from here on (I kept silent too long). The duel is
+    /// not mine to fight or to leave any more: its result comes by mail.
+    private func takenByShadow() {
+        forfeiting = true
+        stopTimer()
+        stopLiveWatch()
+        choosing = false
+        pick = nil
+        flowTask?.cancel()
+        leave(with: ExitNote(title: "Your Shadow Took Your Seat",
+                             subtitle: "It fights \(enemyName) for you. The result will come by mail."))
     }
 
     /// The result as the duel showed it, for the result screen to open on
