@@ -3,7 +3,8 @@
 (`backend/src/lib/game/runes.ts`) and the Russian below.
 
     python3 scripts/howto_runes.py            writes it
-    python3 scripts/howto_runes.py --check    CI: fails when a rune changed and the Book did not
+    python3 scripts/howto_runes.py --check    CI: fails when a rune changed and the Book did not,
+                                              or a rune has no spirit in the fight
 
 Changing a rune's words changes the English line kept here beside the Russian one: read the
 Russian again, then write.
@@ -15,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'Hexbound/Hexbound/Resources/HowTo/runes.json'
+APP = ROOT / 'Hexbound/Hexbound'
 
 # key: (name, what it does, the English the translation was made from)
 RU = {
@@ -68,10 +70,22 @@ def catalogue():
     return out
 
 
+def spirit_missing(slug):
+    """What a rune needs to be seen in a fight (docs/08_prompts/RUNE_FX_PROMPTS.md). Without its
+    line it speaks in words; with the line and no picture nothing is shown at all."""
+    needs = {
+        'its line in RuneSpiritFX.swift': f'"{slug}": (.' in (APP / 'Views/Combat/Dice/RuneSpiritFX.swift').read_text(),
+        'its power in DiceRunePower.swift': f'"{slug}"' in (APP / 'Models/DiceRunePower.swift').read_text(),
+        f'its picture rune-fx-{slug}': (APP / f'Resources/Assets.xcassets/RuneFX/rune-fx-{slug}.imageset').is_dir(),
+    }
+    return [what for what, is_there in needs.items() if not is_there]
+
+
 def main():
     runes, wrong = [], []
     for role, slug, tier, die, name, desc in catalogue():
         key = f'{role}.{slug}'
+        wrong += [f'{key}: no spirit in the fight, {what} is missing' for what in spirit_missing(slug)]
         if key not in RU:
             wrong.append(f'{key}: no Russian in howto_runes.py')
             continue
@@ -85,7 +99,7 @@ def main():
         if not OUT.exists() or OUT.read_text() != text: wrong.append('runes.json is old: python3 scripts/howto_runes.py')
     elif not wrong:
         OUT.write_text(text)
-    print('\n'.join(wrong) if wrong else f'ok: {len(runes)} runes in the Book')
+    print('\n'.join(wrong) if wrong else f'ok: {len(runes)} runes in the Book, each with its spirit in the fight')
     sys.exit(bool(wrong))
 
 

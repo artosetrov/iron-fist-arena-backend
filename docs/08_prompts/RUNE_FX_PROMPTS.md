@@ -50,3 +50,5 @@ What flies must stand upright with its point or blade up: code turns it to the t
 2. Its spirit here, cut into `rune-fx-<slug>` (add it to the script's sheets).
 3. Its line in `RuneSpirit` (`RuneSpiritFX.swift`): how it moves, how big, what is heard. Without it the rune says its name in words, as sets and traits do.
 4. Its blow in `DuelPreviewView.runeBlows`, and look at it: `duel-pictures.yml`, scenes `spirits-one,spirits-two`.
+
+CI holds 1 to 3 together: `python3 scripts/howto_runes.py --check`.
