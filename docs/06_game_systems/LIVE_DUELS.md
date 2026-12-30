@@ -15,6 +15,7 @@ Not tried on two phones yet. See *What is not checked*.
    - a friend's link: the duel opens at once and its curtain waits, "Waiting for Daria", 30 seconds, with one button, Fight the Shadow Now.
 2. **The call.** On the hub of the one called, under the hero's widget and before every other banner: who calls, what is at stake, a fuse burning down with the LIVE tag beside it (not beside the words: there it cut them), Fight and Not Now (`LiveCallBanner`). On any other screen it comes down on the ribbon with a Fight button. War drums and a heavy tap when it comes.
 3. **Sitting down.** Fight opens the duel. On the curtain of the one who waited the rival's card flies in beside his own, a gong, and the curtain parts for both.
+   - **The hall** (Art, 2026-12-29: "both have to press Ready, only then the fight begins"; whoever does not in time, "his shadow takes his place"). The server has it; the app's screen for it, the cellar where He Who Remembers breaks the wall, comes in its own change. Once the one called has sat down both stand in the hall and each says Ready. The fight begins when both have. Whoever has kept silent when the hall's time is up is taken, and his shadow stands on his stone: the other one fights it at once, whichever of the two owns the table. An app that has no hall is not made to stand in one: with such an app on either side the fight begins as he sits down, as above.
 4. **The round.** Both throw their own dice. Each may make the round's one change, and it stays hidden from the rival until the clash. A tag by the rival's Focus says who waits for whom: READY when he has said FIGHT first, CHOOSING when you have (`rivalSign` in `DiceBattleView`). The ribbon by the round's number says the same, RIVAL READY / RIVAL CHOOSES, only where it fits beside ROUND: on a phone it does not, which is why the tag is there (the pictures of 2026-12-29). The turn's fifteen seconds run as in any duel against a player.
 5. **The end.** The same finale and the same result screen for both, each from his own side.
 
@@ -24,6 +25,10 @@ Nobody is ever left waiting for somebody who is gone:
 |---|---|
 | The one called is not in the game | No chair is kept. The duel is fought against his shadow at once, as before. |
 | He does not sit down in 30 s, or says Not Now | His shadow takes the chair. The owner fights on, live rules, no waiting. |
+| In the hall, the one called does not say Ready in time | His shadow takes his stone. The owner fights it at once. |
+| In the hall, the owner of the table does not say Ready in time | **His** shadow takes his stone: the server throws for him, and the one called fights it at once. The owner finds the result at `/pvp/live/result`; the table is no longer his to leave. |
+| In the hall, nobody says Ready | Nobody is there. The table is lost as one its owner walked out of. |
+| Fighting the owner's shadow, the one called lets two rounds run out or gets up | Nobody is left: the table is lost the same way. |
 | A fighter lets a round's time run out | The round is fought with what stood. The next one is short (20 s). |
 | The far seat lets two rounds run out in a row, or gets up | His shadow fights on. He reads the result in the mail. |
 | The owner of the table lets two rounds run out, or leaves | The duel is his loss, as for anyone who leaves a duel. The other one sees a win. |
@@ -51,6 +56,8 @@ No socket and no new table: the apps ask, and the duel's own row is the call.
 **The seats.** Whoever opened the duel is `p`, the owner. The one called is `o`, the far seat. Every answer is read from the caller's own seat: he is always "the player" in it (`publicView(state, seat)`), so the app's duel screen draws both seats with the same code.
 
 **A round.** `act` stores a change for the caller alone; a reroll is thrown at once with the seat's own seed, so it cannot be asked for twice. `lock` is FIGHT. When both have locked, or the round's deadline has passed, the round is fought once and written once, in the record `/pvp/match/complete` has always read. Deadlines are checked by whoever asks next (`runClock`); nothing runs on a timer.
+
+**The hall.** `/pvp/match/start` takes `hall: true` from an app that can say Ready, and `/pvp/live/join` takes the same. When both said it, sitting down starts the hall's clock (`readyBy`) instead of the first round's, and nothing is thrown until `POST /pvp/live/ready` has come from both seats or the time is up (`readyLive`, `runClock`). The far seat's shadow is the old one (`shadow: "unready"`). The owner's is new (`ownerShadow`): his FIGHT is always said, his change is picked by the same `aiDecide` and thrown with his seat's seed inside `clash`, and `/pvp/match/forfeit` refuses him (`LIVE_GONE`). Every answer's `live` is read from the caller's seat: `shadow` is why the **rival's** shadow fights, `gone` is why the caller's **own** seat is his shadow's.
 
 **The end.** Either fighter's app may settle: `/pvp/match/complete` from the far seat settles in the owner's name, for the same pay, and each reads his own side at `/pvp/live/result`.
 
@@ -89,6 +96,7 @@ The server remembers the flags for 5 minutes, and an app told to ask once a minu
 | The same call while live duels are shut for the player | every 60 s |
 | A challenge rings | 45 s |
 | A chair is kept | 30 s |
+| The hall: time for both to say Ready (the app shows 20 s once the wall is down) | 28 s |
 | First round | 50 s |
 | A round | 45 s |
 | The round after one somebody missed | 20 s |
@@ -103,6 +111,7 @@ The server remembers the flags for 5 minutes, and an app told to ask once a minu
 | `POST /pvp/live/join` | The far seat sits down |
 | `POST /pvp/live/decline` | The far seat says not now: the shadow sits |
 | `POST /pvp/live/solo` | The owner stops waiting: the shadow sits |
+| `POST /pvp/live/ready` | Ready, in the hall: the fight begins when both have said it |
 | `GET /pvp/live/state` | The table from my seat (shape of `/pvp/match/start`) |
 | `POST /pvp/live/act` | The round's one change, hidden until the clash |
 | `POST /pvp/live/lock` | FIGHT |
@@ -123,7 +132,7 @@ Shapes: `docs/03_backend_and_api/API_REFERENCE.md`, *Live duels*.
 | `lib/game/live-flag.ts` | The `live_duel` flag: open for one, open for both |
 | `lib/game/live-table.ts` | One request against a live duel: load, clock, move, write once, answer |
 | `lib/game/dice-record.ts` | The round's record, one builder for both kinds of duel |
-| `app/api/pvp/live/*` | The ten routes |
+| `app/api/pvp/live/*` | The eleven routes |
 | `lib/game/dice.ts` | `publicView` / `previewFaces` take a seat; `resolveRound` can be told the far seat's change has landed |
 | `app/api/pvp/match/start` | `live: true` |
 | `app/api/pvp/match/complete` | The far seat may settle |
@@ -150,6 +159,8 @@ A screen comes to a live duel in one of three ways: it opens the duel itself (`c
 `tests/lab/live-soak.test.ts` fights duels with two random hands that change dice, say FIGHT, keep silent, come late, refuse and walk away, on fighters with random numbers and runes. After every move it checks that no duel hangs (each ends fought or as the owner's walkout), that a change is never seen from the other seat before the clash, that the two readers tell the same round, and that HP, Focus and the round's number stay in bounds. 400 duels on every test run; `npm run sim:live` fights 20 000 (2026-12-29: 81 550 rounds, 35 422 hidden changes, nothing found).
 
 Its first run found that the far seat could change a die and say FIGHT before he had sat down. The rules now refuse it (`not_seated`, `tests/lib/live-duel-seat.test.ts`): a chair still kept is nobody's hand.
+
+With the hall (2026-12-29) the two hands also say Ready or keep silent, now and then from an app that knows no hall, and a seat its shadow has taken is checked to be nobody's hand. 20 000 duels: 78 979 rounds, 12 574 halls, 1 229 far seats and 1 340 owners taken for their silence, 1 365 tables lost, none hanging.
 
 ## What is not checked
 

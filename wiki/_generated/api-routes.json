@@ -3,10 +3,10 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 248,
-    "withAuth": 178,
+    "total": 249,
+    "withAuth": 179,
     "admin": 34,
-    "rateLimited": 126,
+    "rateLimited": 127,
     "transactional": 97,
     "namespaces": 46
   },
@@ -2216,6 +2216,18 @@
       {
         "url": "/api/pvp/live/presence",
         "file": "backend/src/app/api/pvp/live/presence/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": false
+      },
+      {
+        "url": "/api/pvp/live/ready",
+        "file": "backend/src/app/api/pvp/live/ready/route.ts",
         "methods": [
           "POST"
         ],

@@ -67,9 +67,26 @@ struct CreationOptions: Decodable {
         let mainStat: String
     }
 
+    /// What a hero stands at on level 1, before any gear: the numbers on the
+    /// back of the Forge card. Counted by the server (`creation-preview.ts`);
+    /// the client keeps no formula of them.
+    struct Vitals: Decodable, Equatable {
+        let maxHp: Int
+        let armor: Int
+        let magicResist: Int
+        /// A blow before dice, armor and talents. `nil` until a class is chosen.
+        let strike: Int?
+    }
+
+    /// The key of an origin's row in `preview` while no class is chosen.
+    static let noClass = "none"
+
     let baseStat: Int
     let origins: [String: [String: Int]]
     let classes: [String: ClassOption]
+    /// origin → class (or `noClass`) → vitals. `nil` from a server that does
+    /// not send them yet, and in the bundled fallback.
+    let preview: [String: [String: Vitals]]?
 
     /// Mirror of backend/src/lib/game/creation-stats.ts — used until (or if)
     /// the request fails. Keep in sync with the server file.
@@ -87,7 +104,8 @@ struct CreationOptions: Decodable {
             "rogue": .init(bonus: ["agi": 3, "luk": 2], mainStat: "agi"),
             "mage": .init(bonus: ["int": 3, "wis": 2], mainStat: "int"),
             "tank": .init(bonus: ["vit": 3, "end": 2], mainStat: "vit"),
-        ]
+        ],
+        preview: nil
     )
 }
 
@@ -117,12 +135,9 @@ enum ForgeStat {
         }
     }
 
-    /// Three letters for a card tile: "STR", "LCK".
-    static func short(_ key: String) -> String {
-        switch key {
-        case "luk": "LCK"
-        default: key.uppercased()
-        }
+    /// The stat behind a server key: its painted sign and what a point of it buys.
+    static func type(_ key: String) -> StatType? {
+        StatType.allCases.first { $0.apiKey == key }
     }
 
     static func value(_ key: String, of character: Character) -> Int? {
@@ -285,9 +300,32 @@ final class OnboardingViewModel {
         return bonusList(options.classes[cls.rawValue]?.bonus ?? [:])
     }
 
-    var mainStatKey: String {
-        guard let cls = selectedClass else { return "str" }
-        return options.classes[cls.rawValue]?.mainStat ?? "str"
+    /// The class counts from its own step on: on the Origin step the hero is
+    /// his blood alone.
+    private var countedClass: CharacterClass? {
+        step >= 1 || phase != .editing ? selectedClass : nil
+    }
+
+    /// The card's back: base + origin + class for every stat, and the server's
+    /// own numbers over them.
+    var sheet: ForgeSheet {
+        let origin = selectedOrigin ?? .human
+        let fromOrigin = options.origins[origin.rawValue] ?? [:]
+        let fromClass = countedClass.flatMap { options.classes[$0.rawValue]?.bonus } ?? [:]
+        let stats = ForgeStat.order.map { key in
+            ForgeSheet.Stat(key: key,
+                            total: options.baseStat + (fromOrigin[key] ?? 0) + (fromClass[key] ?? 0),
+                            base: options.baseStat)
+        }
+        let row = options.preview?[origin.rawValue]
+        if let heroClass = countedClass {
+            return ForgeSheet(title: "\(origin.displayName) \(heroClass.displayName)",
+                              note: "Level 1, before any gear",
+                              vitals: row?[heroClass.rawValue], stats: stats)
+        }
+        return ForgeSheet(title: "\(selectedGender.displayName) \(origin.displayName)",
+                          note: "Strike comes with the class",
+                          vitals: row?[CreationOptions.noClass], stats: stats)
     }
 
     private func bonusList(_ map: [String: Int]) -> [StatBonus] {

@@ -43,15 +43,6 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var mainAttributeDescription: String {
-        switch self {
-        case .warrior: "Deals devastating physical blows."
-        case .rogue: "Can dodge enemy attacks."
-        case .mage: "Unleashes powerful spells."
-        case .tank: "Absorbs massive amounts of damage."
-        }
-    }
-
     var iconAsset: String {
         switch self {
         case .warrior: "class-arms-warrior"

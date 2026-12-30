@@ -8,7 +8,8 @@ import { tableAnswer, withLiveTable } from '@/lib/game/live-table'
  *
  * The app opens its duel screen on this: the shape of /pvp/match/start, read
  * from the caller's seat (he is `attacker`), plus `live`:
- *   { seat, joined, shadow, locked, rival_locked, round_ms, join_ms, over }
+ *   { seat, joined, shadow, gone, locked, rival_locked, round_ms, join_ms, ready_ms, ready, rival_ready, over }
+ * `shadow` is why the rival's shadow fights, `gone` why the caller's own seat is his shadow's (live-duel.ts, `liveInfo`).
  * The owner of the table also asks it while he waits for the rival to sit down.
  */
 export async function GET(req: NextRequest) {
