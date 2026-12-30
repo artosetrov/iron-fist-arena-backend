@@ -87,6 +87,8 @@ enum APIEndpoints {
     static let tavernVial = "/api/tavern/vial"
     static let tavernFind = "/api/tavern/find"
     static let tavernGlove = "/api/tavern/glove"
+    /// Grotmund's drinks for the next boss or beast (ECONOMY_RULES R22.1).
+    static let tavernDrink = "/api/tavern/drink"
     /// The door with a face: GET where the quest stands, POST its next step.
     static let faceDoor = "/api/quests/face-door"
     /// The quest book: where the hero stands in the story.

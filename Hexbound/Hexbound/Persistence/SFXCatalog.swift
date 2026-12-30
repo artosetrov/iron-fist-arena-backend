@@ -126,6 +126,7 @@ enum SFX: String, CaseIterable {
     case countDrum = "count_drum"          // One of a turn's last three seconds
     case turnOver = "turn_over"            // The turn's clock ran out
     case goblinSnort = "goblin_snort"      // The goblin on a broken guard die, tapped
+    case ratSqueak = "rat_squeak"          // The tavern's rat, touched
     case focusEmpty = "focus_empty"        // Not enough Focus: two dull crystal knocks
 
     // The Deck of Fate (hero creation) — the scene fires its own haptics
@@ -219,6 +220,7 @@ enum SFX: String, CaseIterable {
         case .diceHit:          return 4  // dice_hit + _2.._4
         case .diceShake:        return 3  // dice_shake + _2, _3
         case .goblinSnort:      return 2  // goblin_snort + _2
+        case .ratSqueak:        return 3  // rat_squeak + _2, _3
         case .vegSplat:         return 2  // veg_splat + _2
         case .swingWhoosh:      return 2  // swing_whoosh + _2
         case .woodSplinter:     return 2  // wood_splinter + _2
@@ -444,6 +446,10 @@ enum SFX: String, CaseIterable {
 
         // The hall of a live duel — `LiveDuelHall` fires its own with each beat
         case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
+            return nil
+
+        // The tavern's rat squeaks unasked too; a tap has its own haptic
+        case .ratSqueak:
             return nil
 
         // Hero select: nobody touched anything

@@ -37,7 +37,8 @@ import { freeRematchSpentToday, isFreeRematchOf, REMATCH_SELECT, spendFreeRematc
 import { checkDuelGo, OUTLINE_ID, outlineOf } from '@/lib/game/deed-duel'
 import { updateBattleInviteStatus } from '@/lib/game/battle-mail'
 import { afterResponse } from '@/lib/after-response'
-import { createDiceState, monsterWard, publicView, rollRound } from '@/lib/game/dice'
+import { createDiceState, monsterWard, pourDrink, publicView, rollRound } from '@/lib/game/dice'
+import { DRINK_EFFECTS, drinkForFight, spendDrink } from '@/lib/game/tavern-drinks'
 import { LIVE_MATCH_TIMEOUT_MS, liveInfo, liveView, openLive } from '@/lib/game/live-duel'
 import { isOnline } from '@/lib/game/live-presence'
 import { liveDuelsOpenForBoth } from '@/lib/game/live-flag'
@@ -669,6 +670,9 @@ export async function POST(req: NextRequest) {
         used: false,
       }
     }
+    // What Grotmund poured (tavern-drinks.ts): bosses and beasts only, spent below with the fight.
+    const drink = await drinkForFight(prisma, attacker.id, opponentType, defenderStats.name)
+    if (drink) pourDrink(diceState, DRINK_EFFECTS[drink])
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView
@@ -748,6 +752,9 @@ export async function POST(req: NextRequest) {
           data: { secretData: { ...check.go, match: matchId } as unknown as Prisma.InputJsonValue },
         })
       }
+
+      // The hero's row is locked: one drink, one fight.
+      if (drink && !(await spendDrink(tx, attacker.id, drink, matchId))) throw new Error('DRINK_GONE')
 
       // Non-PvP opponents don't exist as DB rows — stash their combat stats on
       // the match so /strike + /complete can reload them without touching
@@ -935,6 +942,9 @@ export async function POST(req: NextRequest) {
       }
       if (error.message === 'CHALLENGE_UNAVAILABLE') {
         return NextResponse.json({ error: 'Challenge is no longer pending' }, { status: 409 })
+      }
+      if (error.message === 'DRINK_GONE') {
+        return NextResponse.json({ error: 'The drink has worn off. Try again.' }, { status: 409 })
       }
       if (error.message === 'DEED_GO_UNAVAILABLE') {
         return NextResponse.json({ error: 'He did not wait. Come to the place again.' }, { status: 409 })

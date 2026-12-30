@@ -374,8 +374,8 @@ struct CityTalk {
         ],
         "rat": [
             Topic(id: "rat.know", question: "What do you know?",
-                  answers: ["Squeak.", "Squeak.", "Squeak.", "Squeak.", "Squeak.",
-                            "I drink from the puddle under the castle. Look at me. I am grey."]),
+                  // A rat squeaks (Art, 2026-12-30: "really squeaks, and does not talk"): the recordings are squeaks.
+                  answers: ["Squeak.", "Squeak! Squeak.", "Squeak, squeak, squeak."]),
         ],
     ]
 }
@@ -472,7 +472,7 @@ struct CityWalker {
         thief.isShy = true
         thief.walked = 150
         var rat = CityWalker("rat", CityAtlas.rat, name: "The Rat",
-            line: "Squeak! That was my tail.", height: 30, speed: 78,
+            line: "Squeak! Squeak.", height: 30, speed: 78,
             path: [SIMD2(-40, 573), SIMD2(250, 572), SIMD2(520, 572), SIMD2(820, 571)])
         rat.rest = 6
         rat.isShy = true

@@ -589,6 +589,39 @@ private struct HPEnrageFang: View {
     }
 }
 
+/// Grotmund's drink beside the hero's Focus: what it still does (`DiceDrink`).
+struct DuelDrink: Equatable {
+    let art: String
+    let word: String
+    /// On the picture while the word does not fit.
+    var mark: String?
+    let spoken: String
+
+    init?(_ match: DiceMatchView?) {
+        guard let match, let drink = match.drink, let kind = TavernDrink(rawValue: drink.id) else { return nil }
+        art = kind.art
+        switch kind {
+        case .beer1, .beer2:
+            word = kind == .beer1 ? "1 Mug" : "2 Mugs"
+            spoken = "You came drunk: you started with Focus"
+        case .beer3:
+            let left = max(0, drink.headRounds - match.round + 1)
+            word = left > 0 ? "Flooded \(left)" : "Flooded"
+            mark = left > 0 ? "\(left)" : nil
+            spoken = left > 0 ? "Flooded: for \(left) more rounds you strike only the head" : "Flooded: the boss hits harder"
+        case .water:
+            // It has done its work once the foe has woken.
+            guard match.round == 1 else { return nil }
+            word = "No Scent"
+            spoken = "The boss does not smell you and misses this round"
+        case .blood:
+            word = drink.scar.map { "\($0.label) −50%" } ?? "Remembers"
+            mark = drink.scar == nil ? nil : "−50%"
+            spoken = drink.scar.map { "He hits your \($0.label.lowercased()) half as hard" } ?? "You will remember where he wounds you first"
+        }
+    }
+}
+
 /// What is on one side of a duel, over its HP bar (2026-12-23, Art's canvas): each
 /// status is its painted coin and a forged tag. When the tags don't fit, only the
 /// first keeps its words, then none does; the coins always stay.
@@ -600,6 +633,8 @@ struct DuelStatusRow: View {
     var enraged = false
     /// He called out a stronger hero: percent on his blows (`CourageLine`).
     var courage: Int? = nil
+    /// What he drank at Grotmund's before this fight.
+    var drink: DuelDrink? = nil
 
     static let height: CGFloat = 30
 
@@ -611,6 +646,8 @@ struct DuelStatusRow: View {
         let ink: Color
         /// For VoiceOver, where the tag leaves the word to the coin.
         var spoken: String? = nil
+        /// Another picture than the coin of its id.
+        var art: String? = nil
     }
 
     private var statuses: [Status] {
@@ -622,6 +659,9 @@ struct DuelStatusRow: View {
         if let courage {
             list.append(Status(id: "taunt", text: "+\(courage)%", mark: "+\(courage)", ink: DarkFantasyTheme.goldBright,
                                spoken: "Courage, your blows \(courage) percent harder"))
+        }
+        if let drink {
+            list.append(Status(id: "drink", text: drink.word, mark: drink.mark, ink: DarkFantasyTheme.cyan, spoken: drink.spoken, art: drink.art))
         }
         for (kind, word) in [("poison", "Poison"), ("bleed", "Bleed"), ("burn", "Burn")] where effects.has(kind) {
             let rounds = effects.rounds(kind)
@@ -651,7 +691,7 @@ struct DuelStatusRow: View {
         HStack(spacing: LayoutConstants.spaceXS) {
             ForEach(Array(list.enumerated()), id: \.element.id) { index, status in
                 HStack(spacing: -9) {
-                    Image("hp-status-\(status.id)")
+                    Image(status.art ?? "hp-status-\(status.id)")
                         .resizable()
                         .interpolation(.high)
                         .frame(width: Self.height, height: Self.height)

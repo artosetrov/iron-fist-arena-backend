@@ -94,6 +94,8 @@ export interface DiceSide {
 
 /** What the fight log calls the shield of a mage or a rogue. */
 export const WARD_NAME = 'Ward'
+/** And a blow the hero has met before (the blood of the Remembering). */
+export const REMEMBERED = 'Remembered'
 
 /** What a set effect remembers between strikes. */
 export interface SetState {
@@ -119,6 +121,25 @@ export type DiceAction =
   | { type: 'reroll'; die: DieId }
   | { type: 'set'; die: DieId; face: number }
 
+/**
+ * What the player drank at Grotmund's before this fight (tavern-drinks.ts). Only
+ * against dungeon bosses and beasts of the world. Focus and the foe's harder
+ * blows are folded in by `pourDrink`; the rest is read round by round.
+ */
+export interface FightDrink {
+  id: string
+  /** Focus he starts with. */
+  focusStart?: number
+  /** For these first rounds his blood throws the attack die: always the head, and he may not touch it. */
+  headRounds?: number
+  /** What the foe's blows are multiplied by. */
+  foeHit?: number
+  /** The foe does not smell him: it misses the first round. */
+  foeSleeps?: boolean
+  /** The place the foe wounds first takes this much of its later blows. */
+  scarTakes?: number
+}
+
 export interface DiceState {
   v: 1
   round: number
@@ -136,6 +157,8 @@ export interface DiceState {
   focusPotion?: { price: number; used: boolean } | null
   /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
   courage?: { hero_blow: number; foe_blow: number }
+  /** Grotmund's drink; `scar`: where the foe wounded first, once it has. */
+  drink?: FightDrink & { scar?: Zone }
   /**
    * Both fighters sit at this table and throw for themselves (live-duel.ts).
    * Absent in every other fight: there `o` is thrown by the server.
@@ -237,6 +260,17 @@ export function createDiceState(p: SideInit, o: SideInit, cfg: DiceConfig = DEFA
   }
 }
 
+/** The hero has drunk before the fight: call it on a new state, before the first roll. */
+export function pourDrink(s: DiceState, drink: FightDrink): void {
+  s.drink = { ...drink }
+  if (drink.focusStart) s.p.focus = Math.min(s.cfg.FOCUS_MAX, Math.max(s.p.focus, drink.focusStart))
+  if (drink.foeHit) s.o.hit = Math.max(1, Math.round(s.o.hit * drink.foeHit))
+  if (drink.foeSleeps) s.o.stunned = true
+}
+
+/** The hero's attack die is thrown by his blood this round. */
+export const bloodThrows = (s: DiceState): boolean => s.round <= (s.drink?.headRounds ?? 0)
+
 /** The side's set effect strength, or 0 when it does not wear that set. */
 const setFx = (side: DiceSide, key: BroodEffect): number => (side.set?.effect === key ? side.set.power : 0)
 /** The weapon trait's strength, or 0 when the weapon has another one. */
@@ -266,6 +300,8 @@ export function rollRound(s: DiceState, rng: SeededRng): void {
     return r
   }
   s.roll = { p: roll(s.p, null), o: roll(s.o, s.o.boss ? s.bossNext : null) }
+  // Faces 0 and 1 are the two heads. No extra throw: the rest of the round's dice stay as seeded.
+  if (bloodThrows(s)) s.roll.p.a %= 2
   // Boss telegraph: next round's attack face is decided now and shown to the player.
   s.bossNext = s.o.boss ? d6(rng) : null
   s.acted = { p: null, o: null }
@@ -276,7 +312,7 @@ export function rollRound(s: DiceState, rng: SeededRng): void {
 
 // --- actions ------------------------------------------------------------------
 
-export type ActionError = 'finished' | 'already_acted' | 'not_enough_focus' | 'frozen' | 'bad_face' | 'same_face'
+export type ActionError = 'finished' | 'already_acted' | 'not_enough_focus' | 'frozen' | 'bad_face' | 'same_face' | 'blood_throws'
 
 export function actionCost(s: DiceState, a: DiceAction): number {
   return a.type === 'reroll' ? s.cfg.REROLL_COST : s.cfg.SET_FACE_COST
@@ -288,6 +324,7 @@ export function validateAction(s: DiceState, side: SideId, a: DiceAction): Actio
   if (side === 'p' && s.acted.p) return 'already_acted'
   if (me.focus < actionCost(s, a)) return 'not_enough_focus'
   if (a.die === 'a' && me.frozen) return 'frozen'
+  if (a.die === 'a' && side === 'p' && bloodThrows(s)) return 'blood_throws'
   if (a.type === 'set') {
     if (!Number.isInteger(a.face) || a.face < 0 || a.face > 5) return 'bad_face'
     if (s.roll[side][a.die] === a.face) return 'same_face'
@@ -484,6 +521,7 @@ function setStrike(s: DiceState, from: SideId, atkFace: number): { mult: number;
   if (me.setState?.chilled) mult *= 1 - me.setState.chilled
   const keen = traitFx(me, 'keen')
   if (keen > 0 && zoneOf(atkFace) === 'head') { mult *= 1 + keen; fired.push(TRAITS.keen.name) }
+  if (from === 'o' && s.drink?.scarTakes !== undefined && s.drink.scar === zoneOf(atkFace)) { mult *= s.drink.scarTakes; fired.push(REMEMBERED) }
   // Armour and jewels are always on, so they shape the number and stay out of the log.
   const zone = zoneOf(atkFace)
   mult *= (1 + gearFx(me, ZONE_EDGE[zone])) * (1 - gearFx(foe, ZONE_ARMOUR[zone]))
@@ -582,6 +620,7 @@ export function aiDecide(s: DiceState, side: SideId): DiceAction | null {
   const foe = s[other(side)]
   if (me.stunned) return null
   const omen = isOmen(s)
+  const held = me.frozen || (side === 'p' && bloodThrows(s))
   const outV = (face: number) => {
     const c = strikeCalc(ctxFor(s, side, face, omen), s.cfg)
     return c.mult * (1 - c.missChance)
@@ -600,11 +639,11 @@ export function aiDecide(s: DiceState, side: SideId): DiceAction | null {
   let bestGain = 0.15
   const consider = (a: DiceAction, gain: number) => { if (gain > bestGain) { best = a; bestGain = gain } }
   if (me.focus >= s.cfg.REROLL_COST) {
-    if (!me.frozen) consider({ type: 'reroll', die: 'a' }, (mean(faces.map(outV)) - out0) * me.hit / s.cfg.REROLL_COST)
+    if (!held) consider({ type: 'reroll', die: 'a' }, (mean(faces.map(outV)) - out0) * me.hit / s.cfg.REROLL_COST)
     consider({ type: 'reroll', die: 'd' }, (in0 - mean(faces.map(inV))) * foe.hit / s.cfg.REROLL_COST)
   }
   if (me.focus >= s.cfg.SET_FACE_COST) {
-    if (!me.frozen) {
+    if (!held) {
       const bA = faces.reduce((b, f) => (outV(f) > outV(b) ? f : b), 0)
       if (bA !== s.roll[side].a) consider({ type: 'set', die: 'a', face: bA }, (outV(bA) - out0) * me.hit / s.cfg.SET_FACE_COST)
     }
@@ -819,6 +858,7 @@ export function resolveRound(
       if (rng() < charm) { dmg = D.hp - 1; runes.push('Amulet') }
     }
     D.hp = Math.max(0, D.hp - dmg)
+    if (to === 'p' && dmg > 0 && s.drink?.scarTakes !== undefined) s.drink.scar ??= zoneOf(atkFace)
     if (setFx(D, 'seven_scars') > 0) memo(D).scarred = true
     let healed = 0
     const steal = A.lifesteal + (setFx(A, 'skargaths_hide') + traitFx(A, 'leech') + gearFx(A, 'necklace')) * 100
@@ -989,6 +1029,8 @@ export function publicView(s: DiceState, seat: SideId = 'p') {
     acted: seat === 'p' ? s.acted.p : null,
     boss_next: s.bossNext,
     courage: s.courage ?? null,
+    // Rounds left in which the blood throws; where the foe's blows are remembered.
+    drink: s.drink ? { id: s.drink.id, blood_throws: bloodThrows(s), head_rounds: s.drink.headRounds ?? 0, scar: s.drink.scar ?? null } : null,
     focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
     p: side(s[seat]),
     o: side(s[rival]),

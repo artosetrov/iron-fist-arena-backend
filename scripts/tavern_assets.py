@@ -16,6 +16,13 @@ The source dir holds the Higgsfield masters (job ids in docs/08_prompts/TAVERN_P
 
 Writes Assets.xcassets/Tavern/tavern-* (@1x/@2x/@3x) and Views/Minigames/TavernArt.swift.
 Never edit TavernArt.swift by hand.
+
+    python3 scripts/tavern_assets.py --alive <source dir>
+
+The living hall (2026-12-30) repaints parts of the finished hall: hall_v4.png (3840 x 2880, the
+@3x itself) and drink_1..5.png. Writes the hall, the glow of its blue blood, the close-ups cut
+from it and the drinks; the pieces, the blinks, the rooms and TavernArt.swift stay as they are.
+Run it after the full run, which still paints the hall of 2026-12-27.
 """
 import json, os, sys, shutil
 import numpy as np
@@ -24,7 +31,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = os.path.join(ROOT, 'Hexbound/Hexbound/Resources/Assets.xcassets/Tavern')
 SWIFT = os.path.join(ROOT, 'Hexbound/Hexbound/Views/Minigames/TavernArt.swift')
-SRC = sys.argv[1]
+ALIVE = sys.argv[1] == '--alive'
+SRC = sys.argv[-1]
 KEEP = {'tavern-npc-trickster.imageset', 'tavern-npc-fortuna.imageset'}  # the wagering games still use them
 SETS = ['sand', 'city', 'rot', 'frost', 'eclipse']
 HALL = (4672, 3504)
@@ -59,6 +67,42 @@ def rect(x, y, w, h):
     return f'CGRect(x: {x}, y: {y}, width: {w}, height: {h})'
 
 
+def things(pano, k, only=None):
+    """Close-ups of the things, for their talk. `k`: the painting's pixels to one hall pixel."""
+    crops = {'mug': (1230, 1200, 1680, 1540), 'ledger': (1370, 1950, 1740, 2200), 'basin': (2010, 1370, 2340, 1800),
+             'barrels': (2310, 1490, 2950, 2040), 'vials': (2040, 1840, 2420, 2110), 'slab': (2020, 2360, 3660, 3220),
+             'shards': (2330, 2330, 2930, 2660), 'gold': (2900, 2240, 3400, 2560),
+             'box': (0, 2700, 300, 2960), 'helm': (590, 2220, 870, 2450), 'portrait': (560, 190, 990, 790),
+             'tapestry': (40, 140, 400, 1050), 'handmap': (1420, 450, 1780, 930)}
+    for n, b in crops.items():
+        if only and n not in only:
+            continue
+        c = pano.crop([round(v * k) for v in b])
+        f3 = min(720 / c.height, 1100 / c.width, 1.6)
+        imageset(f'tavern-thing-{n}', c, f3, jpg=True, quality=86)
+
+
+def alive():
+    """The living hall: see the head of this file."""
+    hall = Image.open(src('hall_v4.png')).convert('RGB')
+    assert hall.size == (3840, 2880)
+    imageset('tavern-hall', hall, 1, jpg=True, quality=80)
+    # The blue blood alone, clear everywhere else: it glows over the dark, and greys when the hero is sober.
+    c = np.asarray(hall.resize((1920, 1440), Image.LANCZOS), float) / 255
+    x = np.clip((c[..., 2] - np.maximum(c[..., 0], c[..., 1] * 0.9) - 0.05) / 0.2, 0, 1)
+    alpha = Image.fromarray((x * x * (3 - 2 * x) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
+    glow = hall.resize((1920, 1440), Image.LANCZOS).convert('RGBA')
+    glow.putalpha(alpha)
+    glow = Image.composite(glow, Image.new('RGBA', glow.size), alpha.point(lambda v: 255 if v > 3 else 0))
+    imageset('tavern-glow', glow, 1)
+    for i in range(1, 6):
+        imageset(f'tavern-drink-{i}', Image.open(src(f'drink_{i}.png')).convert('RGBA'), 1)
+    # Only what was repainted: the rest were cut from the larger master.
+    things(hall, 3840 / HALL[0], ('barrels', 'slab', 'shards', 'box', 'helm', 'handmap'))
+    for gone in ('tavern-thing-door', 'tavern-blink-mort'):
+        shutil.rmtree(os.path.join(CAT, gone + '.imageset'), ignore_errors=True)
+
+
 def main():
     for entry in os.listdir(CAT):
         if entry.endswith('.imageset') and entry not in KEEP:
@@ -81,9 +125,8 @@ def main():
     # Blinks: the shut eyes, feathered, with the colour gain of the painting around them
     jobs = json.load(open(src('parts_jobs.json')))
     jobs['blink_thief'] = {'origin': [1037, 2103], 'size': 256, 'rects': [[1133, 2219, 1198, 2243]], 'grow': 9}
-    jobs['blink_mort'] = {'origin': [236, 2200], 'size': 256, 'rects': [[330, 2315, 398, 2341]], 'grow': 9}
     out['blinks'] = {}
-    for n in ['gretta', 'thorgul', 'osric', 'thief', 'mort']:
+    for n in ['gretta', 'thorgul', 'osric', 'thief']:
         j = jobs['blink_' + n]
         ox, oy = j['origin']
         s = j['size']
@@ -106,16 +149,7 @@ def main():
         imageset(f'tavern-blink-{n}', patch, F_HALL)
         out['blinks'][n] = (ox + bb[0], oy + bb[1], patch.width, patch.height)
 
-    # Close-ups of the things, for their talk
-    crops = {'mug': (1230, 1200, 1680, 1540), 'ledger': (1370, 1950, 1740, 2200), 'basin': (2010, 1370, 2340, 1800),
-             'barrels': (2310, 1490, 2950, 2040), 'vials': (2040, 1840, 2420, 2110), 'slab': (2020, 2360, 3660, 3220),
-             'shards': (2330, 2330, 2930, 2660), 'gold': (2900, 2240, 3400, 2560), 'door': (2010, 660, 2430, 1300),
-             'box': (20, 2700, 320, 2960), 'helm': (590, 2220, 870, 2450), 'portrait': (560, 190, 990, 790),
-             'tapestry': (40, 140, 400, 1050), 'handmap': (1420, 450, 1780, 930)}
-    for n, b in crops.items():
-        c = pano.crop(b)
-        f3 = min(720 / c.height, 1100 / c.width, 1.6)
-        imageset(f'tavern-thing-{n}', c, f3, jpg=True, quality=86)
+    things(pano, 1)
 
     # Rooms: the room itself, and the mannequin of each set in its corner as a patch
     corner = json.load(open(src('corner.json')))
@@ -191,4 +225,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    alive() if ALIVE else main()

@@ -28,7 +28,7 @@ export const WALLET_REASONS = [
   'tutorial', 'referral', 'mail', 'bind_gift',
   // Mine and tavern
   'mine_cart', 'mine_ride', 'mine_minigame', 'mine_chest', 'mine_boost', 'mine_slot',
-  'shell_game', 'fortune_wheel', 'fortune_table', 'tavern_find',
+  'shell_game', 'fortune_wheel', 'fortune_table', 'tavern_find', 'tavern_drink',
   // Shop and gear
   'shop_item', 'shop_potion', 'shop_potion_large', 'shop_offer', 'black_market', 'sell_item', 'repair',
   'upgrade', 'upgrade_protection', 'inventory_slots', 'stash_chest', 'focus_potion',

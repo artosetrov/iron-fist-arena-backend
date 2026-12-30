@@ -39,8 +39,9 @@ Finch in their old games still speak English only. These takes are `text2speech_
 
 The tavern (`TavernTalk`, `TavernSceneLife`, `TavernLore`) speaks the same way, and the same check reads it. Its Russian
 stands beside the English in `t("…", "…")`. People say their first line themselves, in the first person (Art, 2026-12-28). The narrator says the first line about every thing,
-the hero's trophies and the first line of a page of the Book. Left without a voice on purpose: what people mutter to
-themselves, the Book's paragraphs after the first line, the receipt, a line with a number in it.
+the hero's trophies and the first line of a page of the Book. **What people mutter to themselves has a voice too** (Art,
+2026-12-30: "voice the talk in the tavern"), and so has Grotmund at his counter (`TavernBar.swift`). Left without one on
+purpose: the Book's paragraphs after the first line, the receipt, a line with a number in it.
 
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
@@ -73,7 +74,13 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | cultist | the Night Feeder | Cillian, two semitones down |
 | butcher | the Butcher | Bob, five semitones down (Onyx is a woman: Art heard it, 2026-12-26) |
 | thief | the Thief | Benji (Remy is a woman too) |
-| rat | the Rat | Pixie, two and a half semitones up |
+| rat | the Rat | nobody: it squeaks (Art, 2026-12-30). Its lines are the takes of `scripts/sfx/rat_squeak.py` |
+| skeleton | Leaky, on the tavern's balcony | Emmett, with an echo of an empty chest |
+| orc | Sleepless, beside him | Ken, three semitones down |
+| wolf | Mangy, beside them | Jake, four semitones down |
+| smoker | the Smoker by the far room, who does not drink | Alexey |
+
+The four on the balcony have no portraits: they speak only in the bubble over the hall (`NPCRemark`), never in a talk.
 
 Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
 The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,
