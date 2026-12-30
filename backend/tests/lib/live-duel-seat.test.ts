@@ -11,7 +11,7 @@ vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import { createDiceState, rollRound, type DiceState, type SideInit } from '@/lib/game/dice'
 import { createSeededRng } from '@/lib/game/combat'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
-import { JOIN_MS, joinLive, liveAct, liveLock, openLive, runClock } from '@/lib/game/live-duel'
+import { JOIN_MS, joinLive, liveAct, liveLock, openLive, readyLive, runClock } from '@/lib/game/live-duel'
 
 const MATCH = 'match-live-seat'
 const T0 = 1_800_000_000_000
@@ -20,7 +20,7 @@ const side = (id: string): SideInit => ({ id, name: id, maxHp: 900, hit: 100, ag
 function table(): DiceState {
   const s = createDiceState(side('hero'), side('rival'))
   rollRound(s, createSeededRng(deriveCombatSeed(MATCH, 1, 'roll')))
-  openLive(s, T0)
+  openLive(s, T0, true)
   return s
 }
 
@@ -35,9 +35,13 @@ describe('the far seat before he sits down', () => {
     expect(JSON.stringify(s)).toBe(before)
   })
 
-  it('throws as soon as he has sat down', () => {
+  it('throws as soon as he has sat down and both have said Ready', () => {
     const s = table()
-    expect(joinLive(s, T0 + 2_000)).toBe('joined')
+    expect(joinLive(s, T0 + 2_000, true)).toBe('joined')
+    // In the hall nobody throws yet.
+    expect(liveAct(s, 'o', { type: 'reroll', die: 'a' }, MATCH)).toEqual({ ok: false, error: 'not_ready' })
+    expect(readyLive(s, 'o', T0 + 2_500)).toBe('ready')
+    expect(readyLive(s, 'p', T0 + 2_500)).toBe('begun')
     expect(liveAct(s, 'o', { type: 'reroll', die: 'a' }, MATCH)).toMatchObject({ ok: true })
     expect(liveLock(s, 'o', null, T0 + 3_000, MATCH)).toEqual({ ok: true, round: null })
   })

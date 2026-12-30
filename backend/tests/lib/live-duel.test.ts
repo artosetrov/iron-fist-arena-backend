@@ -7,13 +7,15 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 import {
-  applyAction, createDiceState, publicView, resolveRound, rollRound, type DiceEvent, type DiceState, type SideInit,
+  aiDecide, applyAction, createDiceState, publicView, resolveRound, rollRound, type DiceAction, type DiceEvent,
+  type DiceState, type SideInit,
 } from '@/lib/game/dice'
 import { createSeededRng } from '@/lib/game/combat'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import {
   challengeRings, clash, findRound, FIRST_ROUND_MS, giveUpSeat, isOnline, JOIN_MS, joinLive, liveAct, liveInfo,
-  liveLock, liveView, ONLINE_MS, openLive, RING_MS, ROUND_MS, roundEvents, runClock, SHORT_ROUND_MS, tableWaits,
+  liveLock, liveView, ONLINE_MS, openLive, READY_MS, readyLive, RING_MS, ROUND_MS, roundEvents, runClock,
+  SHORT_ROUND_MS, tableWaits,
 } from '@/lib/game/live-duel'
 
 const MATCH = 'match-live-1'
@@ -25,14 +27,22 @@ const side = (id: string, extra: Partial<SideInit> = {}): SideInit => ({ id, nam
 function table(p: Partial<SideInit> = {}, o: Partial<SideInit> = {}): DiceState {
   const s = createDiceState(side('hero', p), side('rival', o))
   rollRound(s, createSeededRng(deriveCombatSeed(MATCH, 1, 'roll')))
-  openLive(s, T0)
+  openLive(s, T0, true)
   return s
 }
 
-/** The same table with the rival sat down. */
-function seated(p: Partial<SideInit> = {}, o: Partial<SideInit> = {}): DiceState {
+/** The same table with the rival sat down: both stand in the hall. */
+function inTheHall(p: Partial<SideInit> = {}, o: Partial<SideInit> = {}): DiceState {
   const s = table(p, o)
-  expect(joinLive(s, T0 + 1_000)).toBe('joined')
+  expect(joinLive(s, T0 + 1_000, true)).toBe('joined')
+  return s
+}
+
+/** And with both having said Ready at once: the fight is on, its first round's clock running from T0 + 1 s. */
+function seated(p: Partial<SideInit> = {}, o: Partial<SideInit> = {}): DiceState {
+  const s = inTheHall(p, o)
+  expect(readyLive(s, 'p', T0 + 1_000)).toBe('ready')
+  expect(readyLive(s, 'o', T0 + 1_000)).toBe('begun')
   return s
 }
 
@@ -50,13 +60,18 @@ describe('the chair', () => {
     expect(liveInfo(s, 'p', T0 + 5_000)).toMatchObject({ seat: 'p', joined: false, join_ms: JOIN_MS - 5_000, round_ms: null })
   })
 
-  it('starts the first round when he sits down', () => {
+  it('puts both in the hall when he sits down: no round is timed yet', () => {
     const s = table()
-    expect(joinLive(s, T0 + 4_000)).toBe('joined')
-    expect(s.live?.deadline).toBe(T0 + 4_000 + FIRST_ROUND_MS)
+    expect(joinLive(s, T0 + 4_000, true)).toBe('joined')
+    expect(s.live).toMatchObject({ readyBy: T0 + 4_000 + READY_MS, ready: { p: false, o: false }, ownerShadow: null })
     expect(joinLive(s, T0 + 5_000)).toBe('already')
     expect(tableWaits(s, T0 + 5_000)).toBe(false)
-    expect(liveInfo(s, 'o', T0 + 5_000)).toMatchObject({ seat: 'o', joined: true, join_ms: null, round_ms: FIRST_ROUND_MS - 1_000 })
+    for (const seat of ['p', 'o'] as const) {
+      expect(liveInfo(s, seat, T0 + 5_000)).toMatchObject({
+        seat, joined: true, join_ms: null, round_ms: null, ready_ms: READY_MS - 1_000, ready: false, rival_ready: false,
+        shadow: null, gone: null,
+      })
+    }
   })
 
   it('is taken by his shadow when he comes too late', () => {
@@ -84,6 +99,161 @@ describe('the chair', () => {
     const fighting = seated()
     expect(giveUpSeat(fighting, 'declined', T0 + 2_000, MATCH)).toBeNull()
     expect(fighting.live?.shadow).toBeNull()
+  })
+})
+
+describe('the hall', () => {
+  it('begins the fight when both have said Ready, and the first round is timed from there', () => {
+    const s = inTheHall()
+    expect(readyLive(s, 'o', T0 + 6_000)).toBe('ready')
+    expect(liveInfo(s, 'p', T0 + 6_000)).toMatchObject({ ready: false, rival_ready: true, ready_ms: READY_MS - 5_000 })
+    expect(liveInfo(s, 'o', T0 + 6_000)).toMatchObject({ ready: true, rival_ready: false })
+    expect(readyLive(s, 'o', T0 + 7_000)).toBe('already')
+    expect(readyLive(s, 'p', T0 + 9_000)).toBe('begun')
+    expect(s.live).toMatchObject({ readyBy: null, deadline: T0 + 9_000 + FIRST_ROUND_MS, shadow: null, ownerShadow: null })
+    expect(liveInfo(s, 'o', T0 + 10_000)).toMatchObject({ ready_ms: null, round_ms: FIRST_ROUND_MS - 1_000, ready: false })
+    // Said again once the fight is on: nothing to say.
+    expect(readyLive(s, 'p', T0 + 10_000)).toBe('already')
+  })
+
+  it('has nobody throwing: a change and FIGHT are refused and leave no mark', () => {
+    const s = inTheHall()
+    s.p.focus = 5
+    s.o.focus = 5
+    const before = JSON.stringify(s)
+    for (const seat of ['p', 'o'] as const) {
+      expect(liveAct(s, seat, { type: 'reroll', die: 'a' }, MATCH)).toEqual({ ok: false, error: 'not_ready' })
+      expect(liveLock(s, seat, null, T0 + 2_000, MATCH)).toEqual({ ok: false, error: 'not_ready' })
+    }
+    expect(JSON.stringify(s)).toBe(before)
+    // And the clock leaves it alone while its time lasts.
+    expect(runClock(s, T0 + 1_000 + READY_MS, MATCH)).toMatchObject({ changed: false })
+  })
+
+  it('is only there when both apps know of it: with an older one the fight begins as he sits down', () => {
+    for (const [owner, guest] of [[false, true], [true, false], [false, false]]) {
+      const s = createDiceState(side('hero'), side('rival'))
+      rollRound(s, createSeededRng(deriveCombatSeed(MATCH, 1, 'roll')))
+      openLive(s, T0, owner)
+      expect(joinLive(s, T0 + 4_000, guest)).toBe('joined')
+      expect(s.live).toMatchObject({ readyBy: null, deadline: T0 + 4_000 + FIRST_ROUND_MS })
+      expect(liveInfo(s, 'o', T0 + 5_000)).toMatchObject({ ready_ms: null, round_ms: FIRST_ROUND_MS - 1_000 })
+      // Nobody is asked for a word, and nobody is taken for not saying it.
+      expect(readyLive(s, 'p', T0 + 5_000)).toBe('already')
+      expect(runClock(s, T0 + 40_000, MATCH)).toMatchObject({ changed: false })
+      expect(liveLock(s, 'o', null, T0 + 41_000, MATCH)).toEqual({ ok: true, round: null })
+    }
+  })
+
+  it('cannot be answered before he has sat down', () => {
+    const s = table()
+    expect(readyLive(s, 'p', T0 + 1_000)).toBe('early')
+    expect(readyLive(s, 'o', T0 + 1_000)).toBe('early')
+    // Nor is there a hall when his shadow sat down instead.
+    runClock(s, T0 + JOIN_MS + 1, MATCH)
+    expect(readyLive(s, 'p', T0 + JOIN_MS + 2)).toBe('already')
+    expect(readyLive(s, 'o', T0 + JOIN_MS + 2)).toBe('gone')
+    expect(liveInfo(s, 'p', T0 + JOIN_MS + 2)).toMatchObject({ ready_ms: null, shadow: 'absent' })
+  })
+
+  it("seats the far seat's shadow when he kept silent, and the owner fights it at once", () => {
+    const s = inTheHall()
+    expect(readyLive(s, 'p', T0 + 3_000)).toBe('ready')
+    const tick = runClock(s, T0 + 1_000 + READY_MS + 1, MATCH)
+    expect(tick).toMatchObject({ changed: true, round: null, walkout: false })
+    expect(s.live).toMatchObject({ shadow: 'unready', ownerShadow: null, readyBy: null })
+    expect(liveInfo(s, 'p', T0 + 40_000)).toMatchObject({ shadow: 'unready', gone: null, ready_ms: null, round_ms: null })
+    expect(liveInfo(s, 'o', T0 + 40_000)).toMatchObject({ shadow: null, gone: 'unready' })
+    expect(liveAct(s, 'o', { type: 'reroll', die: 'a' }, MATCH)).toEqual({ ok: false, error: 'gone' })
+    expect(readyLive(s, 'o', T0 + 40_000)).toBe('gone')
+    const fought = liveLock(s, 'p', null, T0 + 41_000, MATCH)
+    expect(fought.ok && fought.round?.round).toBe(1)
+  })
+
+  it("seats the owner's shadow when he kept silent: the far seat's FIGHT fights each round", () => {
+    const s = inTheHall()
+    expect(readyLive(s, 'o', T0 + 3_000)).toBe('ready')
+    const tick = runClock(s, T0 + 1_000 + READY_MS + 1, MATCH)
+    expect(tick).toMatchObject({ changed: true, round: null, walkout: false })
+    expect(s.live).toMatchObject({ shadow: null, ownerShadow: 'unready', readyBy: null, locked: { p: true, o: false } })
+    const at = T0 + 1_000 + READY_MS + 1
+    expect(liveInfo(s, 'o', at)).toMatchObject({ shadow: 'unready', gone: null, rival_locked: false, round_ms: FIRST_ROUND_MS })
+    expect(liveInfo(s, 'p', at)).toMatchObject({ shadow: null, gone: 'unready' })
+    // The table is no longer the owner's hand.
+    expect(liveAct(s, 'p', { type: 'reroll', die: 'a' }, MATCH)).toEqual({ ok: false, error: 'gone' })
+    expect(liveLock(s, 'p', null, at + 1, MATCH)).toEqual({ ok: false, error: 'gone' })
+    expect(readyLive(s, 'p', at + 1)).toBe('gone')
+    const fought = liveLock(s, 'o', null, at + 5_000, MATCH)
+    expect(fought.ok && fought.round?.round).toBe(1)
+    expect(s.round).toBe(2)
+    expect(s.live?.locked).toEqual({ p: true, o: false })
+  })
+
+  it("lets the owner's shadow change a die as the far seat's shadow would, and shows it to the one who fights it", () => {
+    const s = inTheHall()
+    readyLive(s, 'o', T0 + 2_000)
+    runClock(s, T0 + 1_000 + READY_MS + 1, MATCH)
+    s.p.focus = 5
+    // Dice the engine's own hand would not leave as they fell.
+    let wanted: DiceAction | null = null
+    for (let faces = 0; faces < 36 && !wanted; faces++) {
+      setRoll(s, [faces % 6, Math.floor(faces / 6)], [5, 5])
+      wanted = aiDecide(s, 'p')
+    }
+    expect(wanted).not.toBeNull()
+    const fought = liveLock(s, 'o', null, T0 + 60_000, MATCH)
+    expect(fought.ok && fought.round?.round).toBe(1)
+    if (!fought.ok || !fought.round) return
+    // The far seat reads the shadow's change first, as his rival's.
+    const told = roundEvents(fought.round.stored, 'o')
+    expect(told[0]).toMatchObject({ t: 'act', side: 'o', action: wanted })
+    // The owner's own record keeps it as his round's change.
+    expect(roundEvents(fought.round.stored, 'p').some((e) => e.t === 'act')).toBe(false)
+    expect(fought.round.stored).toMatchObject({ idx: 0 })
+  })
+
+  it('is lost by the owner when nobody said a word: nobody is there', () => {
+    const s = inTheHall()
+    expect(runClock(s, T0 + 1_000 + READY_MS + 1, MATCH)).toMatchObject({ changed: true, round: null, walkout: true })
+  })
+
+  it('is over at once when the far seat gets up in it', () => {
+    const s = inTheHall()
+    readyLive(s, 'p', T0 + 2_000)
+    expect(giveUpSeat(s, 'left', T0 + 3_000, MATCH)).toEqual({ round: null })
+    expect(s.live).toMatchObject({ shadow: 'left', readyBy: null })
+    expect(liveInfo(s, 'p', T0 + 3_000)).toMatchObject({ shadow: 'left', ready_ms: null })
+    const fought = liveLock(s, 'p', null, T0 + 4_000, MATCH)
+    expect(fought.ok && fought.round?.round).toBe(1)
+  })
+
+  it("against the owner's shadow, a far seat who lets two rounds run out leaves nobody: the table is lost", () => {
+    const s = inTheHall()
+    readyLive(s, 'o', T0 + 2_000)
+    const begun = T0 + 1_000 + READY_MS + 1
+    runClock(s, begun, MATCH)
+    const first = runClock(s, begun + FIRST_ROUND_MS + 1, MATCH)
+    expect(first).toMatchObject({ walkout: false })
+    expect(first.round?.round).toBe(1)
+    expect(s.live?.missed).toEqual({ p: 0, o: 1 })
+    expect(runClock(s, begun + FIRST_ROUND_MS + SHORT_ROUND_MS + 2, MATCH)).toMatchObject({ walkout: true })
+  })
+
+  it("is fought to the end by one hand against the owner's shadow, and ends for both readers alike", () => {
+    const s = inTheHall()
+    readyLive(s, 'o', T0 + 2_000)
+    let now = T0 + 1_000 + READY_MS + 1
+    runClock(s, now, MATCH)
+    for (let i = 0; i < 40 && !s.finished; i++) {
+      now += 3_000
+      expect(runClock(s, now, MATCH)).toMatchObject({ changed: false })
+      const out = liveLock(s, 'o', null, now, MATCH)
+      expect(out.ok && out.round?.round).toBe(i + 1)
+    }
+    expect(s.finished).toBe(true)
+    const mine = liveView(s, 'p'), his = liveView(s, 'o')
+    expect(mine.winner === 'p').toBe(his.winner === 'o')
+    expect(mine.p.hp).toBe(his.o.hp)
   })
 })
 

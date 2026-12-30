@@ -27,11 +27,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'match_id required' }, { status: 400 })
     }
 
-    const match = await prisma.pvpMatch.findUnique({ where: { id: matchId }, select: { player1Id: true } })
+    const match = await prisma.pvpMatch.findUnique({
+      where: { id: matchId }, select: { player1Id: true, interactiveActives: true },
+    })
     if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 404 })
     const attacker = await prisma.character.findUnique({ where: { id: match.player1Id }, select: { userId: true } })
     if (!attacker || attacker.userId !== user.id) {
       return NextResponse.json({ error: 'Match not found' }, { status: 404 })
+    }
+    // A live duel whose owner kept silent in the hall: his shadow fights it for him
+    // (lib/game/live-duel.ts). It is no longer his to throw away under the other one.
+    const live = (match.interactiveActives as { dice?: { live?: { ownerShadow?: string | null } } } | null)?.dice?.live
+    if (live?.ownerShadow) {
+      return NextResponse.json({ error: 'Your shadow fights this duel', code: 'LIVE_GONE' }, { status: 409 })
     }
 
     const result = await forfeitMatchNow(prisma, matchId, match.player1Id)
