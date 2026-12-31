@@ -105,7 +105,7 @@ final class Lab {
         say(key(p!))
         took("threshold") { p.opacityThreshold = 0.5 }
         took("roughness") { p.roughness = 0.3 }
-        took("metallic") { p.metallic = 0 }
+        took("metallic") { p.metallic = 0.0 }
         say(key(p!))
         took("new, emissive colour") { p = PhysicallyBasedMaterial(); p.emissiveColor = .init(color: .red) }
         say(key(p!))
@@ -198,4 +198,4 @@ struct Screen: View {
 }
 
 @main
-struct Probe: App { var body: some Scene { WindowGroup { Screen() } } }
+struct Probe: App { var body: some SwiftUI.Scene { WindowGroup { Screen() } } }
