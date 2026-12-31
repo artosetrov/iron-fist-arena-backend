@@ -459,6 +459,7 @@ private struct StaminaRefillCard: View {
                 .font(DarkFantasyTheme.itemSlotTab)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity)
     }
