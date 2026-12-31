@@ -60,6 +60,30 @@ Cut into strips, then packed by `python3 scripts/world_folk_assets.py <strips> <
 | finds: hand, husk, bag, jar, nest | `99652b5e-e9e6-4e8b-960c-15a863488401` | |
 | finds: ice, slag, box, ears, clam | `cc536abb-a545-4b14-bf5c-b17218213789` | |
 
+### Three-quarter views for everybody (2026-12-31)
+
+Art: "and in the open world too" (more projections, as for the city's walkers the same day). Until then only the king's barrel had `-df` and `-db`. Model `nano_banana_3`, 4:1, 2K, thinking high, 0.75 credits a strip, first roll of all 24 taken. Two references a call, by job id: the walker's side strip and his front and back (the crow: front and back alone).
+
+| Who | `-df`, towards us and to the right | `-db`, away and to the right |
+|---|---|---|
+| `dog` | `e0c71345-ceb4-47b7-9c77-fe2bb5c2d989` | `064e1903-e993-49d9-85c1-d83e919220d6` |
+| `leg` | `8c5805d4-822a-4bf5-8fa8-4147ac6f7bf2` | `12c59c29-42b4-4505-920e-7eb62ad685f4` |
+| `dead` | `015dc93f-0bf6-4909-88c3-143d86fdb16a` | `690ba7f3-99e5-4a85-b677-06e022f90d15` |
+| `stump` | `e6e32d8d-6408-41aa-a80e-56248564c381` | `b719e73b-9146-4511-b50f-676422a8a6f9` |
+| `miner` | `9aa626fe-17d7-4960-bf69-0c7d3e788002` | `a25fdc95-a39f-4aa2-9b50-7bfe1983c1fc` |
+| `pilgrim` | `72e520a0-fb1e-41e5-87b3-6185ffdad376` | `3c80d4aa-3a7b-4a9b-9eb4-368e6d4762be` |
+| `beetle` | `d115d813-b307-4abd-926f-e0adc179fedb` | `0586e0e4-c4c7-4058-8597-fb4be8c5af8d` |
+| `thawed` | `88fe618e-80f3-48a8-92bb-512cc79d505e` | `86a8ecaf-6b38-4635-8e76-bd829d274ce1` |
+| `crab` | `a777ba86-1cd6-4c04-82de-2e0a5a4397cb` | `cc20eb9b-ed81-44b4-8e51-67e63adadaf2` |
+| `shadow` | `64d5e702-b31f-4a39-bf59-86574b3a3a02` | `e2d3d567-5b32-4a93-9665-7357322bdd2a` |
+| `shaving` | `055baaaf-d13a-4961-93ff-0856d423f8e6` | `f1444dea-a18d-4ef0-a701-50c288580e34` |
+| `crow` | `60380019-1601-48da-be92-ab608854ced6` | `92a39ea3-1f3c-452c-9449-c154c0f760f9` |
+
+- Head of the prompt: "Image 1 is a sprite strip of this very creature as it is painted in the game, seen from the side: keep its design… Image 2 shows the same creature from the front and from behind: use it for what the side does not show. Redraw it as a new SPRITE STRIP: the same single creature FOUR times in one row, four frames of one walk cycle…", then "VIEW: THREE-QUARTER FRONT, seen slightly from above as on an isometric map: it walks toward the viewer and to the RIGHT, down and to the right across the picture… halfway between the side view and the front view; the same angle in all four frames" (BACK: "away from the viewer and to the RIGHT, up and to the right"), the frames one by one, the style bible word for word. Magenta key, green for the outline.
+- One plain cycle a strip, no tricks: "its mouth is shut" (the snag), "free of any block of ice" (the thawed one), "upright, never bowing" and "an unlit candle stub" (the pilgrim: the flame is the code's), "whole, never fallen apart" (the shavings). The leg: stands, crouches, in the air, lands, the order its hop is played in.
+- Added to the page by `python3 scripts/world_folk_add_strips.py <raw strips>` (names `<id>-df.png`, `<id>-db.png`), then `python3 scripts/world_folk_anchors.py` for their anchors. The page grew from 2240 to 3232 px in height, about 8 MB more of texture while the map is up.
+- Small slips left in: the snag's eye shows in its `-df` strip; the thawed one drags a lump of ice on one foot in `-db` and not in `-df`.
+
 ## The omen's shadow (2026-12-26)
 
 `open-world-shadow`: the shadow He Who Remembers throws over the land when a storm's lightning shows him (`Omen`). A stencil, black on white, 9:16, 2K, `nano_banana_3`. Not a painted asset: the game never shows it, the shader only keeps the lightning's light out of it, so the style bible and the fixed light sentence do not ride on these calls.
