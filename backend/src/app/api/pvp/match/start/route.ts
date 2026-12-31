@@ -10,7 +10,7 @@ import { prisma } from '@/lib/prisma'
 import { rivalEye } from '@/lib/game/arena-bots'
 import { markActive } from '@/lib/game/mark-active'
 import { minFightHp } from '@/lib/game/fight-hp'
-import { isKillSwitchOn } from '@/lib/game/feature-flags'
+import { isFeatureOpen, isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
@@ -49,6 +49,7 @@ import { knotEnemy, knotRefusal, loadFaceDoor } from '@/lib/game/face-door'
 import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import { track as trackAnalytics } from '@/lib/analytics'
+import { FIGHT_SKIP_FLAG, skipIsOffered } from '@/lib/game/fight-skip'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
@@ -674,6 +675,13 @@ export async function POST(req: NextRequest) {
         price: Math.round(levelScaledReward(GOLD_REWARDS.PVP_WIN_BASE, attacker.level) * DICE_CFG.FOCUS_POTION_WINS),
         used: false,
       }
+    }
+    // The rest of the fight at once, for gems: the arena, dungeon bosses and
+    // beasts. Not a duel between two players at one table, nor a friendly one,
+    // nor the runs that keep their own economy.
+    if (skipIsOffered({ gems: DICE_CFG.SKIP_GEMS, opponentType, isBeast, special: wantsLive || isFriendly || isDescent || isRush || isQuestBoss })
+      && await isFeatureOpen(FIGHT_SKIP_FLAG, user.id, { id: attacker.id, level: attacker.level, class: attacker.class })) {
+      diceState.skip = { gems: DICE_CFG.SKIP_GEMS }
     }
     // What Grotmund poured (tavern-drinks.ts): bosses and beasts only, spent below with the fight.
     const drink = await drinkForFight(prisma, attacker.id, opponentType, defenderStats.name)
