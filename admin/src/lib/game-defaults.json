@@ -118,6 +118,7 @@
     "dice.reroll_cost": 2,
     "dice.rogue_ward": 0.15,
     "dice.set_face_cost": 4,
+    "dice.skip_gems": 15,
     "dice.window_ms": 8000,
     "drop_chances.boss": 0.75,
     "drop_chances.dungeon_easy": 0.2,

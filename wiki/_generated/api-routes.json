@@ -2118,6 +2118,18 @@
         "hasTransaction": false
       },
       {
+        "url": "/api/pvp/dice/skip",
+        "file": "backend/src/app/api/pvp/dice/skip/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/pvp/fight",
         "file": "backend/src/app/api/pvp/fight/route.ts",
         "methods": [
