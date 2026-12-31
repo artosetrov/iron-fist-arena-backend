@@ -151,15 +151,17 @@ CHECKS: list[Check] = [
           ['npx', 'vitest', 'run', 'tests/lab/live-soak.test.ts'], cwd='backend', group='backend',
           needs=['npx'], timeout=1800, env={'LIVE_SOAK': '20000'}, tell=r'^Tests\s'),
     # The two labs only print tables, they judge nothing: here they are run short, to see that
-    # thousands of fights still go through the real engine without an error. For the numbers
-    # themselves: `npm run sim:bosses`, `npm run sim:courage` (ten minutes, and long enough at
-    # full length to make vitest give up on its own worker).
+    # thousands of fights still go through the real engine without an error. Short means well
+    # under a minute: each lab is one unbroken piece of work, and vitest calls a worker that has
+    # been silent for 60 s an error ("Timeout calling onTaskUpdate") though the lab passed. At
+    # full length (`npm run sim:courage`, ten minutes) that error always comes; the tables are
+    # printed before it.
     Check('bosses', 'every boss still fights every build to the end',
           ['npx', 'vitest', 'run', 'tests/lab/boss-lab.test.ts'], cwd='backend', group='backend',
-          needs=['npx'], timeout=1800, env={'BOSS_LAB': '1', 'BOSS_LAB_N': '500'}, tell=r'^Tests\s'),
+          needs=['npx'], timeout=1800, env={'BOSS_LAB': '1', 'BOSS_LAB_N': '300'}, tell=r'^Tests\s'),
     Check('courage', 'a weaker hero still fights a stronger one to the end, with Courage and without',
           ['npx', 'vitest', 'run', 'tests/lab/courage-lab.test.ts'], cwd='backend', group='backend',
-          needs=['npx'], timeout=1800, env={'COURAGE_LAB': '1', 'COURAGE_FIGHTS': '10'}, tell=r'^Tests\s'),
+          needs=['npx'], timeout=1800, env={'COURAGE_LAB': '1', 'COURAGE_FIGHTS': '3'}, tell=r'^Tests\s'),
     Check('server-build', 'the server builds as Vercel builds it',
           ['npx', 'next', 'build'], cwd='backend', group='backend', needs=['npx'], timeout=1800),
 

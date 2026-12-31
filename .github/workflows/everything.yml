@@ -132,6 +132,9 @@ jobs:
   app:
     name: The app compiles (${{ matrix.configuration }})
     # Release first: it is the one that ships, and the one ci.yml does not build.
+    # Free Macs are scarce and each of these takes one for twenty minutes: a push
+    # that only changes the checks themselves says [no app] in its message.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[no app]')
     runs-on: macos-15
     timeout-minutes: 60
     strategy:
