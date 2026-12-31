@@ -20,6 +20,7 @@ const {
     },
     character: {
       update: vi.fn(),
+      findFirst: vi.fn(),
     },
     $transaction: vi.fn(),
   },
@@ -48,7 +49,7 @@ vi.mock('@/lib/game/live-config', () => ({
   getStaminaRefillDRConfig: vi.fn(async () => ({ DAILY_CAP: 4, COST_MULTIPLIERS: [1, 1.6, 2.8, 4.8] })),
 }))
 
-import { POST } from '@/app/api/stamina/refill/route'
+import { GET, POST } from '@/app/api/stamina/refill/route'
 
 type StaminaRefillTx = {
   $queryRawUnsafe: ReturnType<typeof vi.fn>
@@ -274,7 +275,7 @@ describe('POST /api/stamina/refill', () => {
     const response = await POST(
       makeNextRequest('http://localhost/api/stamina/refill', {
         method: 'POST',
-        body: JSON.stringify({ character_id: 'char-1' }),
+        body: JSON.stringify({ character_id: 'char-1', expected_cost: 80 }),
       }),
     )
 
@@ -391,5 +392,58 @@ describe('POST /api/stamina/refill', () => {
     await expect(response.json()).resolves.toMatchObject({
       error: 'Character not found',
     })
+  })
+
+  /** The second refill of the day, asked for with this body. */
+  async function secondRefill(body: Record<string, unknown>) {
+    mockCalculateCurrentStamina.mockResolvedValue({ stamina: 60, updated: true })
+    const today = new Date()
+    const tx = {
+      $queryRawUnsafe: vi.fn()
+        .mockResolvedValueOnce([{ id: 'user-1', gems: 100 }])
+        .mockResolvedValueOnce([{
+          id: 'char-1', user_id: 'user-1', current_stamina: 60, max_stamina: 120,
+          last_stamina_update: today, stamina_refills_today: 1, stamina_refills_date: today,
+        }]),
+      user: { update: vi.fn() },
+      character: { update: vi.fn() },
+    }
+    prismaMock.$transaction.mockImplementation(async (run: (t: StaminaRefillTx) => Promise<unknown>) => run(tx))
+    const response = await POST(makeNextRequest('http://localhost/api/stamina/refill', {
+      method: 'POST', body: JSON.stringify({ character_id: 'char-1', ...body }),
+    }))
+    return { response, tx }
+  }
+
+  it('takes nothing when the app showed another price', async () => {
+    const { response, tx } = await secondRefill({ expected_cost: 50 })
+    expect(response.status).toBe(409)
+    await expect(response.json()).resolves.toMatchObject({ code: 'PRICE_CHANGED' })
+    expect(tx.user.update).not.toHaveBeenCalled()
+    expect(tx.character.update).not.toHaveBeenCalled()
+  })
+
+  it('takes the first price from an app that only ever showed that one', async () => {
+    const { response } = await secondRefill({})
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({ gems_spent: 50, refill_index: 2 })
+  })
+
+  const look = () => GET(makeNextRequest('http://localhost/api/stamina/refill?character_id=char-1'))
+
+  it('says what the next refill costs, and the one after it', async () => {
+    prismaMock.character.findFirst.mockResolvedValue({
+      staminaRefillsToday: 1, staminaRefillsDate: new Date(), user: { gems: 700 },
+    })
+    await expect((await look()).json()).resolves.toEqual({ cost: 80, next_cost: 140, left: 3, gems: 700 })
+  })
+
+  it('has no price once the day is used up, and nothing on another\'s hero', async () => {
+    prismaMock.character.findFirst.mockResolvedValue({
+      staminaRefillsToday: 4, staminaRefillsDate: new Date(), user: { gems: 700 },
+    })
+    await expect((await look()).json()).resolves.toMatchObject({ cost: null, next_cost: null, left: 0 })
+    prismaMock.character.findFirst.mockResolvedValue(null)
+    expect((await look()).status).toBe(404)
   })
 })

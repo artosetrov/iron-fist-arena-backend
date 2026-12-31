@@ -59,6 +59,8 @@ final class AppState {
     var isGuest = false
     /// The gift for binding this guest's hero, or the wall (`BindHeroModal.swift`).
     var guestBind: GuestBindOffer?
+    /// The refill the player is being asked about (`StaminaRefillLayer`).
+    var staminaRefill: StaminaRefillQuote?
     var pendingConfirmationEmail: String?
     /// What the title screen has to say when it comes up (`WelcomeView`).
     var signInNotice: SignInNotice?

@@ -260,7 +260,7 @@ final class DescentViewModel {
             SFXManager.shared.play(.dungeonEnter)
             HapticManager.medium()
         case .failure(.noStamina(_)):
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache?.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
         case .failure(.doorShut(_)):
             // The quest could not be loaded before: now the screen shows the door.
             await FaceDoorStore.shared.load(for: appState.currentCharacter)

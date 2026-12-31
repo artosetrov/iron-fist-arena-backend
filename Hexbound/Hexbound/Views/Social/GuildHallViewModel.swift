@@ -558,7 +558,7 @@ class GuildHallViewModel {
         let staminaCost = AppConstants.pvpStaminaCost
         if (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
             // Toast with a Refill action instead of a dead-end error string.
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
+            CharacterService.showOutOfStamina(appState: appState)
             return nil
         }
         // Dice duel (2026-12-20): an accepted challenge is fought on the dice
@@ -912,7 +912,7 @@ class GuildHallViewModel {
         // Same pre-check as acceptChallenge: a Refill toast, not an error.
         let staminaCost = AppConstants.pvpStaminaCost
         if (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
+            CharacterService.showOutOfStamina(appState: appState)
             return
         }
         challengeSentIds.insert(warrior.id)
