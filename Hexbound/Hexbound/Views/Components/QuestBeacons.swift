@@ -164,10 +164,10 @@ enum BeaconLayout {
 
     /// Puts a bubble on the edge of `area` for every target out of sight. The first ones have
     /// the best places, the rest slide along the edge until they are clear. `targets` in the
-    /// screen's points.
-    static func place(_ targets: [BeaconTarget], in area: CGRect) -> [Beacon] {
+    /// screen's points. `sight`: where a place is seen well enough to need no bubble.
+    static func place(_ targets: [BeaconTarget], in area: CGRect, sight: CGRect? = nil) -> [Beacon] {
         guard area.width > 0, area.height > 0 else { return [] }
-        let sight = area.insetBy(dx: -20, dy: -20)
+        let sight = sight ?? area.insetBy(dx: -20, dy: -20)
         var placed: [Beacon] = []
         var taken: [CGRect] = []
         for target in targets where placed.count < limit {
@@ -318,36 +318,67 @@ private struct BeaconPicture: View {
 
 // MARK: - On the map of the whole world
 
-/// A land's quests under its plate: from so far there is no telling one place from another,
-/// so they stand in a row, and a tap goes straight there.
-struct AtlasQuestRow: View {
+/// A land's quests: from so far there is no telling one place from another, so they stand
+/// together, and a tap goes straight there. Adventures has them in a row under its plate, the
+/// city at both hands of the hero, on its own walls: under its plate hang other lands' names.
+struct AtlasQuests: View {
     let goals: [QuestGoal]
+    let isCity: Bool
     let onPick: (QuestGoal) -> Void
 
     /// More would run under the circles on the smallest phone.
     static let limit = 5
-    static let height = LayoutConstants.touchMin
+    static let cityLimit = 4
+    static let side = LayoutConstants.touchMin
+    /// The hero's figure stands between the two columns.
+    private static let heroGap: CGFloat = 44
+
+    /// How tall the city's rows are.
+    static func cityHeight(_ count: Int) -> CGFloat { CGFloat((min(count, cityLimit) + 1) / 2) * side }
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(goals.prefix(Self.limit)) { goal in
-                Button { onPick(goal) } label: {
-                    BeaconPicture(goal: goal)
-                        .frame(width: 32, height: 32)
-                        .clipShape(Circle())
-                        .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 34, height: 34))
-                        .overlay(Circle().strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5).frame(width: 36, height: 36))
-                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
-                        .overlay(alignment: .topTrailing) {
-                            if goal.isStory { QuestSeal(side: 20).offset(x: 7, y: -7) }
-                        }
-                        .frame(width: Self.height, height: Self.height)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(([goal.caption] + goal.jobs.map(\.task)).joined(separator: ". "))
+        if isCity {
+            VStack(spacing: 0) {
+                if goals.count > 2 { pair(from: 2) }
+                pair(from: 0)
+            }
+        } else {
+            HStack(spacing: 0) {
+                ForEach(goals.prefix(Self.limit)) { mark($0) }
             }
         }
+    }
+
+    private func pair(from first: Int) -> some View {
+        HStack(spacing: Self.heroGap) {
+            ForEach(first..<first + 2, id: \.self) { index in
+                if goals.indices.contains(index) {
+                    mark(goals[index])
+                } else {
+                    Color.clear
+                        .frame(width: Self.side, height: Self.side)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+    }
+
+    private func mark(_ goal: QuestGoal) -> some View {
+        Button { onPick(goal) } label: {
+            BeaconPicture(goal: goal)
+                .frame(width: 32, height: 32)
+                .clipShape(Circle())
+                .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 34, height: 34))
+                .overlay(Circle().strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5).frame(width: 36, height: 36))
+                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
+                .overlay(alignment: .topTrailing) {
+                    if goal.isStory { QuestSeal(side: 20).offset(x: 7, y: -7) }
+                }
+                .frame(width: Self.side, height: Self.side)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(([goal.caption] + goal.jobs.map(\.task)).joined(separator: ". "))
     }
 }
 

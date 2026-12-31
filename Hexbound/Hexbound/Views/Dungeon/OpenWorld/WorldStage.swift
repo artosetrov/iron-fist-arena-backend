@@ -444,7 +444,11 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
                                             y: (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2),
                              isBeyond: target.isBeyond, captionWidth: target.captionWidth)
             }
-            next = BeaconLayout.place(seen, in: stage.clearArea)
+            // From afar everything between the header and the circles is in sight.
+            let area = stage.clearArea
+            let top = area.minY - 146
+            let wide = CGRect(x: 0, y: top, width: area.maxX + 24, height: scroll.bounds.height - top)
+            next = BeaconLayout.place(seen, in: area, sight: stage.isFar ? wide : nil)
         }
         if stage.signposts != next { stage.signposts = next }
     }

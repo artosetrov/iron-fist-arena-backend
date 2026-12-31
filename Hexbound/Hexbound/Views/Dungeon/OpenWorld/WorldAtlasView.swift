@@ -80,9 +80,8 @@ struct WorldAtlasView: View {
             }
             ForEach([AtlasLand.city, .wild]) { land in
                 let row = goals.filter { ($0.building != nil) == (land == .city) }
-                let width = CGFloat(min(row.count, AtlasQuestRow.limit)) * AtlasQuestRow.height
-                AtlasQuestRow(goals: row, onPick: onQuest)
-                    .position(atlas.layout.quests(land, width: width))
+                AtlasQuests(goals: row, isCity: land == .city, onPick: onQuest)
+                    .position(atlas.layout.quests(land, count: row.count))
             }
             if let hero = appState.currentCharacter {
                 AtlasHero(figurine: hero.figurineAsset, isOutward: here == .city, layout: atlas.layout, step: atlas.step)
