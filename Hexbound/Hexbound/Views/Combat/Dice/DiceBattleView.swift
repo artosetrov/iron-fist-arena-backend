@@ -276,9 +276,10 @@ struct DiceBattleView: View {
                         .allowsHitTesting(false)
                 }
 
-                // The end on stage: the loser's card shatters, the banner drops,
-                // then the result screen (Art, 2026-12-20). A boss goes the same
-                // way, in his pit. A win ends under the emblem (Art, 2026-12-26).
+                // The end on stage: the loser's card shatters, then the result
+                // screen (Art, 2026-12-20). A boss goes the same way, in his pit.
+                // A win ends under the emblem (Art, 2026-12-26), a loss under its
+                // own and in the coffin (Art, 2026-12-31).
                 if let finale = vm.finale, !vm.lairDuel {
                     DuelFinaleOverlay(
                         finale: finale,

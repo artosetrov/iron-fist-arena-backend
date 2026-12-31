@@ -1,17 +1,17 @@
 {
   "images": [
     {
-      "filename": "duel-banner-defeat.png",
+      "filename": "defeat-pennant-left.png",
       "idiom": "universal",
       "scale": "1x"
     },
     {
-      "filename": "duel-banner-defeat@2x.png",
+      "filename": "defeat-pennant-left@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "duel-banner-defeat@3x.png",
+      "filename": "defeat-pennant-left@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

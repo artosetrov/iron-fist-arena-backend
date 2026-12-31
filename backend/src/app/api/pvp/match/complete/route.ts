@@ -38,6 +38,7 @@ import { cacheDeletePrefix } from '@/lib/cache'
 import { afterResponse } from '@/lib/after-response'
 import { applyLevelUp } from '@/lib/game/progression'
 import { track as trackAnalytics } from '@/lib/analytics'
+import { fightEndFigures } from '@/lib/game/dice-record'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { tutorialQuestForWin, updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
@@ -1220,6 +1221,20 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     if (chest) loot.push(...chest)
 
     const ratingChange = attackerNewRating - attacker.pvpRating
+
+    trackAnalytics({
+      name: 'fight_end',
+      userId: attacker.userId,
+      characterId: attacker.id,
+      matchId: match.id,
+      opponentType,
+      won: attackerWon,
+      heroLevel: attacker.level,
+      foeLevel: typeof defenderProxy.level === 'number' ? defenderProxy.level : null,
+      foeName: defenderProxy.characterName ?? null,
+      seconds: Math.max(0, Math.round((Date.now() - new Date(match.playedAt).getTime()) / 1000)),
+      ...fightEndFigures(match.interactiveActives, match.interactiveChoices),
+    })
 
     if (isAttackerFirstMatch && !isPve) {
       trackAnalytics({

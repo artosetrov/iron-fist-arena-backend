@@ -9,6 +9,9 @@ struct GuildHallDetailView: View {
     /// The rival's profile lies right under this conversation: his portrait goes
     /// back to it instead of pushing a second one.
     var openedFromProfile = false
+    /// For pictures of the screen without a server (`DuelPreviewView`, scene `scrolls`):
+    /// the model comes filled, nothing is loaded or asked again, no keyboard comes up.
+    var isStill = false
 
     @Environment(AppState.self) var appState
     @Environment(GameDataCache.self) var cache
@@ -99,7 +102,7 @@ struct GuildHallDetailView: View {
             .noGlassPlatter()
         }
         .task {
-            guard let charId = appState.currentCharacter?.id else { return }
+            guard !isStill, let charId = appState.currentCharacter?.id else { return }
             // Reuse the view model on re-appear (back from a profile, a duel…)
             // instead of rebuilding it — a fresh VM reset every tab to its
             // loading state and refetched all three lists (latency pass

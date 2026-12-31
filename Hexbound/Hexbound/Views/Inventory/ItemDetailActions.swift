@@ -160,6 +160,7 @@ extension ItemDetailSheet {
                 }
                 .buttonStyle(.primary)
                 .disabled(!canEquipNow)
+                if let move = upgradeMove { moveUpgradeButton(move.level, cost: move.cost) }
                 secondaryRow(includeUpgrade: canUpgrade)
             }
         }
@@ -279,6 +280,20 @@ extension ItemDetailSheet {
             }
             .buttonStyle(.secondary)
         }
+    }
+
+    /// The worn piece's +N, moved here for gold: an upgrade outlives the piece.
+    func moveUpgradeButton(_ level: Int, cost: Int) -> some View {
+        Button {
+            HapticManager.medium()
+            onMoveUpgrade?()
+        } label: {
+            PlatePrice(word: "Move +\(level) here", amount: cost)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.secondary)
+        .disabled((appState.currentCharacter?.gold ?? 0) < cost)
+        .accessibilityLabel("Move the plus \(level) upgrade of the worn piece here for \(cost) gold")
     }
 
     var strikingButton: some View {

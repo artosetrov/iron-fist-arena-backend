@@ -6,6 +6,7 @@ export const SECTIONS: Section[] = [
   { label: 'Город', icon: 'icon-map', tabs: [{ label: 'Город', href: '/' }] },
   { label: 'Игроки', icon: 'icon-guild', tabs: [
     { label: 'Все игроки', href: '/players' },
+    { label: 'Лента игрока', href: '/trail' },
     { label: 'Друзья и вызовы', href: '/social' },
     { label: 'Поддержка', href: '/support' },
     { label: 'Жалобы', href: '/moderation' },
@@ -13,6 +14,7 @@ export const SECTIONS: Section[] = [
   ] },
   { label: 'Путь новичка', icon: 'icon-training', tabs: [
     { label: 'Путь и возвраты', href: '/journey' },
+    { label: 'Где застревают', href: '/stuck' },
     { label: 'События аналитики', href: '/analytics' },
   ] },
   { label: 'Баланс', icon: 'icon-balance', tabs: [

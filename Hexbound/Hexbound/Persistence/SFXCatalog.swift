@@ -162,6 +162,7 @@ enum SFX: String, CaseIterable {
     case finaleCrack = "finale_crack"      // Its seams open, up to the burst
     case finaleBurst = "finale_burst"      // It bursts and the pieces come down
     case victoryHorn = "victory_horn"      // The victory emblem, start to end (`VictoryEmblem`)
+    case defeatKnell = "defeat_knell"      // The defeat emblem, the knell to the last nail (`DefeatEmblem`, scripts/sfx/defeat_knell.py)
     case crowdCheer = "crowd_cheer"        // The stands after a won duel
     case crowdBoo = "crowd_boo"            // …and after a lost one
     case standsCheer = "stands_cheer"      // The stands beside the table: a blow they liked
@@ -459,7 +460,7 @@ enum SFX: String, CaseIterable {
         // Duel table layers — the hit sound under them already carries the haptic
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
              .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .finaleCrack, .finaleBurst, .victoryHorn, .crowdCheer, .crowdBoo:
+             .finaleCrack, .finaleBurst, .victoryHorn, .defeatKnell, .crowdCheer, .crowdBoo:
             return nil
 
         // A boss awakens — `BossAwakeningOverlay` fires its own haptics

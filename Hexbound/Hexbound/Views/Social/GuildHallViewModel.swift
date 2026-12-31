@@ -28,6 +28,8 @@ class GuildHallViewModel {
     var conversations: [Conversation] = []
     var scrollsLoadState: LoadState = .idle
     var activeThread: [DirectMessageItem] = []
+    /// The fights the two had, oldest first: they stand between the letters by their time.
+    var threadFights: [ThreadFight] = []
     var activeThreadCharacterId: String?
     var activeThreadCharacterName: String?
     var activeThreadCharacterAvatar: String?
@@ -86,11 +88,18 @@ class GuildHallViewModel {
                 guard self.isPollingActive, let targetId = self.activeThreadCharacterId else { break }
 
                 do {
-                    let messages = try await self.messageService.getThread(
+                    let page = try await self.messageService.getThread(
                         characterId: self.characterId,
                         withCharacterId: targetId
                     )
+                    let messages = page.messages
                     consecutiveFailures = 0
+                    // Somebody else's thread was opened while this answer was on its way.
+                    guard self.activeThreadCharacterId == targetId else { continue }
+                    // A fight the two had meanwhile (a duel called from this very thread).
+                    if let fights = page.fights, fights != self.threadFights {
+                        self.threadFights = fights
+                    }
 
                     // Snapshot pending temp IDs to avoid race with sendMessage()
                     let currentPendingIds = self.pendingTempIds
@@ -357,6 +366,7 @@ class GuildHallViewModel {
         threadLoadState = .loaded
         composedMessage = ""
         activeThread = []
+        threadFights = []
         relationshipStats = nil
         isLoadingThreadMessages = true
         do {
@@ -370,9 +380,10 @@ class GuildHallViewModel {
                 targetId: targetId
             )
 
-            let messages = try await messagesTask
+            let page = try await messagesTask
             withAnimation(MotionConstants.snappy) {
-                activeThread = messages
+                activeThread = page.messages
+                threadFights = page.fights ?? []
             }
             isLoadingThreadMessages = false
 
@@ -521,6 +532,7 @@ class GuildHallViewModel {
         activeThreadCharacterAvatar = nil
         activeThreadCharacterClass = nil
         activeThread = []
+        threadFights = []
         threadLoadState = .idle
         pendingTempIds.removeAll()
         isSendingMessage = false

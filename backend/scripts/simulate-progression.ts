@@ -20,6 +20,8 @@
 //   --kit     what a casual, a regular and a hardcore player wear at each level
 //             (the boss curve stands on it: tests/helpers/talent-sim.ts, expectedKit)
 //   --types   the same three at days 1, 7, 14, 30, 60 and 90
+//   --upgrades  the same three with the anvil: never, to +5, and with the
+//             upgrade moving to the next piece
 //
 // The catalog is a snapshot (scripts/data/item-catalog.snapshot.json): prices
 // and drop weights live in the items table, not in code. Refresh the snapshot
@@ -35,10 +37,16 @@ import {
   PRESTIGE,
   RARITY_DISTRIBUTION,
   STAMINA,
+  UPGRADE_CHANCES,
+  UPGRADE_DOWNGRADE_LEVELS,
+  UPGRADE_MOVE_SHARE,
   XP_REWARDS,
   chaGoldBonus,
   levelScaledReward,
+  salePrice,
   streakGoldMultiplier,
+  upgradeCost,
+  upgradeMoveCost,
   xpToNextLevel,
 } from '../src/lib/game/balance'
 import { CLASS_COMPAT } from '../src/lib/game/class-compat'
@@ -55,6 +63,10 @@ export const SIM_REPAIR_GOLD_PER_POINT = 5
 export const SIM_REPAIR_RARITY_MULTIPLIERS: Record<Rarity, number> = {
   common: 1.0, uncommon: 1.2, rare: 1.5, epic: 1.5, legendary: 2.0,
 }
+/** UPGRADE_LEVEL_COSTS[n] = gold for one try at +n → +n+1 (/shop/upgrade). */
+const UPGRADE_LEVEL_COSTS: readonly number[] = UPGRADE_CHANCES.map((_, level) => upgradeCost(level + 1))
+/** A miss from this level up takes one level back (item_balance.upgrade_failure_downgrade_threshold). */
+const UPGRADE_DOWNGRADE_FROM = Math.min(...UPGRADE_DOWNGRADE_LEVELS) - 1
 /** Production drop tuning (`game_config` item_balance.*). */
 const LEVEL_RARITY_BONUS_PER_LEVEL = 0.2
 const LEVEL_RARITY_BONUS_SHARE = { rare: 0.4, epic: 0.35, legendary: 0.25 } as const
@@ -99,6 +111,8 @@ interface CatalogItem {
 interface Worn {
   item: CatalogItem
   durability: number
+  /** Upgrade level, +0 to +10. */
+  plus: number
 }
 
 export interface Scenario {
@@ -116,6 +130,14 @@ export interface Scenario {
   /** Highest rarity the shop sells. */
   shopMaxRarity: Rarity
   repairMult: Record<Rarity, number>
+  /**
+   * The upgrade level the player works every worn piece up to, best piece
+   * first, with what is left after repairs and the shop. 0 = never upgrades,
+   * which is what the simulator assumed before 2026-12-31.
+   */
+  upgradeTo: number
+  /** A new piece takes the old one's upgrade for the move price (/shop/upgrade/move). */
+  upgradeCarries: boolean
 }
 
 export interface Checkpoint {
@@ -125,6 +147,8 @@ export interface Checkpoint {
   legendary: number
   epic: number
   emptySlots: number
+  /** Upgrade levels on all worn pieces together. */
+  plus: number
 }
 
 export interface ScenarioResult {
@@ -135,6 +159,10 @@ export interface ScenarioResult {
   goldIn: number
   spentShop: number
   spentRepair: number
+  spentUpgrade: number
+  spentMove: number
+  /** Upgrade levels paid for and then lost with a replaced piece. */
+  plusLost: number
   sinkRatio: number
   /** Items (not empty rolls) dropped per day over the last 30 days. */
   lateItemDropsPerDay: number
@@ -156,6 +184,8 @@ export const BASELINE: Scenario = {
   legendaryPriceMult: 1,
   shopMaxRarity: 'legendary',
   repairMult: SIM_REPAIR_RARITY_MULTIPLIERS,
+  upgradeTo: 0,
+  upgradeCarries: false,
 }
 
 const LEVEL_MARKS = [10, 20, 30, 40, 50] as const
@@ -278,6 +308,9 @@ interface PlayerRun {
   goldIn: number
   spentShop: number
   spentRepair: number
+  spentUpgrade: number
+  spentMove: number
+  plusLost: number
   lateItemDrops: number
   fullLegendaryDay: number | null
   kitAtLevel: Map<number, Record<Rarity | 'day', number>>
@@ -300,23 +333,36 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
   let emptyDrops = 0
   const run: PlayerRun = {
     dayReached: new Map(), checkpoints: new Map(), goldIn: STARTING_GOLD,
-    spentShop: 0, spentRepair: 0, lateItemDrops: 0, fullLegendaryDay: null, kitAtLevel: new Map(),
+    spentShop: 0, spentRepair: 0, spentUpgrade: 0, spentMove: 0, plusLost: 0, lateItemDrops: 0, fullLegendaryDay: null, kitAtLevel: new Map(),
   }
 
   const equip = (item: CatalogItem): void => {
     const { slot, piece: old } = placeFor(worn, item.type, s.characterClass)
+    let plus = 0
     if (old) {
-      gold += old.item.sell
-      run.goldIn += old.item.sell
+      // The blacksmith moves the upgrade over when the rules let him and the
+      // purse covers it; otherwise the levels go with the old piece, and its
+      // sale pays a part of them back (balance.ts salePrice).
+      const moveCost = upgradeMoveCost(UPGRADE_LEVEL_COSTS, old.plus, UPGRADE_MOVE_SHARE)
+      if (s.upgradeCarries && old.plus > 0 && moveCost <= gold) {
+        gold -= moveCost
+        run.spentMove += moveCost
+        plus = old.plus
+        old.plus = 0
+      }
+      run.plusLost += old.plus
+      const sale = salePrice(old.item.sell, old.plus)
+      gold += sale
+      run.goldIn += sale
     }
-    worn.set(slot, { item, durability: MAX_DURABILITY })
+    worn.set(slot, { item, durability: MAX_DURABILITY, plus })
     owned.add(item.id)
   }
 
   // Starter kit: a common weapon and chest piece (ECONOMY_RULES R15).
   for (const type of ['weapon', 'chest']) {
     const starter = catalog.find((c) => c.type === type && c.rarity === 'common' && canWear(s.characterClass, c.cls))
-    if (starter) worn.set(type, { item: starter, durability: MAX_DURABILITY })
+    if (starter) worn.set(type, { item: starter, durability: MAX_DURABILITY, plus: 0 })
   }
 
   for (let day = 1; day <= s.days; day++) {
@@ -414,6 +460,21 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
       equip(best.item)
     }
 
+    // The anvil, with what the shop left: best piece first, one level at a
+    // time, no protection scroll (a miss from +8 up takes a level back).
+    if (s.upgradeTo > 0) {
+      for (const slot of [...worn.values()].sort((a, b) => power(b.item, s.characterClass) - power(a.item, s.characterClass))) {
+        for (let tries = 0; tries < 200 && slot.plus < Math.min(s.upgradeTo, UPGRADE_CHANCES.length); tries++) {
+          const cost = UPGRADE_LEVEL_COSTS[slot.plus] as number
+          if (cost > gold) break
+          gold -= cost
+          run.spentUpgrade += cost
+          if (rng() * 100 < (UPGRADE_CHANCES[slot.plus] as number)) slot.plus += 1
+          else if (slot.plus >= UPGRADE_DOWNGRADE_FROM) slot.plus -= 1
+        }
+      }
+    }
+
     const rarities = [...worn.values()].map((slot) => slot.item.rarity)
     const legendary = rarities.filter((r) => r === 'legendary').length
     // The kit a level is first seen in, after that day's shopping.
@@ -428,6 +489,7 @@ function simulatePlayer(s: Scenario, catalog: CatalogItem[], types: string[], rn
         day, level, wallet: gold, legendary,
         epic: rarities.filter((r) => r === 'epic').length,
         emptySlots: SLOT_COUNT - worn.size,
+        plus: [...worn.values()].reduce((sum, slot) => sum + slot.plus, 0),
       })
     }
   }
@@ -467,11 +529,14 @@ export function runScenario(s: Scenario, opts: { players: number; seed: number }
       legendary: Math.round(mean(at.map((c) => c.legendary)) * 10) / 10,
       epic: Math.round(mean(at.map((c) => c.epic)) * 10) / 10,
       emptySlots: Math.round(mean(at.map((c) => c.emptySlots)) * 10) / 10,
+      plus: Math.round(mean(at.map((c) => c.plus)) * 10) / 10,
     })
   }
   const goldIn = mean(runs.map((r) => r.goldIn))
   const spentShop = mean(runs.map((r) => r.spentShop))
   const spentRepair = mean(runs.map((r) => r.spentRepair))
+  const spentUpgrade = mean(runs.map((r) => r.spentUpgrade))
+  const spentMove = mean(runs.map((r) => r.spentMove))
   const full = runs.flatMap((r) => (r.fullLegendaryDay === null ? [] : [r.fullLegendaryDay]))
   const kitAtLevel: ScenarioResult['kitAtLevel'] = {}
   for (let l = 1; l <= PRESTIGE.MAX_LEVEL; l++) {
@@ -486,7 +551,10 @@ export function runScenario(s: Scenario, opts: { players: number; seed: number }
     goldIn: Math.round(goldIn),
     spentShop: Math.round(spentShop),
     spentRepair: Math.round(spentRepair),
-    sinkRatio: goldIn > 0 ? (spentShop + spentRepair) / goldIn : 0,
+    spentUpgrade: Math.round(spentUpgrade),
+    spentMove: Math.round(spentMove),
+    plusLost: Math.round(mean(runs.map((r) => r.plusLost)) * 10) / 10,
+    sinkRatio: goldIn > 0 ? (spentShop + spentRepair + spentUpgrade + spentMove) / goldIn : 0,
     lateItemDropsPerDay: mean(runs.map((r) => r.lateItemDrops)) / Math.min(30, s.days),
     fullLegendaryDay: full.length * 2 >= runs.length ? Math.round(mean(full)) : null,
     kitAtLevel,
@@ -540,6 +608,26 @@ function printTypes(players: number, seed: number): void {
   }
 }
 
+/** `--upgrades`: what the anvil takes when players use it, and what moving the upgrade changes. */
+function printUpgrades(players: number, seed: number, days: number): void {
+  console.log('| Player | Rules | Purse d30 | Purse d90 | Shop | Repair | Anvil | Moves | All sinks | Levels worn d30 / d90 | Levels lost |\n|---|---|---|---|---|---|---|---|---|---|---|')
+  for (const [name, fightsPerDay, winRate] of [['casual', 8, 0.6], ['regular', 14, 0.7], ['hardcore', BASELINE.fightsPerDay, 0.75]] as const) {
+    const base: Scenario = { ...BASELINE, fightsPerDay, winRate, days }
+    for (const scenario of [
+      { ...base, name: 'never upgrades' },
+      { ...base, name: 'to +5, upgrade dies with the piece', upgradeTo: 5 },
+      { ...base, name: 'to +5, upgrade moves', upgradeTo: 5, upgradeCarries: true },
+      { ...base, name: 'to +8, upgrade moves', upgradeTo: 8, upgradeCarries: true },
+      { ...base, name: 'to +10, upgrade moves', upgradeTo: 10, upgradeCarries: true },
+    ] satisfies Scenario[]) {
+      const r = runScenario(scenario, { players, seed })
+      const share = (x: number): string => `${r.goldIn > 0 ? Math.round((100 * x) / r.goldIn) : 0}%`
+      const at = (day: number): Checkpoint | undefined => r.checkpoints.find((c) => c.day === day)
+      console.log(`| ${name} | ${scenario.name} | ${at(30)?.wallet ?? '-'} | ${at(90)?.wallet ?? '-'} | ${share(r.spentShop)} | ${share(r.spentRepair)} | ${share(r.spentUpgrade)} | ${share(r.spentMove)} | ${Math.round(r.sinkRatio * 100)}% | ${at(30)?.plus ?? '-'} / ${at(90)?.plus ?? '-'} | ${r.plusLost} |`)
+    }
+  }
+}
+
 function main(): void {
   const players = argNumber('--players', 200)
   const seed = argNumber('--seed', 20261218)
@@ -547,6 +635,7 @@ function main(): void {
   const winRate = argNumber('--wr', BASELINE.winRate)
   if (process.argv.includes('--kit')) return printKits(players, seed, days)
   if (process.argv.includes('--types')) return printTypes(players, seed)
+  if (process.argv.includes('--upgrades')) return printUpgrades(players, seed, days)
   // The rules before 2026-12-18, kept as what-ifs: legendary gear at a third of
   // today's shop price, and repairs at epic x2 / legendary x3.
   const oldRepair: Record<Rarity, number> = { ...SIM_REPAIR_RARITY_MULTIPLIERS, epic: 2, legendary: 3 }

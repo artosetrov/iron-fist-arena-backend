@@ -225,7 +225,7 @@ final class DiceBattleViewModel {
     /// show only once the cards land on them.
     var portraitsLanded = true
     /// The end of the fight on stage: the loser's card flies to the centre and
-    /// shatters, the banner drops; the result screen opens after it.
+    /// shatters, the emblem of a won or a lost fight plays; the result screen opens after it.
     struct Finale: Equatable {
         let won: Bool
         let loser: DuelSide
@@ -2677,21 +2677,25 @@ final class DiceBattleViewModel {
             // On the table the emblem has its own horn; two fanfares would fight.
             if lairDuel { SFXManager.shared.play(.battleVictory) }
         }
-        else { HapticManager.defeat(); SFXManager.shared.play(.battleDefeat) }
+        else {
+            HapticManager.defeat()
+            if !endsUnderKnell { SFXManager.shared.play(.battleDefeat) }
+        }
 
         // Latency pass (2026-10-15): the server settles the match WHILE the
         // 1.6 s ending card plays. These used to run one after the other
         // (card, then the round trip), so the result screen came 1.6 s +
         // RTT after the KO; now it comes after max(1.6 s, RTT).
         // With no in-fight end card (it duplicated the result screen) the
-        // pause is the finale: the loser's card shatters, the banner drops (Art,
-        // 2026-12-20: "so the win or the loss is really felt"). A boss falls the
-        // same way, in his pit. A win ends under the emblem (Art, 2026-12-26).
+        // pause is the finale: the loser's card shatters (Art, 2026-12-20: "so the
+        // win or the loss is really felt"). A boss falls the same way, in his pit.
+        // A win ends under the emblem (Art, 2026-12-26), a loss under its own and
+        // in the coffin (Art, 2026-12-31).
         // Before that he has his say, if the winner has not had his (`HeroShouter`).
         cries = [:]
         finale = Finale(won: won, loser: won ? .enemy : .player, lastWords: words)
         stands?.celebrate(won ? .player : .enemy)
-        let endingCard: Duration = (won && !lairDuel ? Self.victoryDuration : Self.finaleDuration)
+        let endingCard: Duration = (lairDuel ? Self.finaleDuration : Self.emblemDuration)
             + .seconds(DuelFinaleOverlay.wait(for: words))
 
         // Dungeon Rush: the rush route settles the room (rewards, HP%, next
@@ -2822,11 +2826,19 @@ final class DiceBattleViewModel {
     /// Arena fights (pvp / bot) settle behind the result screen.
     var settlesInBackground: Bool { opponentType == .pvp || opponentType == .bot }
 
-    /// How long the finale holds the screen before the result opens.
+    /// How long the end of a fight in a guardian's lair holds the screen before the
+    /// result opens (`LairScene`).
     static let finaleDuration: Duration = .seconds(4.4)
-    /// The same for a win on the table: the emblem's last die lands at 3.7 s, and
-    /// its numbers want a moment to be read (`VictoryEmblem`).
-    static let victoryDuration: Duration = .seconds(5.9)
+    /// The same on the table, where a fight ends under an emblem. Won: its last die
+    /// lands at 3.7 s, and its numbers want a moment to be read (`VictoryEmblem`).
+    /// Lost: the last nail goes in at 5.7 s and it is dark by the end (`DefeatEmblem`).
+    static let emblemDuration: Duration = .seconds(5.9)
+
+    /// A lost fight on the table ends under the defeat emblem, whose knell is its
+    /// sound (`defeat_knell`). `battle_defeat` stays where no emblem plays, and under
+    /// Reduce Motion, where the emblem stands still and its lid and nails would
+    /// knock at nothing.
+    private var endsUnderKnell: Bool { !lairDuel && !reduceMotion }
 
     /// Leaving is offered only in arena duels while the fight runs.
     var canForfeit: Bool {
@@ -2881,7 +2893,7 @@ final class DiceBattleViewModel {
             self.finale = Finale(won: false, loser: .player, forfeited: true)
             self.stands?.celebrate(.enemy)
             HapticManager.defeat()
-            SFXManager.shared.play(.battleDefeat)
+            if !self.endsUnderKnell { SFXManager.shared.play(.battleDefeat) }
 
             var provisional = self.provisionalCombatData(won: false, winnerId: self.defenderCharacterId)
             provisional = provisional.withForfeit(ratingChange: ratingChange, before: ratingBefore, after: ratingAfter)
@@ -2890,7 +2902,7 @@ final class DiceBattleViewModel {
             self.appState.combatSettlingMatchId = nil
             self.appState.combatResult = provisional
             self.appState.combatData = provisional
-            try? await Task.sleep(for: Self.finaleDuration)
+            try? await Task.sleep(for: self.lairDuel ? Self.finaleDuration : Self.emblemDuration)
             await CharacterService(appState: self.appState).loadCharacter()
             self.phase = .finished(winnerId: self.defenderCharacterId)
         }

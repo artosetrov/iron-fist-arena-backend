@@ -688,6 +688,20 @@ final class AudioManager {
         playSting("victory-fanfare.mp3")
     }
 
+    // MARK: - One loss, one knell
+
+    /// When the defeat emblem last sounded its knell (`DuelFinaleOverlay`).
+    private var defeatKnellAt: Date?
+
+    /// The emblem's knell is the sound of a lost fight on the table. Say so as it starts.
+    func defeatKnellSounded() { defeatKnellAt = Date() }
+
+    /// True while the loss the knell was for is still on screen: the card that opens
+    /// after the coffin's lid says nothing over it. The same rule as for a win.
+    var defeatHasJustSounded: Bool {
+        defeatKnellAt.map { Date().timeIntervalSince($0) < Self.victoryHornReach } ?? false
+    }
+
     /// Fades the running sting out and lets the track back up.
     func stopSting(fade: TimeInterval = 0.6) {
         guard let player = stingPlayer else { return }

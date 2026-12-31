@@ -115,6 +115,12 @@ struct WorldPreviewView: View {
             stage.fly(.init(center: lantern.point, zoom: 1, duration: 0, cardHeight: 0))
             await stop("quest place in sight")
         }
+        if let catacombs = WorldMap.place(for: "desecrated_catacombs") {
+            stage.fly(.init(center: catacombs.foot, zoom: 1, duration: 0, cardHeight: 0))
+            await stop("quest dungeon in sight")
+        }
+        stage.fly(.init(center: CGPoint(x: 750, y: 0), zoom: 1, duration: 0, cardHeight: 0))
+        await stop("quests in the gate")
 
         stage.showAll(duration: 0)
         await stop("quests from afar")

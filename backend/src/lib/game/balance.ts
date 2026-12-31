@@ -879,6 +879,22 @@ export function upgradeCost(plusLevel: number): number {
   return Math.round(UPGRADE_COSTS.BASE * Math.pow(plusLevel, UPGRADE_COSTS.EXPONENT));
 }
 
+/** The part of the levels' own price that moving them to another item costs. */
+export const UPGRADE_MOVE_SHARE = 0.25;
+
+/**
+ * Gold to carry `levels` upgrade levels over to another item of the same slot:
+ * a share of what those levels cost at the anvil, luck not counted. The levels
+ * swap, so nothing is lost: gear changes every few levels of the hero, and an
+ * upgrade that dies with the item is an upgrade nobody buys (four days of the
+ * wallet ledger, 2026-12-31: 1,694 gold of 75,000 went into upgrades).
+ */
+export function upgradeMoveCost(levelCosts: readonly number[], levels: number, share: number): number {
+  let spent = 0
+  for (let i = 0; i < levels && i < levelCosts.length; i++) spent += levelCosts[i]
+  return Math.max(0, Math.round(spent * share))
+}
+
 // --- Active Skills ---
 export const SKILLS = {
   MAX_EQUIPPED_SLOTS: 4,

@@ -34,6 +34,7 @@ import {
   getUpgradeCost,
   getUpgradeProtectionCost,
   getUpgradeDowngradeThreshold,
+  getUpgradeMoveShare,
   REPAIR_GOLD_PER_POINT,
   REPAIR_RARITY_MULTIPLIERS,
 } from '@/lib/game/item-balance'
@@ -326,11 +327,12 @@ export async function GET(req: NextRequest) {
     const upgradeStatBonus = await getUpgradeStatBonus()
     // Prices the client shows on the upgrade / repair buttons. It used to
     // compute its own (lower) numbers; these are the ones the routes charge.
-    const [upgradeCosts, upgradeProtectionGems, upgradeDowngradeFrom, staminaPotions] = await Promise.all([
+    const [upgradeCosts, upgradeProtectionGems, upgradeDowngradeFrom, staminaPotions, upgradeMoveShare] = await Promise.all([
       Promise.all(upgradeChancesConfig.map((_: number, level: number) => getUpgradeCost(level))),
       getUpgradeProtectionCost(),
       getUpgradeDowngradeThreshold(),
       getStaminaPotionDRConfig(),
+      getUpgradeMoveShare(),
     ])
 
     const config = {
@@ -350,6 +352,9 @@ export async function GET(req: NextRequest) {
       // Protection only matters from this level up (failure there loses a level).
       upgradeProtectionGems,
       upgradeDowngradeFrom,
+      // Moving levels to another item costs this share of their upgradeCosts
+      // (/shop/upgrade/move).
+      upgradeMoveShare,
       repairGoldPerPoint: REPAIR_GOLD_PER_POINT,
       repairRarityMultipliers: REPAIR_RARITY_MULTIPLIERS,
       maxLevel: prestigeConfig.MAX_LEVEL,

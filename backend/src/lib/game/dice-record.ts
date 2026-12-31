@@ -26,6 +26,22 @@ export interface DiceStoredRound {
   dice: unknown
 }
 
+/** How a settled dice fight stood, for the `fight_end` event; nulls where the row holds no dice. */
+export function fightEndFigures(actives: unknown, choices: unknown): {
+  rounds: number; actions: number
+  hpLeft: number | null; hpMax: number | null; foeHpLeft: number | null; foeHpMax: number | null
+} {
+  const dice = (actives as { dice?: { p?: { hp?: number; maxHp?: number }; o?: { hp?: number; maxHp?: number } } } | null)?.dice
+  const rounds = Array.isArray(choices) ? (choices as Array<{ dice?: { player_action?: unknown } } | null>) : []
+  const whole = (n: unknown): number | null => (typeof n === 'number' && Number.isFinite(n) ? Math.round(n) : null)
+  return {
+    rounds: rounds.length,
+    actions: rounds.filter((r) => r?.dice?.player_action != null).length,
+    hpLeft: whole(dice?.p?.hp), hpMax: whole(dice?.p?.maxHp),
+    foeHpLeft: whole(dice?.o?.hp), foeHpMax: whole(dice?.o?.maxHp),
+  }
+}
+
 /**
  * One fought round as /pvp/match/complete reads it. `final` is what the four
  * dice showed when the blows fell, after both sides' changes.

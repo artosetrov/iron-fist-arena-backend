@@ -280,6 +280,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /shop/buy-gold | Yes | Exchange gems for gold |
 | POST | /shop/buy-consumable | Yes | Buy potion. `expected_cost` = the total the app showed; 409 `PRICE_CHANGED` and nothing taken if the server's is another. Without it the flat price is charged |
 | POST | /shop/upgrade | Yes | Upgrade equipment one level. 409 when the item has another level by now, 404 when it is no longer his |
+| POST | /shop/upgrade/move | Yes | `{character_id, from_inventory_id, to_inventory_id, expected_cost?}`: the two pieces swap upgrade levels for gold. 400 different slot / nothing to move / no gold, 409 when the price is not the one shown |
 | POST | /shop/repair | Yes | Restore durability |
 
 ## Skills
@@ -469,6 +470,7 @@ What skargath.com asks from the browser. CORS opens `/auth/login` and this to th
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
 | GET | /social/messages | Yes | Conversation list, without letters once sent to the arena's bots |
+| GET | /social/messages?with=:id | Yes | One conversation: the last 50 letters, oldest first, and `fights`, the last 20 finished fights between the two as the reader sees them (`outcome` won / lost / draw, `kind` ranked / revenge / challenge / friendly, `mine` = the reader opened it, `ratingChange`, `gold` = the reader's own pay or null, `playedAt`). The Crossroads' fights are not told. `lib/game/thread-fights.ts` |
 | POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |
 | POST | /social/status | Yes | Get friendship status between two characters |
