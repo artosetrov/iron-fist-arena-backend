@@ -40,6 +40,26 @@ Things the bench showed about Prisma here:
 - `NetTrace` (same file): `[net] POST /api/pvp/dice/resolve 200 in 187 ms, 3.1 KB`, one line and one signpost (category `net`) per request. Debug level: Xcode shows it, Console shows it when streaming the device.
 - The launch never ends before `minimumBootDuration` (2.6 s, `HexboundApp.swift`): the title's intro. On a good network that floor, not the loading, is the launch time.
 
-## 4. Not covered by anything automatic
+## 4. The battle bench
+
+`BattleBenchView` (Debug) fights whole duels by itself: the real screen, the real model and the real requests, answered by fights the server's own engine has fought (`backend/scripts/battle-bench-fights.ts`). It throws, spends the Focus, presses FIGHT, watches the finale, and starts the next one.
+
+- **In CI**: workflow **Battle bench** (`.github/workflows/battle-bench.yml`). By hand, with the branch to compare with, or by a push to a branch `perf/battle-…`, which is compared with `perf/battle-base`. Both states fight on one Mac, in turns. `[soak]` in the commit's message adds a hundred fights in a row.
+- **On a Mac**: `Hexbound/scripts/battle_bench.py <app> <fights.json> <folder> <name>`, then `battle_bench_report.py <run.jsonl> …` puts the runs side by side.
+- **On a phone**: from Xcode, with `BATTLE_BENCH=10` in the scheme and the recorded fights as `battle-bench-fights.json` in the `NPC` folder. The numbers come to the console and to the screen. Only here are frame rate, heat and the GPU's own time real; Instruments (Metal System Trace, Animation Hitches) can record the same run.
+
+What it tells, by part of a fight (opening, throwing, choice, clash, finale): the gaps between frames, the main thread's own processor time in a frame, the time of all threads, from a press to the picture that answers it, from the call of a sound to its start, memory after each fight and who has not left with it. `BENCH_STALLS=1` names who held the main thread in the late frames, `BENCH_CENSUS=1` counts what the GPU is asked for, `BENCH_SAMPLE=1` keeps the whole call tree.
+
+Reading it:
+- The simulator of a CI Mac has a very slow GPU: a fight runs at some six frames a second there. That makes it a good judge of what is dear to draw and no judge of a phone's frame rate.
+- The main thread's processor time does not depend on who else is on the Mac. Milliseconds of an M1 are close to an A15's; an A12 needs about twice as long.
+
+What it has shown (2026-12-31):
+- Setting `roughness` or `metallic` of a `PhysicallyBasedMaterial` goes over the whole shader, about a millisecond each. Keep the material and change only what changes.
+- A `Canvas` keeps only so many pictures on the GPU. Fifty different ones in a frame are loaded anew in every frame, on the main thread: put them on a `PictureSheet`.
+- A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
+- A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
+
+## 5. Not covered by anything automatic
 
 Frame rate, memory, heat and battery on a phone; Instruments (Time Profiler, Allocations, Leaks, Metal System Trace); sessions of 30 minutes and longer. These need a device and a person.

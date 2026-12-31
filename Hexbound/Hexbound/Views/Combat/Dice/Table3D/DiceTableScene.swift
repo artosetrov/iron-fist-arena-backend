@@ -1707,9 +1707,17 @@ private final class DieEntity {
         applyMaterial(geo, glow: glows[geo])
     }
 
+    /// A face without its picture: thirty of them are made for every match.
+    private static let bare: PhysicallyBasedMaterial = {
+        var m = PhysicallyBasedMaterial()
+        m.roughness = .init(floatLiteral: 0.5)
+        m.metallic = .init(floatLiteral: 0.2)
+        return m
+    }()
+
     private func atRest(_ geo: Int) -> PhysicallyBasedMaterial {
         if let made = materials[geo] { return made }
-        var m = PhysicallyBasedMaterial()
+        var m = Self.bare
         if let tex = textures[geo] {
             m.baseColor = .init(tint: .white, texture: .init(tex))
             // Always lit, so it is seen in the air and in the hand too.
@@ -1718,8 +1726,6 @@ private final class DieEntity {
         } else {
             m.baseColor = .init(tint: look.skin.bodyColor(kind))
         }
-        m.roughness = .init(floatLiteral: 0.5)
-        m.metallic = .init(floatLiteral: 0.2)
         materials[geo] = m
         return m
     }
