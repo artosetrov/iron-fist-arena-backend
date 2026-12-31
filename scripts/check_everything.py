@@ -51,6 +51,7 @@ class Check:
     gate: bool = True                # False: reported, never fails the run
     timeout: int = 600
     env: dict[str, str] = field(default_factory=dict)
+    tell: str | None = None          # the line of the output worth showing (a regex); else the last one
 
 
 def conflict_markers():
@@ -141,20 +142,24 @@ CHECKS: list[Check] = [
 
     # ── The server (after `npm ci` and `npx prisma generate` in backend/) ──
     Check('server-tests', 'the server does what its tests say: fights, rewards, purchases, limits',
-          ['npx', 'vitest', 'run'], cwd='backend', group='backend', needs=['npx'], timeout=1800),
+          ['npx', 'vitest', 'run'], cwd='backend', group='backend', needs=['npx'], timeout=1800, tell=r'^Tests\s'),
     Check('balance-docs', 'the balance doc says what the code says',
           ['npm', 'run', '--silent', 'docs:balance:check'], cwd='backend', group='backend', needs=['npm']),
     Check('admin-numbers', "the admin panel shows the game's current numbers",
           ['npm', 'run', '--silent', 'admin:defaults:check'], cwd='backend', group='backend', needs=['npm']),
     Check('live-duels', 'twenty thousand live duels end, and end the same for both players',
           ['npx', 'vitest', 'run', 'tests/lab/live-soak.test.ts'], cwd='backend', group='backend',
-          needs=['npx'], timeout=1800, env={'LIVE_SOAK': '20000'}),
-    Check('bosses', 'the boss tables can be drawn: every boss fights every build',
+          needs=['npx'], timeout=1800, env={'LIVE_SOAK': '20000'}, tell=r'^Tests\s'),
+    # The two labs only print tables, they judge nothing: here they are run short, to see that
+    # thousands of fights still go through the real engine without an error. For the numbers
+    # themselves: `npm run sim:bosses`, `npm run sim:courage` (ten minutes, and long enough at
+    # full length to make vitest give up on its own worker).
+    Check('bosses', 'every boss still fights every build to the end',
           ['npx', 'vitest', 'run', 'tests/lab/boss-lab.test.ts'], cwd='backend', group='backend',
-          needs=['npx'], timeout=1800, env={'BOSS_LAB': '1'}),
-    Check('courage', 'the Courage tables can be drawn',
+          needs=['npx'], timeout=1800, env={'BOSS_LAB': '1', 'BOSS_LAB_N': '500'}, tell=r'^Tests\s'),
+    Check('courage', 'a weaker hero still fights a stronger one to the end, with Courage and without',
           ['npx', 'vitest', 'run', 'tests/lab/courage-lab.test.ts'], cwd='backend', group='backend',
-          needs=['npx'], timeout=1800, env={'COURAGE_LAB': '1'}),
+          needs=['npx'], timeout=1800, env={'COURAGE_LAB': '1', 'COURAGE_FIGHTS': '10'}, tell=r'^Tests\s'),
     Check('server-build', 'the server builds as Vercel builds it',
           ['npx', 'next', 'build'], cwd='backend', group='backend', needs=['npx'], timeout=1800),
 
@@ -195,9 +200,13 @@ def missing(check: Check) -> str | None:
     return None
 
 
-def last_line(text: str) -> str:
+def last_line(text: str, tell: str | None = None) -> str:
     lines = [re.sub(r'\x1b\[[0-9;]*m', '', l).strip() for l in text.splitlines()]
-    lines = [l for l in lines if l and not set(l) <= set('=-─ ')]
+    lines = [l for l in lines if l and not set(l) <= set('=-─⎯ ')]
+    if tell:
+        told = [l for l in lines if re.search(tell, l)]
+        if told:
+            return re.sub(r'\s+', ' ', told[-1])[:140]
     return lines[-1][:140] if lines else ''
 
 
@@ -218,7 +227,7 @@ def run(check: Check) -> tuple[str, str, float, str]:
             done = subprocess.run(check.cmd, cwd=ROOT / check.cwd, capture_output=True, text=True,
                                   timeout=check.timeout, env={**os.environ, **check.env})
             ok, out = done.returncode == 0, (done.stdout or '') + (done.stderr or '')
-            line = last_line(out) or ('ok' if ok else f'exit code {done.returncode}')
+            line = last_line(done.stdout or out, check.tell) or ('ok' if ok else f'exit code {done.returncode}')
         except subprocess.TimeoutExpired as late:
             ok, line = False, f'no answer in {check.timeout} s'
             out = ((late.stdout or b'').decode(errors='ignore') if isinstance(late.stdout, bytes) else (late.stdout or ''))

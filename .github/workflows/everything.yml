@@ -117,13 +117,15 @@ jobs:
       - name: Thirty routes and one whole duel
         run: |
           PERF_OUT=whole.json PERF_DATABASE_URL="$DATABASE_URL?connection_limit=5" \
-            npx vitest run --config vitest.perf.config.ts > whole.log 2>&1 || { tail -n 80 whole.log; exit 1; }
-          grep -a "\[perf\]" whole.log | head -60 || true
+            npx vitest run --config vitest.perf.config.ts > whole.log 2>&1 || { tail -n 120 whole.log; exit 1; }
+          # The table of routes and the test count: proof that it ran, not only that it did not fail.
+          sed 's/\x1b\[[0-9;]*m//g' whole.log | grep -a -E "^ *(GET|POST|PUT|PATCH|DELETE) |\[perf\]|Test Files|Tests " | head -90 | tee routes.txt
+          grep -a -q -E "Tests +[1-9][0-9]* passed" routes.txt || { echo "::error::no test of the suite ran"; exit 1; }
           {
             echo '### A whole fight on a real database'
             echo
             echo '```'
-            grep -a "\[perf\]" whole.log | head -60
+            cat routes.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
