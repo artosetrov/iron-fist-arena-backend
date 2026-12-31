@@ -41,15 +41,15 @@ struct CartRideTerms: Codable, Equatable {
             let percent = odd.percent.formatted(.number.precision(.fractionLength(0...1)))
             return "\(name(of: odd.tier)): \(percent)%"
         }
-        let promise = "A secret wall hides in \(wallChancePercent)% of rides. Without gear before it, chest \(chestPity) always holds rare gear or better."
+        let promise = tr("A secret wall hides in \(wallChancePercent)% of rides. Without gear before it, chest \(chestPity) always holds rare gear or better.", "Тайная стена прячется в \(wallChancePercent)% заездов. Если до него вещей не было, в сундуке №\(chestPity) всегда редкая вещь или лучше.")
         return lines.joined(separator: "\n") + "\n\n" + promise
     }
 
     private func name(of tier: String) -> String {
         switch tier {
-        case "gold": return "Gold, \(chestGoldMin)–\(chestGoldMax)"
-        case "potion": return "Small stamina potion"
-        default: return "\(tier.capitalized) gear"
+        case "gold": return tr("Gold, \(chestGoldMin)–\(chestGoldMax)", "Золото, \(chestGoldMin)–\(chestGoldMax)")
+        case "potion": return tr("Small stamina potion", "Малое зелье выносливости")
+        default: return tr("\(tier.capitalized) gear", "\(tier.capitalized.tr) вещь")
         }
     }
 }

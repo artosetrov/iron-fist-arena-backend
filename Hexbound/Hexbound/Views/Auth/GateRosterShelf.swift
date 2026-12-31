@@ -88,7 +88,7 @@ struct GateRosterShelf: View {
                 Button { onSelect(forgeID) } label: {
                     GateRosterSlot(
                         piece: Character.plainFigurine,
-                        caption: "New Hero",
+                        caption: tr("New Hero", "Новый герой"),
                         level: nil,
                         isChosen: chosen,
                         isForge: true,

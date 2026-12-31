@@ -56,14 +56,14 @@ struct DescentDetailView: View {
         switch vm.phase {
         case .loading:
             VStack(spacing: 0) {
-                DescentPlainHeader(title: "Dungeon Rush")
+                DescentPlainHeader(title: tr("Dungeon Rush", "Спуск"))
                 Spacer()
                 HexPulseLoader(.standard)
                 Spacer()
             }
         case .failed:
             VStack(spacing: 0) {
-                DescentPlainHeader(title: "Dungeon Rush")
+                DescentPlainHeader(title: tr("Dungeon Rush", "Спуск"))
                 ErrorStateView.loadFailed {
                     Task { await vm.load() }
                 }
@@ -253,11 +253,11 @@ private struct DescentIntroView: View {
     private var panel: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             VStack(spacing: LayoutConstants.space2XS) {
-                Text("Dungeon Rush")
+                Text(tr("Dungeon Rush", "Спуск"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text("The Descent")
+                Text(tr("The Descent", "Спуск"))
                     .font(DarkFantasyTheme.bossNameHero)
                     .tracking(0.5)
                     .foregroundStyle(LinearGradient(
@@ -268,7 +268,7 @@ private struct DescentIntroView: View {
                     .minimumScaleFactor(0.7)
                     .shadow(color: DarkFantasyTheme.goldGlow, radius: 16)
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 6, y: 3)
-                Text("Three depths. Three guardians. Whatever you carry, you can lose.")
+                Text(tr("Three depths. Three guardians. Whatever you carry, you can lose.", "Три глубины. Три стража. Всё, что несёшь, можно потерять."))
                     .font(DarkFantasyTheme.tale)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -281,7 +281,7 @@ private struct DescentIntroView: View {
                 Task { await vm.start() }
             } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text(isFree ? "Descend for free" : "Descend")
+                    Text(isFree ? tr("Descend for free", "Спуститься бесплатно") : tr("Descend", "Спуститься"))
                     if !isFree {
                         Image("icon-stamina")
                             .resizable()
@@ -296,7 +296,7 @@ private struct DescentIntroView: View {
             .accessibilityLabel(isFree ? "Descend, this time for free" : "Descend, costs \(vm.staminaCost) stamina")
 
             HStack {
-                Text("Stamina \(stamina) / \(maxStamina)")
+                Text(tr("Stamina \(stamina) / \(maxStamina)", "Выносливость \(stamina) / \(maxStamina)"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(canAfford ? DarkFantasyTheme.textTertiaryAA : DarkFantasyTheme.textDanger)
@@ -305,7 +305,7 @@ private struct DescentIntroView: View {
                     SFXManager.shared.play(.uiOpen)
                     showRules = true
                 } label: {
-                    Text("How it works")
+                    Text(tr("How it works", "Как это работает"))
                         .font(DarkFantasyTheme.buttonLabelCompact)
                         .tracking(0.5)
                         .underline()
@@ -400,7 +400,7 @@ private struct DescentRulesSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("How the Descent Works")
+                    Text(tr("How the Descent Works", "Как устроен Спуск"))
                         .font(DarkFantasyTheme.section)
                         .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -417,22 +417,22 @@ private struct DescentRulesSheet: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: LayoutConstants.spaceMS) {
                         DescentInfoPlate(
-                            title: "Pick your path",
-                            text: "Listen at every fork. Light a torch to see what waits in the dark.",
+                            title: tr("Pick your path", "Выбирай путь"),
+                            text: tr("Listen at every fork. Light a torch to see what waits in the dark.", "Слушай на каждой развилке. Зажги факел, и увидишь, что ждёт в темноте."),
                             accent: DarkFantasyTheme.glowWarm
                         ) {
                             DescentRowIcon(asset: "rush2-icon-torch", size: 40)
                         }
                         DescentInfoPlate(
-                            title: "Potions on your belt",
-                            text: "Tap the flask any time, even mid-fight.",
+                            title: tr("Potions on your belt", "Зелья на поясе"),
+                            text: tr("Tap the flask any time, even mid-fight.", "Жми на флягу когда угодно, хоть посреди боя."),
                             accent: DarkFantasyTheme.danger
                         ) {
                             DescentRowIcon(asset: "rush2-icon-potion", size: 40)
                         }
                         DescentInfoPlate(
-                            title: "Your bag is at risk",
-                            text: "Fall, and you lose {-half your bag-}. Stash it at a campfire to keep it all, or {+climb out+} after a guardian.",
+                            title: tr("Your bag is at risk", "Сумка под риском"),
+                            text: tr("Fall, and you lose {-half your bag-}. Stash it at a campfire to keep it all, or {+climb out+} after a guardian.", "Упадёшь, и потеряешь {-половину сумки-}. Спрячь её у костра, чтобы сохранить всё, или {+вылезай+} после стража."),
                             accent: DarkFantasyTheme.glowTreasure
                         ) {
                             DescentRowIcon(asset: "rush2-icon-goldpouch", size: 40)
@@ -440,7 +440,7 @@ private struct DescentRulesSheet: View {
                     }
                     .padding(.vertical, LayoutConstants.spaceXS)
                 }
-                Button("Got it", action: onClose)
+                Button(tr("Got it", "Понятно"), action: onClose)
                     .buttonStyle(.primary)
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
@@ -702,13 +702,13 @@ private struct DescentRunSheets: ViewModifier {
         }
         .animation(.easeInOut(duration: DescentWalk.lead), value: vm.walk == nil)
         .forgedDialog(
-            "Abandon the Descent?",
+            tr("Abandon the Descent?", "Бросить Спуск?"),
             isPresented: $vm.showAbandonConfirm,
             medal: .skull,
-            message: "You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.",
+            message: tr("You climb out, but half of your bag stays in the dark. Stashed loot and experience are safe.", "Ты вылезешь, но половина сумки останется в темноте. Спрятанное и опыт в безопасности."),
             actions: [
-                ForgedDialogAction(title: "Abandon", role: .destructive) { vm.confirmAbandon() },
-                .cancel("Keep Going"),
+                ForgedDialogAction(title: tr("Abandon", "Бросить"), role: .destructive) { vm.confirmAbandon() },
+                .cancel(tr("Keep Going", "Идти дальше")),
             ]
         )
     }

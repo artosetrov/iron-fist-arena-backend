@@ -47,7 +47,7 @@ struct LootDetailView: View {
 
         return BattleResultConfig(
             isVictory: true,
-            title: lootItems.isEmpty ? "NO LOOT" : "LOOT FOUND!",
+            title: lootItems.isEmpty ? tr("NO LOOT", "ДОБЫЧИ НЕТ") : tr("LOOT FOUND!", "ЕСТЬ ДОБЫЧА!"),
             subtitle: nil,
             illustrationImage: lootItems.isEmpty ? nil : "result-loot-found",
             goldReward: nil,
@@ -63,7 +63,7 @@ struct LootDetailView: View {
                 }
             },
             buttons: [
-                ResultButton(title: "Take All", icon: nil, style: .primary) {
+                ResultButton(title: tr("Take All", "Забрать всё"), icon: nil, style: .primary) {
                     goBack()
                 }
             ],

@@ -682,7 +682,7 @@ final class CombatEngine {
     private func calculateSkillDamage(skill: CombatSkill, attacker: FighterStats) -> (rawDamage: Double, damageType: String, skillName: String) {
         let dmgBase = skill.damageBase ?? 0
         let dmgType = skill.damageType ?? "physical"
-        let name = skill.name ?? "Skill"
+        let name = skill.name ?? tr("Skill", "Приём")
 
         var total = dmgBase
         for (stat, multiplier) in skill.damageScaling {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LoadingOverlay: View {
-    var message: String = "LOADING"
+    var message: String = tr("LOADING", "ЗАГРУЗКА")
     @State private var animatePulse = false
 
     var body: some View {

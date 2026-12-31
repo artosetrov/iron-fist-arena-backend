@@ -184,7 +184,7 @@ struct CineBossTags: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Text(boss.isRealBoss ? "BOSS" : "SPARRING")
+            Text(boss.isRealBoss ? tr("BOSS", "БОСС") : tr("SPARRING", "СПАРРИНГ"))
                 .font(DarkFantasyTheme.diceRibbon)
                 .tracking(2)
                 .foregroundStyle(ForgedPlateFamily.crimson.ink)
@@ -194,10 +194,10 @@ struct CineBossTags: View {
                 .background(ForgedPlate(family: .crimson))
                 .fixedSize()
             if let stage {
-                ForgedTag(text: "STAGE \(stage)", ink: DarkFantasyTheme.gold, height: 30)
+                ForgedTag(text: tr("STAGE \(stage)", "ЭТАП \(stage)"), ink: DarkFantasyTheme.gold, height: 30)
             }
-            ForgedTag(text: "LV \(boss.level)", ink: DarkFantasyTheme.gold, height: 30)
-            ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
+            ForgedTag(text: tr("LV \(boss.level)", "УР \(boss.level)"), ink: DarkFantasyTheme.gold, height: 30)
+            ForgedTag(text: tr("\(boss.hp) HP", "\(boss.hp) ХП"), ink: DarkFantasyTheme.diceSheetHitText, height: 30)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(boss.isRealBoss ? "Boss" : "Sparring"), level \(boss.level), \(boss.hp) HP"))

@@ -61,11 +61,11 @@ struct DungeonVictoryView: View {
     private var stars: [StarCondition] {
         let hp = vm.hpFractionAfterBattle ?? 1.0
         return [
-            StarCondition(label: "Win", earned: true, spoken: "Win the fight: earned"),
-            StarCondition(label: "50%+ HP", earned: hp >= 0.5,
-                          spoken: "Keep half your HP: \(hp >= 0.5 ? "earned" : "missed")"),
-            StarCondition(label: "75%+ HP", earned: hp >= 0.75,
-                          spoken: "Keep three quarters of your HP: \(hp >= 0.75 ? "earned" : "missed")")
+            StarCondition(label: tr("Win", "Победа"), earned: true, spoken: tr("Win the fight: earned", "Победа в бою: получено")),
+            StarCondition(label: tr("50%+ HP", "50%+ здоровья"), earned: hp >= 0.5,
+                          spoken: tr("Keep half your HP: \(hp >= 0.5 ? "earned" : "missed")", "Сохранить половину здоровья: \(hp >= 0.5 ? "получено" : "мимо")")),
+            StarCondition(label: tr("75%+ HP", "75%+ здоровья"), earned: hp >= 0.75,
+                          spoken: tr("Keep three quarters of your HP: \(hp >= 0.75 ? "earned" : "missed")", "Сохранить три четверти здоровья: \(hp >= 0.75 ? "получено" : "мимо")"))
         ]
     }
 
@@ -294,8 +294,8 @@ struct DungeonVictoryView: View {
     }
 
     private var verdict: String {
-        if vm.isDungeonComplete { return isTraining ? "Training complete!" : "Dungeon cleared!" }
-        return defeatedBoss.map { "\($0.name) slain" } ?? "Victory!"
+        if vm.isDungeonComplete { return isTraining ? tr("Training complete!", "Обучение пройдено!") : tr("Dungeon cleared!", "Подземелье пройдено!") }
+        return defeatedBoss.map { tr("\($0.name) slain", "\($0.name.tr): убит") } ?? tr("Victory!", "Победа!")
     }
 
     /// Name, kind, and what the piece changes.
@@ -310,7 +310,7 @@ struct DungeonVictoryView: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Text(isGone(drop) ? "No longer in your bag" : kindLine(rarity: rarity, item: item, worn: worn))
+            Text(isGone(drop) ? tr("No longer in your bag", "В сумке этого уже нет") : kindLine(rarity: rarity, item: item, worn: worn))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)
@@ -323,16 +323,16 @@ struct DungeonVictoryView: View {
     }
 
     private func kindLine(rarity: ItemRarity, item: Item?, worn: Item?) -> String {
-        guard let item else { return "Added to your shards" }
+        guard let item else { return tr("Added to your shards", "Добавлено к осколкам") }
         let kind = "\(rarity.rawValue.capitalized) \(item.itemType.displayName.lowercased())"
-        if item.isEquipped == true { return "\(kind) · equipped" }
-        return worn.map { "\(kind) · vs \($0.displayName)" } ?? kind
+        if item.isEquipped == true { return tr("\(kind) · equipped", "\(kind) · надето") }
+        return worn.map { tr("\(kind) · vs \($0.displayName)", "\(kind) · против \($0.displayName.tr)") } ?? kind
     }
 
     /// Nothing fell: the win itself and the gold.
     private var noDrop: some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            Text("Victory!")
+            Text(tr("Victory!", "Победа!"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 2)
@@ -389,7 +389,7 @@ struct DungeonVictoryView: View {
     private var buttons: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             if let better = equipOffer {
-                Button { equip(better) } label: { Text("Equip") }
+                Button { equip(better) } label: { Text(tr("Equip", "Надеть")) }
                     .buttonStyle(.primary)
                     .accessibilityLabel(Text("Equip \(better.displayName)"))
                 Button(action: leave) { Text(leaveLabel) }
@@ -401,7 +401,7 @@ struct DungeonVictoryView: View {
         }
     }
 
-    private var leaveLabel: String { onward?.title ?? (vm.isDungeonComplete ? "Claim & Exit" : "Continue") }
+    private var leaveLabel: String { onward?.title ?? (vm.isDungeonComplete ? tr("Claim & Exit", "Забрать и выйти") : tr("Continue", "Дальше")) }
 
     private func leave() {
         deliverLevelUpIfPending()
@@ -556,7 +556,7 @@ struct DropStats: View {
     }
 
     private func label(_ key: String) -> String {
-        key.count <= 3 ? key.uppercased() : (Item.statLabels[key] ?? key.capitalized)
+        key.count <= 3 ? key.uppercased().tr : (Item.statLabels[key] ?? key.capitalized)
     }
 }
 
@@ -631,7 +631,7 @@ private struct SpoilsLine: View {
                 .frame(maxHeight: .infinity)
             }
             .frame(minWidth: 32)
-            Text(bar.spilled ? "LEVEL UP" : "\(bar.level + 1)")
+            Text(bar.spilled ? tr("LEVEL UP", "НОВЫЙ УРОВЕНЬ") : "\(bar.level + 1)")
                 .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                 .fixedSize()
         }
@@ -641,11 +641,11 @@ private struct SpoilsLine: View {
 
     private var spoken: String {
         var parts: [String] = []
-        if gold > 0 { parts.append("\(gold) gold") }
-        if xp > 0 { parts.append("\(xp) XP") }
+        if gold > 0 { parts.append(tr("\(gold) gold", "\(gold) золота")) }
+        if xp > 0 { parts.append(tr("\(xp) XP", "\(xp) опыта")) }
         if let level {
-            parts.append(level.levelsUp ? "level up to \(level.after.level)"
-                                        : "level \(level.after.level), \(level.after.xp) of \(level.after.needed)")
+            parts.append(level.levelsUp ? tr("level up to \(level.after.level)", "новый уровень: \(level.after.level)")
+                                        : tr("level \(level.after.level), \(level.after.xp) of \(level.after.needed)", "уровень \(level.after.level), \(level.after.xp) из \(level.after.needed)"))
         }
         return parts.joined(separator: ", ")
     }

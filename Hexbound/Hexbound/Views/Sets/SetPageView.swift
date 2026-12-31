@@ -107,7 +107,7 @@ struct SetPageView: View {
                     Button {
                         showsTale = true
                     } label: {
-                        ItemCardMark(sign: .picture("lore-book"), word: "Its Tale")
+                        ItemCardMark(sign: .picture("lore-book"), word: tr("Its Tale", "Её история"))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.scalePress)
@@ -117,7 +117,7 @@ struct SetPageView: View {
                 status(have: have, worn: worn)
                 bonuses(worn)
                 if set.beasts.isEmpty {
-                    BeastRow(picture: "world-dragon-face", name: "Skargath", place: "His lair is still shut",
+                    BeastRow(picture: "world-dragon-face", name: tr("Skargath", "Скаргат"), place: tr("His lair is still shut", "Его логово ещё закрыто"),
                              chance: nil, holds: "", isOpen: false)
                 } else {
                     ForEach(set.beasts) { BeastRow($0) }
@@ -153,8 +153,8 @@ struct SetPageView: View {
     }
 
     private func status(have: SetProgress, worn: SetProgress) -> some View {
-        let text = !set.unlocked && have.total == 0 ? "Opens at Level \(set.level)"
-            : worn.step > 0 || have.total == 0 ? "\(have.count) found, \(worn.total) worn" : "\(have.count) found"
+        let text = !set.unlocked && have.total == 0 ? tr("Opens at Level \(set.level)", "Откроется на уровне \(set.level)")
+            : worn.step > 0 || have.total == 0 ? tr("\(have.count) found, \(worn.total) worn", "Найдено: \(have.count), надето: \(worn.total)") : tr("\(have.count) found", "Найдено: \(have.count)")
         return Text(text)
             .font(DarkFantasyTheme.itemCardDelta)
             .foregroundStyle(have.isFull ? DarkFantasyTheme.textSuccess
@@ -167,10 +167,10 @@ struct SetPageView: View {
     /// Lit = working now, on the hero.
     private func bonuses(_ worn: SetProgress) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            bonus("2", "You hit \(set.strike)% harder", isOn: worn.total >= 2)
-            bonus("4", "You take \(set.guardPercent)% less damage", isOn: worn.total >= 4)
+            bonus("2", tr("You hit \(set.strike)% harder", "Бьёшь на \(set.strike)% сильнее"), isOn: worn.total >= 2)
+            bonus("4", tr("You take \(set.guardPercent)% less damage", "Получаешь на \(set.guardPercent)% меньше урона"), isOn: worn.total >= 4)
             bonus("5", set.five, isOn: worn.isFull)
-            bonus("+1", "With its own weapon: \(set.kindred)", isOn: worn.isFull && worn.hasWeapon)
+            bonus("+1", tr("With its own weapon: \(set.kindred)", "Со своим оружием: \(set.kindred)"), isOn: worn.isFull && worn.hasWeapon)
         }
         .itemCardPlate(tint: set.tier.ink, inset: LayoutConstants.spaceMD)
     }
@@ -207,12 +207,12 @@ struct SetPageView: View {
                 onLeave()
                 appState.travel(to: .spot(goal.spot), isOnWorldMap: false)
             } label: {
-                if set.unlocked { Text("Show on the Map") } else { Text.plate("Opens at Level \(set.level)") }
+                if set.unlocked { Text(tr("Show on the Map", "Показать на карте")) } else { Text.plate(tr("Opens at Level \(set.level)", "Откроется на уровне \(set.level)")) }
             }
             .buttonStyle(.primary)
             .disabled(!set.unlocked)
         } else {
-            Button("Close") { dismiss() }
+            Button(tr("Close", "Закрыть")) { dismiss() }
                 .buttonStyle(.secondary)
         }
     }
@@ -230,7 +230,7 @@ struct SetRankLine: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
                 .clipShape(Circle())
-            Text(showsLevel ? "\(set.tier.title) · Level \(set.level)" : "\(set.tier.title) · \(owner)")
+            Text(showsLevel ? tr("\(set.tier.title) · Level \(set.level)", "\(set.tier.title.tr) · Уровень \(set.level)") : "\(set.tier.title) · \(owner)")
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(set.tier.ink)
                 .lineLimit(1)
@@ -240,7 +240,7 @@ struct SetRankLine: View {
     }
 
     private var owner: String {
-        CharacterClass(rawValue: set.classRestriction ?? "")?.displayName ?? "Any class"
+        CharacterClass(rawValue: set.classRestriction ?? "")?.displayName ?? tr("Any class", "Любой класс")
     }
 }
 

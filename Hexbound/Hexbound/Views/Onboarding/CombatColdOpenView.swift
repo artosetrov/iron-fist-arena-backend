@@ -32,7 +32,7 @@ struct CombatColdOpenView: View {
 
     // MARK: - Content
 
-    private let fullText = "A grunt challenges you.\nEnd him."
+    private let fullText = tr("A grunt challenges you.\nEnd him.", "Тебя вызывает рубака.\nКончай его.")
 
     // MARK: - Animated State
 
@@ -155,7 +155,7 @@ struct CombatColdOpenView: View {
         Button {
             advanceToTutorialFight()
         } label: {
-            Text("Draw Steel")
+            Text(tr("Draw Steel", "К оружию"))
         }
         .buttonStyle(.primary)
         .accessibilityHint("Starts the tutorial fight")

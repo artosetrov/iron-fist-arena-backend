@@ -127,9 +127,9 @@ struct DiceDieView: View {
                     .padding(size * 0.01)
             }
 
-            if opened { statusTag("Open", color: DarkFantasyTheme.danger) }
-            else if frozen { statusTag("FROZEN", color: DarkFantasyTheme.cyan) }
-            else if stunned { statusTag("STUNNED", color: DarkFantasyTheme.gold) }
+            if opened { statusTag(tr("Open", "Открыта"), color: DarkFantasyTheme.danger) }
+            else if frozen { statusTag(tr("FROZEN", "ЗАМОРОЖЕНА"), color: DarkFantasyTheme.cyan) }
+            else if stunned { statusTag(tr("STUNNED", "ОГЛУШЕНИЕ"), color: DarkFantasyTheme.gold) }
         }
         .frame(width: size, height: size)
         .overlay {
@@ -182,11 +182,11 @@ struct DiceDieView: View {
     }
 
     private var accessibilityText: String {
-        guard let f = face else { return "\(kind.title), not rolled" }
+        guard let f = face else { return tr("\(kind.title), not rolled", "\(kind.title.tr), не брошена") }
         var s = "\(kind.title): \(DiceZone.of(face: f).label)"
-        if runeAsset != nil { s += ", rune" }
-        if opened { s += ", guard broken" }
-        if frozen { s += ", frozen" }
+        if runeAsset != nil { s += tr(", rune", ", руна") }
+        if opened { s += tr(", guard broken", ", защита сломана") }
+        if frozen { s += tr(", frozen", ", заморожена") }
         return s
     }
 }

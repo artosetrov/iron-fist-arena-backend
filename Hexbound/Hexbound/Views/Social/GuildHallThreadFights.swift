@@ -51,8 +51,8 @@ enum ThreadClock {
     /// "Today", "Yesterday", "Dec 29", "Dec 29, 2025".
     static func day(of date: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Today" }
-        if calendar.isDateInYesterday(date) { return "Yesterday" }
+        if calendar.isDateInToday(date) { return tr("Today", "Сегодня") }
+        if calendar.isDateInYesterday(date) { return tr("Yesterday", "Вчера") }
         let isThisYear = calendar.component(.year, from: date) == calendar.component(.year, from: Date())
         return (isThisYear ? thisYear : anotherYear).string(from: date)
     }
@@ -175,18 +175,18 @@ extension GuildHallDetailView {
     }
 
     func fightVerdict(_ fight: ThreadFight) -> String {
-        if fight.isWin { return "Victory" }
-        if fight.isLoss { return "Defeat" }
-        return "Draw"
+        if fight.isWin { return tr("Victory", "Победа") }
+        if fight.isLoss { return tr("Defeat", "Поражение") }
+        return tr("Draw", "Ничья")
     }
 
     /// Who came at whom. The other one is the thread's own name, so he is not named again.
     func fightStory(_ fight: ThreadFight) -> String {
         switch fight.kind {
-        case "revenge": fight.mine ? "You took revenge" : "Took revenge on you"
-        case "challenge": "A duel by challenge"
-        case "friendly": "A friendly duel, nothing at stake"
-        default: fight.mine ? "You attacked in the arena" : "Attacked you in the arena"
+        case "revenge": fight.mine ? tr("You took revenge", "Ты взял реванш") : tr("Took revenge on you", "Взял у тебя реванш")
+        case "challenge": tr("A duel by challenge", "Дуэль по вызову")
+        case "friendly": tr("A friendly duel, nothing at stake", "Дружеская дуэль, на кону ничего")
+        default: fight.mine ? tr("You attacked in the arena", "Ты напал на арене") : tr("Attacked you in the arena", "Напал на тебя на арене")
         }
     }
 
@@ -197,7 +197,7 @@ extension GuildHallDetailView {
 
     func fightSpoken(_ fight: ThreadFight, when: String) -> String {
         var words = "\(fightVerdict(fight)). \(fightStory(fight)), \(when)."
-        if fight.ratingChange != 0 { words += " Rating \(signedRating(fight.ratingChange))." }
+        if fight.ratingChange != 0 { words += tr(" Rating \(signedRating(fight.ratingChange)).", " Рейтинг \(signedRating(fight.ratingChange)).") }
         if let gold = fight.gold, gold > 0 { words += " \(gold) gold." }
         return words
     }

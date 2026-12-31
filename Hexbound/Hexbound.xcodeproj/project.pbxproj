@@ -707,6 +707,7 @@
 		BBB8B9E8F57D0BF54124F9BE /* Cinzel-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B64C62F1A2D1A3CC82872691 /* Cinzel-Bold.ttf */; };
 		8F0977045407AC94C914BE2A /* PirataOne-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */; };
 		10E5B01CE0FA4D2B8C7731B2 /* RuslanDisplay-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */; };
+		L10N005BLD000000000000C1 /* SkargathDisplay-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = L10N005REF000000000000C2 /* SkargathDisplay-Regular.ttf */; };
 		F7B97C54FCDF2A1EB18019EA /* IMFellEnglish-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */; };
 		33590AC42FFB7E52CB924ACB /* IMFellEnglish-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */; };
 		50D7AD66EB63974BECBD40A2 /* OldStandard-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 67C747323267784CCC553A4C /* OldStandard-Regular.ttf */; };
@@ -830,6 +831,7 @@
 		GSIG00001BLD00001 /* GoogleSignInHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = GSIG00001REF00001 /* GoogleSignInHelper.swift */; };
 		GSIG00001BLD00002 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = GSIG00001PKG00002 /* GoogleSignIn */; };
 		L10N001BLD000000000000A1 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = L10N001REF000000000000A2 /* L10n.swift */; };
+		L10N004BLD000000000000B1 /* WorldRussian.swift in Sources */ = {isa = PBXBuildFile; fileRef = L10N004REF000000000000B2 /* WorldRussian.swift */; };
 		L10N002BLD000000000000A3 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = L10N002VAR000000000000A4 /* Localizable.strings */; };
 		MAIL0001BLD00001 /* MailMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = MAIL0001REF00001 /* MailMessage.swift */; };
 		MAIL0001BLD00002 /* InboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MAIL0001REF00002 /* InboxViewModel.swift */; };
@@ -1489,6 +1491,7 @@
 		B64C62F1A2D1A3CC82872691 /* Cinzel-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Cinzel-Bold.ttf"; sourceTree = "<group>"; };
 		4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PirataOne-Regular.ttf"; sourceTree = "<group>"; };
 		10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "RuslanDisplay-Regular.ttf"; sourceTree = "<group>"; };
+		L10N005REF000000000000C2 /* SkargathDisplay-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SkargathDisplay-Regular.ttf"; sourceTree = "<group>"; };
 		424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IMFellEnglish-Regular.ttf"; sourceTree = "<group>"; };
 		3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IMFellEnglish-Italic.ttf"; sourceTree = "<group>"; };
 		67C747323267784CCC553A4C /* OldStandard-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "OldStandard-Regular.ttf"; sourceTree = "<group>"; };
@@ -1709,6 +1712,7 @@
 		FDD453A18C4C94AB5159BEAA /* amb_bone_rattle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = amb_bone_rattle.mp3; sourceTree = "<group>"; };
 		GSIG00001REF00001 /* GoogleSignInHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInHelper.swift; sourceTree = "<group>"; };
 		L10N001REF000000000000A2 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		L10N004REF000000000000B2 /* WorldRussian.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRussian.swift; sourceTree = "<group>"; };
 		L10N003REF000000000000A5 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = ../Resources/en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		MAIL0001REF00001 /* MailMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailMessage.swift; sourceTree = "<group>"; };
 		MAIL0001REF00002 /* InboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModel.swift; sourceTree = "<group>"; };
@@ -2248,6 +2252,7 @@
 				FDAE41BCB1FB2232906E8C39 /* Oswald-Regular.ttf */,
 				4A10ED3E1167EE413F7D7DCA /* PirataOne-Regular.ttf */,
 				10E5B01CE0FA4D2B8C7731B3 /* RuslanDisplay-Regular.ttf */,
+				L10N005REF000000000000C2 /* SkargathDisplay-Regular.ttf */,
 				424FC3DD55A8AB7DB3F134B9 /* IMFellEnglish-Regular.ttf */,
 				3FB7626E2E1766B006D7740E /* IMFellEnglish-Italic.ttf */,
 				67C747323267784CCC553A4C /* OldStandard-Regular.ttf */,
@@ -3043,6 +3048,7 @@
 			isa = PBXGroup;
 			children = (
 				L10N001REF000000000000A2 /* L10n.swift */,
+				L10N004REF000000000000B2 /* WorldRussian.swift */,
 				L10N002VAR000000000000A4 /* Localizable.strings */,
 			);
 			path = Localization;
@@ -3141,6 +3147,7 @@
 			knownRegions = (
 				Base,
 				en,
+				ru,
 			);
 			mainGroup = 0FF0F7FA4888A6E6753942DB;
 			minimizedProjectReferenceProxies = 1;
@@ -3256,6 +3263,7 @@
 				BBB8B9E8F57D0BF54124F9BE /* Cinzel-Bold.ttf in Resources */,
 				8F0977045407AC94C914BE2A /* PirataOne-Regular.ttf in Resources */,
 				10E5B01CE0FA4D2B8C7731B2 /* RuslanDisplay-Regular.ttf in Resources */,
+				L10N005BLD000000000000C1 /* SkargathDisplay-Regular.ttf in Resources */,
 				F7B97C54FCDF2A1EB18019EA /* IMFellEnglish-Regular.ttf in Resources */,
 				33590AC42FFB7E52CB924ACB /* IMFellEnglish-Italic.ttf in Resources */,
 				50D7AD66EB63974BECBD40A2 /* OldStandard-Regular.ttf in Resources */,
@@ -3880,6 +3888,7 @@
 				5EB28B015A23710BE4ACA3EC /* ItemType.swift in Sources */,
 				B462F6D95352576B0B7E627A /* KeychainManager.swift in Sources */,
 				L10N001BLD000000000000A1 /* L10n.swift in Sources */,
+				L10N004BLD000000000000B1 /* WorldRussian.swift in Sources */,
 				294247D54BB833458FD8381D /* LayoutConstants.swift in Sources */,
 				F89D630AE59E3BED969056B0 /* ZLayer.swift in Sources */,
 				87162CE9F06CB67008288A46 /* GameIcon.swift in Sources */,

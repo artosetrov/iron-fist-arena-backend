@@ -85,7 +85,7 @@ struct BossIntroOverlay: View {
             }
             .offset(shake)
             CineLetterbox(amount: Cine.ramp(t, 0, 0.35), insets: insets,
-                          top: stageLabel, bottom: finishedAt == nil ? "Tap to skip" : "Entering the ring…")
+                          top: stageLabel, bottom: finishedAt == nil ? tr("Tap to skip", "Нажми, чтобы пропустить") : tr("Entering the ring…", "Выходит в круг…"))
             DarkFantasyTheme.bossCrackCore
                 .opacity(Cine.pulse(t, Self.fightAt - 0.05, Self.fightAt + 0.02, Self.fightAt + 0.3) * 0.45)
                 .allowsHitTesting(false)
@@ -187,7 +187,7 @@ struct BossIntroOverlay: View {
                        opacity: Cine.pulse(t, Self.fightAt - 0.02, Self.fightAt + 0.06, Self.fightAt + 0.4),
                        scale: Cine.mix(0.3, 1.4, Cine.ramp(t, Self.fightAt, Self.fightAt + 0.4)))
                 .position(at)
-            Text("Fight!")
+            Text(tr("Fight!", "В бой!"))
                 .font(DarkFantasyTheme.combatCallout)
                 .tracking(0.5)
                 .foregroundStyle(ForgedPlateFamily.ember.ink)

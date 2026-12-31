@@ -82,13 +82,13 @@ actor SupabaseAuthClient {
         // The gateway refused this build's project key and never looked at the
         // session. Our mistake, not the player's: keep their tokens.
         case 401 where httpResponse.value(forHTTPHeaderField: "sb-error-code")?.contains("API_KEY") == true:
-            throw APIError.serverError(statusCode: 401, message: "Auth service refused the app's key")
+            throw APIError.serverError(statusCode: 401, message: tr("Auth service refused the app's key", "Сервис входа не принял ключ игры"))
         case 400, 401, 403:
             throw APIError.unauthorized
         default:
             throw APIError.serverError(
                 statusCode: httpResponse.statusCode,
-                message: "Auth service unavailable"
+                message: tr("Auth service unavailable", "Сервис входа недоступен")
             )
         }
     }

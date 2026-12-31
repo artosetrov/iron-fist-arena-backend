@@ -47,7 +47,7 @@ struct ForgeClassPanel: View {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("Choose \(cls.displayName)")
+                Text(tr("Choose \(cls.displayName)", "Выбрать: \(cls.displayName)"))
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
@@ -68,15 +68,15 @@ struct ForgeClassPanel: View {
 
     static func playstyle(_ cls: CharacterClass) -> String {
         switch cls {
-        case .warrior: "Up close · hits hardest"
-        case .rogue: "Fast · dodges and crits"
-        case .mage: "Spells · burst damage"
-        case .tank: "Outlasts everyone"
+        case .warrior: tr("Up close · hits hardest", "Вблизи · бьёт сильнее всех")
+        case .rogue: tr("Fast · dodges and crits", "Быстрый · уклоны и криты")
+        case .mage: tr("Spells · burst damage", "Заклинания · взрывной урон")
+        case .tank: tr("Outlasts everyone", "Переживёт всех")
         }
     }
 
     static func difficultyWords(_ cls: CharacterClass) -> String {
-        ["Easy to play", "Takes practice", "Hard to master"][difficulty(cls) - 1]
+        [tr("Easy to play", "Играть легко"), tr("Takes practice", "Нужна практика"), tr("Hard to master", "Трудно освоить")][difficulty(cls) - 1]
     }
 
     static func difficulty(_ cls: CharacterClass) -> Int {

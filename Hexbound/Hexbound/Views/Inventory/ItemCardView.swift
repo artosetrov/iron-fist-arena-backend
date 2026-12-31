@@ -306,7 +306,7 @@ struct ItemCardView: View {
         if isEmptySlot {
             guard case .equipment(_, let goal?) = context else { return nil }
             return goal.missing > 0
-                ? .label("\(goal.missing.formatted()) to go")
+                ? .label(tr("\(goal.missing.formatted()) to go", "ещё \(goal.missing.formatted())"))
                 : .price(amount: goal.price, isGem: false, original: nil, canAfford: true)
         }
         switch context {
@@ -342,29 +342,29 @@ struct ItemCardView: View {
     }
 
     private var accessibilityText: String {
-        if isEmptySlot { return "Empty slot" }
-        var parts = ["\(rarity.rawValue.capitalized) item"]
+        if isEmptySlot { return tr("Empty slot", "Пустой слот") }
+        var parts = [tr("\(rarity.rawValue.capitalized) item", "\(rarity.rawValue.capitalized.tr) вещь")]
         if isEquipped { parts.append("equipped") }
         if let setRank { parts.append(setRank.setWord) }
         if isBroken { parts.append("broken") }
-        if !inventoryCanEquip { parts.append("cannot be equipped") }
-        if let level = upgradeLevel, level > 0 { parts.append("upgrade \(level)") }
-        if let qty = quantity, qty > 1 { parts.append("\(qty) in the stack") }
-        if let fraction = shownDurability { parts.append("durability \(Int((fraction * 100).rounded())) percent") }
-        if let delta = comparisonDelta { parts.append(delta > 0 ? "better than equipped" : "worse than equipped") }
+        if !inventoryCanEquip { parts.append(tr("cannot be equipped", "нельзя надеть")) }
+        if let level = upgradeLevel, level > 0 { parts.append(tr("upgrade \(level)", "улучшение \(level)")) }
+        if let qty = quantity, qty > 1 { parts.append(tr("\(qty) in the stack", "в стопке: \(qty)")) }
+        if let fraction = shownDurability { parts.append(tr("durability \(Int((fraction * 100).rounded())) percent", "прочность \(Int((fraction * 100).rounded())) процентов")) }
+        if let delta = comparisonDelta { parts.append(delta > 0 ? tr("better than equipped", "лучше надетого") : tr("worse than equipped", "хуже надетого")) }
         switch context {
         case .shop(let price, let isGem, let canAfford, let meetsLevel, _, _, let discountPct):
             parts.append("\(price) \(isGem ? "gems" : "gold")")
-            if let pct = discountPct, pct > 0 { parts.append("\(pct) percent off") }
+            if let pct = discountPct, pct > 0 { parts.append(tr("\(pct) percent off", "скидка \(pct) процентов")) }
             if !meetsLevel {
-                parts.append(neededLevel.map { "needs level \($0)" } ?? "level too low")
-            } else if !canAfford { parts.append("not enough to buy") }
+                parts.append(neededLevel.map { tr("needs level \($0)", "нужен уровень \($0)") } ?? tr("level too low", "уровень мал"))
+            } else if !canAfford { parts.append(tr("not enough to buy", "не хватает на покупку")) }
         case .offerReward(let label):
             parts.append(label)
         case .battlePass(let state, _):
             switch state {
             case .locked: parts.append("locked")
-            case .claimable: parts.append("ready to claim")
+            case .claimable: parts.append(tr("ready to claim", "можно забрать"))
             case .claimed: parts.append("claimed")
             }
         default:
@@ -654,7 +654,7 @@ struct ItemCardView: View {
         // across the art: the level the hero still needs (the shop)
         if let need = neededLevel, !isEmptySlot {
             let height = max(ItemSlotLayout.tabHeight, side * 0.62 / ItemSlotMetrics.countTabAspect)
-            ItemSlotTab(kind: .count, text: "LV \(need)", ink: DarkFantasyTheme.itemSlotNeedInk,
+            ItemSlotTab(kind: .count, text: tr("LV \(need)", "УР \(need)"), ink: DarkFantasyTheme.itemSlotNeedInk,
                         height: height, grows: true)
                 .offset(y: -side * 0.06)
         }

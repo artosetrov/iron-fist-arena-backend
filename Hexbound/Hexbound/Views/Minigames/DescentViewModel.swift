@@ -266,10 +266,10 @@ final class DescentViewModel {
             await FaceDoorStore.shared.load(for: appState.currentCharacter)
         case .failure(let failure):
             appState.showToast(
-                "Could not start the descent",
+                tr("Could not start the descent", "Спуск не начался"),
                 subtitle: failure.message,
                 type: .error,
-                actionLabel: "Retry"
+                actionLabel: tr("Retry", "Ещё раз")
             ) { [weak self] in
                 Task { await self?.start() }
             }
@@ -392,7 +392,7 @@ final class DescentViewModel {
             appState.showToast(
                 failure.message,
                 type: .error,
-                actionLabel: "Retry"
+                actionLabel: tr("Retry", "Ещё раз")
             ) { [weak self] in
                 self?.perform(action)
             }
@@ -461,8 +461,8 @@ final class DescentViewModel {
         }
         if res.granted.gold > 0, res.view.screenKind == .camp {
             appState.showToast(
-                "Loot stashed",
-                subtitle: "\(res.granted.gold) gold is safe at the camp",
+                tr("Loot stashed", "Добыча спрятана"),
+                subtitle: tr("\(res.granted.gold) gold is safe at the camp", "\(res.granted.gold) золота в безопасности у костра"),
                 type: .reward
             )
         }
@@ -571,7 +571,7 @@ final class DescentViewModel {
                 addFloater(.enemy, "+\(fx.value ?? 0)", .heal, spread)
             case ("enemy", "info"):
                 addFloater(.enemy, fx.text ?? "", .info, spread)
-                SFXManager.shared.play(fx.text == "Dodged" ? .combatDodge : .combatBlock)
+                SFXManager.shared.play(fx.text == tr("Dodged", "Уклон") ? .combatDodge : .combatBlock)
             case ("hero", "hurt"):
                 addFloater(.hero, "−\(fx.value ?? 0)", .hurt, spread)
                 hurtFlashToken += 1
@@ -586,7 +586,7 @@ final class DescentViewModel {
             case ("enemy", "slain"):
                 SFXManager.shared.play(.combatDeath)
                 HapticManager.success()
-                showBanner(view.screenKind == .relic ? "Guardian slain" : "Slain")
+                showBanner(view.screenKind == .relic ? tr("Guardian slain", "Страж убит") : tr("Slain", "Убит"))
             case ("scene", "coins"):
                 coinRainCount = max(8, min(40, fx.value ?? 16))
                 coinRainToken += 1
@@ -602,7 +602,7 @@ final class DescentViewModel {
                 SFXManager.shared.play(.chestOpen)
                 HapticManager.medium()
             case ("scene", "feed"):
-                addFloater(.scene, "The guardian heard that", .hurt, 0)
+                addFloater(.scene, tr("The guardian heard that", "Страж это слышал"), .hurt, 0)
                 SFXManager.shared.play(.teethClatter)
                 shakeToken += 1
                 HapticManager.heavy()
@@ -664,11 +664,11 @@ final class DescentViewModel {
                     return
                 }
                 if combat.windup {
-                    self.pauseAuto("Auto-fight paused: a crushing blow is coming. Brace or strike?")
+                    self.pauseAuto(tr("Auto-fight paused: a crushing blow is coming. Brace or strike?", "Автобой на паузе: летит тяжёлый удар. Закрыться или бить?"))
                     return
                 }
                 if snap.hero.isLow, snap.hero.potions > 0 {
-                    self.pauseAuto("Auto-fight paused: your health is low.")
+                    self.pauseAuto(tr("Auto-fight paused: your health is low.", "Автобой на паузе: мало здоровья."))
                     return
                 }
                 if !self.isBusy {

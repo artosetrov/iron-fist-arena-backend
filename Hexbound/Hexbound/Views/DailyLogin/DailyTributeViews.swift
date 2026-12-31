@@ -34,13 +34,13 @@ enum TributeChest: Int, CaseIterable {
     /// "Bone Casket" over today's chest while it is closed.
     var name: String {
         switch self {
-        case .pauper: "Pauper's Box"
-        case .apothecary: "Apothecary's Case"
-        case .oak: "Oak Chest"
-        case .bone: "Bone Casket"
-        case .chained: "Chained Strongbox"
-        case .king: "King's Coffer"
-        case .amethyst: "Amethyst Reliquary"
+        case .pauper: tr("Pauper's Box", "Ящик нищего")
+        case .apothecary: tr("Apothecary's Case", "Ларец аптекаря")
+        case .oak: tr("Oak Chest", "Дубовый сундук")
+        case .bone: tr("Bone Casket", "Костяная шкатулка")
+        case .chained: tr("Chained Strongbox", "Сундук в цепях")
+        case .king: tr("King's Coffer", "Королевский ларь")
+        case .amethyst: tr("Amethyst Reliquary", "Аметистовый реликварий")
         }
     }
 
@@ -92,9 +92,9 @@ struct TributeGiftLine: View {
             outline
                 .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
             VStack(alignment: .leading, spacing: 0) {
-                Text(isToday ? "Today: something to wear" : "Tomorrow: something to wear")
+                Text(isToday ? tr("Today: something to wear", "Сегодня: вещь на себя") : tr("Tomorrow: something to wear", "Завтра: вещь на себя"))
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text("\(gift.itemRarity.rawValue.capitalized) · in the \(chest.phrase)")
+                Text(tr("\(gift.itemRarity.rawValue.capitalized) · in the \(chest.phrase)", "\(gift.itemRarity.rawValue.capitalized.tr) · лежит здесь: \(chest.phrase)"))
                     .foregroundStyle(DarkFantasyTheme.rarityColor(for: gift.itemRarity))
             }
             .font(DarkFantasyTheme.body)
@@ -211,7 +211,7 @@ struct TributeChestStage: View {
     }
     private var chestHint: String {
         guard !isOpen, let reward else { return "" }
-        return "\(kind.name). Holds \(reward.label)"
+        return tr("\(kind.name). Holds \(reward.label)", "\(kind.name.tr). Внутри: \(reward.label)")
     }
 
     var body: some View {
@@ -434,7 +434,7 @@ struct TributeChestStage: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.9), radius: 4, y: 2)
             HStack(spacing: LayoutConstants.spaceSM) {
                 TributeRewardIcon(reward: reward, size: 28)
-                Text(reward?.label ?? "Today's reward")
+                Text(reward?.label ?? tr("Today's reward", "Награда дня"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)

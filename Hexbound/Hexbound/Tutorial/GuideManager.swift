@@ -641,7 +641,7 @@ enum GuideScript {
             id: "battle.reroll", screen: GuideAnchorID.battleTable, anchor: GuideAnchorID.battleReroll,
             advance: .event(.rerolled),
             line: { ctx in "Do not put up with that. REROLL throws the blue bone again for \(ctx.rerollCost) Focus. You are lucky today." },
-            russian: { ctx in "Не терпи такое. REROLL бросит синюю кость ещё раз. Цена в Фокусе: \(ctx.rerollCost). Сегодня тебе везёт." },
+            russian: { ctx in "Не терпи такое. «Перебросить» бросит синюю кость ещё раз. Цена в Фокусе: \(ctx.rerollCost). Сегодня тебе везёт." },
             voice: { _ in ["Do not put up with that. REROLL throws the blue bone again for a little Focus. You are lucky today."] },
             skip: { ctx in !ctx.theyGetThrough || !ctx.canReroll }
         ),
@@ -680,6 +680,7 @@ enum GuideScript {
         switch step.id {
         case arenaFight:
             step.line = { _ in "Pick a rival. The ring on each card is your win chance — green is safer. Free fights today show up top." }
+            step.russian = { _ in "Выбери соперника. Кольцо на карточке показывает шанс победы: зелёное безопаснее. Бесплатные бои на сегодня видны сверху." }
             return [step]
         case shopIntro:
             return [

@@ -52,7 +52,7 @@ final class DiceTabViewModel {
             data = try await APIClient.shared.get(APIEndpoints.dice, params: ["character_id": characterId])
             errorMessage = nil
         } catch {
-            errorMessage = (error as? APIError)?.errorDescription ?? "Couldn't load your dice"
+            errorMessage = (error as? APIError)?.errorDescription ?? tr("Couldn't load your dice", "Кости не загрузились")
         }
     }
 
@@ -133,7 +133,7 @@ final class DiceTabViewModel {
         picking = nil
         guard let current = data else { return }
         if current.inMatch {
-            appState.showToast("Finish your fight first", subtitle: "Runes can't change mid-match", type: .info)
+            appState.showToast(tr("Finish your fight first", "Сначала закончи бой"), subtitle: tr("Runes can't change mid-match", "В бою руны не меняют"), type: .info)
             return
         }
         savingFace = (kind, face)
@@ -158,7 +158,7 @@ final class DiceTabViewModel {
                 self.data = updated
                 if let rune {
                     if early == nil { self.drop(rune, kind: kind, face: face) }
-                    self.appState.showToast("\(rune.name) socketed", subtitle: "\(kind.title) · \(DiceZone.of(face: face).label)", type: .success)
+                    self.appState.showToast(tr("\(rune.name) socketed", "\(rune.name.tr): руна поставлена"), subtitle: "\(kind.title) · \(DiceZone.of(face: face).label)", type: .success)
                 } else {
                     HapticManager.success()
                     SFXManager.shared.play(.uiUnequip)
@@ -167,9 +167,9 @@ final class DiceTabViewModel {
                 self.falling = nil
                 if rune != nil { GuideManager.shared.runeRefused() }
                 HapticManager.error()
-                let msg = (error as? APIError)?.errorDescription ?? "Couldn't change the rune"
-                self.appState.showToast("Rune not socketed", subtitle: msg, type: .error,
-                                        actionLabel: "Retry", action: { [weak self] in self?.socket(rune, kind: kind, face: face) })
+                let msg = (error as? APIError)?.errorDescription ?? tr("Couldn't change the rune", "Руну сменить не удалось")
+                self.appState.showToast(tr("Rune not socketed", "Руна не поставлена"), subtitle: msg, type: .error,
+                                        actionLabel: tr("Retry", "Ещё раз"), action: { [weak self] in self?.socket(rune, kind: kind, face: face) })
             }
         }
     }

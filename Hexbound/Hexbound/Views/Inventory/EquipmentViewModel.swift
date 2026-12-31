@@ -13,10 +13,10 @@ enum EquipmentViewModel {
     ]
 
     static let slotLabels: [String: String] = [
-        "weapon": "Weapon", "helmet": "Helmet", "chest": "Chest",
-        "gloves": "Gloves", "legs": "Pants", "boots": "Boots",
-        "amulet": "Amulet", "ring": "Ring", "ring2": "Ring",
-        "belt": "Belt", "relic": "Relic", "necklace": "Necklace"
+        "weapon": tr("Weapon", "Оружие"), "helmet": tr("Helmet", "Шлем"), "chest": tr("Chest", "Сундук"),
+        "gloves": tr("Gloves", "Перчатки"), "legs": tr("Pants", "Штаны"), "boots": tr("Boots", "Сапоги"),
+        "amulet": tr("Amulet", "Амулет"), "ring": tr("Ring", "Кольцо"), "ring2": tr("Ring", "Кольцо"),
+        "belt": tr("Belt", "Пояс"), "relic": tr("Relic", "Реликвия"), "necklace": tr("Necklace", "Ожерелье")
     ]
 
     static let slotAssets: [String: String] = [

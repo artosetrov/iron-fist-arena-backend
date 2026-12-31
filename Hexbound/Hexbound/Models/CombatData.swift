@@ -246,7 +246,7 @@ struct CombatLootItem: Codable, Identifiable {
     var identifier: String { id ?? _stableId }
 
     /// Resolved display name — prefers itemName, falls back to name
-    var displayName: String { itemName ?? name ?? "Unknown Item" }
+    var displayName: String { itemName ?? name ?? tr("Unknown Item", "Неизвестная вещь") }
 
     /// The drop as a bag item, until the bag itself has loaded. nil for a shard.
     var asItem: Item? {
@@ -300,7 +300,7 @@ struct PendingLootItem: Codable, Identifiable {
 
     private let stableId: String = UUID().uuidString
     var identifier: String { id ?? stableId }
-    var displayName: String { itemName ?? name ?? "Unknown Item" }
+    var displayName: String { itemName ?? name ?? tr("Unknown Item", "Неизвестная вещь") }
     var resolvedTypeKey: String { type ?? itemType ?? "weapon" }
     var rarityKey: String { rarity ?? "common" }
     var resolvedLevel: Int { itemLevel ?? level ?? 1 }
@@ -313,10 +313,10 @@ struct PendingLootItem: Codable, Identifiable {
 
     var displayTitle: String {
         if isGoldLike, let quantity = resolvedQuantity {
-            return "\(quantity) Gold"
+            return tr("\(quantity) Gold", "\(quantity) золота")
         }
         if isShard, let shard {
-            return "\(shard.tier.capitalized) Shard x\(shard.amount)"
+            return tr("\(shard.tier.capitalized) Shard x\(shard.amount)", "Осколок «\(shard.tier.capitalized.tr)» ×\(shard.amount)")
         }
         return resolvedUpgradeLevel > 0 ? "\(displayName) +\(resolvedUpgradeLevel)" : displayName
     }
@@ -401,7 +401,7 @@ struct TrainingXpShare: Codable {
     /// Said beside the XP when it was cut; nil when it was paid in full.
     var note: String? {
         guard currentMultiplier < 1 else { return nil }
-        return "\(clearsToday) bosses today: \(Int((currentMultiplier * 100).rounded()))% of the XP"
+        return tr("\(clearsToday) bosses today: \(Int((currentMultiplier * 100).rounded()))% of the XP", "Боссов за сегодня: \(clearsToday). Опыта: \(Int((currentMultiplier * 100).rounded()))%")
     }
 }
 

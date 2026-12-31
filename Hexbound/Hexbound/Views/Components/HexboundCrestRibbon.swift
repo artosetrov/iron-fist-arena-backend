@@ -115,7 +115,7 @@ struct CrestRibbon: View {
     /// "Forge your Fate" in bone paint with an ink rim, inked on after the
     /// ribbon opens.
     private var motto: some View {
-        let text = Text("Forge your Fate").font(DarkFantasyTheme.crestMotto)
+        let text = Text(tr("Forge your Fate", "Выкуй свою судьбу")).font(DarkFantasyTheme.crestMotto)
         let rim = width * 0.0045
 
         return ZStack {

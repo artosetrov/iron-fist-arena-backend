@@ -292,9 +292,9 @@ struct HoardPriceTag: View {
                 switch tag.main {
                 case .price(let price): Text(price)
                 case .loading: Text("$0.00").redacted(reason: .placeholder)
-                case .unknown: Text("No price")
+                case .unknown: Text(tr("No price", "Нет цены"))
                 case .word(let word): Text(word)
-                case .sold: Text("Sold").foregroundStyle(DarkFantasyTheme.hoardSoldInk)
+                case .sold: Text(tr("Sold", "Продано")).foregroundStyle(DarkFantasyTheme.hoardSoldInk)
                 }
             }
             .font(DarkFantasyTheme.hoardPrice)

@@ -112,7 +112,7 @@ struct HPBarEffects: Equatable, Sendable {
         if has("burn") { parts.append("burning") }
         if frozen { parts.append("frozen") }
         if stunned { parts.append("stunned") }
-        if shield > 0 { parts.append("shield \(shield)") }
+        if shield > 0 { parts.append(tr("shield \(shield)", "щит \(shield)")) }
         if enraged { parts.append("enraged") }
         return parts.joined(separator: ", ")
     }
@@ -605,22 +605,22 @@ struct DuelDrink: Equatable {
         art = kind.art
         switch kind {
         case .beer1, .beer2:
-            word = kind == .beer1 ? "1 Mug" : "2 Mugs"
-            spoken = "You came drunk: you started with Focus"
+            word = kind == .beer1 ? tr("1 Mug", "1 кружка") : tr("2 Mugs", "2 кружки")
+            spoken = tr("You came drunk: you started with Focus", "Ты под хмелем: бой начат с фокусом")
         case .beer3:
             let left = max(0, drink.headRounds - match.round + 1)
-            word = left > 0 ? "Flooded \(left)" : "Flooded"
+            word = left > 0 ? tr("Flooded \(left)", "Залит \(left)") : tr("Flooded", "Залит")
             mark = left > 0 ? "\(left)" : nil
-            spoken = left > 0 ? "Flooded: for \(left) more rounds you strike only the head" : "Flooded: the boss hits harder"
+            spoken = left > 0 ? tr("Flooded: for \(left) more rounds you strike only the head", "Залит: ещё \(left) \(ruPlural(left, "раунд", "раунда", "раундов")) бьёшь только в голову") : tr("Flooded: the boss hits harder", "Залит: босс бьёт сильнее")
         case .water:
             // It has done its work once the foe has woken.
             guard match.round == 1 else { return nil }
-            word = "No Scent"
-            spoken = "The boss does not smell you and misses this round"
+            word = tr("No Scent", "Без запаха")
+            spoken = tr("The boss does not smell you and misses this round", "Босс тебя не чует и в этом раунде промажет")
         case .blood:
-            word = drink.scar.map { "\($0.label) −50%" } ?? "Remembers"
+            word = drink.scar.map { "\($0.label) −50%" } ?? tr("Remembers", "Помнит")
             mark = drink.scar == nil ? nil : "−50%"
-            spoken = drink.scar.map { "He hits your \($0.label.lowercased()) half as hard" } ?? "You will remember where he wounds you first"
+            spoken = drink.scar.map { tr("He hits your \($0.label.lowercased()) half as hard", "Сюда он бьёт вдвое слабее: \($0.label.lowercased())") } ?? tr("You will remember where he wounds you first", "Ты запомнишь, куда он ранит тебя первым")
         }
     }
 }
@@ -655,23 +655,23 @@ struct DuelStatusRow: View {
 
     private var statuses: [Status] {
         var list: [Status] = []
-        if let next { list.append(Status(id: "next", text: "Next: \(next)", ink: DarkFantasyTheme.diceSheetRuneText)) }
-        if enraged { list.append(Status(id: "rage", text: "+1 Strike", ink: DarkFantasyTheme.diceSheetHitText)) }
+        if let next { list.append(Status(id: "next", text: tr("Next: \(next)", "Дальше: \(next)"), ink: DarkFantasyTheme.diceSheetRuneText)) }
+        if enraged { list.append(Status(id: "rage", text: tr("+1 Strike", "+1 удар"), ink: DarkFantasyTheme.diceSheetHitText)) }
         // The seal with the war mask, `hp-status-taunt`. Only the number: "Courage +28%" never
         // fits beside five crystals, and the comparison before the fight has said the word.
         if let courage {
             list.append(Status(id: "taunt", text: "+\(courage)%", mark: "+\(courage)", ink: DarkFantasyTheme.goldBright,
-                               spoken: "Courage, your blows \(courage) percent harder"))
+                               spoken: tr("Courage, your blows \(courage) percent harder", "Кураж: твои удары сильнее на \(courage) процентов")))
         }
         if let drink {
             list.append(Status(id: "drink", text: drink.word, mark: drink.mark, ink: DarkFantasyTheme.cyan, spoken: drink.spoken, art: drink.art))
         }
-        for (kind, word) in [("poison", "Poison"), ("bleed", "Bleed"), ("burn", "Burn")] where effects.has(kind) {
+        for (kind, word) in [("poison", tr("Poison", "Яд")), ("bleed", tr("Bleed", "Кровотечение")), ("burn", tr("Burn", "Ожог"))] where effects.has(kind) {
             let rounds = effects.rounds(kind)
             list.append(Status(id: kind, text: "\(word) \(rounds)", mark: "\(rounds)", ink: DarkFantasyTheme.diceSheetHitText))
         }
-        if effects.frozen { list.append(Status(id: "freeze", text: "Frozen", ink: DarkFantasyTheme.cyan)) }
-        if effects.stunned { list.append(Status(id: "stun", text: "Stunned", ink: DarkFantasyTheme.gold)) }
+        if effects.frozen { list.append(Status(id: "freeze", text: tr("Frozen", "Заморожен"), ink: DarkFantasyTheme.cyan)) }
+        if effects.stunned { list.append(Status(id: "stun", text: tr("Stunned", "Оглушён"), ink: DarkFantasyTheme.gold)) }
         return list
     }
 
@@ -742,7 +742,7 @@ struct HPBarView: View {
     var pulseOnCritical: Bool = false
 
     /// Kept for callers: the heart on the frame says HP.
-    var label: String = "HP"
+    var label: String = tr("HP", "Здоровье")
 
     var style: ForgedHPBarStyle? = nil
     var effects: HPBarEffects = .none

@@ -320,9 +320,9 @@ struct LivingDungeonView: View {
             if let words = found.page {
                 withAnimation(.easeOut(duration: MotionConstants.normal)) { page = words }
             } else if found.found.gems > 0 {
-                appState.showToast("+\(found.found.gems) gems", subtitle: "A crystal. It did not grow here.", type: .reward)
+                appState.showToast(tr("+\(found.found.gems) gems", "+\(found.found.gems) камней"), subtitle: tr("A crystal. It did not grow here.", "Кристалл. Он вырос не здесь."), type: .reward)
             } else if found.found.gold > 0 {
-                appState.showToast("+\(found.found.gold) gold", subtitle: found.kind == "coins" ? "Somebody left in a hurry." : "Its owner will not come back for it.", type: .reward)
+                appState.showToast(tr("+\(found.found.gold) gold", "+\(found.found.gold) золота"), subtitle: found.kind == "coins" ? tr("Somebody left in a hurry.", "Кто-то уходил в спешке.") : tr("Its owner will not come back for it.", "Хозяин за ним не вернётся."), type: .reward)
             }
         }
     }
@@ -398,7 +398,7 @@ struct LivingDungeonView: View {
         if let vm {
             if vm.showVictory, case .won = stage.screen {
                 DungeonVictoryView(vm: vm, onward: .init(
-                    title: (vm.isDungeonComplete ? stage.story?.last : stage.story?.deeper) ?? "Continue",
+                    title: (vm.isDungeonComplete ? stage.story?.last : stage.story?.deeper) ?? tr("Continue", "Дальше"),
                     action: { walkOn(vm) }
                 ))
                 .transition(.opacity)

@@ -314,17 +314,17 @@ enum RivalEye {
 
     var meaning: String {
         switch self {
-        case .drowned: "The blood does the fighting. Not a living player."
-        case .open: "There is white in the eye. A living player, here now."
-        case .shut: "The eye is shut. A living player, away for now."
+        case .drowned: tr("The blood does the fighting. Not a living player.", "Дерётся кровь. Не живой игрок.")
+        case .open: tr("There is white in the eye. A living player, here now.", "В глазу виден белок. Живой игрок, сейчас здесь.")
+        case .shut: tr("The eye is shut. A living player, away for now.", "Глаз закрыт. Живой игрок, сейчас не в игре.")
         }
     }
 
     var spokenName: String {
         switch self {
-        case .drowned: "Bot"
-        case .open: "Living player, online"
-        case .shut: "Living player, offline"
+        case .drowned: tr("Bot", "Бот")
+        case .open: tr("Living player, online", "Живой игрок, в игре")
+        case .shut: tr("Living player, offline", "Живой игрок, не в игре")
         }
     }
 
@@ -429,7 +429,7 @@ private struct RivalEyeOverRow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
-                if hasEye { Button("What the eye means") { appState.openEyePage() } }
+                if hasEye { Button(tr("What the eye means", "Что значит глаз")) { appState.openEyePage() } }
             }
             .overlayPreferenceValue(RivalEyeSpot.self) { spot in
                 GeometryReader { geo in

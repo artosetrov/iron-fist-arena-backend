@@ -358,7 +358,7 @@ final class DungeonService {
     /// Opens a go at a spot's deed: the server takes the stamina and says
     /// whether the place still pays today. `notch`: how hard it is played.
     func startDeed(_ id: String, notch: Int?) async -> DeedStart {
-        guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
+        guard let charId = appState.currentCharacter?.id else { return .refused(tr("No hero", "Нет героя")) }
         do {
             let go: WorldDeedGo = try await APIClient.shared.post(
                 APIEndpoints.worldDeedsStart,
@@ -371,7 +371,7 @@ final class DungeonService {
         } catch let error as APIError {
             return .refused(error.userMessage)
         } catch {
-            return .refused("Something went wrong. Please try again.")
+            return .refused(tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз."))
         }
     }
 
@@ -463,7 +463,7 @@ final class DungeonService {
     /// Asks the raid's server. An action goes twice before it is given up: the
     /// server answers a repeated step with what it brought the first time.
     func askSkargath(_ question: SkargathQuestion) async -> SkargathReply {
-        guard let charId = appState.currentCharacter?.id else { return .refused("No hero") }
+        guard let charId = appState.currentCharacter?.id else { return .refused(tr("No hero", "Нет героя")) }
         let endpoint: String
         var body = SkargathBody(characterId: charId)
         var isSafeToRepeat = false
@@ -553,10 +553,10 @@ final class DungeonService {
                 // Nothing to abandon — treat as success so the player can retry.
                 return true
             }
-            appState.showToast("Couldn't abandon run", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Couldn't abandon run", "Не удалось бросить забег"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         } catch {
-            appState.showToast("Couldn't abandon run", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Couldn't abandon run", "Не удалось бросить забег"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -580,26 +580,26 @@ final class DungeonService {
                 // H10 nothing on iOS called /dungeons/abandon, so a stuck run
                 // locked every dungeon with no way out.
                 appState.showToast(
-                    "Active run exists",
-                    subtitle: "Continue it, or abandon to start fresh",
+                    tr("Active run exists", "Есть незаконченный забег"),
+                    subtitle: tr("Continue it, or abandon to start fresh", "Продолжи его или брось и начни заново"),
                     type: .error,
-                    actionLabel: "Abandon"
+                    actionLabel: tr("Abandon", "Бросить")
                 ) { [weak self] in
                     Task { @MainActor in
                         guard let self else { return }
                         if await self.abandon() {
-                            self.appState.showToast("Run abandoned", subtitle: "Tap Fight to start a new one", type: .info)
+                            self.appState.showToast(tr("Run abandoned", "Забег брошен"), subtitle: tr("Tap Fight to start a new one", "Жми «В бой», чтобы начать новый"), type: .info)
                         }
                     }
                 }
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to enter dungeon", subtitle: "Check connection and try again", type: .error)
+                appState.showToast(tr("Failed to enter dungeon", "Не удалось войти в подземелье"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Failed to enter dungeon", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Failed to enter dungeon", "Не удалось войти в подземелье"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }
@@ -618,11 +618,11 @@ final class DungeonService {
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Fight failed", subtitle: "Check connection and try again", type: .error)
+                appState.showToast(tr("Fight failed", "Бой не начался"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Fight failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Fight failed", "Бой не начался"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }

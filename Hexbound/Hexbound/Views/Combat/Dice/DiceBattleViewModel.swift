@@ -490,7 +490,7 @@ final class DiceBattleViewModel {
     var round: Int { match?.round ?? 1 }
     var maxRounds: Int { match?.maxRounds ?? 15 }
     var playerStrikesFirst: Bool { match?.playerFirst ?? true }
-    var enemyName: String { defenderProfile?.name ?? "Enemy" }
+    var enemyName: String { defenderProfile?.name ?? tr("Enemy", "Враг") }
     var rerollCost: Int { match?.rules.rerollCost ?? 2 }
     var setFaceCost: Int { match?.rules.setFaceCost ?? 4 }
     var hasActed: Bool { match?.acted != nil }
@@ -829,7 +829,7 @@ final class DiceBattleViewModel {
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(APIEndpoints.pvpMatchStart, body: body)
             guard res.dice != nil else {
-                phase = .error(message: "This server doesn't run dice combat yet")
+                phase = .error(message: tr("This server doesn't run dice combat yet", "Этот сервер ещё не умеет бой на костях"))
                 return
             }
             matchId = res.matchId
@@ -845,7 +845,7 @@ final class DiceBattleViewModel {
             // This fight's duel already ended but never went back into the run
             // (the app closed, the network dropped): take it back now.
             guard let runId = dungeonRunId, let finished = body?["match_id"] as? String else {
-                phase = .error(message: "Failed to start match")
+                phase = .error(message: tr("Failed to start match", "Бой не начался"))
                 return
             }
             phase = .completing
@@ -860,7 +860,7 @@ final class DiceBattleViewModel {
         } catch let APIError.clientError(status, _, _) where status == 404 {
             phase = .unavailable
         } catch {
-            phase = .error(message: (error as? APIError)?.errorDescription ?? "Failed to start match")
+            phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Failed to start match", "Бой не начался"))
         }
     }
 
@@ -948,7 +948,7 @@ final class DiceBattleViewModel {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(
                 APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId, hall: true))
             guard res.dice != nil, res.live != nil else {
-                leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                leave(with: ExitNote(title: tr("The Duel Is Over", "Дуэль окончена"), subtitle: tr("Its result is in your mail", "Итог ждёт в почте")))
                 return
             }
             matchId = res.matchId
@@ -962,12 +962,12 @@ final class DiceBattleViewModel {
         } catch let APIError.clientError(status, _, _) where status == 409 || status == 400 {
             // Too late, or the duel was opened by an app that knows no live tables:
             // my shadow has fought it, or is fighting it now.
-            leave(with: ExitNote(title: "Too Late",
-                                 subtitle: "\(enemyName) is fighting your shadow. The result will come by mail."))
+            leave(with: ExitNote(title: tr("Too Late", "Поздно"),
+                                 subtitle: tr("\(enemyName) is fighting your shadow. The result will come by mail.", "\(enemyName) дерётся с твоей тенью. Итог придёт по почте.")))
         } catch let APIError.clientError(status, _, _) where status == 404 {
-            leave(with: ExitNote(title: "The Duel Is Gone", subtitle: "Call \(enemyName) out again"))
+            leave(with: ExitNote(title: tr("The Duel Is Gone", "Дуэли больше нет"), subtitle: tr("Call \(enemyName) out again", "Вызови \(enemyName) ещё раз")))
         } catch {
-            phase = .error(message: (error as? APIError)?.errorDescription ?? "Couldn't reach the table")
+            phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Couldn't reach the table", "Не дотянулись до стола"))
         }
     }
 
@@ -1007,16 +1007,16 @@ final class DiceBattleViewModel {
                         HapticManager.success()
                         return tableId
                     }
-                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    leave(with: ExitNote(title: tr("The Duel Is Over", "Дуэль окончена"), subtitle: tr("Its result is in your mail", "Итог ждёт в почте")))
                     return nil
                 default:
-                    leave(with: ExitNote(title: "\(enemyName) Said No", subtitle: "The challenge is closed"))
+                    leave(with: ExitNote(title: tr("\(enemyName) Said No", "\(enemyName): отказ"), subtitle: tr("The challenge is closed", "Вызов закрыт")))
                     return nil
                 }
             }
             if Date() >= ends {
-                leave(with: ExitNote(title: "No Answer",
-                                     subtitle: "\(enemyName) has 24 hours to take your challenge"))
+                leave(with: ExitNote(title: tr("No Answer", "Нет ответа"),
+                                     subtitle: tr("\(enemyName) has 24 hours to take your challenge", "У \(enemyName) есть 24 часа, чтобы принять вызов")))
                 return nil
             }
             try? await Task.sleep(for: .milliseconds(1_500))
@@ -1039,7 +1039,7 @@ final class DiceBattleViewModel {
                 guard let status = table.live else { continue }
                 live = status
                 if status.over != nil {
-                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    leave(with: ExitNote(title: tr("The Duel Is Over", "Дуэль окончена"), subtitle: tr("Its result is in your mail", "Итог ждёт в почте")))
                     return false
                 }
                 guard !status.awaitsRival else { continue }
@@ -1060,7 +1060,7 @@ final class DiceBattleViewModel {
             } catch {
                 failures += 1
                 if failures >= 12 {
-                    phase = .error(message: (error as? APIError)?.errorDescription ?? "Lost the table")
+                    phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Lost the table", "Стол потерян"))
                     return false
                 }
             }
@@ -1144,13 +1144,13 @@ final class DiceBattleViewModel {
                 live = status
                 if status.over != nil {
                     closeHall()
-                    leave(with: ExitNote(title: "The Duel Is Over", subtitle: "Its result is in your mail"))
+                    leave(with: ExitNote(title: tr("The Duel Is Over", "Дуэль окончена"), subtitle: tr("Its result is in your mail", "Итог ждёт в почте")))
                     return false
                 }
                 if status.gone != nil {
                     closeHall()
-                    leave(with: ExitNote(title: "You Were Too Slow",
-                                         subtitle: "Your shadow fights \(enemyName). The result will come by mail."))
+                    leave(with: ExitNote(title: tr("You Were Too Slow", "Слишком медленно"),
+                                         subtitle: tr("Your shadow fights \(enemyName). The result will come by mail.", "С \(enemyName) дерётся твоя тень. Итог придёт по почте.")))
                     return false
                 }
                 if status.ready == true { hallReady = true }
@@ -1185,7 +1185,7 @@ final class DiceBattleViewModel {
                 failures += 1
                 if failures >= 12 {
                     closeHall()
-                    phase = .error(message: (error as? APIError)?.errorDescription ?? "Lost the table")
+                    phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Lost the table", "Стол потерян"))
                     return false
                 }
             }
@@ -1232,8 +1232,8 @@ final class DiceBattleViewModel {
         guard liveWait == .answer, !leftTheCall, !callAnswered else { return }
         leftTheCall = true
         flowTask?.cancel()
-        leave(with: ExitNote(title: "Challenge Sent",
-                             subtitle: "\(enemyName) has 24 hours to take it"))
+        leave(with: ExitNote(title: tr("Challenge Sent", "Вызов отправлен"),
+                             subtitle: tr("\(enemyName) has 24 hours to take it", "У \(enemyName) 24 часа на ответ")))
     }
 
     /// Everybody who will fight is at the table: say who came.
@@ -1242,12 +1242,12 @@ final class DiceBattleViewModel {
             shadowTold = true
             let why: String
             switch status.shadow {
-            case "declined": why = "\(enemyName) said not now"
-            case "unready": why = "\(enemyName) never said Ready"
-            case "left": why = "\(enemyName) left the hall"
-            default: why = "\(enemyName) did not come"
+            case "declined": why = tr("\(enemyName) said not now", "\(enemyName): не сейчас")
+            case "unready": why = tr("\(enemyName) never said Ready", "\(enemyName) так и не жмёт «Готов»")
+            case "left": why = tr("\(enemyName) left the hall", "\(enemyName) больше не в зале")
+            default: why = tr("\(enemyName) did not come", "\(enemyName) не идёт к столу")
             }
-            banner = Banner(title: "A Shadow Sits Down", subtitle: why)
+            banner = Banner(title: tr("A Shadow Sits Down", "За стол садится тень"), subtitle: why)
             HapticManager.medium()
         } else {
             SFXManager.shared.play(.gongHit)
@@ -1274,7 +1274,7 @@ final class DiceBattleViewModel {
         rivalReady = ready
         if status.shadow != nil, before?.shadow == nil, !shadowTold {
             shadowTold = true
-            banner = Banner(title: "\(enemyName) Left", subtitle: "A shadow fights on in their place")
+            banner = Banner(title: tr("\(enemyName) Left", "\(enemyName) уходит"), subtitle: tr("A shadow fights on in their place", "Дальше дерётся тень"))
             HapticManager.medium()
         }
     }
@@ -1352,7 +1352,7 @@ final class DiceBattleViewModel {
         }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "Omen", subtitle: "Every block breaks")
+            banner = Banner(title: tr("Omen", "Знамение"), subtitle: tr("Every block breaks", "Любой блок ломается"))
         }
     }
 
@@ -1375,11 +1375,11 @@ final class DiceBattleViewModel {
         if Task.isCancelled { return }
         if let m = match, m.omen {
             HapticManager.heavy()
-            banner = Banner(title: "Omen", subtitle: "Every block breaks")
+            banner = Banner(title: tr("Omen", "Знамение"), subtitle: tr("Every block breaks", "Любой блок ломается"))
         }
     }
 
-    static let throwHint = "Hold, shake, flick up"
+    static let throwHint = tr("Hold, shake, flick up", "Зажми, потряси, брось вверх")
 
     func attachTable(_ scene: any DiceStage) {
         table = scene
@@ -1400,9 +1400,9 @@ final class DiceBattleViewModel {
             guard phase.isDeciding, let f = face(slot) else { return }
             HapticManager.selection()
             if let r = rune(runeKey(slot)) {
-                hint = "Their rune \(r.name): \(r.desc)."
+                hint = tr("Their rune \(r.name): \(r.desc).", "Его руна \(r.name.tr): \(r.desc).")
             } else {
-                hint = "Their \(slot == .od ? "guard" : "attack") die shows \(DiceZone.of(face: f).label.lowercased())."
+                hint = tr("Their \(slot == .od ? "guard" : "attack") die shows \(DiceZone.of(face: f).label.lowercased()).", "Его кость \(slot == .od ? "защиты" : "атаки") показывает: \(DiceZone.of(face: f).label.lowercased()).")
             }
             // It lies over the middle of the table: read, then out of the way.
             let shown = hint
@@ -1523,7 +1523,7 @@ final class DiceBattleViewModel {
             return
         }
         if let old = pick, old.kind != kind {
-            choiceNote = "One change a round: your \(old.kind == .attack ? "strike" : "guard") is back where it fell."
+            choiceNote = tr("One change a round: your \(old.kind == .attack ? "strike" : "guard") is back where it fell.", "Одна замена за раунд: \(old.kind == .attack ? "твой удар" : "твоя защита") снова там, где выпало.")
         }
         HapticManager.selection()
         SFXManager.shared.play(.uiTap)
@@ -1553,7 +1553,7 @@ final class DiceBattleViewModel {
     }
     var canPayPotion: Bool { (appState.currentCharacter?.gold ?? 0) >= (focusPotion?.price ?? 0) }
     var potionMessage: String {
-        "Fills your Focus to \(focusMax). Once a fight. You have \((appState.currentCharacter?.gold ?? 0).formatted()) gold."
+        tr("Fills your Focus to \(focusMax). Once a fight. You have \((appState.currentCharacter?.gold ?? 0).formatted()) gold.", "Поднимает фокус до \(focusMax). Раз за бой. У тебя \((appState.currentCharacter?.gold ?? 0).formatted()) золота.")
     }
 
     /// A tap on the potion. It is dear, so it always asks first.
@@ -1592,7 +1592,7 @@ final class DiceBattleViewModel {
                     self.appState.revertRewardCredit(paid)
                     self.potionDrunk = false
                     self.playerFocus = before
-                    self.choiceNote = "The potion didn’t open. Your gold is back."
+                    self.choiceNote = tr("The potion didn’t open. Your gold is back.", "Зелье не открылось. Золото вернулось.")
                     HapticManager.error()
                 }
             }
@@ -1611,10 +1611,10 @@ final class DiceBattleViewModel {
     var canPaySkip: Bool { (appState.currentCharacter?.gems ?? 0) >= (skipPrice ?? 0) }
     var skipMessage: String {
         let have = appState.currentCharacter?.gems ?? 0
-        var text = "The rest of the fight is thrown at once, on AUTO."
-        if let chance = match?.rules.skipChance { text += " AUTO wins about \(chance)% of fights like this one." }
-        guard let price = skipPrice, !canPaySkip else { return text + " You have \(have.formatted()) gems." }
-        return text + " It costs \(price.formatted()) gems, you have \(have.formatted())."
+        var text = tr("The rest of the fight is thrown at once, on AUTO.", "Остаток боя доиграется разом, на АВТО.")
+        if let chance = match?.rules.skipChance { text += tr(" AUTO wins about \(chance)% of fights like this one.", " АВТО берёт около \(chance)% таких боёв.") }
+        guard let price = skipPrice, !canPaySkip else { return text + tr(" You have \(have.formatted()) gems.", " Камней у тебя: \(have.formatted()).") }
+        return text + tr(" It costs \(price.formatted()) gems, you have \(have.formatted()).", " Нужно камней: \(price.formatted()), у тебя: \(have.formatted()).")
     }
 
     func askSkip() {
@@ -1646,7 +1646,7 @@ final class DiceBattleViewModel {
                 await self.finish(winnerId: res.winnerId)
             } catch {
                 self.appState.revertRewardCredit(paid)
-                self.choiceNote = "The fight could not be skipped. Your gems are back."
+                self.choiceNote = tr("The fight could not be skipped. Your gems are back.", "Пропустить бой не вышло. Камни вернулись.")
                 HapticManager.error()
                 self.phase = .decide
                 self.resumeTimer()
@@ -1922,7 +1922,7 @@ final class DiceBattleViewModel {
             while !answer.resolved {
                 if !awaitingRival {
                     awaitingRival = true
-                    hint = "\(enemyName) is still choosing"
+                    hint = tr("\(enemyName) is still choosing", "\(enemyName) ещё выбирает")
                 }
                 try? await Task.sleep(for: .milliseconds(800))
                 if Task.isCancelled { return .failure(CancellationError()) }
@@ -1967,7 +1967,7 @@ final class DiceBattleViewModel {
             beginDecide()
             return
         }
-        phase = .error(message: (error as? APIError)?.errorDescription ?? "Round failed")
+        phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Round failed", "Раунд не прошёл"))
     }
 
     /// The round's answer is in: the blows, then the next roll or the end.
@@ -2050,7 +2050,7 @@ final class DiceBattleViewModel {
             case "act":
                 guard let action = e.action, let face = e.face else { break }
                 let slot: Slot = action.die == "a" ? .oa : .od
-                hint = "\(enemyName) \(action.type == "reroll" ? "rerolls" : "sets") the \(action.die == "a" ? "attack" : "guard") die!"
+                hint = tr("\(enemyName) \(action.type == "reroll" ? "rerolls" : "sets") the \(action.die == "a" ? "attack" : "guard") die!", "\(enemyName) \(action.type == "reroll" ? "перебрасывает" : "ставит") кость \(action.die == "a" ? "атаки" : "защиты")!")
                 if let table {
                     if action.type == "reroll" {
                         await table.reroll(slot, face: face)
@@ -2080,7 +2080,7 @@ final class DiceBattleViewModel {
                 try? await Task.sleep(for: .seconds(0.55 * sm))
 
             case "omen":
-                banner = Banner(title: "Omen", subtitle: "Every block breaks")
+                banner = Banner(title: tr("Omen", "Знамение"), subtitle: tr("Every block breaks", "Любой блок ломается"))
                 try? await Task.sleep(for: .seconds(0.5 * sm))
 
             case "stance":
@@ -2203,8 +2203,8 @@ final class DiceBattleViewModel {
         let runeNames = (e.runes ?? []).map { runeName($0) }
 
         if out == "stunned" {
-            popup(text: "Stunned", color: DarkFantasyTheme.gold, crit: false, onEnemy: !mine)
-            setChip(mine, Chip(text: "Stunned", style: .miss, big: true))
+            popup(text: tr("Stunned", "Оглушён"), color: DarkFantasyTheme.gold, crit: false, onEnemy: !mine)
+            setChip(mine, Chip(text: tr("Stunned", "Оглушён"), style: .miss, big: true))
             try? await Task.sleep(for: .seconds(0.7 * sm))
             return
         }
@@ -2214,7 +2214,7 @@ final class DiceBattleViewModel {
         // His voice is read while the dice are in the air.
         if let shout { NPCVoice.shared.prepare(shout.voice.asks(for: shout.shout), in: .chosen) }
 
-        let detail = ([e.opens == true ? "SWEEP" : nil] + runeNames.map { Optional($0.uppercased()) })
+        let detail = ([e.opens == true ? tr("SWEEP", "РАЗМАХ") : nil] + runeNames.map { Optional($0.uppercased()) })
             .compactMap { $0 }.joined(separator: " · ")
 
         if let table, slot != .oa2 || table.fliesSecondDie, let portrait = portraitFrames[mine ? .enemy : .player] {
@@ -2240,13 +2240,13 @@ final class DiceBattleViewModel {
         case "miss":
             vfxManager.trigger(.miss, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatMiss)
-            popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            popup(text: tr("Missed!", "Мимо!"), color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: tr("Missed", "Мимо"), detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             vfxManager.trigger(.block, at: defenderPos, speed: sm)
             SFXManager.shared.play(.combatBlock)
-            popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            popup(text: tr("Blocked", "Блок"), color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: tr("Blocked", "Блок"), detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             pulse(mine ? .od : .pd)
             HapticManager.light()
         default:
@@ -2269,7 +2269,7 @@ final class DiceBattleViewModel {
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
             }
-            let name = crit ? "CRIT" : out == "pierce" ? "PIERCE" : "HIT"
+            let name = crit ? tr("CRIT", "КРИТ") : out == "pierce" ? tr("PIERCE", "ПРОБОЙ") : tr("HIT", "УДАР")
             setChip(mine, Chip(text: "\(name) −\(dmg)", detail: detail.isEmpty ? nil : detail,
                                style: crit ? .crit : out == "pierce" ? .pierce : .hit, big: true))
             if !runeNames.isEmpty { pulse(slot) }
@@ -2369,8 +2369,8 @@ final class DiceBattleViewModel {
             strikeShield?.stage = .gone
             spark(.miss)
             SFXManager.shared.play(.combatMiss)
-            popup(text: "Missed!", color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "Missed", detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
+            popup(text: tr("Missed!", "Мимо!"), color: DarkFantasyTheme.textTertiary, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: tr("Missed", "Мимо"), detail: detail.isEmpty ? nil : detail, style: .miss, big: true))
         case "blocked":
             strikeShield?.stage = .clang
             spark(.block)
@@ -2380,8 +2380,8 @@ final class DiceBattleViewModel {
                        hasSpirit: hasSpirit, isSpiritsBlow: runes?.strike != nil))
             table.strikeStopped(at: target)
             table.shake(MotionConstants.strikeKickBlocked)
-            popup(text: "Blocked", color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
-            setChip(mine, Chip(text: "Blocked", detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
+            popup(text: tr("Blocked", "Блок"), color: DarkFantasyTheme.info, crit: false, onEnemy: mine)
+            setChip(mine, Chip(text: tr("Blocked", "Блок"), detail: detail.isEmpty ? nil : detail, style: .blocked, big: true))
             HapticManager.light()
         default:
             let crit = out == "crit"
@@ -2412,7 +2412,7 @@ final class DiceBattleViewModel {
             if let heal = e.heal, heal > 0 {
                 popup(text: "+\(heal)", color: DarkFantasyTheme.success, crit: false, onEnemy: !mine)
             }
-            let name = crit ? "CRIT" : out == "pierce" ? "PIERCE" : "HIT"
+            let name = crit ? tr("CRIT", "КРИТ") : out == "pierce" ? tr("PIERCE", "ПРОБОЙ") : tr("HIT", "УДАР")
             setChip(mine, Chip(text: "\(name) −\(dmg)", detail: detail.isEmpty ? nil : detail,
                                style: crit ? .crit : out == "pierce" ? .pierce : .hit, big: true))
             // the table jerks with every blow that goes through, twice as hard on a crit
@@ -2681,7 +2681,7 @@ final class DiceBattleViewModel {
         pulse(slot)
         if showsSpirits, let spirit = RuneSpirit(e.rune), await spiritGives(spirit, e, isLast: isLast, sm: sm) { return }
         let value = e.value ?? 0
-        let name = runeName(e.rune ?? "Rune")
+        let name = runeName(e.rune ?? tr("Rune", "Руна"))
         switch e.fx {
         case "focus":
             if let f = e.focus { if mine { playerFocus = f } else { enemyFocus = f } }
@@ -2700,15 +2700,15 @@ final class DiceBattleViewModel {
             popup(text: Self.dotName(e.fx).capitalized, color: DarkFantasyTheme.danger, crit: false, onEnemy: mine)
             SFXManager.shared.play(.combatPoison)
         case "stun":
-            popup(text: "Stun!", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
+            popup(text: tr("Stun!", "Оглушение!"), color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
             land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .bolt, kind: .status))
             SFXManager.shared.play(.combatSpecial)
         case "freeze":
-            popup(text: "Frozen", color: DarkFantasyTheme.cyan, crit: false, onEnemy: mine)
+            popup(text: tr("Frozen", "Заморожен"), color: DarkFantasyTheme.cyan, crit: false, onEnemy: mine)
             land(Splat(side: mine ? .enemy : .player, damage: 0, crit: false, element: .ice, kind: .status))
             SFXManager.shared.play(.combatShield)
         case "taunt":
-            popup(text: "Taunted", color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
+            popup(text: tr("Taunted", "Спровоцирован"), color: DarkFantasyTheme.gold, crit: false, onEnemy: mine)
             SFXManager.shared.play(.combatBuff)
         default:
             break
@@ -2766,7 +2766,7 @@ final class DiceBattleViewModel {
                 appState.pendingRushFightResult = result
                 phase = .finished(winnerId: won ? attackerCharacterId : defenderCharacterId)
             } else {
-                phase = .error(message: "Couldn't settle the rush room")
+                phase = .error(message: tr("Couldn't settle the rush room", "Не удалось закрыть комнату спуска"))
             }
             return
         }
@@ -2843,7 +2843,7 @@ final class DiceBattleViewModel {
             if case APIError.clientError(let status, _, _) = error, status == 404 {
                 phase = .unavailable
             } else {
-                phase = .error(message: (error as? APIError)?.errorDescription ?? "Failed to complete match")
+                phase = .error(message: (error as? APIError)?.errorDescription ?? tr("Failed to complete match", "Бой не завершился"))
             }
         }
     }
@@ -2870,7 +2870,7 @@ final class DiceBattleViewModel {
                     state.currentCharacter?.diceNest = res.equipped
                 } catch {
                     state.currentCharacter?.diceNest = before
-                    state.showToast("The nest is yours, but not laid down", subtitle: "Try it in Appearance, Nests", type: .info)
+                    state.showToast(tr("The nest is yours, but not laid down", "Гнездо твоё, но не постелено"), subtitle: tr("Try it in Appearance, Nests", "Попробуй в «Облик», «Гнёзда»"), type: .info)
                 }
             }
         }
@@ -2979,8 +2979,8 @@ final class DiceBattleViewModel {
                 _ = try? await APIClient.shared.post(
                     APIEndpoints.pvpLiveLeave, body: LiveMatchRequest(matchId: id)) as LiveLeaveResponse
             }
-            self?.leave(with: ExitNote(title: "You Left the Table",
-                                       subtitle: "Your shadow fights on. The result will come by mail."))
+            self?.leave(with: ExitNote(title: tr("You Left the Table", "Стол покинут"),
+                                       subtitle: tr("Your shadow fights on. The result will come by mail.", "Дальше дерётся твоя тень. Итог придёт по почте.")))
         }
     }
 
@@ -2993,8 +2993,8 @@ final class DiceBattleViewModel {
         choosing = false
         pick = nil
         flowTask?.cancel()
-        leave(with: ExitNote(title: "Your Shadow Took Your Seat",
-                             subtitle: "It fights \(enemyName) for you. The result will come by mail."))
+        leave(with: ExitNote(title: tr("Your Shadow Took Your Seat", "Твоё место заняла тень"),
+                             subtitle: tr("It fights \(enemyName) for you. The result will come by mail.", "Она дерётся с \(enemyName) за тебя. Итог придёт по почте.")))
     }
 
     /// The result as the duel showed it, for the result screen to open on
@@ -3006,7 +3006,7 @@ final class DiceBattleViewModel {
         let me = attackerProfile
         let rival = defenderProfile
         let player = CombatFighter(
-            id: attackerCharacterId, characterName: me?.name ?? appState.currentCharacter?.characterName ?? "Hero",
+            id: attackerCharacterId, characterName: me?.name ?? appState.currentCharacter?.characterName ?? tr("Hero", "Герой"),
             characterClass: me?.characterClass ?? appState.currentCharacter?.characterClass ?? .warrior,
             origin: appState.currentCharacter?.origin, level: me?.level ?? appState.currentCharacter?.level ?? 1,
             maxHp: playerMaxHp, currentHp: playerHp, avatar: me?.avatar ?? appState.currentCharacter?.avatar)
@@ -3126,10 +3126,10 @@ final class DiceBattleViewModel {
             return
         }
         appState.showToast(
-            "Couldn't settle the fight",
+            tr("Couldn't settle the fight", "Бой не удалось закрыть"),
             subtitle: (error as? APIError)?.errorDescription ?? "",
             type: .error,
-            actionLabel: "Retry",
+            actionLabel: tr("Retry", "Ещё раз"),
             action: {
                 Task { @MainActor in
                     switch await completeMatch(matchId: matchId) {
@@ -3138,7 +3138,7 @@ final class DiceBattleViewModel {
                         await CharacterService(appState: appState).loadCharacter()
                         let gold = data.result.goldReward ?? 0
                         let xp = data.result.xpReward ?? 0
-                        appState.showToast("Fight settled", subtitle: "+\(gold) gold · +\(xp) XP", type: .reward)
+                        appState.showToast(tr("Fight settled", "Бой закрыт"), subtitle: tr("+\(gold) gold · +\(xp) XP", "+\(gold) золота · +\(xp) опыта"), type: .reward)
                     case .failure(let again):
                         await settlementFailed(matchId: matchId, error: again, appState: appState)
                     }
@@ -3208,19 +3208,19 @@ final class DiceBattleViewModel {
     }
 
     static func chip(_ p: DiceStrikePreview?, stunned: Bool) -> Chip {
-        if stunned { return Chip(text: "Stunned", style: .miss) }
+        if stunned { return Chip(text: tr("Stunned", "Оглушён"), style: .miss) }
         guard let p else { return Chip(text: "—", style: .wait) }
         var parts: [String] = []
-        if p.missChance > 0 { parts.append("\(Int((p.missChance * 100).rounded()))% MISS") }
-        if p.opens { parts.append("SWEEP") }
-        if p.halved { parts.append("CUT") }
+        if p.missChance > 0 { parts.append(tr("\(Int((p.missChance * 100).rounded()))% MISS", "\(Int((p.missChance * 100).rounded()))% ПРОМАХ")) }
+        if p.opens { parts.append(tr("SWEEP", "РАЗМАХ")) }
+        if p.halved { parts.append(tr("CUT", "СРЕЗАН")) }
         let detail = parts.isEmpty ? nil : parts.joined(separator: " · ")
         switch p.out {
-        case "blocked": return Chip(text: "Blocked", detail: detail, style: .blocked)
-        case "miss": return Chip(text: "Miss", detail: detail, style: .miss)
-        case "crit": return Chip(text: "CRIT ~\(p.expected)", detail: detail, style: .crit)
-        case "pierce": return Chip(text: "PIERCE ~\(p.expected)", detail: detail, style: .pierce)
-        default: return Chip(text: "HIT ~\(p.expected)", detail: detail, style: .hit)
+        case "blocked": return Chip(text: tr("Blocked", "Блок"), detail: detail, style: .blocked)
+        case "miss": return Chip(text: tr("Miss", "Промах"), detail: detail, style: .miss)
+        case "crit": return Chip(text: tr("CRIT ~\(p.expected)", "КРИТ ~\(p.expected)"), detail: detail, style: .crit)
+        case "pierce": return Chip(text: tr("PIERCE ~\(p.expected)", "ПРОБОЙ ~\(p.expected)"), detail: detail, style: .pierce)
+        default: return Chip(text: tr("HIT ~\(p.expected)", "УДАР ~\(p.expected)"), detail: detail, style: .hit)
         }
     }
 
@@ -3235,14 +3235,14 @@ final class DiceBattleViewModel {
     private static func message(for error: Error, kind: DiceKind) -> String {
         if case APIError.clientError(_, let msg, let body) = error {
             switch body?["error"] as? String ?? msg {
-            case "not_enough_focus": return "Not enough Focus."
-            case "frozen": return "Your attack die is frozen this round."
-            case "blood_throws": return "The blood throws your attack die this round."
-            case "already_acted": return "One action per round."
-            case "same_face": return "That face is already up."
+            case "not_enough_focus": return tr("Not enough Focus.", "Не хватает фокуса.")
+            case "frozen": return tr("Your attack die is frozen this round.", "В этом раунде твоя кость атаки заморожена.")
+            case "blood_throws": return tr("The blood throws your attack die this round.", "В этом раунде твою кость атаки бросает кровь.")
+            case "already_acted": return tr("One action per round.", "Одно действие за раунд.")
+            case "same_face": return tr("That face is already up.", "Эта грань и так наверху.")
             default: return msg
             }
         }
-        return (error as? APIError)?.errorDescription ?? "Action failed"
+        return (error as? APIError)?.errorDescription ?? tr("Action failed", "Не вышло")
     }
 }

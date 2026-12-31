@@ -15,7 +15,7 @@ struct DungeonDefeatView: View {
 
     private func buildConfig() -> BattleResultConfig {
         let boss = vm.dungeon?.bosses[safe: vm.selectedBossIndex] ?? vm.selectedBoss
-        let subtitle = boss.map { "Defeated by \($0.name)" } ?? "You have fallen"
+        let subtitle = boss.map { tr("Defeated by \($0.name)", "Тебя побил: \($0.name.tr)") } ?? tr("You have fallen", "Поражение")
 
         // Show progress earned during the run even on defeat.
         // Bug #16: honour Training Camp label too.
@@ -26,13 +26,13 @@ struct DungeonDefeatView: View {
                 defeated: vm.defeatFloorsCleared,
                 total: total,
                 isComplete: false,
-                progressLabel: isTraining ? "Training Progress" : "Dungeon Progress",
-                completeLabel: isTraining ? "TRAINING COMPLETE!" : "DUNGEON CLEARED!"
+                progressLabel: isTraining ? tr("Training Progress", "Прогресс обучения") : tr("Dungeon Progress", "Прогресс подземелья"),
+                completeLabel: isTraining ? tr("TRAINING COMPLETE!", "ОБУЧЕНИЕ ПРОЙДЕНО!") : tr("DUNGEON CLEARED!", "ПОДЗЕМЕЛЬЕ ПРОЙДЕНО!")
             )
         }()
 
         let buttons: [ResultButton] = [
-            ResultButton(title: "Try Again", icon: "arrow.clockwise", style: .primary) {
+            ResultButton(title: tr("Try Again", "Ещё раз"), icon: "arrow.clockwise", style: .primary) {
                 withAnimation { vm.dismissDefeat() }
             }
         ]
@@ -41,7 +41,7 @@ struct DungeonDefeatView: View {
         // the boss that won standing on its lair.
         return BattleResultConfig(
             isVictory: false,
-            title: "Defeated",
+            title: tr("Defeated", "Побеждён"),
             // Why he lost, and when to come back: it takes the line's place.
             levelGap: boss?.door?.levelGap,
             subtitle: subtitle,
@@ -76,7 +76,7 @@ struct LevelGapPlate: View {
     private var family: ForgedPlateFamily { abs(gap.heroBlow) <= 10 ? .ember : .crimson }
 
     private var caption: String {
-        if says == .wayBack, let level = gap.evenLevel { return "Even ground at level \(level)" }
+        if says == .wayBack, let level = gap.evenLevel { return tr("Even ground at level \(level)", "На равных с уровня \(level)") }
         return gap.blows
     }
 

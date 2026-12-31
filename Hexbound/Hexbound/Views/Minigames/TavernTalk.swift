@@ -379,7 +379,7 @@ enum TavernTalk {
     // MARK: The things
 
     /// A page of the Book told by the narrator: its lead (or first paragraph), the rest as a tale.
-    private static func page(_ id: String, _ english: String = "Look closer", _ russian: String = "Рассмотреть ближе",
+    private static func page(_ id: String, _ english: String = tr("Look closer", "Приглядись"), _ russian: String = "Рассмотреть ближе",
                              fromLead: Bool = true, level: Int? = nil) -> CityTalk.Topic {
         let question = t(english, russian)
         guard let page = TavernLore.pages[id] else {

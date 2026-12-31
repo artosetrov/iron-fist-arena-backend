@@ -18,11 +18,11 @@ struct LivingWakeSheet: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            Text("Wake them now?")
+            Text(tr("Wake them now?", "Разбудить их сейчас?"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .accessibilityAddTraits(.isHeader)
-            Text("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not. This time you pick whom to fight.\(fightPrice)")
+            Text(tr("Everyone stands up again. The graves and chests fill anew; the gold sacks and crystals do not. This time you pick whom to fight.\(fightPrice)", "Все встанут снова. Могилы и сундуки наполнятся заново, мешки с золотом и кристаллы нет. На этот раз выбираешь, с кем драться.\(fightPrice)"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -31,7 +31,7 @@ struct LivingWakeSheet: View {
                 trophies(offer)
                 buttons(offer)
             } else if isLost {
-                Button("Try again") { Task { await load() } }
+                Button(tr("Try again", "Ещё раз")) { Task { await load() } }
                     .buttonStyle(.secondary)
             } else {
                 HexPulseLoader(.compact).frame(minHeight: 160)
@@ -65,14 +65,14 @@ struct LivingWakeSheet: View {
     /// Said before the gold is paid: the first lap cost its entry, and this one costs every fight (QA 2026-12-28).
     private var fightPrice: String {
         guard let stamina = offer?.fightStamina, stamina > 0 else { return "" }
-        return " Going in costs \(vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost) stamina, every fight \(stamina)."
+        return tr(" Going in costs \(vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost) stamina, every fight \(stamina).", " Вход стоит \(vm.dungeon?.energyCost ?? DungeonInfo.defaultRunCost) выносливости, каждый бой \(stamina).")
     }
 
     private var tomorrow: String {
-        guard let date = vm.lap?.wakeDate else { return "They wake by themselves tomorrow." }
+        guard let date = vm.lap?.wakeDate else { return tr("They wake by themselves tomorrow.", "Завтра они проснутся сами.") }
         let minutes = max(1, Int(date.timeIntervalSinceNow / 60))
-        let time = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
-        return "They wake by themselves in \(time)."
+        let time = minutes >= 60 ? tr("\(minutes / 60) h \(minutes % 60) min", "\(minutes / 60) ч \(minutes % 60) мин") : tr("\(minutes) min", "\(minutes) мин")
+        return tr("They wake by themselves in \(time).", "Сами они проснутся через \(time).")
     }
 
     // MARK: Trophies
@@ -89,7 +89,7 @@ struct LivingWakeSheet: View {
                         )
                         .allowsHitTesting(false)
                         .aspectRatio(1, contentMode: .fit)
-                        Text(trophy.isFound ? "Found" : "\(Int(trophy.chance.rounded()))%")
+                        Text(trophy.isFound ? tr("Found", "Найдено") : "\(Int(trophy.chance.rounded()))%")
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(trophy.isFound ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.goldBright)
                             .monospacedDigit()
@@ -99,7 +99,7 @@ struct LivingWakeSheet: View {
                 }
             }
             if offer.trophies.contains(where: { !$0.isFound }) {
-                Text("Every lap without one adds \(Int(offer.pityPoints))% to its chance.")
+                Text(tr("Every lap without one adds \(Int(offer.pityPoints))% to its chance.", "Каждый круг без него добавляет \(Int(offer.pityPoints))% к шансу."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -114,10 +114,10 @@ struct LivingWakeSheet: View {
     @ViewBuilder
     private func buttons(_ offer: DungeonWakeOffer) -> some View {
         if offer.lap.wakesFreely() {
-            Button("Wake them") { onWake(.free) }
+            Button(tr("Wake them", "Разбудить их")) { onWake(.free) }
                 .buttonStyle(.primary)
         } else if offer.lap.paidWakeUsed {
-            Text("You have woken them once today.")
+            Text(tr("You have woken them once today.", "Сегодня их уже будили."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
         } else {

@@ -124,8 +124,8 @@ struct BossAwakeningOverlay: View {
                 debris(t: t, size: size)
             }
             .offset(shake(t))
-            CineLetterbox(amount: bars, insets: insets, top: "\(dungeonName.uppercased()) · STAGE \(boss.id)",
-                          bottom: t < Self.buttonsAt ? "Tap to skip" : nil)
+            CineLetterbox(amount: bars, insets: insets, top: tr("\(dungeonName.uppercased()) · STAGE \(boss.id)", "\(dungeonName.uppercased()) · ЭТАП \(boss.id)"),
+                          bottom: t < Self.buttonsAt ? tr("Tap to skip", "Нажми, чтобы пропустить") : nil)
             buttons(t: t, insets: insets)
             DarkFantasyTheme.bgAbyss
                 .opacity(1 - Cine.ramp(t, 0, 0.2))
@@ -270,7 +270,7 @@ struct BossAwakeningOverlay: View {
         let slam = Cine.ramp(t, Self.slamAt - 0.16, Self.slamAt, .easeIn)
         let tags = Cine.ramp(t, Self.slamAt + 0.25, Self.slamAt + 0.5)
         return ZStack {
-            Text("New Boss Awakens")
+            Text(tr("New Boss Awakens", "Проснулся новый босс"))
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.5)
                 .foregroundStyle(ForgedPlateFamily.crimson.ink)
@@ -314,7 +314,7 @@ struct BossAwakeningOverlay: View {
                     onFight()
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Text(boss.isRealBoss ? "FIGHT BOSS" : "FIGHT NOW")
+                        Text(boss.isRealBoss ? tr("FIGHT BOSS", "БИТЬ БОССА") : tr("FIGHT NOW", "В БОЙ"))
                         if let energyCost {
                             HStack(spacing: LayoutConstants.space2XS) {
                                 Image("icon-stamina")
@@ -327,10 +327,10 @@ struct BossAwakeningOverlay: View {
                     }
                 }
                 .buttonStyle(.primary)
-                .accessibilityLabel(Text(energyCost.map { "Fight \(boss.name) now, costs \($0) stamina" } ?? "Fight \(boss.name) now"))
+                .accessibilityLabel(Text(energyCost.map { "Fight \(boss.name) now, costs \($0) stamina" } ?? tr("Fight \(boss.name) now", "В бой: \(boss.name.tr)")))
 
                 Button { onLater() } label: {
-                    Text("Later")
+                    Text(tr("Later", "Позже"))
                 }
                 .buttonStyle(.ghost)
                 .frame(width: 118)

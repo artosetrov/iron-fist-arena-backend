@@ -142,7 +142,7 @@ struct DragonLairView: View {
 
     private func header(layout: LairLayout) -> some View {
         ZStack {
-            Text("The Dragon's Lair")
+            Text(tr("The Dragon's Lair", "Логово дракона"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -358,11 +358,11 @@ private struct LairSign: View {
             .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 10, y: 8)
             .overlay(alignment: .top) {
                 VStack(spacing: 0) {
-                    Text("Coming Soon")
+                    Text(tr("Coming Soon", "Скоро"))
                         .font(DarkFantasyTheme.lairSign)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 2)
-                    Text("He has never lost a throw")
+                    Text(tr("He has never lost a throw", "Он не проиграл ни одного броска"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.worldInk)
                         .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
@@ -417,16 +417,16 @@ private struct DragonLorePanel: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            Text("The Fate Dragon")
+            Text(tr("The Fate Dragon", "Дракон Судьбы"))
                 .font(DarkFantasyTheme.worldName)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            line("A god died here. We carved his bones into dice. His last breath became the Hex, and this thing drank it. He has been rotting ever since, and he has never lost a throw. Grotmund played him once. That is where his flesh went.")
+            line(tr("A god died here. We carved his bones into dice. His last breath became the Hex, and this thing drank it. He has been rotting ever since, and he has never lost a throw. Grotmund played him once. That is where his flesh went.", "Здесь умер бог. Из его костей мы вырезали кости. Его последний выдох стал Hex, и эта тварь его выпила. С тех пор он гниёт и не проиграл ни одного броска. Гротмунд сыграл с ним однажды. Туда и ушло его мясо."))
 
             ForgedDivider(showsBoss: false).padding(.vertical, LayoutConstants.spaceSM)
-            heading("The final trial")
-            line("Four players, one of each class. Nobody beats him alone.")
+            heading(tr("The final trial", "Последнее испытание"))
+            line(tr("Four players, one of each class. Nobody beats him alone.", "Четверо игроков, по одному от каждого класса. В одиночку его не берёт никто."))
             HStack(spacing: 0) {
                 ForEach(LairScript.Hero.allCases, id: \.self) { hero in
                     VStack(spacing: 0) {
@@ -446,10 +446,10 @@ private struct DragonLorePanel: View {
             }
 
             ForgedDivider(showsBoss: false).padding(.vertical, LayoutConstants.spaceSM)
-            heading("When it opens")
-            line("Coming soon. The grate opens to the Right Hand alone. Five hold its fingers, and the Book names them.")
+            heading(tr("When it opens", "Когда откроется"))
+            line(tr("Coming soon. The grate opens to the Right Hand alone. Five hold its fingers, and the Book names them.", "Скоро. Решётку открывает только Костяная рука. Её пальцы держат пятеро, и Книга называет их."))
 
-            Button("Close", action: onClose)
+            Button(tr("Close", "Закрыть"), action: onClose)
                 .buttonStyle(.secondary)
                 .padding(.top, LayoutConstants.spaceSM)
         }

@@ -188,7 +188,7 @@ struct ForgeHeroCard: View {
                     .offset(x: socket.minX, y: socket.minY)
 
                 // 5. The name on the iron ribbon, on the lower rail.
-                HeroNameRibbon(text: trimmedName.isEmpty ? "Nameless" : trimmedName, width: ribbonWidth)
+                HeroNameRibbon(text: trimmedName.isEmpty ? tr("Nameless", "Безымянный") : trimmedName, width: ribbonWidth)
                     // Nothing sticks out past the rails.
                     .mask { Rectangle().frame(width: min(ribbonWidth, win.width + w * 0.1)).padding(.vertical, -20) }
                     .opacity(trimmedName.isEmpty ? 0.8 : 1)
@@ -344,8 +344,8 @@ struct ForgeHeroCard: View {
     }
 
     private var accessibilityText: String {
-        let shown = trimmedName.isEmpty ? "Nameless" : trimmedName
-        return "\(shown), level 1 \(line)"
+        let shown = trimmedName.isEmpty ? tr("Nameless", "Безымянный") : trimmedName
+        return tr("\(shown), level 1 \(line)", "\(shown), уровень 1, \(line)")
     }
 }
 
@@ -512,13 +512,13 @@ struct ForgeHeroSheet: View {
     private func vitalsGrid(_ vitals: CreationOptions.Vitals) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
-                vital("Max HP", "\(vitals.maxHp)")
+                vital(tr("Max HP", "Макс. здоровье"), "\(vitals.maxHp)")
                 // Strike comes with the class.
-                vital("Strike", vitals.strike.map { "\($0)" } ?? "?", known: vitals.strike != nil)
+                vital(tr("Strike", "Удар"), vitals.strike.map { "\($0)" } ?? "?", known: vitals.strike != nil)
             }
             HStack(spacing: 6) {
-                vital("Armor", "\(vitals.armor)")
-                vital("Resist", "\(vitals.magicResist)")
+                vital(tr("Armor", "Броня"), "\(vitals.armor)")
+                vital(tr("Resist", "Сопрот."), "\(vitals.magicResist)")
             }
         }
     }

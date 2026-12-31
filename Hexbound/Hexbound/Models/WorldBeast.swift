@@ -36,7 +36,7 @@ struct WorldBeast: Decodable, Identifiable, Hashable {
 
     /// "Seven Scars armour, 40%".
     var dropTitle: String {
-        drops.count == 1 ? "\(drops[0].name) \(dropChance)%" : "\(setName) armour \(dropChance)%"
+        drops.count == 1 ? "\(drops[0].name) \(dropChance)%" : tr("\(setName) armour \(dropChance)%", "Броня сета «\(setName)» \(dropChance)%")
     }
 
     var loot: [LootPreview] {

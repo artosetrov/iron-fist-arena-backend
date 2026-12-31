@@ -113,8 +113,8 @@ struct ItemDetailSheet: View {
         var dayPriceNote: String? {
             guard let nextPrice, let dayFirstPrice else { return nil }
             return price < nextPrice
-                ? "Each one after it today costs \(nextPrice.formatted()) gold"
-                : "Tomorrow the first costs \(dayFirstPrice.formatted()) gold again"
+                ? tr("Each one after it today costs \(nextPrice.formatted()) gold", "Каждое следующее сегодня стоит \(nextPrice.formatted()) золота")
+                : tr("Tomorrow the first costs \(dayFirstPrice.formatted()) gold again", "Завтра первое снова стоит \(dayFirstPrice.formatted()) золота")
         }
     }
 
@@ -306,7 +306,7 @@ struct ItemDetailSheet: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            ItemCardClose(label: "Close item detail", action: onClose)
+            ItemCardClose(label: tr("Close item detail", "Закрыть карточку вещи"), action: onClose)
                 .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
         }
     }

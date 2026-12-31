@@ -59,7 +59,7 @@ final class MerchantTipProvider {
     }
 
     private static let gearQuestTip = MerchantTip("You need **any armour**. Choose a piece and tap **BUY & EQUIP**.",
-        "Тебе нужна **любая броня**. Выбери и жми **BUY & EQUIP**.")
+        "Тебе нужна **любая броня**. Выбери и жми **КУПИТЬ И НАДЕТЬ**.")
 
     // MARK: - Tab Change
 
@@ -107,7 +107,7 @@ final class MerchantTipProvider {
             MerchantTip("Tap a thing. I will show you **what it adds** before you pay.",
                         "Нажми на вещь. Покажу, **что она даст**, ещё до оплаты."),
             MerchantTip("Short of **gems**? Tap **GET MORE** above.",
-                        "Не хватает **самоцветов**? Жми **GET MORE** наверху."),
+                        "Не хватает **самоцветов**? Жми **ВЗЯТЬ ЕЩЁ** наверху."),
             MerchantTip("Fill the empty places first: **any armour** is better than skin.",
                         "Сначала закрой пустые места: **любая броня** лучше кожи."),
             MerchantTip("Take some **potions** with you. The previous owner did not.",

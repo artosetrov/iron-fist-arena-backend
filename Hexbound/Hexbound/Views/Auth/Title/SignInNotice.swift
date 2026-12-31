@@ -45,27 +45,27 @@ enum SignInNotice: Equatable {
 
     var title: String {
         switch self {
-        case .offline: "No connection"
-        case .server: "Something broke on our side"
-        case .limit: "Too many tries"
-        case .signedOut: "You were signed out"
-        case .banned: "This account is closed"
-        case .refused(let way): "\(way.name) didn't let you in"
-        case .taken: "That email is taken"
-        case .noHero: "No hero here yet"
+        case .offline: tr("No connection", "Нет связи")
+        case .server: tr("Something broke on our side", "У нас что-то сломалось")
+        case .limit: tr("Too many tries", "Слишком много попыток")
+        case .signedOut: tr("You were signed out", "Вход сброшен")
+        case .banned: tr("This account is closed", "Этот аккаунт закрыт")
+        case .refused(let way): tr("\(way.name) didn't let you in", "\(way.name) не пустил")
+        case .taken: tr("That email is taken", "Эта почта занята")
+        case .noHero: tr("No hero here yet", "Здесь пока нет героя")
         }
     }
 
     var words: String {
         switch self {
-        case .offline: "The game can't reach its server. Check your internet and try again."
-        case .server: "It's not you. Your heroes are safe. Give it a minute and try again."
-        case .limit: "Wait a little, then try again. Nothing is lost."
-        case .signedOut: "Sign in again and your hero is where you left him."
-        case .banned: "It broke the rules of the game, so nobody can play on it. If you think that's a mistake, write to us."
-        case .refused: "The sign-in didn't go through. Try again or pick another way."
-        case .taken: "It already has a hero. Log in with its password, or sign in the way you did the first time."
-        case .noHero: "This account is new. Make a hero, or try the way you signed in before."
+        case .offline: tr("The game can't reach its server. Check your internet and try again.", "Игра не достаёт до сервера. Проверь интернет и попробуй ещё раз.")
+        case .server: tr("It's not you. Your heroes are safe. Give it a minute and try again.", "Дело не в тебе. Герои целы. Подожди минуту и попробуй снова.")
+        case .limit: tr("Wait a little, then try again. Nothing is lost.", "Подожди немного и попробуй снова. Ничего не пропало.")
+        case .signedOut: tr("Sign in again and your hero is where you left him.", "Войди заново, и герой будет там, где ты его оставил.")
+        case .banned: tr("It broke the rules of the game, so nobody can play on it. If you think that's a mistake, write to us.", "Он нарушил правила игры, поэтому играть на нём нельзя. Если это ошибка, напиши нам.")
+        case .refused: tr("The sign-in didn't go through. Try again or pick another way.", "Вход не прошёл. Попробуй ещё раз или выбери другой способ.")
+        case .taken: tr("It already has a hero. Log in with its password, or sign in the way you did the first time.", "На ней уже есть герой. Войди с её паролем или так, как входил в первый раз.")
+        case .noHero: tr("This account is new. Make a hero, or try the way you signed in before.", "Этот аккаунт новый. Создай героя или попробуй войти так, как раньше.")
         }
     }
 

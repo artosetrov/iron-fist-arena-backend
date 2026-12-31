@@ -621,10 +621,10 @@ struct DuelFinaleOverlay: View {
     }
 
     private var spoken: String {
-        if finale.forfeited { return "Defeat. You left the fight." }
-        guard finale.won else { return "Defeat in \(tally.spoken)" }
-        if let boss { return "Victory. \(boss.boss.name) slain in \(tally.spoken)" }
-        return "Victory in \(tally.spoken)"
+        if finale.forfeited { return tr("Defeat. You left the fight.", "Поражение. Бой покинут.") }
+        guard finale.won else { return tr("Defeat in \(tally.spoken)", "Поражение. \(tally.spoken)") }
+        if let boss { return tr("Victory. \(boss.boss.name) slain in \(tally.spoken)", "Победа. Босс \(boss.boss.name.tr) убит. \(tally.spoken)") }
+        return tr("Victory in \(tally.spoken)", "Победа. \(tally.spoken)")
     }
 
     /// He says it on his card; the clock goes on from where it stood. False = the screen is gone.
@@ -919,10 +919,10 @@ struct DuelLeaveConfirm: View {
     let onStay: () -> Void
 
     private var message: String {
-        if leavesShadow { return "Your shadow fights on in your place. The result will come by mail." }
+        if leavesShadow { return tr("Your shadow fights on in your place. The result will come by mail.", "Вместо тебя дерётся твоя тень. Итог придёт по почте.") }
         return isUnrated
-            ? "Leaving counts as a defeat: the fight is lost and pays nothing."
-            : "Leaving counts as a defeat: you lose rating and get no reward."
+            ? tr("Leaving counts as a defeat: the fight is lost and pays nothing.", "Уход считается поражением: бой проигран и ничего не платит.")
+            : tr("Leaving counts as a defeat: you lose rating and get no reward.", "Уход считается поражением: теряешь рейтинг и остаёшься без награды.")
     }
 
     var body: some View {
@@ -931,7 +931,7 @@ struct DuelLeaveConfirm: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onStay)
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text(leavesShadow ? "Leave the Table?" : "Leave the Fight?")
+                Text(leavesShadow ? tr("Leave the Table?", "Встать из-за стола?") : tr("Leave the Fight?", "Выйти из боя?"))
                     .font(DarkFantasyTheme.section)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -941,9 +941,9 @@ struct DuelLeaveConfirm: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Stay", action: onStay)
+                    Button(tr("Stay", "Остаться"), action: onStay)
                         .buttonStyle(.secondary)
-                    Button("Leave", action: onLeave)
+                    Button(tr("Leave", "Уйти"), action: onLeave)
                         .buttonStyle(.danger)
                 }
             }

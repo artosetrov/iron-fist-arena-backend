@@ -16,13 +16,13 @@ final class AchievementsViewModel {
     /// page is for the case where the screen would otherwise be blank.
     var showsErrorState: Bool { errorMessage != nil && achievements.isEmpty }
     var selectedTab = 0
-    static let tabs = ["PvP", "Progress", "Ranking"]
+    static let tabs = [tr("PvP", "Арена"), tr("Progress", "Путь"), tr("Ranking", "Ранг")]
 
     /// One line under the tabs: what this page counts and how its rewards are had.
     static let tabBlurbs = [
-        "Deeds of the arena: wins in a row and wins in all. Fight duels to fill them.",
-        "Deeds of the road: levels gained and rebirths. They fill as your hero grows.",
-        "Deeds of rank: reach each arena rank by rating. Win duels to climb.",
+        tr("Deeds of the arena: wins in a row and wins in all. Fight duels to fill them.", "Дела арены: победы подряд и победы всего. Дерись, и они заполнятся."),
+        tr("Deeds of the road: levels gained and rebirths. They fill as your hero grows.", "Дела пути: взятые уровни и перерождения. Растут вместе с героем."),
+        tr("Deeds of rank: reach each arena rank by rating. Win duels to climb.", "Дела ранга: дойди до каждого ранга арены по рейтингу. Побеждай в дуэлях, чтобы подняться."),
     ]
     static let tabCategories = ["pvp", "progression", "ranking"]
 
@@ -110,7 +110,7 @@ final class AchievementsViewModel {
         let credit = appState.creditRewardOptimistically(gold: gold, gems: gems, xp: xp)
         let hold = appState.holdLevelUpForCeremony()
         let config = ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: achievement.title,
             goldReward: gold,
             gemsReward: gems,
@@ -136,7 +136,7 @@ final class AchievementsViewModel {
             cache.cacheAchievements(achievements)
             if claimRewardConfig == config { claimRewardConfig = nil }
             appState.releaseLevelUpHold(hold)
-            appState.showToast("Claim failed", subtitle: "Reward returned — try again", type: .error)
+            appState.showToast(tr("Claim failed", "Забрать не удалось"), subtitle: tr("Reward returned — try again", "Награда вернулась. Попробуй ещё раз"), type: .error)
             return
         }
 
@@ -175,7 +175,7 @@ final class AchievementsViewModel {
         if let title {
             items.append(ClaimLootItem(
                 id: "title:\(title)",
-                name: "Title: \(title)",
+                name: tr("Title: \(title)", "Титул: \(title)"),
                 quantity: 1,
                 imageKey: nil,
                 fallbackIcon: "sparkles",
@@ -186,7 +186,7 @@ final class AchievementsViewModel {
         if let frame {
             items.append(ClaimLootItem(
                 id: "frame:\(frame)",
-                name: "Frame: \(frame)",
+                name: tr("Frame: \(frame)", "Рамка: \(frame)"),
                 quantity: 1,
                 imageKey: nil,
                 fallbackIcon: "sparkles.rectangle.stack",

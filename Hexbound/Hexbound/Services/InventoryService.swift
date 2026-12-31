@@ -167,7 +167,7 @@ final class InventoryService {
             // so toasting that case gave two messages for one event; the warm
             // cache case showed nothing at all. Inverted 2026-10-14.
             if appState.cachedInventory != nil {
-                appState.showToast("Failed to load inventory", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [appState] in
+                appState.showToast(tr("Failed to load inventory", "Сумка не загрузилась"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error, actionLabel: tr("Retry", "Ещё раз")) { [appState] in
                     // The service usually lives for one call: capture the state, not self.
                     Task { @MainActor in
                         _ = await InventoryService(appState: appState).loadInventory()
@@ -202,11 +202,11 @@ final class InventoryService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Equip failed", subtitle: "Item may have class or level restrictions", type: .error)
+                appState.showToast(tr("Equip failed", "Не надевается"), subtitle: tr("Item may have class or level restrictions", "Возможно, вещь не для твоего класса или уровня"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Equip failed", subtitle: "Item may have class or level restrictions", type: .error)
+            appState.showToast(tr("Equip failed", "Не надевается"), subtitle: tr("Item may have class or level restrictions", "Возможно, вещь не для твоего класса или уровня"), type: .error)
             return nil
         }
     }
@@ -223,10 +223,10 @@ final class InventoryService {
             appState.currentCharacter?.inventorySlots = response.inventorySlots
             return Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
         } catch let APIError.clientError(_, message, _) {
-            appState.showToast(message, subtitle: "Item returned to its slot", type: .error)
+            appState.showToast(message, subtitle: tr("Item returned to its slot", "Вещь вернулась на место"), type: .error)
             return nil
         } catch {
-            appState.showToast("Unequip failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Unequip failed", "Не снимается"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }
@@ -248,7 +248,7 @@ final class InventoryService {
             return SellResult(gold: response.gold, soldFor: response.soldFor)
         } catch {
             Self.sold.remove(inventoryId)
-            appState.showToast("Sell failed", subtitle: "Unequip item first, then try again", type: .error)
+            appState.showToast(tr("Sell failed", "Продать не удалось"), subtitle: tr("Unequip item first, then try again", "Сначала сними вещь, потом попробуй снова"), type: .error)
             return nil
         }
     }
@@ -321,11 +321,11 @@ final class InventoryService {
             case .serverError(_, let message):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to use item", subtitle: "Item may be on cooldown", type: .error)
+                appState.showToast(tr("Failed to use item", "Не удалось использовать"), subtitle: tr("Item may be on cooldown", "Возможно, ещё не перезарядилась"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("Failed to use item", subtitle: "Item may be on cooldown", type: .error)
+            appState.showToast(tr("Failed to use item", "Не удалось использовать"), subtitle: tr("Item may be on cooldown", "Возможно, ещё не перезарядилась"), type: .error)
             return false
         }
     }
@@ -351,11 +351,11 @@ final class InventoryService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Failed to expand inventory", subtitle: "Check your gold balance", type: .error)
+                appState.showToast(tr("Failed to expand inventory", "Сумка не расширилась"), subtitle: tr("Check your gold balance", "Проверь, хватает ли золота"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Failed to expand inventory", subtitle: "Check your gold balance", type: .error)
+            appState.showToast(tr("Failed to expand inventory", "Сумка не расширилась"), subtitle: tr("Check your gold balance", "Проверь, хватает ли золота"), type: .error)
             return nil
         }
     }

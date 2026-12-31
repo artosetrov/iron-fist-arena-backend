@@ -232,7 +232,7 @@ struct ClaimRewardModalView: View {
             SFXManager.shared.play(.uiConfirm)
             onDismiss()
         } label: {
-            Text("Continue")
+            Text(tr("Continue", "Дальше"))
                 .font(DarkFantasyTheme.buttonLabel)
                 .frame(maxWidth: .infinity)
         }
@@ -270,7 +270,7 @@ struct ClaimRewardModalView: View {
     @ViewBuilder
     private var lootSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Loot")
+            Text(tr("Loot", "Добыча"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .tracking(2)
@@ -289,7 +289,7 @@ struct ClaimRewardModalView: View {
                             VStack(spacing: LayoutConstants.spaceXS) {
                                 lootItemCard(item)
                                     .frame(width: Self.lootTile, height: Self.lootTile)
-                                Text(item.name)
+                                Text(item.name.tr)
                                     .font(DarkFantasyTheme.body)
                                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                                     .multilineTextAlignment(.center)
@@ -498,7 +498,7 @@ extension ClaimRewardConfig {
             case "item":
                 loot.append(ClaimLootItem(
                     id: content.id ?? UUID().uuidString,
-                    name: content.id ?? "Item",
+                    name: content.id ?? tr("Item", "Вещь"),
                     quantity: content.quantity,
                     imageKey: content.id,
                     fallbackIcon: "shippingbox",
@@ -523,7 +523,7 @@ extension ClaimRewardConfig {
     }
 
     private static func consumableName(_ id: String?) -> String {
-        guard let id else { return "Potion" }
+        guard let id else { return tr("Potion", "Зелье") }
         // The catalog's own name: "Large Stamina Potion", not "Stamina Potion Large".
         return ConsumableCatalog.displayName(forKnownOrRaw: id)
     }

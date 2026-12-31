@@ -137,7 +137,7 @@ final class QuestService {
             )
             guard result.success else {
                 Self.recentClaims[questId] = nil
-                appState.showToast("Quest claim failed", subtitle: "Unknown server response", type: .error)
+                appState.showToast(tr("Quest claim failed", "Награду за задание забрать не удалось"), subtitle: tr("Unknown server response", "Сервер ответил непонятно"), type: .error)
                 return nil
             }
             return result
@@ -145,11 +145,11 @@ final class QuestService {
             Self.recentClaims[questId] = nil
             // 401 is handled globally by APIClient — don't double-toast it.
             if apiError.isUnauthorized { return nil }
-            appState.showToast("Quest claim failed", subtitle: apiError.userMessage, type: .error)
+            appState.showToast(tr("Quest claim failed", "Награду за задание забрать не удалось"), subtitle: apiError.userMessage, type: .error)
             return nil
         } catch {
             Self.recentClaims[questId] = nil
-            appState.showToast("Quest claim failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Quest claim failed", "Награду за задание забрать не удалось"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }
@@ -171,7 +171,7 @@ final class QuestService {
         setRewardClaimed(questId, true, cache: cache)
         let credit = appState.creditRewardOptimistically(gold: quest.rewardGold, gems: gems, xp: quest.rewardXp)
         let config = ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: quest.title,
             goldReward: quest.rewardGold,
             gemsReward: gems,
@@ -228,10 +228,10 @@ final class QuestService {
             return result
         } catch let apiError as APIError {
             if apiError.isUnauthorized { return nil }
-            appState.showToast("Bonus claim failed", subtitle: apiError.userMessage, type: .error)
+            appState.showToast(tr("Bonus claim failed", "Бонус забрать не удалось"), subtitle: apiError.userMessage, type: .error)
             return nil
         } catch {
-            appState.showToast("Bonus claim failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Bonus claim failed", "Бонус забрать не удалось"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }

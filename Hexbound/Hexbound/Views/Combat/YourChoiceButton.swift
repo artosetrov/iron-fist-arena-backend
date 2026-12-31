@@ -27,19 +27,19 @@ struct YourChoiceButton: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("Your Choice")
+            Text(tr("Your Choice", "Твой выбор"))
                 .font(DarkFantasyTheme.badge)
                 .tracking(3)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("ATK \(attackZone.rawValue.uppercased())")
+                Text(tr("ATK \(attackZone.rawValue.uppercased())", "АТК \(attackZone.rawValue.uppercased())"))
                     .foregroundStyle(DarkFantasyTheme.danger)
 
                 Text("·")
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
 
-                Text("DEF \(defendZone.rawValue)")
+                Text(tr("DEF \(defendZone.rawValue)", "ЗАЩ \(defendZone.rawValue)"))
                     .foregroundStyle(DarkFantasyTheme.info)
             }
             .font(DarkFantasyTheme.buttonLabelCompact)

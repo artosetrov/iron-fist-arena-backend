@@ -67,7 +67,7 @@ struct LeaderboardDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Leaderboard")
+                Text(tr("Leaderboard", "Доска имён"))
                     .font(DarkFantasyTheme.section)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -230,7 +230,7 @@ struct LeaderboardDetailView: View {
             TextField("", text: Binding(
                 get: { vm.searchText },
                 set: { vm.searchText = $0 }
-            ), prompt: Text("Search by name…")
+            ), prompt: Text(tr("Search by name…", "Поиск по имени…"))
                 .foregroundStyle(DarkFantasyTheme.ladderSub))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.ladderName)
@@ -269,7 +269,7 @@ struct LeaderboardDetailView: View {
                 Spacer()
                 HexPulseLoader(.compact)
                     .tint(DarkFantasyTheme.gold)
-                Text("Searching...")
+                Text(tr("Searching...", "Ищем..."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()
@@ -277,10 +277,10 @@ struct LeaderboardDetailView: View {
         } else if vm.searchError {
             VStack(spacing: LayoutConstants.spaceMD) {
                 Spacer()
-                Text("Search failed")
+                Text(tr("Search failed", "Поиск не удался"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.ladderName)
-                Button("Retry") { vm.retrySearch() }
+                Button(tr("Retry", "Ещё раз")) { vm.retrySearch() }
                     .buttonStyle(.secondary)
                     .fixedSize()
                     .accessibilityLabel("Retry search")
@@ -289,10 +289,10 @@ struct LeaderboardDetailView: View {
         } else if vm.searchResults.isEmpty && trimmedCount >= 2 {
             VStack(spacing: LayoutConstants.spaceSM) {
                 Spacer()
-                Text("No warriors found")
+                Text(tr("No warriors found", "Бойцов не найдено"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.ladderName)
-                Text("Try a different name")
+                Text(tr("Try a different name", "Попробуй другое имя"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()
@@ -300,7 +300,7 @@ struct LeaderboardDetailView: View {
         } else if trimmedCount < 2 {
             VStack {
                 Spacer()
-                Text("Type at least 2 characters")
+                Text(tr("Type at least 2 characters", "Введи хотя бы 2 буквы"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.ladderSub)
                 Spacer()

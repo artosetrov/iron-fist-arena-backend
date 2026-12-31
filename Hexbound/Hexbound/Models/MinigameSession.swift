@@ -11,8 +11,8 @@ enum ShaftKey: String, Codable, CaseIterable, Identifiable {
     /// Human-facing label (English, per project rule).
     var displayName: String {
         switch self {
-        case .stone: return "Stone Shaft"
-        case .ice:   return "Ice Shaft"
+        case .stone: return tr("Stone Shaft", "Каменный шурф")
+        case .ice:   return tr("Ice Shaft", "Ледяной шурф")
         }
     }
 
@@ -298,7 +298,7 @@ struct FortuneWheelOdd: Codable, Identifiable {
     let multiplier: Double
     let percent: Double
     var id: Double { multiplier }
-    var displayLabel: String { multiplier == 0 ? "Lose" : "×\(multiplier.formatted(.number.precision(.fractionLength(0...1))))" }
+    var displayLabel: String { multiplier == 0 ? tr("Lose", "Пусто") : "×\(multiplier.formatted(.number.precision(.fractionLength(0...1))))" }
     var displayPercent: String { "\(percent.formatted(.number.precision(.fractionLength(0...1))))%" }
 }
 

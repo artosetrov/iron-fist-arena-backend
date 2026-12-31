@@ -62,13 +62,13 @@ struct LevelUpModalView: View {
         switch id {
         case "arena":      return "Arena"
         case "shop":        return "Shop"
-        case "achievements": return "Achievements"
-        case "dungeon":     return "Dungeon Rush"
+        case "achievements": return tr("Achievements", "Летопись")
+        case "dungeon":     return tr("Dungeon Rush", "Спуск")
         case "gold-mine":   return "Gold Mine"
         case "tavern":      return "Tavern"
-        case "battlepass":  return "Battle Pass"
-        case "ranks":       return "Leaderboard"
-        case "guild-hall":  return "Guild Hall"
+        case "battlepass":  return tr("Battle Pass", "Сезон")
+        case "ranks":       return tr("Leaderboard", "Доска имён")
+        case "guild-hall":  return tr("Guild Hall", "Зал гильдии")
         case "black-market": return "Black Market"
         default:            return id.capitalized
         }
@@ -141,7 +141,7 @@ struct LevelUpModalView: View {
     /// "LEVEL UP!" slams in (the approved 2.5 → 1 title beat), then the level, then the divider.
     private var cardHeader: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("Level Up!")
+            Text(tr("Level Up!", "Новый уровень!"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -154,7 +154,7 @@ struct LevelUpModalView: View {
                 .accessibilityAddTraits(.isHeader)
 
             // New level number
-            Text("Level \(newLevel)")
+            Text(tr("Level \(newLevel)", "Уровень \(newLevel)"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .opacity(showLevel ? 1 : 0)
@@ -188,8 +188,8 @@ struct LevelUpModalView: View {
                 // One thing open and the first of those ahead stand side by side: under each
                 // other the second fell off the card on a small phone.
                 HStack(alignment: .top, spacing: LayoutConstants.spaceMD) {
-                    pillColumn("Open now", entry: unlocks[0], isShut: false)
-                    pillColumn("At level \(nextGoal.level)", entry: ahead, isShut: true)
+                    pillColumn(tr("Open now", "Уже открыто"), entry: unlocks[0], isShut: false)
+                    pillColumn(tr("At level \(nextGoal.level)", "На уровне \(nextGoal.level)"), entry: ahead, isShut: true)
                 }
                 .opacity(showUnlocks ? 1 : 0)
             } else if !unlocks.isEmpty {
@@ -219,7 +219,7 @@ struct LevelUpModalView: View {
                     HapticManager.medium()
                     appState.dismissLevelUpModal()
                 } label: {
-                    Text("Later")
+                    Text(tr("Later", "Позже"))
                         .font(DarkFantasyTheme.buttonLabelCompact)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -233,7 +233,7 @@ struct LevelUpModalView: View {
                     appState.dismissLevelUpModal()
                     appState.openHero(from: appState.mainPath.isEmpty ? .city : .fight, tab: .stats)
                 } label: {
-                    Text("Spend Points")
+                    Text(tr("Spend Points", "Потратить очки"))
                         .font(DarkFantasyTheme.buttonLabelCompact)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -247,7 +247,7 @@ struct LevelUpModalView: View {
                     HapticManager.medium()
                     appState.dismissLevelUpModal()
                 } label: {
-                    Text("Continue")
+                    Text(tr("Continue", "Дальше"))
                         .font(DarkFantasyTheme.buttonLabel)
                         .frame(maxWidth: .infinity)
                 }
@@ -310,7 +310,7 @@ struct LevelUpModalView: View {
             RewardCardRow(
                 icon: "reward-level-up",
                 value: "+\(displayedStatPoints)",
-                label: "Stat Points",
+                label: tr("Stat Points", "Очки характеристик"),
                 color: DarkFantasyTheme.goldBright
             )
 
@@ -318,7 +318,7 @@ struct LevelUpModalView: View {
                 RewardCardRow(
                     icon: "reward-first-win",
                     value: "+\(displayedPassivePoints)",
-                    label: passivePoints == 1 ? "Passive Point" : "Passive Points",
+                    label: passivePoints == 1 ? tr("Passive Point", "Очко талантов") : tr("Passive Points", "Очки талантов"),
                     color: DarkFantasyTheme.purple
                 )
             }
@@ -347,7 +347,7 @@ struct LevelUpModalView: View {
 
     private var unlockSection: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("New Unlocks")
+            Text(tr("New Unlocks", "Открылось"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.gold)
                 .tracking(2)
@@ -373,10 +373,10 @@ struct LevelUpModalView: View {
         HStack(spacing: LayoutConstants.spaceSM) {
             QuestSeal(side: LayoutConstants.icon2XL)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Gretta has a quest for you")
+                Text(tr("Gretta has a quest for you", "У Гретты есть для тебя задание"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                Text("She is waiting in the tavern")
+                Text(tr("She is waiting in the tavern", "Она ждёт в таверне"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
@@ -404,7 +404,7 @@ struct LevelUpModalView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("Next at level \(level)")
+                Text(tr("Next at level \(level)", "Дальше на уровне \(level)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)

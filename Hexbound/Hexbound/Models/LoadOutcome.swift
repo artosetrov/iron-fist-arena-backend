@@ -50,7 +50,7 @@ enum LoadOutcome<Value> {
             if apiError.isUnauthorized { return nil }
             return apiError.userMessage
         }
-        return "Couldn't load. Check your connection and try again."
+        return tr("Couldn't load. Check your connection and try again.", "Не загрузилось. Проверь связь и попробуй ещё раз.")
     }
 
     /// Apply the outcome to a screen's state.

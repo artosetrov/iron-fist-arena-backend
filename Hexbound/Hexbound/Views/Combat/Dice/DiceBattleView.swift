@@ -173,7 +173,7 @@ struct DiceBattleView: View {
                 // VS slam and dice the player can already pick up.
                 DuelPart {
                     if vm.showsConnecting {
-                        ConnectingPillStrip(label: "Connecting · rolling the dice")
+                        ConnectingPillStrip(label: tr("Connecting · rolling the dice", "Соединяемся · кости катятся"))
                             .padding(.top, LayoutConstants.spaceMD)
                             .transition(.opacity)
                             .allowsHitTesting(false)
@@ -336,13 +336,13 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
-        .forgedDialog("Focus Potion", isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
-            ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
-            .cancel("Not Now"),
+        .forgedDialog(tr("Focus Potion", "Зелье фокуса"), isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
+            ForgedDialogAction(title: tr("Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold", "Выпить за \((vm.focusPotion?.price ?? 0).formatted()) золота")) { vm.drinkPotion() },
+            .cancel(tr("Not Now", "Не сейчас")),
         ])
-        .forgedDialog("Skip the Fight", isPresented: $vm.confirmsSkip, message: vm.skipMessage, actions:
-            (vm.canPaySkip ? [ForgedDialogAction(title: "Skip for \(vm.skipPrice ?? 0) Gems") { vm.skipFight() }] : [])
-            + [.cancel("Fight On")]
+        .forgedDialog(tr("Skip the Fight", "Пропустить бой"), isPresented: $vm.confirmsSkip, message: vm.skipMessage, actions:
+            (vm.canPaySkip ? [ForgedDialogAction(title: tr("Skip for \(vm.skipPrice ?? 0) Gems", "Пропустить, камней: \(vm.skipPrice ?? 0)")) { vm.skipFight() }] : [])
+            + [.cancel(tr("Fight On", "Драться дальше"))]
         )
         // The round's clock waits while he decides whether to pay.
         .onChange(of: vm.confirmsSkip) { _, asking in vm.clockPaused = asking }
@@ -760,7 +760,7 @@ struct DiceBattleView: View {
             tileAspect: Self.portraitAspect,
             showsHPBar: false,
             shakeTrigger: vm.portraitShakes[side] ?? 0,
-            subtitleOverride: bossHere.map { "BOSS · LV \($0.level)" }
+            subtitleOverride: bossHere.map { tr("BOSS · LV \($0.level)", "БОСС · УР \($0.level)") }
         )
         // He throws himself at the other with every word.
         .modifier(CryShake(cry: vm.cries[side], reach: LayoutConstants.cryShakeFace,
@@ -796,7 +796,7 @@ struct DiceBattleView: View {
     private func nameAndFocus(_ side: DuelSide) -> some View {
         let player = side == .player
         let profile = player ? vm.attackerProfile : vm.defenderProfile
-        let subtitle = (player ? nil : boss).map { _ in "Boss" }
+        let subtitle = (player ? nil : boss).map { _ in tr("Boss", "Босс") }
             ?? profile?.characterClass.displayName
         return VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS + 2) {
@@ -845,12 +845,12 @@ struct DiceBattleView: View {
     /// (the pictures of 2026-12-29).
     private var rivalSign: RivalSign? {
         if vm.awaitingRival {
-            return RivalSign(text: "CHOOSING", ink: DarkFantasyTheme.textSecondary, dot: nil,
-                             spoken: "\(vm.enemyName) is still choosing")
+            return RivalSign(text: tr("CHOOSING", "ВЫБИРАЕТ"), ink: DarkFantasyTheme.textSecondary, dot: nil,
+                             spoken: tr("\(vm.enemyName) is still choosing", "\(vm.enemyName) ещё выбирает"))
         }
         if vm.rivalReady, vm.phase.isDeciding {
-            return RivalSign(text: "READY", ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.goldBright,
-                             spoken: "\(vm.enemyName) is ready")
+            return RivalSign(text: tr("READY", "ГОТОВ"), ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.goldBright,
+                             spoken: tr("\(vm.enemyName) is ready", "Соперник \(vm.enemyName) готов"))
         }
         return nil
     }
@@ -892,7 +892,7 @@ struct DiceBattleView: View {
     }
 
     private var roundRibbon: some View {
-        let round = "ROUND \(min(vm.round, vm.maxRounds))"
+        let round = tr("ROUND \(min(vm.round, vm.maxRounds))", "РАУНД \(min(vm.round, vm.maxRounds))")
         let fatigue = vm.fatigueLabel
         return DiceForgedRibbon(text: fatigue.map { "\(round) · \($0)" } ?? round,
                                 textColor: fatigue == nil ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
@@ -1041,13 +1041,13 @@ struct DiceBattleView: View {
     private func bossNameplate(_ boss: BossInfo) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                Text(boss.name)
+                Text(boss.name.tr)
                     .font(DarkFantasyTheme.cardTitle)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text("LV \(boss.level)")
+                Text(tr("LV \(boss.level)", "УР \(boss.level)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Spacer(minLength: LayoutConstants.spaceXS)
@@ -1121,13 +1121,13 @@ struct DiceBattleView: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(profile?.name ?? "You")
+                    Text(profile?.name ?? tr("You", "Ты"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     if let level = profile?.level {
-                        Text("· Lv \(level)")
+                        Text(tr("· Lv \(level)", "· Ур \(level)"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                     }
@@ -1157,9 +1157,9 @@ struct DiceBattleView: View {
 
     private var roundStrip: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
+            DiceForgedRibbon(text: tr("ROUND \(min(vm.round, vm.maxRounds))", "РАУНД \(min(vm.round, vm.maxRounds))"), textColor: DarkFantasyTheme.gold)
             if let fatigue = vm.fatigueLabel {
-                DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
+                DiceForgedRibbon(text: tr("FATIGUE \(fatigue)", "УСТАЛОСТЬ \(fatigue)"), textColor: DarkFantasyTheme.danger)
             }
             Spacer(minLength: LayoutConstants.spaceSM)
             if !phaseLabel.isEmpty {
@@ -1171,15 +1171,15 @@ struct DiceBattleView: View {
     }
 
     private var phaseLabel: String {
-        if vm.awaitingThrow { return "YOUR THROW" }
+        if vm.awaitingThrow { return tr("YOUR THROW", "ТВОЙ БРОСОК") }
         // A live duel: who waits for whom.
-        if vm.awaitingRival { return "RIVAL CHOOSES" }
-        if vm.rivalReady, vm.phase.isDeciding { return "RIVAL READY" }
+        if vm.awaitingRival { return tr("RIVAL CHOOSES", "СОПЕРНИК ВЫБИРАЕТ") }
+        if vm.rivalReady, vm.phase.isDeciding { return tr("RIVAL READY", "СОПЕРНИК ГОТОВ") }
         switch vm.phase {
-        case .intro: return "ROLLING…"
-        case .decide: return vm.hasActed ? "LOCKED IN" : "YOUR MOVE"
-        case .busy: return "CLASH"
-        case .ending, .completing, .finished: return vm.endWon == true ? "Victory" : "Defeat"
+        case .intro: return tr("ROLLING…", "БРОСОК…")
+        case .decide: return vm.hasActed ? tr("LOCKED IN", "ХОД СДЕЛАН") : tr("YOUR MOVE", "ТВОЙ ХОД")
+        case .busy: return tr("CLASH", "СШИБКА")
+        case .ending, .completing, .finished: return vm.endWon == true ? tr("Victory", "Победа") : tr("Defeat", "Поражение")
         default: return ""
         }
     }
@@ -1198,7 +1198,7 @@ struct DiceBattleView: View {
     private var bottomBar: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Button { vm.toggleAuto() } label: {
-                Text("Auto")
+                Text(tr("Auto", "Авто"))
                     .frame(minWidth: 72)
             }
             .buttonStyle(.combatToggle(isActive: vm.autoMode))
@@ -1274,14 +1274,14 @@ struct DiceTableView: View {
         let active = vm.activeLane == (mine ? .player : .enemy)
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text(mine ? "YOUR STRIKE" : "ENEMY STRIKE")
+                Text(mine ? tr("YOUR STRIKE", "ТВОЙ УДАР") : tr("ENEMY STRIKE", "УДАР ВРАГА"))
                     .font(DarkFantasyTheme.badge)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 if vm.match != nil, vm.playerStrikesFirst == mine {
-                    Text("1ST")
+                    Text(tr("1ST", "1-Й"))
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .badgeCapsule(color: DarkFantasyTheme.gold)
@@ -1290,16 +1290,16 @@ struct DiceTableView: View {
             .frame(height: 22)
 
             if mine {
-                caption("THEIR GUARD")
+                caption(tr("THEIR GUARD", "ЕГО ЗАЩИТА"))
                 die(.od, kind: .guardDie, mine: false)
                 chipRow(vm.chipP, arrowUp: true)
                 die(.pa, kind: .attack, mine: true)
-                caption("YOUR ATTACK")
+                caption(tr("YOUR ATTACK", "ТВОЯ АТАКА"))
             } else {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    caption("THEIR ATTACK")
+                    caption(tr("THEIR ATTACK", "ЕГО АТАКА"))
                     if let next = vm.match?.bossNext {
-                        Text("NEXT: \(DiceZone.of(face: next).label.uppercased())")
+                        Text(tr("NEXT: \(DiceZone.of(face: next).label.uppercased())", "ДАЛЬШЕ: \(DiceZone.of(face: next).label.uppercased())"))
                             .font(DarkFantasyTheme.badge)
                             .foregroundStyle(DarkFantasyTheme.danger)
                     }
@@ -1318,7 +1318,7 @@ struct DiceTableView: View {
                 }
                 chipRow(vm.chipO, arrowUp: false)
                 die(.pd, kind: .guardDie, mine: true)
-                caption("YOUR GUARD")
+                caption(tr("YOUR GUARD", "ТВОЯ ЗАЩИТА"))
             }
         }
         .frame(maxWidth: .infinity)
@@ -1410,15 +1410,15 @@ struct DiceEndCard: View {
                         .rotationEffect(.degrees(7))
                         .offset(y: 6)
                 }
-                Text(won ? "Victory" : "Defeat")
+                Text(won ? tr("Victory", "Победа") : tr("Defeat", "Поражение"))
                     .font(DarkFantasyTheme.cinematicTitle)
                     .tracking(0.5)
                     .foregroundStyle(won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
-                Text("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)")
+                Text(tr("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)", "Раундов: \(min(vm.round, vm.maxRounds)) · нанесено \(vm.stats.dealt) · получено \(vm.stats.taken)"))
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 if case .completing = vm.phase {
-                    Text("Counting the Spoils…")
+                    Text(tr("Counting the Spoils…", "Считаем добычу…"))
                         .font(DarkFantasyTheme.badge)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -1437,7 +1437,7 @@ struct DiceFightButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("Fight")
+            Text(tr("Fight", "В бой"))
                 .font(DarkFantasyTheme.buttonLabel)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)

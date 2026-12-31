@@ -56,7 +56,7 @@ struct BuyStatPointsView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Buy Stat Points")
+                Text(tr("Buy Stat Points", "Купить очки характеристик"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .opacity(isAsking ? 0 : 1)
@@ -119,7 +119,7 @@ struct BuyStatPointsView: View {
             Button {
                 appState.mainPath.append(AppRoute.currencyPurchase())
             } label: {
-                Text("Get More")
+                Text(tr("Get More", "Взять ещё"))
             }
             .buttonStyle(.compactPrimary)
             .accessibilityLabel("Get more gems")
@@ -135,13 +135,13 @@ struct BuyStatPointsView: View {
     private func dailyPurchaseSection(_ vm: BuyStatPointsViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceMD) {
             HStack {
-                Text("Today's Offers")
+                Text(tr("Today's Offers", "Сегодня в продаже"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
 
                 Spacer()
 
-                ForgedTag(text: "\(vm.dailyRemaining) of \(vm.dailyLimit) left")
+                ForgedTag(text: tr("\(vm.dailyRemaining) of \(vm.dailyLimit) left", "Осталось \(vm.dailyRemaining) из \(vm.dailyLimit)"))
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
 
@@ -186,14 +186,14 @@ struct BuyStatPointsView: View {
 
             // Info
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("+1 Stat Point")
+                Text(tr("+1 Stat Point", "+1 очко характеристик"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(isPurchased ? DarkFantasyTheme.textDisabled : DarkFantasyTheme.textPrimary)
 
                 Text(
-                    isPurchased ? "Purchased today"
-                    : index == 0 ? "Best price today"
-                    : "+\(Int((Double(price) / Double(vm.prices[0]) - 1) * 100))% on the first price"
+                    isPurchased ? tr("Purchased today", "Сегодня куплено")
+                    : index == 0 ? tr("Best price today", "Лучшая цена дня")
+                    : tr("+\(Int((Double(price) / Double(vm.prices[0]) - 1) * 100))% on the first price", "+\(Int((Double(price) / Double(vm.prices[0]) - 1) * 100))% к первой цене")
                 )
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -203,7 +203,7 @@ struct BuyStatPointsView: View {
 
             // Price button
             if isPurchased {
-                Text("Done")
+                Text(tr("Done", "Готово"))
                     .font(DarkFantasyTheme.badge)
                     .foregroundStyle(DarkFantasyTheme.textDisabled)
                     .padding(.horizontal, LayoutConstants.spaceMS)
@@ -248,7 +248,7 @@ struct BuyStatPointsView: View {
     private func globalCapCard(_ vm: BuyStatPointsViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             HStack {
-                Text("Lifetime Purchases")
+                Text(tr("Lifetime Purchases", "Покупки за всё время"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -265,7 +265,7 @@ struct BuyStatPointsView: View {
                 tint: DarkFantasyTheme.cyan
             )
 
-            Text("\(vm.globalCap - vm.totalPurchased) purchases remaining")
+            Text(tr("\(vm.globalCap - vm.totalPurchased) purchases remaining", "Осталось покупок: \(vm.globalCap - vm.totalPurchased)"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
         }
@@ -279,7 +279,7 @@ struct BuyStatPointsView: View {
     @ViewBuilder
     private func resetTimerView() -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("Daily limit resets at midnight UTC")
+            Text(tr("Daily limit resets at midnight UTC", "Дневной лимит сбрасывается в полночь по UTC"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textDisabled)
         }
@@ -327,7 +327,7 @@ private struct StatPointConfirmCard: View {
                     .padding(.top, -LayoutConstants.spaceXL - 46)
                     .accessibilityHidden(true)
 
-                Text("Buy a Stat Point?")
+                Text(tr("Buy a Stat Point?", "Купить очко характеристик?"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -338,15 +338,15 @@ private struct StatPointConfirmCard: View {
                 trade
 
                 VStack(spacing: LayoutConstants.spaceSM) {
-                    balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
-                    balanceRow("Points to spend", value: points + 1, color: DarkFantasyTheme.goldBright)
+                    balanceRow(tr("Gems left", "Камней останется"), value: gems - price, color: DarkFantasyTheme.cyan)
+                    balanceRow(tr("Points to spend", "Очков на руках"), value: points + 1, color: DarkFantasyTheme.goldBright)
                 }
                 .padding(.horizontal, LayoutConstants.spaceXS)
 
                 VStack(spacing: LayoutConstants.spaceSM) {
                     Button(action: onBuy) {
                         HStack(spacing: LayoutConstants.spaceSM) {
-                            Text("Buy for")
+                            Text(tr("Buy for", "Купить за"))
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .scaledToFit()
@@ -359,7 +359,7 @@ private struct StatPointConfirmCard: View {
                     .buttonLoading(isBuying)
                     .accessibilityLabel("Buy one stat point for \(price) gems")
 
-                    Button("Cancel", action: onCancel)
+                    Button(tr("Cancel", "Отмена"), action: onCancel)
                         .buttonStyle(.ghost)
                         .disabled(isBuying)
                 }
@@ -373,7 +373,7 @@ private struct StatPointConfirmCard: View {
     /// Gems, the forged arrow, the gold seal with +1 on it.
     private var trade: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-            side("\(price) Gems") {
+            side(tr("\(price) Gems", "\(price) камней")) {
                 Image(decorative: "icon-gems")
                     .resizable()
                     .scaledToFit()
@@ -387,7 +387,7 @@ private struct StatPointConfirmCard: View {
                 .scaleEffect(x: -1)
                 .frame(height: 60)   // level with the pictures, not with their names
 
-            side("Stat Point") {
+            side(tr("Stat Point", "Очко характеристик")) {
                 Image(decorative: "hero-level-seal")
                     .resizable()
                     .scaledToFit()

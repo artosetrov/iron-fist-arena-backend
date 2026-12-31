@@ -82,7 +82,7 @@ struct BattleSummaryView: View {
                 }
 
                 if vm.battleLog.isEmpty {
-                    Text("No rounds recorded.")
+                    Text(tr("No rounds recorded.", "Раундов не записано."))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -132,7 +132,7 @@ struct BattleSummaryView: View {
         Button {
             vm.continueFromSummary()
         } label: {
-            Text("Continue")
+            Text(tr("Continue", "Дальше"))
                 .font(DarkFantasyTheme.buttonLabel)
                 .tracking(0.5)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
@@ -216,7 +216,7 @@ private struct CollapsibleRoundBlock: View {
                 CombatLogRow(event: ev, staggerDelay: .zero)
             }
             if !exchange.enemyEvents.isEmpty && !exchange.allyEvents.isEmpty {
-                LogDivider(label: "Counter")
+                LogDivider(label: tr("Counter", "Контрудар"))
             }
             ForEach(exchange.enemyEvents, id: \.id) { ev in
                 CombatLogRow(event: ev, staggerDelay: .zero)
@@ -229,9 +229,9 @@ private struct CollapsibleRoundBlock: View {
 
     private var roundTitle: String {
         if isLast && exchange.finishingBlow {
-            return "R\(exchange.roundNumber) · FINISHING BLOW"
+            return tr("R\(exchange.roundNumber) · FINISHING BLOW", "Р\(exchange.roundNumber) · ДОБИВАЮЩИЙ УДАР")
         }
-        return "ROUND \(exchange.roundNumber)"
+        return tr("ROUND \(exchange.roundNumber)", "РАУНД \(exchange.roundNumber)")
     }
 
     /// Net HP exchange this round from the player's perspective.
@@ -288,7 +288,7 @@ private struct VerdictHeadline: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text(won ? "Victory" : "Defeat")
+            Text(won ? tr("Victory", "Победа") : tr("Defeat", "Поражение"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .tracking(0.5)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
@@ -298,7 +298,7 @@ private struct VerdictHeadline: View {
                     y: 0
                 )
 
-            Text("\(rounds) round\(rounds == 1 ? "" : "s")".uppercased())
+            Text(tr("\(rounds) round\(rounds == 1 ? "" : "s")", "\(rounds) \(ruPlural(rounds, "раунд", "раунда", "раундов"))").uppercased())
                 .font(DarkFantasyTheme.caption)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -323,19 +323,19 @@ struct BattleStatsHeader: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceSM) {
                 statTile(
-                    label: "Damage Dealt",
+                    label: tr("Damage Dealt", "Нанесено урона"),
                     value: "\(stats.damageDealt)",
                     tint: DarkFantasyTheme.success
                 )
                 statTile(
-                    label: "Damage Taken",
+                    label: tr("Damage Taken", "Получено урона"),
                     value: "\(stats.damageTaken)",
                     tint: DarkFantasyTheme.danger
                 )
             }
             HStack(spacing: LayoutConstants.spaceSM) {
                 statTile(
-                    label: "Accuracy",
+                    label: tr("Accuracy", "Точность"),
                     value: stats.hitAttempts > 0 ? "\(stats.accuracyPercent)%" : "—",
                     tint: DarkFantasyTheme.gold
                 )
@@ -351,7 +351,7 @@ struct BattleStatsHeader: View {
     }
 
     private var peakLabel: String {
-        stats.bestRoundNumber == nil ? "ROUNDS" : "BEST HIT"
+        stats.bestRoundNumber == nil ? tr("ROUNDS", "РАУНДЫ") : tr("BEST HIT", "ЛУЧШИЙ УДАР")
     }
 
     private var peakValue: String {
@@ -362,8 +362,8 @@ struct BattleStatsHeader: View {
     }
 
     private var accessibilitySummary: String {
-        "Dealt \(stats.damageDealt), took \(stats.damageTaken). "
-            + "Accuracy \(stats.accuracyPercent)%. "
+        tr("Dealt \(stats.damageDealt), took \(stats.damageTaken). ", "Нанесено \(stats.damageDealt), получено \(stats.damageTaken). ")
+            + tr("Accuracy \(stats.accuracyPercent)%. ", "Точность \(stats.accuracyPercent)%. ")
             + "\(stats.rounds) rounds."
     }
 

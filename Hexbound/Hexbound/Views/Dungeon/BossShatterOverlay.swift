@@ -85,15 +85,16 @@ struct BossFinaleCard: View {
             )
             .frame(height: height * LayoutConstants.heroFaceScrimShare)
             VStack(spacing: LayoutConstants.space2XS) {
-                Text(boss.name)
+                Text(boss.name.tr)
                     .font(DarkFantasyTheme.heroFaceName)
                     .foregroundStyle(DarkFantasyTheme.heroFaceNameInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(boss.isRealBoss ? "Boss" : "Sparring")
+                Text(boss.isRealBoss ? tr("Boss", "Босс") : tr("Sparring", "Спарринг"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.diceSheetHitText)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .subtleShadow()
             .padding(.horizontal, bleed + LayoutConstants.spaceSM)

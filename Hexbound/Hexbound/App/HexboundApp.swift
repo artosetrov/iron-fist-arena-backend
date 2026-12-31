@@ -263,19 +263,19 @@ struct HexboundApp: App {
             // A plain alert for now: the wording and the two-step flow are
             // what matters, the painted version can replace it.
             .forgedDialog(
-                "Want a Heads-Up?",
+                tr("Want a Heads-Up?", "Предупредить?"),
                 isPresented: Binding(
                     get: { pushService.isSoftPromptPresented },
                     set: { shown in if !shown { pushService.declineSoftPrompt() } }
                 ),
                 medal: .scroll,
-                message: "We'll tell you when your stamina is full and your mine cart is ready.",
+                message: tr("We'll tell you when your stamina is full and your mine cart is ready.", "Скажем, когда восстановится выносливость и наполнится вагонетка."),
                 actions: [
-                    ForgedDialogAction(title: "Notify Me") {
+                    ForgedDialogAction(title: tr("Notify Me", "Напомнить")) {
                         AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
                         Task { await pushService.acceptSoftPrompt() }
                     },
-                    .cancel("Not Now") {
+                    .cancel(tr("Not Now", "Не сейчас")) {
                         AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
                         pushService.declineSoftPrompt()
                     },

@@ -59,12 +59,12 @@ enum PortraitFrameStatus: Equatable {
 
     var spokenText: String {
         switch self {
-        case .equipped: "Equipped"
-        case .owned: "Owned"
-        case .gold(let p): "\(p) gold"
-        case .gems(let p): "\(p) gems"
-        case .dungeon(let name): "Clear \(name) to earn"
-        case .rank(let tier): "Reach \(tier) in the Arena to earn"
+        case .equipped: tr("Equipped", "Надето")
+        case .owned: tr("Owned", "Есть")
+        case .gold(let p): tr("\(p) gold", "\(p) золота")
+        case .gems(let p): tr("\(p) gems", "\(p) камней")
+        case .dungeon(let name): tr("Clear \(name) to earn", "Пройди, чтобы получить: \(name)")
+        case .rank(let tier): tr("Reach \(tier) in the Arena to earn", "Дойди на арене до ранга \(tier), чтобы получить")
         }
     }
 }
@@ -114,9 +114,9 @@ final class PortraitFramesViewModel {
             let price = entry.source.price ?? 0
             return entry.source.currency == "gems" ? .gems(price) : .gold(price)
         case "dungeon":
-            return .dungeon(entry.source.dungeonName ?? "the dungeon")
+            return .dungeon(entry.source.dungeonName ?? tr("the dungeon", "подземелье"))
         default:
-            return .rank(entry.source.tierName ?? "the next tier")
+            return .rank(entry.source.tierName ?? tr("the next tier", "следующий ранг"))
         }
     }
 
@@ -135,7 +135,7 @@ final class PortraitFramesViewModel {
         return equippedKey == nil ? .equipped : .owned
     }
 
-    var previewName: String { previewEntry?.name ?? "Standard" }
+    var previewName: String { previewEntry?.name ?? tr("Standard", "Обычная") }
 
     /// The frame on the stage: the one tried on, else the one worn.
     var stageArt: PortraitFrameArt { PortraitFrameArt.worn(previewKey) }
@@ -143,8 +143,8 @@ final class PortraitFramesViewModel {
     /// The strip: the standard arch first, then every frame this build can draw.
     var items: [AppearanceItem] {
         let standard = AppearanceItem(
-            id: PortraitFrameArt.standardKey, name: "Standard", art: .frame(.standard), rarity: .common,
-            tag: "EVERY HERO HAS IT", offer: equippedKey == nil ? .worn : .owned
+            id: PortraitFrameArt.standardKey, name: tr("Standard", "Обычная"), art: .frame(.standard), rarity: .common,
+            tag: tr("EVERY HERO HAS IT", "ЕСТЬ У КАЖДОГО ГЕРОЯ"), offer: equippedKey == nil ? .worn : .owned
         )
         let rest: [AppearanceItem] = visibleFrames.map { entry in
             let offer: AppearanceOffer = switch status(of: entry) {
@@ -152,21 +152,21 @@ final class PortraitFramesViewModel {
             case .owned: .owned
             case .gold(let p): .gold(p)
             case .gems(let p): .gems(p)
-            case .dungeon(let name): .locked("Clear \(name)")
-            case .rank(let tier): .locked("Reach \(tier) in the Arena")
+            case .dungeon(let name): .locked(tr("Clear \(name)", "Пройди: \(name)"))
+            case .rank(let tier): .locked(tr("Reach \(tier) in the Arena", "Дойди на арене до ранга \(tier)"))
             }
             let rarity: ItemRarity
             let tag: String
             switch entry.source.kind {
             case "shop":
                 rarity = .forPrice(entry.source.price ?? 0, gems: entry.source.currency == "gems")
-                tag = "SHOP"
+                tag = tr("SHOP", "ЛАВКА")
             case "dungeon":
                 rarity = .epic
-                tag = "BOSS TROPHY"
+                tag = tr("BOSS TROPHY", "ТРОФЕЙ С БОССА")
             default:
                 rarity = .legendary
-                tag = "ARENA TROPHY"
+                tag = tr("ARENA TROPHY", "ТРОФЕЙ АРЕНЫ")
             }
             return AppearanceItem(
                 id: entry.key, name: entry.name, art: .frame(PortraitFrameArt.worn(entry.key)),
@@ -203,8 +203,8 @@ final class PortraitFramesViewModel {
             guard balance >= p else {
                 // No dead end: the wallet answers, else a ribbon that leads to the shop.
                 if !appState.currencyFlights.refuse(currency, missing: p - balance) {
-                    appState.showToast("Not enough \(currency == .gems ? "gems" : "gold")",
-                                       subtitle: "\((p - balance).formatted()) more to buy \(previewName)",
+                    appState.showToast(tr("Not enough \(currency == .gems ? "gems" : "gold")", "Не хватает \(currency == .gems ? "камней" : "золота")"),
+                                       subtitle: tr("\((p - balance).formatted()) more to buy \(previewName)", "Ещё \((p - balance).formatted()), чтобы купить: \(previewName)"),
                                        type: .error, actionLabel: "Shop") { [weak self] in self?.openShop() }
                 }
                 return
@@ -239,7 +239,7 @@ final class PortraitFramesViewModel {
             appState.currentCharacter?.portraitFrame = res.equipped
         } catch {
             if frames.isEmpty {
-                appState.showToast("Frames didn't load", subtitle: "Check your connection", type: .error, actionLabel: "Retry") {
+                appState.showToast(tr("Frames didn't load", "Рамки не загрузились"), subtitle: tr("Check your connection", "Проверь связь"), type: .error, actionLabel: tr("Retry", "Ещё раз")) {
                     Task { await self.load() }
                 }
             }
@@ -279,7 +279,7 @@ final class PortraitFramesViewModel {
             SFXManager.shared.play(.uiPurchase)
             HapticManager.success()
             if flown == nil {
-                appState.showToast("\(entry.name) unlocked", subtitle: "Your hero wears it into battle", type: .reward)
+                appState.showToast(tr("\(entry.name) unlocked", "\(entry.name.tr): открыто"), subtitle: tr("Your hero wears it into battle", "Твой герой идёт с ней в бой"), type: .reward)
             }
         } else {
             SFXManager.shared.play(.uiConfirm)
@@ -302,8 +302,8 @@ final class PortraitFramesViewModel {
                 appState.currentCharacter?.gems = prevGems
                 if bought, let entry { markOwned(entry.key, false) }
                 if let flown { appState.currencyFlights.settle(flown) }
-                let message = (error as? APIError)?.localizedDescription ?? "Couldn't change the frame"
-                appState.showToast("Frame not changed", subtitle: message, type: .error, actionLabel: "Retry") {
+                let message = (error as? APIError)?.localizedDescription ?? tr("Couldn't change the frame", "Рамку сменить не удалось")
+                appState.showToast(tr("Frame not changed", "Рамка не сменилась"), subtitle: message, type: .error, actionLabel: tr("Retry", "Ещё раз")) {
                     self.wear(key)
                 }
             }

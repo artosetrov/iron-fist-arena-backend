@@ -100,14 +100,14 @@ enum QuickMessage: String, CaseIterable {
 
     var displayText: String {
         switch self {
-        case .gg: "Good game!"
-        case .rematch: "Rematch?"
-        case .thanks: "Thanks!"
-        case .niceFight: "Nice fight!"
-        case .wellPlayed: "Well played!"
-        case .haha: "Haha!"
-        case .wow: "Wow!"
-        case .oops: "Oops!"
+        case .gg: tr("Good game!", "Хороший бой!")
+        case .rematch: tr("Rematch?", "Реванш?")
+        case .thanks: tr("Thanks!", "Спасибо!")
+        case .niceFight: tr("Nice fight!", "Славно подрались!")
+        case .wellPlayed: tr("Well played!", "Достойно!")
+        case .haha: tr("Haha!", "Ха-ха!")
+        case .wow: tr("Wow!", "Ого!")
+        case .oops: tr("Oops!", "Упс!")
         }
     }
 
