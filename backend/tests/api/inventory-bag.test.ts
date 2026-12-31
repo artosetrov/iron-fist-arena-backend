@@ -194,6 +194,23 @@ describe('GET /api/inventory', () => {
     expect(db.hero.bagRows).toBe(6)
   })
 
+  it('a flag that cannot be read moves nobody and breaks no bag', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const on = use(fakeBagDb({ grid: true, rows: 5 }))
+    on.give('helm', [0, 0])
+    mockIsFeatureOpen.mockRejectedValue(new Error('flags table is away'))
+    const grid = await read('character_id=hero&grid=1')
+    expect(grid.status).toBe(200)
+    expect(grid.body.bag).toMatchObject({ rows: 5 })
+    expect(on.hero.bagGrid).toBe(true)
+    const off = use(fakeBagDb())
+    off.give('helm')
+    const list = await read('character_id=hero&grid=1')
+    expect(list.status).toBe(200)
+    expect(list.body.bag).toBeUndefined()
+    expect(off.hero.bagGrid).toBe(false)
+  })
+
   it('is still only the owner\'s', async () => {
     use(fakeBagDb({ owner: 'someone-else' }))
     expect((await read('character_id=hero&grid=1')).status).toBe(403)

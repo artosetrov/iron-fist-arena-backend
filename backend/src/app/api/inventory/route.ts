@@ -36,9 +36,13 @@ export async function GET(req: NextRequest) {
     // draws one (`grid=1`): the hero comes onto the grid. The flag shut: he is
     // taken off it. The flag open but an app that did not ask (an older build
     // on a second phone): he stays where he is and gets the list it always got.
-    const open = await isFeatureOpen(BAG_FLAG, user.id)
+    // A flag that could not be read moves nobody: the bag is answered as it stands.
+    const open = await isFeatureOpen(BAG_FLAG, user.id).catch((error) => {
+      console.error('bag flag read:', error)
+      return null
+    })
     const asked = req.nextUrl.searchParams.get('grid') === '1'
-    const wantGrid = !open ? false : asked ? true : undefined
+    const wantGrid = open === null ? undefined : !open ? false : asked ? true : undefined
 
     return NextResponse.json(await buildInventoryResponse(characterId, wantGrid))
   } catch (error) {
