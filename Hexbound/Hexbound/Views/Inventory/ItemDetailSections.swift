@@ -569,10 +569,10 @@ extension ItemDetailSheet {
                 if let stamina = heroStamina { staminaBar(restore: restore, current: stamina.current, cap: stamina.max) }
                 if let drunk = staminaPotionsToday, drunk >= AppConstants.staminaPotionsPerDay {
                     // Said before the gold is spent: the shop sold a third one in silence.
-                    ItemCardLine(text: shopMode == nil ? "You drank both of today's stamina potions" : "Both drunk today. This one is for tomorrow",
+                    ItemCardLine(text: shopMode == nil ? "You drank all of today's stamina potions" : "Enough drunk today. This one is for tomorrow",
                                  ink: DarkFantasyTheme.itemCardWarning)
                 } else {
-                    ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+                    ItemCardLine(text: AppConstants.staminaPotionsPerDay == 1 ? "One stamina potion a day, any size" : "\(AppConstants.staminaPotionsPerDay) stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
                 }
             } else if isHealthPotion, let health = heroHealth {
                 healthBar(current: health.current, cap: health.max)

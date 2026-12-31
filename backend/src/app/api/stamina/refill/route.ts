@@ -4,14 +4,56 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getStaminaConfig, getGemCostsConfig, getStaminaRefillDRConfig } from '@/lib/game/live-config'
-import { staminaRefillGemCost } from '@/lib/game/balance'
+import { staminaRefillGemCost, staminaRefillQuote } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { walletNote } from '@/lib/wallet-ledger'
 
 /**
+ * GET /api/stamina/refill?character_id=
+ * What the next refill of the day costs: the app asks before it takes the gems.
+ */
+export async function GET(req: NextRequest) {
+  const user = await getAuthUser(req)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await rateLimit(`stamina-refill-look:${user.id}`, 30, 60_000))) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
+
+  try {
+    const characterId = req.nextUrl.searchParams.get('character_id')
+    if (!characterId) return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
+
+    const [hero, gemCosts, refills] = await Promise.all([
+      prisma.character.findFirst({
+        where: { id: characterId, userId: user.id },
+        select: { staminaRefillsToday: true, staminaRefillsDate: true, user: { select: { gems: true } } },
+      }),
+      getGemCostsConfig(),
+      getStaminaRefillDRConfig(),
+    ])
+    if (!hero) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
+
+    const used = currentDailyValue(hero.staminaRefillsToday, hero.staminaRefillsDate, new Date())
+    const quote = staminaRefillQuote(gemCosts.STAMINA_REFILL, used, refills)
+    return NextResponse.json({
+      cost: quote.cost,
+      next_cost: quote.nextCost,
+      left: quote.left,
+      gems: hero.user.gems,
+    })
+  } catch (error) {
+    console.error('stamina refill look error:', error)
+    return NextResponse.json({ error: 'Failed to look at the refill' }, { status: 500 })
+  }
+}
+
+/**
  * POST /api/stamina/refill
- * Body: { character_id }
- * Fully restores stamina for GEMS_PER_REFILL gems.
+ * Body: { character_id, expected_cost? }
+ * Fully restores stamina. The Nth refill of the day costs more than the one
+ * before it. `expected_cost` is what the app showed: if the price is another,
+ * nothing is taken (409 PRICE_CHANGED). An app that sends none only ever showed
+ * the day's first price, so it pays that (as the large potion does, R7.4).
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -33,7 +75,8 @@ export async function POST(req: NextRequest) {
     const BASE_GEMS_PER_REFILL = GEM_COSTS.STAMINA_REFILL
 
     const body = await req.json()
-    const { character_id } = body
+    const { character_id, expected_cost } = body
+    const showedCost = typeof expected_cost === 'number' ? expected_cost : null
 
     if (!character_id) {
       return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
@@ -79,8 +122,12 @@ export async function POST(req: NextRequest) {
         now,
       )
 
-      const dynamicCost = staminaRefillGemCost(BASE_GEMS_PER_REFILL, refillsUsedToday, STAMINA_REFILL_DR)
-      if (dynamicCost === null) throw new Error('REFILL_CAP_REACHED')
+      const dayCost = staminaRefillGemCost(BASE_GEMS_PER_REFILL, refillsUsedToday, STAMINA_REFILL_DR)
+      if (dayCost === null) throw new Error('REFILL_CAP_REACHED')
+      if (showedCost !== null && showedCost !== dayCost) throw new Error('PRICE_CHANGED')
+      const dynamicCost = showedCost === null
+        ? staminaRefillGemCost(BASE_GEMS_PER_REFILL, 0, STAMINA_REFILL_DR) ?? dayCost
+        : dayCost
       if (!userRecord || userRecord.gems < dynamicCost) throw new Error('NOT_ENOUGH_GEMS')
 
       await tx.user.update({
@@ -123,6 +170,9 @@ export async function POST(req: NextRequest) {
           { error: 'Daily refill cap reached', cap: STAMINA_REFILL_DR.DAILY_CAP },
           { status: 429 },
         )
+      }
+      if (error.message === 'PRICE_CHANGED') {
+        return NextResponse.json({ error: 'The price has changed. Look again.', code: 'PRICE_CHANGED' }, { status: 409 })
       }
       if (error.message === 'NOT_ENOUGH_GEMS') {
         try {

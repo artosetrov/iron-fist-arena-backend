@@ -238,7 +238,7 @@ final class ArenaViewModel {
         // given them for free.
         let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
         if !hasFreePvp && (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
             return true
         }
         return false
@@ -374,7 +374,7 @@ final class ArenaViewModel {
             // A revenge never uses a free fight: it always costs stamina.
             let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
             if char.currentStamina < staminaCost {
-                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+                CharacterService.showOutOfStamina(appState: appState)
                 return
             }
             // One duel per tap (same guard as fight()).

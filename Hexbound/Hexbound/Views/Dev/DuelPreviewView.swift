@@ -27,6 +27,7 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `forge`, without the duel's scenes: the Hero Forge, the card with the hero over its rail and
 /// the medals under it on Origin and Class, the card's back with every number, the Name step.
+/// `stamina-refill`: what the day's next refill costs, the last one, and too few gems.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
@@ -269,6 +270,25 @@ struct DuelPreviewView: View {
                         await Self.lateScreen("purse \(name) \(size)")
                     }
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("stamina-refill") {
+                let quotes: [(String, StaminaRefillQuote)] = [
+                    ("refill first", .init(cost: 200, nextCost: 400, left: 4, gems: 1_650)),
+                    ("refill last", .init(cost: 1_600, nextCost: nil, left: 1, gems: 6_500)),
+                    ("refill too few gems", .init(cost: 800, nextCost: 1_600, left: 2, gems: 120)),
+                ]
+                appState.currentCharacter?.maxStamina = 180
+                for (i, (name, quote)) in quotes.enumerated() {
+                    // A new card each time: it keeps the bar it was opened with.
+                    appState.staminaRefill = nil
+                    appState.currentCharacter?.currentStamina = [4, 38, 0][i]
+                    try? await Task.sleep(for: .seconds(2))
+                    appState.staminaRefill = quote
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.picture(name)
+                }
+                appState.staminaRefill = nil
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("stat-points") {

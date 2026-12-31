@@ -797,7 +797,7 @@ struct CombatResultDetailView: View {
         let hasFreeFight = (hero.freePvpToday ?? 0) < (cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay)
         if !isFree, heroIsServers, !hasFreeFight,
            hero.currentStamina < (cache.gameConfig?.pvpStaminaCost ?? AppConstants.pvpStaminaCost) {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
             return
         }
 

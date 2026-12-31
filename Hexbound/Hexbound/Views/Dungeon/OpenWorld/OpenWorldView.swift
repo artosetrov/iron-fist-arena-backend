@@ -1246,7 +1246,7 @@ struct OpenWorldView: View {
         }
         guard deedOpening == nil else { return }
         guard vm.stamina >= offer.staminaCost else {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
             return
         }
         deedOpening = deed.id
@@ -1259,7 +1259,7 @@ struct OpenWorldView: View {
                 opened.day = vm.deeds.map { WorldDeedDay(offers: $0, here: offer) }
                 self.deed = opened
             case .outOfStamina:
-                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+                CharacterService.showOutOfStamina(appState: appState)
             case .refused(let why):
                 appState.showToast(why, type: .error)
             }
@@ -1278,7 +1278,7 @@ struct OpenWorldView: View {
             return
         }
         if let offer, vm.stamina < offer.staminaCost {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
             return
         }
         deedOpening = deed.id
@@ -1305,7 +1305,7 @@ struct OpenWorldView: View {
                     rival: rival.hint
                 ))
             case .outOfStamina:
-                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+                CharacterService.showOutOfStamina(appState: appState)
             case .refused(let why):
                 // The deeds are shut on a server that cannot open the fight for nothing yet.
                 if offer == nil {

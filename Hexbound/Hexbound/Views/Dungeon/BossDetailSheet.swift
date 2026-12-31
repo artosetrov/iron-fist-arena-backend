@@ -457,10 +457,7 @@ struct BossDetailSheet: View {
                     guard hasEnergy else {
                         // No dead end: the toast carries the refill.
                         HapticManager.error()
-                        CharacterService.showOutOfStamina(
-                            appState: appState,
-                            refillGemCost: cache.gameConfig?.staminaRefillGems
-                        )
+                        CharacterService.showOutOfStamina(appState: appState)
                         return
                     }
                     HapticManager.heavy()
