@@ -122,8 +122,8 @@ struct WorldPins: View {
 
     /// Before the painted gate, on the bridge: what is to be done in the city.
     static let gateMark = CGPoint(x: 752, y: 236)
-    /// Over a dungeon's roof.
-    static func dungeonMark(_ foot: CGPoint) -> CGPoint { CGPoint(x: foot.x, y: foot.y - 168) }
+    /// In a dungeon's doorway: over the roof it went under the header on a short phone.
+    static func dungeonMark(_ foot: CGPoint) -> CGPoint { CGPoint(x: foot.x, y: foot.y - 130) }
 
     private func hasQuest(_ place: LorePlace) -> Bool { goals.contains { $0.place == place && !$0.jobs.isEmpty } }
 

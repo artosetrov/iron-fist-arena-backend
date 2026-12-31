@@ -327,7 +327,7 @@ struct QuestMarks: View {
 
     var body: some View {
         // Room for the numbers beside each.
-        HStack(spacing: goals.count > 1 ? 32 : 0) {
+        HStack(spacing: goals.count > 1 && goals.contains { $0.progress != nil } ? 32 : 0) {
             ForEach(goals.filter { !away.contains($0.id) }) { goal in
                 Button { onPick(goal) } label: {
                     BeaconFace(goal: goal, boss: boss(goal), angle: isUnder ? 0 : .pi, waxSide: -1)
