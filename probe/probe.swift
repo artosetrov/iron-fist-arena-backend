@@ -86,9 +86,27 @@ enum Way: String, CaseIterable {
 struct Stage: View {
     let way: Way
     let pause: Double
+    var rate = 60.0
+    /// Another canvas beside it that never rests, as in the fight.
+    var hasNeighbour = false
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        ZStack {
+            crowd
+            if hasNeighbour {
+                TimelineView(.animation) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    Canvas { ctx, _ in
+                        ctx.fill(Path(ellipseIn: CGRect(x: 100 + sin(t) * 50, y: 10, width: 30, height: 30)), with: .color(.red))
+                    }
+                }
+                .frame(width: 380, height: 60)
+            }
+        }
+    }
+
+    private var crowd: some View {
+        TimelineView(.animation(minimumInterval: 1 / rate)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             Canvas { ctx, _ in
                 if pause > 0 { usleep(UInt32(pause * 1e6)) }
@@ -133,13 +151,15 @@ struct Stage: View {
 
 struct Root: View {
     @State private var step = -1
-    static let steps: [(Way, Double)] = Way.allCases.map { ($0, 0) } + Way.allCases.map { ($0, 0.15) }
+    static let steps: [(Way, Double, Bool)] = [60.0, 30, 24, 20, 15, 12, 10, 8, 6, 4].flatMap { rate in
+        [(Way.manyTurn, rate, false), (Way.threeSheets, rate, false), (Way.manyTurn, rate, true)]
+    }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if Self.steps.indices.contains(step) {
-                Stage(way: Self.steps[step].0, pause: Self.steps[step].1).id(step)
+                Stage(way: Self.steps[step].0, pause: 0, rate: Self.steps[step].1, hasNeighbour: Self.steps[step].2).id(step)
             }
         }
         .task {
@@ -147,15 +167,15 @@ struct Root: View {
             try? await Task.sleep(for: .seconds(2))
             for i in Self.steps.indices {
                 step = i
-                // Its first frames load what they need; that is no news.
                 try? await Task.sleep(for: .seconds(1.5))
                 Meter.reset()
                 let start = Date()
-                try? await Task.sleep(for: .seconds(Self.steps[i].1 > 0 ? 5 : 3))
-                let n = Double(max(1, Meter.displays)), time = Date().timeIntervalSince(start)
-                print(String(format: "PROBE %@%@: %.0f frames a second, %.2f loads a frame, %.2f MB a frame, %.2f ms of display",
-                             Self.steps[i].0.rawValue as NSString, (Self.steps[i].1 > 0 ? ", slowly" : "") as NSString,
-                             n / time, Double(Meter.uploads) / n, Double(Meter.bytes) / n / 1e6, Meter.cpu / n))
+                try? await Task.sleep(for: .seconds(4))
+                let time = Date().timeIntervalSince(start)
+                print(String(format: "PROBE %@ at %.0f a second%@: %.0f displays a second, %.0f loads a second, %.2f loads a drawing, %.1f MB a second",
+                             Self.steps[i].0.rawValue as NSString, Self.steps[i].1, (Self.steps[i].2 ? ", a neighbour at 60" : "") as NSString,
+                             Double(Meter.displays) / time, Double(Meter.uploads) / time, Double(Meter.uploads) / time / Self.steps[i].1,
+                             Double(Meter.bytes) / time / 1e6))
                 step = -1
                 try? await Task.sleep(for: .seconds(0.5))
             }
