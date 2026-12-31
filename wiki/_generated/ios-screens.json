@@ -8,8 +8,8 @@
   "counts": {
     "routes": 50,
     "tabs": 0,
-    "screens": 858,
-    "viewFiles": 458,
+    "screens": 859,
+    "viewFiles": 459,
     "routesWithDestination": 47
   },
   "tabs": [],
@@ -1350,6 +1350,12 @@
         "combatResult"
       ]
     },
+    "DefeatEmblem": {
+      "name": "DefeatEmblem",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/DefeatEmblem.swift",
+      "category": "Combat",
+      "routes": []
+    },
     "DiceBattleView": {
       "name": "DiceBattleView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DiceBattleView.swift",
@@ -1628,18 +1634,6 @@
     },
     "DuelFinaleOverlay": {
       "name": "DuelFinaleOverlay",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "DuelBannerDrop": {
-      "name": "DuelBannerDrop",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
-      "category": "Combat",
-      "routes": []
-    },
-    "DuelBannerAsh": {
-      "name": "DuelBannerAsh",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/DuelStage.swift",
       "category": "Combat",
       "routes": []
@@ -2572,8 +2566,20 @@
       "category": "Components",
       "routes": []
     },
+    "BeaconFace": {
+      "name": "BeaconFace",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
     "BeaconBubble": {
       "name": "BeaconBubble",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "QuestMarks": {
+      "name": "QuestMarks",
       "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
       "category": "Components",
       "routes": []

@@ -34,3 +34,26 @@ Model `nano_banana_3`, 2K, thinking high. Two references on every call: the plac
 - Ingest: `python3 scripts/ingest_generated_sprite.py <raw.png> city-spot-<id> --pt 240 --key 00FF00 --out Hexbound/Hexbound/Resources/Assets.xcassets/LivingCity` (`FF00FF` for the falls). Shown 176 pt tall.
 - The crane's post runs off the lower edge of its picture: `CitySpot.isCutBelow`, the picture melts there. The other four stand whole on their own ground.
 - First roll of all five was taken; no rejects.
+
+## The walkers' steps (2026-12-31)
+
+Art, on the hub: "more projections for the NPCs in the city, they are flat now". Each of the seven was one picture that slid along its road and was mirrored. Now each has painted steps: four from the side, four from the front, and the thief four from behind (`CityAtlas.steps`). Approved by Art on the thief's sample the same day ("да супер, делай других").
+Model `nano_banana_3`, 4:1, 2K, thinking high, one strip of four steps a call, 0.75 credits each. One reference on every call: the walker himself cut out of `city-atlas`, four times enlarged, on the key colour.
+
+| Walker | Key | From the side | Front | Back |
+|---|---|---|---|---|
+| `doctor` | green | `aff9d5d2-2d8a-4770-ad92-b33a910d39e6` | `bc856c85-97e0-4d79-8234-906024fd1320` | |
+| `thief` | magenta | `2b77d769-9a09-4d4f-bfe6-50b07ed247ad` | `46d3d065-3a9e-4c0e-9f46-5855a9bed89a` | `404595d6-2147-44fc-8ca5-cf441ce6f653` |
+| `rat` | green | `a1b2009f-f2b8-4327-a413-dc245f88c42a` (a run) | | |
+| `knight` | green | `c92210db-4949-44a1-90eb-6c422cdcab2d` | `8ed9d89d-4eba-4fe0-85a5-334fc6613fb3` | |
+| `digger` | magenta | `33f5ce9e-9477-4d44-bb97-f9b0207a0405` | `814426d4-0859-42bf-bc37-798acd8a4811` | |
+| `butcher` | green | `aae5f5af-417c-476e-9051-e93fbaad7ec6` | `938ad7ec-2b4d-49c7-bbac-cfadc964b467` | |
+| `cultist` | green | `c97aef67-db1f-4307-9335-8f196462eb5c` | `08fcf26a-13ea-4771-a536-403a565dac9f` | |
+
+- Head of every prompt: "Image 1 shows this very character as he is painted in the game: keep his design, proportions, face, clothes, colours and props exactly, and match its pen-and-ink technique, thick black outline weight, colouring and level of detail exactly. Redraw him as a SPRITE STRIP: the same single character FOUR times in one row, four frames of one walk cycle, each frame alone in its own equal quarter of the picture, all four the same size, feet on the same ground line, wide empty gaps between frames, nothing overlapping." Then the view ("strictly from the SIDE, in profile, walking to the RIGHT" / "straight from the FRONT, he walks TOWARD the viewer… seen slightly from above as in an isometric town" / "straight from BEHIND… his face is NOT seen") and the four frames leg by leg, then the style bible word for word with the key colour swapped in, then "no ground, no frame lines, no numbers, no borders between the frames". Full prompts are stored with their jobs.
+- What has to be said twice: a thing on a belt or in a hand "in EVERY frame, in the same place in all four" (the thief's first back strip, `868dc463-4022-4eda-8856-29404cc71b31`, lost his dagger in two frames of four and was rolled again); the knight's peg leg "the same leg in all four frames"; from the front the cart stands between the collector and us.
+- Green key for whoever carries blood or purple, magenta for the green and olive ones.
+- Only the thief's road leads away from us, so only he has a back. The rat runs along the wall and has its side alone. A new road steeper than 45 degrees up the picture needs that walker's back strip.
+- Cut and pack: `python3 scripts/city_walker_frames.py <raw strips> <cut pictures>` (strips named `<id>-s.png`, `-f`, `-b`; it keys them, cuts the four steps, brings them to the atlas's size and notes the body's middle and the soles), then `python3 scripts/city_assets.py <cut pictures>`; paste the printed table into `CityAtlas` and the page's size into `atlasSize` of `City.metal`. The folder of cut pictures also needs `moon.png`, `cloud1-5.png` and `a-cage.png`; they can be taken back out of `city-atlas` itself (colour on the left, alpha on the right).
+- The atlas grew from 2048 x 1408 to 4096 x 1472 px, about 13 MB more of texture while the hub is up. The steps are 200 px tall at most (the single pictures were 230): the screen asks for about 170 at rest.
+- The lantern's own light is painted on the gravedigger's front strip; the glow around it is still the code's.
