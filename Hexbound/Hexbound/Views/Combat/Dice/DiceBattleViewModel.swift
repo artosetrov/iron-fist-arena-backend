@@ -919,6 +919,12 @@ final class DiceBattleViewModel {
         names += DuelArt.pictures(of: attackerProfile, look: diceLook(.pa))
         names += DuelArt.pictures(of: defenderProfile, look: diceLook(.oa))
         for element in Set(spirits.map(\.element)) { names += DuelArt.pictures(of: element) }
+        names += DuelArt.choice
+        names += [RoundFighterLook(profile: attackerProfile, isMonster: false).asset,
+                  RoundFighterLook(profile: defenderProfile, isMonster: fightsMonster).asset]
+        for slot in [Slot.pa, .pd, .oa, .od] {
+            names += DuelArt.pictures(of: slot == .pa || slot == .oa ? .attack : .guardDie, look: diceLook(slot), runes: faceRunes(slot))
+        }
         DuelArt.unpack(names, for: self)
     }
 

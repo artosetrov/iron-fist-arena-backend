@@ -592,6 +592,8 @@ struct LayerCensus {
     private(set) var drawnPixels = 0.0
     /// The large ones among them, by what they are and how big.
     private(set) var large: [String: Double] = [:]
+    /// Where on the screen each one that is drawn aside stands.
+    private(set) var places: [String] = []
 
     @MainActor init() {
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
@@ -622,6 +624,8 @@ struct LayerCensus {
             aside += 1
             asidePixels += pixels
             why[reason, default: 0] += pixels
+            guard pixels > 0 else { continue }
+            places.append("\(reason) \(Int(seen.minX)),\(Int(seen.minY)) \(Int(seen.width))x\(Int(seen.height)) \(Self.name(layer)) \(kids.count)")
             if pixels > 0.2 { large["aside for \(reason): \(Self.name(layer)) \(Int(seen.width))x\(Int(seen.height)) of \(kids.count)", default: 0] += pixels }
         }
         for kid in kids { count(kid, on: screen, scale: scale) }
@@ -639,6 +643,7 @@ struct LayerCensus {
         all["drawn_mp"] = Spread(list.map { $0.drawnPixels }).summary
         all["why_mp"] = mean(list.map { $0.why })
         all["large_mp"] = mean(list.map { $0.large })
+        all["places"] = list.isEmpty ? [] : list[list.count / 2].places
         return all
     }
 

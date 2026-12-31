@@ -729,7 +729,7 @@ private struct ChoiceBody: View {
                 // The rune this choice would show, on the cell's outer foot.
                 .overlay(alignment: cell.count == 2 && cell.place == 0 ? .bottomLeading : .bottomTrailing) {
                     if let rune = cell.rune {
-                        Image(decorative: rune)
+                        DuelArt.image(rune)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 20, height: 23)
@@ -771,7 +771,7 @@ private struct ChoiceBody: View {
         ZStack(alignment: .topLeading) {
             ForEach(blows) { blow in
                 if !blow.stopped {
-                    Image(decorative: "dice-zone-slash")
+                    DuelArt.image("dice-zone-slash")
                         .resizable().scaledToFit()
                         .frame(width: (blow.crit ? 68 : 56) * k)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
@@ -780,7 +780,7 @@ private struct ChoiceBody: View {
             }
             if let guardZone {
                 let edge = (shieldHolds ? 52 : 36) * k
-                Image(decorative: "duel-shield")
+                DuelArt.image("duel-shield")
                     .resizable().scaledToFit()
                     .frame(width: edge, height: edge)
                     .shadow(color: DarkFantasyTheme.diceSheetGuardGlow.opacity(0.85), radius: 6)
@@ -789,7 +789,7 @@ private struct ChoiceBody: View {
             }
             ForEach(blows) { blow in
                 let edge = (blow.id == 0 ? 46 : 38) * k
-                Image(decorative: "ui-arrow-right")
+                DuelArt.image("ui-arrow-right")
                     .resizable().scaledToFit()
                     .frame(width: edge, height: edge)
                     .scaleEffect(x: way)
@@ -933,7 +933,7 @@ struct FocusCrystal: View {
     let width: CGFloat
 
     var body: some View {
-        Image(lit ? "focus-crystal" : "focus-crystal-empty")
+        DuelArt.image(lit ? "focus-crystal" : "focus-crystal-empty")
             .resizable()
             .scaledToFit()
             .frame(width: width, height: width * 84 / 37)

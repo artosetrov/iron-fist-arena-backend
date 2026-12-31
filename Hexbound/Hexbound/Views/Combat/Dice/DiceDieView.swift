@@ -80,7 +80,7 @@ struct DiceDieView: View {
 
     var body: some View {
         ZStack {
-            Image(look.skin.tileAsset(kind))
+            DuelArt.image(look.skin.tileAsset(kind))
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
@@ -92,11 +92,11 @@ struct DiceDieView: View {
 
             if shownFace != nil, let sign {
                 DiceRuneGlow(sign: sign, side: size, isFlashing: pulseOn)
-                    .mask { Image(look.skin.tileAsset(kind)).resizable().scaledToFit() }
+                    .mask { DuelArt.image(look.skin.tileAsset(kind)).resizable().scaledToFit() }
             }
 
             if let f = shownFace {
-                Image(look.emblemAsset(DiceZone.of(face: f)))
+                DuelArt.image(look.emblemAsset(DiceZone.of(face: f)))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -113,7 +113,7 @@ struct DiceDieView: View {
             }
 
             if shownFace != nil, let rune = shownRune {
-                Image(rune)
+                DuelArt.image(rune)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -233,7 +233,7 @@ private struct DiceRuneGlow: View {
 
     /// The metal under the veins is dulled, or their colour washes out on it.
     private func veins(turned: Bool) -> some View {
-        Image(sign.power.veinsAsset)
+        DuelArt.image(sign.power.veinsAsset)
             .renderingMode(.template)
             .resizable()
             .foregroundStyle(DarkFantasyTheme.bgAbyss)

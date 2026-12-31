@@ -79,6 +79,18 @@ enum DuelArt {
         return names
     }
 
+    /// The window the round's choice is made in. It opens anew every round, and so did its pictures.
+    static let choice = ["round-stroke-strike", "round-stroke-guard", "round-chalk", "round-swords", "round-shield",
+                         "round-shield-broken", "dice-zone-slash", "duel-shield", "ui-arrow-right", "focus-crystal",
+                         "focus-crystal-empty"]
+
+    /// A flat die: its frame, his emblems, the stones on its faces and their veins.
+    static func pictures(of die: DiceKind, look: DiceLook, runes: [String?]) -> [String] {
+        let stones = runes.compactMap { $0 }
+        return [look.skin.tileAsset(die)] + DiceZone.allCases.map { look.emblemAsset($0) } + stones
+            + stones.compactMap { DiceRuneSign(asset: $0)?.power.veinsAsset }
+    }
+
     /// What this fighter holds up against a blow: his class's shield, and on it whatever covers the zone.
     static func pictures(of guarding: FighterProfile?, look: DiceLook) -> [String] {
         var names = [GuardShieldArt(look.characterClass).imageName]
