@@ -12,7 +12,7 @@ runs = {}
 for path in map(Path, sys.argv[1:]):
     lines = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     fights = [x for x in lines if "fight" in x and "error" not in x]
-    end = next((x for x in lines if "end" in x), None)
+    end = next((x for x in lines if "end" in x and "fight" not in x), None)
     if fights:
         runs[path.stem] = (lines, fights, end)
 if not runs:
