@@ -20,3 +20,15 @@ export const TWO_HANDED_CATALOG_IDS = new Set([
   // Codex (legendary mage two-hander)
   'wpn_astral_codex',
 ])
+
+// Short weapons: one cell wide and two tall in the bag's grid, where any other
+// one-handed weapon is three tall (`lib/game/bag-grid.ts`). Only the ones whose
+// name says dagger, knife, fang or wand; a new short weapon is added here.
+export const SHORT_WEAPON_CATALOG_IDS = new Set([
+  'wpn_iron_dagger',
+  'wpn_shadow_knife',
+  'wpn_venom_fang',
+  'wpn_eclipse_fangs',
+  'wpn_arcane_wand',
+  'wpn_ember_wand',
+])

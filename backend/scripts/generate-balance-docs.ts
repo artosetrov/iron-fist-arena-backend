@@ -50,6 +50,7 @@ import {
   GEM_COSTS,
   STAT_PURCHASE,
   INVENTORY,
+  BAG,
   STASH_CHESTS,
   EXTRA_PVP,
   RARITY_DISTRIBUTION,
@@ -426,6 +427,10 @@ push();
 push(`**Derived:** max slots a character can ever reach = ` +
      `${INVENTORY.BASE_SLOTS} + ${INVENTORY.MAX_EXPANSIONS} × ${INVENTORY.EXPAND_AMOUNT} = ` +
      `${INVENTORY.MAX_SLOTS}.`);
+push('');
+kvTable('BAG', BAG as Record<string, unknown>);
+push();
+push('The bag as a grid (flag `bag_grid`). A hero off the grid keeps `INVENTORY`.');
 push('');
 push('The shared chest (`STASH_CHESTS`), one per account. A bigger one costs the difference.');
 push('');
