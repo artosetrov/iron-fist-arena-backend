@@ -402,6 +402,7 @@ struct OpenWorldView: View {
 
     /// Everything the bubbles lead to: the story, the errand, the next fight, the day's jobs.
     private func goals(_ vm: DungeonSelectViewModel) -> [QuestGoal] {
+        guard SettingsManager.shared.marksQuests else { return [] }
         let next = vm.nextDungeonId
         let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
         var goals = QuestGoal.all(hero: appState.currentCharacter, day: day, nextDungeon: next, language: language)
@@ -568,7 +569,10 @@ struct OpenWorldView: View {
         .allowsHitTesting(selection == nil && meeting == nil)
         .accessibilityHidden(atlas.isOpen)
 
-        WorldAtlasView(atlas: atlas, here: .map) {
+        WorldAtlasView(atlas: atlas, here: .map, goals: goals.filter { !$0.jobs.isEmpty }, onQuest: { goal in
+            atlas.shut()
+            follow(goal)
+        }) {
             var cut = Transaction()
             cut.disablesAnimations = true
             withTransaction(cut) { appState.mainPath = NavigationPath() }

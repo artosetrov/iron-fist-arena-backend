@@ -436,7 +436,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
 
     private func updateSignposts() {
         var next: [Beacon] = []
-        if !stage.signpostTargets.isEmpty, trip == nil, !isFollowing, !stage.isFar {
+        if !stage.signpostTargets.isEmpty, trip == nil, !isFollowing {
             let camera = camera
             let seen = stage.signpostTargets.map { target in
                 BeaconTarget(id: target.id,

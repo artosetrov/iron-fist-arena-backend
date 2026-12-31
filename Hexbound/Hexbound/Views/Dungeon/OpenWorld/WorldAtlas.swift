@@ -242,6 +242,12 @@ struct AtlasLayout: Equatable {
         return at
     }
 
+    /// The land's quests, right under its plate.
+    func quests(_ land: AtlasLand, width: CGFloat) -> CGPoint {
+        let at = plate(land, width: width)
+        return CGPoint(x: at.x, y: at.y + 42 * plateScale)
+    }
+
     /// The common circles would stand on the card: they step away.
     var cardMeetsRail: Bool { rail.maxY > size.height - Self.cardHeight - LayoutConstants.spaceLG }
 }

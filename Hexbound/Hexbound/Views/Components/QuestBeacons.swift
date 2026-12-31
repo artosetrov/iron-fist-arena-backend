@@ -57,7 +57,8 @@ struct QuestGoal: Identifiable, Equatable {
     /// A job done anywhere (a potion drunk, a blade sharpened) has no place and no bubble.
     @MainActor
     static func all(hero: Character?, day: [Quest], nextDungeon: String?, language: GameLanguage) -> [QuestGoal] {
-        guard let hero else { return [] }
+        // The player turned the marks off: Settings → Game.
+        guard let hero, SettingsManager.shared.marksQuests else { return [] }
         var goals: [QuestGoal] = []
 
         func add(_ place: LorePlace, _ name: String, _ job: Job, isStory: Bool) {
@@ -251,7 +252,7 @@ struct BeaconBubble: View {
                     .frame(width: 20, height: 13)
                     .offset(y: -25)
                     .rotationEffect(.radians(beacon.angle))
-                picture
+                BeaconPicture(goal: goal, boss: boss)
                     .frame(width: 34, height: 34)
                     .clipShape(Circle())
                 Circle()
@@ -282,8 +283,14 @@ struct BeaconBubble: View {
         .position(beacon.position)
     }
 
-    @ViewBuilder
-    private var picture: some View {
+}
+
+/// Who or what waits there, for a round window.
+private struct BeaconPicture: View {
+    let goal: QuestGoal
+    var boss: BossInfo?
+
+    var body: some View {
         if let boss {
             BossArtImage(boss: boss, kind: .portrait, style: .lit, contentMode: .fill)
         } else {
@@ -306,6 +313,41 @@ struct BeaconBubble: View {
 
     private func art(_ name: String) -> some View {
         Image(decorative: name).resizable().interpolation(.high).scaledToFit()
+    }
+}
+
+// MARK: - On the map of the whole world
+
+/// A land's quests under its plate: from so far there is no telling one place from another,
+/// so they stand in a row, and a tap goes straight there.
+struct AtlasQuestRow: View {
+    let goals: [QuestGoal]
+    let onPick: (QuestGoal) -> Void
+
+    /// More would run under the circles on the smallest phone.
+    static let limit = 5
+    static let height = LayoutConstants.touchMin
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(goals.prefix(Self.limit)) { goal in
+                Button { onPick(goal) } label: {
+                    BeaconPicture(goal: goal)
+                        .frame(width: 32, height: 32)
+                        .clipShape(Circle())
+                        .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 34, height: 34))
+                        .overlay(Circle().strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5).frame(width: 36, height: 36))
+                        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
+                        .overlay(alignment: .topTrailing) {
+                            if goal.isStory { QuestSeal(side: 20).offset(x: 7, y: -7) }
+                        }
+                        .frame(width: Self.height, height: Self.height)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(([goal.caption] + goal.jobs.map(\.task)).joined(separator: ". "))
+            }
+        }
     }
 }
 

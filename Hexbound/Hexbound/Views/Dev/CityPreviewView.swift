@@ -42,7 +42,7 @@ struct CityPreviewView: View {
         ZStack {
             DarkFantasyTheme.worldDock.ignoresSafeArea()
             if isReady {
-                LivingCityView(stage: stage, isActive: true, rail: .zero, onOpen: { _ in }, onGate: {})
+                LivingCityView(stage: stage, isActive: true, rail: .zero, goals: [], onQuest: { _ in }, onOpen: { _ in }, onGate: {})
                     .ignoresSafeArea()
             }
             if let keeper {

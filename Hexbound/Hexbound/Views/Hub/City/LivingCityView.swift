@@ -20,6 +20,9 @@ struct LivingCityView: View {
     let isActive: Bool
     /// The hub's round buttons, on screen: the quests' bubbles keep clear of them.
     let rail: CGRect
+    /// Where the quest book sends the hero.
+    let goals: [QuestGoal]
+    let onQuest: (QuestGoal) -> Void
     let onOpen: (CityBuilding) -> Void
     /// Out through the painted gate.
     let onGate: () -> Void
@@ -98,7 +101,7 @@ struct LivingCityView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            CityBeaconsView(stage: stage, goals: goals, onPick: follow)
+            CityBeaconsView(stage: stage, goals: goals, onPick: onQuest)
                 .opacity(showsBeacons ? 1 : 0)
                 .allowsHitTesting(showsBeacons)
                 .accessibilityHidden(!showsBeacons)
@@ -136,12 +139,6 @@ struct LivingCityView: View {
 
     // MARK: - The quests' places
 
-    private var goals: [QuestGoal] {
-        let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
-        return QuestGoal.all(hero: appState.currentCharacter, day: day,
-                             nextDungeon: nextAvailableDungeonId(from: cache, characterLevel: heroLevel), language: language)
-    }
-
     /// Not over a talk, a note or the guided tutorial, which lights one place alone.
     private var showsBeacons: Bool {
         isActive && talk == nil && note == nil && !GuideManager.shared.isRunning && GuideManager.shared.hubFocus == nil
@@ -156,19 +153,6 @@ struct LivingCityView: View {
             guard let body = CityMap.body(of: id) else { return nil }
             return BeaconTarget(id: goal.id, point: CGPoint(x: body.midX, y: body.midY), isBeyond: false,
                                 captionWidth: goal.captionWidth)
-        }
-    }
-
-    /// A tap on a bubble: the city slides to the house, or the open world rides to the place.
-    private func follow(_ goal: QuestGoal) {
-        HapticManager.selection()
-        SFXManager.shared.play(.uiTap)
-        appState.tellJobs(of: goal)
-        if let id = goal.building, let sign = CityMap.sign(of: id) {
-            stage.fly(.init(center: CGPoint(x: sign.x, y: CityMap.size.height / 2), duration: MotionConstants.reward))
-        } else {
-            appState.worldGoal = goal.place
-            onGate()
         }
     }
 

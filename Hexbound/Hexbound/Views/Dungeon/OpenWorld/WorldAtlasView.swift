@@ -8,6 +8,9 @@ import SwiftUI
 struct WorldAtlasView: View {
     let atlas: AtlasStage
     let here: HeroPlace
+    /// Where the quest book sends the hero, in both open lands.
+    let goals: [QuestGoal]
+    let onQuest: (QuestGoal) -> Void
     /// Into the other land, in the dark.
     let onTravel: () -> Void
 
@@ -74,6 +77,12 @@ struct WorldAtlasView: View {
         ZStack(alignment: .topLeading) {
             ForEach(AtlasLand.allCases.filter { $0.plate != nil }) { land in
                 AtlasPlate(land: land, layout: atlas.layout) { pick(land) }
+            }
+            ForEach([AtlasLand.city, .wild]) { land in
+                let row = goals.filter { ($0.building != nil) == (land == .city) }
+                let width = CGFloat(min(row.count, AtlasQuestRow.limit)) * AtlasQuestRow.height
+                AtlasQuestRow(goals: row, onPick: onQuest)
+                    .position(atlas.layout.quests(land, width: width))
             }
             if let hero = appState.currentCharacter {
                 AtlasHero(figurine: hero.figurineAsset, isOutward: here == .city, layout: atlas.layout, step: atlas.step)

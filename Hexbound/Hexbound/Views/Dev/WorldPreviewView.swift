@@ -116,13 +116,27 @@ struct WorldPreviewView: View {
             await stop("quest place in sight")
         }
 
+        stage.showAll(duration: 0)
+        await stop("quests from afar")
+        await questsOnAtlas(from: .map)
+
         isInCity = true
         try? await Task.sleep(for: .seconds(15))
         await stop("quests in the city")
+        await questsOnAtlas(from: .city)
         // The mine's end: the gate is out of sight.
         CityPreviewView.fly?(200)
         await stop("quests at the mine")
         say("end")
+    }
+
+    private func questsOnAtlas(from place: HeroPlace) async {
+        guard let atlas = Self.atlas else { return say("broken") }
+        atlas.open(from: place)
+        for _ in 0..<60 where atlas.phase != .home { try? await Task.sleep(for: .seconds(1)) }
+        await stop("quests on the atlas over the \(place.spokenName)")
+        atlas.shut()
+        try? await Task.sleep(for: .seconds(3))
     }
 
     private func walk() async {

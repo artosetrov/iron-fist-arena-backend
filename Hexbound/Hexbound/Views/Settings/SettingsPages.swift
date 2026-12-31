@@ -174,6 +174,8 @@ struct SettingsGamePage: View {
     @Environment(PushNotificationService.self) private var push
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
+    @Bindable private var settings = SettingsManager.shared
+
     private var isBlocked: Bool { push.permissionStatus == .denied }
 
     var body: some View {
@@ -182,6 +184,8 @@ struct SettingsGamePage: View {
                             note: language.name) { open(.language) }
             SettingsLeverRow(icon: "settings-icon-shake", title: language("Vibration", "Вибрация"),
                              note: language("Hits, buttons, dice", "Удары и кости"), isOn: $vm.vibrates)
+            SettingsLeverRow(icon: "icon-map", title: language("Quest marks", "Метки заданий"),
+                             note: language("On the maps and in the city", "На картах и в городе"), isOn: $settings.marksQuests)
             // At the gate there is no city to walk through yet.
             if appState.currentScreen == .game, appState.currentCharacter != nil {
                 SettingsLinkRow(icon: "hud-quests", title: language("Replay tutorial", "Пройти обучение"),
