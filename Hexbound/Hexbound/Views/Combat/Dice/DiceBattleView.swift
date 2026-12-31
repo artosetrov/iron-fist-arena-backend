@@ -281,6 +281,12 @@ struct DiceBattleView: View {
             ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
             .cancel("Not Now"),
         ])
+        .forgedDialog("Skip the Fight", isPresented: $vm.confirmsSkip, message: vm.skipMessage, actions:
+            (vm.canPaySkip ? [ForgedDialogAction(title: "Skip for \(vm.skipPrice ?? 0) Gems") { vm.skipFight() }] : [])
+            + [.cancel("Fight On")]
+        )
+        // The round's clock waits while he decides whether to pay.
+        .onChange(of: vm.confirmsSkip) { _, asking in vm.clockPaused = asking }
         .onAppear {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we
@@ -655,6 +661,7 @@ struct DiceBattleView: View {
         HStack(spacing: LayoutConstants.spaceSM + 2) {
             if vm.settlesInBackground { leaveButton }
             autoIconButton
+            if vm.skipPrice != nil { skipButton }
             DiceFightButton(
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
@@ -839,6 +846,22 @@ struct DiceBattleView: View {
         .opacity(vm.canForfeit ? 1 : 0.45)
         .accessibilityLabel("Leave the fight")
         .accessibilityHint("Counts as a defeat")
+    }
+
+    /// The rest of the fight at once, for gems: an hourglass, square beside AUTO. It asks first.
+    private var skipButton: some View {
+        Button { vm.askSkip() } label: {
+            Image("icon-hourglass")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG + 4, height: LayoutConstants.iconLG + 4)
+        }
+        .buttonStyle(.combatToggle(isActive: false, height: LayoutConstants.buttonHeightLG))
+        .frame(width: LayoutConstants.buttonHeightLG)
+        .disabled(!vm.phase.isDeciding)
+        .opacity(vm.phase.isDeciding ? 1 : 0.45)
+        .accessibilityLabel("Skip the fight")
+        .accessibilityHint("Costs \(vm.skipPrice ?? 0) gems. The fight ends at once, on auto")
     }
 
     /// AUTO as an icon: a die in a turning arrow, square beside FIGHT.
@@ -1114,6 +1137,8 @@ struct DiceBattleView: View {
             .buttonStyle(.combatToggle(isActive: vm.autoMode))
             .accessibilityLabel("Auto battle")
             .accessibilityValue(vm.autoMode ? "On" : "Off")
+
+            if vm.skipPrice != nil { skipButton }
 
             DiceFightButton(
                 enabled: vm.phase.isDeciding,
