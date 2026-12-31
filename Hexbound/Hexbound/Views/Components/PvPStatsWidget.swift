@@ -216,7 +216,7 @@ struct PvPStatsWidget: View {
                         .font(DarkFantasyTheme.statArenaRating)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .monospacedDigit()
-                    Text("rating")
+                    Text(tr("rating", "рейтинг"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                 }
@@ -249,8 +249,8 @@ struct PvPStatsWidget: View {
             }
 
             HStack(spacing: LayoutConstants.spaceSM) {
-                fullPlaque(icon: "icon-wins", value: "\(data.pvpWins)", word: "wins", ink: DarkFantasyTheme.statWinInk)
-                fullPlaque(icon: "icon-losses", value: "\(data.pvpLosses)", word: "losses", ink: DarkFantasyTheme.statLossInk)
+                fullPlaque(icon: "icon-wins", value: "\(data.pvpWins)", word: tr("wins", "побед"), ink: DarkFantasyTheme.statWinInk)
+                fullPlaque(icon: "icon-losses", value: "\(data.pvpLosses)", word: tr("losses", "поражений"), ink: DarkFantasyTheme.statLossInk)
                 fullPlaque(icon: "icon-fights", value: "\(data.pvpWinRate)%", word: tr("win rate", "побед"), ink: DarkFantasyTheme.goldBright)
             }
         }

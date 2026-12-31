@@ -905,9 +905,21 @@ zIndex layers currently in use (keep ordered): Loading 100, LevelUp 120, DailyLo
 - Loading: skeletons > spinners > blank
 - Read design system files before any design work. Check existing components in `Views/Components/`.
 
+## Two languages (2026-12-31)
+
+Art: "a full Russian translation, not only the voices but everything." The game is whole in English and in Russian; the player picks in Settings (`GameLanguage`), until then the phone decides.
+
+- **A word a player reads is written twice, where it stands**: `tr("Shop", "Лавка")`. In a view that already watches the choice (`@AppStorage(GameLanguage.storageKey) private var language`), `language("Shop", "Лавка")` is the same thing. No bare `Text("Shop")`, no bare `title: "Shop"`. `tr` reads `GameTongue` (observed): a body that calls it is drawn again when the language changes. A `static let` keeps the language it was first read in until the game is opened again, so prefer a computed property for a table of words.
+- **A name that is also a key stays English in the data** (a boss, a dungeon, a place, a thing, a keeper's title, a rune, an enum's raw value: the Book's page, the portrait, the voice and the server find it by that name) **and is translated where it is shown**: `boss.name.tr`, `Text(spot.name.tr)`. `.tr` looks in the city's talk and then in `WorldRussian` (`Localization/WorldRussian.swift`, written by `python3 scripts/l10n/world_russian.py` from `scripts/l10n/world_russian.json`; CI runs it with `--check`). A new thing in the catalog, a new boss or place needs its line in that JSON.
+- **Do not compare with a translated word.** `badge.text == "READY"` breaks the day the badge is made with `tr`. Keep the mark English and translate at the `Text`, or compare with the same `tr(…)`.
+- **Russian has no "5 fights"**: write the number after a colon (`"Побед: \(n)"`), or `ruPlural(n, "бой", "боя", "боёв")` when `n` is an integer. Do not write a hero's or a rival's deed in the past tense: their sex is not known ("Бой покинут", not "Ты вышел").
+- **Names of buttons in a hint are the Russian ones** («В БОЙ», «Перебросить», «СТАТУС»). A Russian line that changes loses its recording until it is recorded again (`scripts/npc_voice/README.md`).
+- **The display face has Cyrillic**: `displayFace` is `SkargathDisplay-Regular`, Pirata One with the Cyrillic of Oswald 500 at nine tenths of Pirata's capitals (`python3 scripts/l10n/build_display_font.py`). Pirata's outlines, widths and line are untouched, so every display token serves both languages and `check_plate_lettering.py` measures it as before. The Book, Settings and the world's plates keep Ruslan Display (`titleCyrillic` and its kin). Russian words run longer: a one-line label gets `.minimumScaleFactor(0.75)`.
+- Still English: VoiceOver labels, and the sentences the server writes itself (talent nodes, achievements, weekly challenges, letters).
+
 ## Headline type and forged blocks (2026-12-21)
 
-- **Headlines are Pirata One** (`DarkFantasyTheme.displayFace`): `title`, `section`, `cardTitle`, `cinematicTitle`, `buttonLabel(Compact)` and the other display tokens. Title case, never caps — no `.uppercased()`, no `.textCase(.uppercase)`, tracking ≤ 0.5 on these tokens. Art: "капс уродкий", Oswald headlines were "шаблонный".
+- **Headlines are Pirata One** (`DarkFantasyTheme.displayFace`, the file `SkargathDisplay-Regular.ttf`: Pirata with Russian letters, see *Two languages*): `title`, `section`, `cardTitle`, `cinematicTitle`, `buttonLabel(Compact)` and the other display tokens. Title case, never caps — no `.uppercased()`, no `.textCase(.uppercase)`, tracking ≤ 0.5 on these tokens. Art: "капс уродкий", Oswald headlines were "шаблонный".
 - **Numbers stay Oswald**: counters with `.monospacedDigit()` use `numeral` / `numeralLarge` / `numeralHuge`, not a Pirata token.
 - **No system dialogs**: `.forgedDialog(title, isPresented:, medal:, message:, field:, actions:)` (in `GameModal.swift`) replaces `.alert` / `.confirmationDialog`. Medals: `.skull` (irreversible loss), `.flag` (give up / skip / report), `.key` (access, purchase), `.scroll` (choice, notice), `.padlock` (session).
 - **No flat rounded rectangles with a 1 pt stroke for blocks inside a card**: `.forgedWell(tint:)` (ForgedKit) — the small iron panel, tinted from below when the block means something (danger for a loss, rarity for a drop). Counters on the HUD sit on `ForgedPlate`.

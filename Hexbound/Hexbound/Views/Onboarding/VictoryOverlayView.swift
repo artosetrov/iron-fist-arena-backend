@@ -111,7 +111,7 @@ struct VictoryOverlayView: View {
                 }
 
                 if rewards.leveledUp, let newLevel = rewards.newLevel {
-                    RewardCardRow(icon: "reward-level-up", value: tr("LEVEL \(newLevel)", "УРОВЕНЬ \(newLevel)"), label: "reached",
+                    RewardCardRow(icon: "reward-level-up", value: tr("LEVEL \(newLevel)", "УРОВЕНЬ \(newLevel)"), label: tr("reached", "взят"),
                                   color: DarkFantasyTheme.toastLevelUp)
                         .opacity(levelUpRowOpacity)
                 }

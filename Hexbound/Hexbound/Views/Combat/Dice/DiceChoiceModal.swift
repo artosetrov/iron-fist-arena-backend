@@ -1242,7 +1242,7 @@ private struct FocusWaysOut: View {
                 Text(tr("every round", "каждый раунд"))
             }
             if let rerollCost {
-                Text("or")
+                Text(tr("or", "или"))
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 HStack(spacing: 4) {
                     Text(tr("Reroll", "Перебросить"))

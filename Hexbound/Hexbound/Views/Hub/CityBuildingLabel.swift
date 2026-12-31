@@ -131,7 +131,7 @@ struct HubSignTag: View {
                     Text(count)
                         .font(DarkFantasyTheme.numeralLarge)
                     if isFree {
-                        Text("free")
+                        Text(tr("free", "даром"))
                             .font(DarkFantasyTheme.diceRibbon)
                     }
                 }

@@ -66,6 +66,10 @@ Repo-wide summary:
 - Confirm token names in source before use; do not guess
 - **New or changed interface keeps the spacing rule** (Art, 2026-12-28; prototypes too): words stand at least 12 pt inside a small forged panel, 16 inside a big one, two-line buttons are `PlateTwoLines`, a one-line text shrinks before it is cut. Table: `Hexbound/CLAUDE.md` → *Spacing in new interface*; gate: `scripts/check_plate_lettering.py`
 
+## Two Languages
+
+The game is whole in English and in Russian (Art, 2026-12-31). A word a player reads is written twice where it stands, `tr("Shop", "Лавка")`; a name that is also a key (boss, place, thing) stays English in the data and is shown through `.tr` (`WorldRussian`). Rules: `Hexbound/CLAUDE.md` → *Two languages*.
+
 ## Art Assets (AI-generated)
 
 Canonical rules: `docs/08_prompts/ART_STYLE_GUIDE.md` (Visual DNA + *Generation Rules*). Repo-wide invariants:
@@ -159,6 +163,7 @@ grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts
 python3 scripts/check_painted_icons.py  # no system symbols on a player's screen: every icon has its art
 python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
 python3 scripts/check_admin_guards.py  # every admin page, route and action asks who is calling
+python3 scripts/l10n/world_russian.py --check  # every thing has its Russian name, and WorldRussian.swift is current
 ```
 
 Then run the appropriate domain builds/tests for the surfaces you touched.
