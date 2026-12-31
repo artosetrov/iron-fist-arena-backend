@@ -62,4 +62,7 @@ Measured: -16.2 LUFS, true peak -2.3 dBFS (`victory_horn` is -15.9 / -2.3).
 
 ## Pictures without a Mac
 
-`.github/workflows/duel-pictures.yml`, scenes `defeat` (the moments side by side, three at full size, the still one for a fight he left) and `defeat-live` (the end as it plays), on a Pro and on the smallest phone.
+`.github/workflows/duel-pictures.yml`, on a Pro and on the smallest phone:
+
+- `defeat`: the emblem's moments side by side (the clock held at each), three at full size, and the still one of Reduce Motion for a fight he left;
+- `defeat-live`: the end of a lost fight as it plays, once. `scripts/film_frames.py` cuts 24 frames of it out of the film into the job's log (`CEREMONIES`, "defeat plays").

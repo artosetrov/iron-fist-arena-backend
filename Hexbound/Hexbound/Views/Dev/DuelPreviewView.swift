@@ -40,7 +40,8 @@ import SwiftUI
 /// emblem with the crowd that carries it.
 /// `defeat`, the same way: the emblem of a lost fight, moment by moment: the arms coming down,
 /// the coffin's walls and its lid, then three moments at full size, and the still one of
-/// Reduce Motion for a fight he left. `defeat-live`: the end of a lost fight as it plays.
+/// Reduce Motion for a fight he left. `defeat-live`: the end of a lost fight as it plays, cut out
+/// of the film into the job's log.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
@@ -1497,24 +1498,24 @@ struct DuelPreviewView: View {
         }
     }
 
-    /// The end of a lost fight, in the time a real one takes: the knell is at 1.55 s.
+    /// The end of a lost fight as it plays, once: `scripts/film_frames.py` cuts it out of the
+    /// film from its stop (`CEREMONIES`). The stop comes half a second early, the film's clock
+    /// is not the app's; the knell is 1.55 s into the end and it is dark 5.9 s in.
     private func defeat() async {
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
         hero.origin = .orc
         var rival = FighterProfile(id: "o", name: "Vexara", level: 18, characterClass: .tank, avatar: nil)
         rival.origin = .demon
-        // One run per picture, as for a won one.
-        for beat in [2.7, 4.15, 4.75, 5.2] {
-            ending = DuelFinaleOverlay(
-                finale: .init(won: false, loser: .player), loser: hero, winner: rival, startFrame: nil,
-                tally: DuelTally(rounds: 7, dealt: 386, taken: 1240),
-                dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
-            await wait(beat)
-            stop("defeat live \(beat)")
-            await wait(6)
-            ending = nil
-            await wait(0.4)
-        }
+        await wait(1)
+        stop("defeat plays")
+        await wait(0.5)
+        ending = DuelFinaleOverlay(
+            finale: .init(won: false, loser: .player), loser: hero, winner: rival, startFrame: nil,
+            tally: DuelTally(rounds: 7, dealt: 386, taken: 1240),
+            dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
+        await wait(12)
+        ending = nil
+        await wait(0.4)
     }
 
     /// The finale alone, in the time a real one takes.
