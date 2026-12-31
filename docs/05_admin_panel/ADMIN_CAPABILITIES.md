@@ -12,6 +12,8 @@ The panel at `admin.hexboundapp.com`. UI language is Russian. The section map li
 | Город | `/` | Hub map with 30-day visitors per building, today's pulse, a live to-do list |
 | Игроки | `/players`, `/social`, `/support`, `/moderation`, `/referrals` | Search, player card, reward by letter, ban, letters to support (answered in the game or by email), reports |
 | Путь новичка | `/journey`, `/analytics` | Funnel, D1/D7/D30, screens, raw events |
+| Где застревают | `/stuck` | What a player did in the 10 minutes after a lost fight, bosses heroes lose to twice, energy-outs and price looks against payments, the last screen of those who went silent. `?who=own` reads our own accounts |
+| Лента игрока | `/trail?id=` | One account, newest first: events, every wallet move, every fight with how it stood at the end. Linked from the player card |
 | Баланс | `/balance`, `/item-balance`, `/config`, `/snapshots` | Draft → compare → publish → revert; item power; raw keys; full snapshots |
 | Экономика | `/economy`, `/consumables` | Gold and gems held; where they come from and go to, by reason and hero level (`wallet_ledger`); item prices, potions |
 | Бои | `/fights`, `/matches`, `/matchmaking`, `/dungeons`, `/dungeon-map` | Classes, ranks, dungeons |

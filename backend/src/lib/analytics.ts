@@ -33,6 +33,48 @@ export type AnalyticsEvent =
       hasUsername: boolean
     }
   | {
+      // Every settled fight, with what the match row does not keep: the hero's
+      // level that day, how long it took and how it stood at the end. The
+      // admin's "where they get stuck" reads these (2026-12-31).
+      name: 'fight_end'
+      userId: string
+      characterId: string
+      matchId: string
+      opponentType: string
+      won: boolean
+      heroLevel: number
+      foeLevel: number | null
+      foeName: string | null
+      rounds: number
+      /** From the first throw to the settling, the player's thinking included. */
+      seconds: number
+      hpLeft: number | null
+      hpMax: number | null
+      foeHpLeft: number | null
+      foeHpMax: number | null
+      /** Rounds in which the player changed a die. */
+      actions: number
+    }
+  | {
+      // A fight asked for without the energy for it: the moment a player leaves or pays.
+      name: 'stamina_out'
+      userId: string
+      characterId: string
+      opponentType: string
+      stamina: number
+      required: number
+    }
+  | {
+      // A paid offer was put before the player; a purchase, if any, is in the wallet ledger.
+      name: 'offer_seen'
+      userId: string
+      characterId: string
+      offer: string
+      price: number
+      currency: 'gems' | 'gold'
+      canPay: boolean
+    }
+  | {
       name: 'first_pvp'
       userId: string
       characterId: string
