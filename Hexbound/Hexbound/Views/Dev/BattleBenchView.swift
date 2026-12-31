@@ -18,8 +18,7 @@ import SwiftUI
 ///     BATTLE_BENCH_STOPS=2,100      after these fights it stands still until the file named by
 ///     BATTLE_BENCH_ACK=/…/ack       holds the fight's number: `leaks` and `heap` look at it meanwhile
 ///     BATTLE_BENCH_CENSUS=1         counts the layers four times a second (`LayerCensus`)
-///     BATTLE_BENCH_STALLS=1         asks who works on the main thread in its longest frames (`StallWatch`),
-///                                   and what it unpacks out of the catalog (`CatalogMeter`).
+///     BATTLE_BENCH_STALLS=1         asks who works on the main thread in its longest frames (`StallWatch`).
 ///                                   Neither of the two in a run whose times are compared
 ///
 /// The player it plays throws after a beat, spends his Focus as the record says and presses FIGHT.
@@ -367,37 +366,6 @@ enum SoundMeter {
     }
 }
 
-/// Pictures the main thread unpacks out of the catalog, by their size in pixels: once the curtain is up
-/// there should be none (`DuelArt`). The catalog does not tell, so its own call is counted; on a system
-/// that has no such call nothing is.
-enum CatalogMeter {
-    private static let lock = NSLock()
-    private nonisolated(unsafe) static var counts: [String: Int] = [:]
-
-    static func listen() {
-        let call = NSSelectorFromString("initWithPixelWidth:pixelHeight:sourceRowbytes:pixelFormat:")
-        guard let kind = NSClassFromString("_CSIRenditionBlockData"), let method = class_getInstanceMethod(kind, call) else { return }
-        // Plain pointers: who owns what stays between the two of them.
-        typealias Old = @convention(c) (UnsafeRawPointer, Selector, UInt, UInt, UInt, UInt) -> UnsafeRawPointer?
-        let old = unsafeBitCast(method_getImplementation(method), to: Old.self)
-        let new: @convention(block) (UnsafeRawPointer, UInt, UInt, UInt, UInt) -> UnsafeRawPointer? = { me, width, height, row, format in
-            if Thread.isMainThread {
-                let size = "\(UInt32(truncatingIfNeeded: width))x\(UInt32(truncatingIfNeeded: height))"
-                lock.withLock { counts[size, default: 0] += 1 }
-            }
-            return old(me, call, width, height, row, format)
-        }
-        method_setImplementation(method, imp_implementationWithBlock(new))
-    }
-
-    static func take() -> [String: Int] {
-        lock.withLock {
-            defer { counts = [:] }
-            return counts
-        }
-    }
-}
-
 /// How many times a view was worked out anew. One line at the top of its body:
 /// `let _ = BodyCount.add("fight")`, Debug only.
 @MainActor
@@ -439,14 +407,14 @@ final class BattleMeter: NSObject {
         /// Processor time of all threads and the clock's, s.
         var cpu = 0.0, wall = 0.0
         var census: [LayerCensus] = []
-        /// Pictures the main thread has unpacked, by their size.
-        var unpacked: [String: Int] = [:]
+        /// Pictures drawn before they were ready (`DuelArt`).
+        var missed: [String: Int] = [:]
 
         var summary: [String: Any] {
             let late = gaps.filter { $0 > 25 }
             var all = times(late)
             if !census.isEmpty { all["gpu"] = LayerCensus.summary(of: census) }
-            if !unpacked.isEmpty { all["unpacked"] = unpacked }
+            if !missed.isEmpty { all["missed"] = missed }
             return all
         }
 
@@ -465,7 +433,7 @@ final class BattleMeter: NSObject {
             a.cpu += b.cpu
             a.wall += b.wall
             a.census += b.census
-            a.unpacked.merge(b.unpacked, uniquingKeysWith: +)
+            a.missed.merge(b.missed, uniquingKeysWith: +)
         }
     }
 
@@ -500,7 +468,6 @@ final class BattleMeter: NSObject {
         CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
         self.observer = observer
         guard StallWatch.isOn else { return }
-        CatalogMeter.listen()
         let watch = StallWatch()
         let waker = CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, CFRunLoopActivity.afterWaiting.rawValue, true, CFIndex.min) { _, _ in
             watch.busySince.pointee = CACurrentMediaTime()
@@ -567,7 +534,7 @@ final class BattleMeter: NSObject {
         let now = CACurrentMediaTime(), cpu = Self.cpu()
         fight[old.rawValue, default: Tally()].wall += now - cutWall
         fight[old.rawValue, default: Tally()].cpu += cpu - cutCpu
-        fight[old.rawValue, default: Tally()].unpacked.merge(CatalogMeter.take(), uniquingKeysWith: +)
+        fight[old.rawValue, default: Tally()].missed.merge(DuelArt.takeMissed(), uniquingKeysWith: +)
         cutWall = now
         cutCpu = cpu
     }

@@ -180,7 +180,7 @@ extension UIImage {
 
     /// Puts the unpacked picture where `alphaTrimmed` looks for the trimmed one.
     fileprivate func unpackTrimmed(key: String) {
-        guard let ready = alphaTrimmed(key: key).preparingForDisplay() else { return }
+        guard let ready = alphaTrimmed(key: key).unpacked() else { return }
         objc_setAssociatedObject(self, &alphaTrimmedAssocKey, ready, .OBJC_ASSOCIATION_RETAIN)
     }
 

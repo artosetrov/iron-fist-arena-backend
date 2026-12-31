@@ -22,8 +22,22 @@ enum DuelArt {
 
     /// The unpacked picture; until it is here, the catalog's own.
     static func image(_ name: String) -> Image {
-        ready[name].map { Image(uiImage: $0) } ?? Image(decorative: name)
+        if let picture = ready[name] { return Image(uiImage: picture) }
+        #if DEBUG
+        if owner != nil { missed[name, default: 0] += 1 }
+        #endif
+        return Image(decorative: name)
     }
+
+    #if DEBUG
+    /// What a fight has drawn out of the catalog, and how often: it was not ready, or nobody had asked for it.
+    private static var missed: [String: Int] = [:]
+
+    static func takeMissed() -> [String: Int] {
+        defer { missed = [:] }
+        return missed
+    }
+    #endif
 
     static func unpack(_ names: [String], for fight: DiceBattleViewModel) {
         let its = ObjectIdentifier(fight)
@@ -32,7 +46,7 @@ enum DuelArt {
         guard !wanted.isEmpty else { return }
         Task.detached(priority: .userInitiated) {
             for name in wanted {
-                guard let picture = UIImage(named: name)?.preparingForDisplay() else { continue }
+                guard let picture = UIImage(named: name)?.unpacked() else { continue }
                 await keep(picture, as: name, for: its)
             }
         }
@@ -116,5 +130,22 @@ enum DuelArt {
             }
         }
         return names
+    }
+}
+
+extension UIImage {
+    /// The picture in memory of its own, ready for the display. `preparingForDisplay` alone is not enough for a
+    /// piece of a larger picture, and the catalog keeps its small ones on common sheets: whoever draws such a
+    /// piece unpacks it, a canvas each time it loads it.
+    nonisolated func unpacked() -> UIImage? {
+        guard let packed = cgImage, let colors = CGColorSpace(name: CGColorSpace.sRGB),
+              let paper = CGContext(data: nil, width: packed.width, height: packed.height, bitsPerComponent: 8, bytesPerRow: 0, space: colors,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return preparingForDisplay() }
+        paper.setBlendMode(.copy)
+        paper.draw(packed, in: CGRect(x: 0, y: 0, width: packed.width, height: packed.height))
+        guard let pixels = paper.makeImage() else { return preparingForDisplay() }
+        let own = UIImage(cgImage: pixels, scale: scale, orientation: imageOrientation).withRenderingMode(renderingMode)
+        return own.preparingForDisplay() ?? own
     }
 }
