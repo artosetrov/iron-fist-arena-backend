@@ -36,4 +36,4 @@ go() {
   for _ in $(seq 300); do kill -0 $app 2>/dev/null || break; sleep 1; done; kill $app 2>/dev/null || true
   grep -v "^$" out-$1.txt || true
 }
-go new; go threshold; go program; go coat; go coatpic; go looks; go views
+go start; go later; go start; go later
