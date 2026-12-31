@@ -320,7 +320,7 @@ struct StaminaRefillLayer: View {
     }
 
     private func message(_ quote: StaminaRefillQuote, cost: Int) -> String {
-        let bar = "A full bar for \(cost.formatted()) gems. You have \(quote.gems.formatted())."
+        let bar = "A full bar for \(cost.formatted()) gems.\nYou have \(quote.gems.formatted())."
         guard let next = quote.nextCost else { return bar + "\nThis is the last refill today." }
         return bar + "\nThe next one today costs \(next.formatted())."
     }
