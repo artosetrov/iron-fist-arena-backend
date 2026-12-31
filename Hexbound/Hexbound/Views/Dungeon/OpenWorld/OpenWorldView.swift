@@ -1766,10 +1766,10 @@ private struct WorldLayout: Equatable {
         return navTop + column + LayoutConstants.spaceLG <= size.height - cardBottom - card
     }
 
-    /// Where the signpost may stand: under the header, clear of the side
-    /// buttons and the screen's edge.
+    /// Where the signposts may stand: under the header, clear of the side
+    /// buttons (their words end 24 pt right of them) and the screen's edge.
     var clearArea: CGRect {
         let top = headerBottom + 146
-        return CGRect(x: 40, y: top, width: size.width - 40 - LayoutConstants.hudCircle - LayoutConstants.screenPadding * 2, height: max(0, size.height - top - 70))
+        return CGRect(x: 40, y: top, width: size.width - 56 - LayoutConstants.hudCircle - LayoutConstants.screenPadding * 2, height: max(0, size.height - top - 70))
     }
 }

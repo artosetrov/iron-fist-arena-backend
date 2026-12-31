@@ -457,7 +457,8 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
             let area = CGRect(x: left, y: rail.minY + 30, width: max(0, rail.minX - left - 36), height: max(0, foot - rail.minY - 30))
             let seen = stage.beaconTargets.map { target in
                 let x = (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2
-                let y = (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2
+                // A little higher than the house: the words stay off the Battle Pass sign at home.
+                let y = (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2 - 26
                 return BeaconTarget(id: target.id, point: CGPoint(x: x, y: min(max(y, area.minY), area.maxY)),
                                     isBeyond: target.isBeyond, captionWidth: target.captionWidth)
             }
