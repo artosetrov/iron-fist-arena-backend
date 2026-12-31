@@ -43,6 +43,8 @@ final class DuelFinaleForge {
         let size: CGSize
     }
 
+    /// Whatever the end needs whoever falls is made: the curtain may part.
+    var isReady = false
     private var drawn: [DuelSide: (of: Likeness, image: UIImage)] = [:]
     private var scene: CardShatterScene?
     private var broken: (of: Likeness, pieces: Task<CardShatterScene?, Never>)?

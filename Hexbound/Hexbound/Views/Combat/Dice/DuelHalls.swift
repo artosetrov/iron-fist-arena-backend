@@ -311,6 +311,8 @@ struct DuelHallsView: View {
     @State private var torn: Room?
     /// The winner as the halls show him: a moment after `winner`, once the far hall is whole again.
     @State private var filling: DuelSide?
+    /// Whose hall nobody sees any more: the winner's has filled the screen.
+    @State private var gone: DuelSide?
     @Environment(\.displayScale) private var displayScale
 
     private struct Order: Equatable {
@@ -332,6 +334,7 @@ struct DuelHallsView: View {
                     .frame(width: layout.size.width, height: layout.size.height - hidden, alignment: .topLeading)
                     .clipped()
                     .offset(y: hidden)
+                    .opacity(gone == .player ? 0 : 1)
                     .transition(.opacity)
             }
             if let foe {
@@ -341,6 +344,7 @@ struct DuelHallsView: View {
                 } else {
                     room(foe, flares: mineHit && winner == nil)
                         .clipShape(TornEdge(y: edge))
+                        .opacity(gone == .enemy ? 0 : 1)
                         .transition(.opacity)
                 }
                 TornEdge(y: edge, isLine: true)
@@ -356,6 +360,10 @@ struct DuelHallsView: View {
             // One frame with the far hall whole and still where it was, and it moves.
             if winner != nil { try? await Task.sleep(for: .milliseconds(50)) }
             filling = winner
+            gone = nil
+            guard let winner else { return }
+            try? await Task.sleep(for: .seconds(1.4))
+            if !Task.isCancelled { gone = winner == .player ? .enemy : .player }
         }
         .task(id: Order(key: halls.foe, standIn: standIns.foe, layout: layout, seam: seam)) {
             await hang(halls.foe, standIn: standIns.foe) { room in
@@ -447,6 +455,8 @@ private struct TornEdge: Shape {
     static let reach: CGFloat = 12
 
     func path(in rect: CGRect) -> Path {
+        // Past the screen there is nothing left to tear: a plain frame needs no mask.
+        if !isLine, y - Self.reach >= rect.maxY { return Path(rect) }
         var p = Path()
         let step = rect.width / CGFloat(Self.teeth.count - 1)
         let tear = Self.teeth.enumerated().map { i, tooth in

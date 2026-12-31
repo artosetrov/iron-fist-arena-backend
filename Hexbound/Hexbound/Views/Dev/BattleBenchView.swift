@@ -82,6 +82,8 @@ struct BattleBenchView: View {
                         ForEach(report, id: \.self) { Text($0).font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textPrimary) }
                         Button(language("Copy", "Скопировать")) { UIPasteboard.general.string = report.joined(separator: "\n") }
                             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
+                        Text(language("Close the game and open it again to play on", "Закрой игру и открой снова, чтобы играть дальше"))
+                            .font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
                     .padding(LayoutConstants.screenPadding)
                 }

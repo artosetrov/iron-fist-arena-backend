@@ -91,17 +91,19 @@ struct DiceBattleView: View {
     }
 
     /// Behind the shut curtain: what the end needs whoever falls (`DuelFinaleForge`), one thing at a time.
+    /// The curtain waits for it: parted, it would show every one of these stops.
     private func readyEnd(on screen: CGSize) async {
         guard vm.match != nil, screen.width > 0 else { return }
         for side in [DuelSide.enemy, .player] {
-            await PerfTrace.waitForCalmMainThread(maxWait: 0.5)
+            await PerfTrace.waitForCalmMainThread(maxWait: 0.1)
             guard !Task.isCancelled, vm.finale == nil else { return }
             if let card = finaleCard(of: side) { forge.image(of: card, on: screen, cache: cache) }
         }
-        await PerfTrace.waitForCalmMainThread(maxWait: 0.5)
+        await PerfTrace.waitForCalmMainThread(maxWait: 0.1)
         guard !Task.isCancelled else { return }
         forge.prepareScene(on: screen)
         await DiceMaterials.ready()
+        forge.isReady = true
         await DuelBlastFire.warmUp()
     }
 
@@ -188,7 +190,7 @@ struct DiceBattleView: View {
                             enemy: vm.defenderProfile,
                             race: vm.curtainRace,
                             isShut: vm.shutCurtain != nil,
-                            stageReady: { vm.table?.isStaged == true },
+                            stageReady: { vm.table?.isStaged == true && (forge.isReady || vm.match == nil || vm.lairDuel) },
                             holds: { vm.curtainHolds },
                             arrived: { vm.defenderProfile },
                             portraitFrame: { vm.portraitFrames[$0] },

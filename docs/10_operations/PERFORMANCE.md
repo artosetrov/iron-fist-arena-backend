@@ -55,10 +55,11 @@ Reading it:
 - The main thread's processor time does not depend on who else is on the Mac. Milliseconds of an M1 are close to an A15's; an A12 needs about twice as long.
 
 What it has shown (2026-12-31):
-- Setting `roughness` or `metallic` of a `PhysicallyBasedMaterial` goes over the whole shader, about a millisecond each. Keep the material and change only what changes.
+- A number set on a `PhysicallyBasedMaterial` (a roughness, a metal, a tint with no texture) makes it a kind of its own. The engine builds a shader for every new kind, one at a time, and the setter keeps the main thread waiting for all that were asked for before: 0.2 to 2 s on a simulator, for each. The same number as the `scale` of a white dot of a texture is the kind it has ready, and the picture is the same to the last pixel: that is what `DiceMaterials` is for. New materials of the table go through it. Asked from another thread RealityKit ends the app; the `Program` API of iOS 18 only made it longer.
 - A `Canvas` forgets a picture it has not drawn for some 50 ms and loads it onto the GPU anew, on the main thread. Drawn sixty times a second, nothing is loaded twice; at 24 a second, beside another canvas, thirty of fifty pictures are; at the bench's six frames a second all of them, always: that share of the bench's numbers a phone does not have. A picture out of the catalog is unpacked anew each time too: `DuelArt` keeps a fight's pictures unpacked.
 - `TextureResource.generate` keeps the main thread waiting until the GPU has taken the picture, and a fight opens with about a hundred of them: `TextureResource.made(from:_:)` does it without the main thread.
-- What is used for the first time is learnt in the frame that shows it: the first blow of the first fight took half a second of the main thread. `DiceTableScene.rehearse()` shows one piece of every kind behind the curtain.
+- What is used for the first time is learnt in the frame that shows it: the first blow of the first fight took half a second of the main thread, the card's breaking more than a second. `DiceMaterials.ready()` asks for the kinds behind the curtain, `DiceTableScene.rehearse()` shows one piece of each there.
+- An `ARView` costs some 0.2 s of a simulator's main thread to make. A fight has two of them, both made behind the curtain.
 - A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
 - A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
 
