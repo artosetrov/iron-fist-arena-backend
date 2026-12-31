@@ -1,0 +1,22 @@
+#!/bin/bash
+# Builds the probe for the simulator and runs it there.
+set -e
+cd "$(dirname "$0")"
+sudo xcode-select -switch /Applications/Xcode.app
+APP="$RUNNER_TEMP/Probe.app"; mkdir -p "$APP"
+xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios17.0-simulator probe.swift -o "$APP/Probe" 2>&1 | grep -v warning | head -60
+cat > "$APP/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.example.probe</string><key>CFBundleExecutable</key><string>Probe</string>
+<key>CFBundleName</key><string>Probe</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0</string><key>MinimumOSVersion</key><string>17.0</string><key>UILaunchScreen</key><dict/>
+<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+<key>LSRequiresIPhoneOS</key><true/><key>UIDeviceFamily</key><array><integer>1</integer></array>
+</dict></plist>
+PLIST
+codesign -s - --force "$APP"
+ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].endswith('Pro')))")
+for i in 1 2 3; do xcrun simctl bootstatus "$ID" -b | tail -1; xcrun simctl install "$ID" "$APP" && break; sleep 5; done
+xcrun simctl launch --console-pty "$ID" com.example.probe | grep --line-buffered -v "^$" || true

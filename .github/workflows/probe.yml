@@ -1,0 +1,12 @@
+name: Probe
+on:
+  push:
+    branches: ['perf/battle-probe']
+concurrency: { group: probe, cancel-in-progress: true }
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash probe/run.sh
