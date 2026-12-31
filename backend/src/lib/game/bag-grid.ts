@@ -8,7 +8,7 @@
  * nowhere else.
  */
 import { BAG, INVENTORY } from './balance'
-import { SHORT_WEAPON_CATALOG_IDS, TWO_HANDED_CATALOG_IDS } from './item-constants'
+import { SHORT_WEAPON_CATALOG_IDS, TWO_HANDED_CATALOG_IDS, WIDE_WEAPON_CATALOG_IDS } from './item-constants'
 
 export type Footprint = { w: number; h: number }
 export type Spot = { x: number; y: number }
@@ -55,6 +55,7 @@ export const STACK_FOOTPRINT: Footprint = ONE
 export function footprintOf(itemType: string, catalogId: string): Footprint {
   if (itemType === 'weapon') {
     if (TWO_HANDED_CATALOG_IDS.has(catalogId)) return TALL
+    if (WIDE_WEAPON_CATALOG_IDS.has(catalogId)) return SQUARE
     if (SHORT_WEAPON_CATALOG_IDS.has(catalogId)) return { w: 1, h: 2 }
     return { w: 1, h: 3 }
   }

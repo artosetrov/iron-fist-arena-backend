@@ -254,6 +254,7 @@ Single source of truth for item cells. Contexts: `.inventory()`, `.shop()`, `.eq
 - Tab lettering is `DarkFantasyTheme.itemSlotTab` (Oswald 16); tabs keep one height at every cell size.
 - Price: `CurrencyDisplay` with `.mini` (never SF Symbols)
 - Art and geometry: masters → `python3 scripts/item_slot_assets.py <masters>` writes `Assets.xcassets/ItemSlots` and `Theme/ItemSlotMetrics.swift` (never edit by hand). Prompts and jobs: `docs/08_prompts/ITEM_SLOT_FRAMES_PROMPTS.md`.
+- A thing of the bag's grid that takes more than one cell is `BagItemTile` (see *The bag as a grid*); it asks the card for its state (`tileState`).
 - Deprecated: `ShopItemCardView.swift`
 
 ### Reward cards (every victory / reward window)
@@ -284,6 +285,17 @@ Every item opens as a painted card: `ItemDetailSheet` fills `ItemModalCard` (`Vi
 
 ### The shared chest
 One per account, bought for gold in four sizes (`STASH_CHESTS` in the backend's balance.ts); a bigger one costs the difference. `ChestStore` holds the tier, the places and the offers; `ChestSection` is the chest itself, the same in the tavern (`StashDetailView`) and beside the hero's bag (`HeroShelf`: Bag / Chest / Sets); `ChestShop` sells. "To Chest" goes through `InventoryViewModel.sendToChest`: with no chest or no room the shop opens and the thing goes in right after the purchase. Say "chest", never "stash", to the player.
+
+### The bag as a grid
+`Views/Inventory/BagGridView.swift` + `BagNoRoomWindow.swift` (2026-12-31, Art: "things take a different number of slots, as in Diablo … so that they buy slots"; canvas "Сумка-сетка: вещи разного размера"). Shown instead of the plain bag **only where the server sends `bag`** with the inventory (its flag `bag_grid`; the app has no switch of its own and must not grow one). Whole description: `docs/02_product_and_features/BAG_GRID.md`.
+- **The server decides, the app draws.** Where a thing stands and how many cells it takes (`Item.bagSpot`), rows, the price of the next one and what found no room (`BagGrid`) all come with `GET /api/inventory?grid=1`. Never count room, sizes or prices in the app. `BagBoard` exists for two things only: the green or red light under a dragged thing, and a cell for a thing just taken off the hero until the server answers.
+- **Touches**: a tap opens the thing's card; a held finger (0.2 s) lifts it and the hero's screen stops scrolling under it (`vm.isBagLifting`); it is dropped on the cell under its top-left corner. A refused drop goes back at once. No scale on the lifted thing: light and a shadow.
+- **A tile**: one cell is `ItemCardView` itself. Bigger is `BagItemTile`, the second and last place that puts slot pieces together: the same bed, studs and tabs round a longer frame (`bag-frame-<rarity>-<w>x<h>`), its state taken from the card (`ItemCardView.tileState`), never decided twice. A long picture (a sword lies from corner to corner) stands upright in a column one cell wide and along the diagonal of a wider tile: `BagGridMetrics.lies`.
+- **Cells stand two points apart**, so a crest or a +N tab lies over the neighbour's rail. This board is the one place where slots are not `inventoryRowGap` apart.
+- **"No Room"** (`BagNoRoomWindow`, hung on the hero screen's root): a true modal like an item's card. What it offers is the server's word (`BagGrid.Loose`): Repack and Take, or Buy a Row and Sell N Commons, and always To the Chest and Leave It for a Shard (pressed twice). The cross puts it off: the thing waits in the strip "At your feet" over the board.
+- **A row** is bought on the dim cells under the board; its price flies from the wallet to that plate (`FlightAnchors.inventoryExpand`).
+- **Frames and the table of long things**: `python3 scripts/bag_grid_assets.py` cuts `Assets.xcassets/BagGrid` from the one-cell slot frames and writes `Theme/BagGridMetrics.swift` (never edit by hand). Run it again after the slot frames change **and after new item art lands** (it measures how each long picture lies). A new size needs its line in `SHAPES` there and in `footprintOf` on the server.
+- Pictures without a server: `DUEL_PREVIEW=bag`.
 
 ### CurrencyDisplay
 For prices, rewards and sums in a sentence. **What the hero has is `HeroPurse`** (`WalletCounter.swift`; 2026-12-28, Art: "money and resources are shown as on the hero's widget"): the header's own counters (`MedallionCounter`, smoke plate, 28.7K), on every screen without the header. No capsule, no panel behind it. The tavern and the mine show stamina too (`staminaOf`, Art: "all three"); beside a GET MORE button there is no room for it. A tap on the header's counters and on a purse with `opensShop: true` leads to buying (`SoldCounter`): gold and gems open The Hoard at their shelf, stamina the shop's potions (no link on the Hoard itself, over loot or in a game). Below 15 % the stamina plate blinks crimson, on the header too (`MedallionCounter.isLow`). Sizes: `.standard` (36px), `.compact` (14px), `.mini` (12px).

@@ -11,6 +11,8 @@ final class InventoryService {
         let equipment: [EquipmentInventoryEntry]
         let consumables: [ConsumableInventoryEntry]
         let inventorySlots: Int
+        /// The bag as a grid. Absent: the plain list.
+        let bag: BagGrid?
 
         func toItems(
             consumableMapper: (ConsumableInventoryEntry) -> Item?
@@ -29,10 +31,15 @@ final class InventoryService {
         let rolledStats: [String: Int]?
         let isTwoHanded: Bool?
         let effectiveStats: [String: Int]?
+        /// The bag as a grid: its cell and its size in cells.
+        let bagX: Int?
+        let bagY: Int?
+        let bagW: Int?
+        let bagH: Int?
         let item: InventoryItemRecord
 
         func toItem() -> Item {
-            Item(
+            var made = Item(
                 id: id,
                 itemName: item.itemName,
                 itemType: item.itemType,
@@ -60,6 +67,10 @@ final class InventoryService {
                 isTwoHanded: isTwoHanded,
                 authoritativeEffectiveStats: effectiveStats
             )
+            if let bagW, let bagH {
+                made.bagSpot = BagSpot(x: bagX, y: bagY, w: bagW, h: bagH)
+            }
+            return made
         }
     }
 
@@ -85,6 +96,17 @@ final class InventoryService {
         let id: String
         let consumableType: String
         let quantity: Int
+        /// The bag as a grid: the stack's cell.
+        let bagX: Int?
+        let bagY: Int?
+    }
+
+    private struct BagMoveBody: Encodable {
+        let characterId: String
+        let id: String
+        let kind: String
+        let x: Int
+        let y: Int
     }
 
     private struct InventoryExpandRequest: Encodable {
@@ -148,9 +170,12 @@ final class InventoryService {
         do {
             let response: InventorySnapshotResponse = try await APIClient.shared.get(
                 APIEndpoints.inventory,
-                params: ["character_id": charId]
+                // grid=1: this build can draw the bag as a grid. The server
+                // sends one only where its flag is open for this player.
+                params: ["character_id": charId, "grid": "1"]
             )
             appState.currentCharacter?.inventorySlots = response.inventorySlots
+            appState.cachedBag = response.bag
             let allItems = Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
             // Pre-compute item alpha-trim rects off main so the Hero grid
             // renders without per-cell pixel scans.
@@ -197,6 +222,7 @@ final class InventoryService {
             // No haptic here: the EQUIP button already fired one on the tap.
             // This one landed a round trip later and read as lag.
             appState.currentCharacter?.inventorySlots = response.inventorySlots
+            appState.cachedBag = response.bag
             return Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
         } catch let error as APIError {
             if case .clientError(_, let message, _) = error {
@@ -221,6 +247,7 @@ final class InventoryService {
                 body: InventoryMutationBody(characterId: charId, inventoryId: inventoryId)
             )
             appState.currentCharacter?.inventorySlots = response.inventorySlots
+            appState.cachedBag = response.bag
             return Self.withoutSold(response.toItems(consumableMapper: mapConsumableToItem))
         } catch let APIError.clientError(_, message, _) {
             appState.showToast(message, subtitle: "Item returned to its slot", type: .error)
@@ -414,7 +441,7 @@ final class InventoryService {
         )
         let rarity = canonicalID.flatMap(ConsumableCatalog.rarity(for:)) ?? .common
 
-        return Item(
+        var made = Item(
             id: id,
             itemName: displayName,
             itemType: .consumable,
@@ -440,5 +467,66 @@ final class InventoryService {
             quantity: quantity,
             consumableType: consumableType
         )
+        // A stack takes one cell. Read only when the bag is a grid.
+        made.bagSpot = BagSpot(x: entry.bagX, y: entry.bagY, w: 1, h: 1)
+        return made
+    }
+
+    // MARK: - The bag as a grid
+
+    /// Puts a thing on a cell. Nil when the server said no; the caller puts it back.
+    func moveInBag(_ item: Item, x: Int, y: Int) async -> BagLayoutResponse? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        let body = BagMoveBody(
+            characterId: charId,
+            id: item.id,
+            kind: item.itemType == .consumable ? "stack" : "gear",
+            x: x,
+            y: y
+        )
+        return await bagCall(APIEndpoints.inventoryBagMove, body: body, failure: "It does not fit there")
+    }
+
+    func sortBag() async -> BagLayoutResponse? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return await bagCall(APIEndpoints.inventoryBagSort, body: InventoryExpandRequest(characterId: charId), failure: "Could not sort the bag")
+    }
+
+    func buyBagRow() async -> BagLayoutResponse? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return await bagCall(APIEndpoints.inventoryBagRow, body: InventoryExpandRequest(characterId: charId), failure: "Could not buy the row")
+    }
+
+    func sellBagJunk() async -> BagLayoutResponse? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        return await bagCall(APIEndpoints.inventoryBagSellJunk, body: InventoryExpandRequest(characterId: charId), failure: "Could not sell the junk")
+    }
+
+    func leaveInBag(inventoryId: String) async -> BagLayoutResponse? {
+        guard let charId = appState.currentCharacter?.id else { return nil }
+        Self.sold.insert(inventoryId)
+        let answer = await bagCall(
+            APIEndpoints.inventoryBagLeave,
+            body: InventoryMutationBody(characterId: charId, inventoryId: inventoryId),
+            failure: "Could not leave it"
+        )
+        if answer == nil { Self.sold.remove(inventoryId) }
+        return answer
+    }
+
+    /// One call to a route of the grid: the server's own words on a refusal, ours otherwise.
+    private func bagCall(_ endpoint: String, body: Encodable, failure: String) async -> BagLayoutResponse? {
+        do {
+            let answer: BagLayoutResponse = try await APIClient.shared.post(endpoint, body: body)
+            appState.cachedBag = answer.bag
+            if let gold = answer.gold { appState.currentCharacter?.gold = gold }
+            return answer
+        } catch let APIError.clientError(_, message, _) {
+            appState.showToast(message, type: .error)
+            return nil
+        } catch {
+            appState.showToast(failure, subtitle: "Check connection and try again", type: .error)
+            return nil
+        }
     }
 }

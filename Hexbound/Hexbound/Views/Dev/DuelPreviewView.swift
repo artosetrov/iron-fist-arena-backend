@@ -20,6 +20,9 @@ import SwiftUI
 /// `hud`: the widget and the circles over the city and the open world.
 /// `hero`: the hero's screen, wounded, with better things in the bag; then one slot
 /// picked; then what a thing gave; then the same from the map, whole.
+/// `bag`, the same way: the bag as a grid. Things of every size and rarity on the board;
+/// a full bag with one at the feet; the "No Room" window with a row to buy, then with
+/// a repack; the grid under the hero on his own screen.
 /// `rival`: other players' profiles, four of them.
 /// `curtains`: every race's curtain, closed, one after another.
 /// `gate`, last in the list: ENTER at the gate, the rift, the city gate, the hub.
@@ -77,6 +80,7 @@ struct DuelPreviewView: View {
     @State private var lair: DungeonInfo?
     @State private var hud: HeroPlace?
     @State private var heroScreen: (step: Int, view: HeroDetailView)?
+    @State private var bagPage: (step: Int, vm: InventoryViewModel)?
     @State private var statPoints: Bool?
     @State private var asked: Int?
     @State private var bindScreen: String?
@@ -112,6 +116,7 @@ struct DuelPreviewView: View {
             if hud == .city { NavigationStack { HubView() } }
             if hud == .map { NavigationStack { OpenWorldView() } }
             if let heroScreen { NavigationStack { heroScreen.view }.id(heroScreen.step) }
+            if let bagPage { bagScreen(bagPage.vm).id(bagPage.step) }
             if let asked {
                 NavigationStack { AppearanceEditorDetailView(asksFor: Self.questions[asked].1) }.id(asked)
             }
@@ -941,6 +946,7 @@ struct DuelPreviewView: View {
         if name == "hud" { return await hudScreens() }
         if name == "live" { return await liveScreens() }
         if name == "hero" { return await heroScreens() }
+        if name == "bag" { return await bagScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
@@ -1290,6 +1296,93 @@ struct DuelPreviewView: View {
             return try JSONDecoder().decode([Item].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
         } catch {
             write("[hero] \(error)")
+            return []
+        }
+    }()
+
+    // MARK: The bag as a grid
+
+    /// The board alone over the armory, as it stands under the hero, and its window over it.
+    private func bagScreen(_ vm: InventoryViewModel) -> some View {
+        ZStack {
+            ScreenBackdrop(image: "bg-armory")
+            ScrollView {
+                BagGridView(vm: vm, equipped: vm.equippedBySlot, wearer: appState.currentCharacter?.characterClass)
+                    .padding(.vertical, LayoutConstants.spaceLG)
+            }
+            if let stuck = vm.noRoomItem {
+                BagNoRoomWindow(vm: vm, item: stuck)
+            }
+        }
+    }
+
+    private func bagScreens() async {
+        var hero = MockData.character
+        hero.characterName = "Degon"
+        hero.avatar = "human_m_knight"
+        hero.heroHall = "warcamp"
+        hero.statPoints = 0
+        hero.gold = 2600
+        appState.currentCharacter = hero
+        let helm = "s1"
+        // name, things left out of the full bag, what lies at the feet and what would let it in
+        let steps: [(name: String, without: Set<String>, loose: [BagGrid.Loose], opens: Bool)] = [
+            ("bag", ["g9", "g10", helm], [], false),
+            ("bag feet", [], [BagGrid.Loose(id: helm, repack: false, junk: nil)], false),
+            ("bag no room", [], [BagGrid.Loose(id: helm, repack: false, junk: BagGrid.Junk(count: 2, gold: 85))], true),
+            ("bag repack", ["g9"], [BagGrid.Loose(id: helm, repack: true, junk: nil)], true),
+        ]
+        for (index, step) in steps.enumerated() {
+            let things = Self.gridBag.filter { !step.without.contains($0.id) }
+            appState.cachedInventory = things
+            appState.cachedBag = BagGrid(cols: 6, rows: 5, maxRows: 12, nextRowPrice: 2000, looseMax: 6, loose: step.loose)
+            let model = InventoryViewModel(appState: appState)
+            model.items = things
+            if step.opens { model.offerNoRoom() }
+            bagPage = (index, model)
+            await wait(4)
+            await hold(step.name)
+        }
+        bagPage = nil
+        // The same bag where the player meets it: under the hero.
+        appState.cachedInventory = Self.gridBag.filter { !["g9", "g10", helm].contains($0.id) }
+        appState.cachedBag = BagGrid(cols: 6, rows: 5, maxRows: 12, nextRowPrice: 2000, looseMax: 6, loose: [])
+        heroScreen = (0, HeroDetailView())
+        await wait(5)
+        await hold("bag on hero")
+        heroScreen = nil
+        appState.cachedBag = nil
+    }
+
+    /// A bag of five rows, every cell taken: each size, each rarity, a +N, a 2H, a stack. `s1` has no cell.
+    private static let gridBag: [Item] = {
+        // id, type, rarity, art, endurance, +N, two-handed, cell and size (x, y, w, h); x nil = no cell
+        let things: [(String, String, String, String, Int, Int, Bool, Int?, Int, Int, Int)] = [
+            ("w1", "helmet", "rare", "helm_dragon_visage", 12, 6, false, nil, 0, 2, 2),
+            ("w2", "chest", "uncommon", "chest_plate_armor", 14, 6, false, nil, 0, 2, 3),
+            ("w3", "weapon", "uncommon", "wpn_rusty_sword", 9, 2, false, nil, 0, 1, 3),
+            ("g1", "weapon", "legendary", "wpn_worldbreaker", 40, 0, true, 0, 0, 2, 3),
+            ("g2", "weapon", "rare", "wpn_steel_longsword", 16, 5, false, 2, 0, 1, 3),
+            ("g3", "chest", "epic", "chest_titan_cuirass", 24, 0, false, 3, 0, 2, 3),
+            ("g4", "weapon", "uncommon", "wpn_iron_dagger", 6, 0, false, 5, 0, 1, 2),
+            ("g5", "ring", "common", "ring_copper", 2, 0, false, 5, 2, 1, 1),
+            ("g6", "helmet", "legendary", "fallen_your_own_helm", 30, 10, false, 0, 3, 2, 2),
+            ("g7", "gloves", "rare", "glove_inkstained", 5, 0, false, 2, 3, 2, 2),
+            ("g8", "belt", "epic", "belt_warbrand", 18, 0, false, 4, 3, 2, 1),
+            ("g10", "amulet", "legendary", "amu_heart_of_eternity", 30, 0, false, 5, 4, 1, 1),
+            ("s1", "helmet", "epic", "fallen_sentinels_visor", 20, 0, false, nil, 0, 2, 2),
+        ]
+        var rows = things.map { id, type, rarity, art, power, plus, twoHanded, x, y, w, h in
+            let worn = id.hasPrefix("w")
+            let cell = x.map { "\"x\":\($0),\"y\":\(y)" } ?? "\"x\":null,\"y\":null"
+            let spot = #"{\#(cell),"w":\#(w),"h":\#(h)}"#
+            return #"{"id":"\#(id)","itemName":"\#(art)","itemType":"\#(type)","rarity":"\#(rarity)","itemLevel":14,"upgradeLevel":\#(plus),"baseStats":{"end":\#(power)},"imageKey":"\#(art)","catalogId":"\#(art)","isEquipped":\#(worn),"equippedSlot":\#(worn ? "\"\(type)\"" : "null"),"isTwoHanded":\#(twoHanded),"bagSpot":\#(spot)}"#
+        }
+        rows.append(#"{"id":"g9","itemName":"Health Potion","itemType":"consumable","rarity":"common","itemLevel":1,"quantity":2,"consumableType":"health_potion_medium","imageKey":"health_potion_medium","bagSpot":{"x":4,"y":4,"w":1,"h":1}}"#)
+        do {
+            return try JSONDecoder().decode([Item].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+        } catch {
+            write("[bag] \(error)")
             return []
         }
     }()

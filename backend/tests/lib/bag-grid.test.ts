@@ -21,7 +21,7 @@ import {
 import { TROPHY_ITEMS } from '@/lib/game/dungeon-loot'
 import { FALLEN_ITEMS } from '@/lib/game/fallen-hundred'
 import { BROOD_ITEMS } from '@/lib/game/brood-sets'
-import { SHORT_WEAPON_CATALOG_IDS, TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
+import { SHORT_WEAPON_CATALOG_IDS, TWO_HANDED_CATALOG_IDS, WIDE_WEAPON_CATALOG_IDS } from '@/lib/game/item-constants'
 import catalog from '../../scripts/data/item-catalog.snapshot.json'
 
 let seq = 0
@@ -73,9 +73,10 @@ describe('how many cells a thing takes', () => {
     expect(footprintOf('chest', 'x')).toEqual({ w: 2, h: 3 })
   })
 
-  it('a weapon is three tall, a short one two, a two-handed one two wide', () => {
+  it('a weapon is three tall, a short one two, a pair or a book two by two, a two-handed one two by three', () => {
     expect(footprintOf('weapon', 'wpn_rusty_sword')).toEqual({ w: 1, h: 3 })
     expect(footprintOf('weapon', 'wpn_iron_dagger')).toEqual({ w: 1, h: 2 })
+    expect(footprintOf('weapon', 'wpn_quiet_pair')).toEqual({ w: 2, h: 2 })
     expect(footprintOf('weapon', 'wpn_war_hammer')).toEqual({ w: 2, h: 3 })
   })
 
@@ -83,11 +84,14 @@ describe('how many cells a thing takes', () => {
     expect(footprintOf('whatever', '')).toEqual({ w: 1, h: 1 })
   })
 
-  it('every weapon named short or two-handed is a weapon of the catalog, and none is both', () => {
+  it('every weapon named short, wide or two-handed is a weapon of the catalog, and none is on two lists', () => {
     const weapons = new Set(catalog.items.filter((item) => item.type === 'weapon').map((item) => item.id))
-    for (const id of SHORT_WEAPON_CATALOG_IDS) {
-      expect(weapons.has(id), `${id} is not a weapon of the catalog`).toBe(true)
-      expect(TWO_HANDED_CATALOG_IDS.has(id), `${id} is short and two-handed`).toBe(false)
+    const lists = [SHORT_WEAPON_CATALOG_IDS, WIDE_WEAPON_CATALOG_IDS, TWO_HANDED_CATALOG_IDS]
+    for (const list of lists) {
+      for (const id of list) {
+        expect(weapons.has(id), `${id} is not a weapon of the catalog`).toBe(true)
+        expect(lists.filter((other) => other.has(id)).length, `${id} is on two lists`).toBe(1)
+      }
     }
   })
 

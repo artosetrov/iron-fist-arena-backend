@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 253,
+    "total": 258,
     "withAuth": 183,
     "admin": 34,
     "rateLimited": 131,
-    "transactional": 100,
+    "transactional": 105,
     "namespaces": 47
   },
   "routes": {
@@ -1482,6 +1482,66 @@
     ],
     "inventory": [
       {
+        "url": "/api/inventory/bag/leave",
+        "file": "backend/src/app/api/inventory/bag/leave/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/inventory/bag/move",
+        "file": "backend/src/app/api/inventory/bag/move/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/inventory/bag/row",
+        "file": "backend/src/app/api/inventory/bag/row/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/inventory/bag/sell-junk",
+        "file": "backend/src/app/api/inventory/bag/sell-junk/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/inventory/bag/sort",
+        "file": "backend/src/app/api/inventory/bag/sort/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": false,
+        "adminOnly": false,
+        "rateLimited": false,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
         "url": "/api/inventory/equip",
         "file": "backend/src/app/api/inventory/equip/route.ts",
         "methods": [
@@ -2782,6 +2842,7 @@
         "url": "/api/stamina/refill",
         "file": "backend/src/app/api/stamina/refill/route.ts",
         "methods": [
+          "GET",
           "POST"
         ],
         "requiresAuth": true,

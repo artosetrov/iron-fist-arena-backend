@@ -8,8 +8,8 @@
   "counts": {
     "routes": 50,
     "tabs": 0,
-    "screens": 836,
-    "viewFiles": 444,
+    "screens": 858,
+    "viewFiles": 458,
     "routesWithDestination": 47
   },
   "tabs": [],
@@ -1668,6 +1668,18 @@
       "category": "Combat",
       "routes": []
     },
+    "HeroCryBubble": {
+      "name": "HeroCryBubble",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/HeroCryBubble.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "ShoutWords": {
+      "name": "ShoutWords",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/HeroCryBubble.swift",
+      "category": "Combat",
+      "routes": []
+    },
     "LairDuelView": {
       "name": "LairDuelView",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/Lair/LairDuelView.swift",
@@ -1686,15 +1698,21 @@
       "category": "Combat",
       "routes": []
     },
+    "LiveDuelHall": {
+      "name": "LiveDuelHall",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/LiveDuelHall.swift",
+      "category": "Combat",
+      "routes": []
+    },
     "LiveFuse": {
       "name": "LiveFuse",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/LiveDuelWait.swift",
       "category": "Combat",
       "routes": []
     },
-    "LiveDuelWaitOverlay": {
-      "name": "LiveDuelWaitOverlay",
-      "path": "Hexbound/Hexbound/Views/Combat/Dice/LiveDuelWait.swift",
+    "LiveHallStage": {
+      "name": "LiveHallStage",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/LiveHallStage.swift",
       "category": "Combat",
       "routes": []
     },
@@ -1743,6 +1761,24 @@
     "RoundGoblinDie": {
       "name": "RoundGoblinDie",
       "path": "Hexbound/Hexbound/Views/Combat/Dice/RoundGoblin.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "RuneFlightLayer": {
+      "name": "RuneFlightLayer",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/RuneSpiritFX.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "RuneMomentView": {
+      "name": "RuneMomentView",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/RuneSpiritFX.swift",
+      "category": "Combat",
+      "routes": []
+    },
+    "DuelNamePlate": {
+      "name": "DuelNamePlate",
+      "path": "Hexbound/Hexbound/Views/Combat/Dice/RuneSpiritFX.swift",
       "category": "Combat",
       "routes": []
     },
@@ -2212,6 +2248,18 @@
       "category": "Components",
       "routes": []
     },
+    "StaminaRefillLayer": {
+      "name": "StaminaRefillLayer",
+      "path": "Hexbound/Hexbound/Views/Components/GameModal.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "StaminaRefillCard": {
+      "name": "StaminaRefillCard",
+      "path": "Hexbound/Hexbound/Views/Components/GameModal.swift",
+      "category": "Components",
+      "routes": []
+    },
     "GlassStatPill": {
       "name": "GlassStatPill",
       "path": "Hexbound/Hexbound/Views/Components/GlassStatPill.swift",
@@ -2521,6 +2569,24 @@
     "PvPStatsWidget": {
       "name": "PvPStatsWidget",
       "path": "Hexbound/Hexbound/Views/Components/PvPStatsWidget.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "BeaconBubble": {
+      "name": "BeaconBubble",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "BeaconPicture": {
+      "name": "BeaconPicture",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "AtlasQuests": {
+      "name": "AtlasQuests",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
       "category": "Components",
       "routes": []
     },
@@ -2990,6 +3056,12 @@
         "screenCatalog"
       ]
     },
+    "TavernPreviewView": {
+      "name": "TavernPreviewView",
+      "path": "Hexbound/Hexbound/Views/Dev/TavernPreviewView.swift",
+      "category": "Dev",
+      "routes": []
+    },
     "WeatherPreviewView": {
       "name": "WeatherPreviewView",
       "path": "Hexbound/Hexbound/Views/Dev/WeatherPreviewView.swift",
@@ -3424,8 +3496,8 @@
         "dungeonMap"
       ]
     },
-    "WorldSignpostView": {
-      "name": "WorldSignpostView",
+    "WorldSignpostsView": {
+      "name": "WorldSignpostsView",
       "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
       "category": "Dungeon",
       "routes": []
@@ -3818,6 +3890,12 @@
       "category": "Hub",
       "routes": []
     },
+    "CityBeaconsView": {
+      "name": "CityBeaconsView",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "CitySigns": {
       "name": "CitySigns",
       "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
@@ -3948,6 +4026,30 @@
       "name": "InboxRowView",
       "path": "Hexbound/Hexbound/Views/Inbox/InboxRowView.swift",
       "category": "Inbox",
+      "routes": []
+    },
+    "BagGridView": {
+      "name": "BagGridView",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagCells": {
+      "name": "BagCells",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagItemTile": {
+      "name": "BagItemTile",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagNoRoomWindow": {
+      "name": "BagNoRoomWindow",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagNoRoomWindow.swift",
+      "category": "Inventory",
       "routes": []
     },
     "ItemCardView": {
@@ -4860,6 +4962,12 @@
         "stash"
       ]
     },
+    "TavernBarCard": {
+      "name": "TavernBarCard",
+      "path": "Hexbound/Hexbound/Views/Minigames/TavernBar.swift",
+      "category": "Minigames",
+      "routes": []
+    },
     "TavernDetailView": {
       "name": "TavernDetailView",
       "path": "Hexbound/Hexbound/Views/Minigames/TavernDetailView.swift",
@@ -4871,6 +4979,18 @@
     "TavernStud": {
       "name": "TavernStud",
       "path": "Hexbound/Hexbound/Views/Minigames/TavernDetailView.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "TavernWarpLayer": {
+      "name": "TavernWarpLayer",
+      "path": "Hexbound/Hexbound/Views/Minigames/TavernHallLife.swift",
+      "category": "Minigames",
+      "routes": []
+    },
+    "TavernParticles": {
+      "name": "TavernParticles",
+      "path": "Hexbound/Hexbound/Views/Minigames/TavernHallLife.swift",
       "category": "Minigames",
       "routes": []
     },
@@ -5246,6 +5366,18 @@
     "SettingsQuestion": {
       "name": "SettingsQuestion",
       "path": "Hexbound/Hexbound/Views/Settings/SettingsQuestion.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SupportLetterForm": {
+      "name": "SupportLetterForm",
+      "path": "Hexbound/Hexbound/Views/Settings/SupportLetter.swift",
+      "category": "Settings",
+      "routes": []
+    },
+    "SupportLetterScreen": {
+      "name": "SupportLetterScreen",
+      "path": "Hexbound/Hexbound/Views/Settings/SupportLetter.swift",
       "category": "Settings",
       "routes": []
     },
