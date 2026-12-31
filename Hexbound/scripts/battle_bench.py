@@ -125,7 +125,9 @@ def launch() -> subprocess.Popen:
         run("xcrun", "simctl", "terminate", udid, bundle, check=False)
         if os.environ.get("BENCH_FILM") and not cameras:
             cameras.append(film())
-        app = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
+        # Asked three times already: "Want a Heads-Up?" must not lie over the fights.
+        app = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
+                                "-push_soft_prompt_ask_count", "3"],
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1,
                                env={**os.environ, **{f"SIMCTL_CHILD_{name}": value for name, value in wishes.items()}})
         time.sleep(5)

@@ -7,13 +7,13 @@ import SwiftUI
 
 /// Fights whole duels by itself, one after another, and weighs them: the real screen, the real
 /// model and the real requests, answered by fights the server's engine has fought
-/// (`backend/scripts/battle-bench-fights.ts`). Started by `Hexbound/scripts/battle_bench.py`, or on a
-/// phone from Xcode with the same variables in the scheme:
+/// (`backend/scripts/battle-bench-fights.ts`). Started by `Hexbound/scripts/battle_bench.py`; on a phone
+/// by the switch in Settings → Developer, or from Xcode with the same variables in the scheme:
 ///
 ///     BATTLE_BENCH=100              fights in a row
 ///     BATTLE_BENCH_FROM=1           the first of them
-///     BATTLE_BENCH_FIGHTS=/…/f.json the recorded fights; without it `battle-bench-fights.json` of the
-///                                   bundle's `NPC` folder (a phone cannot read the Mac's disk)
+///     BATTLE_BENCH_FIGHTS=/…/f.json the recorded fights; without it the five every debug build carries
+///                                   (`battle-bench-fights.json`: a phone cannot read the Mac's disk)
 ///     BATTLE_BENCH_NET=120          how long the server thinks, ms
 ///     BATTLE_BENCH_STOPS=2,100      after these fights it stands still until the file named by
 ///     BATTLE_BENCH_ACK=/…/ack       holds the fight's number: `leaks` and `heap` look at it meanwhile
@@ -36,14 +36,30 @@ import SwiftUI
 ///     filter, a mask, a shadow without an outline), and how many megapixels that is;
 ///   • memory, heat and whoever did not leave with his fight.
 struct BattleBenchView: View {
-    static let count = ProcessInfo.processInfo.environment["BATTLE_BENCH"].flatMap(Int.init)
+    /// Asked for by the launch, or on the phone itself (Settings → Developer): then for the next launch alone.
+    static let count: Int? = {
+        if let asked = ProcessInfo.processInfo.environment["BATTLE_BENCH"].flatMap(Int.init) { return asked }
+        let asked = wish
+        wish = 0
+        return asked > 0 ? asked : nil
+    }()
     static var isOn: Bool { count != nil }
+
+    /// How many fights the next launch shall play by itself.
+    static var wish: Int {
+        get { UserDefaults.standard.integer(forKey: "battle_bench_wish") }
+        set { UserDefaults.standard.set(newValue, forKey: "battle_bench_wish") }
+    }
 
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
     @State private var vm: DiceBattleViewModel?
     @State private var number = 0
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+    /// What a person reads on the phone when all is fought.
     @State private var report: [String] = []
+    /// The phone before the first fight: what it had in memory, how warm it was, its battery.
+    @State private var before: (memory: Double, heat: ProcessInfo.ThermalState, battery: Float) = (0, .nominal, 0)
     @State private var meter = BattleMeter()
     @State private var watched: [Watched] = []
 
@@ -62,8 +78,10 @@ struct BattleBenchView: View {
             }
             if !report.isEmpty {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
+                    VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                         ForEach(report, id: \.self) { Text($0).font(DarkFantasyTheme.body).foregroundStyle(DarkFantasyTheme.textPrimary) }
+                        Button(language("Copy", "Скопировать")) { UIPasteboard.general.string = report.joined(separator: "\n") }
+                            .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
                     }
                     .padding(LayoutConstants.screenPadding)
                 }
@@ -75,7 +93,10 @@ struct BattleBenchView: View {
     private func run() async {
         UIApplication.shared.isIdleTimerDisabled = true
         MockData.injectIntoAppState(appState)
+        #if targetEnvironment(simulator)
+        // It is remembered: a phone's own hero keeps his lessons.
         TutorialManager.shared.skipAll()
+        #endif
         guard let fights = BenchFight.load(), !fights.isEmpty else { return Self.say(["error": "no fights to play"]) }
         let total = Self.count ?? 1
         let first = (ProcessInfo.processInfo.environment["BATTLE_BENCH_FROM"].flatMap(Int.init) ?? 1) - 1
@@ -83,6 +104,8 @@ struct BattleBenchView: View {
         await pause(3)
         meter.start()
         SFXPlaybackEngine.onStart = { SoundMeter.add($0) }
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        before = (BattleMeter.footprint(), ProcessInfo.processInfo.thermalState, UIDevice.current.batteryLevel)
         Self.say(["begin": total, "footprint": BattleMeter.footprint(), "phone": UIDevice.current.name,
                   "system": UIDevice.current.systemVersion, "scale": UIScreen.main.scale, "hz": UIScreen.main.maximumFramesPerSecond])
         var broken = 0
@@ -229,10 +252,66 @@ struct BattleBenchView: View {
         let all = meter.all.mapValues(\.summary)
         let reactions = meter.reactions.mapValues { Spread($0).summary }
         Self.say(["end": number, "broken": broken, "parts": all, "reactions": reactions, "footprint": BattleMeter.footprint()])
-        report = ["\(number) fights, \(broken) broken"]
-            + BattleMeter.Part.allCases.compactMap { part in all[part.rawValue].map { "\(part.rawValue): \($0)" } }
-            + reactions.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
+        report = told(broken: broken)
     }
+
+    /// The run in a person's words: what a phone shows is what counts, and only a phone knows it.
+    private func told(broken: Int) -> [String] {
+        let fought = meter.all.filter { $0.key != BattleMeter.Part.between.rawValue }.values
+        let gaps: [Double] = fought.flatMap(\.gaps)
+        let main = Spread(fought.flatMap(\.main))
+        let ms = language("ms", "мс")
+        var lines = ["\(Self.model), iOS \(UIDevice.current.systemVersion), v\(AppConstants.appVersion) (\(AppConstants.buildNumber))"]
+        lines.append(language("Fights: \(number), broken: \(broken)", "Боёв: \(number), сорвалось: \(broken)"))
+        let inTime = Self.inTime(gaps), longest = Int(gaps.max() ?? 0), over50 = gaps.filter { $0 > 50 }.count
+        lines.append(language("Frames in time: \(inTime), the longest \(longest) \(ms)", "Кадров вовремя: \(inTime), самый долгий \(longest) \(ms)"))
+        lines.append(language("Over 50 ms: \(over50) of \(gaps.count)", "Дольше 50 мс: \(over50) из \(gaps.count)"))
+        let work = String(format: "%.1f · %.1f · %.1f · %.1f", main.at(0.5), main.at(0.95), main.at(0.99), main.at(1))
+        lines.append(language("Main thread a frame: \(work) \(ms)", "Главный поток на кадр: \(work) \(ms)"))
+        let names: [(BattleMeter.Part, String)] = [
+            (.opening, language("opening", "открытие")), (.throwing, language("throw", "бросок")), (.choice, language("choice", "выбор")),
+            (.clash, language("clash", "удары")), (.finale, language("end", "финал")),
+        ]
+        for (part, name) in names {
+            guard let tally = meter.all[part.rawValue] else { continue }
+            let cores = Int((100 * tally.cpu / max(0.001, tally.wall)).rounded()), worst = Int(tally.gaps.max() ?? 0)
+            lines.append("  \(name): \(Self.inTime(tally.gaps)), \(worst) \(ms), CPU \(cores)%")
+        }
+        for (name, list) in meter.reactions.sorted(by: { $0.key < $1.key }) {
+            let all = Spread(list), usual = Int(all.at(0.5).rounded()), worst = Int(all.at(1).rounded())
+            lines.append("  \(name): \(usual) · \(worst) \(ms)")
+        }
+        let memory = "\(Int(before.memory)) → \(Int(BattleMeter.footprint()))"
+        lines.append(language("Memory: \(memory) MB", "Память: \(memory) МБ"))
+        let warmth = heat(before.heat) + " → " + heat(ProcessInfo.processInfo.thermalState)
+        lines.append(language("Heat: \(warmth)", "Нагрев: \(warmth)"))
+        let battery = "\(Int((before.battery * 100).rounded())) → \(Int((UIDevice.current.batteryLevel * 100).rounded()))%"
+        lines.append(language("Battery: \(battery)", "Батарея: \(battery)"))
+        let stayed = watched.filter { $0.object != nil }.count
+        lines.append(language("Stayed after their fight: \(stayed)", "Не ушли после боя: \(stayed)"))
+        return lines
+    }
+
+    private static func inTime(_ gaps: [Double]) -> String {
+        String(format: "%.2f%%", 100 * Double(gaps.filter { $0 <= 25 }.count) / Double(max(1, gaps.count)))
+    }
+
+    private func heat(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: return language("cool", "холодный")
+        case .fair: return language("warm", "тёплый")
+        case .serious: return language("hot", "горячий")
+        case .critical: return language("too hot", "перегрет")
+        @unknown default: return "?"
+        }
+    }
+
+    /// `iPhone18,2`.
+    private static let model: String = {
+        var system = utsname()
+        uname(&system)
+        return withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) }
+    }()
 
     // MARK: Hands
 
@@ -698,8 +777,7 @@ struct BenchFight: Sendable {
 
     static func load() -> [BenchFight]? {
         let path = ProcessInfo.processInfo.environment["BATTLE_BENCH_FIGHTS"]
-        let url = path.map { URL(fileURLWithPath: $0) }
-            ?? Bundle.main.url(forResource: "battle-bench-fights", withExtension: "json", subdirectory: "NPC")
+        let url = path.map { URL(fileURLWithPath: $0) } ?? Bundle.main.url(forResource: "battle-bench-fights", withExtension: "json")
         guard let url, let data = try? Data(contentsOf: url),
               let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
         let decoder = JSONDecoder()
