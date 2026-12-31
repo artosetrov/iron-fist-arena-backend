@@ -8,8 +8,46 @@
 //  body colour so the art plane can stay opaque.
 //
 
+import Combine
 import RealityKit
 import UIKit
+
+extension TextureResource {
+    /// A texture made without the main thread. `generate` keeps it waiting till the GPU has taken the
+    /// picture, and a fight opens with some hundred of them.
+    static func made(from picture: CGImage, _ semantic: Semantic) async -> TextureResource? {
+        let options = CreateOptions(semantic: semantic)
+        if let texture = await TextureOrder().texture(from: picture, options: options) { return texture }
+        return try? generate(from: picture, options: options)
+    }
+}
+
+/// One texture asked for. An order nobody answers in a few seconds counts as refused.
+@MainActor
+private final class TextureOrder {
+    private var request: AnyCancellable?
+    private var waiter: CheckedContinuation<TextureResource?, Never>?
+
+    func texture(from picture: CGImage, options: TextureResource.CreateOptions) async -> TextureResource? {
+        await withCheckedContinuation { waiter in
+            self.waiter = waiter
+            request = TextureResource.generateAsync(from: picture, options: options)
+                .receive(on: DispatchQueue.main)
+                .sink(receiveCompletion: { _ in MainActor.assumeIsolated { self.answer(nil) } },
+                      receiveValue: { texture in MainActor.assumeIsolated { self.answer(texture) } })
+            Task {
+                try? await Task.sleep(for: .seconds(4))
+                answer(nil)
+            }
+        }
+    }
+
+    private func answer(_ texture: TextureResource?) {
+        waiter?.resume(returning: texture)
+        waiter = nil
+        request = nil
+    }
+}
 
 @MainActor
 enum DiceFaceArt {
@@ -66,6 +104,10 @@ enum DiceFaceArt {
     /// them to the GPU. The fight's own looks are known only once the server
     /// names the match, so this runs behind the closed curtain.
     static func prepare(_ faces: Set<Face>) async {
+        // The faces of the last match are nobody's any more: every match deals its dice their looks anew,
+        // and kept for good they pile up from fight to fight.
+        cache = cache.filter { faces.contains($0.key) }
+        lights = lights.filter { faces.contains($0.key) }
         let missing = faces.filter { cache[$0] == nil }
         guard !missing.isEmpty else { return }
         let jobs = missing.map { ($0, panel($0)) }
@@ -77,9 +119,13 @@ enum DiceFaceArt {
             for await one in group { out.append(one) }
             return out
         }
-        for (face, picture, light) in painted where cache[face] == nil {
-            store(face, picture.cgImage)
-            if let light { storeLight(face, light.cgImage) }
+        await withTaskGroup(of: Void.self) { group in
+            for (face, picture, light) in painted where cache[face] == nil {
+                group.addTask { @MainActor in
+                    if let picture = picture.cgImage, let texture = await TextureResource.made(from: picture, .color) { cache[face] = texture }
+                    if let light = light?.cgImage, let texture = await TextureResource.made(from: light, .color) { lights[face] = texture }
+                }
+            }
         }
     }
 

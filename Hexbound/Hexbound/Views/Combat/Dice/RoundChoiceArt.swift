@@ -83,7 +83,7 @@ struct RoundFighterHalf: View {
 
     @ViewBuilder
     private var figure: some View {
-        let art = Image(decorative: look.asset).resizable().interpolation(.high)
+        let art = DuelArt.image(look.asset).resizable().interpolation(.high)
         if look.isShade {
             art.saturation(0).brightness(0.22).colorMultiply(DarkFantasyTheme.diceSheetFaceDim)
         } else {
@@ -101,7 +101,7 @@ struct RoundFighterHalf: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .mask(Image(decorative: look.asset).resizable())
+        .mask(DuelArt.image(look.asset).resizable())
     }
 
     private func tint(_ z: DiceZone) -> Color {
@@ -141,7 +141,7 @@ struct RoundStroke: View {
 
     var body: some View {
         let edge: Alignment = fromLeft ? .leading : .trailing
-        Image(decorative: strikes ? "round-stroke-strike" : "round-stroke-guard")
+        DuelArt.image(strikes ? "round-stroke-strike" : "round-stroke-guard")
             .resizable()
             .interpolation(.high)
             .scaleEffect(x: fromLeft ? 1 : -1)
@@ -169,7 +169,7 @@ struct RoundChalk: View {
     var burning = false
 
     var body: some View {
-        Image(decorative: "round-chalk")
+        DuelArt.image("round-chalk")
             .resizable()
             .interpolation(.high)
             .colorMultiply(burning ? DarkFantasyTheme.danger : DarkFantasyTheme.diceLetterBone)
@@ -200,7 +200,7 @@ struct RoundSign: View {
     }
 
     var body: some View {
-        Image(decorative: asset)
+        DuelArt.image(asset)
             .resizable()
             .interpolation(.high)
             .scaledToFit()

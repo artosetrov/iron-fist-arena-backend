@@ -64,6 +64,7 @@ final class SettingsManager {
             store.set(graphics.sharpness, forKey: "graphics.sharpness")
             store.set(graphics.weather, forKey: GraphicsLoad.weatherKey)
             store.set(graphics.shake, forKey: "graphics.shake")
+            store.set(graphics.crowd, forKey: "graphics.crowd")
             store.set(graphics.easesOff, forKey: "graphics.easesOff")
             // No key: the hour picks the sky.
             if let sky = graphics.sky {
@@ -107,6 +108,7 @@ final class SettingsManager {
             sharpness: store.object(forKey: "graphics.sharpness") as? Int ?? usual.sharpness,
             weather: store.object(forKey: GraphicsLoad.weatherKey) as? Bool ?? usual.weather,
             shake: store.object(forKey: "graphics.shake") as? Bool ?? usual.shake,
+            crowd: store.object(forKey: "graphics.crowd") as? Bool ?? usual.crowd,
             easesOff: store.object(forKey: "graphics.easesOff") as? Bool ?? usual.easesOff,
             sky: (store.object(forKey: "graphics.sky") as? Int).flatMap(CityWeather.init(rawValue:))
         )

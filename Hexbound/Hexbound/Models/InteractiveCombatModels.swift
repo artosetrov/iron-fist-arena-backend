@@ -129,10 +129,13 @@ struct FighterWorn: Decodable, Equatable, Sendable {
         }
     }
 
-    /// The art is on the phone before the first blow asks for it.
+    /// The art is on the phone, cut and unpacked, before the first blow asks for it.
     @MainActor func prefetch() {
         for piece in [weapon, head, chest, legs].compactMap({ $0 }) {
-            Task { _ = await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) }
+            Task {
+                guard await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) != nil else { return }
+                await ItemImageView.unpack(piece.imageKey)
+            }
         }
     }
 }

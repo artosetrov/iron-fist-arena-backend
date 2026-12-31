@@ -115,12 +115,24 @@ final class SFXPlaybackEngine: @unchecked Sendable {
     /// a new one is made, so a long fight does not pile up audio queues.
     private let maxPooledPlayers = 24
 
+    #if DEBUG
+    /// How long a sound took from the call to its start, ms (the battle bench asks).
+    nonisolated(unsafe) static var onStart: (@Sendable (Double) -> Void)?
+    #endif
+
     func play(filename: String, volume: Float) {
+        #if DEBUG
+        let asked = DispatchTime.now().uptimeNanoseconds
+        #endif
         queue.async { [self] in
             guard let player = dequeuePlayer(for: filename) else { return }
             player.volume = volume
             player.currentTime = 0
-            if player.play() { return }
+            let hasStarted = player.play()
+            #if DEBUG
+            Self.onStart?(Double(DispatchTime.now().uptimeNanoseconds - asked) / 1e6)
+            #endif
+            if hasStarted { return }
 
             // The system refused this player. Free the idle ones and try once
             // more with a fresh copy: a blow must not go silent.

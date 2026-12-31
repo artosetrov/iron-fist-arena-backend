@@ -120,7 +120,7 @@ struct RoundGoblinDie<Die: View>: View {
     }
 
     private func layer(_ asset: String) -> some View {
-        Image(decorative: asset)
+        DuelArt.image(asset)
             .resizable()
             .interpolation(.high)
     }

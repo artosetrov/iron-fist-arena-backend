@@ -163,7 +163,7 @@ struct DiceImpactView: View {
         // it starts a little short of the centre and runs through it
         let shift: CGFloat = width * (0.16 * slide - 0.04)
         let alpha: Double = time < hold + MotionConstants.strikeSlashFade ? 1 - fade : 0
-        return Image(decorative: "fx-slash")
+        return DuelArt.image("fx-slash")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -184,7 +184,7 @@ struct DiceImpactView: View {
         let scale: CGFloat = 0.3 + 0.76 * open - 0.06 * settle + 0.12 * thin
         let turn: Double = Double(12 * open + 4 * thin) - 12
         let alpha: Double = time < hold ? 0 : Double(1 - thin)
-        return Image(decorative: great ? splat.element.greatAsset : splat.element.burstAsset)
+        return DuelArt.image(great ? splat.element.greatAsset : splat.element.burstAsset)
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -201,7 +201,7 @@ struct DiceImpactView: View {
         let thin = CGFloat(Self.ramp(time, start + 0.035, start + MotionConstants.strikeSparksLife))
         let scale: CGFloat = 0.4 + 0.6 * pop + 0.35 * thin
         let alpha: Double = time < start ? 0 : Double(1 - thin)
-        return Image(decorative: "fx-sparks")
+        return DuelArt.image("fx-sparks")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -216,7 +216,7 @@ struct DiceImpactView: View {
         let side = width * 1.7
         let scale: CGFloat = 0.3 + 1.2 * grow
         let alpha: Double = time < hold ? 0 : Double(0.9 * (1 - grow))
-        return Image(decorative: "fx-ring")
+        return DuelArt.image("fx-ring")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -234,7 +234,7 @@ struct DiceImpactView: View {
         let alpha: Double = time < hold ? 0 : Double(0.8 * (1 - drift))
         // three painted puffs: the left one changes from blow to blow
         let leftPuff: String = splat.seed.isMultiple(of: 2) ? "fx-dust-1" : "fx-dust-3"
-        return Image(decorative: side < 0 ? leftPuff : "fx-dust-2")
+        return DuelArt.image(side < 0 ? leftPuff : "fx-dust-2")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -292,7 +292,7 @@ struct DiceImpactView: View {
         let alpha: Double = time < start ? 0 : Double(1 - fall)
         return ZStack {
             ForEach(pieces) { piece in
-                Image(decorative: piece.asset)
+                DuelArt.image(piece.asset)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -424,7 +424,7 @@ struct DiceStrikeMarksView: View {
         ZStack {
             ForEach(marks) { mark in
                 if mark.cracked {
-                    Image(decorative: "fx-crack-great")
+                    DuelArt.image("fx-crack-great")
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
@@ -432,7 +432,7 @@ struct DiceStrikeMarksView: View {
                         .rotationEffect(.degrees(mark.turn))
                         .opacity(0.5)
                 }
-                Image(decorative: mark.element.markAsset(mark.variant))
+                DuelArt.image(mark.element.markAsset(mark.variant))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()

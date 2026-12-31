@@ -237,6 +237,8 @@ final class DiceBattleViewModel {
         var lastWords: LastWords?
     }
     var finale: Finale?
+    /// Who falls at the end of the round being played: the server has said it, the screen not yet.
+    private(set) var falling: DuelSide?
     /// A line, how loud it is said (nil: it has no recording) and the time it takes: his voice, or
     /// the reading of it.
     struct LastWords: Equatable {
@@ -474,9 +476,10 @@ final class DiceBattleViewModel {
         self.prefers3DTable = !UIAccessibility.isReduceMotionEnabled
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
-        // The arena's own people; a place beyond the wall has no witnesses.
+        // The arena's own people; a place beyond the wall has no witnesses, nor has a player who sent them home
+        // (Settings → Graphics).
         self.stands = (opponentType == .pvp || opponentType == .bot) && deedSessionId == nil
-            && !UIAccessibility.isReduceMotionEnabled
+            && !UIAccessibility.isReduceMotionEnabled && GraphicsLoad.seatsCrowd
             ? DuelStands(mine: attackerProfile?.race, theirs: defenderProfile?.race) : nil
         self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
@@ -890,11 +893,7 @@ final class DiceBattleViewModel {
         live = res.live
         giveVoices()
         apply(dice, syncHp: true)
-        if prefers3DTable, !lairDuel {
-            RuneSpiritArt.prewarm([dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
-                RuneSpirit(key.flatMap { $0.split(separator: ".").last }.map(String.init))
-            })
-        }
+        if prefers3DTable, !lairDuel { unpackArt(for: dice) }
         await waitForTable()
         // The match id seeds the dice skins: redraw before the first throw,
         // so the dice waiting in the trays already wear this match's look.
@@ -911,6 +910,25 @@ final class DiceBattleViewModel {
         guard let first = match else { return }
         await rollIn(first.roll)
         beginDecide()
+    }
+
+    /// Every picture the runes, the shields and the blows of this fight can show, unpacked behind the curtain.
+    private func unpackArt(for dice: DiceMatchView) {
+        let spirits = [dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
+            RuneSpirit(key.flatMap { $0.split(separator: ".").last }.map(String.init))
+        }
+        RuneSpiritArt.prewarm(spirits, width: portraitFrames[.enemy]?.width ?? 112, scale: UIScreen.main.scale, for: self)
+        var names = DuelArt.always
+        names += DuelArt.pictures(of: attackerProfile, look: diceLook(.pa))
+        names += DuelArt.pictures(of: defenderProfile, look: diceLook(.oa))
+        for element in Set(spirits.map(\.element)) { names += DuelArt.pictures(of: element) }
+        names += DuelArt.choice
+        names += [RoundFighterLook(profile: attackerProfile, isMonster: false).asset,
+                  RoundFighterLook(profile: defenderProfile, isMonster: fightsMonster).asset]
+        for slot in [Slot.pa, .pd, .oa, .od] {
+            names += DuelArt.pictures(of: slot == .pa || slot == .oa ? .attack : .guardDie, look: diceLook(slot), runes: faceRunes(slot))
+        }
+        DuelArt.unpack(names, for: self)
     }
 
     // MARK: - Live duel: the way to the table
@@ -1955,6 +1973,9 @@ final class DiceBattleViewModel {
     /// The round's answer is in: the blows, then the next roll or the end.
     private func continueRound(_ res: DiceResolveResponse) async {
         PerfTrace.shared.arrive(.round)
+        if res.matchFinished || res.dice.finished {
+            falling = res.winnerId == attackerCharacterId || res.dice.winner == "p" ? .enemy : .player
+        }
         await play(res.events)
         if Task.isCancelled { return }
         apply(res.dice, syncHp: true)
@@ -2020,6 +2041,8 @@ final class DiceBattleViewModel {
         let sm = reduceMotion ? 0.35 : 1.0
         // Walked out in the middle of a blow: nobody is left waiting to answer.
         defer { runeMoments.filter { $0.leaves == .distantFuture }.forEach { dismiss($0) } }
+        // A weapon's trait and a set strike with an element the runes did not foretell.
+        if prefers3DTable, !lairDuel { DuelArt.unpack(DuelArt.elements(in: events).flatMap { DuelArt.pictures(of: $0) }, for: self) }
         let shouts = self.shouts(of: events)
         for (index, e) in events.enumerated() {
             if Task.isCancelled { return }
