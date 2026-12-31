@@ -21,6 +21,8 @@ struct CityPreviewView: View {
 
     /// Set by `LivingCityView`.
     static var ask: ((Ask) -> Void)?
+    /// The camera to an x of the city, at once. Set by `LivingCityView`.
+    static var fly: ((CGFloat) -> Void)?
     /// Set by the talk on the screen: a question by its place, nil = a tap on the bubble.
     static var press: ((Int?) -> Void)?
 

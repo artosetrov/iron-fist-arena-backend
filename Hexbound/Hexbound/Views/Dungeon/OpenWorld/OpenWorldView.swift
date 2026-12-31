@@ -417,13 +417,14 @@ struct OpenWorldView: View {
         return goals.compactMap { goal in
             switch goal.place {
             case .building:
-                return BeaconTarget(id: goal.id, point: WorldMap.gateArch, isBeyond: true)
+                return BeaconTarget(id: goal.id, point: WorldMap.gateArch, isBeyond: true, captionWidth: goal.captionWidth)
             case .dungeon(let id):
                 guard let foot = (places[id] ?? WorldMap.place(for: id))?.foot else { return nil }
-                return BeaconTarget(id: goal.id, point: CGPoint(x: foot.x, y: foot.y - 70), isBeyond: false)
+                return BeaconTarget(id: goal.id, point: CGPoint(x: foot.x, y: foot.y - 70), isBeyond: false,
+                                    captionWidth: goal.captionWidth)
             case .spot(let name):
                 guard let spot = WorldMap.spots.first(where: { $0.name == name }) else { return nil }
-                return BeaconTarget(id: goal.id, point: spot.point, isBeyond: false)
+                return BeaconTarget(id: goal.id, point: spot.point, isBeyond: false, captionWidth: goal.captionWidth)
             case .dragon, .page:
                 return nil
             }
@@ -1697,8 +1698,7 @@ private struct WorldSignpostsView: View {
             Color.clear.allowsHitTesting(false)
             ForEach(stage.signposts) { post in
                 if let goal = goals.first(where: { $0.id == post.id }) {
-                    BeaconBubble(goal: goal, beacon: post, boss: boss(goal),
-                                 isOnLeft: post.position.x < stage.clearArea.midX) { onPick(goal) }
+                    BeaconBubble(goal: goal, beacon: post, boss: boss(goal)) { onPick(goal) }
                 }
             }
         }

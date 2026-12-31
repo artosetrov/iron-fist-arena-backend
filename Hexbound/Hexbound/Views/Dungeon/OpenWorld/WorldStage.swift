@@ -442,7 +442,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
                 BeaconTarget(id: target.id,
                              point: CGPoint(x: (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
                                             y: (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2),
-                             isBeyond: target.isBeyond)
+                             isBeyond: target.isBeyond, captionWidth: target.captionWidth)
             }
             next = BeaconLayout.place(seen, in: stage.clearArea)
         }

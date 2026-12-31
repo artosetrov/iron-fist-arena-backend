@@ -28,6 +28,13 @@ struct QuestGoal: Identifiable, Equatable {
         return "\(name) \(min(job.have, job.need))/\(job.need)"
     }
 
+    /// How wide the caption is drawn: the bubbles keep clear of each other's words.
+    var captionWidth: CGFloat {
+        let font = UIFont(name: "Oswald-Regular", size: DarkFantasyTheme.worldPinLineSize)
+            ?? .systemFont(ofSize: DarkFantasyTheme.worldPinLineSize)
+        return (caption as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+
     static func id(of place: LorePlace) -> String {
         switch place {
         case .spot(let name): "spot-" + name
@@ -65,7 +72,10 @@ struct QuestGoal: Identifiable, Equatable {
 
         if let story = StoryStore.shared.story(of: hero), let now = story.current, let page = QuestPage.of(now.id) {
             if now.open {
-                let job = Job(title: page.title(language), task: page.task(language), have: now.have, need: now.need)
+                // Two places share one count: "0/2" under each would say two goes at each.
+                let isOneWay = page.ways.count == 1
+                let job = Job(title: page.title(language), task: page.task(language),
+                              have: isOneWay ? now.have : 0, need: isOneWay ? now.need : 1)
                 for way in page.ways where !isBehind(way.place, story: story) {
                     add(way.place, way.name(language), job, isStory: true)
                 }
@@ -134,6 +144,8 @@ struct BeaconTarget: Equatable {
     let point: CGPoint
     /// Through the gate, on the other map: its bubble stays even while the gate is in sight.
     let isBeyond: Bool
+    /// Of the words under its bubble.
+    let captionWidth: CGFloat
 }
 
 struct Beacon: Equatable, Identifiable {
@@ -141,11 +153,11 @@ struct Beacon: Equatable, Identifiable {
     var position: CGPoint
     /// Which way the tip looks, clockwise from the top.
     var angle: Double
+    /// The words stand towards the middle of the screen.
+    var isOnLeft: Bool
 }
 
 enum BeaconLayout {
-    /// Room for a bubble and the words under it.
-    static let room = CGSize(width: 136, height: 78)
     /// More would be a fence round the map.
     static let limit = 6
 
@@ -156,28 +168,35 @@ enum BeaconLayout {
         guard area.width > 0, area.height > 0 else { return [] }
         let sight = area.insetBy(dx: -20, dy: -20)
         var placed: [Beacon] = []
+        var taken: [CGRect] = []
         for target in targets where placed.count < limit {
             if !target.isBeyond, sight.contains(target.point) { continue }
-            guard let spot = free(near: mark(of: target.point, on: area), on: area, placed: placed) else { continue }
+            guard let spot = free(near: mark(of: target.point, on: area), on: area, width: target.captionWidth, taken: taken) else { continue }
             let turn = atan2(Double(target.point.x - spot.x), Double(spot.y - target.point.y))
             placed.append(Beacon(id: target.id, position: CGPoint(x: spot.x.rounded(), y: spot.y.rounded()),
-                                 angle: (turn * 60).rounded() / 60))
+                                 angle: (turn * 60).rounded() / 60, isOnLeft: spot.x < area.midX))
+            taken.append(room(at: spot, on: area, width: target.captionWidth))
         }
         return placed
     }
 
+    /// A bubble with its tip, and the words under it (`BeaconBubble`'s own offsets).
+    private static func room(at point: CGPoint, on area: CGRect, width: CGFloat) -> CGRect {
+        let bubble = CGRect(x: point.x - 32, y: point.y - 32, width: 64, height: 78)
+        let start = point.x < area.midX ? point.x - 24 : point.x + 24 - width
+        return bubble.union(CGRect(x: start - 6, y: point.y + 20, width: width + 12, height: 26))
+    }
+
     /// The nearest place along the edge where nothing stands yet.
-    private static func free(near mark: CGFloat, on area: CGRect, placed: [Beacon]) -> CGPoint? {
+    private static func free(near mark: CGFloat, on area: CGRect, width: CGFloat, taken: [CGRect]) -> CGPoint? {
         let step: CGFloat = 6
         let whole = 2 * (area.width + area.height)
         var away: CGFloat = 0
         while away <= whole / 2 {
             for side in [away, -away] {
                 let point = point(at: mark + side, on: area)
-                let isClear = placed.allSatisfy {
-                    abs($0.position.x - point.x) >= room.width || abs($0.position.y - point.y) >= room.height
-                }
-                if isClear { return point }
+                let room = room(at: point, on: area, width: width)
+                if !taken.contains(where: room.intersects) { return point }
             }
             away += step
         }
@@ -219,9 +238,9 @@ struct BeaconBubble: View {
     let beacon: Beacon
     /// The next boss's face, where the map knows him.
     var boss: BossInfo?
-    /// The words stand towards the middle of the screen.
-    let isOnLeft: Bool
     let action: () -> Void
+
+    private var isOnLeft: Bool { beacon.isOnLeft }
 
     var body: some View {
         Button(action: action) {

@@ -458,8 +458,8 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
             let seen = stage.beaconTargets.map { target in
                 let x = (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2
                 let y = (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2
-                return BeaconTarget(id: target.id, point: CGPoint(x: x, y: target.isBeyond ? y : min(max(y, area.minY), area.maxY)),
-                                    isBeyond: target.isBeyond)
+                return BeaconTarget(id: target.id, point: CGPoint(x: x, y: min(max(y, area.minY), area.maxY)),
+                                    isBeyond: target.isBeyond, captionWidth: target.captionWidth)
             }
             next = BeaconLayout.place(seen, in: area)
         }

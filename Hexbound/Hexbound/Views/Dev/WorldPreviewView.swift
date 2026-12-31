@@ -7,6 +7,7 @@ import SwiftUI
 /// kind of name plate and card, for the pictures of `.github/workflows/world-pictures.yml`:
 ///
 ///     WORLD_PREVIEW=1       the walk; `[tour] <name>` marks a picture
+///     WORLD_PREVIEW=quests  the short walk past the quests' bubbles, on the land and in the city
 ///     WORLD_PREVIEW=hand    only the map, to try it by hand
 ///
 /// No server answers. The dungeons the app does not carry are stand-ins with the server's
@@ -41,13 +42,14 @@ struct WorldPreviewView: View {
             cache.cacheDungeonList(LivingPreviewView.underLevel(Self.dungeons))
             // One cleared, one under way (the ember plate), the rest closed.
             cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
-            Self.giveQuests(to: appState)
+            if Self.mode == "quests" { Self.giveQuests(to: appState) }
             isReady = true
             if Self.mode == "1" { await walk() }
+            if Self.mode == "quests" { await walkQuests() }
         }
     }
 
-    /// Two lands of the story and three jobs of the day: every kind of bubble at once.
+    /// Two lands of the story and two jobs of the day: every kind of bubble at once.
     private static func giveQuests(to appState: AppState) {
         StoryStore.shared.pretend(StoryProgress(
             done: [], current: .init(id: "who_went_before", act: 1, level: 5, open: true, have: 0, need: 2),
@@ -58,7 +60,7 @@ struct WorldPreviewView: View {
         }
         appState.cachedTypedQuests = [
             job("pvp_wins", "Warrior", "Win 3 PvP battles", 1, of: 3),
-            job("dungeons_complete", "Dungeon Crawler", "Complete a dungeon", 0, of: 1),
+            // No dungeon job: Gretta's hint about it would stand over every picture.
             job("gold_mine_collect", "Gold Miner", "Collect from the gold mine 2 times", 1, of: 2),
         ]
     }
@@ -98,19 +100,37 @@ struct WorldPreviewView: View {
         })
     }
 
-    private func walk() async {
+    /// Only the quests' bubbles (`QuestBeacons`).
+    private func walkQuests() async {
         for _ in 0..<60 where Self.stage == nil { try? await Task.sleep(for: .seconds(1)) }
         guard let stage = Self.stage else { return say("broken") }
-        // The first look at the whole world, then the flight down to the hero.
         try? await Task.sleep(for: .seconds(6))
-        await stop("at the hero")
-
         // The quests' bubbles with no card up: by the gate, and far from everything.
         stage.onTouch()
         for (name, point) in [("quests by the gate", CGPoint(x: 750, y: 300)), ("quests far south", CGPoint(x: 800, y: 1500))] {
             stage.fly(.init(center: point, zoom: 1, duration: 0, cardHeight: 0))
             await stop(name)
         }
+        if let lantern = WorldMap.spots.first(where: { $0.name == "The Hanged Lantern" }) {
+            stage.fly(.init(center: lantern.point, zoom: 1, duration: 0, cardHeight: 0))
+            await stop("quest place in sight")
+        }
+
+        isInCity = true
+        try? await Task.sleep(for: .seconds(15))
+        await stop("quests in the city")
+        // The mine's end: the gate is out of sight.
+        CityPreviewView.fly?(200)
+        await stop("quests at the mine")
+        say("end")
+    }
+
+    private func walk() async {
+        for _ in 0..<60 where Self.stage == nil { try? await Task.sleep(for: .seconds(1)) }
+        guard let stage = Self.stage else { return say("broken") }
+        // The first look at the whole world, then the flight down to the hero.
+        try? await Task.sleep(for: .seconds(6))
+        await stop("at the hero")
 
         // Every state of a name plate, at the everyday zoom: cleared, the next fight (ember),
         // closed with its levels, no road, the dragon.
@@ -159,7 +179,6 @@ struct WorldPreviewView: View {
 
         isInCity = true
         try? await Task.sleep(for: .seconds(15))
-        await stop("quests in the city")
         await atlasStops(from: .city)
         say("end")
     }

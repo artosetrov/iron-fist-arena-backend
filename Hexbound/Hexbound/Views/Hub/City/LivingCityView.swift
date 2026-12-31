@@ -149,9 +149,13 @@ struct LivingCityView: View {
 
     private var beaconTargets: [BeaconTarget] {
         goals.compactMap { goal in
-            guard let id = goal.building else { return BeaconTarget(id: goal.id, point: CityMap.gate, isBeyond: true) }
+            // With the gate in sight its sign wears the medal: a heap of bubbles hid the sign itself.
+            guard let id = goal.building else {
+                return BeaconTarget(id: goal.id, point: CityMap.gate, isBeyond: false, captionWidth: goal.captionWidth)
+            }
             guard let body = CityMap.body(of: id) else { return nil }
-            return BeaconTarget(id: goal.id, point: CGPoint(x: body.midX, y: body.midY), isBeyond: false)
+            return BeaconTarget(id: goal.id, point: CGPoint(x: body.midX, y: body.midY), isBeyond: false,
+                                captionWidth: goal.captionWidth)
         }
     }
 
@@ -179,6 +183,7 @@ struct LivingCityView: View {
         stage.onOmen = { HapticManager.heavy() }
         #if DEBUG
         CityPreviewView.ask = { show($0) }
+        CityPreviewView.fly = { stage.fly(.init(center: CGPoint(x: $0, y: CityMap.size.height / 2), duration: 0)) }
         #endif
         // Half a sign: letters of about 10 pt, the iron straps.
         stage.signs = signs.map { ($0.hook.x, CGFloat($0.label.count) * 5 + 26) }
@@ -499,9 +504,9 @@ struct LivingCityView: View {
                 hasQuest: !locked && quests.contains(building.id)
             )
         }
-        // The way out is never closed and nothing waits there.
+        // The way out is never closed; a quest may wait beyond it.
         let gate = CitySign(id: CityMap.gateID, label: "Adventures", hook: CityMap.gateSign, body: CityMap.gateBody,
-                            badge: .none, lockedLine: nil, hasQuest: false)
+                            badge: .none, lockedLine: nil, hasQuest: goals.contains { $0.building == nil })
         return places + [gate]
     }
 
@@ -647,7 +652,7 @@ private struct CityBeaconsView: View {
             Color.clear.allowsHitTesting(false)
             ForEach(stage.beacons) { beacon in
                 if let goal = goals.first(where: { $0.id == beacon.id }) {
-                    BeaconBubble(goal: goal, beacon: beacon, isOnLeft: beacon.position.x < stage.rail.minX / 2) { onPick(goal) }
+                    BeaconBubble(goal: goal, beacon: beacon) { onPick(goal) }
                 }
             }
         }
