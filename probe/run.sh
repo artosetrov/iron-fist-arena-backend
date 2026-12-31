@@ -4,7 +4,8 @@ set -e
 cd "$(dirname "$0")"
 sudo xcode-select -switch /Applications/Xcode.app
 APP="$RUNNER_TEMP/Probe.app"; mkdir -p "$APP"
-xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios17.0-simulator probe.swift -o "$APP/Probe" 2>&1 | grep -v warning | head -60
+build() { xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target arm64-apple-ios17.0-simulator "$@" probe.swift -o "$APP/Probe" > build.log 2>&1; local ok=$?; grep -A4 "error\|warning.*actor\|warning.*isolat\|warning.*Sendable" build.log | head -80; return $ok; }
+build -D PROGRAMS || build
 cat > "$APP/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
