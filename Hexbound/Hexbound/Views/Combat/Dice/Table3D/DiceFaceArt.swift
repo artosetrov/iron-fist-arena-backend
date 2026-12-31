@@ -22,7 +22,7 @@ extension TextureResource {
     }
 }
 
-/// One texture asked for. An order nobody answers in a second counts as refused.
+/// One texture asked for. An order nobody answers in a few seconds counts as refused.
 @MainActor
 private final class TextureOrder {
     private var request: AnyCancellable?
@@ -36,7 +36,7 @@ private final class TextureOrder {
                 .sink(receiveCompletion: { _ in MainActor.assumeIsolated { self.answer(nil) } },
                       receiveValue: { texture in MainActor.assumeIsolated { self.answer(texture) } })
             Task {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .seconds(4))
                 answer(nil)
             }
         }

@@ -26,6 +26,9 @@ struct DiceChoiceModal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The dice have flown in from the table: the signs, the paint and the chalk come out.
     @State private var landed = false
+    /// Which of the lanes' pieces are there already. What is not seen until the dice have landed is built
+    /// while they fly, a piece a frame: all at once with the rest, it held the first frame of their flight.
+    @State private var built = 0
 
     // Explicit init — the `@State private` var would make the memberwise one private.
     init(vm: DiceBattleViewModel) { _vm = Bindable(wrappedValue: vm) }
@@ -49,9 +52,9 @@ struct DiceChoiceModal: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Self.gap) {
                     if isNamed { names }
-                    ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed)
+                    ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed, built: built)
                         .guideAnchor(GuideAnchorID.battleStrikeLane)
-                    ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed)
+                    ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed, built: built - 1)
                         .guideAnchor(GuideAnchorID.battleGuardLane)
                     footer
                 }
@@ -78,6 +81,13 @@ struct DiceChoiceModal: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Choose where you strike and what you guard"))
         .task { await land() }
+        .task {
+            // The upper lane's three pieces, the lower lane's a frame behind them.
+            while built < 4, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(16))
+                built += 1
+            }
+        }
     }
 
     /// Where the die lies on the table now, in the dice layer's own coordinates.
@@ -352,6 +362,8 @@ private struct ChoiceLane: View {
     let kind: DiceKind
     let size: CGSize
     let landed: Bool
+    /// Of its signs, its verdicts and its button, in this order.
+    let built: Int
 
     static let minHeight: CGFloat = 164
     /// Shorter than this, the lanes take the names' row too.
@@ -412,7 +424,7 @@ private struct ChoiceLane: View {
     var body: some View {
         VStack(spacing: Self.gap) {
             ZStack {
-                signs
+                if built > 0 { signs }
                 ChoiceBody(
                     size: CGSize(width: inner, height: stage),
                     yours: RoundFighterLook(profile: vm.attackerProfile, isMonster: false),
@@ -428,13 +440,17 @@ private struct ChoiceLane: View {
                     onTap: { vm.choose(kind, face: $0) }
                 )
                 dice
-                action
-                    .position(x: yourX, y: stage - Self.buttonHeight / 2)
-                    .opacity(landed ? 1 : 0)
+                if built > 2 {
+                    action
+                        .position(x: yourX, y: stage - Self.buttonHeight / 2)
+                        .opacity(landed ? 1 : 0)
+                }
             }
             .frame(width: inner, height: stage)
-            verdicts
-                .opacity(landed ? 1 : 0)
+            Group {
+                if built > 1 { verdicts } else { Color.clear.frame(height: Self.plateHeight) }
+            }
+            .opacity(landed ? 1 : 0)
         }
         .padding(Self.pad)
         .frame(width: size.width, height: size.height)

@@ -96,6 +96,7 @@ struct DiceTable3DView: View {
         .animation(.easeOut(duration: 0.2), value: overlay.awaitingThrow)
         .animation(.easeOut(duration: 0.2), value: overlay.holding)
         .animation(.easeInOut(duration: 0.2), value: vm.hint)
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAction(named: Text("Throw the dice")) { scene.throwNow() }

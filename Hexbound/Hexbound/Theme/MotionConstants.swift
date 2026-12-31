@@ -248,6 +248,8 @@ extension MotionConstants {
     static let choiceBeat: Double = 0.35
     /// …and this much longer when a guard is broken: the goblin drops onto the die.
     static let choiceGoblinBeat: Double = 0.7
+    /// The round's choice window and the dark under it come and go.
+    static let choiceFade: Double = 0.2
     /// The dice fly from the table into the window, the lower lane's a little later.
     static let choiceFlight: Double = 0.52
     static let choiceFlightStagger: Double = 0.18

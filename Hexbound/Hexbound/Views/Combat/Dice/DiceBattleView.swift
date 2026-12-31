@@ -163,6 +163,7 @@ struct DiceBattleView: View {
                     }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .padding(.vertical, LayoutConstants.spaceSM)
+                    .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
                 }
 
                 // Only while the first answer is overdue: the fight opens on the
@@ -228,7 +229,7 @@ struct DiceBattleView: View {
                     if let stands = vm.stands, !stands.shots.isEmpty {
                         DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
                             .ignoresSafeArea()
-                            .opacity(vm.choosing ? 0 : 1)
+                            .modifier(HiddenByChoice(vm: vm))
                     }
                 }
                 .zIndex(13)
@@ -316,7 +317,6 @@ struct DiceBattleView: View {
                     .zIndex(30)
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: vm.choosing)
             // The whole screen kicks with a blow that goes through.
             .modifier(DuelScreenShake(vm: vm))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
@@ -513,7 +513,7 @@ struct DiceBattleView: View {
                   Self.columnHeight(boss != nil ? .boss : .foe) + LayoutConstants.spaceSM,
                   // The round's ribbon stays in sight, but not at the window's cost on the smallest phone.
                   geo.size.height < 700 ? 0 : Self.theirColumnHeight(boss: boss != nil) + LayoutConstants.spaceSM)
-        if vm.choosing {
+        DuelWindow(vm: vm) {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.94)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 24)
@@ -523,7 +523,6 @@ struct DiceBattleView: View {
             .contentShape(Rectangle())
             .onTapGesture {}
             .ignoresSafeArea()
-            .transition(.opacity)
             .accessibilityHidden(true)
         }
 
@@ -539,21 +538,18 @@ struct DiceBattleView: View {
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
                 // Laid out all the same: the dice need to know where to fly.
-                .opacity(vm.choosing ? 0 : 1)
-                .accessibilityHidden(vm.choosing)
+                .modifier(HiddenByChoice(vm: vm))
             DuelPart { duelControls }
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.top, Self.controlsGap)
                 .padding(.bottom, LayoutConstants.spaceSM)
         }
 
-        if vm.choosing {
+        DuelWindow(vm: vm) {
             DiceChoiceModal(vm: vm)
                 .padding(.top, choiceTop)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.bottom, LayoutConstants.buttonHeightLG + 2 * LayoutConstants.spaceSM)
-                // Stays put while it fades in: the dice fly to where it is.
-                .transition(.opacity)
         }
     }
 
@@ -696,6 +692,7 @@ struct DiceBattleView: View {
                 y: theirs ? Self.columnHeight(.foe) + LayoutConstants.spaceXS
                     : zone - Self.columnHeight(.hero) - LayoutConstants.space2XS)
         .animation(.easeOut(duration: MotionConstants.cryFade), value: vm.cries[side]?.id)
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -729,6 +726,7 @@ struct DiceBattleView: View {
             .shadow(color: DarkFantasyTheme.goldBright.opacity(vm.choosing && vm.hasActed && vm.phase.isDeciding ? 0.8 : 0), radius: 10)
             .animation(.easeOut(duration: MotionConstants.fast), value: vm.hasActed)
         }
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
     }
 
     /// An arched duel portrait with the strike effects over it; publishes its frame
@@ -1479,6 +1477,33 @@ private struct DuelPart<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View { content() }
+}
+
+/// The choice window and the dark under it. Whether it is open is asked here, not by the screen: opening
+/// it had every piece of the screen worked out anew in the frame that builds the window.
+private struct DuelWindow<Content: View>: View {
+    let vm: DiceBattleViewModel
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ZStack {
+            // Stays put while it fades in: the dice fly to where it is.
+            if vm.choosing { content().transition(.opacity) }
+        }
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
+    }
+}
+
+/// Out of sight while the window is open.
+private struct HiddenByChoice: ViewModifier {
+    let vm: DiceBattleViewModel
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(vm.choosing ? 0 : 1)
+            .accessibilityHidden(vm.choosing)
+            .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
+    }
 }
 
 /// The two strips of the screen the stands take: the only part that answers a tap.
