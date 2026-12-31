@@ -564,13 +564,15 @@ extension BattleResultCardView {
         VStack(spacing: LayoutConstants.spaceSM) {
             // Three choices: the main one, and the two ways out share a row, or
             // the card's reward would scroll away on a small phone.
-            let isShared = config.buttons.count == 3
-            ForEach(Array(config.buttons.prefix(isShared ? 1 : config.buttons.count).enumerated()), id: \.offset) { index, button in
+            // With a fourth (the smith's word after a defeat) the last two still share.
+            let count = config.buttons.count
+            let isShared = count >= 3
+            ForEach(Array(config.buttons.prefix(isShared ? count - 2 : count).enumerated()), id: \.offset) { index, button in
                 resultButton(button, index: index)
             }
             if isShared {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    ForEach(1..<3, id: \.self) { index in
+                    ForEach((count - 2)..<count, id: \.self) { index in
                         resultButton(config.buttons[index], index: index)
                     }
                 }

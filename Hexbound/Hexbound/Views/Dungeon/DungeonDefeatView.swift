@@ -3,8 +3,14 @@ import SwiftUI
 struct DungeonDefeatView: View {
     let vm: DungeonRoomViewModel
 
+    @Environment(AppState.self) private var appState
+
     var body: some View {
         BattleResultCardView(config: buildConfig())
+            // A boss won: the smith's first lesson is due (GuideScript.firstUpgrade).
+            .onAppear {
+                if let hero = appState.currentCharacter?.id { GuideManager.shared.lostAFight(heroId: hero) }
+            }
     }
 
     private func buildConfig() -> BattleResultConfig {

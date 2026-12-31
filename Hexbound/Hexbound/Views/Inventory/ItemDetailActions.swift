@@ -91,6 +91,7 @@ extension ItemDetailSheet {
                     Text.plate(tr("Upgrade to +\(currentUpgradeLevel + 1)", "Улучшить до +\(currentUpgradeLevel + 1)"))
                 }
                 .buttonStyle(.primary)
+                .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgrade : nil)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     unequipButton
                     if isDamaged && repairCost > 0 { repairSecondaryButton }
@@ -200,6 +201,7 @@ extension ItemDetailSheet {
             HapticManager.medium()
             showUpgradeConfirm = true
         }
+        .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgrade : nil)
     }
 
     var repairPrimaryButton: some View {
@@ -270,6 +272,7 @@ extension ItemDetailSheet {
             }
             .buttonStyle(.primary)
             .accessibilityLabel("Upgrade for \(upgradeCost) gold")
+            .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgradePay : nil)
 
             Button {
                 showUpgradeConfirm = false

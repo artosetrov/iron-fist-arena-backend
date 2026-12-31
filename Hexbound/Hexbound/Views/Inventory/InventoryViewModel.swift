@@ -533,6 +533,7 @@ final class InventoryViewModel {
 
         let outcome: ItemUpgradeOutcome
         if result.success {
+            GuideManager.shared.fire(.itemUpgraded)
             outcome = .success(level: result.newLevel)
             SFXManager.shared.play(.anvilStrike)
             SFXManager.shared.play(.enchantGlow)

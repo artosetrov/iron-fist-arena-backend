@@ -128,6 +128,11 @@ struct DiceRules: Decodable, Sendable, Equatable {
     /// with `action`): one trip for a picked face and FIGHT. Nil on older servers,
     /// which would drop the action unread, so it is only sent when this is true.
     let actWithResolve: Bool?
+    /// Gems for the rest of the fight at once, on AUTO (`/pvp/dice/skip`). Nil:
+    /// not sold in this fight, or the server does not sell it at all.
+    let skipGems: Int?
+    /// How often AUTO won this fight from its first throw, 0–100: said before he pays.
+    let skipChance: Int?
 }
 
 struct DiceActionDTO: Codable, Sendable, Equatable {
@@ -274,6 +279,17 @@ struct DicePotionRequest: Encodable, Sendable {
 struct DicePotionResponse: Decodable, Sendable {
     let gold: Int
     let dice: DiceMatchView
+}
+
+struct DiceSkipRequest: Encodable, Sendable {
+    let matchId: String
+    /// The price on the button: another one by now is refused, nothing is taken.
+    let expectedGems: Int
+}
+
+struct DiceSkipResponse: Decodable, Sendable {
+    let dice: DiceMatchView
+    let winnerId: String?
 }
 
 struct DiceResolveRequest: Encodable, Sendable {

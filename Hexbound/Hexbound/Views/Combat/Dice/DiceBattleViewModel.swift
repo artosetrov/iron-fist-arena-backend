@@ -204,6 +204,8 @@ final class DiceBattleViewModel {
     private(set) var focusRefusals = 0
     /// "Drink it for N gold?" is up.
     var confirmsPotion = false
+    /// The skip asks first: it costs gems and ends the fight.
+    var confirmsSkip = false
     /// Taps on the potion the hero couldn't pay for: each one shakes its price.
     private(set) var potionRefusals = 0
     /// Drunk this fight (also when the server's answer to it was lost).
@@ -1577,6 +1579,60 @@ final class DiceBattleViewModel {
                 }
             }
             self.phase = .decide
+        }
+    }
+
+    // MARK: - Skip the fight (gems, 2026-12-31)
+
+    /// Gems for the rest of this fight at once, on AUTO. Nil where it is not
+    /// sold: a duel at one table with a living rival, a guided fight, an older server.
+    var skipPrice: Int? {
+        guard !isLive, !GuideManager.shared.isRunning, let gems = match?.rules.skipGems, gems > 0 else { return nil }
+        return gems
+    }
+    var canPaySkip: Bool { (appState.currentCharacter?.gems ?? 0) >= (skipPrice ?? 0) }
+    var skipMessage: String {
+        let have = appState.currentCharacter?.gems ?? 0
+        var text = tr("The rest of the fight is thrown at once, on AUTO.", "Остаток боя доиграется разом, на АВТО.")
+        if let chance = match?.rules.skipChance { text += tr(" AUTO wins about \(chance)% of fights like this one.", " АВТО берёт около \(chance)% таких боёв.") }
+        guard let price = skipPrice, !canPaySkip else { return text + tr(" You have \(have.formatted()) gems.", " Камней у тебя: \(have.formatted()).") }
+        return text + tr(" It costs \(price.formatted()) gems, you have \(have.formatted()).", " Нужно камней: \(price.formatted()), у тебя: \(have.formatted()).")
+    }
+
+    func askSkip() {
+        guard phase.isDeciding, skipPrice != nil else { return }
+        confirmsSkip = true
+    }
+
+    /// Pays and asks the server for the end of the fight; the usual ending follows.
+    func skipFight() {
+        guard phase.isDeciding, !matchId.isEmpty, let price = skipPrice, canPaySkip else { return }
+        flowTask?.cancel()
+        stopTimer()
+        autoMode = false
+        choosing = false
+        pick = nil
+        choiceNote = nil
+        focusRefusal = nil
+        phase = .busy
+        let paid = appState.applyOptimisticCurrencyDelta(gold: 0, gems: -price)
+        HapticManager.medium()
+        flowTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let res: DiceSkipResponse = try await APIClient.shared.post(
+                    APIEndpoints.pvpDiceSkip,
+                    body: DiceSkipRequest(matchId: self.matchId, expectedGems: price)
+                )
+                self.apply(res.dice, syncHp: true)
+                await self.finish(winnerId: res.winnerId)
+            } catch {
+                self.appState.revertRewardCredit(paid)
+                self.choiceNote = tr("The fight could not be skipped. Your gems are back.", "Пропустить бой не вышло. Камни вернулись.")
+                HapticManager.error()
+                self.phase = .decide
+                self.resumeTimer()
+            }
         }
     }
 

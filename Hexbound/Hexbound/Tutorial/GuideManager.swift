@@ -25,6 +25,10 @@ import SwiftUI
 // - The first rune has a lesson of its own (`GuideScript.firstRune`, 2026-12-30,
 //   Art: "a live overlay when you get it"): learnt in the Talents, set on a die.
 //   All soft. Walked out of, it waits and is offered again on the hero's screen.
+// - The anvil has one too (`GuideScript.firstUpgrade`, 2026-12-31, Art: "like a
+//   tutorial at a certain sum or level, with what will change shown"): the hero's
+//   own weapon, the price, the numbers before and after. Due when the purse is
+//   heavy enough, or after a lost fight with a weapon nobody has worked on.
 
 enum GuideEvent: String {
     case diceLanded
@@ -33,6 +37,7 @@ enum GuideEvent: String {
     case battleEnded
     case itemBought
     case runeSet
+    case itemUpgraded
 }
 
 enum GuideMode: Equatable {
@@ -142,6 +147,9 @@ final class GuideManager {
 
         func isOn(_ kind: DiceKind, _ face: Int) -> Bool { self.kind == kind && self.face == face }
     }
+
+    /// The worn piece the anvil lesson is about; nil outside that lesson.
+    private(set) var upgradeTarget: String?
 
     private init() {}
 
@@ -256,6 +264,58 @@ final class GuideManager {
         }
     }
 
+    // MARK: The anvil
+
+    /// The hero's level from which a heavy purse alone calls the lesson.
+    static let upgradeLessonLevel = 3
+
+    /// A fight was lost. If the weapon is still as it was bought, the smith has
+    /// something to say the next time the hero looks at himself.
+    func lostAFight(heroId: String) {
+        guard !UserDefaults.standard.bool(forKey: upgradeDoneKey(heroId)) else { return }
+        UserDefaults.standard.set(true, forKey: upgradeDueKey(heroId))
+    }
+
+    /// Is there anything to say: a plain weapon, and gold for the anvil. A lost
+    /// fight asks only for the price of +1; otherwise the purse has to cover +3
+    /// and the hero has to be past his first levels.
+    func upgradeLessonIsDue(heroId: String, weaponLevel: Int?, gold: Int, level: Int) -> Bool {
+        let defaults = UserDefaults.standard
+        guard weaponLevel == 0, !defaults.bool(forKey: upgradeDoneKey(heroId)),
+              let first = Item.upgradeCost(atLevel: 0), gold >= first else { return false }
+        if defaults.bool(forKey: upgradeDueKey(heroId)) { return true }
+        return level >= Self.upgradeLessonLevel && gold >= Item.upgradeCosts.prefix(3).reduce(0, +)
+    }
+
+    /// Starts the lesson on this worn weapon; true when the caller should open its card.
+    func offerUpgradeLesson(heroId: String, weapon: Item?, anyUpgraded: Bool, gold: Int, level: Int) -> Bool {
+        guard !isRunning, let weapon, weapon.durability != 0 else { return false }
+        // He has found the anvil himself: nothing to teach.
+        if anyUpgraded {
+            UserDefaults.standard.set(true, forKey: upgradeDoneKey(heroId))
+            return false
+        }
+        guard upgradeLessonIsDue(heroId: heroId, weaponLevel: weapon.upgradeLevel ?? 0, gold: gold, level: level) else { return false }
+        self.heroId = heroId
+        runeTarget = nil
+        upgradeTarget = weapon.id
+        steps = GuideScript.firstUpgrade
+        index = 0
+        enterStep()
+        return true
+    }
+
+    /// The card was closed before the end: the lesson stays due, unless the anvil has struck.
+    func leaveUpgradeLesson() {
+        guard upgradeTarget != nil else { return }
+        if current?.id == GuideScript.upgradeDone {
+            finish(skipped: false)
+        } else {
+            index = nil
+            useScript(replay: false)
+        }
+    }
+
     // MARK: Lifecycle
 
     /// Entering the game with a hero: start chapter I for a new hero, or
@@ -304,6 +364,7 @@ final class GuideManager {
     private func useScript(replay: Bool) {
         isReplay = replay
         runeTarget = nil
+        upgradeTarget = nil
         steps = replay ? GuideScript.chapterOneAgain : GuideScript.chapterOne
     }
 
@@ -375,7 +436,7 @@ final class GuideManager {
         missCount = 0
         guard let i = index, let heroId else { return }
         // A replay is not taken up again after the app is closed.
-        if !isReplay, runeTarget == nil { UserDefaults.standard.set(i, forKey: stepKey(heroId)) }
+        if !isReplay, runeTarget == nil, upgradeTarget == nil { UserDefaults.standard.set(i, forKey: stepKey(heroId)) }
         if let step = current, !step.silent {
             track(step.id, "shown")
         }
@@ -399,6 +460,8 @@ final class GuideManager {
         track(stepId, "anchor_missing")
         if runeTarget != nil {
             leaveRuneLesson()
+        } else if upgradeTarget != nil {
+            leaveUpgradeLesson()
         } else {
             advance()
         }
@@ -408,6 +471,16 @@ final class GuideManager {
         if runeTarget != nil {
             if let heroId { UserDefaults.standard.set(true, forKey: runeDoneKey(heroId)) }
             track("first_rune", skipped ? "skipped" : "complete")
+            index = nil
+            useScript(replay: false)
+            return
+        }
+        if upgradeTarget != nil {
+            if let heroId {
+                UserDefaults.standard.set(true, forKey: upgradeDoneKey(heroId))
+                UserDefaults.standard.removeObject(forKey: upgradeDueKey(heroId))
+            }
+            track("first_upgrade", skipped ? "skipped" : "complete")
             index = nil
             useScript(replay: false)
             return
@@ -448,6 +521,8 @@ final class GuideManager {
     private func doneKey(_ hero: String) -> String { "guide.chapter1.done.\(hero)" }
     private func runeDueKey(_ hero: String) -> String { "guide.firstRune.due.\(hero)" }
     private func runeDoneKey(_ hero: String) -> String { "guide.firstRune.done.\(hero)" }
+    private func upgradeDueKey(_ hero: String) -> String { "guide.firstUpgrade.due.\(hero)" }
+    private func upgradeDoneKey(_ hero: String) -> String { "guide.firstUpgrade.done.\(hero)" }
 }
 
 // MARK: - Anchors
@@ -470,6 +545,9 @@ enum GuideAnchorID {
     static let diceScreen = "dice.screen"
     static let diceFace = "hero.dieFace"
     static let diceRune = "dice.rune"
+    static let itemCard = "item.card"
+    static let itemUpgrade = "item.upgrade"
+    static let itemUpgradePay = "item.upgradePay"
 }
 
 extension View {
@@ -646,6 +724,27 @@ enum GuideScript {
             id: runeDone, screen: GuideAnchorID.diceScreen, anchor: GuideAnchorID.diceFace,
             mode: .soft, advance: .tap,
             line: { _ in "Done. It wakes in one throw out of six. Move it whenever you like, just not in the middle of a fight." }
+        ),
+    ]
+
+    static let upgradeDone = "upgrade.done"
+
+    /// The first upgrade, on the card of the weapon the hero wears.
+    static let firstUpgrade: [GuideStep] = [
+        GuideStep(
+            id: "upgrade.forge", speaker: .smith, screen: GuideAnchorID.itemCard, anchor: GuideAnchorID.itemUpgrade,
+            mode: .soft, advance: .appears(GuideAnchorID.itemUpgradePay), keepsAboveClear: true,
+            line: { _ in "Gold in a purse cuts nobody. Steel does. That is your weapon on my anvil. Tap UPGRADE." }
+        ),
+        GuideStep(
+            id: "upgrade.pay", speaker: .smith, screen: GuideAnchorID.itemCard, anchor: GuideAnchorID.itemUpgradePay,
+            mode: .soft, advance: .event(.itemUpgraded), keepsAboveClear: true,
+            line: { _ in "The green numbers are what one strike adds. Up to +5 I do not miss. Pay, and watch the numbers." }
+        ),
+        GuideStep(
+            id: upgradeDone, speaker: .smith, screen: GuideAnchorID.itemCard,
+            mode: .soft, advance: .tap, keepsAboveClear: true,
+            line: { _ in "There. Every strike adds to every number on the piece, and I work on all you wear. Lost a fight? Come to me before you blame the bones." }
         ),
     ]
 
