@@ -73,13 +73,13 @@ struct InteractiveRoundLogCard: View {
                 damageCell(
                     value: dealt,
                     sign: "+",
-                    label: "Damage you dealt",
+                    label: tr("Damage you dealt", "Нанесённый урон"),
                     color: DarkFantasyTheme.success
                 )
                 damageCell(
                     value: taken,
                     sign: "−",
-                    label: "Damage you took",
+                    label: tr("Damage you took", "Полученный урон"),
                     color: DarkFantasyTheme.danger
                 )
             }
@@ -154,7 +154,7 @@ struct InteractiveRoundLogCard: View {
 
             Spacer(minLength: 0)
 
-            Text("Tap to Skip")
+            Text(tr("Tap to Skip", "Нажми, чтобы пропустить"))
                 .font(DarkFantasyTheme.badge)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.7))
@@ -163,7 +163,7 @@ struct InteractiveRoundLogCard: View {
 
     private var footerLabel: String {
         let clamped = max(0.0, secondsRemaining)
-        return String(format: "NEXT ROUND IN %.1fs", clamped)
+        return String(format: tr("NEXT ROUND IN %.1fs", "СЛЕДУЮЩИЙ РАУНД ЧЕРЕЗ %.1f с"), clamped)
     }
 
     // MARK: - Card surface
@@ -301,7 +301,7 @@ private struct ClashStripRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: LayoutConstants.spaceSM) {
             side(
-                label: "You",
+                label: tr("You", "Ты"),
                 atkZone: exchange.playerAttackZone,
                 defZone: exchange.playerDefendZone,
                 youHit: exchange.verdict == .outplayed || exchange.verdict == .struck,
@@ -314,7 +314,7 @@ private struct ClashStripRow: View {
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
 
             side(
-                label: "Opp",
+                label: tr("Opp", "Враг"),
                 atkZone: exchange.opponentAttackZone,
                 defZone: exchange.opponentDefendZone,
                 youHit: !(exchange.verdict == .outplayed || exchange.verdict == .struck),
@@ -359,7 +359,7 @@ private struct ZoneChip: View {
         // but the parallel "DEF CHEST" was a defense-zone, not an
         // attack. "Hit / Guard" maps clearly to action verbs.
         HStack(spacing: 4) {
-            Text(kind == .attack ? "HIT" : "GUARD")
+            Text(kind == .attack ? tr("HIT", "УДАР") : tr("GUARD", "ЗАЩИТА"))
                 .font(DarkFantasyTheme.badge)
                 .tracking(1)
             Text(zone.rawValue)

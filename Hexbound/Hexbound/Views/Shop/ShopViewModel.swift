@@ -46,7 +46,7 @@ final class ShopViewModel {
     var lastPurchasedItemId: String?
 
     // "Gear", not "Equipment": the word ran past the gold plate on a 393 pt screen (QA 2026-12-21).
-    static let tabs = ["All", "Weapons", "Gear", "Potions"]
+    static let tabs = [tr("All", "Всё"), tr("Weapons", "Оружие"), tr("Gear", "Броня"), tr("Potions", "Зелья")]
     static let tabTypes: [[String]] = [
         [], // all — no filter
         ["weapon"],
@@ -130,7 +130,7 @@ final class ShopViewModel {
     var hasAnyEquippableItem: Bool { !equippableItems.isEmpty }
 
     var playerClassName: String {
-        appState.currentCharacter?.characterClass.displayName ?? "Warrior"
+        appState.currentCharacter?.characterClass.displayName ?? tr("Warrior", "Воин")
     }
 
     /// Items filtered by level and class restriction (base for all display)
@@ -160,16 +160,16 @@ final class ShopViewModel {
         // strings to players. Headers now use OrnamentalSectionHeader which
         // carries the brand ornament visual language instead of an icon.
         if !weapons.isEmpty {
-            sections.append(ShopSection(id: "weapons", title: "Weapons", items: weapons))
+            sections.append(ShopSection(id: "weapons", title: tr("Weapons", "Оружие"), items: weapons))
         }
         if !equipment.isEmpty {
-            sections.append(ShopSection(id: "equipment", title: "Equipment", items: equipment))
+            sections.append(ShopSection(id: "equipment", title: tr("Equipment", "Броня"), items: equipment))
         }
         if !potions.isEmpty {
-            sections.append(ShopSection(id: "potions", title: "Potions", items: potions))
+            sections.append(ShopSection(id: "potions", title: tr("Potions", "Зелья"), items: potions))
         }
         if !gemPacks.isEmpty {
-            sections.append(ShopSection(id: "gems", title: "Gems", items: gemPacks))
+            sections.append(ShopSection(id: "gems", title: tr("Gems", "Камни"), items: gemPacks))
         }
         return sections
     }
@@ -199,10 +199,10 @@ final class ShopViewModel {
         // unnoticed — that is the one case worth a toast.
         if outcome.isFailure && !items.isEmpty {
             appState.showToast(
-                "Couldn't refresh the shop",
-                subtitle: errorMessage ?? "Check connection and try again",
+                tr("Couldn't refresh the shop", "Лавка не обновилась"),
+                subtitle: errorMessage ?? tr("Check connection and try again", "Проверь связь и попробуй ещё раз"),
                 type: .error,
-                actionLabel: "Retry"
+                actionLabel: tr("Retry", "Ещё раз")
             ) { [weak self] in
                 Task { @MainActor in await self?.loadItems() }
             }
@@ -240,7 +240,7 @@ final class ShopViewModel {
         guard buyingOfferId == nil else { return } // double-tap guard
         guard let charId = appState.currentCharacter?.id else { return }
         guard offer.canPurchase else {
-            appState.showToast("Purchase limit reached!", type: .error)
+            appState.showToast(tr("Purchase limit reached!", "Лимит покупок исчерпан!"), type: .error)
             return
         }
         buyingOfferId = offer.id
@@ -252,9 +252,9 @@ final class ShopViewModel {
             let missing = offer.salePrice - (offer.isGemPurchase ? gems : gold)
             if !appState.currencyFlights.refuse(currency, missing: missing) {
                 appState.showToast(
-                    offer.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
+                    offer.isGemPurchase ? tr("Not enough gems!", "Не хватает камней!") : tr("Not enough gold!", "Не хватает золота!"),
                     type: .error,
-                    actionLabel: "Get More",
+                    actionLabel: tr("Get More", "Взять ещё"),
                     action: { [weak appState] in
                         appState?.mainPath.append(AppRoute.currencyPurchase())
                     }
@@ -276,7 +276,7 @@ final class ShopViewModel {
         // offer's own contents, so it opens on the tap instead of after the
         // round trip. A failure takes it back together with the currency.
         let config = ClaimRewardConfig.fromOfferContents(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: offer.title,
             contents: offer.contents
         )
@@ -345,11 +345,11 @@ final class ShopViewModel {
                     Task { [weak self] in await self?.loadOffers() }
                 } else {
                     rollBack()
-                    appState.showToast("Purchase failed", subtitle: "Nothing was charged", type: .error)
+                    appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Nothing was charged", "Ничего не списано"), type: .error)
                 }
             } catch {
                 rollBack()
-                appState.showToast("Purchase failed", subtitle: "Nothing was charged", type: .error)
+                appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Nothing was charged", "Ничего не списано"), type: .error)
             }
         }
     }
@@ -407,8 +407,8 @@ final class ShopViewModel {
         appState.cachedInventory = updated
         SFXManager.shared.play(.armorClink)
         appState.showToast(
-            "\(item.itemName) equipped",
-            subtitle: hpGain > 0 ? "Max HP +\(hpGain)" : "",
+            tr("\(item.itemName) equipped", "\(item.itemName.tr): надето"),
+            subtitle: hpGain > 0 ? tr("Max HP +\(hpGain)", "Макс. здоровье +\(hpGain)") : "",
             type: .reward
         )
         await CharacterService(appState: appState).refreshCharacterSilently()
@@ -424,12 +424,12 @@ final class ShopViewModel {
         guard gearQuestReady,
               let result = await tutorial.claimQuestReward(characterId: charId, questId: "equip_gear")
         else { return }
-        if let config = TutorialManager.rewardConfig(from: result, title: "Suit Up") {
+        if let config = TutorialManager.rewardConfig(from: result, title: tr("Suit Up", "Оденься")) {
             appState.claimRewardConfig = config
         } else {
             // Starter-quest gold is paid once per account, so a second hero's
             // claim can carry nothing — still say the quest is done.
-            appState.showToast("Quest complete", subtitle: "Suit Up", type: .reward)
+            appState.showToast(tr("Quest complete", "Задание выполнено"), subtitle: tr("Suit Up", "Оденься"), type: .reward)
         }
         await appState.reloadCharacter()
     }
@@ -523,9 +523,9 @@ final class ShopViewModel {
         if !hasEnoughForTotal {
             HapticManager.error()
             appState.showToast(
-                item.isGemPurchase ? "Not enough gems!" : "Not enough gold!",
+                item.isGemPurchase ? tr("Not enough gems!", "Не хватает камней!") : tr("Not enough gold!", "Не хватает золота!"),
                 type: .error,
-                actionLabel: "Get More",
+                actionLabel: tr("Get More", "Взять ещё"),
                 action: { [weak appState] in
                     appState?.mainPath.append(AppRoute.currencyPurchase())
                 }
@@ -588,7 +588,7 @@ final class ShopViewModel {
         // with no wallet or tile to fly between — the ribbon. A failure replaces
         // it with the error.
         if !coinsFlew {
-            let toastMsg = qty > 1 ? "\(qty)× \(item.itemName) purchased!" : "\(item.itemName) purchased!"
+            let toastMsg = qty > 1 ? tr("\(qty)× \(item.itemName) purchased!", "\(qty)× \(item.itemName.tr): куплено!") : tr("\(item.itemName) purchased!", "\(item.itemName.tr): куплено!")
             appState.showToast(toastMsg, type: .reward)
         }
         // No `invalidateCache("inventory")` here any more: emptying the

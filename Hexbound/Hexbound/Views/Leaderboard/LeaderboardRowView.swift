@@ -135,7 +135,7 @@ struct LadderPlaceSeal: View {
 /// YOU, on a gold tag.
 struct LadderYouTag: View {
     var body: some View {
-        Text("You")
+        Text(tr("You", "Ты"))
             .font(DarkFantasyTheme.ladderYouTag)
             .foregroundStyle(DarkFantasyTheme.ladderYouInk)
             .padding(.horizontal, 6)
@@ -259,8 +259,8 @@ struct LeaderboardRowView: View {
     }
 
     private var hint: Text {
-        if onTap == nil { return Text(isSelf ? "This is you" : "") }
-        return isSelf ? Text("Shows your place in the list") : Text("Opens the profile")
+        if onTap == nil { return Text(isSelf ? tr("This is you", "Это ты") : "") }
+        return isSelf ? Text(tr("Shows your place in the list", "Покажет твоё место в списке")) : Text(tr("Opens the profile", "Откроет профиль"))
     }
 
     private var subline: String {
@@ -269,7 +269,7 @@ struct LeaderboardRowView: View {
     }
 
     private var spoken: String {
-        let at = place.map { "Place \($0)" } ?? "Not ranked yet"
+        let at = place.map { tr("Place \($0)", "Место \($0)") } ?? tr("Not ranked yet", "Пока без места")
         return "\(at), \(name)\(isSelf ? "" : RivalEye.spoken(eye)), \(subline), \(valueKind.spokenName) \(value)"
     }
 }

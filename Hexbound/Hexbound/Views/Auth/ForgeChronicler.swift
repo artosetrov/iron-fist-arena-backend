@@ -129,16 +129,22 @@ struct ForgeChroniclerDesk: View {
         switch mood {
         case .waiting:
             return n.isEmpty
-                ? Text("Name your hero, and I shall look it up in my ledger.")
-                : Text("Keep going — three letters at least.")
+                ? Text(tr("Name your hero, and I shall look it up in my ledger.", "Назови героя, и я поищу имя в своей книге."))
+                : Text(tr("Keep going — three letters at least.", "Ещё немного: хотя бы три буквы."))
         case .reading:
-            return Text("“\(Text(n).italic())”… let me look…")
+            return GameTongue.shared.language == .en
+                ? Text("“\(Text(n).italic())”… let me look…")
+                : Text("«\(Text(n).italic())»… сейчас посмотрю…")
         case .approves:
-            return Text("Not a soul in my book by that name. \(Text(n).italic()) is yours.")
+            return GameTongue.shared.language == .en
+                ? Text("Not a soul in my book by that name. \(Text(n).italic()) is yours.")
+                : Text("В моей книге такого нет. \(Text(n).italic()): имя твоё.")
         case .refuses:
             return availability == .invalid
-                ? Text("Letters and digits only. My ledger takes no runes.")
-                : Text("Taken! Another hero signed \(Text(n).italic()) long ago.")
+                ? Text(tr("Letters and digits only. My ledger takes no runes.", "Только буквы и цифры. Руны моя книга не берёт."))
+                : (GameTongue.shared.language == .en
+                    ? Text("Taken! Another hero signed \(Text(n).italic()) long ago.")
+                    : Text("Занято! Другой герой давно расписался как \(Text(n).italic())."))
         }
     }
 

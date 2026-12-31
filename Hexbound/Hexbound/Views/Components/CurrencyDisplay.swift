@@ -111,7 +111,7 @@ struct CurrencyDisplay: View {
                     icon: "icon-gold",
                     value: gold,
                     color: textColorOverride ?? size.goldColor,
-                    label: "Gold"
+                    label: tr("Gold", "Золото")
                 )
             }
 
@@ -123,7 +123,7 @@ struct CurrencyDisplay: View {
                         icon: "icon-gems",
                         value: gemsValue,
                         color: textColorOverride ?? size.gemsColor,
-                        label: "Gems"
+                        label: tr("Gems", "Камни")
                     )
                 }
             }

@@ -110,7 +110,7 @@ struct ActiveQuestBanner: View {
                 claimQuest(quest)
             } else {
                 HapticManager.selection()
-                appState.showToast(quest.title, subtitle: quest.description, type: .quest)
+                appState.showToast(quest.dayName(GameTongue.shared.language), subtitle: quest.dayTask(GameTongue.shared.language), type: .quest)
             }
         } label: {
             ZStack(alignment: .bottomTrailing) {
@@ -121,7 +121,7 @@ struct ActiveQuestBanner: View {
                     .shadow(color: claimable ? DarkFantasyTheme.goldBright.opacity(0.7) : .clear, radius: 10)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
-                Text(claimable ? "CLAIM" : "\(quest.progress)/\(quest.target)")
+                Text(claimable ? tr("CLAIM", "ЗАБРАТЬ") : "\(quest.progress)/\(quest.target)")
                     .font(DarkFantasyTheme.body.weight(.bold))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -139,8 +139,8 @@ struct ActiveQuestBanner: View {
         .disabled(claimingId != nil)
         .accessibilityLabel(
             claimable
-                ? "Claim quest reward: \(quest.title)"
-                : "Quest \(quest.title): \(quest.description), \(quest.progress) of \(quest.target)"
+                ? tr("Claim quest reward: \(quest.dayName(GameTongue.shared.language))", "Забрать награду за задание: \(quest.dayName(GameTongue.shared.language))")
+                : tr("Quest \(quest.dayName(GameTongue.shared.language)): \(quest.dayTask(GameTongue.shared.language)), \(quest.progress) of \(quest.target)", "Задание \(quest.dayName(GameTongue.shared.language)): \(quest.dayTask(GameTongue.shared.language)), \(quest.progress) из \(quest.target)")
         )
     }
 
@@ -156,13 +156,13 @@ struct ActiveQuestBanner: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(quest.title)
+                Text(quest.dayName(GameTongue.shared.language))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
 
-                Text(quest.description)
+                Text(quest.dayTask(GameTongue.shared.language))
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
@@ -177,7 +177,7 @@ struct ActiveQuestBanner: View {
                 Button {
                     claimQuest(quest)
                 } label: {
-                    Text("Claim")
+                    Text(tr("Claim", "Забрать"))
                         .frame(maxWidth: .infinity)
                         .background(alignment: .leading) {
                             // Progress-fill loader — visible only while API call

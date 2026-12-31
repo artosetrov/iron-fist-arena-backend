@@ -529,7 +529,7 @@ struct DiceThrowCue: View {
                 }
                 .offset(y: -1 + 6 * sin(2 * .pi * t / (Self.period * 2)))
             }
-            if says == nil { DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright) }
+            if says == nil { DiceForgedRibbon(text: tr("Flick", "Бросок"), textColor: DarkFantasyTheme.goldBright) }
         }
         .frame(height: Self.height, alignment: .bottom)
         .accessibilityHidden(true)

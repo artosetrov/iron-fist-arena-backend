@@ -315,17 +315,17 @@ struct RewardCell: View {
     }
 
     private var spokenLabel: String {
-        let total = item.total.map { ", total \($0.formatted())" } ?? ""
+        let total = item.total.map { tr(", total \($0.formatted())", ", всего \($0.formatted())") } ?? ""
         if item.kind == .gold, let before = item.bagBefore {
-            return "\(item.amount) gold, into your bag: \((before + item.amount).formatted()), at risk"
+            return tr("\(item.amount) gold, into your bag: \((before + item.amount).formatted()), at risk", "\(item.amount) золота, в сумке станет \((before + item.amount).formatted()), под риском")
         }
         switch item.kind {
-        case .gold: return "\(item.amount) gold\(total)"
-        case .gems: return "\(item.amount) gems\(total)"
+        case .gold: return tr("\(item.amount) gold\(total)", "\(item.amount) золота\(total)")
+        case .gems: return tr("\(item.amount) gems\(total)", "\(item.amount) \(ruPlural(item.amount, "камень", "камня", "камней"))\(total)")
         case .xp:
-            guard let level = item.level else { return "\(item.amount) XP" }
-            if level.levelsUp { return "\(item.amount) XP, level up to \(level.after.level)" }
-            return "\(item.amount) XP, level \(level.after.level), \(level.after.xp) of \(level.after.needed)"
+            guard let level = item.level else { return tr("\(item.amount) XP", "\(item.amount) опыта") }
+            if level.levelsUp { return tr("\(item.amount) XP, level up to \(level.after.level)", "\(item.amount) опыта, новый уровень: \(level.after.level)") }
+            return tr("\(item.amount) XP, level \(level.after.level), \(level.after.xp) of \(level.after.needed)", "\(item.amount) опыта, уровень \(level.after.level), \(level.after.xp) из \(level.after.needed)")
         }
     }
 
@@ -373,7 +373,7 @@ struct RewardCell: View {
 
     private func bagLine(before: Int, after: Int, showsBefore: Bool) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Text(showsBefore ? "Bag \(before.formatted()) →" : "Bag")
+            Text(showsBefore ? tr("Bag \(before.formatted()) →", "Сумка \(before.formatted()) →") : tr("Bag", "Сумка"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .monospacedDigit()
@@ -394,7 +394,7 @@ struct RewardCell: View {
     private func totalLine(_ total: Int, withWord: Bool) -> some View {
         HStack(spacing: LayoutConstants.spaceXS) {
             if withWord {
-                Text("Total")
+                Text(tr("Total", "Итого"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             }
@@ -439,7 +439,7 @@ struct RewardCell: View {
                 .frame(height: 6)
                 .frame(maxHeight: .infinity)
             }
-            Text(bar.spilled ? "LEVEL UP" : "\(bar.level + 1)")
+            Text(bar.spilled ? tr("LEVEL UP", "НОВЫЙ УРОВЕНЬ") : "\(bar.level + 1)")
                 .font(DarkFantasyTheme.numeral)
                 .tracking(bar.spilled ? 1 : 0)
                 .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)

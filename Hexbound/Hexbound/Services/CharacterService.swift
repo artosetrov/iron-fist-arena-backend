@@ -27,7 +27,7 @@ final class CharacterService {
             appState.noteAuthoritativeCurrencyWrite()
             loadedFromServer = true
         } catch {
-            appState.showToast("Failed to load character", subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [appState] in
+            appState.showToast(tr("Failed to load character", "Герой не загрузился"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error, actionLabel: tr("Retry", "Ещё раз")) { [appState] in
                 // Most callers make this service for one call, so it is gone by
                 // the time the player taps Retry: capture the state, not self.
                 Task { @MainActor in
@@ -65,7 +65,7 @@ final class CharacterService {
             // "Stats saved!" is shown optimistically by CharacterViewModel.
             return true
         } catch {
-            appState.showToast("Failed to save stats", subtitle: "Changes not applied — try again", type: .error)
+            appState.showToast(tr("Failed to save stats", "Характеристики не сохранились"), subtitle: tr("Changes not applied — try again", "Изменения не применились. Попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -80,10 +80,10 @@ final class CharacterService {
                 body: CharacterIdBody(characterId: charId)
             )
             appState.currentCharacter = response.character
-            appState.showToast("Stats reset!", type: .info)
+            appState.showToast(tr("Stats reset!", "Характеристики сброшены!"), type: .info)
             return true
         } catch {
-            appState.showToast("Failed to reset stats", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Failed to reset stats", "Не удалось сбросить характеристики"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -102,7 +102,7 @@ final class CharacterService {
             }
             return response.purchase
         } catch {
-            appState.showToast("Purchase failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }
@@ -161,8 +161,8 @@ final class CharacterService {
             SFXManager.shared.play(.uiPurchase)
             let left = max(0, response.dailyCap - response.refillIndex)
             appState.showToast(
-                "Stamina refilled!",
-                subtitle: "-\(response.gemsSpent) gems · \(left) refill\(left == 1 ? "" : "s") left today",
+                tr("Stamina refilled!", "Выносливость восстановлена!"),
+                subtitle: tr("-\(response.gemsSpent) gems · \(left) refill\(left == 1 ? "" : "s") left today", "Камни: -\(response.gemsSpent) · восстановлений на сегодня: \(left)"),
                 type: .reward
             )
             return true
@@ -171,12 +171,12 @@ final class CharacterService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Refill failed", subtitle: "Check connection and try again", type: .error)
+                appState.showToast(tr("Refill failed", "Не удалось восстановить"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
             return false
         } catch {
             restoreStamina()
-            appState.showToast("Refill failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Refill failed", "Не удалось восстановить"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -187,9 +187,9 @@ final class CharacterService {
     static func showOutOfStamina(appState: AppState) {
         appState.showToast(
             "Not enough stamina",
-            subtitle: "Wait for regen, use a potion, or refill now",
+            subtitle: tr("Wait for regen, use a potion, or refill now", "Подожди, выпей зелье или восстанови сейчас"),
             type: .error,
-            actionLabel: "Refill"
+            actionLabel: tr("Refill", "Восстановить")
         ) {
             Task { @MainActor in
                 await CharacterService(appState: appState).askToRefill()
@@ -208,12 +208,12 @@ final class CharacterService {
             )
             guard appState.currentCharacter?.id == charId else { return }
             guard quote.cost != nil else {
-                appState.showToast("No refills left today", subtitle: "They come back at midnight UTC", type: .error)
+                appState.showToast(tr("No refills left today", "На сегодня восстановления кончились"), subtitle: tr("They come back at midnight UTC", "Вернутся в полночь по UTC"), type: .error)
                 return
             }
             appState.staminaRefill = quote
         } catch {
-            appState.showToast("Refill failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Refill failed", "Не удалось восстановить"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
         }
     }
 
@@ -246,11 +246,11 @@ final class CharacterService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Prestige failed", subtitle: "Check connection and try again", type: .error)
+                appState.showToast(tr("Prestige failed", "Престиж не удался"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Prestige failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Prestige failed", "Престиж не удался"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }
@@ -265,10 +265,10 @@ final class CharacterService {
                 body: SetStanceBody(stance: StanceSelectionBody(attack: attack, defense: defense))
             )
             appState.currentCharacter = response.character
-            appState.showToast("Stance updated!", type: .info)
+            appState.showToast(tr("Stance updated!", "Стойка изменена!"), type: .info)
             return true
         } catch {
-            appState.showToast("Failed to update stance", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Failed to update stance", "Не удалось сменить стойку"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }

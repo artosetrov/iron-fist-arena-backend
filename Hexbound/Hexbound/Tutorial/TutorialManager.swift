@@ -23,18 +23,18 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     /// User-facing title
     var title: String {
         switch self {
-        case .firstBattle:    return "FIRST BATTLE"
-        case .gearUp:         return "GEAR UP"
-        case .exploreDungeon: return "EXPLORE DUNGEON"
+        case .firstBattle:    return tr("FIRST BATTLE", "ПЕРВЫЙ БОЙ")
+        case .gearUp:         return tr("GEAR UP", "ОДЕНЬСЯ")
+        case .exploreDungeon: return tr("EXPLORE DUNGEON", "В ПОДЗЕМЕЛЬЕ")
         }
     }
 
     /// User-facing description
     var subtitle: String {
         switch self {
-        case .firstBattle:    return "Fight your first opponent in the Arena"
-        case .gearUp:         return "Equip your first item from the Shop"
-        case .exploreDungeon: return "Complete Floor 1 of the Normal Dungeon"
+        case .firstBattle:    return tr("Fight your first opponent in the Arena", "Проведи первый бой на арене")
+        case .gearUp:         return tr("Equip your first item from the Shop", "Надень первую вещь из лавки")
+        case .exploreDungeon: return tr("Complete Floor 1 of the Normal Dungeon", "Пройди первый этаж подземелья")
         }
     }
 
@@ -71,9 +71,9 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     /// CTA button label
     var ctaLabel: String {
         switch self {
-        case .firstBattle:    return "GO TO ARENA"
-        case .gearUp:         return "GO TO SHOP"
-        case .exploreDungeon: return "GO TO DUNGEON"
+        case .firstBattle:    return tr("GO TO ARENA", "НА АРЕНУ")
+        case .gearUp:         return tr("GO TO SHOP", "В ЛАВКУ")
+        case .exploreDungeon: return tr("GO TO DUNGEON", "В ПОДЗЕМЕЛЬЕ")
         }
     }
 
@@ -100,9 +100,9 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     /// Name of the trial on the Gate of Trials screen.
     var trialName: String {
         switch self {
-        case .firstBattle:    return "First Blood"
-        case .gearUp:         return "Warrior’s Gear"
-        case .exploreDungeon: return "Into the Depths"
+        case .firstBattle:    return tr("First Blood", "Первая кровь")
+        case .gearUp:         return tr("Warrior’s Gear", "Снаряжение бойца")
+        case .exploreDungeon: return tr("Into the Depths", "В глубину")
         }
     }
 
@@ -133,9 +133,9 @@ enum FTUEObjective: String, CaseIterable, Identifiable {
     /// Short CTA on the gate screen.
     var gateCTA: String {
         switch self {
-        case .firstBattle:    return "ENTER THE ARENA"
-        case .gearUp:         return "TO THE SHOP"
-        case .exploreDungeon: return "INTO THE DUNGEON"
+        case .firstBattle:    return tr("ENTER THE ARENA", "ВЫЙТИ НА АРЕНУ")
+        case .gearUp:         return tr("TO THE SHOP", "В ЛАВКУ")
+        case .exploreDungeon: return tr("INTO THE DUNGEON", "В ПОДЗЕМЕЛЬЕ")
         }
     }
 
@@ -174,14 +174,14 @@ enum TutorialStep: String, CaseIterable {
     /// User-facing title
     var title: String {
         switch self {
-        case .hubCharacterCard: return "Your Hero"
-        case .hubCityMap:       return "Explore the City"
-        case .hubDailyLogin:    return "Daily Rewards"
-        case .hubStamina:       return "Stamina"
-        case .arenaOpponent:    return "Pick Your Fight"
-        case .arenaStance:      return "Combat Stance"
+        case .hubCharacterCard: return tr("Your Hero", "Твой герой")
+        case .hubCityMap:       return tr("Explore the City", "Осмотри город")
+        case .hubDailyLogin:    return tr("Daily Rewards", "Ежедневные награды")
+        case .hubStamina:       return tr("Stamina", "Выносливость")
+        case .arenaOpponent:    return tr("Pick Your Fight", "Выбери соперника")
+        case .arenaStance:      return tr("Combat Stance", "Боевая стойка")
         case .shopGems:         return "The Merchant"
-        case .dungeonEntry:     return "Dungeons"
+        case .dungeonEntry:     return tr("Dungeons", "Подземелья")
         }
     }
 
@@ -728,7 +728,7 @@ extension TutorialManager {
         guard goldReward > 0 || !lootItems.isEmpty else { return nil }
 
         return ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: title,
             goldReward: goldReward,
             gemsReward: 0,

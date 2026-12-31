@@ -220,7 +220,7 @@ enum CombatLogEvent: Identifiable, Sendable, Equatable {
         case .dodged(_, _, let zone, let actor, let target):
             var s = AttributedString("")
             s += named(actor, isAlly: side == .ally)
-            s += plain(" swung at ")
+            s += plain(tr(" swung at ", " бьёт: "))
             s += zoneWord(zone)
             s += plain(" — ")
             s += muted(target + " dodged")
@@ -228,7 +228,7 @@ enum CombatLogEvent: Identifiable, Sendable, Equatable {
         case .missed(_, _, let zone, let actor, _):
             var s = AttributedString("")
             s += named(actor, isAlly: side == .ally)
-            s += plain(" swung at ")
+            s += plain(tr(" swung at ", " бьёт: "))
             s += zoneWord(zone)
             s += plain(" — ")
             s += muted("missed")
@@ -295,7 +295,7 @@ enum CombatLogEvent: Identifiable, Sendable, Equatable {
     }
 
     private func critTag() -> AttributedString {
-        var a = AttributedString("CRIT")
+        var a = AttributedString(tr("CRIT", "КРИТ"))
         a.font = DarkFantasyTheme.badge
         a.foregroundColor = DarkFantasyTheme.gold
         return a

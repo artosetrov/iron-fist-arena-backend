@@ -36,17 +36,17 @@ struct GuestGateCTA: View {
     // MARK: - Dynamic Copy
 
     private var title: String {
-        hasProgress ? "Save Your Progress!" : "Playing as Guest"
+        hasProgress ? tr("Save Your Progress!", "Сохрани прогресс!") : tr("Playing as Guest", "Ты играешь гостем")
     }
 
     private var subtitle: String {
         hasProgress
-            ? "Don't lose your heroes. Create an account to keep them forever."
-            : "Sign up to save heroes, unlock shop, and keep progress across devices."
+            ? tr("Don't lose your heroes. Create an account to keep them forever.", "Не потеряй героев. Создай аккаунт, и они останутся навсегда.")
+            : tr("Sign up to save heroes, unlock shop, and keep progress across devices.", "Зарегистрируйся: герои сохранятся, лавка откроется, прогресс будет на всех устройствах.")
     }
 
     private var ctaLabel: String {
-        hasProgress ? "Save My Progress" : "Create Account"
+        hasProgress ? tr("Save My Progress", "Сохранить прогресс") : tr("Create Account", "Создать аккаунт")
     }
 
     // MARK: - Body
@@ -171,23 +171,24 @@ struct GuestGateCTA: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 Color.clear.frame(width: 44, height: 1)   // room for the medal (a bare Color.clear grew the strip to fill the screen)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(hasProgress ? "Save Your Progress" : "Playing as Guest")
+                    Text(hasProgress ? tr("Save Your Progress", "Сохрани прогресс") : tr("Playing as Guest", "Ты играешь гостем"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    Text(hasProgress ? "Guest heroes can be lost for good" : "Sign up to keep your heroes")
+                    Text(hasProgress ? tr("Guest heroes can be lost for good", "Гостевых героев можно потерять навсегда") : tr("Sign up to keep your heroes", "Зарегистрируйся, чтобы сохранить героев"))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: LayoutConstants.spaceXS)
-                Text(hasProgress ? "Save" : "Sign Up")
+                Text(hasProgress ? tr("Save", "Сохранить") : tr("Sign Up", "Регистрация"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .padding(.horizontal, LayoutConstants.spaceMD)
                     .frame(minWidth: 84, minHeight: 38)
                     .background(ForgedPlate(family: .gold))

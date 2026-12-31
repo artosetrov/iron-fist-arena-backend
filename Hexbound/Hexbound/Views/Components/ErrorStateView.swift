@@ -41,9 +41,9 @@ struct ErrorStateView: View {
     /// When `false` (default), the asset is tinted with `DarkFantasyTheme.danger`,
     /// matching the legacy monochrome error glyph behaviour (e.g. `rush-ui-combat-skull`).
     var assetUsesOriginalColor: Bool = false
-    var title: String = "Something Went Wrong"
-    var message: String = "We couldn't load this content. Please try again."
-    var retryLabel: String = "Retry"
+    var title: String = tr("Something Went Wrong", "Что-то пошло не так")
+    var message: String = tr("We couldn't load this content. Please try again.", "Не загрузилось. Попробуй ещё раз.")
+    var retryLabel: String = tr("Retry", "Ещё раз")
     var retryAction: (() -> Void)? = nil
     var retryLayout: ErrorStateRetryLayout = .compact
     /// If provided, shows a Back CTA that calls this. If nil, falls back to
@@ -91,7 +91,7 @@ struct ErrorStateView: View {
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         GameGlyph("chevron.left")
-                        Text("Back")
+                        Text(tr("Back", "Назад"))
                     }
                 }
                 .buttonStyle(.ghost)
@@ -175,8 +175,8 @@ extension ErrorStateView {
     static func network(retryAction: @escaping () -> Void) -> ErrorStateView {
         ErrorStateView(
             icon: "wifi.slash",
-            title: "No Connection",
-            message: "Check your internet connection and try again.",
+            title: tr("No Connection", "Нет связи"),
+            message: tr("Check your internet connection and try again.", "Проверь интернет и попробуй ещё раз."),
             retryAction: retryAction
         )
     }
@@ -185,8 +185,8 @@ extension ErrorStateView {
     static func server(retryAction: @escaping () -> Void) -> ErrorStateView {
         ErrorStateView(
             icon: "server.rack",
-            title: "Server Error",
-            message: "Our servers are having trouble. Please try again in a moment.",
+            title: tr("Server Error", "Ошибка сервера"),
+            message: tr("Our servers are having trouble. Please try again in a moment.", "У серверов трудности. Попробуй через минуту."),
             retryAction: retryAction
         )
     }
@@ -195,8 +195,8 @@ extension ErrorStateView {
     static func battleInit(retryAction: @escaping () -> Void) -> ErrorStateView {
         ErrorStateView(
             icon: "bolt.slash",
-            title: "Battle Failed",
-            message: "Could not start the battle. Your stamina was not consumed.",
+            title: tr("Battle Failed", "Бой сорвался"),
+            message: tr("Could not start the battle. Your stamina was not consumed.", "Бой не начался. Выносливость не потрачена."),
             retryAction: retryAction
         )
     }
@@ -205,8 +205,8 @@ extension ErrorStateView {
     static func purchase(retryAction: @escaping () -> Void) -> ErrorStateView {
         ErrorStateView(
             icon: "creditcard.trianglebadge.exclamationmark",
-            title: "Purchase Failed",
-            message: "The transaction could not be completed. You were not charged.",
+            title: tr("Purchase Failed", "Покупка не прошла"),
+            message: tr("The transaction could not be completed. You were not charged.", "Оплата не прошла. Деньги не списаны."),
             retryAction: retryAction
         )
     }
@@ -222,8 +222,8 @@ extension ErrorStateView {
     ) -> ErrorStateView {
         ErrorStateView(
             icon: "exclamationmark.triangle",
-            title: "Failed to Load",
-            message: message ?? "Something went wrong loading this content.",
+            title: tr("Failed to Load", "Не загрузилось"),
+            message: message ?? tr("Something went wrong loading this content.", "При загрузке что-то пошло не так."),
             retryAction: retryAction
         )
     }
@@ -232,8 +232,8 @@ extension ErrorStateView {
     static func timeout(retryAction: @escaping () -> Void) -> ErrorStateView {
         ErrorStateView(
             icon: "clock.badge.exclamationmark",
-            title: "Request Timed Out",
-            message: "The server took too long to respond. Try again.",
+            title: tr("Request Timed Out", "Сервер молчит"),
+            message: tr("The server took too long to respond. Try again.", "Сервер отвечал слишком долго. Попробуй ещё раз."),
             retryAction: retryAction
         )
     }

@@ -96,8 +96,8 @@ struct MineClaimRewardView: View {
                     artRatio: artRatio,
                     header: {
                         RewardCardTitle(
-                            title: "MINE HAUL",
-                            subtitle: reward.chest == nil ? nil : "Expedition complete"
+                            title: tr("MINE HAUL", "ДОБЫЧА ШАХТЫ"),
+                            subtitle: reward.chest == nil ? nil : tr("Expedition complete", "Экспедиция закончена")
                         )
                     },
                     content: { cardContent },
@@ -172,7 +172,7 @@ struct MineClaimRewardView: View {
 
     private var actionButton: some View {
         Button(action: primaryAction) {
-            Text(chestWaiting ? "OPEN CHEST" : "CONTINUE")
+            Text(chestWaiting ? tr("OPEN CHEST", "ОТКРЫТЬ СУНДУК") : tr("CONTINUE", "ДАЛЬШЕ"))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)
@@ -210,7 +210,7 @@ struct MineClaimRewardView: View {
                 .opacity(chestRowVisible ? 1 : 0)
                 .accessibilityHidden(!chestRowVisible)
 
-                Text("Tap the chest")
+                Text(tr("Tap the chest", "Жми на сундук"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .opacity(stage == .closed ? 1 : 0)

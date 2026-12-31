@@ -235,7 +235,7 @@ struct OnboardingDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text("Random")
+                    Text(tr("Random", "Случайно"))
                 }
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
@@ -313,7 +313,7 @@ struct OnboardingDetailView: View {
 
     // MARK: - Hero stage
 
-    static let stepNames = ["ORIGIN", "CLASS", "NAME"]
+    static let stepNames = [tr("ORIGIN", "РАСА"), tr("CLASS", "КЛАСС"), tr("NAME", "ИМЯ")]
 
     private func heroStage(cardWidth: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
@@ -360,7 +360,7 @@ struct OnboardingDetailView: View {
             }
 
             if showsLookPicker {
-                Text("Look \(vm.lookCounter)")
+                Text(tr("Look \(vm.lookCounter)", "Облик \(vm.lookCounter)"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)

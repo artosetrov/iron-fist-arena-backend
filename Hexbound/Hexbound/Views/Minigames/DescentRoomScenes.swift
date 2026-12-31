@@ -87,10 +87,10 @@ struct DescentCombatStage: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14, height: 14)
-                Text("Flee")
+                Text(tr("Flee", "Бежать"))
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Text("−8% HP")
+                Text(tr("−8% HP", "−8% здоровья"))
                     .foregroundStyle(DarkFantasyTheme.textDanger)
             }
             .frame(minHeight: 28)
@@ -253,7 +253,7 @@ struct DescentGateStage: View {
     private var title: some View {
         let ember = DarkFantasyTheme.glowEmber
         return VStack(spacing: LayoutConstants.space2XS) {
-            Text("Depth \(roman)")
+            Text(tr("Depth \(roman)", "Глубина \(roman)"))
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
@@ -261,7 +261,7 @@ struct DescentGateStage: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 LinearGradient(colors: [ember.opacity(0), ember.opacity(0.85)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: 22, height: 1)
-                Text("GUARDIAN · \(guardian)")
+                Text(tr("GUARDIAN · \(guardian)", "СТРАЖ · \(guardian)"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(ember)
@@ -332,7 +332,7 @@ struct DescentDepthClearStage: View {
                 DescentVignette()
                 DescentStampSlam(asset: "rush2-stamp-depth-cleared", width: width)
                     .offset(y: -lift)
-                Text("The Way Down Opens")
+                Text(tr("The Way Down Opens", "Путь вниз открыт"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -501,11 +501,11 @@ struct DescentEventStage: View {
     }
 
     private func runeLabel(_ rune: DescentRune) -> String {
-        let n = ["First", "Second", "Third"][min(rune.i, 2)]
+        let n = [tr("First", "Первая"), tr("Second", "Вторая"), tr("Third", "Третья")][min(rune.i, 2)]
         switch rune.state {
-        case "trap": return "\(n) rune — the trap"
-        case "safe": return "\(n) rune — safe"
-        default: return "\(n) rune"
+        case "trap": return tr("\(n) rune — the trap", "\(n) руна — ловушка")
+        case "safe": return tr("\(n) rune — safe", "\(n) руна — безопасно")
+        default: return tr("\(n) rune", "\(n) руна")
         }
     }
 
@@ -721,7 +721,7 @@ struct DescentGuardianIntro: View {
                     nameplate(t)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, geo.size.height * 0.1)
-                    Text("Tap to fight")
+                    Text(tr("Tap to fight", "Жми, чтобы драться"))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .opacity(Self.ramp(t, 2.6, 3.0))
@@ -747,7 +747,7 @@ struct DescentGuardianIntro: View {
     private func nameplate(_ t: Double) -> some View {
         let slam = Self.ramp(t, 2.0, 2.18)
         return VStack(spacing: LayoutConstants.spaceXS) {
-            Text("GUARDIAN OF \(depthName)")
+            Text(tr("GUARDIAN OF \(depthName)", "СТРАЖ: \(depthName)"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.glowEmber)

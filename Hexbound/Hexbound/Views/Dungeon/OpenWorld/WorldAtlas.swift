@@ -55,14 +55,14 @@ enum AtlasLand: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .city: "The City"
-        case .wild: "Adventures"
-        case .sky: "Fallen Sky"
-        case .spine: "The Spine"
-        case .dry: "Dry Cities"
-        case .wood: "Listening Wood"
-        case .scream: "The Scream"
-        case .hand: "Someone Else"
+        case .city: tr("The City", "Город")
+        case .wild: tr("Adventures", "Приключения")
+        case .sky: tr("Fallen Sky", "Павшее небо")
+        case .spine: tr("The Spine", "Хребет")
+        case .dry: tr("Dry Cities", "Сухие города")
+        case .wood: tr("Listening Wood", "Слушающий лес")
+        case .scream: tr("The Scream", "Крик")
+        case .hand: tr("Someone Else", "Кто-то ещё")
         }
     }
 

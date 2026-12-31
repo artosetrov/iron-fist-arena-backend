@@ -104,12 +104,12 @@ final class GoldMineViewModel {
     var canOpenTunnel: Bool { maxSlots < slotLimit }
 
     static let mineNames: [String] = [
-        "Amethyst Cavern", "Emerald Vein", "Molten Forge",
-        "Frozen Depths", "Blood Quarry", "King's Treasury"
+        tr("Amethyst Cavern", "Аметистовая пещера"), tr("Emerald Vein", "Изумрудная жила"), tr("Molten Forge", "Расплавленная кузня"),
+        tr("Frozen Depths", "Ледяные глубины"), tr("Blood Quarry", "Кровавый карьер"), tr("King's Treasury", "Королевская казна")
     ]
 
     static func mineName(for index: Int) -> String {
-        index >= 0 && index < mineNames.count ? mineNames[index] : "Tunnel \(index + 1)"
+        index >= 0 && index < mineNames.count ? mineNames[index] : tr("Tunnel \(index + 1)", "Туннель \(index + 1)")
     }
 
     // MARK: - Time
@@ -143,7 +143,7 @@ final class GoldMineViewModel {
     var runLengthLabel: String? {
         guard let hours = economy?.runHours else { return nil }
         let value = hours.formatted(.number.precision(.fractionLength(0...1)))
-        return hours == 1 ? "\(value) hour" : "\(value) hours"
+        return hours == 1 ? tr("\(value) hour", "\(value) ч") : tr("\(value) hours", "\(value) ч")
     }
 
     /// Called every second by the screen. When a cart's timer runs out the
@@ -280,7 +280,7 @@ final class GoldMineViewModel {
             cache.cacheGoldMine(slots: slots, maxSlots: maxSlots)
         } catch {
             replace(saved)
-            appState.showToast("Couldn't send the cart", subtitle: Self.reason(error), type: .error)
+            appState.showToast(tr("Couldn't send the cart", "Вагонетка не ушла"), subtitle: Self.reason(error), type: .error)
             reloadIfOutOfSync(error)
         }
     }
@@ -336,7 +336,7 @@ final class GoldMineViewModel {
             expedition = savedExpedition
             appState.revertRewardCredit(credit)
             recentHaul = nil
-            appState.showToast("Couldn't collect the cart", subtitle: Self.reason(error), type: .error)
+            appState.showToast(tr("Couldn't collect the cart", "Вагонетку забрать не удалось"), subtitle: Self.reason(error), type: .error)
             reloadIfOutOfSync(error)
         }
     }
@@ -409,7 +409,7 @@ final class GoldMineViewModel {
             appState.revertRewardCredit(credit)
             claimReward = nil
             if (error as? APIError)?.statusCode != 400 {
-                appState.showToast("Couldn't collect", subtitle: Self.reason(error), type: .error)
+                appState.showToast(tr("Couldn't collect", "Забрать не удалось"), subtitle: Self.reason(error), type: .error)
             }
             // 400 NO_READY_SLOTS: our clock ran ahead of the server's.
             reloadIfOutOfSync(error)
@@ -438,7 +438,7 @@ final class GoldMineViewModel {
             pendingRide = data.ride
             HapticManager.medium()
         } catch {
-            appState.showToast("Couldn't start the ride", subtitle: Self.reason(error), type: .error)
+            appState.showToast(tr("Couldn't start the ride", "Заезд не начался"), subtitle: Self.reason(error), type: .error)
             reloadIfOutOfSync(error)
         }
     }
@@ -465,7 +465,7 @@ final class GoldMineViewModel {
     }
 
     func rideUnavailable() {
-        appState.showToast("The ride can't run on this device", type: .error)
+        appState.showToast(tr("The ride can't run on this device", "На этом устройстве заезд не идёт"), type: .error)
     }
 
     // MARK: - Double haul
@@ -476,7 +476,7 @@ final class GoldMineViewModel {
               !busySlots.contains(slotIndex), !isCollectingAll,
               let charId = appState.currentCharacter?.id else { return }
         guard gems >= cost else {
-            appState.showToast("Not enough gems", subtitle: "A double haul costs \(cost) gems.", type: .info)
+            appState.showToast(tr("Not enough gems", "Не хватает камней"), subtitle: tr("A double haul costs \(cost) gems.", "Двойной груз стоит \(cost) камней."), type: .info)
             return
         }
         busySlots.insert(slotIndex)
@@ -507,7 +507,7 @@ final class GoldMineViewModel {
         } catch {
             replace(current)
             appState.revertRewardCredit(credit)
-            appState.showToast("Couldn't double the haul", subtitle: Self.reason(error), type: .error)
+            appState.showToast(tr("Couldn't double the haul", "Удвоить груз не удалось"), subtitle: Self.reason(error), type: .error)
             reloadIfOutOfSync(error)
         }
     }
@@ -518,7 +518,7 @@ final class GoldMineViewModel {
         guard !isBuyingSlot, canOpenTunnel, let cost = slotCost,
               let charId = appState.currentCharacter?.id else { return }
         guard gems >= cost else {
-            appState.showToast("Not enough gems", subtitle: "A new tunnel costs \(cost) gems.", type: .info)
+            appState.showToast(tr("Not enough gems", "Не хватает камней"), subtitle: tr("A new tunnel costs \(cost) gems.", "Новый туннель стоит \(cost) камней."), type: .info)
             return
         }
         isBuyingSlot = true
@@ -549,7 +549,7 @@ final class GoldMineViewModel {
             maxSlots = prevMax
             slots.removeAll { $0.slotIndex >= prevMax }
             appState.revertRewardCredit(credit)
-            appState.showToast("Couldn't open the tunnel", subtitle: Self.reason(error), type: .error)
+            appState.showToast(tr("Couldn't open the tunnel", "Туннель не открылся"), subtitle: Self.reason(error), type: .error)
         }
     }
 
@@ -624,6 +624,6 @@ final class GoldMineViewModel {
     }
 
     private static func reason(_ error: Error) -> String {
-        (error as? APIError)?.userMessage ?? "Check your connection and try again."
+        (error as? APIError)?.userMessage ?? tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз.")
     }
 }

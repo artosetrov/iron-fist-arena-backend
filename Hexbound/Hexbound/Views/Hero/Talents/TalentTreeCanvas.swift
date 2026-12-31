@@ -229,12 +229,12 @@ struct TalentTreeCanvas: View {
 
         var a11y = node.cardName
         if maxRank > 1 {
-            a11y += eff > 0 ? ", rank \(eff) of \(maxRank)" : ", not learned"
+            a11y += eff > 0 ? tr(", rank \(eff) of \(maxRank)", ", ранг \(eff) из \(maxRank)") : tr(", not learned", ", не выучен")
         } else {
-            a11y += eff > 0 ? ", learned" : ", not learned"
+            a11y += eff > 0 ? tr(", learned", ", выучен") : tr(", not learned", ", не выучен")
         }
-        if look.staged { a11y += ", staged" }
-        if canLearn { a11y += ", can learn" } else if look.locked { a11y += ", locked" }
+        if look.staged { a11y += tr(", staged", ", в наброске") }
+        if canLearn { a11y += tr(", can learn", ", можно выучить") } else if look.locked { a11y += tr(", locked", ", закрыт") }
         look.accessibility = a11y
         return look
     }

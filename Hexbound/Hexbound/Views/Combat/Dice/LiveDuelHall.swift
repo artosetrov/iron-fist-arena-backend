@@ -170,34 +170,34 @@ struct LiveDuelHall: View {
 
     // MARK: Words
 
-    private var myName: String { vm.attackerProfile?.name ?? "You" }
+    private var myName: String { vm.attackerProfile?.name ?? tr("You", "Ты") }
 
     /// What stands over the hall when no scene is speaking.
     private var waitWords: HallWords {
         let name = vm.enemyName
         if vm.callAnswered {
-            return HallWords(title: "\(name) Takes It Up", line: "They are coming down to the hall.")
+            return HallWords(title: tr("\(name) Takes It Up", "\(name) принимает вызов"), line: tr("They are coming down to the hall.", "Спускается в зал."))
         }
         switch vm.liveWait {
         case .answer?:
-            return HallWords(title: "Calling \(name)",
-                             line: "Your call rings on their screen. If they take it up, you both fight live.")
+            return HallWords(title: tr("Calling \(name)", "Зовём \(name)"),
+                             line: tr("Your call rings on their screen. If they take it up, you both fight live.", "Твой вызов звенит у соперника на экране. Примет, и будете драться вживую."))
         case .rival?:
-            return HallWords(title: "Waiting for \(name)",
-                             line: "They are in the city. If they don't come down, their shadow fights for them.")
+            return HallWords(title: tr("Waiting for \(name)", "Ждём \(name)"),
+                             line: tr("They are in the city. If they don't come down, their shadow fights for them.", "Соперник в городе. Не спустится, и за него будет драться тень."))
         case nil:
             break
         }
         switch vm.hallStage {
         case .breaking?:
-            return HallWords(title: "Something Knocks", line: "It is behind the wall.")
+            return HallWords(title: tr("Something Knocks", "Что-то стучит"), line: tr("It is behind the wall.", "Оно за стеной."))
         case .gathered?:
             return gatheredWords
         case .taken?:
             return takenWords
         case .counting?:
-            return HallWords(title: "To the Table",
-                             line: vm.hallRivalTaken ? "You fight \(name)'s shadow." : "You fight \(name), live.")
+            return HallWords(title: tr("To the Table", "К столу"),
+                             line: vm.hallRivalTaken ? tr("You fight \(name)'s shadow.", "Ты дерёшься с тенью \(name).") : tr("You fight \(name), live.", "Ты дерёшься с \(name), вживую."))
         case nil:
             return HallWords(title: "", line: "")
         }
@@ -207,21 +207,21 @@ struct LiveDuelHall: View {
         let name = vm.enemyName
         switch (vm.hallReady, vm.hallRivalReady) {
         case (false, false):
-            return HallWords(title: "\(name) Is Here",
-                             line: "Say Ready. Whoever keeps silent is taken, and their shadow fights.")
+            return HallWords(title: tr("\(name) Is Here", "\(name) здесь"),
+                             line: tr("Say Ready. Whoever keeps silent is taken, and their shadow fights.", "Скажи «Готов». Кто молчит, того забирают, и дерётся его тень."))
         case (true, false):
-            return HallWords(title: "You Are Ready", line: "\(name) has not said it yet.")
+            return HallWords(title: tr("You Are Ready", "Твоё слово сказано"), line: tr("\(name) has not said it yet.", "\(name) пока молчит."))
         case (false, true):
-            return HallWords(title: "\(name) Is Ready", line: "Say Ready, or He Who Remembers takes you.")
+            return HallWords(title: tr("\(name) Is Ready", "\(name): «Готов»"), line: tr("Say Ready, or He Who Remembers takes you.", "Скажи «Готов», или Помнящий заберёт тебя."))
         case (true, true):
-            return HallWords(title: "Both Ready", line: "")
+            return HallWords(title: tr("Both Ready", "Оба готовы"), line: "")
         }
     }
 
     private var takenWords: HallWords {
         let name = vm.enemyName
-        let why = vm.live?.shadow == "left" ? "They turned to leave." : "They never said Ready."
-        return HallWords(title: "\(name) Is Taken", line: "\(why) Their shadow stays to fight.")
+        let why = vm.live?.shadow == "left" ? tr("They turned to leave.", "Соперник повернул к выходу.") : tr("They never said Ready.", "Соперник так и не сказал «Готов».")
+        return HallWords(title: tr("\(name) Is Taken", "Помнящий забрал \(name)"), line: tr("\(why) Their shadow stays to fight.", "\(why) Драться остаётся тень."))
     }
 
     private func words(_ fit: HallFit) -> some View {
@@ -267,12 +267,12 @@ struct LiveDuelHall: View {
                       widest: widest)
                 .position(theirs)
             if inHall, vm.hallReady {
-                ForgedTag(text: "READY", ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.glowEmber)
+                ForgedTag(text: tr("READY", "ГОТОВ"), ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.glowEmber)
                     .position(fit.point(x: Plan.myStone.x, y: overHead))
                     .transition(.opacity)
             }
             if inHall, vm.hallRivalReady {
-                ForgedTag(text: "READY", ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.glowEmber)
+                ForgedTag(text: tr("READY", "ГОТОВ"), ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.glowEmber)
                     .position(fit.point(x: Plan.rivalStone.x, y: overHead))
                     .transition(.opacity)
             }
@@ -315,18 +315,18 @@ struct LiveDuelHall: View {
         if vm.callAnswered {
             Color.clear
         } else if vm.liveWait == .answer {
-            Button("Stop Waiting") { vm.stopCalling() }
+            Button(tr("Stop Waiting", "Не ждать")) { vm.stopCalling() }
                 .buttonStyle(.secondary)
                 .accessibilityHint("The challenge stays in their mail for 24 hours")
         } else if vm.liveWait == .rival {
-            Button("Fight the Shadow Now") { vm.fightTheShadow() }
+            Button(tr("Fight the Shadow Now", "Драться с тенью сейчас")) { vm.fightTheShadow() }
                 .buttonStyle(.secondary)
                 .accessibilityHint("Stops waiting. Their shadow takes the stone.")
         } else if vm.hallStage == .breaking {
-            Button("Skip") { vm.skipBreakIn() }
+            Button(tr("Skip", "Пропустить")) { vm.skipBreakIn() }
                 .buttonStyle(.ghost)
         } else if vm.hallStage == .gathered {
-            Button(vm.hallReady ? "You Are Ready" : "Ready") { vm.sayReady() }
+            Button(vm.hallReady ? tr("You Are Ready", "Твоё слово сказано") : tr("Ready", "Готов")) { vm.sayReady() }
                 .buttonStyle(.primary(enabled: !vm.hallReady))
                 .disabled(vm.hallReady)
                 .accessibilityHint("The fight begins when both have said it")
@@ -493,7 +493,7 @@ struct LiveDuelHall: View {
     private func breakIn() async {
         let start = Date()
         duck(true)
-        told = HallWords(title: "Something Knocks", line: "It is behind the wall.")
+        told = HallWords(title: tr("Something Knocks", "Что-то стучит"), line: tr("It is behind the wall.", "Оно за стеной."))
         guard await reach(0.35, since: start) else { return }
         knock(isHard: false)
         guard await reach(1.15, since: start) else { return }
@@ -502,7 +502,7 @@ struct LiveDuelHall: View {
         burst()
 
         guard await reach(2.75, since: start) else { return }
-        told = HallWords(title: "He Who Remembers", line: "He came to watch the living fight.")
+        told = HallWords(title: "He Who Remembers", line: tr("He came to watch the living fight.", "Он пришёл посмотреть, как дерутся живые."))
         for group in 1...3 {
             withAnimation(.easeOut(duration: 0.16)) { look.eyesOpen = group }
             guard await reach(2.75 + Double(group) * 0.2, since: start) else { return }
@@ -519,7 +519,7 @@ struct LiveDuelHall: View {
         roar()
 
         guard await reach(5.7, since: start) else { return }
-        told = HallWords(title: "He Who Remembers", line: "Something is stuck in his throat.")
+        told = HallWords(title: "He Who Remembers", line: tr("Something is stuck in his throat.", "У него что-то застряло в горле."))
         withAnimation(.easeInOut(duration: 0.3)) { look.near = 0.5 }
         guard await reach(6.1, since: start) else { return }
         withAnimation(.easeInOut(duration: 0.25)) { look.near = 0.9 }

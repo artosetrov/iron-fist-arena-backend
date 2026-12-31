@@ -74,12 +74,12 @@ struct TalentDetailSheet: View {
 
     private var stagedStrip: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Text(vm.pendingSummary.isEmpty ? "Changes staged" : vm.pendingSummary)
+            Text(vm.pendingSummary.isEmpty ? tr("Changes staged", "Есть набросок") : vm.pendingSummary)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.talentStaged)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Apply · \(vm.pendingCost) SP") { vm.commitPending() }
+            Button(tr("Apply · \(vm.pendingCost) SP", "Применить · \(vm.pendingCost) оч.")) { vm.commitPending() }
                 .buttonStyle(.compactPrimary)
                 .frame(minHeight: 44)
                 .disabled(vm.isMutating)
@@ -117,7 +117,7 @@ struct TalentDetailSheet: View {
         case .rune:
             return "\(runeTierWord) · \(dieWord)"
         case .stat:
-            return "Stat · Foundation"
+            return tr("Stat · Foundation", "Стат · Основа")
         default:
             return "\(kind.cardTag.capitalized) · \(pathStyle.name.capitalized)"
         }
@@ -135,7 +135,7 @@ struct TalentDetailSheet: View {
     /// locked node's price on its path, a new one's on the button.
     private var stateLine: String? {
         guard maxRank == 1, eff > 0 else { return nil }
-        return eff > committed ? "Staged · press Apply" : "Learned"
+        return eff > committed ? tr("Staged · press Apply", "В наброске · жми «Применить»") : tr("Learned", "Выучен")
     }
 
     private var header: some View {
@@ -183,15 +183,15 @@ struct TalentDetailSheet: View {
         let stat = node.talentStat
         let rank = min(maxRank, eff + 1)
         if stat == .maxHp, let hp = vm.maxHpPreview(node: node, atRank: rank) {
-            return eff < maxRank ? "Your Max HP: \(hp.now) → \(hp.next)" : "Your Max HP: \(hp.now)"
+            return eff < maxRank ? tr("Your Max HP: \(hp.now) → \(hp.next)", "Твоё макс. здоровье: \(hp.now) → \(hp.next)") : tr("Your Max HP: \(hp.now)", "Твоё макс. здоровье: \(hp.now)")
         }
         return stat.meaning(node.statValue(atRank: rank))
     }
 
     private var refusalLine: String {
         let cost = vm.nextRankCost(for: node) ?? node.cost
-        let what = maxRank > 1 ? "Rank \(eff + 1)" : "This"
-        return "\(what) costs \(cost) SP, you have \(vm.pointsAvailableAfterPending)."
+        let what = maxRank > 1 ? tr("Rank \(eff + 1)", "Ранг \(eff + 1)") : tr("This", "Это")
+        return tr("\(what) costs \(cost) SP, you have \(vm.pointsAvailableAfterPending).", "\(what) стоит \(cost) оч., у тебя \(vm.pointsAvailableAfterPending).")
     }
 
     private func rankState(_ rank: Int) -> TalentRankTrack.RankState {
@@ -261,13 +261,13 @@ struct TalentDetailSheet: View {
 
     // MARK: Rune
 
-    private var dieWord: String { node.rune?.die == "grd" ? "Guard Die" : "Attack Die" }
+    private var dieWord: String { node.rune?.die == "grd" ? tr("Guard Die", "Кость защиты") : tr("Attack Die", "Кость атаки") }
 
     private var runeTierWord: String {
         switch node.rune?.tier {
-        case "great": return "Great Rune"
-        case "path": return "Path Rune"
-        default: return "Lesser Rune"
+        case "great": return tr("Great Rune", "Великая руна")
+        case "path": return tr("Path Rune", "Руна Пути")
+        default: return tr("Lesser Rune", "Малая руна")
         }
     }
 
@@ -276,9 +276,9 @@ struct TalentDetailSheet: View {
         guard committed > 0, let entry = diceRunes.first(where: { $0.nodeKey == node.nodeKey }) else { return nil }
         if let placed = entry.socketed {
             let die = placed.die == "grd" ? "guard" : "attack"
-            return ("On the \(DiceZone.of(face: placed.face).label.uppercased()) face of your \(die) die", true)
+            return (tr("On the \(DiceZone.of(face: placed.face).label.uppercased()) face of your \(die) die", "Стоит на грани «\(DiceZone.of(face: placed.face).label.uppercased())», кость: \(die)"), true)
         }
-        return ("Not socketed yet — put it on a face in Dice", false)
+        return (tr("Not socketed yet — put it on a face in Dice", "Пока не вставлена: поставь её на грань во вкладке «Кости»"), false)
     }
 
     @ViewBuilder
@@ -287,7 +287,7 @@ struct TalentDetailSheet: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 if kind == .keystone || kind == .ultimate, node.raisesStat {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Always on")
+                        Text(tr("Always on", "Работает всегда"))
                             .font(DarkFantasyTheme.talentCardTag)
                             .tracking(1.5)
                             .foregroundStyle(DarkFantasyTheme.talentHint)
@@ -322,15 +322,15 @@ struct TalentDetailSheet: View {
                                 .tracking(1.5)
                                 .foregroundStyle(DarkFantasyTheme.talentLaneFaith)
                         }
-                        Text(rune.desc)
+                        Text(rune.desc.tr)
                             .font(DarkFantasyTheme.talentCardValueSmall)
                             .foregroundStyle(DarkFantasyTheme.talentLabelLit)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Text(kind == .rune
-                     ? "Fires when its face of the \(dieWord.lowercased()) lands: about 1 round in 6."
-                     : "Socket: \(dieWord.lowercased()) · fires about 1 round in 6")
+                     ? tr("Fires when its face of the \(dieWord.lowercased()) lands: about 1 round in 6.", "Срабатывает, когда выпадает её грань (\(dieWord.lowercased())): примерно 1 раунд из 6.")
+                     : tr("Socket: \(dieWord.lowercased()) · fires about 1 round in 6", "Гнездо: \(dieWord.lowercased()) · срабатывает примерно в 1 раунде из 6"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.talentHint)
                     .fixedSize(horizontal: false, vertical: true)
@@ -352,17 +352,17 @@ struct TalentDetailSheet: View {
     private func pathBlock(_ path: TalentPath) -> some View {
         let have = vm.pointsAvailableAfterPending
         let missing = path.total - have
-        let when: String = vm.levelBringing(missing).map { "by level \($0)" } ?? "needed"
+        let when: String = vm.levelBringing(missing).map { tr("by level \($0)", "к уровню \($0)") } ?? "needed"
         let haveLine: String = missing <= 0
-            ? "You have \(have) SP , enough for all of it."
-            : "You have \(have) SP · \(missing) more \(when)."
+            ? tr("You have \(have) SP , enough for all of it.", "У тебя \(have) оч., хватит на всё.")
+            : tr("You have \(have) SP · \(missing) more \(when).", "У тебя \(have) оч. · ещё \(missing) \(when).")
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .firstTextBaseline) {
-                Text("The Way There")
+                Text(tr("The Way There", "Путь к нему"))
                     .font(DarkFantasyTheme.statPlateName)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Spacer()
-                Text("\(path.steps.count) \(path.steps.count == 1 ? "step" : "steps") · \(path.total) SP")
+                Text(tr("\(path.steps.count) \(path.steps.count == 1 ? "step" : "steps") · \(path.total) SP", "\(path.steps.count) \(ruPlural(path.steps.count, "шаг", "шага", "шагов")) · \(path.total) оч."))
                     .font(DarkFantasyTheme.talentCardTag)
                     .tracking(1)
                     .foregroundStyle(DarkFantasyTheme.talentPath)
@@ -374,7 +374,7 @@ struct TalentDetailSheet: View {
                         kind: layout.kinds[step.id] ?? TalentNodeKind(node: step),
                         icon: layout.icons[step.id],
                         name: step.cardName,
-                        note: "\(step.rankCostSchedule.first ?? step.cost) SP",
+                        note: tr("\(step.rankCostSchedule.first ?? step.cost) SP", "\(step.rankCostSchedule.first ?? step.cost) оч."),
                         lit: vm.effectiveRank(for: step.id) > 0,
                         ink: isGoal ? DarkFantasyTheme.goldBright : DarkFantasyTheme.talentLabelLit,
                         step: i + 1
@@ -406,11 +406,11 @@ struct TalentDetailSheet: View {
         let anyLit = from.contains { vm.effectiveRank(for: $0.id) > 0 }
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             if !node.isStartNode, !from.isEmpty {
-                linkRow(from.count > 1 ? "Needs one of" : "Needs", from,
+                linkRow(from.count > 1 ? tr("Needs one of", "Нужен один из") : tr("Needs", "Нужен"), from,
                         color: anyLit ? DarkFantasyTheme.talentGood : DarkFantasyTheme.talentBad)
             }
             if !to.isEmpty {
-                linkRow("Opens", to, color: DarkFantasyTheme.talentHint)
+                linkRow(tr("Opens", "Открывает"), to, color: DarkFantasyTheme.talentHint)
             }
         }
     }
@@ -460,31 +460,31 @@ struct TalentDetailSheet: View {
 
     private var primary: (label: String, enabled: Bool, action: Action, note: String?) {
         if kind == .rune && committed > 0 {
-            return ("Socket in Dice", true, .socket, nil)
+            return (tr("Socket in Dice", "Вставить в кость"), true, .socket, nil)
         }
         if eff >= maxRank {
-            return (maxRank > 1 ? "Max Rank" : (eff > committed ? "Staged" : "Learned"), false, .none, nil)
+            return (maxRank > 1 ? tr("Max Rank", "Макс. ранг") : (eff > committed ? tr("Staged", "В наброске") : tr("Learned", "Выучен")), false, .none, nil)
         }
         if !vm.isReachable(node) {
-            guard let path else { return ("Locked", false, .none, nil) }
+            guard let path else { return (tr("Locked", "Закрыто"), false, .none, nil) }
             let can = vm.affordablePrefix(of: path)
             if can.steps == path.steps.count {
-                return ("Stage Path · \(path.total) SP", true, .stagePath(maxSteps: nil), nil)
+                return (tr("Stage Path · \(path.total) SP", "Набросать путь · \(path.total) оч."), true, .stagePath(maxSteps: nil), nil)
             }
             if can.steps > 0 {
-                let word = can.steps == 1 ? "Step" : "Steps"
-                return ("Stage First \(can.steps) \(word) · \(can.sp) SP", true, .stagePath(maxSteps: can.steps), nil)
+                let word = can.steps == 1 ? tr("Step", "Шаг") : tr("Steps", "Шаги")
+                return (tr("Stage First \(can.steps) \(word) · \(can.sp) SP", "Набросать первые шаги: \(can.steps) · \(can.sp) оч."), true, .stagePath(maxSteps: can.steps), nil)
             }
-            return ("Need \(path.total) SP", false, .refuse(cost: path.total), nil)
+            return (tr("Need \(path.total) SP", "Нужно \(path.total) оч."), false, .refuse(cost: path.total), nil)
         }
         let next = vm.nextRankCost(for: node) ?? 0
         guard vm.canStageRankUp(node) else {
             // The button says what is missing; one point comes with every level.
             let short = max(1, next - vm.pointsAvailableAfterPending)
-            let when = vm.levelBringing(short).map { " · Level \($0)" } ?? ""
-            return ("Need \(short) More SP\(when)", false, .refuse(cost: next), nil)
+            let when = vm.levelBringing(short).map { tr(" · Level \($0)", " · Уровень \($0)") } ?? ""
+            return (tr("Need \(short) More SP\(when)", "Нужно ещё \(short) оч.\(when)"), false, .refuse(cost: next), nil)
         }
-        return ((eff > 0 ? "Learn Rank \(eff + 1)" : "Learn") + " · \(next) SP", true, .learn, nil)
+        return ((eff > 0 ? tr("Learn Rank \(eff + 1)", "Выучить ранг \(eff + 1)") : tr("Learn", "Выучить")) + tr(" · \(next) SP", " · \(next) оч."), true, .learn, nil)
     }
 
     /// One main action at a time: while changes wait and this node has nothing
@@ -494,8 +494,8 @@ struct TalentDetailSheet: View {
         guard vm.hasPendingChanges, !p.enabled else { return p }
         // Apply takes every staged change, not only this node's: say which.
         let appliesMore = !vm.pendingSummary.isEmpty && (vm.pendingRanks.count > 1 || eff == committed)
-        return ("Apply · \(vm.pendingCost) SP", true, .apply,
-                appliesMore ? "Forges \(vm.pendingSummary)" : nil)
+        return (tr("Apply · \(vm.pendingCost) SP", "Применить · \(vm.pendingCost) оч."), true, .apply,
+                appliesMore ? tr("Forges \(vm.pendingSummary)", "Выкует: \(vm.pendingSummary)") : nil)
     }
 
     private var footer: some View {
@@ -512,7 +512,7 @@ struct TalentDetailSheet: View {
             }
             HStack(spacing: LayoutConstants.spaceSM + 2) {
                 if canUndo {
-                    Button(maxRank > 1 ? "Undo Rank \(eff)" : "Undo") { vm.unstageRankStep(node) }
+                    Button(maxRank > 1 ? tr("Undo Rank \(eff)", "Вернуть ранг \(eff)") : tr("Undo", "Вернуть")) { vm.unstageRankStep(node) }
                         .buttonStyle(.ghost)
                         .frame(width: maxRank > 1 ? 150 : 110)
                         .disabled(vm.isMutating)
@@ -714,9 +714,9 @@ struct TalentRankTrack: View {
 
     private func caption(_ rank: Rank) -> String {
         switch rank.state {
-        case .learned: return "Learned"
-        case .staged: return "Staged"
-        case .next, .ahead: return "\(rank.cost) SP"
+        case .learned: return tr("Learned", "Выучен")
+        case .staged: return tr("Staged", "В наброске")
+        case .next, .ahead: return tr("\(rank.cost) SP", "\(rank.cost) оч.")
         }
     }
 
@@ -740,9 +740,9 @@ struct TalentRankTrack: View {
 
     private func spoken(_ state: RankState) -> String {
         switch state {
-        case .learned: return ", learned"
-        case .staged: return ", staged"
-        case .next: return ", next"
+        case .learned: return tr(", learned", ", выучен")
+        case .staged: return tr(", staged", ", в наброске")
+        case .next: return tr(", next", ", следующий")
         case .ahead: return ""
         }
     }

@@ -169,8 +169,8 @@ private enum StanceRole {
 
     var label: String {
         switch self {
-        case .attack: "ATTACK"
-        case .defense: "DEFENSE"
+        case .attack: tr("ATTACK", "АТАКА")
+        case .defense: tr("DEFENSE", "ЗАЩИТА")
         }
     }
 

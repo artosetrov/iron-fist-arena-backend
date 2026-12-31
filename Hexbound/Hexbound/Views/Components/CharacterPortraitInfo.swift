@@ -29,7 +29,7 @@ struct CharacterPortraitXPInfo: View {
             )
             .animation(.easeInOut(duration: MotionConstants.reward), value: xpPercentage)
 
-            Text(isMaxLevel ? "MAX LEVEL" : "XP \(experience) / \(xpNeeded)")
+            Text(isMaxLevel ? tr("MAX LEVEL", "МАКС. УРОВЕНЬ") : tr("XP \(experience) / \(xpNeeded)", "Опыт \(experience) / \(xpNeeded)"))
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)

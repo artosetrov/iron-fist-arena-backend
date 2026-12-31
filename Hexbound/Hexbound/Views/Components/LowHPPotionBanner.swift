@@ -26,14 +26,15 @@ struct LowHPPotionBanner: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("Critical HP")
+                Text(tr("Critical HP", "Здоровье на нуле"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.danger)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
                 Text(hasHealthPotion
-                     ? "Drink a potion before your next fight"
-                     : "No potions left. The shop has more")
+                     ? tr("Drink a potion before your next fight", "Выпей зелье перед следующим боем")
+                     : tr("No potions left. The shop has more", "Зелий не осталось. В лавке есть ещё"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(2)
@@ -49,7 +50,7 @@ struct LowHPPotionBanner: View {
                     onGoToShop()
                 }
             } label: {
-                Text(hasHealthPotion ? "Heal" : "Shop")
+                Text(hasHealthPotion ? tr("Heal", "Лечение") : "Shop")
                     .frame(minWidth: 60)
             }
             .buttonStyle(.compactPrimary)

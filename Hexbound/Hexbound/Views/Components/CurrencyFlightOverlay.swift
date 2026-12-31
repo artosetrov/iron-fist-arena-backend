@@ -167,7 +167,7 @@ private struct WalletRefusalView: View {
     let origin: CGPoint
 
     private var text: String {
-        "NEED \(refusal.missing.formatted()) MORE"
+        tr("NEED \(refusal.missing.formatted()) MORE", "НУЖНО ЕЩЁ \(refusal.missing.formatted())")
     }
 
     var body: some View {

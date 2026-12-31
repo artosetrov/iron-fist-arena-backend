@@ -12,11 +12,11 @@ struct CourageLine: Codable, Hashable {
     /// In the history only: this hero was the one who called.
     var mine: Bool? = nil
 
-    var title: String { "Courage +\(heroBlow)%" }
+    var title: String { tr("Courage +\(heroBlow)%", "Кураж +\(heroBlow)%") }
     /// "Courage: your blows +28%, his −22%"
-    var line: String { "Courage: your blows +\(heroBlow)%, his \u{2212}\(abs(foeBlow))%" }
+    var line: String { tr("Courage: your blows +\(heroBlow)%, his \u{2212}\(abs(foeBlow))%", "Кураж: твои удары +\(heroBlow)%, его \u{2212}\(abs(foeBlow))%") }
     /// Whose it was, in a past fight.
-    var pastTitle: String { mine == false ? "His courage +\(heroBlow)%" : title }
+    var pastTitle: String { mine == false ? tr("His courage +\(heroBlow)%", "Его кураж +\(heroBlow)%") : title }
 }
 
 struct RivalOdds: Codable, Hashable {

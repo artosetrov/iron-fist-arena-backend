@@ -740,7 +740,8 @@ enum DarkFantasyTheme {
     /// Pirata's capitals run smaller than Oswald's, so these sizes are ×1.15.
     /// Numbers that are read as numbers (damage, ratings, stat totals, ladder
     /// values) stay on Oswald.
-    static let displayFace = "PirataOne-Regular"
+    /// Pirata One with Russian letters in it (`scripts/l10n/build_display_font.py`): Pirata itself has no Cyrillic.
+    static let displayFace = "SkargathDisplay-Regular"
     /// How tall a capital stands, as a share of the type size (the font files'
     /// own cap heights). Lettering on a plate of a fixed height is measured by
     /// it, not by the line box: see `View.inkLine`.
@@ -753,13 +754,13 @@ enum DarkFantasyTheme {
     // Oswald — numerals and tabular figures (see `displayFace` for words)
     static let cinematicTitle = Font.custom(displayFace, size: 46)
     /// A depth's name on the Descent's gate screen: hand-drawn gothic (Pirata One, OFL), Art's pick 2026-11-15.
-    static let depthTitle = Font.custom("PirataOne-Regular", size: 58)
+    static let depthTitle = Font.custom(displayFace, size: 58)
     /// The gate screen's title on its skull crest (2026-12-19, Art's pick "B" + the crest).
-    static let gateTitle = Font.custom("PirataOne-Regular", size: 34)
+    static let gateTitle = Font.custom(displayFace, size: 34)
     /// A hero's name on the plate under his wooden piece, on the gate's shelf (2026-12-26).
-    static let gatePieceName = Font.custom("PirataOne-Regular", size: 16)
+    static let gatePieceName = Font.custom(displayFace, size: 16)
     /// VICTORY / DEFEAT on the duel's painted banner (2026-12-20).
-    static let duelVerdict = Font.custom("PirataOne-Regular", size: 40)
+    static let duelVerdict = Font.custom(displayFace, size: 40)
     /// The numbers on the victory emblem's pennants: sized with the emblem, not with the text setting.
     static func victoryTally(_ size: CGFloat) -> Font { Font.custom("Oswald-Regular", fixedSize: size) }
     /// VS on the splash of blood as an arena fight opens (2026-12-24).
@@ -1247,7 +1248,7 @@ extension DarkFantasyTheme {
 
 extension DarkFantasyTheme {
     /// "Forge your Fate" on the ribbon: hand-drawn gothic (Pirata One, OFL).
-    static let crestMotto = Font.custom("PirataOne-Regular", size: 27)
+    static let crestMotto = Font.custom(displayFace, size: 27)
     static let crestMottoBone = Color(hex: 0xF3E6C4)
     static let crestMottoBoneShade = Color(hex: 0xD8C49A)
     static let crestMottoInk = Color(hex: 0x140A0B)

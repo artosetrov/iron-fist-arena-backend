@@ -187,7 +187,7 @@ struct NPCFrameSteps: Equatable {
     let index: Int
     let count: Int
     /// For VoiceOver: "Tip 2 of 4", "Step 1 of 3".
-    var noun: String = "Step"
+    var noun: String = tr("Step", "Шаг")
 }
 
 extension View {

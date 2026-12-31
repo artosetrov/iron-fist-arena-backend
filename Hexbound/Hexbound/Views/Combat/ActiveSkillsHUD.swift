@@ -116,7 +116,7 @@ private struct ActiveSkillSlotButton: View {
         } else if isConsumable && isConsumed {
             RoundedRectangle(cornerRadius: LayoutConstants.radiusMD)
                 .fill(DarkFantasyTheme.bgAbyss.opacity(0.55))
-            Text("Used")
+            Text(tr("Used", "Потрачен"))
                 .font(DarkFantasyTheme.badge)
                 .tracking(1)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -139,11 +139,11 @@ private struct ActiveSkillSlotButton: View {
     }
 
     private var accessibilityLabel: String {
-        guard let slot else { return "Empty active slot \(slotIndex + 1)" }
-        if isConsumable && isConsumed { return "\(slot.name), used this battle" }
-        if isOnCooldown { return "\(slot.name), cooldown \(slot.cooldownRemaining) rounds" }
-        if isArmed { return "\(slot.name), armed" }
-        return "\(slot.name), ready"
+        guard let slot else { return tr("Empty active slot \(slotIndex + 1)", "Пустой активный слот \(slotIndex + 1)") }
+        if isConsumable && isConsumed { return tr("\(slot.name), used this battle", "\(slot.name.tr), использован в этом бою") }
+        if isOnCooldown { return tr("\(slot.name), cooldown \(slot.cooldownRemaining) rounds", "\(slot.name.tr), перезарядка, раундов: \(slot.cooldownRemaining)") }
+        if isArmed { return tr("\(slot.name), armed", "\(slot.name.tr), взведён") }
+        return tr("\(slot.name), ready", "\(slot.name.tr), готов")
     }
 }
 
@@ -190,16 +190,16 @@ struct ActiveFireStyle {
 
     static func forAction(_ action: TalentSlotAction) -> ActiveFireStyle {
         switch action {
-        case .burstDamage:   return .init(label: "Strike",    icon: "bolt.fill",                color: DarkFantasyTheme.danger)
-        case .healSelf:      return .init(label: "Recovery",  icon: "cross.case.fill",          color: DarkFantasyTheme.success)
-        case .shieldSelf:    return .init(label: "Guard",     icon: "shield.lefthalf.filled",   color: DarkFantasyTheme.info)
-        case .stunEnemy:     return .init(label: "Control",   icon: "bolt.slash.fill",          color: DarkFantasyTheme.gold)
-        case .execute:       return .init(label: "Finisher",  icon: "scope",                    color: DarkFantasyTheme.danger)
+        case .burstDamage:   return .init(label: tr("Strike", "Удар"),    icon: "bolt.fill",                color: DarkFantasyTheme.danger)
+        case .healSelf:      return .init(label: tr("Recovery", "Восстановление"),  icon: "cross.case.fill",          color: DarkFantasyTheme.success)
+        case .shieldSelf:    return .init(label: tr("Guard", "Защита"),     icon: "shield.lefthalf.filled",   color: DarkFantasyTheme.info)
+        case .stunEnemy:     return .init(label: tr("Control", "Контроль"),   icon: "bolt.slash.fill",          color: DarkFantasyTheme.gold)
+        case .execute:       return .init(label: tr("Finisher", "Добивание"),  icon: "scope",                    color: DarkFantasyTheme.danger)
         // Talents v2 ultimates (2026-04-29)
-        case .stealth:       return .init(label: "Vanish",    icon: "eye.slash.fill",           color: DarkFantasyTheme.gold)
-        case .aoeDamage:     return .init(label: "Cataclysm", icon: "flame.fill",               color: DarkFantasyTheme.danger)
-        case .cooldownReset: return .init(label: "Rewind",    icon: "clock.arrow.circlepath",   color: DarkFantasyTheme.info)
-        case .aoeStun:       return .init(label: "Quake",     icon: "bolt.horizontal.fill",     color: DarkFantasyTheme.gold)
+        case .stealth:       return .init(label: tr("Vanish", "Исчезновение"),    icon: "eye.slash.fill",           color: DarkFantasyTheme.gold)
+        case .aoeDamage:     return .init(label: tr("Cataclysm", "Катаклизм"), icon: "flame.fill",               color: DarkFantasyTheme.danger)
+        case .cooldownReset: return .init(label: tr("Rewind", "Откат"),    icon: "clock.arrow.circlepath",   color: DarkFantasyTheme.info)
+        case .aoeStun:       return .init(label: tr("Quake", "Землетрясение"),     icon: "bolt.horizontal.fill",     color: DarkFantasyTheme.gold)
         }
     }
 }
@@ -283,11 +283,11 @@ struct ConsumableFireBanner: View {
     /// intentionally avoid pulling the full `ConsumableMeta` registry here —
     /// the banner is a momentary cue, not a catalog row.
     private var label: String {
-        guard let raw = consumableType else { return "POTION" }
+        guard let raw = consumableType else { return tr("POTION", "ЗЕЛЬЕ") }
         switch raw {
-        case "health_potion_small":  return "SMALL POTION"
-        case "health_potion_medium": return "MEDIUM POTION"
-        case "health_potion_large":  return "LARGE POTION"
+        case "health_potion_small":  return tr("SMALL POTION", "МАЛОЕ ЗЕЛЬЕ")
+        case "health_potion_medium": return tr("MEDIUM POTION", "СРЕДНЕЕ ЗЕЛЬЕ")
+        case "health_potion_large":  return tr("LARGE POTION", "БОЛЬШОЕ ЗЕЛЬЕ")
         default:
             // Fallback: humanize the snake_case key ("foo_bar" -> "FOO BAR").
             return raw.replacingOccurrences(of: "_", with: " ").uppercased()

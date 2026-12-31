@@ -47,7 +47,7 @@ struct SecretChestView: View {
                     SFXManager.shared.play(.uiRewardClaim)
                     onTake()
                 } label: {
-                    Text("Take It").frame(maxWidth: .infinity)
+                    Text(tr("Take It", "Забрать")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
                 .opacity(isOpened ? 1 : 0)
@@ -64,11 +64,11 @@ struct SecretChestView: View {
         if isOpened {
             guard heat == 0, let chestsToGear else { return "" }
             return chestsToGear == 1
-                ? "The next chest holds rare gear or better"
-                : "Rare gear or better within \(chestsToGear) chests"
+                ? tr("The next chest holds rare gear or better", "В следующем сундуке редкая вещь или лучше")
+                : tr("Rare gear or better within \(chestsToGear) chests", "Редкая вещь или лучше через сундуков: \(chestsToGear)")
         }
-        if taps == 0 { return "Tap to break the lock" }
-        return taps >= 3 && heat > 0 ? "It burns brighter…" : "Again!"
+        if taps == 0 { return tr("Tap to break the lock", "Жми, чтобы сбить замок") }
+        return taps >= 3 && heat > 0 ? tr("It burns brighter…", "Горит всё ярче…") : tr("Again!", "Ещё!")
     }
 
     // MARK: Light
@@ -178,12 +178,12 @@ struct SecretChestView: View {
 
     private var name: String {
         if let item = prize.item { return item.displayName }
-        return prize.consumable == nil ? "Gold Pouch" : "Stamina Potion"
+        return prize.consumable == nil ? tr("Gold Pouch", "Кошель с золотом") : tr("Stamina Potion", "Зелье выносливости")
     }
 
     private var detail: String {
-        if let item = prize.item { return "\(prize.tier.capitalized) gear · Level \(item.itemLevel ?? 1). It is in your bag." }
-        return prize.consumable == nil ? "+\(prize.gold) gold" : "Small. It is in your bag."
+        if let item = prize.item { return tr("\(prize.tier.capitalized) gear · Level \(item.itemLevel ?? 1). It is in your bag.", "\(prize.tier.capitalized.tr) вещь · Уровень \(item.itemLevel ?? 1). Уже в сумке.") }
+        return prize.consumable == nil ? tr("+\(prize.gold) gold", "+\(prize.gold) золота") : tr("Small. It is in your bag.", "Малое. Уже в сумке.")
     }
 }
 

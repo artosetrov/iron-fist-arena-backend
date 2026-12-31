@@ -240,7 +240,7 @@ final class InventoryViewModel {
         if chest.isLoaded, !chest.isOwned || (chest.isFull && !chest.isLargest) {
             chestErrand = ChestErrand(item: item)
         } else if chest.isLoaded, chest.isFull {
-            appState.showToast("Your chest is full", subtitle: "Take something out first", type: .error)
+            appState.showToast(tr("Your chest is full", "Сундук полон"), subtitle: tr("Take something out first", "Сначала что-нибудь достань"), type: .error)
         } else {
             await depositToStash(item)
         }
@@ -252,7 +252,7 @@ final class InventoryViewModel {
         items.removeAll { $0.id == item.id }
         appState.cachedInventory = items
         showItemDetail = false
-        appState.showToast("\(item.displayName) is in the chest", type: .success)
+        appState.showToast(tr("\(item.displayName) is in the chest", "\(item.displayName.tr): в сундуке"), type: .success)
 
         let stashService = StashService(appState: appState)
         let success = await stashService.deposit(equipmentId: item.id)
@@ -297,7 +297,7 @@ final class InventoryViewModel {
         applyOptimisticEquip(item)
         appState.cachedInventory = items
         showItemDetail = false
-        if announces { appState.showToast("Equipped \(item.displayName)", type: .reward) }
+        if announces { appState.showToast(tr("Equipped \(item.displayName)", "Надето: \(item.displayName.tr)"), type: .reward) }
 
         // Failure toast comes from the service (it has the server's reason).
         let updated = await service.equip(inventoryId: item.id)
@@ -317,7 +317,7 @@ final class InventoryViewModel {
             guard updated != nil else { return }
         }
         SFXManager.shared.play(.armorClink)
-        appState.showToast("\(name): everything is on", type: .reward)
+        appState.showToast(tr("\(name): everything is on", "\(name): всё надето"), type: .reward)
     }
 
     func unequip(_ item: Item) async {
@@ -327,7 +327,7 @@ final class InventoryViewModel {
         applyOptimisticUnequip(item)
         appState.cachedInventory = items
         showItemDetail = false
-        appState.showToast("Unequipped \(item.displayName)", type: .info)
+        appState.showToast(tr("Unequipped \(item.displayName)", "Снято: \(item.displayName.tr)"), type: .info)
 
         let updated = await service.unequip(inventoryId: item.id)
         endMutation(seq: seq, snapshot: updated, rollback: previousItems)
@@ -390,7 +390,7 @@ final class InventoryViewModel {
         appState.currentCharacter?.gold = previousGold + sellPrice
         showItemDetail = false
         if !coinsFlew {
-            appState.showToast("Sold for \(sellPrice) gold", type: .reward)
+            appState.showToast(tr("Sold for \(sellPrice) gold", "Продано за \(sellPrice) золота"), type: .reward)
         }
 
         if let result = await service.sell(inventoryId: item.id) {
@@ -402,7 +402,7 @@ final class InventoryViewModel {
             if !items.contains(where: { $0.id == item.id }) { items.append(item) }
             appState.currentCharacter?.gold = previousGold
             appState.cachedInventory = items
-            appState.showToast("Failed to sell", subtitle: "Unequip the item first", type: .error)
+            appState.showToast(tr("Failed to sell", "Продать не удалось"), subtitle: tr("Unequip the item first", "Сначала сними вещь"), type: .error)
         }
     }
 
@@ -428,7 +428,7 @@ final class InventoryViewModel {
             appState.cachedInventory = items
             appState.invalidateCache("quests")
             HapticManager.success()
-            appState.showToast("Used \(item.displayName)", type: .reward)
+            appState.showToast(tr("Used \(item.displayName)", "Использовано: \(item.displayName.tr)"), type: .reward)
             return
         }
 
@@ -463,7 +463,7 @@ final class InventoryViewModel {
         }
 
         HapticManager.success()
-        appState.showToast("Used \(item.displayName)", type: .reward)
+        appState.showToast(tr("Used \(item.displayName)", "Использовано: \(item.displayName.tr)"), type: .reward)
 
         // Fire API in background — capture service + appState directly so the call
         // survives even if the InventoryViewModel is deallocated (user navigated away).
@@ -558,11 +558,11 @@ final class InventoryViewModel {
         case .success(let level):
             appState.showToast("⬆ \(item.itemName) +\(level)!", type: .reward)
         case .protected(let level):
-            appState.showToast("Protected — level kept at +\(level)", type: .info)
+            appState.showToast(tr("Protected — level kept at +\(level)", "Защищено: уровень остался +\(level)"), type: .info)
         case .dropped(let level):
-            appState.showToast("Failed! Dropped to +\(level)", type: .error)
+            appState.showToast(tr("Failed! Dropped to +\(level)", "Мимо! Упало до +\(level)"), type: .error)
         case .failed:
-            appState.showToast("Upgrade failed", subtitle: "Level unchanged", type: .error)
+            appState.showToast(tr("Upgrade failed", "Улучшить не удалось"), subtitle: tr("Level unchanged", "Уровень не изменился"), type: .error)
         }
     }
 
@@ -602,7 +602,7 @@ final class InventoryViewModel {
         appState.invalidateCache("quests")
         SFXManager.shared.play(.anvilStrike)
         HapticManager.success()
-        appState.showToast("+\(fromLevel) moved to \(item.itemName)", type: .reward)
+        appState.showToast(tr("+\(fromLevel) moved to \(item.itemName)", "+\(fromLevel) перенесено: \(item.itemName.tr)"), type: .reward)
     }
 
     private var repairingItemId: String?
@@ -631,7 +631,7 @@ final class InventoryViewModel {
         // and the hammer lands on it
         let coinsFlew = appState.currencyFlights.repair([.init(itemId: item.id, cost: min(previousGold, repairCost))])
         if !coinsFlew {
-            appState.showToast("Repaired!", type: .reward)
+            appState.showToast(tr("Repaired!", "Починено!"), type: .reward)
         }
 
         // Fire API in background
@@ -645,7 +645,7 @@ final class InventoryViewModel {
                 items = previousItems
                 appState.cachedInventory = previousItems
                 appState.currentCharacter?.gold = previousGold
-                appState.showToast("Repair failed", type: .error)
+                appState.showToast(tr("Repair failed", "Починить не удалось"), type: .error)
                 return
             }
             // Sync with server values
@@ -668,7 +668,7 @@ final class InventoryViewModel {
         guard !isExpanding else { return } // prevent double-tap
         guard canExpand else { return }
         guard gold >= expandCost else {
-            appState.showToast("Not enough gold", subtitle: "Earn gold in arena or dungeons", type: .error)
+            appState.showToast(tr("Not enough gold", "Не хватает золота"), subtitle: tr("Earn gold in arena or dungeons", "Золото дают на арене и в подземельях"), type: .error)
             return
         }
 
@@ -681,7 +681,7 @@ final class InventoryViewModel {
         // the price leaves the wallet for the button
         appState.currencyFlights.spend(.gold, amount: min(previousGold, expandCost), to: FlightAnchors.inventoryExpand)
         HapticManager.success()
-        appState.showToast("+10 inventory slots! Now: \(totalSlots)", type: .reward)
+        appState.showToast(tr("+10 inventory slots! Now: \(totalSlots)", "+10 мест в сумке! Теперь: \(totalSlots)"), type: .reward)
 
         // Fire API in background
         Task { [weak self] in
@@ -694,7 +694,7 @@ final class InventoryViewModel {
                 appState.currencyFlights.settle(.gold)
                 totalSlots = previousSlots
                 appState.currentCharacter?.gold = previousGold
-                appState.showToast("Failed to expand", type: .error)
+                appState.showToast(tr("Failed to expand", "Расширить не удалось"), type: .error)
             }
         }
     }

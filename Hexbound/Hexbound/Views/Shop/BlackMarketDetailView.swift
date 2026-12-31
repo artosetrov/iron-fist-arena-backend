@@ -90,7 +90,7 @@ struct BlackMarketDetailView: View {
     // MARK: - Lore
 
     private var lore: some View {
-        Text("A new crate every 2 hours. Odd crates are free, even ones cost gold.")
+        Text(tr("A new crate every 2 hours. Odd crates are free, even ones cost gold.", "Новый ящик каждые 2 часа. Нечётные даром, чётные за золото."))
             .font(DarkFantasyTheme.caption)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .multilineTextAlignment(.center)
@@ -114,7 +114,7 @@ struct BlackMarketDetailView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     GameGlyph("plus")
                         .font(DarkFantasyTheme.body.bold())
-                    Text("Get More")
+                    Text(tr("Get More", "Взять ещё"))
                 }
             }
             .buttonStyle(.getMore)

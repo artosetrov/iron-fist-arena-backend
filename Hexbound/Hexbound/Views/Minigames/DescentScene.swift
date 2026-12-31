@@ -396,7 +396,7 @@ final class DescentScene {
         engine.splat(at: [.random(in: 70...max(71, engine.size.x - 70)), .random(in: 200...max(201, engine.size.y * 0.5))], size: 34)
         SFXManager.shared.play(.magicShimmer)
         HapticManager.medium()
-        whisper = s.event?.done == true ? nil : ["", "The mouth opens wider.", "It licks its teeth. One more, it says."][min(2, s.event?.dare?.step ?? 0)]
+        whisper = s.event?.done == true ? nil : ["", tr("The mouth opens wider.", "Пасть открывается шире."), tr("It licks its teeth. One more, it says.", "Оно облизывает зубы. Ещё одну, говорит.")][min(2, s.event?.dare?.step ?? 0)]
     }
 
     // MARK: The hole in the wall
@@ -462,7 +462,7 @@ final class DescentScene {
             SFXManager.shared.play(.coinsJingle)
             HapticManager.light()
             engine.sparks(at: [engine.size.x * 0.5, engine.size.y * 0.4], count: 14, color: [1, 0.8, 0.25])
-            whisper = step == 1 ? "Cold coins. Easy." : "Something soft moved out of the way."
+            whisper = step == 1 ? tr("Cold coins. Easy.", "Холодные монеты. Легко.") : tr("Something soft moved out of the way.", "Что-то мягкое отодвинулось с дороги.")
         }
     }
 
@@ -561,10 +561,10 @@ final class DescentScene {
         if dare.stir, !was {
             quiet = 0
             quietEnds = .random(in: 1.9...2.9)
-            whisper = "The snoring stops."
+            whisper = tr("The snoring stops.", "Храп смолкает.")
             HapticManager.warning()
         } else if !dare.stir, was {
-            whisper = dare.pile > 0 ? "He scratches. He sinks. More?" : nil
+            whisper = dare.pile > 0 ? tr("He scratches. He sinks. More?", "Он чешется. Он тонет. Ещё?") : nil
         }
     }
 
@@ -700,7 +700,7 @@ final class DescentScene {
 
     private func tore(to s: DescentSnapshot) {
         setHold(0)
-        whisper = s.relicChoice?.choices.isEmpty == false ? "One more. Quickly." : nil
+        whisper = s.relicChoice?.choices.isEmpty == false ? tr("One more. Quickly.", "Ещё одну. Быстро.") : nil
     }
 
     // MARK: - Touch

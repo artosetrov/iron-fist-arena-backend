@@ -43,7 +43,7 @@ final class PassiveTreeService {
             #if DEBUG
             print("[PassiveTreeService] loadTree error: \(error)")
             #endif
-            appState.showToast("Failed to load talent tree", subtitle: "Check connection", type: .error)
+            appState.showToast(tr("Failed to load talent tree", "Дерево талантов не загрузилось"), subtitle: tr("Check connection", "Проверь связь"), type: .error)
             return nil
         }
     }
@@ -62,7 +62,7 @@ final class PassiveTreeService {
             #if DEBUG
             print("[PassiveTreeService] loadCharacterPassives error: \(error)")
             #endif
-            appState.showToast("Failed to load talents", subtitle: "Check connection", type: .error)
+            appState.showToast(tr("Failed to load talents", "Таланты не загрузились"), subtitle: tr("Check connection", "Проверь связь"), type: .error)
             return nil
         }
     }
@@ -91,11 +91,11 @@ final class PassiveTreeService {
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to unlock talent", type: .error)
+                appState.showToast(tr("Failed to unlock talent", "Талант не открылся"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Failed to unlock talent", type: .error)
+            appState.showToast(tr("Failed to unlock talent", "Талант не открылся"), type: .error)
             return nil
         }
     }
@@ -144,11 +144,11 @@ final class PassiveTreeService {
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to respec talents", type: .error)
+                appState.showToast(tr("Failed to respec talents", "Таланты не сбросились"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Failed to respec talents", type: .error)
+            appState.showToast(tr("Failed to respec talents", "Таланты не сбросились"), type: .error)
             return nil
         }
     }

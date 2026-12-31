@@ -327,7 +327,7 @@ struct GoldMineDetailView: View {
                 haul(ready)
             } label: {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(ready.count > 1 ? "Haul Up All" : "Haul Up")
+                    Text(ready.count > 1 ? tr("Haul Up All", "Поднять все") : tr("Haul Up", "Поднять"))
                     if vm.readyGold > 0 {
                         MineIcon(name: "icon-gold", size: 22)
                         Text("\(vm.readyGold)").monospacedDigit()
@@ -341,7 +341,7 @@ struct GoldMineDetailView: View {
             Button {
                 send(idle)
             } label: {
-                Text(idle.count > 1 ? "Send \(idle.count) Carts" : "Send Cart")
+                Text(idle.count > 1 ? tr("Send \(idle.count) Carts", "Отправить вагонеток: \(idle.count)") : tr("Send Cart", "Отправить вагонетку"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)

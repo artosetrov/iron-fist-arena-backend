@@ -21,7 +21,7 @@ extension BattleResultCardView {
     /// /pvp/match/complete answers): a quiet line over the waiting panel, whose
     /// amounts stay hidden until the real ones count up.
     var rewardsTallying: some View {
-        Text("Counting the spoils…")
+        Text(tr("Counting the spoils…", "Считаем добычу…"))
             .font(DarkFantasyTheme.body)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -33,7 +33,7 @@ extension BattleResultCardView {
     @ViewBuilder
     private func rewardsPanel(ratingBefore: Int?) -> some View {
         let change = config.ratingChange ?? 0
-        let tag: String? = config.firstWinBonus ? "FIRST WIN ×2" : nil
+        let tag: String? = config.firstWinBonus ? tr("FIRST WIN ×2", "ПЕРВАЯ ПОБЕДА ×2") : nil
         if change != 0 {
             RewardCells(items: rewardCellItems, tag: tag) {
                 ratingHeadline(change: change, before: ratingBefore)
@@ -50,7 +50,7 @@ extension BattleResultCardView {
 
     /// Why no rating is shown: the line used to vanish without a word (QA 2026-12-28).
     var ratingRestsTag: some View {
-        ForgedTag(text: "Rating rests with this rival today", ink: DarkFantasyTheme.textSecondary, height: 28)
+        ForgedTag(text: tr("Rating rests with this rival today", "Сегодня рейтинг с этим соперником не меняется"), ink: DarkFantasyTheme.textSecondary, height: 28)
             .accessibilityLabel("No more rating from this rival today")
     }
 
@@ -73,8 +73,8 @@ extension BattleResultCardView {
     func ratingHeadline(change: Int, before: Int?) -> some View {
         let up = change > 0
         let color = up ? DarkFantasyTheme.success : DarkFantasyTheme.danger
-        let spoken = before.map { "Arena rating \(up ? "up" : "down") \(abs(change)), \($0) to \($0 + change)" }
-            ?? "Arena rating \(up ? "up" : "down") \(abs(change))"
+        let spoken = before.map { tr("Arena rating \(up ? "up" : "down") \(abs(change)), \($0) to \($0 + change)", "Рейтинг арены \(up ? "вырос" : "упал") на \(abs(change)), с \($0) до \($0 + change)") }
+            ?? tr("Arena rating \(up ? "up" : "down") \(abs(change))", "Рейтинг арены \(up ? "вырос" : "упал") на \(abs(change))")
 
         return VStack(spacing: 0) {
             HStack(spacing: LayoutConstants.spaceSM) {
@@ -92,7 +92,7 @@ extension BattleResultCardView {
             }
             if let before {
                 ViewThatFits(in: .horizontal) {
-                    Text("Arena rating · \(before) → \(before + change)")
+                    Text(tr("Arena rating · \(before) → \(before + change)", "Рейтинг арены · \(before) → \(before + change)"))
                     Text("\(before) → \(before + change)")
                 }
                 .font(DarkFantasyTheme.body)
@@ -101,7 +101,7 @@ extension BattleResultCardView {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             } else {
-                Text("Arena rating")
+                Text(tr("Arena rating", "Рейтинг арены"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
@@ -118,7 +118,7 @@ extension BattleResultCardView {
         VStack(spacing: LayoutConstants.spaceXS) {
             // Header: Level + LEVEL UP badge (same line, so the card keeps its height)
             HStack {
-                Text("Level \(xpConfig.displayLevel)")
+                Text(tr("Level \(xpConfig.displayLevel)", "Уровень \(xpConfig.displayLevel)"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.xpRing)
                     .shadow(color: DarkFantasyTheme.xpRing.opacity(0.3), radius: 6)
@@ -131,7 +131,7 @@ extension BattleResultCardView {
                             .resizable()
                             .scaledToFit()
                             .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                        Text("Level Up!")
+                        Text(tr("Level Up!", "Новый уровень!"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .shadow(color: DarkFantasyTheme.goldBright.opacity(0.6), radius: 8)
@@ -143,7 +143,7 @@ extension BattleResultCardView {
             // Hero counter: big current XP / needed. At the level cap there is
             // no next level — say so instead of "444 / 6,360" (QA 2026-12-20, B47).
             if xpConfig.displayLevel >= Character.maxLevel {
-                Text("Max Level")
+                Text(tr("Max Level", "Макс. уровень"))
                     .font(DarkFantasyTheme.section)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.xpRing)
@@ -281,11 +281,11 @@ extension BattleResultCardView {
         return HStack(spacing: LayoutConstants.spaceMS) {
             lootTileFace(item, index: 0, isRevealed: isRevealed, side: RewardCardLayout.lootTileRow)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("Loot")
+                Text(tr("Loot", "Добыча"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .accessibilityAddTraits(.isHeader)
-                Text(item.name)
+                Text(item.name.tr)
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(item.rarityColor)
                     .lineLimit(2)
@@ -299,7 +299,7 @@ extension BattleResultCardView {
 
     private var lootGrid: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Loot")
+            Text(tr("Loot", "Добыча"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .tracking(2)
@@ -415,7 +415,7 @@ extension BattleResultCardView {
                     .resizable()
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                Text("Combat Log")
+                Text(tr("Combat Log", "Ход боя"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Spacer(minLength: 0)
@@ -446,7 +446,7 @@ extension BattleResultCardView {
         let dealt = config.combatLog.filter(\.isPlayerAttacking).reduce(0) { $0 + $1.damage }
         let taken = config.combatLog.filter { !$0.isPlayerAttacking }.reduce(0) { $0 + $1.damage }
         return VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Combat Log")
+            Text(tr("Combat Log", "Ход боя"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
@@ -456,8 +456,8 @@ extension BattleResultCardView {
                 .frame(height: 14)
                 .padding(.horizontal, LayoutConstants.spaceXL)
             HStack(spacing: LayoutConstants.spaceSM) {
-                ForgedTag(text: "You dealt \(dealt)", icon: "fx-physical-slash", ink: DarkFantasyTheme.goldBright, height: 30)
-                ForgedTag(text: "You took \(taken)", icon: "fx-block-silvershield", ink: DarkFantasyTheme.textDanger, height: 30)
+                ForgedTag(text: tr("You dealt \(dealt)", "Нанесено: \(dealt)"), icon: "fx-physical-slash", ink: DarkFantasyTheme.goldBright, height: 30)
+                ForgedTag(text: tr("You took \(taken)", "Получено: \(taken)"), icon: "fx-block-silvershield", ink: DarkFantasyTheme.textDanger, height: 30)
             }
             .padding(.bottom, LayoutConstants.spaceXS)
             ScrollView {
@@ -490,16 +490,16 @@ extension BattleResultCardView {
     func combatLogRow(index: Int, entry: CombatLogSummaryEntry) -> some View {
         let mine = entry.isPlayerAttacking
         let (word, icon, ink): (String, String, Color) = {
-            if entry.isMiss { return ("Miss", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
-            if entry.isDodge { return ("Dodged", "fx-physical-arc", DarkFantasyTheme.textTertiary) }
+            if entry.isMiss { return (tr("Miss", "Промах"), "fx-physical-arc", DarkFantasyTheme.textTertiary) }
+            if entry.isDodge { return (tr("Dodged", "Уклон"), "fx-physical-arc", DarkFantasyTheme.textTertiary) }
             // A blow that also heals its owner is a blow first: with any lifesteal on, the
             // whole log read "Heal +11, Heal +4" and no damage at all (QA 2026-12-29).
-            if entry.damage == 0, entry.heal > 0 { return ("Heal", "fx-heal-nature", DarkFantasyTheme.success) }
-            if entry.isCrit { return ("Crit", "icon-crit", DarkFantasyTheme.danger) }
-            if entry.isBlocked { return ("Blocked", "fx-block-silvershield", DarkFantasyTheme.info) }
+            if entry.damage == 0, entry.heal > 0 { return (tr("Heal", "Лечение"), "fx-heal-nature", DarkFantasyTheme.success) }
+            if entry.isCrit { return (tr("Crit", "Крит"), "icon-crit", DarkFantasyTheme.danger) }
+            if entry.isBlocked { return (tr("Blocked", "Блок"), "fx-block-silvershield", DarkFantasyTheme.info) }
             // It landed and did nothing: "Hit −0" read as a mistake.
-            if entry.damage == 0 { return ("No harm", "fx-block-silvershield", DarkFantasyTheme.textTertiary) }
-            return ("Hit", "fx-physical-slash", mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
+            if entry.damage == 0 { return (tr("No harm", "Без урона"), "fx-block-silvershield", DarkFantasyTheme.textTertiary) }
+            return (tr("Hit", "Удар"), "fx-physical-slash", mine ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
         }()
         let number: String = {
             if entry.isMiss || entry.isDodge { return "—" }
@@ -507,7 +507,7 @@ extension BattleResultCardView {
             return "−\(entry.damage)"
         }()
         // What the blow gave back to the one who struck it.
-        let healed = entry.damage > 0 && entry.heal > 0 ? "+\(entry.heal) HP" : nil
+        let healed = entry.damage > 0 && entry.heal > 0 ? tr("+\(entry.heal) HP", "+\(entry.heal) здоровья") : nil
         let side = mine ? DarkFantasyTheme.gold : DarkFantasyTheme.danger
 
         HStack(spacing: LayoutConstants.spaceMS) {
@@ -793,7 +793,7 @@ extension BattleResultCardView {
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.9)
-                Text("Lv \(duel.rivalLevel) · \(duel.rivalClass.displayName)")
+                Text(tr("Lv \(duel.rivalLevel) · \(duel.rivalClass.displayName)", "Ур \(duel.rivalLevel) · \(duel.rivalClass.displayName)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .lineLimit(1)
@@ -853,7 +853,7 @@ extension BattleResultCardView {
 
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("LV \(xpConfig.displayLevel)")
+                Text(tr("LV \(xpConfig.displayLevel)", "УР \(xpConfig.displayLevel)"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.xpRing)
@@ -876,7 +876,7 @@ extension BattleResultCardView {
                 .frame(height: Self.duelBarHeight)
 
                 if isMax {
-                    Text("Max")
+                    Text(tr("Max", "Макс"))
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .fixedSize()
@@ -900,7 +900,7 @@ extension BattleResultCardView {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
-                    Text("Level Up!")
+                    Text(tr("Level Up!", "Новый уровень!"))
                         .font(DarkFantasyTheme.body.bold())
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                 }

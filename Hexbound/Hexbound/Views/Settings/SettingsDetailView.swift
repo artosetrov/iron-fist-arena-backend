@@ -96,7 +96,7 @@ struct SettingsDetailView: View {
     }
 
     private var namePlate: some View {
-        Text(hero?.characterName ?? "Skargath")
+        Text(hero?.characterName ?? tr("Skargath", "Скаргат"))
             .font(DarkFantasyTheme.section)
             .foregroundStyle(DarkFantasyTheme.machineInk)
             .lineLimit(1)

@@ -43,7 +43,7 @@ final class DailyLoginService {
 
             return response
         } catch {
-            appState.showToast("Failed to claim reward", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Failed to claim reward", "Награду забрать не удалось"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return nil
         }
     }

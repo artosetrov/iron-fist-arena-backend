@@ -37,9 +37,9 @@ enum DiceZone: String, Codable, Sendable, CaseIterable {
 
     var label: String {
         switch self {
-        case .head: return "Head"
-        case .chest: return "Body"
-        case .legs: return "Legs"
+        case .head: return tr("Head", "Голова")
+        case .chest: return tr("Body", "Грудь")
+        case .legs: return tr("Legs", "Ноги")
         }
     }
 }
@@ -51,7 +51,7 @@ enum DiceKind: String, Sendable {
     var tileAsset: String { self == .attack ? "dice-face-attack" : "dice-face-guard" }
     var combatKey: String { self == .attack ? "a" : "d" }
     var profileKey: String { self == .attack ? "atk" : "grd" }
-    var title: String { self == .attack ? "Attack die" : "Guard die" }
+    var title: String { self == .attack ? tr("Attack die", "Кость атаки") : tr("Guard die", "Кость защиты") }
 }
 
 // MARK: - Combat public view (`dice` in start / act / resolve)
@@ -330,9 +330,9 @@ struct DiceRuneEntry: Decodable, Sendable, Equatable, Identifiable {
 
     var tierLabel: String {
         switch tier {
-        case "great": return "Great rune"
-        case "path": return "Path rune"
-        default: return "Lesser rune"
+        case "great": return tr("Great rune", "Великая руна")
+        case "path": return tr("Path rune", "Руна Пути")
+        default: return tr("Lesser rune", "Малая руна")
         }
     }
 }

@@ -125,9 +125,9 @@ struct SkargathRaidView: View {
         ZStack {
             DarkFantasyTheme.lairShade.ignoresSafeArea()
             VStack(spacing: LayoutConstants.spaceLG) {
-                HexPulseLoader(.large, message: "The Dragon's Lair")
+                HexPulseLoader(.large, message: tr("The Dragon's Lair", "Логово дракона"))
                 if isLate {
-                    Button("Leave", action: leave)
+                    Button(tr("Leave", "Уйти"), action: leave)
                         .buttonStyle(.secondary)
                         .frame(maxWidth: 220)
                         .transition(.opacity)

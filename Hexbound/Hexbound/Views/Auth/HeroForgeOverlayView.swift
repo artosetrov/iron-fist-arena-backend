@@ -19,7 +19,7 @@ struct HeroForgeOverlayView: View {
             VStack(spacing: LayoutConstants.spaceMD) {
                 HexPulseLoader(.standard)
 
-                Text("The gates open...")
+                Text(tr("The gates open...", "Ворота открываются..."))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -235,7 +235,7 @@ struct ForgeCeremonyView: View {
 
     private var finale: some View {
         VStack(spacing: LayoutConstants.spaceMS) {
-            DescentInkedTitle(text: "A Hero Is Born", font: DarkFantasyTheme.gateTitle)
+            DescentInkedTitle(text: tr("A Hero Is Born", "Герой родился"), font: DarkFantasyTheme.gateTitle)
                 .padding(.top, LayoutConstants.spaceSM)
                 .modifier(FinaleReveal(shown: finaleShown, delay: 0, rise: -14))
                 .accessibilityAddTraits(.isHeader)
@@ -268,8 +268,8 @@ struct ForgeCeremonyView: View {
     }
 
     private var cardLabel: String {
-        guard let hero else { return "Forging \(vm.displayName)" }
-        return "\(hero.characterName), \(hero.origin.displayName) \(hero.characterClass.displayName), level \(hero.level)"
+        guard let hero else { return tr("Forging \(vm.displayName)", "Куётся \(vm.displayName)") }
+        return tr("\(hero.characterName), \(hero.origin.displayName) \(hero.characterClass.displayName), level \(hero.level)", "\(hero.characterName), \(hero.origin.displayName) \(hero.characterClass.displayName), уровень \(hero.level)")
     }
 
     private func tiltGesture(width: CGFloat) -> some Gesture {
@@ -352,7 +352,7 @@ private struct ForgeFinalePanel: View {
             .modifier(FinaleReveal(shown: shown, delay: 0.35, rise: 12))
 
             Button(action: onEnterCity) {
-                Text("Enter Dregmar")
+                Text(tr("Enter Dregmar", "Войти в Дрегмар"))
             }
             .buttonStyle(.primary)
             .modifier(FinaleReveal(shown: shown, delay: 0.5, rise: 16))

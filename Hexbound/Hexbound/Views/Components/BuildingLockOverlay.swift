@@ -162,15 +162,15 @@ struct LockedPlace: Identifiable, Equatable {
 enum PlaceLore {
     static func building(_ id: String) -> String {
         switch id {
-        case "achievements": "Every deed is carved into these walls, and the hall pays for each one in gold and gems."
-        case "dungeon": "A descent with no map: room after room of monsters, traps and treasure. Push deeper for richer loot, or lose it all."
-        case "gold-mine": "Miners dig while you fight. Gold piles up even when you are away; come back and collect it."
-        case "tavern": "Dice, cups and rumours. Try your luck at the shell game and the fortune wheel, and hear what the locals know."
-        case "battlepass": "The season's war banner. Every fight fills its track with chests, gold and looks you cannot get anywhere else."
-        case "ranks": "The ladder of champions. See where you stand against every fighter in the realm and climb for season rewards."
-        case "guild-hall": "Swear an oath with other fighters. A guild shares tribute and fights for its name together."
-        case "black-market": "The Scavenger drops by every two hours with loot stripped from the arena and the dungeons. Every other drop is free."
-        default: "This place is sealed for now."
+        case "achievements": tr("Every deed is carved into these walls, and the hall pays for each one in gold and gems.", "Каждое дело вырезают на этих стенах, и зал платит за каждое золотом и камнями.")
+        case "dungeon": tr("A descent with no map: room after room of monsters, traps and treasure. Push deeper for richer loot, or lose it all.", "Спуск без карты: комната за комнатой, чудовища, ловушки и сокровища. Чем глубже, тем богаче добыча. Или теряешь всё.")
+        case "gold-mine": tr("Miners dig while you fight. Gold piles up even when you are away; come back and collect it.", "Шахтёры копают, пока ты дерёшься. Золото копится и без тебя: вернись и забери.")
+        case "tavern": tr("Dice, cups and rumours. Try your luck at the shell game and the fortune wheel, and hear what the locals know.", "Кости, кружки и слухи. Испытай удачу и послушай, что знают местные.")
+        case "battlepass": tr("The season's war banner. Every fight fills its track with chests, gold and looks you cannot get anywhere else.", "Боевое знамя сезона. Каждый бой заполняет его путь сундуками, золотом и обликами, которых больше нигде не взять.")
+        case "ranks": tr("The ladder of champions. See where you stand against every fighter in the realm and climb for season rewards.", "Доска имён. Смотри, где ты стоишь среди всех бойцов, и лезь выше за наградами сезона.")
+        case "guild-hall": tr("Swear an oath with other fighters. A guild shares tribute and fights for its name together.", "Дай клятву с другими бойцами. Гильдия делит дань и дерётся за своё имя вместе.")
+        case "black-market": tr("The Scavenger drops by every two hours with loot stripped from the arena and the dungeons. Every other drop is free.", "Барыга заходит каждые два часа с добром, снятым на арене и в подземельях. Каждый второй раз отдаёт даром.")
+        default: tr("This place is sealed for now.", "Это место пока запечатано.")
         }
     }
 }
@@ -210,7 +210,7 @@ struct LockedPlaceModal: View {
                 VStack(spacing: LayoutConstants.spaceMS) {
                     card(width: width, height: height)
                         .padding(.top, LayoutConstants.spaceLG)
-                    Button { close() } label: { Text("Got it") }
+                    Button { close() } label: { Text(tr("Got it", "Понятно")) }
                         .buttonStyle(.neutral)
                         .frame(width: width * 0.7)
                 }
@@ -247,7 +247,7 @@ struct LockedPlaceModal: View {
                         + (floating ? -MotionConstants.itemCardFloat : MotionConstants.itemCardFloat))
                 .accessibilityHidden(true)
 
-            ItemModalTag(text: "SEALED", foreground: DarkFantasyTheme.goldBright,
+            ItemModalTag(text: tr("SEALED", "ЗАПЕЧАТАНО"), foreground: DarkFantasyTheme.goldBright,
                          fill: DarkFantasyTheme.bgAbyss.opacity(0.85), stroke: DarkFantasyTheme.gold,
                          icon: "icon-padlock")
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -277,7 +277,7 @@ struct LockedPlaceModal: View {
 
     private var details: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text(place.name)
+            Text(place.name.tr)
                 .font(DarkFantasyTheme.gateTitle)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
@@ -301,7 +301,7 @@ struct LockedPlaceModal: View {
             if let lvl = place.requiredLevel, playerLevel < lvl {
                 VStack(spacing: LayoutConstants.spaceXS) {
                     HStack {
-                        Text("Opens at level \(lvl)")
+                        Text(tr("Opens at level \(lvl)", "Откроется на уровне \(lvl)"))
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.textPrimary)
                         Spacer()
@@ -332,7 +332,7 @@ struct LockedPlaceModal: View {
 
     private func levelsToGo(_ lvl: Int) -> String {
         let n = lvl - playerLevel
-        return n == 1 ? "One more level to go" : "\(n) more levels to go"
+        return n == 1 ? tr("One more level to go", "Остался один уровень") : tr("\(n) more levels to go", "Осталось уровней: \(n)")
     }
 
     private func close() {

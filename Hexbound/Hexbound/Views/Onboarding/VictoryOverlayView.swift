@@ -58,8 +58,8 @@ struct VictoryOverlayView: View {
                     artRatio: artRatio,
                     header: {
                         RewardCardTitle(
-                            title: "Victory",
-                            subtitle: "Well fought, \(heroName).",
+                            title: tr("Victory", "Победа"),
+                            subtitle: tr("Well fought, \(heroName).", "Хороший бой, \(heroName)."),
                             color: DarkFantasyTheme.gold
                         )
                         .opacity(titleOpacity)
@@ -111,7 +111,7 @@ struct VictoryOverlayView: View {
                 }
 
                 if rewards.leveledUp, let newLevel = rewards.newLevel {
-                    RewardCardRow(icon: "reward-level-up", value: "LEVEL \(newLevel)", label: "reached",
+                    RewardCardRow(icon: "reward-level-up", value: tr("LEVEL \(newLevel)", "УРОВЕНЬ \(newLevel)"), label: "reached",
                                   color: DarkFantasyTheme.toastLevelUp)
                         .opacity(levelUpRowOpacity)
                 }
@@ -120,7 +120,7 @@ struct VictoryOverlayView: View {
                     RewardCardRow(
                         icon: "reward-level-up",
                         value: "+\(rewards.statPointsAwarded)",
-                        label: rewards.statPointsAwarded == 1 ? "Stat Point" : "Stat Points",
+                        label: rewards.statPointsAwarded == 1 ? tr("Stat Point", "Очко характеристик") : tr("Stat Points", "Очки характеристик"),
                         color: DarkFantasyTheme.gold
                     )
                     .opacity(statPointsRowOpacity)
@@ -130,7 +130,7 @@ struct VictoryOverlayView: View {
                     RewardCardRow(
                         icon: "reward-first-win",
                         value: "+\(rewards.passivePointsAwarded)",
-                        label: rewards.passivePointsAwarded == 1 ? "Passive Point" : "Passive Points",
+                        label: rewards.passivePointsAwarded == 1 ? tr("Passive Point", "Очко талантов") : tr("Passive Points", "Очки талантов"),
                         color: DarkFantasyTheme.toastLevelUp
                     )
                     .opacity(passivePointsRowOpacity)
@@ -143,7 +143,7 @@ struct VictoryOverlayView: View {
         Button {
             advance()
         } label: {
-            Text("Continue")
+            Text(tr("Continue", "Дальше"))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)

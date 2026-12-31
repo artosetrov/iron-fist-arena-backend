@@ -204,7 +204,7 @@ struct WorldBookLink: View {
     let volume: Int
     /// Beside a place's name instead of a row of its own.
     var isCompact = false
-    var title = "In the Book"
+    var title = tr("In the Book", "В Книге")
     /// The letters `title` is written in: Russian only where the card it hangs on is.
     var language = GameLanguage.en
     let action: () -> Void
@@ -474,7 +474,7 @@ struct WorldBossRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Boss \(boss.id), \(isKnown ? boss.name : "unknown")")
-                .accessibilityValue(isSlain ? "Beaten" : beaten.contains(boss.id) ? "Beaten before, stands again" : boss.id <= met ? "Next" : "Waits")
+                .accessibilityValue(isSlain ? "Beaten" : beaten.contains(boss.id) ? "Beaten before, stands again" : boss.id <= met ? tr("Next", "Дальше") : tr("Waits", "Ждёт"))
                 .accessibilityAddTraits(boss.id == shown ? .isSelected : [])
             }
         }
@@ -549,7 +549,7 @@ struct WorldDropRow: View {
             }
             if let onAll {
                 Button(action: onAll) {
-                    ForgedTag(text: "Loot & lore", ink: DarkFantasyTheme.goldBright, height: 32)
+                    ForgedTag(text: tr("Loot & lore", "Добыча и история"), ink: DarkFantasyTheme.goldBright, height: 32)
                         .fixedSize()
                         .frame(minHeight: LayoutConstants.touchMin)
                         .contentShape(Rectangle())
@@ -583,8 +583,8 @@ struct WorldDropRow: View {
     }
 
     private var line: String {
-        boss.trophies.isEmpty ? "This boss holds no item of his own"
-                              : "and random gear \(boss.randomGear?.chanceText ?? "")"
+        boss.trophies.isEmpty ? tr("This boss holds no item of his own", "Своей вещи у этого босса нет")
+                              : tr("and random gear \(boss.randomGear?.chanceText ?? "")", "и случайная вещь \(boss.randomGear?.chanceText ?? "")")
     }
 }
 

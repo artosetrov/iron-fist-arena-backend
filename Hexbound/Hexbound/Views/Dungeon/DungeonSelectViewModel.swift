@@ -118,13 +118,13 @@ final class DungeonSelectViewModel {
             let prev = dungeons[idx - 1]
             let prevDefeated = dungeonProgress[prev.id] ?? 0
             if prevDefeated < prev.totalBosses {
-                return .locked(requirement: "Complete \(prev.name) first")
+                return .locked(requirement: tr("Complete \(prev.name) first", "Сначала пройди: \(prev.name.tr)"))
             }
             // Previous dungeon completed → this one is unlocked regardless of level
         } else {
             // First dungeon in the list — use level requirement as gate
             if playerLevel < dungeon.minLevel {
-                return .locked(requirement: "Reach Level \(dungeon.minLevel)")
+                return .locked(requirement: tr("Reach Level \(dungeon.minLevel)", "Дойди до уровня \(dungeon.minLevel)"))
             }
         }
 
@@ -205,7 +205,7 @@ final class DungeonSelectViewModel {
             // The screen has an ErrorStateView that was unreachable because
             // nothing ever assigned errorMessage. Keep any warm data visible
             // and say the refresh failed.
-            errorMessage = "Couldn't load your dungeon progress. Check your connection."
+            errorMessage = tr("Couldn't load your dungeon progress. Check your connection.", "Прогресс подземелий не загрузился. Проверь связь.")
         }
 
     }

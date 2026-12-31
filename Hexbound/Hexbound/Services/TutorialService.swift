@@ -135,7 +135,7 @@ final class TutorialService {
             #if DEBUG
             print("[TutorialService] Resolve error:", error)
             #endif
-            let msg = (error as? APIError)?.errorDescription ?? "Failed to resolve tutorial fight"
+            let msg = (error as? APIError)?.errorDescription ?? tr("Failed to resolve tutorial fight", "Учебный бой не засчитался")
             appState.showToast(msg, type: .error)
             return nil
         }

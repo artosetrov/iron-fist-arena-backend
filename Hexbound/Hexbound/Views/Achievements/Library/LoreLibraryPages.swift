@@ -502,7 +502,7 @@ struct LoreBossSection: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(loot.name)
+                Text(loot.name.tr)
                     .foregroundStyle(DarkFantasyTheme.parchmentInk)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(loot.detail)

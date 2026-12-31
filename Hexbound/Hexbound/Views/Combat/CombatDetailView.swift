@@ -87,13 +87,13 @@ struct CombatDetailView: View {
         }
         .navigationBarHidden(true)
         .forgedDialog(
-            "Forfeit the Battle?",
+            tr("Forfeit the Battle?", "Сдаться?"),
             isPresented: $showForfeitConfirmation,
             medal: .flag,
-            message: "You lose the battle and any rewards it would bring.",
+            message: tr("You lose the battle and any rewards it would bring.", "Проиграешь бой и потеряешь награды за него."),
             actions: [
-                ForgedDialogAction(title: "Forfeit", role: .destructive) { viewModel?.forfeit() },
-                .cancel("Keep Fighting"),
+                ForgedDialogAction(title: tr("Forfeit", "Сдаться"), role: .destructive) { viewModel?.forfeit() },
+                .cancel(tr("Keep Fighting", "Драться дальше")),
             ]
         )
         .onAppear {
@@ -243,7 +243,7 @@ struct CombatDetailView: View {
                     value: animatePulse
                 )
 
-            Text("Preparing Battle")
+            Text(tr("Preparing Battle", "Готовим бой"))
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.goldBright.opacity(0.3), radius: 12)
@@ -336,7 +336,7 @@ struct CombatDetailView: View {
 
         VStack(spacing: LayoutConstants.spaceSM) {
             // YOU / ENEMY label
-            Text(isPlayer ? "YOU" : "ENEMY")
+            Text(isPlayer ? tr("YOU", "ТЫ") : tr("ENEMY", "ВРАГ"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(borderColor)
 
@@ -400,7 +400,7 @@ struct CombatDetailView: View {
             // Level + Class — BUG-28: use displayName (fantasy name) for
             // consistency with onboarding / Arena / Comparison (Assassin /
             // Guardian instead of raw Rogue / Tank).
-            Text("Lv.\(fighter.level) \(fighter.characterClass.displayName)")
+            Text(tr("Lv.\(fighter.level) \(fighter.characterClass.displayName)", "Ур.\(fighter.level) \(fighter.characterClass.displayName)"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
 
@@ -446,7 +446,7 @@ struct CombatDetailView: View {
         HStack(spacing: LayoutConstants.spaceLG) {
             // Attack zone
             VStack(spacing: LayoutConstants.spaceXS) {
-                Text("Attack")
+                Text(tr("Attack", "Атака"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Text(vm.currentAttackZone ?? "—")
@@ -466,7 +466,7 @@ struct CombatDetailView: View {
 
             // Defend zone
             VStack(spacing: LayoutConstants.spaceXS) {
-                Text("Defend")
+                Text(tr("Defend", "Защита"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Text(vm.currentDefendZone ?? "—")
@@ -502,7 +502,7 @@ struct CombatDetailView: View {
     @ViewBuilder
     private func combatLogPanel(_ vm: CombatViewModel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Combat Log")
+            Text(tr("Combat Log", "Ход боя"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.danger)
                 .padding(.bottom, LayoutConstants.spaceSM)
@@ -580,10 +580,10 @@ struct CombatDetailView: View {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         ForgedCogLoader()
                             .tint(DarkFantasyTheme.textOnGold)
-                        Text("Loading...")
+                        Text(tr("Loading...", "Загрузка..."))
                     }
                 } else {
-                    Text("Continue")
+                    Text(tr("Continue", "Дальше"))
                 }
             }
             .buttonStyle(.primary)
@@ -614,7 +614,7 @@ struct CombatDetailView: View {
                 Button {
                     vm.skip()
                 } label: {
-                    Text("Skip")
+                    Text(tr("Skip", "Пропустить"))
                 }
                 .buttonStyle(.combatControl)
                 .accessibilityLabel("Skip battle")

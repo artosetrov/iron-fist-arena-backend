@@ -203,7 +203,7 @@ actor APIClient {
         trace.end(status: (response as? HTTPURLResponse)?.statusCode, bytes: data.count)
 
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw APIError.unknown("Invalid response")
+            throw APIError.unknown(tr("Invalid response", "Сервер ответил непонятно"))
         }
 
         // Handle status codes
@@ -242,10 +242,10 @@ actor APIClient {
             }
             throw APIError.unauthorized
         case 429:
-            let message = extractErrorMessage(from: data) ?? "Too many requests. Please try again later."
+            let message = extractErrorMessage(from: data) ?? tr("Too many requests. Please try again later.", "Слишком много запросов. Попробуй чуть позже.")
             throw APIError.rateLimited(message: message)
         case 400..<500:
-            let message = extractErrorMessage(from: data) ?? "Client error"
+            let message = extractErrorMessage(from: data) ?? tr("Client error", "Ошибка запроса")
             // Attach parsed JSON body (if any) so callers can inspect typed
             // server codes like NO_PLAYABLE_SLOTS without re-parsing.
             let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
@@ -256,10 +256,10 @@ actor APIClient {
                 body: body
             )
         case 500...:
-            let message = extractErrorMessage(from: data) ?? "Server error"
+            let message = extractErrorMessage(from: data) ?? tr("Server error", "Ошибка сервера")
             throw APIError.serverError(statusCode: httpResponse.statusCode, message: message)
         default:
-            throw APIError.unknown("Unexpected status: \(httpResponse.statusCode)")
+            throw APIError.unknown(tr("Unexpected status: \(httpResponse.statusCode)", "Неожиданный ответ сервера: \(httpResponse.statusCode)"))
         }
     }
 

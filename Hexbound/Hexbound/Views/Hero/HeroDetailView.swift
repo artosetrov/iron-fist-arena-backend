@@ -10,10 +10,10 @@ enum HeroTab: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .equipment: "Hero"
-        case .stats: "Status"
-        case .talents: "Talents"
-        case .dice: "Dice"
+        case .equipment: tr("Hero", "Герой")
+        case .stats: tr("Status", "Статус")
+        case .talents: tr("Talents", "Таланты")
+        case .dice: tr("Dice", "Кости")
         }
     }
 }
@@ -24,9 +24,9 @@ enum HeroShelf: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .bag: "Bag"
-        case .chest: "Chest"
-        case .sets: "Sets"
+        case .bag: tr("Bag", "Сумка")
+        case .chest: tr("Chest", "Сундук")
+        case .sets: tr("Sets", "Сеты")
         }
     }
 }
@@ -170,23 +170,23 @@ struct HeroDetailView: View {
         .fullScreenCover(item: $openSet) { SetPageView(set: $0).environment(appState) }
         .fullScreenCover(isPresented: $showsHunts) { SetHuntsView() }
         .forgedDialog(
-            "Save Your Stat Points?",
+            tr("Save Your Stat Points?", "Сохранить очки характеристик?"),
             isPresented: $showUnsavedPoints,
             medal: .scroll,
             message: {
                 let n = characterVM?.pointsSpent ?? 0
-                return "You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool."
+                return tr("You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool.", "Вложено очков: \(n), но не сохранено. Если сбросить, они вернутся в запас.")
             }(),
             actions: [
-                ForgedDialogAction(title: "Save") {
+                ForgedDialogAction(title: tr("Save", "Сохранить")) {
                     characterVM?.saveStats()
                     finishUnsavedExit()
                 },
-                ForgedDialogAction(title: "Discard", role: .destructive) {
+                ForgedDialogAction(title: tr("Discard", "Сбросить"), role: .destructive) {
                     characterVM?.resetChanges()
                     finishUnsavedExit()
                 },
-                .cancel("Keep Editing") {
+                .cancel(tr("Keep Editing", "Править дальше")) {
                     pendingTab = nil
                     pendingLeave = false
                 },
@@ -320,7 +320,7 @@ struct HeroDetailView: View {
         let previousGold = appState.currentCharacter?.gold ?? 0
         appState.currentCharacter?.gold = max(0, previousGold - totalCost)
         if !appState.currencyFlights.repair(bills) {
-            appState.showToast("All gear repaired!", type: .reward)
+            appState.showToast(tr("All gear repaired!", "Все вещи починены!"), type: .reward)
         }
 
         // Fire repair calls in background; the server's balance is set once, after

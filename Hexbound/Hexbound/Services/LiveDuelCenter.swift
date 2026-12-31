@@ -112,10 +112,10 @@ final class LiveDuelCenter {
         HapticManager.heavy()
         guard !appState.mainPath.isEmpty else { return }
         appState.showToast(
-            "\(call.from.characterName) Calls You to a Duel",
-            subtitle: call.isFriendly ? "Friendly duel, live. Nothing at stake." : "Challenge, live. Rating and gold at stake.",
+            tr("\(call.from.characterName) Calls You to a Duel", "\(call.from.characterName) зовёт тебя на дуэль"),
+            subtitle: call.isFriendly ? tr("Friendly duel, live. Nothing at stake.", "Дружеская дуэль, вживую. На кону ничего.") : tr("Challenge, live. Rating and gold at stake.", "Вызов, вживую. На кону рейтинг и золото."),
             type: .info,
-            actionLabel: "Fight"
+            actionLabel: tr("Fight", "В бой")
         ) { [weak self] in
             self?.accept(call, appState: appState)
         }
@@ -135,12 +135,12 @@ final class LiveDuelCenter {
     func accept(_ call: LiveCall, appState: AppState) {
         guard let hero = appState.currentCharacter, fightsOpen == 0 else { return }
         guard !appState.interactiveCombatLocallyDisabled else {
-            appState.showToast("Duels are closed right now", subtitle: "Try again later", type: .info)
+            appState.showToast(tr("Duels are closed right now", "Дуэли сейчас закрыты"), subtitle: tr("Try again later", "Попробуй позже"), type: .info)
             return
         }
         if let end = until[call.id], end < Date() {
             drop(call)
-            appState.showToast("Too late", subtitle: "\(call.from.characterName) did not wait", type: .info)
+            appState.showToast(tr("Too late", "Поздно"), subtitle: tr("\(call.from.characterName) did not wait", "\(call.from.characterName) уже не ждёт"), type: .info)
             return
         }
         drop(call)

@@ -123,14 +123,14 @@ enum ForgeStat {
 
     static func name(_ key: String) -> String {
         switch key {
-        case "str": "Strength"
-        case "agi": "Agility"
-        case "vit": "Vitality"
-        case "end": "Endurance"
-        case "int": "Intellect"
-        case "wis": "Wisdom"
-        case "luk": "Luck"
-        case "cha": "Charisma"
+        case "str": tr("Strength", "Сила")
+        case "agi": tr("Agility", "Ловкость")
+        case "vit": tr("Vitality", "Живучесть")
+        case "end": tr("Endurance", "Стойкость")
+        case "int": tr("Intellect", "Интеллект")
+        case "wis": tr("Wisdom", "Мудрость")
+        case "luk": tr("Luck", "Удача")
+        case "cha": tr("Charisma", "Харизма")
         default: key.uppercased()
         }
     }
@@ -245,7 +245,7 @@ final class OnboardingViewModel {
     var lookLabel: String {
         let count = availableSkins.count
         guard count > 1 else { return "" }
-        return "Look \(avatarIndex + 1) of \(count)"
+        return tr("Look \(avatarIndex + 1) of \(count)", "Облик \(avatarIndex + 1) из \(count)")
     }
 
     func fetchSkins() {
@@ -320,11 +320,11 @@ final class OnboardingViewModel {
         let row = options.preview?[origin.rawValue]
         if let heroClass = countedClass {
             return ForgeSheet(title: "\(origin.displayName) \(heroClass.displayName)",
-                              note: "Level 1, before any gear",
+                              note: tr("Level 1, before any gear", "Уровень 1, без вещей"),
                               vitals: row?[heroClass.rawValue], stats: stats)
         }
         return ForgeSheet(title: "\(selectedGender.displayName) \(origin.displayName)",
-                          note: "Strike comes with the class",
+                          note: tr("Strike comes with the class", "Удар даёт класс"),
                           vitals: row?[CreationOptions.noClass], stats: stats)
     }
 
@@ -359,17 +359,17 @@ final class OnboardingViewModel {
 
     var stageTitle: String {
         switch step {
-        case 0: return (selectedOrigin?.displayName ?? "Hero").uppercased()
-        case 1: return (selectedClass?.displayName ?? "Hero").uppercased()
+        case 0: return (selectedOrigin?.displayName ?? tr("Hero", "Герой")).uppercased()
+        case 1: return (selectedClass?.displayName ?? tr("Hero", "Герой")).uppercased()
         default:
             let trimmed = characterName.trimmingCharacters(in: .whitespaces)
-            return trimmed.isEmpty ? (selectedClass?.displayName ?? "Hero").uppercased() : trimmed.uppercased()
+            return trimmed.isEmpty ? (selectedClass?.displayName ?? tr("Hero", "Герой")).uppercased() : trimmed.uppercased()
         }
     }
 
     var displayName: String {
         let trimmed = characterName.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? "HERO" : trimmed.uppercased()
+        return trimmed.isEmpty ? tr("HERO", "ГЕРОЙ") : trimmed.uppercased()
     }
 
     // MARK: - Validation
@@ -548,7 +548,7 @@ final class OnboardingViewModel {
     }
 
     func generateRandomName() {
-        let prefix = namePrefixes.randomElement() ?? "Iron"
+        let prefix = namePrefixes.randomElement() ?? tr("Iron", "Железо")
         let suffix = nameSuffixes.randomElement() ?? "fist"
         characterName = prefix + suffix
     }
@@ -561,7 +561,7 @@ final class OnboardingViewModel {
         guard let charClass = selectedClass,
               let origin = selectedOrigin,
               let skinKey = selectedSkinKey else {
-            errorMessage = "Please complete all steps"
+            errorMessage = tr("Please complete all steps", "Пройди все шаги")
             return
         }
 
@@ -591,7 +591,7 @@ final class OnboardingViewModel {
             if let apiError = error as? APIError {
                 errorMessage = apiError.localizedDescription
             } else {
-                errorMessage = "Failed to create character"
+                errorMessage = tr("Failed to create character", "Героя создать не удалось")
             }
             SFXManager.shared.play(.uiError)
             withAnimation(MotionConstants.smooth) { phase = .editing }

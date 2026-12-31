@@ -190,10 +190,10 @@ struct DiceTable3DView: View {
         let scale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
             if let p = overlay.labelPoints[.yourStrike] {
-                DiceLaneLabel(text: "Attack").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: tr("Attack", "Атака")).scaleEffect(scale).position(p)
             }
             if let p = overlay.labelPoints[.yourGuard] {
-                DiceLaneLabel(text: "Guard").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: tr("Guard", "Защита")).scaleEffect(scale).position(p)
             }
 
             laneArrow(up: true, verdict: overlay.labelPoints[.chipMine], scale: scale, overlay: overlay)
@@ -305,20 +305,20 @@ struct DiceTable3DView: View {
     private func statusTags(_ m: DiceMatchView?) -> [StatusTag] {
         guard let m else { return [] }
         var tags: [StatusTag] = []
-        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
-        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "Stunned", color: DarkFantasyTheme.gold)) }
-        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
-        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: tr("Frozen", "Заморожен"), color: DarkFantasyTheme.cyan)) }
+        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: tr("Stunned", "Оглушён"), color: DarkFantasyTheme.gold)) }
+        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: tr("Frozen", "Заморожен"), color: DarkFantasyTheme.cyan)) }
+        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: tr("Stunned", "Оглушён"), color: DarkFantasyTheme.gold)) }
         // A broken guard needs no tag: the goblin hangs on that die.
         return tags
     }
 
     private var accessibilitySummary: String {
         guard let s = vm.shown, scene.overlay.labelsVisible else {
-            return scene.overlay.awaitingThrow ? "Dice table. Your dice are ready to throw." : "Dice table."
+            return scene.overlay.awaitingThrow ? tr("Dice table. Your dice are ready to throw.", "Стол для костей. Кости готовы к броску.") : tr("Dice table.", "Стол для костей.")
         }
-        return "Your strike \(DiceZone.of(face: s.p.a).label) against their guard \(DiceZone.of(face: s.o.d).label). "
-            + "Their strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label)."
+        return tr("Your strike \(DiceZone.of(face: s.p.a).label) against their guard \(DiceZone.of(face: s.o.d).label). ", "Твой удар: \(DiceZone.of(face: s.p.a).label), его защита: \(DiceZone.of(face: s.o.d).label). ")
+            + tr("Their strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label).", "Его удар: \(DiceZone.of(face: s.o.a).label), твоя защита: \(DiceZone.of(face: s.p.d).label).")
     }
 }
 

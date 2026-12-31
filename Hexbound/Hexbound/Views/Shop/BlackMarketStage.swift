@@ -43,7 +43,7 @@ struct BlackMarketStage: View {
                     lantern(geo.size, time, drift)
                     crate(geo.size, time, drift, now: timeline.date)
                     keeper(geo.size, time, drift)
-                    KeeperSignboard(style: .blackMarket, title: "Black Market", tagline: "No questions · No refunds",
+                    KeeperSignboard(style: .blackMarket, title: "Black Market", tagline: tr("No questions · No refunds", "Без вопросов · Без возврата"),
                                     width: min(206, geo.size.width * 0.54), isSwinging: isMoving)
                         .padding(.leading, LayoutConstants.screenPadding)
                         .allowsHitTesting(false)

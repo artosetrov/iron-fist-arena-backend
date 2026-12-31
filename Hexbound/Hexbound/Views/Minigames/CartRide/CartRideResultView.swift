@@ -99,14 +99,14 @@ struct CartRideResultView: View {
     }
 
     private var title: String {
-        guard hasLoot else { return "Empty Cart" }
-        if report.tipped { return "She Tipped!" }
-        return report.depth == CartTuning.depthCount ? "Bottom of the Mine!" : "Hauled Up"
+        guard hasLoot else { return tr("Empty Cart", "Пустая вагонетка") }
+        if report.tipped { return tr("She Tipped!", "Перевернулась!") }
+        return report.depth == CartTuning.depthCount ? tr("Bottom of the Mine!", "Дно шахты!") : tr("Hauled Up", "Подняли")
     }
 
     private var subtitle: String {
-        guard hasLoot else { return "Even the rat expected more" }
-        return report.tipped ? "\(tipKeepPercent)% of the load is yours" : CartRideStage.names[report.depth - 1]
+        guard hasLoot else { return tr("Even the rat expected more", "Даже крыса ждала большего") }
+        return report.tipped ? tr("\(tipKeepPercent)% of the load is yours", "\(tipKeepPercent)% груза твои") : CartRideStage.names[report.depth - 1]
     }
 
     private var hero: Character? { appState?.currentCharacter }
@@ -120,9 +120,9 @@ struct CartRideResultView: View {
                 RewardCell.Item(kind: .gems, amount: gems, total: payout?.gems ?? hero.map { ($0.gems ?? 0) + gems }),
             ])
             VStack(spacing: LayoutConstants.spaceXS) {
-                row("Pieces loaded", "\(pieces)")
-                if boulders > 0 { row("Boulders smashed", "\(boulders)") }
-                row(paid > bestBefore ? "New best!" : "Best ride", "\(max(paid, bestBefore))")
+                row(tr("Pieces loaded", "Погружено кусков"), "\(pieces)")
+                if boulders > 0 { row(tr("Boulders smashed", "Разбито валунов"), "\(boulders)") }
+                row(paid > bestBefore ? tr("New best!", "Новый рекорд!") : tr("Best ride", "Лучший заезд"), "\(max(paid, bestBefore))")
             }
             .padding(.horizontal, LayoutConstants.spaceSM)
         }
@@ -150,10 +150,10 @@ struct CartRideResultView: View {
                     .foregroundStyle(DarkFantasyTheme.textDanger)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Button { Task { await settle() } } label: { Text("Try Again").frame(maxWidth: .infinity) }
+                Button { Task { await settle() } } label: { Text(tr("Try Again", "Ещё раз")).frame(maxWidth: .infinity) }
                     .buttonStyle(.primary)
                     .disabled(isSettling)
-                Button("Leave Without It", action: onClose)
+                Button(tr("Leave Without It", "Уйти без него"), action: onClose)
                     .buttonStyle(.ghost)
             }
         } else {
@@ -169,7 +169,7 @@ struct CartRideResultView: View {
                     if payout == nil {
                         ForgedCogLoader()
                     } else {
-                        Text(payout?.chest != nil ? "Open the Chest" : hasLoot ? "Collect" : "Back to the Mine")
+                        Text(payout?.chest != nil ? tr("Open the Chest", "Открыть сундук") : hasLoot ? tr("Collect", "Забрать") : tr("Back to the Mine", "Назад в шахту"))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -189,7 +189,7 @@ struct CartRideResultView: View {
         } catch is CancellationError {
             return
         } catch {
-            problem = (error as? APIError)?.userMessage ?? "The connection dropped. Your loot is still in the cart."
+            problem = (error as? APIError)?.userMessage ?? tr("The connection dropped. Your loot is still in the cart.", "Связь пропала. Добыча всё ещё в вагонетке.")
         }
     }
 }

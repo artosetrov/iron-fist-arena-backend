@@ -28,7 +28,7 @@ struct LivingPage: View {
                     .interpolation(.high)
                     .dualShadow(glowColor: .clear, depth: .modal)
             }
-            Button("Fold it away", action: onClose)
+            Button(tr("Fold it away", "Свернуть"), action: onClose)
                 .buttonStyle(.primary)
                 .frame(maxWidth: 340)
         }

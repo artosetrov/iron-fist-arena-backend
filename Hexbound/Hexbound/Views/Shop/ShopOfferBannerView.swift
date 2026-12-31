@@ -17,7 +17,7 @@ struct ShopOfferBannerView: View {
             HStack(spacing: LayoutConstants.spaceXS) {
                 GameGlyph("flame")
                     .font(DarkFantasyTheme.body)
-                Text("Special Offers")
+                Text(tr("Special Offers", "Особые предложения"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Spacer()
@@ -65,8 +65,8 @@ private struct OfferCard: View {
     private var isFree: Bool { offer.salePrice == 0 }
 
     private var ctaLabel: String {
-        if !offer.canPurchase { return "Claimed" }
-        return isFree ? "Claim" : "Buy"
+        if !offer.canPurchase { return tr("Claimed", "Забрано") }
+        return isFree ? tr("Claim", "Забрать") : tr("Buy", "Купить")
     }
 
     private var accent: Color {
@@ -158,7 +158,7 @@ private struct OfferCard: View {
                         .strikethrough(true, color: DarkFantasyTheme.danger)
                 }
                 if isFree {
-                    Text("Free")
+                    Text(tr("Free", "Бесплатно"))
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .shadow(color: DarkFantasyTheme.gold.opacity(0.5), radius: 6)

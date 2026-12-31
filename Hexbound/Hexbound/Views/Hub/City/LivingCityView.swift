@@ -277,7 +277,7 @@ struct LivingCityView: View {
                 name: building.label.capitalized,
                 art: SealedArt.name(for: building.imageName) ?? building.imageName,
                 requiredLevel: level,
-                condition: level == nil ? "Not available yet" : nil,
+                condition: level == nil ? tr("Not available yet", "Пока недоступно") : nil,
                 description: PlaceLore.building(id)
             )
             return
@@ -484,12 +484,12 @@ struct LivingCityView: View {
             return CitySign(
                 id: building.id, label: building.label, hook: hook, body: body,
                 badge: locked ? .none : (badges[building.id] ?? .none),
-                lockedLine: locked ? (level.map { "LV \($0)" } ?? "Soon") : nil,
+                lockedLine: locked ? (level.map { tr("LV \($0)", "УР \($0)") } ?? tr("Soon", "Скоро")) : nil,
                 hasQuest: !locked && quests.contains(building.id)
             )
         }
         // The way out is never closed; a quest may wait beyond it.
-        let gate = CitySign(id: CityMap.gateID, label: "Adventures", hook: CityMap.gateSign, body: CityMap.gateBody,
+        let gate = CitySign(id: CityMap.gateID, label: tr("Adventures", "Приключения"), hook: CityMap.gateSign, body: CityMap.gateBody,
                             badge: .none, lockedLine: nil, hasQuest: goals.contains { $0.building == nil })
         return places + [gate]
     }
@@ -712,14 +712,14 @@ private struct CitySigns: View {
     private func label(of sign: CitySign) -> String {
         var parts = [sign.label]
         if let line = sign.lockedLine {
-            parts.append(line == "Soon" ? "not open yet" : "opens at level \(line.dropFirst(3))")
+            parts.append(line == tr("Soon", "Скоро") ? tr("not open yet", "пока закрыто") : tr("opens at level \(line.dropFirst(3))", "откроется на уровне \(line.dropFirst(3))"))
         }
-        if sign.hasQuest { parts.append("quest here") }
+        if sign.hasQuest { parts.append(tr("quest here", "здесь задание")) }
         if sign.badge.shouldShow {
             if let free = HubSignTag.freeCount(sign.badge.text) {
-                parts.append("\(free) free \(free == 1 ? "fight" : "fights")")
+                parts.append(tr("\(free) free \(free == 1 ? "fight" : "fights")", "бесплатных боёв: \(free)"))
             } else {
-                parts.append(sign.badge.text == "READY" ? "ready to collect" : "\(sign.badge.text) waiting")
+                parts.append(sign.badge.text == "READY" ? tr("ready to collect", "можно забрать") : tr("\(sign.badge.text) waiting", "ждёт: \(sign.badge.text)"))
             }
         }
         return parts.joined(separator: ", ")

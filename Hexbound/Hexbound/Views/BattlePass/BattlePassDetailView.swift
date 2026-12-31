@@ -57,14 +57,14 @@ struct BattlePassDetailView: View {
 
                             // Free Rewards
                             rewardTrackSection(
-                                title: "Free Rewards",
+                                title: tr("Free Rewards", "Бесплатные награды"),
                                 rewards: vm.freeRewards,
                                 vm: vm
                             )
 
                             // Premium Rewards
                             rewardTrackSection(
-                                title: "Premium Rewards",
+                                title: tr("Premium Rewards", "Премиум-награды"),
                                 rewards: vm.premiumRewards,
                                 vm: vm
                             )
@@ -73,7 +73,7 @@ struct BattlePassDetailView: View {
                         .padding(.vertical, LayoutConstants.spaceSM)
                     }
                 } else {
-                    EmptyStateView.generic(title: "No Battle Pass", message: "The battle pass isn't available right now. Check back later!")
+                    EmptyStateView.generic(title: tr("No Battle Pass", "Сезона нет"), message: tr("The battle pass isn't available right now. Check back later!", "Сезон сейчас не идёт. Загляни позже!"))
                 }
                 }
                 .transaction { $0.animation = nil }
@@ -91,14 +91,14 @@ struct BattlePassDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Battle Pass")
+                Text(tr("Battle Pass", "Сезон"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
         }
         .contextualHint(bpHint)
         .forgedDialog(
-            "Open Premium Rewards?",
+            tr("Open Premium Rewards?", "Открыть премиум-награды?"),
             isPresented: $asksPremium,
             medal: .key,
             message: premiumMessage,
@@ -123,7 +123,7 @@ struct BattlePassDetailView: View {
     // MARK: - Header + XP (combined ornamental panel)
 
     private static func seasonEnd(_ days: Int) -> String {
-        days == 0 ? "Ends today" : days == 1 ? "Ends tomorrow" : "Ends in \(days) days"
+        days == 0 ? tr("Ends today", "Кончается сегодня") : days == 1 ? tr("Ends tomorrow", "Кончается завтра") : tr("Ends in \(days) days", "Кончается через \(days) \(ruPlural(days, "день", "дня", "дней"))")
     }
 
     @ViewBuilder
@@ -144,12 +144,12 @@ struct BattlePassDetailView: View {
 
             // Level + XP text
             HStack {
-                Text("Level \(vm.currentLevel)")
+                Text(tr("Level \(vm.currentLevel)", "Уровень \(vm.currentLevel)"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .accessibilityLabel("Battle Pass level \(vm.currentLevel)")
                 Spacer()
-                Text("\(vm.currentXp) / \(vm.xpToNext) XP")
+                Text(tr("\(vm.currentXp) / \(vm.xpToNext) XP", "\(vm.currentXp) / \(vm.xpToNext) опыта"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .accessibilityLabel("Experience: \(vm.currentXp) of \(vm.xpToNext)")
@@ -178,11 +178,11 @@ struct BattlePassDetailView: View {
 
     private var premiumMessage: String {
         let price = gemsShort > 0
-            ? "It costs \(premiumCost) gems, you are \(gemsShort) short."
-            : "\(premiumCost) gems open the premium row until this season ends."
+            ? tr("It costs \(premiumCost) gems, you are \(gemsShort) short.", "Стоит \(premiumCost) камней, не хватает \(gemsShort).")
+            : tr("\(premiumCost) gems open the premium row until this season ends.", "За \(premiumCost) камней премиум-ряд открыт до конца сезона.")
         guard let vm, !vm.waitingPremium.isEmpty else { return price }
         let worth = vm.waitingPremiumWorth.replacingOccurrences(of: " · ", with: ", ")
-        return price + " Your levels have already put aside \(worth)."
+        return price + tr(" Your levels have already put aside \(worth).", " Твои уровни уже отложили: \(worth).")
     }
 
     /// What the levels already passed have put aside on the premium row.
@@ -191,7 +191,7 @@ struct BattlePassDetailView: View {
         let count = vm.waitingPremium.count
         if count > 0 {
             VStack(spacing: LayoutConstants.space2XS) {
-                Text(count == 1 ? "1 reward already waits for you" : "\(count) rewards already wait for you")
+                Text(count == 1 ? tr("1 reward already waits for you", "1 награда уже ждёт тебя") : tr("\(count) rewards already wait for you", "Наград уже ждёт: \(count)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                 Text(vm.waitingPremiumWorth)
@@ -207,14 +207,14 @@ struct BattlePassDetailView: View {
     private var premiumActions: [ForgedDialogAction] {
         if gemsShort > 0 {
             return [
-                ForgedDialogAction(title: "To the Gems") {
+                ForgedDialogAction(title: tr("To the Gems", "К камням")) {
                     appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 1))
                 },
                 .cancel(),
             ]
         }
         return [
-            ForgedDialogAction(title: "Open — \(premiumCost) Gems") { vm?.buyPremium() },
+            ForgedDialogAction(title: tr("Open — \(premiumCost) Gems", "Открыть — \(premiumCost) камней")) { vm?.buyPremium() },
             .cancel(),
         ]
     }
@@ -227,7 +227,7 @@ struct BattlePassDetailView: View {
             asksPremium = true
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Open Premium Rewards")
+                Text(tr("Open Premium Rewards", "Открыть премиум-награды"))
                 if let cost = vm.data?.premiumCostGems {
                     Image("icon-gems")
                         .resizable()

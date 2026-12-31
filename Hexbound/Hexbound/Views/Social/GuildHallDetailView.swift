@@ -43,7 +43,7 @@ struct GuildHallDetailView: View {
                         Spacer()
                         HexPulseLoader(.compact)
                             .tint(DarkFantasyTheme.gold)
-                        Text("Opening conversation...")
+                        Text(tr("Opening conversation...", "Открываем разговор..."))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                             .padding(.top, LayoutConstants.spaceSM)
@@ -161,7 +161,7 @@ struct GuildHallDetailView: View {
         let tabs = GuildHallViewModel.Tab.allCases
         return GuildBannerTabs(
             items: tabs.enumerated().map { index, tab in
-                GuildBannerTabs.Item(id: index, title: tab.rawValue, emblem: tab.emblem, badge: vm.badgeCount(for: tab))
+                GuildBannerTabs.Item(id: index, title: tab.rawValue.tr, emblem: tab.emblem, badge: vm.badgeCount(for: tab))
             },
             selectedIndex: Binding(
                 get: { tabs.firstIndex(of: vm.selectedTab) ?? 0 },

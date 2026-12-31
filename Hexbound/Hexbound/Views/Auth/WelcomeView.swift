@@ -21,8 +21,8 @@ enum BootStage: Equatable {
     /// line of the stage before it (see `TitleBootLoader`).
     var label: String {
         switch self {
-        case .openingGate, .ready: return "Opening the gate"
-        case .summoningHero: return "Summoning your hero"
+        case .openingGate, .ready: return tr("Opening the gate", "Открываю ворота")
+        case .summoningHero: return tr("Summoning your hero", "Зову твоего героя")
         }
     }
 }
@@ -245,7 +245,7 @@ struct WelcomeView: View {
     /// One tap and in the game: a guest, new or this phone's own. An account's hero
     /// waits for his player to sign in.
     private var playButton: some View {
-        Button(model.wait == .play ? "Opening the gate" : last == nil ? "Play" : "Continue") {
+        Button(model.wait == .play ? tr("Opening the gate", "Открываю ворота") : last == nil ? tr("Play", "Играть") : tr("Continue", "Продолжить")) {
             SFXManager.shared.play(.uiConfirm)
             if let last, !last.isGuest {
                 model.open(.ways)
@@ -262,10 +262,10 @@ struct WelcomeView: View {
     @ViewBuilder
     private var otherButton: some View {
         if let last, !last.isGuest {
-            Button("Play as someone else") { Task { await model.play() } }
+            Button(tr("Play as someone else", "Играть за другого")) { Task { await model.play() } }
                 .buttonStyle(.ghost)
         } else {
-            Button("I already have a hero") { model.open(.ways) }
+            Button(tr("I already have a hero", "У меня уже есть герой")) { model.open(.ways) }
                 .buttonStyle(.ghost)
         }
     }
@@ -275,7 +275,7 @@ struct WelcomeView: View {
     /// `LocalizedStringKey` renders the markdown links.
     private var legalNotice: some View {
         Text(LocalizedStringKey(
-            "By playing you accept the [Terms](\(AppConstants.termsURL)) and the [Privacy Policy](\(AppConstants.privacyURL))."
+            tr("By playing you accept the [Terms](\(AppConstants.termsURL)) and the [Privacy Policy](\(AppConstants.privacyURL)).", "Играя, ты принимаешь [Условия](\(AppConstants.termsURL)) и [Политику конфиденциальности](\(AppConstants.privacyURL)).")
         ))
         .font(DarkFantasyTheme.body)
         .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -342,7 +342,7 @@ private struct LastHeroPlate: View {
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .minimumScaleFactor(0.7)
                     .inkLine(21 * DarkFantasyTheme.displayCapHeight)
-                Text("Level \(hero.level) · \(hero.kind)")
+                Text(tr("Level \(hero.level) · \(hero.kind)", "Уровень \(hero.level) · \(hero.kind)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .minimumScaleFactor(0.8)

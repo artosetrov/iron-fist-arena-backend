@@ -102,7 +102,7 @@ struct HudCommonCircles: View {
 
     var body: some View {
         HudCircle(
-            icon: "hud-circle-tribute", label: "Daily Tribute",
+            icon: "hud-circle-tribute", label: tr("Daily Tribute", "Ежедневная дань"),
             count: appState.dailyLoginCanClaim ? 1 : 0
         ) {
             tap()
@@ -117,7 +117,7 @@ struct HudCommonCircles: View {
         // sheet of the quest book on its table. One number for both: rewards to take and pages
         // not read. With a reward waiting the book opens at that sheet at once.
         HudCircle(
-            icon: "lore-book", label: "Library",
+            icon: "lore-book", label: tr("Library", "Библиотека"),
             count: appState.dayRewards + LibraryNews.shared.pages,
             iconSide: LayoutConstants.hudCircleBook
         ) {
@@ -133,12 +133,12 @@ struct HudCommonCircles: View {
         }
         .onChange(of: StoryStore.shared.story(of: hero)) { LibraryNews.shared.count(for: hero) }
 
-        HudCircle(icon: "hud-circle-letters", label: "Letters", count: appState.unreadMailCount) {
+        HudCircle(icon: "hud-circle-letters", label: tr("Letters", "Письма"), count: appState.unreadMailCount) {
             tap()
             appState.mainPath.append(AppRoute.inbox)
         }
 
-        HudCircle(icon: "icon-settings", label: "Settings") {
+        HudCircle(icon: "icon-settings", label: tr("Settings", "Настройки")) {
             tap()
             appState.mainPath.append(AppRoute.settings)
         }

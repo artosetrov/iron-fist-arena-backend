@@ -386,11 +386,11 @@ struct UnavailableRouteView: View {
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .modifier(BounceEffectModifier())
                 
-                Text("Unavailable")
+                Text(tr("Unavailable", "Недоступно"))
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.gold)
 
-                Text("This screen isn't available right now.")
+                Text(tr("This screen isn't available right now.", "Этот экран сейчас недоступен."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)

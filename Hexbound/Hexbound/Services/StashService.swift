@@ -151,11 +151,11 @@ final class StashService {
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to deposit item", type: .error)
+                appState.showToast(tr("Failed to deposit item", "Не удалось положить вещь"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("Failed to deposit item", type: .error)
+            appState.showToast(tr("Failed to deposit item", "Не удалось положить вещь"), type: .error)
             return false
         }
     }
@@ -173,11 +173,11 @@ final class StashService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("The chest was not bought", subtitle: "Check your connection and try again", type: .error)
+                appState.showToast(tr("The chest was not bought", "Сундук не куплен"), subtitle: tr("Check your connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("The chest was not bought", subtitle: "Check your connection and try again", type: .error)
+            appState.showToast(tr("The chest was not bought", "Сундук не куплен"), subtitle: tr("Check your connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -205,11 +205,11 @@ final class StashService {
             case .clientError(_, let message, _):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Failed to withdraw item", type: .error)
+                appState.showToast(tr("Failed to withdraw item", "Не удалось достать вещь"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("Failed to withdraw item", type: .error)
+            appState.showToast(tr("Failed to withdraw item", "Не удалось достать вещь"), type: .error)
             return false
         }
     }

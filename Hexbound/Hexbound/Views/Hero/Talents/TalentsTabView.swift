@@ -61,15 +61,15 @@ struct TalentsTabView: View {
             onForged()
         }
         .forgedDialog(
-            "Reset All Talents?",
+            tr("Reset All Talents?", "Сбросить все таланты?"),
             isPresented: $vm.showRespecConfirm,
             medal: .scroll,
             message: vm.respecIsFree
-                ? "Every point comes back and your runes come off the dice. This reset is free; the next free one comes in a week."
-                : "Every point comes back and your runes come off the dice. Costs \(vm.respecGemCost) gems.",
+                ? tr("Every point comes back and your runes come off the dice. This reset is free; the next free one comes in a week.", "Все очки вернутся, руны снимутся с костей. Этот сброс бесплатный; следующий бесплатный будет через неделю.")
+                : tr("Every point comes back and your runes come off the dice. Costs \(vm.respecGemCost) gems.", "Все очки вернутся, руны снимутся с костей. Стоит \(vm.respecGemCost) камней."),
             actions: [
                 ForgedDialogAction(
-                    title: vm.respecIsFree ? "Reset — Free" : "Reset — \(vm.respecGemCost) Gems",
+                    title: vm.respecIsFree ? tr("Reset — Free", "Сброс — бесплатно") : tr("Reset — \(vm.respecGemCost) Gems", "Сброс — \(vm.respecGemCost) камней"),
                     role: .destructive
                 ) { vm.respec() },
                 .cancel(),
@@ -93,7 +93,7 @@ struct TalentsTabView: View {
             if let layout {
                 tree(layout: layout, size: size, bottomInset: bottomInset)
             } else if vm.isLoading || vm.nodes.isEmpty && vm.errorMessage == nil {
-                HexPulseLoader(.standard, message: "Reading the talents")
+                HexPulseLoader(.standard, message: tr("Reading the talents", "Читаем таланты"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 loadFailed
@@ -195,10 +195,10 @@ struct TalentsTabView: View {
 
     private var loadFailed: some View {
         VStack(spacing: LayoutConstants.spaceMS) {
-            Text(vm.errorMessage ?? "Couldn't load your talents")
+            Text(vm.errorMessage ?? tr("Couldn't load your talents", "Таланты не загрузились"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
-            Button("Retry") { Task { await vm.load() } }
+            Button(tr("Retry", "Ещё раз")) { Task { await vm.load() } }
                 .buttonStyle(.compactPrimary)
                 .frame(minHeight: 44)
         }
@@ -290,10 +290,10 @@ struct TalentsTabView: View {
         let count = vm.pendingRanks.count
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             HStack(alignment: .center) {
-                ForgedTag(text: "\(count) \(count == 1 ? "Change" : "Changes") Staged",
+                ForgedTag(text: tr("\(count) \(count == 1 ? "Change" : "Changes") Staged", "В наброске изменений: \(count)"),
                           ink: DarkFantasyTheme.talentStaged, dot: DarkFantasyTheme.talentStaged)
                 Spacer()
-                Text("\(vm.pointsAvailableAfterPending) SP left")
+                Text(tr("\(vm.pointsAvailableAfterPending) SP left", "Осталось \(vm.pointsAvailableAfterPending) оч."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.talentMuted)
             }
@@ -304,11 +304,11 @@ struct TalentsTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: LayoutConstants.spaceSM + 2) {
-                Button("Undo") { vm.resetPending() }
+                Button(tr("Undo", "Вернуть")) { vm.resetPending() }
                     .buttonStyle(.ghost)
                     .frame(width: 110)
                     .disabled(vm.isMutating)
-                Button("Apply · \(vm.pendingCost) SP") { vm.commitPending() }
+                Button(tr("Apply · \(vm.pendingCost) SP", "Применить · \(vm.pendingCost) оч.")) { vm.commitPending() }
                     .buttonStyle(.primary)
                     .buttonLoading(vm.isMutating)
             }
@@ -331,7 +331,7 @@ struct TalentsTabView: View {
 
     private func forgedToast(_ moment: TalentForgedMoment) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("Talents Forged")
+            Text(tr("Talents Forged", "Таланты выкованы"))
                 .font(DarkFantasyTheme.talentToastTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             if !moment.summary.isEmpty {
