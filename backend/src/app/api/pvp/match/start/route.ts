@@ -50,6 +50,7 @@ import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import { track as trackAnalytics } from '@/lib/analytics'
 import { FIGHT_SKIP_FLAG, skipIsOffered } from '@/lib/game/fight-skip'
+import { FIGHT_SKIP_FLAG, autoWinChance, skipIsOffered } from '@/lib/game/fight-skip'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
@@ -686,6 +687,8 @@ export async function POST(req: NextRequest) {
     // What Grotmund poured (tavern-drinks.ts): bosses and beasts only, spent below with the fight.
     const drink = await drinkForFight(prisma, attacker.id, opponentType, defenderStats.name)
     if (drink) pourDrink(diceState, DRINK_EFFECTS[drink])
+    // Before the first throw, with the drink already poured: what AUTO makes of this fight.
+    if (diceState.skip) diceState.skip.chance = autoWinChance(matchId, diceState)
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView

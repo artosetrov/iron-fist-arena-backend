@@ -158,7 +158,7 @@ export interface DiceState {
   /** Dungeon boss fights only: one potion a fight, the price fixed at the start. */
   focusPotion?: { price: number; used: boolean } | null
   /** The rest of the fight may be thrown at once for this many gems (fight-skip.ts); the price is fixed at the start. */
-  skip?: { gems: number }
+  skip?: { gems: number; chance?: number }
   /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
   courage?: { hero_blow: number; foe_blow: number }
   /** Grotmund's drink; `scar`: where the foe wounded first, once it has. */
@@ -1051,6 +1051,8 @@ export function publicView(s: DiceState, seat: SideId = 'p') {
       act_with_resolve: true,
       // /pvp/dice/skip: gems for the rest of the fight at once; null = not offered here.
       skip_gems: s.skip && !s.live && !s.finished ? s.skip.gems : null,
+      // How often AUTO won this fight from its first throw, 0–100: the buyer is told before he pays.
+      skip_chance: s.skip && !s.live && !s.finished ? s.skip.chance ?? null : null,
       // HP fraction at which a boss starts rolling a second attack die — the
       // client marks it on the boss HP bar (display only).
       boss_phase2_hp: s.cfg.BOSS_PHASE2_HP,

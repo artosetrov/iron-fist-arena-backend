@@ -43,7 +43,7 @@ import { POST } from '@/app/api/pvp/dice/skip/route'
 import { DEFAULT_DICE_CONFIG, createDiceState, publicView, resolveRound, rollRound, type DiceState } from '@/lib/game/dice'
 import { createSeededRng } from '@/lib/game/combat'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
-import { autopilot, fightToTheEnd, skipIsOffered } from '@/lib/game/fight-skip'
+import { autoWinChance, autopilot, fightToTheEnd, skipIsOffered } from '@/lib/game/fight-skip'
 import { applyAction } from '@/lib/game/dice'
 
 function freshState(skip: number | null = 15): DiceState {
@@ -159,6 +159,27 @@ describe('where a skip is sold', () => {
   it('the fight tells the app its price', () => {
     expect(publicView(freshState()).rules.skip_gems).toBe(15)
     expect(publicView(freshState(null)).rules.skip_gems).toBeNull()
+  })
+})
+
+describe('the chance the buyer is told', () => {
+  const side = (hp: number, hit: number) => ({ id: 'x', name: 'X', maxHp: hp, hit, agi: 20 })
+  const fresh = (mine: [number, number], his: [number, number]) =>
+    createDiceState({ ...side(...mine), id: 'p' }, { ...side(...his), id: 'o' }, DEFAULT_DICE_CONFIG)
+  it('is high against a weakling, low against a giant, and leaves the fight untouched', () => {
+    const easy = fresh([900, 90], [300, 30])
+    const before = JSON.stringify(easy)
+    expect(autoWinChance('m', easy)).toBeGreaterThan(90)
+    expect(JSON.stringify(easy)).toBe(before)
+    expect(autoWinChance('m', fresh([300, 30], [900, 90]))).toBeLessThan(10)
+  })
+  it('is the same number for the same fight, and goes to the app with the price', () => {
+    const state = fresh([600, 60], [600, 55])
+    const chance = autoWinChance('m', state)
+    expect(autoWinChance('m', state)).toBe(chance)
+    state.skip = { gems: 15, chance }
+    rollRound(state, createSeededRng(deriveCombatSeed('m', 1, 'roll')))
+    expect(publicView(state).rules).toMatchObject({ skip_gems: 15, skip_chance: chance })
   })
 })
 

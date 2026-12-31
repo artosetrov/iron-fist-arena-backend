@@ -13,7 +13,7 @@
 import { createSeededRng } from './combat'
 import { deriveCombatSeed } from './combat-seed'
 import {
-  applyAction, previewStrike, resolveRound, validateAction,
+  applyAction, previewStrike, resolveRound, rollRound, validateAction,
   type DiceAction, type DiceEvent, type DiceRoll, type DiceState,
 } from './dice'
 import { storedDiceRound, type DiceStoredRound } from './dice-record'
@@ -39,6 +39,25 @@ export function autopilot(s: DiceState): DiceAction | null {
   const guard: DiceAction = { type: 'reroll', die: 'd' }
   if (previewStrike(s, 'o').out === 'crit' && validateAction(s, 'p', guard) === null) return guard
   return null
+}
+
+/** Fights thrown to tell the buyer his chances: enough for a steady whole percent, a few tens of milliseconds. */
+const CHANCE_FIGHTS = 200
+
+/**
+ * How often AUTO wins this fight from its first throw, as a whole percent.
+ * Other dice than the match's own: an honest estimate, not a look at the answer.
+ */
+export function autoWinChance(matchId: string, s: DiceState, fights = CHANCE_FIGHTS): number {
+  let won = 0
+  for (let i = 0; i < fights; i++) {
+    const trial: DiceState = structuredClone(s)
+    const id = `${matchId}:odds:${i}`
+    rollRound(trial, createSeededRng(deriveCombatSeed(id, 1, 'roll')))
+    fightToTheEnd(id, trial)
+    if (trial.winner === 'p') won++
+  }
+  return Math.round((100 * won) / fights)
 }
 
 export interface SkippedRound {
