@@ -221,6 +221,23 @@ enum DuelHallArt {
         }
     }
 
+    /// The far hall as it hangs all through the fight: cut along the tear, down to its longest tooth.
+    static func torn(_ room: UIImage, at y: CGFloat) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            let size = CGSize(width: room.size.width, height: min(room.size.height, y + TornEdge.reach))
+            guard size.width > 0, size.height > 0 else { return nil }
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = room.scale
+            format.opaque = false
+            format.preferredRange = .standard
+            return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                ctx.cgContext.addPath(TornEdge(y: y).path(in: CGRect(origin: .zero, size: room.size)).cgPath)
+                ctx.cgContext.clip()
+                room.draw(at: .zero)
+            }.preparingForDisplay()
+        }.value
+    }
+
     /// The border a hall lays round a die's place on the board. All are in the app.
     nonisolated static func nest(_ key: String) -> UIImage? {
         (decode("duel-nest-\(key)") ?? decode("duel-nest-class-warrior")).map { UIImage(cgImage: $0) }
@@ -289,25 +306,43 @@ struct DuelHallsView: View {
 
     @State private var foe: Room?
     @State private var mine: Room?
+    /// The far hall cut along the tear. A mask over a room with fires and embers in it had the whole
+    /// screen drawn aside in every frame; it is only needed while the halls move, at the end.
+    @State private var torn: Room?
+    /// The winner as the halls show him: a moment after `winner`, once the far hall is whole again.
+    @State private var filling: DuelSide?
     @Environment(\.displayScale) private var displayScale
 
     private struct Order: Equatable {
         let key: String
         let standIn: String
         let layout: DuelHallLayout
+        /// The far hall is cut along it.
+        var seam: CGFloat = 0
     }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             DarkFantasyTheme.bgAbyss
             if let mine {
+                // What lies under the far hall is not drawn, while it lies there.
+                let hidden = winner == nil && torn != nil ? max(0, seam - TornEdge.reach) : 0
                 room(mine, flares: foeHit && winner == nil)
+                    .offset(y: -hidden)
+                    .frame(width: layout.size.width, height: layout.size.height - hidden, alignment: .topLeading)
+                    .clipped()
+                    .offset(y: hidden)
                     .transition(.opacity)
             }
             if let foe {
-                room(foe, flares: mineHit && winner == nil)
-                    .clipShape(TornEdge(y: edge))
-                    .transition(.opacity)
+                if winner == nil, let torn {
+                    room(torn, flares: mineHit, isTorn: true)
+                        .transition(.opacity)
+                } else {
+                    room(foe, flares: mineHit && winner == nil)
+                        .clipShape(TornEdge(y: edge))
+                        .transition(.opacity)
+                }
                 TornEdge(y: edge, isLine: true)
                     .stroke(DarkFantasyTheme.bgAbyss.opacity(0.85), lineWidth: 5)
             }
@@ -316,9 +351,19 @@ struct DuelHallsView: View {
         .frame(width: layout.size.width, height: layout.size.height)
         .animation(.easeOut(duration: 0.35), value: foe)
         .animation(.easeOut(duration: 0.35), value: mine)
-        .animation(.timingCurve(0.6, 0, 0.2, 1, duration: 0.95).delay(0.35), value: winner)
-        .task(id: Order(key: halls.foe, standIn: standIns.foe, layout: layout)) {
-            await hang(halls.foe, standIn: standIns.foe) { foe = $0 }
+        .animation(.timingCurve(0.6, 0, 0.2, 1, duration: 0.95).delay(0.3), value: filling)
+        .task(id: winner) {
+            // One frame with the far hall whole and still where it was, and it moves.
+            if winner != nil { try? await Task.sleep(for: .milliseconds(50)) }
+            filling = winner
+        }
+        .task(id: Order(key: halls.foe, standIn: standIns.foe, layout: layout, seam: seam)) {
+            await hang(halls.foe, standIn: standIns.foe) { room in
+                let cut = await DuelHallArt.torn(room.image, at: seam)
+                guard !Task.isCancelled else { return }
+                torn = cut.map { Room(key: room.key, image: $0) }
+                foe = room
+            }
         }
         .task(id: Order(key: halls.mine, standIn: standIns.mine, layout: layout)) {
             await hang(halls.mine, standIn: standIns.mine) { mine = $0 }
@@ -328,7 +373,7 @@ struct DuelHallsView: View {
     }
 
     private var edge: CGFloat {
-        switch winner {
+        switch filling {
         case .none: seam
         case .enemy: layout.size.height + 40
         case .player: -40
@@ -336,35 +381,42 @@ struct DuelHallsView: View {
     }
 
     /// The hall if it is here, else what stands in for it, and then the hall.
-    private func hang(_ key: String, standIn: String, _ put: (Room) -> Void) async {
+    private func hang(_ key: String, standIn: String, _ put: (Room) async -> Void) async {
         if let image = await DuelHallArt.room(key, layout: layout, scale: displayScale) {
             guard !Task.isCancelled else { return }
-            return put(Room(key: key, image: image))
+            return await put(Room(key: key, image: image))
         }
         if let image = await DuelHallArt.room(standIn, layout: layout, scale: displayScale) {
             guard !Task.isCancelled else { return }
-            put(Room(key: standIn, image: image))
+            await put(Room(key: standIn, image: image))
         }
         guard await DuelHallPacks.shared.fetch(key), !Task.isCancelled,
               let image = await DuelHallArt.room(key, layout: layout, scale: displayScale), !Task.isCancelled else { return }
-        put(Room(key: key, image: image))
+        await put(Room(key: key, image: image))
     }
 
-    private func room(_ room: Room, flares: Bool) -> some View {
+    /// `isTorn`: the far hall down to the tear, which is in its picture. Its near wall's fires burn past
+    /// it, its embers are cut off there, and its flare has the tear's own shape.
+    private func room(_ room: Room, flares: Bool, isTorn: Bool = false) -> some View {
         let light = DuelHall.light(of: room.key)
         return ZStack(alignment: .topLeading) {
             Image(uiImage: room.image)
-            ForEach(Array((light.far + light.near).enumerated()), id: \.offset) { index, spot in
+            ForEach(Array((isTorn ? light.far : light.far + light.near).enumerated()), id: \.offset) { index, spot in
                 HallGlow(color: light.color, width: spot.width, beat: 1.1 + Double(index % 3) * 0.35)
                     .position(layout.point(spot.origin))
             }
             HallAir(kind: light.air, ink: light.ink)
-            light.color
-                .opacity(flares ? 0.45 : 0)
-                .blendMode(.plusLighter)
-                .animation(.easeOut(duration: flares ? 0.06 : 0.4), value: flares)
+                .frame(width: layout.size.width, height: layout.size.height)
+                .frame(height: isTorn ? seam : layout.size.height, alignment: .top)
+                .clipped()
+            Group {
+                if isTorn { TornEdge(y: seam).fill(light.color) } else { light.color }
+            }
+            .opacity(flares ? 0.45 : 0)
+            .blendMode(.plusLighter)
+            .animation(.easeOut(duration: flares ? 0.06 : 0.4), value: flares)
         }
-        .frame(width: layout.size.width, height: layout.size.height)
+        .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
     }
 
     /// The clock and the buttons read over any wall.
@@ -391,6 +443,8 @@ private struct TornEdge: Shape {
     }
 
     private static let teeth: [CGFloat] = [4, -9, 6, -5, 11, -7, 3, -11, 8, -4, 9, -8, 2]
+    /// The longest of them, and a hair.
+    static let reach: CGFloat = 12
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
