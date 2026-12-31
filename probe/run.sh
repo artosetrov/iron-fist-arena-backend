@@ -20,4 +20,20 @@ PLIST
 codesign -s - --force "$APP"
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].endswith('Pro')))")
 for i in 1 2 3; do xcrun simctl bootstatus "$ID" -b | tail -1; xcrun simctl install "$ID" "$APP" && break; sleep 5; done
-xcrun simctl launch --console-pty "$ID" com.example.probe | grep --line-buffered -v "^$" || true
+xcrun simctl list devices booted
+go() {
+  echo "######## $1"
+  SIMCTL_CHILD_PROBE=$1 xcrun simctl launch --console-pty --terminate-running-process "$ID" com.example.probe > out-$1.txt 2>&1 &
+  local app=$!
+  if [ "$1" = views ]; then
+    for n in 1 2 3; do
+      for _ in $(seq 120); do grep -q "LOOK $n" out-views.txt && break; sleep 1; done
+      sleep 2; P=$(pgrep -f "Probe.app/Probe" | tail -1)
+      echo "look $n: $(heap -s $P 2>/dev/null | grep -E 're::ecs2::Entity |ModelEntity' | tr -s ' ' | tr '\n' ';') $(leaks $P 2>/dev/null | grep 'total leaked')"
+    done
+  fi
+  # A crash leaves nobody to end it.
+  for _ in $(seq 150); do kill -0 $app 2>/dev/null || break; sleep 1; done; kill $app 2>/dev/null || true
+  grep -v "^$" out-$1.txt || true
+}
+go paths; go map; go programs; go views
