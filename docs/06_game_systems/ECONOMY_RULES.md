@@ -252,6 +252,13 @@ A sale gives back +10% of the price per upgrade level, but at most **half of the
 
 This is a clean monetization surface: scroll cost is small enough to feel buyable, but spending 40 gems × 5 attempts = 200 gems per +10 push is real money pressure.
 
+### R7.3a — The upgrade outlives the item (2026-12-31)
+`POST /shop/upgrade/move`: two pieces worn in the same place swap their upgrade levels for gold. Price = `item_balance.upgrade_move_share` (0.25) of what the levels that change hands cost at the anvil, luck not counted: a whole +5 moves for 929, a whole +10 for 4,406.
+
+**Why:** gear changes every few hero levels, and an upgrade that died with the piece was an upgrade nobody bought. Four days of the wallet ledger (2026-12-27…31, own accounts): 1,694 gold of about 75,000 earned went into upgrades. A swap, never a copy: a sale pays for upgrade levels (`salePrice`).
+
+**What the simulator says** (`npm run sim:upgrades`, PvP only, assumed habits): moving makes the levels to +5 a smaller sink (they are bought once), and makes the push to +8 / +10 worth starting, which is where the gold and the Protection Scrolls go.
+
 ### R7.4 — Consumable cost
 Consumable prices live on a **multiple-of-PvP-win** scale, level-scaled:
 - Stamina Potion Small ≈ **0.85× one PvP win** at the player's level.

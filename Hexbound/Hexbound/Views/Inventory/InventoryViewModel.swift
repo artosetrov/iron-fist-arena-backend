@@ -566,6 +566,45 @@ final class InventoryViewModel {
         }
     }
 
+    // MARK: - Move the upgrade
+
+    /// The smith takes the +N off the worn piece and puts it on this one; the
+    /// worn piece gets this one's level. Gold only, nothing is lost.
+    func moveUpgrade(from worn: Item, to item: Item) async {
+        guard !isUpgrading else { return }
+        let fromLevel = worn.upgradeLevel ?? 0
+        let toLevel = item.upgradeLevel ?? 0
+        guard let cost = Item.upgradeMoveCost(from: fromLevel, to: toLevel) else { return }
+        isUpgrading = true
+        defer { isUpgrading = false }
+        HapticManager.medium()
+
+        guard await shopService.moveUpgrade(fromInventoryId: worn.id, toInventoryId: item.id, expectedCost: cost) else { return }
+        let relevel: (Item, Int) -> Item = { existing, level in
+            var updated = existing
+            let change = level - (existing.upgradeLevel ?? 0)
+            if change != 0, let stats = existing.authoritativeEffectiveStats, !stats.isEmpty {
+                let step = existing.upgradeIncrementPerStat
+                updated.authoritativeEffectiveStats = stats.mapValues { $0 + change * step }
+            }
+            updated.upgradeLevel = level
+            return updated
+        }
+        items = items.map { existing in
+            if existing.id == item.id { return relevel(existing, fromLevel) }
+            if existing.id == worn.id { return relevel(existing, toLevel) }
+            return existing
+        }
+        if let open = selectedItem, open.id == item.id {
+            selectedItem = relevel(open, fromLevel)
+        }
+        appState.cachedInventory = items
+        appState.invalidateCache("quests")
+        SFXManager.shared.play(.anvilStrike)
+        HapticManager.success()
+        appState.showToast("+\(fromLevel) moved to \(item.itemName)", type: .reward)
+    }
+
     private var repairingItemId: String?
 
     func repair(_ item: Item) {

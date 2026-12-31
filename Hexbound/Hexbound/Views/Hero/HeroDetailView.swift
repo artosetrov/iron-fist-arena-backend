@@ -131,7 +131,11 @@ struct HeroDetailView: View {
                         heroHealth: (current: char.currentHp, max: char.maxHp),
                         upgradeOutcome: vm.upgradeOutcome,
                         isUpgrading: vm.isUpgrading,
-                        onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil }
+                        onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil },
+                        onMoveUpgrade: {
+                            guard let worn = vm.equippedItemInSlot(for: item) else { return }
+                            let _ = Task { await vm.moveUpgrade(from: worn, to: item) }
+                        }
                     )
                     .transition(.opacity)
                 }

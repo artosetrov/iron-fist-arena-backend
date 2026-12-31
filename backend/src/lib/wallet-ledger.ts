@@ -31,7 +31,7 @@ export const WALLET_REASONS = [
   'shell_game', 'fortune_wheel', 'fortune_table', 'tavern_find', 'tavern_drink',
   // Shop and gear
   'shop_item', 'shop_potion', 'shop_potion_large', 'shop_offer', 'black_market', 'sell_item', 'repair',
-  'upgrade', 'upgrade_protection', 'inventory_slots', 'stash_chest', 'focus_potion',
+  'upgrade', 'upgrade_protection', 'upgrade_move', 'inventory_slots', 'stash_chest', 'focus_potion',
   // Hero
   'skill_learn', 'skill_upgrade', 'stat_points', 'stat_respec', 'talent_respec',
   'talent_slot', 'origin_change', 'appearance', 'frame', 'hall', 'nest', 'stamina_refill',

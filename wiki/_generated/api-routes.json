@@ -3,11 +3,11 @@
   "$generatedFrom": "backend/src/app/api/**/route.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-api-routes.mjs",
   "counts": {
-    "total": 252,
-    "withAuth": 182,
+    "total": 253,
+    "withAuth": 183,
     "admin": 34,
-    "rateLimited": 130,
-    "transactional": 99,
+    "rateLimited": 131,
+    "transactional": 100,
     "namespaces": 47
   },
   "routes": {
@@ -2577,6 +2577,18 @@
       {
         "url": "/api/shop/repair",
         "file": "backend/src/app/api/shop/repair/route.ts",
+        "methods": [
+          "POST"
+        ],
+        "requiresAuth": true,
+        "adminOnly": false,
+        "rateLimited": true,
+        "idempotencyKey": false,
+        "hasTransaction": true
+      },
+      {
+        "url": "/api/shop/upgrade/move",
+        "file": "backend/src/app/api/shop/upgrade/move/route.ts",
         "methods": [
           "POST"
         ],
