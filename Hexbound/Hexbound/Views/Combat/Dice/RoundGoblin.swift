@@ -70,7 +70,7 @@ struct RoundGoblinDie<Die: View>: View {
             .buttonStyle(.plain)
             .offset(y: -8 * scale)
             .accessibilityLabel(Text(mirrored ? "A goblin hangs on their broken guard die. Poke him"
-                                     : "A goblin hangs on your broken guard die. Poke him"))
+                                     : tr("A goblin hangs on your broken guard die. Poke him", "На твоей сломанной кости защиты висит гоблин. Ткни его")))
         }
         .onAppear {
             guard drop != 0 else { return }
@@ -120,7 +120,7 @@ struct RoundGoblinDie<Die: View>: View {
     }
 
     private func layer(_ asset: String) -> some View {
-        Image(decorative: asset)
+        DuelArt.image(asset)
             .resizable()
             .interpolation(.high)
     }

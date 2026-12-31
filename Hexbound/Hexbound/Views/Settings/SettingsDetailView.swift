@@ -15,6 +15,8 @@ struct SettingsDetailView: View {
     #if DEBUG
     /// The Developer page: every strike of a storm shows him (`Omen`), until the app is closed.
     @State private var showsOmenAlways = Omen.test != nil
+    /// The same page: the next launch fights by itself and weighs the fights (`BattleBenchView`).
+    @State private var benchIsAsked = BattleBenchView.wish > 0
     #endif
 
     /// Where the iron plate begins on the 402-point board.
@@ -96,7 +98,7 @@ struct SettingsDetailView: View {
     }
 
     private var namePlate: some View {
-        Text(hero?.characterName ?? "Skargath")
+        Text(hero?.characterName ?? tr("Skargath", "Скаргат"))
             .font(DarkFantasyTheme.section)
             .foregroundStyle(DarkFantasyTheme.machineInk)
             .lineLimit(1)
@@ -185,6 +187,13 @@ struct SettingsDetailView: View {
                              isOn: Binding(get: { showsOmenAlways }, set: {
                                  showsOmenAlways = $0
                                  Omen.test = $0 ? .every : nil
+                             }))
+            SettingsLeverRow(icon: "icon-fights", title: language("Battle bench at the next launch", "Замер боя при запуске"),
+                             note: language("Close the game and open it again: ten fights by themselves, then the numbers",
+                                            "Закрой игру и открой снова: десять боёв сами, потом цифры"),
+                             isOn: Binding(get: { benchIsAsked }, set: {
+                                 benchIsAsked = $0
+                                 BattleBenchView.wish = $0 ? 10 : 0
                              }))
             #endif
         }

@@ -108,7 +108,7 @@ struct OpenWorldView: View {
                         }
                         .frame(maxHeight: .infinity)
                         // No map, but still a way home.
-                        HudCircle(icon: "icon-city", label: "To the city", action: leave)
+                        HudCircle(icon: "icon-city", label: tr("To the city", "В город"), action: leave)
                             .padding(.top, layout.navTop)
                             .padding(.trailing, LayoutConstants.screenPadding)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -386,7 +386,7 @@ struct OpenWorldView: View {
             } else if defeated >= dungeon.totalBosses {
                 state = risen.isEmpty ? .cleared : .risen(risen.count)
             } else {
-                state = .open(line: "Boss \(defeated + 1) of \(dungeon.totalBosses)")
+                state = .open(line: tr("Boss \(defeated + 1) of \(dungeon.totalBosses)", "Босс \(defeated + 1) из \(dungeon.totalBosses)"))
             }
             let isNext = opening == nil && dungeon.id == vm.nextDungeonId && defeated < dungeon.totalBosses
             return WorldPin(id: dungeon.id, name: dungeon.name, foot: place.foot, state: state, isNext: isNext,
@@ -676,10 +676,10 @@ struct OpenWorldView: View {
     /// sends the common ones away until it is down.
     private func sideButtons(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+            HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? tr("Close the world map", "Закрыть карту мира") : tr("World map", "Карта мира"),
                       isOpen: atlas.isOpen, action: toggleAtlas)
             if stage.isFar, !atlas.isOpen {
-                HudCircle(icon: figurine, label: "Back to your hero") { backToHero(vm) }
+                HudCircle(icon: figurine, label: tr("Back to your hero", "Назад к герою")) { backToHero(vm) }
                     .modifier(StepsAway(isAway: isCrowded(circles: 2, layout: layout)))
             }
             VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(place: .map) }
@@ -739,7 +739,7 @@ struct OpenWorldView: View {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        Text(spot.name)
+                        Text(spot.name.tr)
                             .font(DarkFantasyTheme.worldCardName)
                             .foregroundStyle(DarkFantasyTheme.worldInk)
                             .lineLimit(1)
@@ -758,7 +758,7 @@ struct OpenWorldView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let beast {
-                    Text("Something hides here. It shows itself at level \(beast.unlockLevel)")
+                    Text(tr("Something hides here. It shows itself at level \(beast.unlockLevel)", "Здесь что-то прячется. Покажется на уровне \(beast.unlockLevel)"))
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                         .lineLimit(1)
@@ -793,15 +793,15 @@ struct OpenWorldView: View {
         let deed = WorldDeed(spot: spot)
         let isDuel = deed.isDuel(offer)
         let shown = notch(of: deed, offer: offer)
-        let climb = offer?.climbs(at: shown) == true ? shown.map { "A win opens notch \($0 + 1)" } : nil
+        let climb = offer?.climbs(at: shown) == true ? shown.map { tr("A win opens notch \($0 + 1)", "Победа откроет зарубку \($0 + 1)") } : nil
         Group {
             if let offer, !offer.unlocked {
                 let left = max(1, offer.unlockLevel - (vm?.playerLevel ?? 1))
                 let next = nearestOpen(to: spot)
-                WorldPlaceAction(title: left == 1 ? "Opens in 1 level" : "Opens in \(left) levels",
-                                 line: next.map { "\($0.name) is open" }) {
+                WorldPlaceAction(title: left == 1 ? tr("Opens in 1 level", "Откроется через 1 уровень") : tr("Opens in \(left) levels", "Откроется через \(left) \(ruPlural(left, "уровень", "уровня", "уровней"))"),
+                                 line: next.map { tr("\($0.name) is open", "Открыто: \($0.name.tr)") }) {
                     if let next {
-                        Button("Go") {
+                        Button(tr("Go", "Идти")) {
                             tapSound()
                             select(.spot(next))
                         }
@@ -810,17 +810,17 @@ struct OpenWorldView: View {
                     }
                 }
             } else if let offer, offer.paidToday {
-                WorldPlaceAction(title: "Paid today", line: climb ?? "Pays again tomorrow") {
-                    Button("Again") { takeOn(deed, offer: offer) }
+                WorldPlaceAction(title: tr("Paid today", "Сегодня оплачено"), line: climb ?? tr("Pays again tomorrow", "Заплатит завтра")) {
+                    Button(tr("Again", "Ещё")) { takeOn(deed, offer: offer) }
                         .buttonStyle(.secondary)
                         .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
                 }
             } else {
                 let cost = offer?.staminaCost ?? 0
-                WorldPlaceAction(title: offer == nil ? "No pay here yet" : cost > 0 ? "\(cost) stamina" : "Free",
-                                 line: offer == nil ? nil : climb ?? "Pays once a day",
+                WorldPlaceAction(title: offer == nil ? tr("No pay here yet", "Здесь пока не платят") : cost > 0 ? tr("\(cost) stamina", "\(cost) выносливости") : tr("Free", "Бесплатно"),
+                                 line: offer == nil ? nil : climb ?? tr("Pays once a day", "Платят раз в день"),
                                  icon: cost > 0 ? "icon-stamina" : nil) {
-                    Button(isDuel ? "Fight" : "Start") { takeOn(deed, offer: offer) }
+                    Button(isDuel ? tr("Fight", "В бой") : tr("Start", "Начать")) { takeOn(deed, offer: offer) }
                         .buttonStyle(.primary)
                         .accessibilityLabel(deedSpoken(offer, isDuel: isDuel, notch: notch(of: deed, offer: offer)))
                 }
@@ -851,10 +851,10 @@ struct OpenWorldView: View {
         } window: {
             WorldPlaceWindow(spot: spot, isUnderWords: true, isUp: selection != nil)
         } aside: {
-            bossPlate("Hides here", beast.name, beast.beatenToday ? "Beaten today" : "Waits for you")
+            bossPlate(tr("Hides here", "Прячется здесь"), beast.name, beast.beatenToday ? tr("Beaten today", "Сегодня побит") : tr("Waits for you", "Ждёт тебя"))
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(spot.name, beast.line, level: "Lv. \(beast.level)",
+                cardText(spot.name, beast.line, level: tr("Lv. \(beast.level)", "Ур. \(beast.level)"),
                          isAbove: beast.levelGap != nil || isAboveHero(beast.level))
                 if let gap = beast.levelGap, !beast.beatenToday { gapLine(gap) }
                 bookButton(.spot(spot.name), isKnownOnSight: true)
@@ -871,7 +871,7 @@ struct OpenWorldView: View {
                     HStack(spacing: LayoutConstants.spaceSM) {
                         HandFingerImage(finger: held.finger, side: 38)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("\(held.finger.title) of the hand")
+                            Text(tr("\(held.finger.title) of the hand", "Кость руки: \(held.finger.title.tr)"))
                                 .font(DarkFantasyTheme.worldLevel)
                                 .foregroundStyle(DarkFantasyTheme.worldInk)
                             Text(held.terms)
@@ -883,7 +883,7 @@ struct OpenWorldView: View {
                     .accessibilityElement(children: .combine)
                 }
                 if beast.beatenToday {
-                    Text("It crawls back tomorrow")
+                    Text(tr("It crawls back tomorrow", "Завтра приползёт обратно"))
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 } else {
@@ -892,7 +892,7 @@ struct OpenWorldView: View {
                         vm.hunt(beast)
                     } label: {
                         HStack(spacing: LayoutConstants.spaceSM) {
-                            Text("Hunt")
+                            Text(tr("Hunt", "Охота"))
                             HStack(spacing: LayoutConstants.space2XS) {
                                 Image("icon-stamina")
                                     .resizable()
@@ -919,10 +919,10 @@ struct OpenWorldView: View {
             EmptyView()
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-                cardText(WorldMap.dragon.name, "He has never lost a throw. Four heroes, one of each class.",
+                cardText(WorldMap.dragon.name, tr("He has never lost a throw. Four heroes, one of each class.", "Он не проиграл ни одного броска. Четверо героев, по одному от каждого класса."),
                          ink: DarkFantasyTheme.lairSpark)
                 bookButton(.dragon)
-                Button("Look inside") { enterLair() }
+                Button(tr("Look inside", "Заглянуть")) { enterLair() }
                     .buttonStyle(.secondary)
             }
         }
@@ -1017,9 +1017,9 @@ struct OpenWorldView: View {
             WorldHallWindow(asset: WorldMap.windowAsset(for: dungeon.id))
         } aside: {
             if let boss {
-                bossPlate(isClosed ? "Final boss" : "Boss \(shown + 1) of \(dungeon.totalBosses)", boss.name,
-                          isClosed ? nil : isBeaten ? "Beaten" : standsAgain ? "Stands again"
-                              : shown == defeated ? "Guards the way" : "Waits in the dark")
+                bossPlate(isClosed ? tr("Final boss", "Последний босс") : tr("Boss \(shown + 1) of \(dungeon.totalBosses)", "Босс \(shown + 1) из \(dungeon.totalBosses)"), boss.name,
+                          isClosed ? nil : isBeaten ? tr("Beaten", "Побит") : standsAgain ? tr("Stands again", "Стоит снова")
+                              : shown == defeated ? tr("Guards the way", "Стережёт путь") : tr("Waits in the dark", "Ждёт в темноте"))
             }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -1068,21 +1068,21 @@ struct OpenWorldView: View {
         if isClosed {
             // Never a dead button: it leads to the dungeon that opens this one.
             let next = vm.nextDungeonId.flatMap { id in vm.dungeons.first { $0.id == id } }
-            Button("Go to \(next?.name ?? "the gate")") {
+            Button(tr("Go to \(next?.name ?? "the gate")", "Идти: \(next?.name ?? "ворота")")) {
                 tapSound()
                 if let next { select(.dungeon(next.id)) }
             }
             .buttonStyle(.ghost)
         } else if isCleared, hasRisen {
-            Button(isUnderway ? "Continue" : "Go in") { enter(dungeon, vm: vm) }
+            Button(isUnderway ? tr("Continue", "Дальше") : tr("Go in", "Войти")) { enter(dungeon, vm: vm) }
                 .buttonStyle(.primary)
         } else if isCleared {
-            Button("Revisit") { enter(dungeon, vm: vm) }
+            Button(tr("Revisit", "Зайти снова")) { enter(dungeon, vm: vm) }
                 .buttonStyle(.secondary)
         } else {
             Button { enter(dungeon, vm: vm) } label: {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text(isUnderway ? "Continue" : "Descend")
+                    Text(isUnderway ? tr("Continue", "Дальше") : tr("Descend", "Спуститься"))
                     if !isUnderway {
                         HStack(spacing: LayoutConstants.space2XS) {
                             Image("icon-stamina")
@@ -1097,7 +1097,7 @@ struct OpenWorldView: View {
             .buttonStyle(.fight)
             .tutorialAnchor(.dungeonEntry)
             .accessibilityLabel(isUnderway ? "Continue in \(dungeon.name)"
-                                           : "Descend into \(dungeon.name), \(dungeon.energyCost) stamina")
+                                           : tr("Descend into \(dungeon.name), \(dungeon.energyCost) stamina", "Спуститься: \(dungeon.name.tr), \(dungeon.energyCost) выносливости"))
         }
     }
 
@@ -1115,12 +1115,12 @@ struct OpenWorldView: View {
         } window: {
             WorldHallWindow(asset: WorldMap.windowAsset(for: id))
         } aside: {
-            if let boss { bossPlate("Final boss", boss.name, nil) }
+            if let boss { bossPlate(tr("Final boss", "Последний босс"), boss.name, nil) }
         } content: {
             VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
                 cardText(WorldMap.place(for: id)?.name ?? "", WorldMap.lore[id] ?? "")
                 bookButton(.dungeon(id))
-                Text("No road leads here yet")
+                Text(tr("No road leads here yet", "Сюда пока нет дороги"))
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(DarkFantasyTheme.worldLine)
             }
@@ -1150,13 +1150,13 @@ struct OpenWorldView: View {
 
     private func sealLines(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> (how: String, left: String?) {
         guard let index = vm.dungeons.firstIndex(where: { $0.id == dungeon.id }), index > 0 else {
-            return ("Opens at level \(dungeon.minLevel)", nil)
+            return (tr("Opens at level \(dungeon.minLevel)", "Откроется на уровне \(dungeon.minLevel)"), nil)
         }
         let before = vm.dungeons[index - 1]
-        let how = before.bosses.last.map { "Opens when \($0.name) falls" } ?? "Opens after \(before.name)"
+        let how = before.bosses.last.map { tr("Opens when \($0.name) falls", "Откроется, когда падёт \($0.name.tr)") } ?? tr("Opens after \(before.name)", "Откроется после: \(before.name.tr)")
         let now = vm.dungeons.firstIndex { $0.id == vm.nextDungeonId } ?? 0
         let left = index - now
-        return (how, left > 1 ? "Last boss of \(before.name) · \(left) dungeons to clear" : "Last boss of \(before.name)")
+        return (how, left > 1 ? tr("Last boss of \(before.name) · \(left) dungeons to clear", "Последний босс: \(before.name.tr) · осталось подземелий: \(left)") : tr("Last boss of \(before.name)", "Последний босс: \(before.name.tr)"))
     }
 
     /// A monster above the hero: what the server says his level costs him there.
@@ -1179,17 +1179,17 @@ struct OpenWorldView: View {
 
     private func levelLine(_ dungeon: DungeonInfo) -> String {
         dungeon.maxLevel > dungeon.minLevel
-            ? "Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)"
-            : "Lv. \(dungeon.minLevel)"
+            ? tr("Lv. \(dungeon.minLevel)–\(dungeon.maxLevel)", "Ур. \(dungeon.minLevel)–\(dungeon.maxLevel)")
+            : tr("Lv. \(dungeon.minLevel)", "Ур. \(dungeon.minLevel)")
     }
 
     private func dungeonLine(_ dungeon: DungeonInfo, isCleared: Bool, hasRisen: Bool, vm: DungeonSelectViewModel) -> String {
-        if hasRisen { return "They stand again, and their chests are full. Fight whom you like." }
+        if hasRisen { return tr("They stand again, and their chests are full. Fight whom you like.", "Они снова стоят, и сундуки у них полны. Бей кого хочешь.") }
         return isCleared ? clearedLine(dungeon, vm: vm) : WorldMap.lore[dungeon.id] ?? dungeon.description
     }
 
     private func clearedLine(_ dungeon: DungeonInfo, vm: DungeonSelectViewModel) -> String {
-        dungeon.id == vm.dungeons.last?.id ? "Cleared. Only the dragon is left" : "Cleared. The road goes on"
+        dungeon.id == vm.dungeons.last?.id ? tr("Cleared. Only the dragon is left", "Пройдено. Остался только дракон") : tr("Cleared. The road goes on", "Пройдено. Дорога идёт дальше")
     }
 
     private func nextBoss(_ vm: DungeonSelectViewModel) -> BossInfo? {
@@ -1199,7 +1199,7 @@ struct OpenWorldView: View {
     }
 
     private func nextName(_ vm: DungeonSelectViewModel) -> String {
-        vm.dungeons.first { $0.id == vm.nextDungeonId }?.name ?? "the next dungeon"
+        vm.dungeons.first { $0.id == vm.nextDungeonId }?.name ?? tr("the next dungeon", "следующее подземелье")
     }
 
     // MARK: - Actions
@@ -1214,7 +1214,7 @@ struct OpenWorldView: View {
             let offer = vm?.deeds?[deed.id]
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 if let offer, !offer.unlocked {
-                    Text("Its task opens at level \(offer.unlockLevel)")
+                    Text(tr("Its task opens at level \(offer.unlockLevel)", "Задание откроется на уровне \(offer.unlockLevel)"))
                         .font(DarkFantasyTheme.worldLevel)
                         .foregroundStyle(DarkFantasyTheme.worldLine)
                 } else {
@@ -1231,8 +1231,8 @@ struct OpenWorldView: View {
     private func deedLabel(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Text(isDuel
-                 ? (offer?.paidToday == true ? "Fight again" : "Fight")
-                 : (offer?.paidToday == true ? "Play again" : "Take it on"))
+                 ? (offer?.paidToday == true ? tr("Fight again", "Драться ещё") : tr("Fight", "В бой"))
+                 : (offer?.paidToday == true ? tr("Play again", "Сыграть ещё") : tr("Take it on", "Взяться")))
             if let cost = offer?.staminaCost, cost > 0 {
                 HStack(spacing: LayoutConstants.space2XS) {
                     Image("icon-stamina")
@@ -1248,11 +1248,11 @@ struct OpenWorldView: View {
     }
 
     private func deedSpoken(_ offer: WorldDeedOffer?, isDuel: Bool, notch: Int?) -> String {
-        let go = isDuel ? "Fight" : "Take it on"
-        guard let offer else { return "\(go), no pay here yet" }
-        if offer.paidToday { return isDuel ? "Fight again, paid today" : "Play again, paid today" }
-        let cost = offer.staminaCost > 0 ? "\(offer.staminaCost) stamina" : "free"
-        return "\(go), \(cost), pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day"
+        let go = isDuel ? tr("Fight", "В бой") : tr("Take it on", "Взяться")
+        guard let offer else { return tr("\(go), no pay here yet", "\(go), здесь пока не платят") }
+        if offer.paidToday { return isDuel ? tr("Fight again, paid today", "Драться ещё, сегодня уже заплачено") : tr("Play again, paid today", "Сыграть ещё, сегодня уже заплачено") }
+        let cost = offer.staminaCost > 0 ? tr("\(offer.staminaCost) stamina", "\(offer.staminaCost) выносливости") : "free"
+        return tr("\(go), \(cost), pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day", "\(go), \(cost), платит до \(offer.gold(at: notch)) золота и \(offer.xp) опыта раз в день")
     }
 
     /// What the place pays today, under its button.
@@ -1261,15 +1261,15 @@ struct OpenWorldView: View {
         Group {
             if let offer, !offer.paidToday {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Pays")
+                    Text(tr("Pays", "Платит"))
                     if offer.gold(at: notch) > 0 { deedPrize("icon-gold", offer.gold(at: notch)) }
                     if offer.xp > 0 { deedPrize("icon-xp", offer.xp) }
-                    Text("once a day")
+                    Text(tr("once a day", "раз в день"))
                 }
             } else if offer != nil {
-                Text("Paid today. It pays again tomorrow")
+                Text(tr("Paid today. It pays again tomorrow", "Сегодня заплачено. Завтра заплатит снова"))
             } else {
-                Text("No pay here yet")
+                Text(tr("No pay here yet", "Здесь пока не платят"))
             }
         }
         .font(DarkFantasyTheme.worldLevel)
@@ -1333,7 +1333,7 @@ struct OpenWorldView: View {
     private func fight(_ deed: WorldDeed, offer: WorldDeedOffer?, vm: DungeonSelectViewModel) {
         guard deedOpening == nil, let hero = appState.currentCharacter else { return }
         guard cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled else {
-            appState.showToast("Duels are closed right now", subtitle: "Try again later", type: .info)
+            appState.showToast(tr("Duels are closed right now", "Дуэли сейчас закрыты"), subtitle: tr("Try again later", "Попробуй позже"), type: .info)
             return
         }
         if let offer, vm.stamina < offer.staminaCost {
@@ -1475,7 +1475,7 @@ struct OpenWorldView: View {
                 stage.folk.lay(vm.finds)
             case .failed:
                 if WorldFolkKind.named(id) == nil { stage.folk.shut(id) } else { stage.folk.coinIsBack(with: id) }
-                appState.showToast("It would not let go", subtitle: "No connection. Try again", type: .error)
+                appState.showToast(tr("It would not let go", "Оно не отпускает"), subtitle: tr("No connection. Try again", "Нет связи. Попробуй ещё раз"), type: .error)
             }
         }
     }

@@ -248,7 +248,7 @@ private struct GuideStage: View {
     }
 
     private var skipButton: some View {
-        Button("SKIP TIPS") { GuideManager.shared.skipTips() }
+        Button(tr("SKIP TIPS", "ПРОПУСТИТЬ")) { GuideManager.shared.skipTips() }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
             .position(x: step.keepsAboveClear ? 80 : size.width - 80, y: safeTop + 28)
     }
@@ -513,8 +513,8 @@ private struct GuideArtView: View {
                 }
             case .upgrade:
                 HStack(spacing: LayoutConstants.spaceLG) {
-                    change(up: true, words: "STRONGER")
-                    change(up: false, words: "WEAKER")
+                    change(up: true, words: tr("STRONGER", "СИЛЬНЕЕ"))
+                    change(up: false, words: tr("WEAKER", "СЛАБЕЕ"))
                 }
             }
         }
@@ -531,7 +531,7 @@ private struct GuideArtView: View {
         let opacity = reduceMotion ? 1 : fade
 
         return HStack(alignment: .bottom, spacing: LayoutConstants.spaceMD) {
-            die("dice-face-attack", "STRIKE", DarkFantasyTheme.diceSheetAttackText,
+            die("dice-face-attack", tr("STRIKE", "УДАР"), DarkFantasyTheme.diceSheetAttackText,
                 x: shake, y: -flight * 26, opacity: opacity)
             Image("ui-arrow-up")
                 .resizable()
@@ -539,7 +539,7 @@ private struct GuideArtView: View {
                 .frame(width: 28, height: 44)
                 .opacity(reduceMotion || time >= 1.4 ? 1 : 0.3)
                 .padding(.bottom, LayoutConstants.spaceLG)
-            die("dice-face-guard", "GUARD", DarkFantasyTheme.diceSheetGuardText,
+            die("dice-face-guard", tr("GUARD", "ЗАЩИТА"), DarkFantasyTheme.diceSheetGuardText,
                 x: -shake, y: -flight * 26, opacity: opacity)
         }
         // Room for the flight, so the dice never cross the words above.

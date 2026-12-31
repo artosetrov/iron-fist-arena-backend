@@ -1,0 +1,216 @@
+name: Battle bench
+
+# Fights whole duels on a simulator, one after another, and weighs them
+# (`BattleBenchView`, `Hexbound/scripts/battle_bench.py`): this commit and the one it is
+# compared with, on the same Mac, in turns.
+# A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
+# phone by a switch in the settings (docs/10_operations/PERFORMANCE.md).
+#
+# A push plays the heavy fights. `[bench: boss film]` in the commit's message asks for these instead:
+#   heavy  two fights of the arena, before and after
+#   boss   the same against a boss and one more
+#   listen the main thread's whole call tree, before and after
+#   film   two fights filmed before and after: is the look the same?
+#   old, large, slow, older   this commit on an iPhone 11, on a 17 Pro Max, on a slow network, on iOS 18
+#   soak   a hundred fights in a row
+#   leaks  what two fights leave behind, and who asked for it
+#   watch  the quick one: this commit alone, and who works in its longest frames
+on:
+  workflow_dispatch:
+    inputs:
+      against:
+        description: branch or commit to compare with
+        default: main
+      what:
+        description: heavy, boss, listen, watch, film, old, large, slow, older, leaks, soak
+        default: heavy
+  push:
+    branches: ['perf/battle-*']
+    paths:
+      - 'Hexbound/**'
+      - 'backend/scripts/battle-bench-fights.ts'
+      - '.github/workflows/battle-bench.yml'
+
+concurrency:
+  group: battle-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    name: What is not built yet
+    runs-on: ubuntu-latest
+    outputs:
+      after: ${{ steps.plan.outputs.after }}
+      before: ${{ steps.plan.outputs.before }}
+      missing: ${{ steps.plan.outputs.missing }}
+      what: ${{ steps.plan.outputs.what }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGAINST: ${{ inputs.against || 'main' }}
+          WHAT: ${{ inputs.what }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          what=${WHAT:-$(sed -n 's/.*\[bench: *\([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)}
+          echo "what=[$(printf '"%s",' ${what:-heavy} | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
+          R="repos/$GITHUB_REPOSITORY"
+          # An app goes by what it is built from: a change in the scripts alone needs no new one.
+          key() {
+            gh api "$R/contents/Hexbound?ref=$1" \
+              --jq '[.[] | select(.name == "Hexbound" or .name == "Hexbound.xcodeproj" or .name == "Config") | .sha] | join(" ")' | sha1sum | cut -c1-12
+          }
+          before=$(gh api "$R/commits/$AGAINST" --jq .sha)
+          # A commit without the bench cannot fight: then this one is weighed alone.
+          gh api "$R/contents/Hexbound/Hexbound/Views/Dev/BattleBenchView.swift?ref=$before" --silent 2> /dev/null || before=$GITHUB_SHA
+          missing=()
+          seen=""
+          for sha in "$GITHUB_SHA" "$before"; do
+            key=$(key "$sha")
+            if [ "$sha" = "$GITHUB_SHA" ]; then echo "after=$key" >> "$GITHUB_OUTPUT"; fi
+            if [ "$sha" = "$before" ]; then echo "before=$key" >> "$GITHUB_OUTPUT"; fi
+            built=$(gh api "$R/actions/artifacts?name=app-$key" --jq '[.artifacts[] | select(.expired | not)] | length')
+            coming=$(gh api "$R/actions/workflows/battle-bench.yml/runs?head_sha=$sha" \
+              --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID)] | length")
+            echo "$sha is $key: built $built, coming $coming"
+            if [ "$built" = 0 ] && [ "$coming" = 0 ] && [ "$key" != "$seen" ]; then missing+=("{\"sha\":\"$sha\",\"key\":\"$key\"}"); fi
+            seen=$key
+          done
+          echo "missing=[$(IFS=,; echo "${missing[*]}")]" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.app.key }}
+    needs: plan
+    if: needs.plan.outputs.missing != '[]'
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.missing) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.app.sha }}
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -switch /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Build
+        # Debug for the bench itself, but compiled as the store's build is.
+        run: |
+          sed -e 's/your-project/preview/; s/your-supabase-publishable-key/preview-key/; s/your-google-client-id/preview/g; s/^HEXBOUND_SENTRY_DSN.*/HEXBOUND_SENTRY_DSN =/' \
+            Hexbound/Config/Local.secrets.example.xcconfig > Hexbound/Config/Local.secrets.xcconfig
+          xcodebuild build -project Hexbound/Hexbound.xcodeproj -scheme Hexbound -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule GCC_OPTIMIZATION_LEVEL=s \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -n -A12 -E "error:|Stack dump|While " "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160; exit 1; }
+          cd "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" && du -sh Hexbound.app
+          tar cf "$RUNNER_TEMP/app.tar" Hexbound.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.app.key }}
+          path: ${{ runner.temp }}/app.tar
+          compression-level: 0
+          retention-days: 3
+
+  weigh:
+    name: ${{ matrix.what }}
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' }}
+    # iOS 18 lives on the image before the newest; iOS 17 on none any more.
+    runs-on: ${{ matrix.what == 'older' && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ${{ fromJSON(needs.plan.outputs.what) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Get ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ needs.plan.outputs.after }}
+          BEFORE: ${{ needs.plan.outputs.before }}
+        run: |
+          sudo xcode-select -switch /Applications/Xcode.app
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          cp Hexbound/scripts/battle_bench*.py "$RUNNER_TEMP/"
+          (cd backend
+          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/heavy.json" --fights 20 --hp 520
+          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/short.json" --fights 100 --hp 330)
+          mkdir "$RUNNER_TEMP/apps" && cd "$RUNNER_TEMP/apps"
+          take() {
+            # Another run may be building it at this moment.
+            for _ in $(seq 100); do
+              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=app-$2" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+              [ -n "$id" ] && break
+              sleep 30
+            done
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > app.zip
+            mkdir "$1" && unzip -p app.zip | tar xf - -C "$1" && rm app.zip
+          }
+          take after "$AFTER"
+          [ "$BEFORE" = "$AFTER" ] || take before "$BEFORE"
+          ls -la
+          # This Mac has 7 GB and a simulator of iOS 26 wants more. A Mac that swaps for an hour is taken
+          # for dead, and its log is lost: so a job is one run or two, and whoever is not needed goes.
+          sudo mdutil -a -i off > /dev/null 2>&1 || true
+          sudo killall -9 Dock Finder NotificationCenter Siri Spotlight mediaanalysisd photoanalysisd photolibraryd suggestd 2> /dev/null || true
+
+      - name: Fight
+        env:
+          WHAT: ${{ matrix.what }}
+        run: |
+          cd "$RUNNER_TEMP"
+          # The smallest screen: the Mac's GPU holds it back the least, and it asks for the least memory.
+          small="iPhone SE (3rd generation)"
+          export BENCH_FIGHTS=2 BENCH_FROM=1 BENCH_MODEL="$small" BENCH_SECONDS=1500
+          fights=heavy.json states="before after"
+          case $WHAT in
+            heavy) ;;
+            boss) BENCH_FROM=5 ;;
+            film) export BENCH_FILM=1; BENCH_FROM=4 BENCH_MODEL="iPhone 17 Pro"
+              python3 -m pip install --quiet --break-system-packages opencv-python-headless ;;
+            listen) export BENCH_SAMPLE=1,2 ;;
+            watch) export BENCH_CENSUS=1 BENCH_STALLS=1; states=after ;;
+            old) BENCH_MODEL="iPhone 11" states=after ;;
+            large) BENCH_MODEL="iPhone 17 Pro Max" states=after ;;
+            slow) export BENCH_NET=1500; states=after ;;
+            older) export BENCH_SYSTEM=18; states=after ;;
+            leaks) export BENCH_MALLOC=1 BENCH_STOPS=2; fights=short.json states=after ;;
+            # Some two and a half hours.
+            soak) export BENCH_STOPS=2,50,100; BENCH_MODEL="iPhone 11" BENCH_FIGHTS=100 BENCH_SECONDS=12000 fights=short.json states=after ;;
+          esac
+          for state in $states; do
+            [ -d "apps/$state" ] || continue
+            python3 battle_bench.py "apps/$state/Hexbound.app" $fights bench "$state-$WHAT" || true
+          done
+          gzip bench/*-sample-*.txt 2> /dev/null || true
+          python3 battle_bench_report.py $(ls -r bench/*-$WHAT.jsonl)
+          [ $WHAT = film ] && python3 battle_bench_film.py bench before-film after-film
+          [ $WHAT = leaks ] && grep -v "ROOT LEAK: 0x" bench/after-leaks-leaks-2.txt | cut -c1-200 | head -150
+          [ $WHAT = soak ] && for tool in footprint leaks; do head -60 bench/after-soak-$tool-*.txt; done
+          true
+
+      - name: Everything in the log
+        # For a reader who gets the log but not the artifact.
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/bench" && ls -la
+          tar czf ../bench.tgz --exclude '*.trace' --exclude '*.mp4' . && base64 -i ../bench.tgz | fold -w 4000 | sed 's/^/BENCHLOG /'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.what }}
+          path: ${{ runner.temp }}/bench

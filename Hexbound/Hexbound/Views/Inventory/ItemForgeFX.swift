@@ -443,10 +443,10 @@ struct ItemForgeMark: View {
 
     private var accessibilityText: String {
         switch outcome {
-        case .success(let level): "Upgraded to plus \(level)"
-        case .protected(let level): "Upgrade failed, protected at plus \(level)"
-        case .dropped(let level): "Upgrade failed, dropped to plus \(level)"
-        case .failed(let level): "Upgrade failed, stays at plus \(level)"
+        case .success(let level): tr("Upgraded to plus \(level)", "Улучшено до плюс \(level)")
+        case .protected(let level): tr("Upgrade failed, protected at plus \(level)", "Улучшение не удалось, защищено на плюс \(level)")
+        case .dropped(let level): tr("Upgrade failed, dropped to plus \(level)", "Улучшение не удалось, упало до плюс \(level)")
+        case .failed(let level): tr("Upgrade failed, stays at plus \(level)", "Улучшение не удалось, осталось плюс \(level)")
         }
     }
 }

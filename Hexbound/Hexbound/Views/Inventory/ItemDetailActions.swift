@@ -21,7 +21,7 @@ extension ItemDetailSheet {
             if showSellConfirm {
                 sellConfirmPanel
             } else if viewMode || dropMode != nil {
-                Button("Close") { onClose() }
+                Button(tr("Close", "Закрыть")) { onClose() }
                     .buttonStyle(.secondary)
             } else if let onWithdraw {
                 stashActionRow(onWithdraw)
@@ -50,7 +50,7 @@ extension ItemDetailSheet {
             HapticManager.medium()
             onWithdraw()
         } label: {
-            Text("Take to Bag")
+            Text(tr("Take to Bag", "В сумку"))
         }
         .buttonStyle(.primary)
     }
@@ -64,7 +64,7 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onUse()
             } label: {
-                Text(isStaminaPotion ? "Drink" : "Use")
+                Text(isStaminaPotion ? tr("Drink", "Выпить") : tr("Use", "Использовать"))
             }
             .buttonStyle(.primary)
 
@@ -88,9 +88,10 @@ extension ItemDetailSheet {
                     HapticManager.medium()
                     showUpgradeConfirm = true
                 } label: {
-                    Text.plate("Upgrade to +\(currentUpgradeLevel + 1)")
+                    Text.plate(tr("Upgrade to +\(currentUpgradeLevel + 1)", "Улучшить до +\(currentUpgradeLevel + 1)"))
                 }
                 .buttonStyle(.primary)
+                .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgrade : nil)
                 HStack(spacing: LayoutConstants.spaceSM) {
                     unequipButton
                     if isDamaged && repairCost > 0 { repairSecondaryButton }
@@ -101,7 +102,7 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(.uiUnequip)
                     onUnequip()
                 } label: {
-                    Text("Take Off")
+                    Text(tr("Take Off", "Снять"))
                 }
                 .buttonStyle(.primary)
                 if isDamaged && repairCost > 0 {
@@ -121,7 +122,7 @@ extension ItemDetailSheet {
             if !levelMet {
                 // BUG-63: the reason is on the card; the button says when.
                 Button {} label: {
-                    Text.plate("Opens at Level \(item.itemLevel)")
+                    Text.plate(tr("Opens at Level \(item.itemLevel)", "Откроется на уровне \(item.itemLevel)"))
                 }
                 .buttonStyle(.primary)
                 .disabled(true)
@@ -133,7 +134,7 @@ extension ItemDetailSheet {
                         HapticManager.light()
                         onDeposit()
                     } label: {
-                        Text("Send to Chest")
+                        Text(tr("Send to Chest", "Убрать в сундук"))
                     }
                     .buttonStyle(.primary)
                     if (item.sellPrice ?? 0) > 0 {
@@ -141,7 +142,7 @@ extension ItemDetailSheet {
                     }
                 } else {
                     Button {} label: {
-                        Text("\(classRestrictionName) Only")
+                        Text(tr("\(classRestrictionName) Only", "Только \(classRestrictionName)"))
                     }
                     .buttonStyle(.primary)
                     .disabled(true)
@@ -156,7 +157,7 @@ extension ItemDetailSheet {
                     SFXManager.shared.play(equipSFX)
                     onEquip()
                 } label: {
-                    Text(brokenSet == nil ? "Equip" : "Equip Anyway")
+                    Text(brokenSet == nil ? tr("Equip", "Надеть") : tr("Equip Anyway", "Всё равно надеть"))
                 }
                 .buttonStyle(.primary)
                 .disabled(!canEquipNow)
@@ -175,7 +176,7 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 if includeUpgrade { upgradeSecondaryButton }
                 if hasStash, let onDeposit {
-                    ItemPlateButton(title: "To Chest", picture: ChestStore.shared.picture, short: isShort) {
+                    ItemPlateButton(title: tr("To Chest", "В сундук"), picture: ChestStore.shared.picture, short: isShort) {
                         HapticManager.light()
                         onDeposit()
                     }
@@ -188,7 +189,7 @@ extension ItemDetailSheet {
     // MARK: - Buttons used by several rows
 
     var unequipButton: some View {
-        ItemPlateButton(title: "Take Off", picture: "icon-backpack", short: isShort) {
+        ItemPlateButton(title: tr("Take Off", "Снять"), picture: "icon-backpack", short: isShort) {
             HapticManager.light()
             SFXManager.shared.play(.uiUnequip)
             onUnequip()
@@ -196,10 +197,11 @@ extension ItemDetailSheet {
     }
 
     var upgradeSecondaryButton: some View {
-        ItemPlateButton(title: "Upgrade", picture: "fx-forge-hammer", short: isShort) {
+        ItemPlateButton(title: tr("Upgrade", "Улучшить"), picture: "fx-forge-hammer", short: isShort) {
             HapticManager.medium()
             showUpgradeConfirm = true
         }
+        .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgrade : nil)
     }
 
     var repairPrimaryButton: some View {
@@ -208,14 +210,14 @@ extension ItemDetailSheet {
             SFXManager.shared.play(.uiTap)
             onRepair()
         } label: {
-            PlatePrice(word: "Repair", amount: repairCost)
+            PlatePrice(word: tr("Repair", "Починить"), amount: repairCost)
         }
         .buttonStyle(.primary)
         .accessibilityLabel("Repair for \(repairCost) gold")
     }
 
     var repairSecondaryButton: some View {
-        ItemPlateButton(title: "Repair \(repairCost.formatted())", picture: "icon-gold", short: isShort,
+        ItemPlateButton(title: tr("Repair \(repairCost.formatted())", "Починить \(repairCost.formatted())"), picture: "icon-gold", short: isShort,
                         accessibility: "Repair for \(repairCost) gold") {
             HapticManager.medium()
             SFXManager.shared.play(.uiTap)
@@ -225,7 +227,7 @@ extension ItemDetailSheet {
 
     var sellButton: some View {
         let price = item.sellPrice ?? 0
-        return ItemPlateButton(title: "Sell \(price.formatted())", picture: "icon-gold", short: isShort,
+        return ItemPlateButton(title: tr("Sell \(price.formatted())", "Продать \(price.formatted())"), picture: "icon-gold", short: isShort,
                                accessibility: "Sell for \(price) gold") {
             HapticManager.light()
             if item.rarity.tier >= 2 {
@@ -246,13 +248,13 @@ extension ItemDetailSheet {
                 showSellConfirm = false
                 onSell()
             } label: {
-                Text("Sell")
+                Text(tr("Sell", "Продать"))
             }
             .buttonStyle(.danger)
             Button {
                 showSellConfirm = false
             } label: {
-                Text("Keep It")
+                Text(tr("Keep It", "Оставить"))
             }
             .buttonStyle(.secondary)
         }
@@ -266,16 +268,17 @@ extension ItemDetailSheet {
                 HapticManager.medium()
                 onUpgrade(useProtection)
             } label: {
-                PlatePrice(word: "Upgrade", amount: upgradeCost)
+                PlatePrice(word: tr("Upgrade", "Улучшить"), amount: upgradeCost)
             }
             .buttonStyle(.primary)
             .accessibilityLabel("Upgrade for \(upgradeCost) gold")
+            .guideAnchor(isAnvilLesson ? GuideAnchorID.itemUpgradePay : nil)
 
             Button {
                 showUpgradeConfirm = false
                 useProtection = false
             } label: {
-                Text("Back")
+                Text(tr("Back", "Назад"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
@@ -288,7 +291,7 @@ extension ItemDetailSheet {
             HapticManager.medium()
             onMoveUpgrade?()
         } label: {
-            PlatePrice(word: "Move +\(level) here", amount: cost)
+            PlatePrice(word: tr("Move +\(level) here", "Перенести +\(level) сюда"), amount: cost)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.secondary)
@@ -301,7 +304,7 @@ extension ItemDetailSheet {
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForgedCogLoader()
                     .tint(DarkFantasyTheme.textOnGold)
-                Text("Striking…")
+                Text(tr("Striking…", "Куём…"))
             }
         }
         .buttonStyle(.primary)
@@ -317,14 +320,14 @@ extension ItemDetailSheet {
                 Button {
                     finishUpgradeOutcome(again: false)
                 } label: {
-                    Text("Done")
+                    Text(tr("Done", "Готово"))
                 }
                 .buttonStyle(.primary)
                 if again {
                     Button {
                         finishUpgradeOutcome(again: true)
                     } label: {
-                        Text.plate("Upgrade to +\(outcome.level + 1) · \(nextChance)%")
+                        Text.plate(tr("Upgrade to +\(outcome.level + 1) · \(nextChance)%", "Улучшить до +\(outcome.level + 1) · \(nextChance)%"))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -334,14 +337,14 @@ extension ItemDetailSheet {
                     Button {
                         finishUpgradeOutcome(again: true)
                     } label: {
-                        Text.plate("Try Again · \(nextChance)%")
+                        Text.plate(tr("Try Again · \(nextChance)%", "Ещё раз · \(nextChance)%"))
                     }
                     .buttonStyle(.primary)
                 }
                 Button {
                     finishUpgradeOutcome(again: false)
                 } label: {
-                    Text("Done")
+                    Text(tr("Done", "Готово"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondary)
@@ -391,9 +394,9 @@ extension ItemDetailSheet {
                     ForgedCogLoader()
                         .tint(DarkFantasyTheme.textOnGold)
                 } else if !shop.meetsLevel {
-                    Text.plate("Opens at Level \(shop.requiredLevel)")
+                    Text.plate(tr("Opens at Level \(shop.requiredLevel)", "Откроется на уровне \(shop.requiredLevel)"))
                 } else {
-                    PlatePrice(word: shop.onBuyAndEquip != nil ? "Buy & Equip" : quantity > 1 ? "Buy \(quantity)" : "Buy",
+                    PlatePrice(word: shop.onBuyAndEquip != nil ? tr("Buy & Equip", "Купить и надеть") : quantity > 1 ? tr("Buy \(quantity)", "Купить \(quantity)") : tr("Buy", "Купить"),
                                amount: shop.total(quantity), isGem: shop.isGemPurchase)
                 }
             }
@@ -402,14 +405,14 @@ extension ItemDetailSheet {
             .guideAnchor(GuideAnchorID.shopBuy)
 
             if shop.onBuyAndEquip != nil, shop.meetsLevel {
-                Button("Buy Only") { shop.onBuy(1) }
+                Button(tr("Buy Only", "Только купить")) { shop.onBuy(1) }
                     .buttonStyle(.secondary)
                     .disabled(isOff)
             } else if takesMany, shop.canAfford {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ItemStepButton(sign: .minus, isOn: quantity > 1) { purchaseQuantity = quantity - 1 }
                     if most > 1 {
-                        ItemPlateButton(title: "All \(most)", picture: "icon-backpack", short: isShort,
+                        ItemPlateButton(title: tr("All \(most)", "Все \(most)"), picture: "icon-backpack", short: isShort,
                                         accessibility: "Take as many as you can pay for, \(most)") {
                             HapticManager.light()
                             purchaseQuantity = most

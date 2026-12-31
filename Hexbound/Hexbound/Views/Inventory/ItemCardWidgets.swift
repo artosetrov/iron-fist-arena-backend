@@ -138,7 +138,7 @@ struct ItemCardStock: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Text(count == 1 ? "The last one" : "In your bag")
+            Text(count == 1 ? tr("The last one", "Последнее") : tr("In your bag", "В сумке"))
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .fixedSize()
@@ -241,7 +241,7 @@ struct ItemLevelSeal: View {
 
 /// The cross on the other corner, the seal's size.
 struct ItemCardClose: View {
-    var label: String = "Close"
+    var label: String = tr("Close", "Закрыть")
     let action: () -> Void
 
     var body: some View {

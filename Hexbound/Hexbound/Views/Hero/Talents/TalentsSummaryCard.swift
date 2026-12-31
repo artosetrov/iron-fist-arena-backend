@@ -28,10 +28,10 @@ struct TalentsSummaryCard: View {
 
     private var subline: String {
         if let refusal {
-            let need = "Need \(refusal.missing) more"
-            return refusalLevel.map { "\(need) · level \($0)" } ?? need
+            let need = tr("Need \(refusal.missing) more", "Нужно ещё \(refusal.missing)")
+            return refusalLevel.map { tr("\(need) · level \($0)", "\(need) · уровень \($0)") } ?? need
         }
-        return stagedSP > 0 ? "\(stagedSP) SP staged" : "+1 every level"
+        return stagedSP > 0 ? tr("\(stagedSP) SP staged", "В наброске: \(stagedSP) оч.") : tr("+1 every level", "+1 за каждый уровень")
     }
 
     private var sublineInk: Color {
@@ -62,7 +62,7 @@ struct TalentsSummaryCard: View {
                         .foregroundStyle(pointsInk)
                         .monospacedDigit()
                         .inkLine(30 * DarkFantasyTheme.numeralCapHeight)
-                    Text(!isLoading && pointsLeft == 1 ? "SKILL POINT" : "SKILL POINTS")
+                    Text(!isLoading && pointsLeft == 1 ? tr("SKILL POINT", "ОЧКО ТАЛАНТОВ") : tr("SKILL POINTS", "ОЧКИ ТАЛАНТОВ"))
                         .font(DarkFantasyTheme.talentLabelFont)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.talentLabelLit)
@@ -83,7 +83,7 @@ struct TalentsSummaryCard: View {
 
             Spacer(minLength: 0)
 
-            Button("Build", action: onBuild)
+            Button(tr("Build", "Билд"), action: onBuild)
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
                 .accessibilityLabel("Your build")
 

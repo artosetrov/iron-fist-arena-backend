@@ -19,7 +19,7 @@ struct InboxDetailView: View {
             VStack(spacing: 0) {
                 // Tab switcher — matches Guild Hall style; unread count per tab
                 TabSwitcher(
-                    tabs: InboxFilter.allCases.map(\.rawValue),
+                    tabs: InboxFilter.allCases.map(\.rawValue.tr),
                     selectedIndex: Binding(
                         get: { InboxFilter.allCases.firstIndex(of: viewModel.selectedFilter) ?? 0 },
                         set: { viewModel.selectedFilter = InboxFilter.allCases[$0] }
@@ -50,7 +50,7 @@ struct InboxDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Messages")
+                Text(tr("Messages", "Почта"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -135,26 +135,26 @@ struct InboxDetailView: View {
         case .all:
             EmptyStateScene(
                 art: "empty-pigeon",
-                title: "The loft is quiet",
-                message: "Nothing came in. Forty birds went out this week and nineteen came back, fatter. Battle reports, letters from other warriors and gifts from the Game Master all arrive here.",
-                actionLabel: "Fight in the Arena",
+                title: tr("The loft is quiet", "На голубятне тихо"),
+                message: tr("Nothing came in. Forty birds went out this week and nineteen came back, fatter. Battle reports, letters from other warriors and gifts from the Game Master all arrive here.", "Ничего не пришло. За неделю улетело сорок птиц, вернулось девятнадцать, и те потолстели. Сюда приходят отчёты о боях, письма от других бойцов и подарки от Мастера игры."),
+                actionLabel: tr("Fight in the Arena", "Драться на арене"),
                 action: openArena
             )
         case .battles:
             EmptyStateScene(
                 art: "empty-battles",
-                title: "No battle reports yet",
-                message: "Every Arena fight with another warrior sends you a report: the result, rating change, gold and XP. Duel challenges land here too.",
-                actionLabel: "Fight in the Arena",
+                title: tr("No battle reports yet", "Отчётов о боях пока нет"),
+                message: tr("Every Arena fight with another warrior sends you a report: the result, rating change, gold and XP. Duel challenges land here too.", "После каждого боя с другим бойцом на арене приходит отчёт: итог, рейтинг, золото и опыт. Вызовы на дуэль тоже падают сюда."),
+                actionLabel: tr("Fight in the Arena", "Драться на арене"),
                 action: openArena
             )
         case .messages:
             if canBrowseWarriors {
                 EmptyStateScene(
                     art: "empty-scrolls",
-                    title: "No scrolls yet",
-                    message: "Scrolls are private letters between warriors. Open anyone's profile and tap Message — they don't have to be your ally.",
-                    actionLabel: "Find a Warrior",
+                    title: tr("No scrolls yet", "Свитков пока нет"),
+                    message: tr("Scrolls are private letters between warriors. Open anyone's profile and tap Message — they don't have to be your ally.", "Свитки это личные письма между бойцами. Открой чей-нибудь профиль и нажми «Написать»: быть союзниками не обязательно."),
+                    actionLabel: tr("Find a Warrior", "Найти бойца"),
                     action: { appState.mainPath.append(AppRoute.leaderboard) }
                 )
             } else {
@@ -162,18 +162,18 @@ struct InboxDetailView: View {
                 // warriors you meet, and every battle report has a Message button.
                 EmptyStateScene(
                     art: "empty-scrolls",
-                    title: "No scrolls yet",
-                    message: "Scrolls are private letters between warriors. Write to any opponent straight from their battle report.",
-                    actionLabel: "Fight in the Arena",
+                    title: tr("No scrolls yet", "Свитков пока нет"),
+                    message: tr("Scrolls are private letters between warriors. Write to any opponent straight from their battle report.", "Свитки это личные письма между бойцами. Пиши любому сопернику прямо из отчёта о бое."),
+                    actionLabel: tr("Fight in the Arena", "Драться на арене"),
                     action: openArena
                 )
             }
         case .system:
             EmptyStateScene(
                 art: "empty-system",
-                title: "No news yet",
-                message: "Gifts and announcements from the Game Master arrive here. Rewards wait inside the letter until you claim them.",
-                actionLabel: "See Daily Quests",
+                title: tr("No news yet", "Вестей пока нет"),
+                message: tr("Gifts and announcements from the Game Master arrive here. Rewards wait inside the letter until you claim them.", "Сюда приходят подарки и объявления от Мастера игры. Награды ждут в письме, пока не заберёшь."),
+                actionLabel: tr("See Daily Quests", "К делам на сегодня"),
                 action: { appState.openQuests() }
             )
         }
@@ -325,7 +325,7 @@ private struct InboxConversationRow: View {
         if calendar.isDateInToday(date) {
             return Self.timeFormatter.string(from: date)
         } else if calendar.isDateInYesterday(date) {
-            return "Yesterday"
+            return tr("Yesterday", "Вчера")
         } else {
             return Self.dayFormatter.string(from: date)
         }
@@ -411,7 +411,7 @@ private struct ErrorBanner: View {
             Spacer()
 
             if let onRetry {
-                Button("Retry") { onRetry() }
+                Button(tr("Retry", "Ещё раз")) { onRetry() }
                     .buttonStyle(.compactPrimary)
             }
         }

@@ -137,12 +137,12 @@ struct DailyLoginDetailView: View {
 
     private func header(data: DailyLoginData, vm: DailyLoginPopupViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceXS) {
-            Text("Daily Tribute")
+            Text(tr("Daily Tribute", "Ежедневная дань"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gold)
 
-            Text("Day \(vm.displayDay) of 7")
+            Text(tr("Day \(vm.displayDay) of 7", "День \(vm.displayDay) из 7"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .tracking(0.5)
                 .foregroundStyle(
@@ -175,16 +175,16 @@ struct DailyLoginDetailView: View {
     private func streakLine(data: DailyLoginData, vm: DailyLoginPopupViewModel) -> String {
         if vm.hasClaimed {
             return data.streak <= 1
-                ? "Streak started · come back tomorrow"
-                : "\(data.streak)-day streak · come back tomorrow"
+                ? tr("Streak started · come back tomorrow", "Серия начата · приходи завтра")
+                : tr("\(data.streak)-day streak · come back tomorrow", "Серия: \(data.streak) дн · приходи завтра")
         }
         if vm.streakIsLost {
-            return "Streak lost · a new one starts today"
+            return tr("Streak lost · a new one starts today", "Серия потеряна · сегодня начнётся новая")
         }
         if data.streak == 0 || DailyLoginPopupViewModel.streakResets(data) {
-            return "Open today's chest to start a streak"
+            return tr("Open today's chest to start a streak", "Открой сегодняшний сундук и начни серию")
         }
-        return "\(data.streak)-day streak · keep it lit"
+        return tr("\(data.streak)-day streak · keep it lit", "Серия: \(data.streak) дн · не дай ей погаснуть")
     }
 
     // MARK: - Week panel
@@ -212,7 +212,7 @@ struct DailyLoginDetailView: View {
             Button {
                 close()
             } label: {
-                Text("To the Castle")
+                Text(tr("To the Castle", "В замок"))
             }
             .buttonStyle(.secondary)
         } else {
@@ -223,7 +223,7 @@ struct DailyLoginDetailView: View {
                     ForgedCogLoader()
                         .tint(DarkFantasyTheme.textOnGold)
                 } else {
-                    Text("Open the Chest")
+                    Text(tr("Open the Chest", "Открыть сундук"))
                 }
             }
             .buttonStyle(.primary)
@@ -237,7 +237,7 @@ struct DailyLoginDetailView: View {
             TributeGiftLine(gift: ahead.gift, isToday: ahead.isToday, chest: TributeChest(day: 2))
         } else if let next = vm.nextDayReward {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text("Tomorrow:")
+                Text(tr("Tomorrow:", "Завтра:"))
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 TributeRewardIcon(reward: next, size: LayoutConstants.iconSM + 2)
                 Text(next.label)

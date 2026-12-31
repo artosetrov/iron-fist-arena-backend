@@ -32,9 +32,9 @@ enum InteractiveStanceBonuses {
     /// fighter card, where horizontal space is tight.
     static func attackBonusHeadline(for zone: InteractiveBodyZone) -> String {
         switch zone {
-        case .head:  return "OFF +10%"
-        case .chest: return "OFF +5%"
-        case .legs:  return "OFF +2%"
+        case .head:  return tr("OFF +10%", "АТК +10%")
+        case .chest: return tr("OFF +5%", "АТК +5%")
+        case .legs:  return tr("OFF +2%", "АТК +2%")
         }
     }
 
@@ -43,9 +43,9 @@ enum InteractiveStanceBonuses {
 
     static func defendBonusHeadline(for zone: InteractiveBodyZone) -> String {
         switch zone {
-        case .head:  return "DODGE +8%"
-        case .chest: return "DEF +10%"
-        case .legs:  return "DEF +5%"
+        case .head:  return tr("DODGE +8%", "УКЛОН +8%")
+        case .chest: return tr("DEF +10%", "ЗАЩ +10%")
+        case .legs:  return tr("DEF +5%", "ЗАЩ +5%")
         }
     }
 
@@ -72,17 +72,17 @@ enum InteractiveStanceBonuses {
 
     static func attackPrimary(for zone: InteractiveBodyZone) -> ZoneStatDisplay {
         switch zone {
-        case .head:  return ZoneStatDisplay(value: "+10%", label: "Damage")
-        case .chest: return ZoneStatDisplay(value: "+5%",  label: "Damage")
-        case .legs:  return ZoneStatDisplay(value: "+2%",  label: "Damage")
+        case .head:  return ZoneStatDisplay(value: "+10%", label: tr("Damage", "Урон"))
+        case .chest: return ZoneStatDisplay(value: "+5%",  label: tr("Damage", "Урон"))
+        case .legs:  return ZoneStatDisplay(value: "+2%",  label: tr("Damage", "Урон"))
         }
     }
 
     static func defendPrimary(for zone: InteractiveBodyZone) -> ZoneStatDisplay {
         switch zone {
-        case .head:  return ZoneStatDisplay(value: "+8%",  label: "Dodge chance")
-        case .chest: return ZoneStatDisplay(value: "−10%", label: "Damage taken")
-        case .legs:  return ZoneStatDisplay(value: "−5%",  label: "Damage taken")
+        case .head:  return ZoneStatDisplay(value: "+8%",  label: tr("Dodge chance", "Шанс уклонения"))
+        case .chest: return ZoneStatDisplay(value: "−10%", label: tr("Damage taken", "Получаемый урон"))
+        case .legs:  return ZoneStatDisplay(value: "−5%",  label: tr("Damage taken", "Получаемый урон"))
         }
     }
 
@@ -111,11 +111,11 @@ enum InteractiveStanceBonuses {
     static func attackTooltip(for zone: InteractiveBodyZone) -> String {
         switch zone {
         case .head:
-            return "High damage and crit chance. Easy to block if the enemy reads you."
+            return tr("High damage and crit chance. Easy to block if the enemy reads you.", "Большой урон и шанс крита. Легко блокируется, если враг тебя прочитал.")
         case .chest:
-            return "Balanced damage. Reliable pick when you're unsure."
+            return tr("Balanced damage. Reliable pick when you're unsure.", "Средний урон. Надёжный выбор, когда не уверен.")
         case .legs:
-            return "Low damage, hardest to counter. Safe poke."
+            return tr("Low damage, hardest to counter. Safe poke.", "Мало урона, зато трудно отбить. Безопасный тычок.")
         }
     }
 
@@ -123,11 +123,11 @@ enum InteractiveStanceBonuses {
     static func defendTooltip(for zone: InteractiveBodyZone) -> String {
         switch zone {
         case .head:
-            return "High dodge chance — you can fully avoid the hit."
+            return tr("High dodge chance — you can fully avoid the hit.", "Высокий шанс уклониться: удар может не задеть вовсе.")
         case .chest:
-            return "Solid damage reduction. The safe defensive pick."
+            return tr("Solid damage reduction. The safe defensive pick.", "Крепко режет урон. Безопасная защита.")
         case .legs:
-            return "Mixed defense: some damage reduction plus a small dodge."
+            return tr("Mixed defense: some damage reduction plus a small dodge.", "Смешанная защита: немного режет урон и даёт малый шанс уклониться.")
         }
     }
 
@@ -136,8 +136,8 @@ enum InteractiveStanceBonuses {
     static func chipTooltip(kind: ChipKind, zone: InteractiveBodyZone?) -> String {
         guard let zone else {
             return kind == .attack
-                ? "You haven't seen where they strike yet. Land 1–2 hits to reveal it."
-                : "Defense is hidden until the next exchange. Keep pressuring."
+                ? tr("You haven't seen where they strike yet. Land 1–2 hits to reveal it.", "Ты ещё не видел, куда он бьёт. Попади 1–2 раза, и откроется.")
+                : tr("Defense is hidden until the next exchange. Keep pressuring.", "Защита скрыта до следующего обмена. Дави дальше.")
         }
         switch kind {
         case .attack: return attackTooltip(for: zone)

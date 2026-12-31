@@ -167,7 +167,7 @@ final class DungeonRoomViewModel {
                 }
                 isLoading = false
                 guard dungeon != nil else {
-                    errorMessage = "Couldn't load this dungeon. Check your connection and try again."
+                    errorMessage = tr("Couldn't load this dungeon. Check your connection and try again.", "Подземелье не загрузилось. Проверь связь и попробуй ещё раз.")
                     return
                 }
             }
@@ -201,7 +201,7 @@ final class DungeonRoomViewModel {
         guard snapshot != nil else {
             // Non-blocking error — dungeon is already shown from cache
             if dungeon == nil {
-                errorMessage = "Failed to load dungeon data. Check your connection and try again."
+                errorMessage = tr("Failed to load dungeon data. Check your connection and try again.", "Подземелье не загрузилось. Проверь связь и попробуй ещё раз.")
             }
             return
         }
@@ -314,11 +314,11 @@ final class DungeonRoomViewModel {
             guard pay != .free else { return false }
             HapticManager.error()
             if error.localizedDescription.lowercased().contains("not enough") {
-                appState.showToast("Not enough \(pay.rawValue)", type: .error, actionLabel: "Get More") { [weak appState] in
+                appState.showToast(tr("Not enough \(pay.rawValue)", "Не хватает: \(pay.rawValue.tr)"), type: .error, actionLabel: tr("Get More", "Взять ещё")) { [weak appState] in
                     appState?.mainPath.append(AppRoute.currencyPurchase(initialTab: pay == .gems ? 1 : 0))
                 }
             } else {
-                appState.showToast("They would not wake", subtitle: error.localizedDescription, type: .error)
+                appState.showToast(tr("They would not wake", "Они не проснулись"), subtitle: error.localizedDescription, type: .error)
             }
             return false
         }
@@ -355,7 +355,7 @@ final class DungeonRoomViewModel {
         } catch {
             mark(kind, at: place, in: id)
         }
-        appState.showToast("It slipped out of your fingers", subtitle: "Check the connection and try again", type: .error)
+        appState.showToast(tr("It slipped out of your fingers", "Выскользнуло из пальцев"), subtitle: tr("Check the connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
         return nil
     }
 
@@ -402,10 +402,10 @@ final class DungeonRoomViewModel {
            char.currentHp < Int((Double(char.maxHp) * 0.3).rounded(.up)) {
             HapticManager.error()
             appState.showToast(
-                "Not enough health",
-                subtitle: "Heal to 30% HP to fight",
+                tr("Not enough health", "Мало здоровья"),
+                subtitle: tr("Heal to 30% HP to fight", "Подлечись до 30% здоровья, чтобы драться"),
                 type: .error,
-                actionLabel: "Use potion"
+                actionLabel: tr("Use potion", "Выпить зелье")
             ) {
                 Task { await self.useHealthPotion() }
             }
@@ -426,11 +426,11 @@ final class DungeonRoomViewModel {
             _ = await InventoryService(appState: appState).loadInventory()
         }
         guard var items = appState.cachedInventory else {
-            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Couldn't open your bag", "Сумка не открылась"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return
         }
         guard let potion = items.first(where: { $0.consumableType?.contains("health_potion") == true }) else {
-            appState.showToast("No health potions available", type: .error)
+            appState.showToast(tr("No health potions available", "Зелий здоровья нет"), type: .error)
             return
         }
 
@@ -468,7 +468,7 @@ final class DungeonRoomViewModel {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentHp = previousHp
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }
@@ -521,7 +521,7 @@ final class DungeonRoomViewModel {
     func fight() async {
         guard !isFighting else { return } // prevent double-tap
         guard canFightSelectedBoss else {
-            appState.showToast("Can't start this fight", subtitle: "Check your stamina and try again", type: .error)
+            appState.showToast(tr("Can't start this fight", "Этот бой не начать"), subtitle: tr("Check your stamina and try again", "Проверь выносливость и попробуй ещё раз"), type: .error)
             return
         }
         isFighting = true
@@ -770,7 +770,7 @@ final class DungeonRoomViewModel {
             let rarity = first.rarity ?? "common"
             let rarityEnum = ItemRarity(rawValue: rarity) ?? .common
             if rarityEnum == .epic || rarityEnum == .legendary {
-                let subtitle = victoryItems.count > 1 ? "+\(victoryItems.count - 1) more!" : "Rare drop!"
+                let subtitle = victoryItems.count > 1 ? tr("+\(victoryItems.count - 1) more!", "и ещё +\(victoryItems.count - 1)!") : tr("Rare drop!", "Редкая добыча!")
                 appState.showCelebration(.rareDrop, title: "\(rarity.capitalized) \(first.displayName)", subtitle: subtitle)
             }
         }
@@ -849,7 +849,7 @@ final class DungeonRoomViewModel {
     }
 
     func celebrateClear() {
-        appState.showCelebration(.dungeonClear, title: "Dungeon Complete!", subtitle: "All bosses defeated")
+        appState.showCelebration(.dungeonClear, title: tr("Dungeon Complete!", "Подземелье пройдено!"), subtitle: tr("All bosses defeated", "Все боссы побеждены"))
         appState.invalidateCache("quests")
     }
 

@@ -126,7 +126,7 @@ struct MinigameBetDock: View {
 
     private var stepper: some View {
         HStack(spacing: 0) {
-            stepButton(glyph: "minus", label: "Lower bet", enabled: canLower) {
+            stepButton(glyph: "minus", label: tr("Lower bet", "Меньше ставка"), enabled: canLower) {
                 selectedBet = bets[index - 1]
             }
             VStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
@@ -162,7 +162,7 @@ struct MinigameBetDock: View {
                 @unknown default: break
                 }
             }
-            stepButton(glyph: "plus", label: "Raise bet", enabled: canRaise) {
+            stepButton(glyph: "plus", label: tr("Raise bet", "Больше ставка"), enabled: canRaise) {
                 selectedBet = bets[index + 1]
             }
         }

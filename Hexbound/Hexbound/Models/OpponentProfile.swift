@@ -130,9 +130,9 @@ struct OpponentProfile: Codable, Identifiable {
 
     var damageTypeName: String {
         switch characterClass {
-        case .mage: "Magical"
-        case .rogue: "Poison"
-        default: "Physical"
+        case .mage: tr("Magical", "Магический")
+        case .rogue: tr("Poison", "Яд")
+        default: tr("Physical", "Физический")
         }
     }
 

@@ -50,7 +50,7 @@ struct ArenaDetailView: View {
                     VStack(spacing: 0) {
                         // Tab Switcher — sticky
                         TabSwitcher(
-                            tabs: ["OPPONENTS", "REVENGE", "HISTORY", "FRIENDS"],
+                            tabs: [tr("OPPONENTS", "СОПЕРНИКИ"), tr("REVENGE", "РЕВАНШ"), tr("HISTORY", "ИСТОРИЯ"), tr("FRIENDS", "ДРУЗЬЯ")],
                             selectedIndex: Binding(
                                 get: { vm.selectedTab },
                                 set: { newValue in
@@ -338,14 +338,14 @@ struct ArenaDetailView: View {
     private func useHealthPotion() async {
         // Find the first available health potion from cached inventory
         guard let items = appState.cachedInventory else {
-            appState.showToast("No potions found", subtitle: "Visit the shop", type: .info)
+            appState.showToast(tr("No potions found", "Зелий нет"), subtitle: tr("Visit the shop", "Загляни в лавку"), type: .info)
             return
         }
 
         guard let potion = items.first(where: {
             $0.consumableType?.contains("health_potion") == true && ($0.quantity ?? 0) > 0
         }) else {
-            appState.showToast("No health potions", subtitle: "Buy potions at the shop", type: .error)
+            appState.showToast(tr("No health potions", "Нет зелий здоровья"), subtitle: tr("Buy potions at the shop", "Зелья продаются в лавке"), type: .error)
             return
         }
 
@@ -370,7 +370,7 @@ struct ArenaDetailView: View {
         appState.currentCharacter?.currentHp = newHp
 
         HapticManager.success()
-        appState.showToast("Healed! HP: \(newHp)/\(maxHp)", type: .reward)
+        appState.showToast(tr("Healed! HP: \(newHp)/\(maxHp)", "Здоровье восстановлено: \(newHp)/\(maxHp)"), type: .reward)
 
         // Fire API in background — server returns actual values
         let potionId = potion.id
@@ -387,7 +387,7 @@ struct ArenaDetailView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentHp = previousHp
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }
@@ -461,11 +461,11 @@ struct ArenaDetailView: View {
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 Spacer(minLength: 0)
             } else if vm.opponents.isEmpty {
-                emptyState(icon: GameIcon.battle, message: "No opponents available.") {
+                emptyState(icon: GameIcon.battle, message: tr("No opponents available.", "Соперников нет.")) {
                     Button {
                         Task { await vm.refreshOpponents() }
                     } label: {
-                        Text("Find Opponents")
+                        Text(tr("Find Opponents", "Искать соперников"))
                     }
                     .buttonStyle(.secondary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
@@ -651,10 +651,10 @@ struct ArenaDetailView: View {
                 // Cost of the next fight
                 Group {
                     if vm.hasFreePvp {
-                        Text("\(vm.freePvpRemaining) of \(vm.freePvpPerDayLimit) free today")
+                        Text(tr("\(vm.freePvpRemaining) of \(vm.freePvpPerDayLimit) free today", "Бесплатных сегодня: \(vm.freePvpRemaining) из \(vm.freePvpPerDayLimit)"))
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                     } else {
-                        Text("\(vm.staminaCost) stamina / fight")
+                        Text(tr("\(vm.staminaCost) stamina / fight", "\(vm.staminaCost) выносливости за бой"))
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
                 }
@@ -677,7 +677,7 @@ struct ArenaDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconSM, height: LayoutConstants.iconSM)
-                    Text("Stats")
+                    Text(tr("Stats", "Характеристики"))
                         .font(DarkFantasyTheme.buttonLabelCompact)
                         .foregroundStyle(DarkFantasyTheme.gold)
                 }
@@ -696,12 +696,12 @@ struct ArenaDetailView: View {
                         ForgedCogLoader()
                             .tint(.textPrimary)
                     } else {
-                        Text("Fight")
+                        Text(tr("Fight", "В бой"))
                         if vm.staminaCost > 0 {
-                            Text("(\(vm.staminaCost) STA)")
+                            Text(tr("(\(vm.staminaCost) STA)", "(\(vm.staminaCost) ВЫН)"))
                                 .font(DarkFantasyTheme.body)
                         } else {
-                            Text("Free")
+                            Text(tr("Free", "Бесплатно"))
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.goldBright)
                                 .padding(.horizontal, LayoutConstants.spaceSM)
@@ -775,14 +775,14 @@ struct ArenaDetailView: View {
                 // the copy names no number.
                 EmptyStateScene(
                     art: "empty-revenge",
-                    title: "No one has attacked you",
-                    message: "If a warrior beats you, they wait here for 72 hours. Win the rematch for bonus gold.",
-                    actionLabel: "Find Opponents",
+                    title: tr("No one has attacked you", "На тебя никто не нападал"),
+                    message: tr("If a warrior beats you, they wait here for 72 hours. Win the rematch for bonus gold.", "Если боец тебя побьёт, он ждёт здесь 72 часа. Выиграй реванш и получи золото сверху."),
+                    actionLabel: tr("Find Opponents", "Искать соперников"),
                     action: {
                         vm.selectedTab = 0
                         vm.loadTabData()
                     },
-                    hint: "You're safe… for now."
+                    hint: tr("You're safe… for now.", "Пока ты в безопасности…")
                 )
             } else {
                 ForEach(vm.revengeList) { entry in
@@ -817,12 +817,12 @@ struct ArenaDetailView: View {
                             .minimumScaleFactor(0.7)
 
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("Lv. \(entry.attackerLevel)")
+                            Text(tr("Lv. \(entry.attackerLevel)", "Ур. \(entry.attackerLevel)"))
                                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                             // Only a real loss: "-0 rating" used to show on every row
                             // and wrap onto two lines.
                             if entry.ratingLost > 0 {
-                                Text("−\(entry.ratingLost) rating")
+                                Text(tr("−\(entry.ratingLost) rating", "−\(entry.ratingLost) рейтинга"))
                                     .foregroundStyle(DarkFantasyTheme.textDanger)
                             }
                             Text("· \(entry.timeAgo)")
@@ -847,7 +847,7 @@ struct ArenaDetailView: View {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     GameGlyph(GameIcon.battle)
                         .font(DarkFantasyTheme.body)
-                    Text("Revenge")
+                    Text(tr("Revenge", "Реванш"))
                 }
             }
             .buttonStyle(.dangerCompact)
@@ -874,9 +874,9 @@ struct ArenaDetailView: View {
             } else if vm.history.isEmpty {
                 EmptyStateScene(
                     art: "empty-battles",
-                    title: "No fights yet",
-                    message: "Every arena fight is written down here: who you met, how it ended, what it paid.",
-                    actionLabel: "Find Opponents",
+                    title: tr("No fights yet", "Боёв пока не было"),
+                    message: tr("Every arena fight is written down here: who you met, how it ended, what it paid.", "Здесь записан каждый бой на арене: с кем, чем кончился, сколько заплатили."),
+                    actionLabel: tr("Find Opponents", "Искать соперников"),
                     action: {
                         vm.selectedTab = 0
                         vm.loadTabData()
@@ -961,7 +961,7 @@ struct ArenaDetailView: View {
         .forgedWell(tint: ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold.\(match.courage.map { " \($0.pastTitle)." } ?? "")"
+            tr("\(match.isWin ? "Won" : "Lost") against \(match.opponentName), level \(match.opponentLevel) \(match.opponentClass.displayName), \(match.timeAgo). Rating \(signed(match.ratingChange)). \(match.goldReward ?? 0) gold.\(match.courage.map { " \($0.pastTitle)." } ?? "")", "\(match.isWin ? "Победа" : "Поражение") в бою с \(match.opponentName), уровень \(match.opponentLevel), \(match.opponentClass.displayName), \(match.timeAgo). Рейтинг \(signed(match.ratingChange)). Золото: \(match.goldReward ?? 0).\(match.courage.map { " \($0.pastTitle)." } ?? "")")
         )
     }
 
@@ -1002,7 +1002,7 @@ struct ArenaDetailView: View {
                 .scaledToFit()
                 .frame(width: 18, height: 18)
                 .accessibilityHidden(true)
-            Text("Lv. \(level)")
+            Text(tr("Lv. \(level)", "Ур. \(level)"))
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Text("· \(timeAgo)")
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)

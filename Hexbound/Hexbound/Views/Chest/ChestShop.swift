@@ -22,12 +22,12 @@ struct ChestShop: View {
     private var line: String {
         if let waiting {
             return chest.isOwned
-                ? "No room for \(waiting.itemName). It goes into the bigger chest at once."
-                : "Buy one, and \(waiting.itemName) goes straight in. All your heroes share it."
+                ? tr("No room for \(waiting.itemName). It goes into the bigger chest at once.", "Для вещи «\(waiting.itemName.tr)» нет места. В сундук побольше она ляжет сразу.")
+                : tr("Buy one, and \(waiting.itemName) goes straight in. All your heroes share it.", "Купи сундук, и «\(waiting.itemName.tr)» ляжет в него сразу. Он общий для всех героев.")
         }
         return chest.isOwned
-            ? "Your old chest counts toward the price. Everything in it stays."
-            : "One chest for all your heroes."
+            ? tr("Your old chest counts toward the price. Everything in it stays.", "Старый сундук идёт в счёт цены. Всё, что в нём, останется.")
+            : tr("One chest for all your heroes.", "Один сундук на всех твоих героев.")
     }
 
     var body: some View {
@@ -40,7 +40,7 @@ struct ChestShop: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Text(chest.isOwned ? "A Bigger Chest" : "Your Own Chest")
+                    Text(chest.isOwned ? tr("A Bigger Chest", "Сундук побольше") : tr("Your Own Chest", "Свой сундук"))
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
@@ -56,7 +56,7 @@ struct ChestShop: View {
                 ForEach(chest.offers) { row($0) }
 
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(canPay ? "In your purse" : "You are short")
+                    Text(canPay ? tr("In your purse", "В кошельке") : tr("You are short", "Не хватает"))
                         .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(canPay ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textDanger)
                     CurrencyDisplay(gold: canPay ? gold : (choice?.cost ?? 0) - gold, size: .compact, currencyType: .gold,
@@ -67,7 +67,7 @@ struct ChestShop: View {
                     if isBuying {
                         ForgedCogLoader().tint(DarkFantasyTheme.textOnGold)
                     } else {
-                        PlatePrice(word: "Buy", amount: choice?.cost ?? 0)
+                        PlatePrice(word: tr("Buy", "Купить"), amount: choice?.cost ?? 0)
                     }
                 }
                 .buttonStyle(.primary)
@@ -104,10 +104,10 @@ struct ChestShop: View {
                     .frame(width: 68, height: 60)
                     .saturation(offer.cost == nil && !isMine ? 0.3 : 1)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(offer.name)
+                    Text(offer.name.tr)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
-                    Text("\(offer.slots) places")
+                    Text(tr("\(offer.slots) places", "Мест: \(offer.slots)"))
                         .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -118,7 +118,7 @@ struct ChestShop: View {
                     CurrencyDisplay(gold: cost, size: .compact, currencyType: .gold, animated: false,
                                     textColorOverride: gold >= cost ? nil : DarkFantasyTheme.itemSlotPriceShort)
                 } else if isMine {
-                    Text("Yours")
+                    Text(tr("Yours", "У тебя"))
                         .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
                 }
@@ -150,7 +150,7 @@ struct ChestShop: View {
             guard await StashService(appState: appState).buy(tier: choice.tier) else { return }
             SFXManager.shared.play(.chestOpen)
             HapticManager.success()
-            appState.showToast("\(choice.name) is yours", type: .reward)
+            appState.showToast(tr("\(choice.name) is yours", "\(choice.name.tr): теперь твой"), type: .reward)
             onClose()
             onBought()
         }

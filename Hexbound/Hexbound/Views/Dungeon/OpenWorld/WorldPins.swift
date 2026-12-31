@@ -26,11 +26,11 @@ struct WorldPin: Identifiable, Equatable {
 
     var line: String {
         switch state {
-        case .cleared: return "Cleared"
-        case .risen(let count): return count == 1 ? "1 stands again" : "\(count) stand again"
+        case .cleared: return tr("Cleared", "Пройдено")
+        case .risen(let count): return count == 1 ? tr("1 stands again", "1 стоит снова") : tr("\(count) stand again", "Стоят снова: \(count)")
         case .open(let line), .closed(let line): return line
-        case .unreachable: return "No road yet"
-        case .dragon: return "Coming Soon"
+        case .unreachable: return tr("No road yet", "Дороги пока нет")
+        case .dragon: return tr("Coming Soon", "Скоро")
         }
     }
 }
@@ -434,7 +434,7 @@ private struct SpotMarker: View {
         }
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 4)
         .overlay(alignment: .bottom) {
-            Text(spot.name)
+            Text(spot.name.tr)
                 .font(DarkFantasyTheme.worldMarker)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
                 .fixedSize()

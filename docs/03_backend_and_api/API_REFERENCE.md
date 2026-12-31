@@ -288,6 +288,7 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /shop/buy-consumable | Yes | Buy potion. `expected_cost` = the total the app showed; 409 `PRICE_CHANGED` and nothing taken if the server's is another. Without it the flat price is charged |
 | POST | /shop/upgrade | Yes | Upgrade equipment one level. 409 when the item has another level by now, 404 when it is no longer his |
 | POST | /shop/upgrade/move | Yes | `{character_id, from_inventory_id, to_inventory_id, expected_cost?}`: the two pieces swap upgrade levels for gold. 400 different slot / nothing to move / no gold, 409 when the price is not the one shown |
+| POST | /pvp/dice/skip | Yes | `{match_id, expected_gems?}`: the rest of the fight thrown at once with AUTO, for `dice.rules.skip_gems` gems. 400 not sold here / no gems, 409 live duel, moved meanwhile or another price. Then `/pvp/match/complete` as always |
 | POST | /shop/repair | Yes | Restore durability |
 
 ## Skills

@@ -65,7 +65,7 @@ struct DescentRunPanel: View {
         DescentChoiceCards {
             ForEach(fork.options.sorted { $0.lane < $1.lane }) { option in
                 DescentChoiceCard(
-                    title: option.known ? (option.typeName ?? "Passage") : "Darkness",
+                    title: option.known ? (option.typeName ?? tr("Passage", "Проход")) : tr("Darkness", "Темнота"),
                     subtitle: option.cue,
                     selected: vm.selectedNodeId == option.id,
                     accent: option.known ? DescentStyle.glow(option.roomType) : DarkFantasyTheme.vfxStormFog,
@@ -103,7 +103,7 @@ struct DescentRunPanel: View {
                     .scaledToFit()
                     .frame(width: 16, height: 18)
                     .shadow(color: torches > 0 ? DarkFantasyTheme.glowEmber.opacity(0.6) : .clear, radius: 5)
-                Text("Light")
+                Text(tr("Light", "Свет"))
                     .tracking(1.5)
                     .foregroundStyle(torches > 0 ? DarkFantasyTheme.rankChallenger : DarkFantasyTheme.textDisabled)
                 Text("· \(torches)")
@@ -133,7 +133,7 @@ struct DescentRunPanel: View {
         ForEach(fork.options) { option in
             HStack(spacing: LayoutConstants.spaceSM) {
                 DescentChoiceRow(
-                    title: option.known ? (option.typeName ?? "Passage") : "Darkness",
+                    title: option.known ? (option.typeName ?? tr("Passage", "Проход")) : tr("Darkness", "Темнота"),
                     subtitle: option.cue,
                     suffix: option.side,
                     selected: vm.selectedNodeId == option.id,
@@ -166,7 +166,7 @@ struct DescentRunPanel: View {
                     .scaledToFit()
                     .frame(width: 22, height: 24)
                     .shadow(color: torches > 0 ? DarkFantasyTheme.glowEmber.opacity(0.6) : .clear, radius: 6)
-                Text("Light")
+                Text(tr("Light", "Свет"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(torches > 0 ? DarkFantasyTheme.rankChallenger : DarkFantasyTheme.textDisabled)
@@ -205,8 +205,8 @@ struct DescentRunPanel: View {
             DescentVerdict(
                 lines: c.verdict,
                 hint: s.hero.isLow && s.hero.potions > 0
-                    ? "Low health — drink before you fight"
-                    : "Roll the dice as on the arena. Its traits ride on its dice.",
+                    ? tr("Low health — drink before you fight", "Мало здоровья: выпей перед боем")
+                    : tr("Roll the dice as on the arena. Its traits ride on its dice.", "Бросай кости, как на арене. Его свойства сидят на его костях."),
                 notice: nil,
                 warning: nil
             )
@@ -226,8 +226,8 @@ struct DescentRunPanel: View {
                 }
             } else if chest.inspected {
                 DescentChoiceRow(
-                    title: "Open the chest",
-                    subtitle: chest.breathing == true ? "{-It is breathing.-}" : "{+It is a real chest.+}",
+                    title: tr("Open the chest", "Открыть сундук"),
+                    subtitle: chest.breathing == true ? tr("{-It is breathing.-}", "{-Он дышит.-}") : tr("{+It is a real chest.+}", "{+Это настоящий сундук.+}"),
                     disabled: vm.isBusy,
                     accent: DarkFantasyTheme.glowTreasure,
                     action: { vm.perform(.openChest) }
@@ -237,8 +237,8 @@ struct DescentRunPanel: View {
             } else {
                 DescentChoiceCards {
                     DescentChoiceCard(
-                        title: "Open it",
-                        subtitle: "What could go wrong?",
+                        title: tr("Open it", "Открыть"),
+                        subtitle: tr("What could go wrong?", "Что может пойти не так?"),
                         disabled: vm.isBusy,
                         accent: DarkFantasyTheme.glowTreasure,
                         action: { vm.perform(.openChest) }
@@ -246,8 +246,8 @@ struct DescentRunPanel: View {
                         DescentRowIcon(asset: "rush2-chest-\(chest.tier)-closed", size: 50)
                     }
                     DescentChoiceCard(
-                        title: "Inspect · 1 torch",
-                        subtitle: s.hero.torches > 0 ? "Hold the light close and look for teeth." : "{-You have no torches.-}",
+                        title: tr("Inspect · 1 torch", "Осмотреть · 1 факел"),
+                        subtitle: s.hero.torches > 0 ? tr("Hold the light close and look for teeth.", "Поднеси свет и поищи зубы.") : tr("{-You have no torches.-}", "{-Факелов нет.-}"),
                         disabled: vm.isBusy || s.hero.torches == 0,
                         accent: DarkFantasyTheme.glowWarm,
                         action: { vm.perform(.inspect) }
@@ -258,8 +258,8 @@ struct DescentRunPanel: View {
             }
             if s.living != nil, !chest.opened {
                 DescentChoiceRow(
-                    title: "Hit it first",
-                    subtitle: "Gold {+×3+} if it breathes, {-half-} if it is only a box.",
+                    title: tr("Hit it first", "Сначала ударить"),
+                    subtitle: tr("Gold {+×3+} if it breathes, {-half-} if it is only a box.", "Золото {+×3+}, если дышит, {-половина-}, если это просто ящик."),
                     disabled: vm.isBusy,
                     accent: DarkFantasyTheme.danger,
                     action: { vm.perform(.hitChest) }
@@ -319,8 +319,8 @@ struct DescentRunPanel: View {
             if !camp.done {
                 DescentChoiceCards {
                     DescentChoiceCard(
-                        title: "Rest",
-                        subtitle: "{++30% HP+} by the fire.",
+                        title: tr("Rest", "Отдых"),
+                        subtitle: tr("{++30% HP+} by the fire.", "{++30% здоровья+} у костра."),
                         disabled: vm.isBusy,
                         accent: DarkFantasyTheme.glowEmber,
                         compact: true,
@@ -329,8 +329,8 @@ struct DescentRunPanel: View {
                         DescentRowIcon(asset: "rush2-node-camp")
                     }
                     DescentChoiceCard(
-                        title: "Sharpen",
-                        subtitle: "{++12% damage+} for the run.",
+                        title: tr("Sharpen", "Заточка"),
+                        subtitle: tr("{++12% damage+} for the run.", "{++12% урона+} на весь спуск."),
                         disabled: vm.isBusy,
                         accent: DarkFantasyTheme.glowEmber,
                         compact: true,
@@ -339,7 +339,7 @@ struct DescentRunPanel: View {
                         DescentRowIcon(asset: "rush2-relic-shadowblade")
                     }
                     DescentChoiceCard(
-                        title: "Stash",
+                        title: tr("Stash", "Тайник"),
                         subtitle: stashText(camp),
                         disabled: vm.isBusy || !camp.canStash,
                         accent: DarkFantasyTheme.glowEmber,
@@ -349,7 +349,7 @@ struct DescentRunPanel: View {
                         DescentRowIcon(asset: "rush2-chest-wood-closed")
                     }
                 }
-                Text("You Have Time for One")
+                Text(tr("You Have Time for One", "Времени хватит на одно"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
@@ -358,9 +358,9 @@ struct DescentRunPanel: View {
     }
 
     private func stashText(_ camp: DescentCamp) -> String {
-        guard camp.canStash else { return "Your bag is empty." }
-        let items = camp.stashItems > 0 ? " and \(camp.stashItems) item\(camp.stashItems > 1 ? "s" : "")" : ""
-        return "Keep **\(camp.stashGold)** gold\(items) safe."
+        guard camp.canStash else { return tr("Your bag is empty.", "Сумка пуста.") }
+        let items = camp.stashItems > 0 ? tr(" and \(camp.stashItems) item\(camp.stashItems > 1 ? "s" : "")", " и вещей: \(camp.stashItems)") : ""
+        return tr("Keep **\(camp.stashGold)** gold\(items) safe.", "Спрячь **\(camp.stashGold)** золота\(items).")
     }
 
     // MARK: Merchant
@@ -372,7 +372,7 @@ struct DescentRunPanel: View {
             DescentChoiceRow(
                 title: ware.name,
                 subtitle: ware.desc,
-                trailing: ware.sold ? "Sold" : "\(ware.price)",
+                trailing: ware.sold ? tr("Sold", "Продано") : "\(ware.price)",
                 disabled: vm.isBusy || !ware.available,
                 accent: DarkFantasyTheme.rankPlatinum,
                 action: { vm.perform(.buy(ware.i)) }
@@ -393,7 +393,7 @@ struct DescentRunPanel: View {
         tale(s, centered: true)
         DescentChoiceCards {
             DescentChoiceCard(
-                title: "Descend",
+                title: tr("Descend", "Спуститься"),
                 subtitle: Self.descendText(s.depthClear),
                 selected: vm.pendingAction == .descend,
                 disabled: vm.isBusy && vm.pendingAction != .descend,
@@ -403,7 +403,7 @@ struct DescentRunPanel: View {
                 DescentRowIcon(asset: s.depthClear?.nextGuardianFace ?? "rush2-node-guardian", size: Self.faceSize)
             }
             DescentChoiceCard(
-                title: "Climb out",
+                title: tr("Climb out", "Вылезти"),
                 subtitle: Self.climbOutText(s.bag),
                 selected: vm.pendingAction == .escape,
                 disabled: vm.isBusy && vm.pendingAction != .escape,
@@ -413,27 +413,27 @@ struct DescentRunPanel: View {
                 DescentRowIcon(asset: "rush2-icon-goldpouch", size: 50)
             }
         }
-        DescentRiskLine(text: "Fall below and half the bag is lost.")
+        DescentRiskLine(text: tr("Fall below and half the bag is lost.", "Упадёшь ниже, и половина сумки пропала."))
     }
 
     /// The next guardian's face fills the medallion's well (`rush2-face-*` are discs).
     private static let faceSize: CGFloat = 62
 
     static func descendText(_ clear: DescentDepthClear?) -> String {
-        guard let clear else { return "Deeper, richer, deadlier." }
+        guard let clear else { return tr("Deeper, richer, deadlier.", "Глубже, богаче, смертельнее.") }
         guard let mult = clear.goldMult, mult > 1 else { return "\(clear.nextDepthName)." }
         let x = mult == mult.rounded() ? "\(Int(mult))" : String(format: "%.1f", mult)
-        return "\(clear.nextDepthName).\n**Gold ×\(x)**"
+        return tr("\(clear.nextDepthName).\n**Gold ×\(x)**", "\(clear.nextDepthName.tr).\n**Золото ×\(x)**")
     }
 
     static func climbOutText(_ bag: DescentBag) -> String {
         let n = bag.items.count
-        let items = n == 0 ? nil : "\(n) item\(n == 1 ? "" : "s")"
+        let items = n == 0 ? nil : tr("\(n) item\(n == 1 ? "" : "s")", "вещей: \(n)")
         switch (bag.gold > 0, items) {
-        case (true, let items?): return "Keep all of it.\n**\(bag.gold) gold** + \(items)"
-        case (true, nil): return "Keep all of it.\n**\(bag.gold) gold**"
-        case (false, let items?): return "Keep all of it.\n**\(items)**"
-        case (false, nil): return "Walk out alive."
+        case (true, let items?): return tr("Keep all of it.\n**\(bag.gold) gold** + \(items)", "Сохранишь всё.\n**\(bag.gold) золота** + \(items)")
+        case (true, nil): return tr("Keep all of it.\n**\(bag.gold) gold**", "Сохранишь всё.\n**\(bag.gold) золота**")
+        case (false, let items?): return tr("Keep all of it.\n**\(items)**", "Сохранишь всё.\n**\(items)**")
+        case (false, nil): return tr("Walk out alive.", "Уйдёшь живым.")
         }
     }
 
@@ -449,7 +449,7 @@ struct DescentRunPanel: View {
             if !pick.choices.isEmpty {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     ForgedDivider(showsBoss: false, railHeight: 5).frame(height: 8)
-                    Text((pick.picks ?? 1) > 1 ? "Choose Two Relics" : "Choose One Relic")
+                    Text((pick.picks ?? 1) > 1 ? tr("Choose Two Relics", "Выбери две реликвии") : tr("Choose One Relic", "Выбери одну реликвию"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .fixedSize()
@@ -485,7 +485,7 @@ struct DescentRunActions: View {
         let s = snapshot
         switch s.screenKind {
         case .depthCard:
-            primary(s.depth == 0 ? "Light your torch" : "Descend", .beginDepth)
+            primary(s.depth == 0 ? tr("Light your torch", "Зажги факел") : tr("Descend", "Спуститься"), .beginDepth)
         case .fork:
             if s.fork != nil {
                 Button(enterTitle) { vm.enterSelected() }
@@ -497,36 +497,36 @@ struct DescentRunActions: View {
                 combatActions(s, combat: c)
             }
         case .spoils:
-            primary("Take it all", .takeLoot)
+            primary(tr("Take it all", "Забрать всё"), .takeLoot)
         case .chest:
             if let chest = s.chest {
                 if chest.opened {
-                    primary("Take it all", .takeLoot)
+                    primary(tr("Take it all", "Забрать всё"), .takeLoot)
                 } else {
-                    secondary("Leave it be", .leave)
+                    secondary(tr("Leave it be", "Не трогать"), .leave)
                 }
             }
         case .event:
             if let event = s.event, event.done {
                 switch event.then ?? "continue" {
                 case "take_loot":
-                    primary("Take it", .takeLoot)
+                    primary(tr("Take it", "Забрать"), .takeLoot)
                 case "fight_now":
-                    primary("Fight!", .fightNow)
+                    primary(tr("Fight!", "В бой!"), .fightNow)
                 default:
-                    primary("Continue", .proceed)
+                    primary(tr("Continue", "Дальше"), .proceed)
                 }
             }
         case .camp:
             if s.camp?.done == true {
-                primary("Push on", .proceed)
-                secondary("Climb out with your loot", .escape)
+                primary(tr("Push on", "Идти дальше"), .proceed)
+                secondary(tr("Climb out with your loot", "Вылезти с добычей"), .escape)
             }
         case .merchant:
-            secondary("Move on", .proceed)
+            secondary(tr("Move on", "Дальше"), .proceed)
         case .relic:
             if let pick = s.relicChoice, pick.choices.isEmpty {
-                primary("Take the spoils", .takeRelic(nil))
+                primary(tr("Take the spoils", "Забрать добычу"), .takeRelic(nil))
             }
         case .depthClear:
             // Deeper or out are the panel's two cards (`DescentRunPanel`).
@@ -535,10 +535,10 @@ struct DescentRunActions: View {
             // The run's end is `DescentResultCard`, over this screen; this way out
             // shows for the beat before it fades in, and if a result screen ever
             // arrives without its result.
-            Button("Return to town", action: onLeave)
+            Button(tr("Return to town", "Вернуться в город"), action: onLeave)
                 .buttonStyle(.secondary)
         case .unknown:
-            Button("Refresh") { Task { await vm.load() } }
+            Button(tr("Refresh", "Обновить")) { Task { await vm.load() } }
                 .buttonStyle(.secondary)
         }
     }
@@ -546,21 +546,21 @@ struct DescentRunActions: View {
     /// A button keeps its colour while its own action is on the way (`perform`
     /// ignores taps meanwhile): a slow answer must not read as a dead, grey
     /// button. Only the other ways on grey out.
-    private func primary(_ title: LocalizedStringKey, _ action: DescentAction) -> some View {
+    private func primary(_ title: String, _ action: DescentAction) -> some View {
         Button(title) { vm.perform(action) }
             .buttonStyle(.primary)
             .disabled(vm.isBusy && vm.pendingAction != action)
     }
 
-    private func secondary(_ title: LocalizedStringKey, _ action: DescentAction) -> some View {
+    private func secondary(_ title: String, _ action: DescentAction) -> some View {
         Button(title) { vm.perform(action) }
             .buttonStyle(.secondary)
             .disabled(vm.isBusy && vm.pendingAction != action)
     }
 
     private var enterTitle: String {
-        guard let option = vm.selectedOption else { return "Choose a path" }
-        return option.roomType == .boss ? "Face the guardian" : "Take this path"
+        guard let option = vm.selectedOption else { return tr("Choose a path", "Выбери путь") }
+        return option.roomType == .boss ? tr("Face the guardian", "Выйти на стража") : tr("Take this path", "Идти этим путём")
     }
 
     /// The gold FIGHT button opens the duel on the dice board; the flask
@@ -569,7 +569,7 @@ struct DescentRunActions: View {
     private func combatActions(_ s: DescentSnapshot, combat c: DescentCombat) -> some View {
         let potionOff = s.hero.potions == 0 || s.hero.hp >= s.hero.maxHp
         return HStack(spacing: LayoutConstants.spaceSM) {
-            Button(c.isBoss ? "Face the guardian" : "Fight") { vm.openDuel() }
+            Button(c.isBoss ? tr("Face the guardian", "Выйти на стража") : tr("Fight", "В бой")) { vm.openDuel() }
                 .buttonStyle(.primary)
                 .disabled(vm.isBusy)
             Button {
@@ -624,7 +624,7 @@ struct DescentLootSummary: View {
             if gold > 0 || xp > 0 {
                 RewardCells(items: cells, isActive: counting)
                 if gold > 0 {
-                    DescentRiskLine(text: xp > 0 ? "Half the bag is lost if you fall. XP is kept." : "Half the bag is lost if you fall.")
+                    DescentRiskLine(text: xp > 0 ? tr("Half the bag is lost if you fall. XP is kept.", "Упадёшь, и половина сумки пропала. Опыт остаётся.") : tr("Half the bag is lost if you fall.", "Упадёшь, и половина сумки пропала."))
                 }
             }
             ForEach(Array(others.enumerated()), id: \.offset) { _, entry in
@@ -660,7 +660,7 @@ struct DescentLootSummary: View {
 
 /// What the bag risks, under loot and at the way down: a red dot and one plain line.
 struct DescentRiskLine: View {
-    let text: LocalizedStringKey
+    let text: String
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceXS) {

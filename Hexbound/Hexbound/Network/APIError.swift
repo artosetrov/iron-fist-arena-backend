@@ -17,26 +17,26 @@ enum APIError: LocalizedError {
     /// User-friendly message suitable for display in the UI.
     /// Maps common technical backend error strings to player-friendly text.
     var userMessage: String {
-        let raw = errorDescription ?? "Something went wrong. Please try again."
+        let raw = errorDescription ?? tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз.")
         return Self.friendlyMessage(for: raw)
     }
 
     private static let friendlyMap: [(pattern: String, friendly: String)] = [
-        ("Insufficient gold", "Not enough gold"),
-        ("Insufficient gems", "Not enough gems"),
-        ("Not enough gold", "Not enough gold"),
-        ("Not enough gems", "Not enough gems"),
-        ("Inventory full", "Your inventory is full"),
-        ("inventory is full", "Your inventory is full"),
-        ("Item not found", "Item no longer available"),
-        ("Character not found", "Character not found — try restarting"),
-        ("Already claimed", "Already claimed"),
-        ("Quest not completed", "Quest not completed yet"),
-        ("Not eligible", "Not eligible for this action"),
-        ("Too many requests", "Slow down — try again in a moment"),
-        ("Failed to fetch", "Connection error — check your internet"),
-        ("ECONNREFUSED", "Server unavailable — try again later"),
-        ("Internal Server Error", "Server error — try again later"),
+        ("Insufficient gold", tr("Not enough gold", "Не хватает золота")),
+        ("Insufficient gems", tr("Not enough gems", "Не хватает камней")),
+        ("Not enough gold", tr("Not enough gold", "Не хватает золота")),
+        ("Not enough gems", tr("Not enough gems", "Не хватает камней")),
+        ("Inventory full", tr("Your inventory is full", "Сумка полна")),
+        ("inventory is full", tr("Your inventory is full", "Сумка полна")),
+        ("Item not found", tr("Item no longer available", "Этой вещи больше нет")),
+        ("Character not found", tr("Character not found — try restarting", "Герой не найден: перезапусти игру")),
+        ("Already claimed", tr("Already claimed", "Уже забрано")),
+        ("Quest not completed", tr("Quest not completed yet", "Задание ещё не выполнено")),
+        ("Not eligible", tr("Not eligible for this action", "Тебе это пока нельзя")),
+        ("Too many requests", tr("Slow down — try again in a moment", "Не так быстро. Попробуй через минуту")),
+        ("Failed to fetch", tr("Connection error — check your internet", "Нет связи. Проверь интернет")),
+        ("ECONNREFUSED", tr("Server unavailable — try again later", "Сервер недоступен. Попробуй позже")),
+        ("Internal Server Error", tr("Server error — try again later", "Ошибка сервера. Попробуй позже")),
     ]
 
     private static func friendlyMessage(for raw: String) -> String {
@@ -51,7 +51,7 @@ enum APIError: LocalizedError {
         if lowered.contains("prisma") || lowered.contains("sql") ||
            lowered.contains("constraint") || lowered.contains("enotfound") ||
            lowered.contains("column") || lowered.contains("relation") {
-            return "Something went wrong. Please try again."
+            return tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз.")
         }
         return raw
     }
@@ -90,7 +90,7 @@ enum APIError: LocalizedError {
         case .invalidURL:
             "Invalid URL"
         case .unauthorized:
-            "Session expired, please login again"
+            tr("Session expired, please login again", "Сессия истекла, войди заново")
         case .rateLimited(let message):
             message
         case .serverError(_, let message):
@@ -100,9 +100,9 @@ enum APIError: LocalizedError {
         case .decodingError(let error):
             Self.describeDecodingError(error)
         case .networkError(let error):
-            "Network error: \(error.localizedDescription)"
+            tr("Network error: \(error.localizedDescription)", "Ошибка сети: \(error.localizedDescription)")
         case .noData:
-            "No data received"
+            tr("No data received", "Сервер ничего не прислал")
         case .unknown(let message):
             message
         }

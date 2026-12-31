@@ -618,26 +618,26 @@ struct DescentLootRow: View {
 
     private var title: String {
         switch loot.kind {
-        case "gold": "Gold"
-        case "xp": "Experience"
-        case "potion": "Health potion"
-        case "torch": "Torch"
-        case "relic": loot.relic?.name ?? "Relic"
-        case "item": loot.item?.name ?? "Item"
+        case "gold": tr("Gold", "Золото")
+        case "xp": tr("Experience", "Опыт")
+        case "potion": tr("Health potion", "Зелье здоровья")
+        case "torch": tr("Torch", "Факел")
+        case "relic": loot.relic?.name ?? tr("Relic", "Реликвия")
+        case "item": loot.item?.name ?? tr("Item", "Вещь")
         default: loot.kind.capitalized
         }
     }
 
     private var subtitle: String {
         switch loot.kind {
-        case "gold": return "Goes in your bag · at risk"
-        case "xp": return "Always yours"
-        case "potion": return "On your belt"
-        case "torch": return "Light a dark passage"
+        case "gold": return tr("Goes in your bag · at risk", "Идёт в сумку · под риском")
+        case "xp": return tr("Always yours", "Твоё навсегда")
+        case "potion": return tr("On your belt", "На поясе")
+        case "torch": return tr("Light a dark passage", "Осветит тёмный проход")
         case "relic": return loot.relic?.desc ?? ""
         case "item":
-            guard let item = loot.item else { return "In your bag" }
-            return item.isShard ? "Crafting shards · in your bag" : "\(item.rarity) · in your bag"
+            guard let item = loot.item else { return tr("In your bag", "В сумке") }
+            return item.isShard ? tr("Crafting shards · in your bag", "Осколки для ремесла · в сумке") : tr("\(item.rarity) · in your bag", "\(item.rarity) · в сумке")
         default: return ""
         }
     }
@@ -645,8 +645,8 @@ struct DescentLootRow: View {
     private var value: String {
         switch loot.kind {
         case "gold", "xp", "potion", "torch": return "+\(loot.amount)"
-        case "relic": return "Relic"
-        case "item": return (loot.item?.isShard ?? false) ? "×\(loot.amount)" : "Item"
+        case "relic": return tr("Relic", "Реликвия")
+        case "item": return (loot.item?.isShard ?? false) ? "×\(loot.amount)" : tr("Item", "Вещь")
         default: return ""
         }
     }
@@ -656,7 +656,7 @@ struct DescentLootRow: View {
         switch loot.kind {
         case "gold": DescentRowIcon(asset: "rush2-icon-goldpouch")
         case "xp":
-            Text("XP")
+            Text(tr("XP", "Опыт"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.xpRing)
         case "potion": DescentRowIcon(asset: "rush2-icon-potion")
@@ -703,7 +703,7 @@ struct DescentVerdict: View {
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
             if lines.isEmpty {
-                Text("Your strike lands unless their guard covers the same spot.")
+                Text(tr("Your strike lands unless their guard covers the same spot.", "Твой удар проходит, если его защита не закрыла то же место."))
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
@@ -742,7 +742,7 @@ struct DescentVerdict: View {
 
 struct DescentItemsList: View {
     let items: [DescentBagItem]
-    var empty: String = "Nothing yet"
+    var empty: String = tr("Nothing yet", "Пока пусто")
 
     var body: some View {
         if items.isEmpty {
@@ -755,7 +755,7 @@ struct DescentItemsList: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: LayoutConstants.spaceSM) {
                         DescentItemIcon(item: item, size: 28)
-                        Text(item.name)
+                        Text(item.name.tr)
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DescentStyle.rarityColor(item.rarity))
                             .lineLimit(1)

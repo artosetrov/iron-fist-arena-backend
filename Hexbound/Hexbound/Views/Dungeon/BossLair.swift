@@ -203,9 +203,9 @@ struct BossLair<Spoils: View>: View {
     /// What VoiceOver says of him: who he is, slain or what his level costs, his tale.
     /// Built in steps: one long sum of strings is more than the compiler will weigh.
     private var spokenWords: String {
-        var said = "\(boss.name), boss \(boss.id), level \(boss.level)"
+        var said = tr("\(boss.name), boss \(boss.id), level \(boss.level)", "\(boss.name.tr), босс \(boss.id), уровень \(boss.level)")
         if state == .defeated {
-            said += ", slain"
+            said += tr(", slain", ", убит")
         } else if let gap {
             said += ". " + gap.spoken
         }
@@ -215,7 +215,7 @@ struct BossLair<Spoils: View>: View {
 
     private var words: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text([place?.place, "Level \(boss.level)"].compactMap { $0 }.joined(separator: " · "))
+            Text([place?.place, tr("Level \(boss.level)", "Уровень \(boss.level)")].compactMap { $0 }.joined(separator: " · "))
                 .font(DarkFantasyTheme.worldLevel)
                 .foregroundStyle(DarkFantasyTheme.worldLine)
             // He stands above the hero: the server's own numbers of what that costs.
@@ -227,7 +227,7 @@ struct BossLair<Spoils: View>: View {
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, LayoutConstants.spaceMD)
             }
-            Text(boss.name)
+            Text(boss.name.tr)
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.worldInk)
                 .lineLimit(2)
@@ -249,7 +249,7 @@ struct BossLair<Spoils: View>: View {
     /// The Library's own ribbon, in the colour of the volume of trials and beasts.
     private var ribbon: some View {
         Button(action: onBook) {
-            Text("In the Book")
+            Text(tr("In the Book", "В Книге"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.loreRibbonInk)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 1, y: 1)
@@ -299,7 +299,7 @@ struct BossLairCard<Loot: View>: View {
             }
             .overlay(alignment: .bottom) {
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Text(boss.name)
+                    Text(boss.name.tr)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.worldInk)
                         .lineLimit(1)

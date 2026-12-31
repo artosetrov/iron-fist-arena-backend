@@ -32,7 +32,7 @@ final class CartCanvas: UIView {
         metalLayer.contentsScale = CartRideRenderer.pixelsPerPoint
         isAccessibilityElement = true
         accessibilityLabel = "Mine cart ride"
-        accessibilityHint = "Tap gold on the left and right to load the cart evenly"
+        accessibilityHint = tr("Tap gold on the left and right to load the cart evenly", "Жми на золото слева и справа, чтобы грузить вагонетку ровно")
         accessibilityTraits = .allowsDirectInteraction
     }
 

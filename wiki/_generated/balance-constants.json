@@ -332,6 +332,7 @@
         "WINDOW_MS": 8000,
         "BOSS_PHASE2_HP": 0.5,
         "BOSS_SECOND_DIE_MULT": 0.6,
+        "SKIP_GEMS": 15,
         "FOCUS_POTION_WINS": 10,
         "MAGE_WARD": 0.3,
         "ROGUE_WARD": 0.15

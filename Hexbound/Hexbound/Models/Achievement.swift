@@ -70,11 +70,11 @@ struct Achievement: Codable, Identifiable {
     var rewardText: String {
         guard let reward else { return "" }
         var parts: [String] = []
-        if let gold = reward.gold, gold > 0 { parts.append("\(gold) Gold") }
-        if let gems = reward.gems, gems > 0 { parts.append("\(gems) Gems") }
-        if let xp = reward.xp, xp > 0 { parts.append("\(xp) XP") }
-        if let title = reward.title { parts.append("Title: \(title)") }
-        if let frame = reward.frame { parts.append("Frame: \(frame)") }
+        if let gold = reward.gold, gold > 0 { parts.append(tr("\(gold) Gold", "\(gold) золота")) }
+        if let gems = reward.gems, gems > 0 { parts.append(tr("\(gems) Gems", "\(gems) \(ruPlural(gems, "камень", "камня", "камней"))")) }
+        if let xp = reward.xp, xp > 0 { parts.append(tr("\(xp) XP", "\(xp) опыта")) }
+        if let title = reward.title { parts.append(tr("Title: \(title)", "Титул: \(title)")) }
+        if let frame = reward.frame { parts.append(tr("Frame: \(frame)", "Рамка: \(frame)")) }
         return parts.joined(separator: ", ")
     }
 }

@@ -61,7 +61,7 @@ struct DungeonTrailView: View {
             } else if let vm, vm.dungeon != nil {
                 // A dungeon without trail art (the entry points route those
                 // straight to the room): offer the way in.
-                Button("Enter") { openRoom(at: vm.currentBossIndex) }
+                Button(tr("Enter", "Войти")) { openRoom(at: vm.currentBossIndex) }
                     .buttonStyle(.primary)
                     .padding(.horizontal, LayoutConstants.screenPadding)
             } else {
@@ -167,8 +167,8 @@ struct DungeonTrailView: View {
         guard let dungeon = vm.dungeon, dungeon.bosses.indices.contains(index) else { return }
         if vm.bossState(at: index) == .locked {
             HapticManager.selection()
-            let next = vm.currentBoss?.name ?? "the next boss"
-            appState.showToast("Stage \(index + 1) is still sealed", subtitle: "Defeat \(next) first", type: .info)
+            let next = vm.currentBoss?.name ?? tr("the next boss", "следующий босс")
+            appState.showToast(tr("Stage \(index + 1) is still sealed", "Этап \(index + 1) ещё запечатан"), subtitle: tr("Defeat \(next) first", "Сначала побей: \(next)"), type: .info)
             return
         }
         SFXManager.shared.play(.uiTap)
@@ -212,8 +212,8 @@ struct DungeonTrailView: View {
         let total = dungeon.totalBosses
         VStack(spacing: LayoutConstants.spaceSM) {
             Text(vm.isDungeonComplete
-                 ? "ALL \(total) CLEARED"
-                 : "STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)")
+                 ? tr("ALL \(total) CLEARED", "ВСЕ \(total) ПРОЙДЕНЫ")
+                 : tr("STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)", "ЭТАП \(min(vm.defeatedCount + 1, total)) ИЗ \(total)"))
                 .font(DarkFantasyTheme.body)
                 .tracking(1.5)
                 .foregroundStyle(vm.isDungeonComplete ? DarkFantasyTheme.success : DarkFantasyTheme.textSecondary)
@@ -224,7 +224,7 @@ struct DungeonTrailView: View {
                     SFXManager.shared.play(.uiTap)
                     openRoom(at: max(total - 1, 0))
                 } label: {
-                    Text("View Bosses")
+                    Text(tr("View Bosses", "Смотреть боссов"))
                 }
                 .buttonStyle(.secondary)
             } else if let boss = vm.currentBoss {
@@ -233,7 +233,7 @@ struct DungeonTrailView: View {
                     HapticManager.selection()
                     openRoom(at: vm.currentBossIndex)
                 } label: {
-                    Text("Next: \(boss.name)")
+                    Text(tr("Next: \(boss.name)", "Дальше: \(boss.name.tr)"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.9)
                 }
@@ -537,7 +537,7 @@ private struct TrailBossNode: View {
                 if isLair { crown.foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.goldDim) }
                 Text("\(index + 1)")
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
-                Text(boss.name)
+                Text(boss.name.tr)
                     .foregroundStyle(isCurrent ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -576,9 +576,9 @@ private struct TrailBossNode: View {
 
     private var accessibilityText: String {
         switch state {
-        case .defeated: return "Stage \(index + 1), \(boss.name), defeated"
-        case .current: return "Stage \(index + 1), \(boss.name), next fight"
-        case .locked: return "Stage \(index + 1), sealed"
+        case .defeated: return tr("Stage \(index + 1), \(boss.name), defeated", "Этап \(index + 1), \(boss.name.tr), побеждён")
+        case .current: return tr("Stage \(index + 1), \(boss.name), next fight", "Этап \(index + 1), \(boss.name.tr), следующий бой")
+        case .locked: return tr("Stage \(index + 1), sealed", "Этап \(index + 1), запечатан")
         }
     }
 }

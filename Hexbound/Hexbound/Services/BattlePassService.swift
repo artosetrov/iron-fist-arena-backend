@@ -101,21 +101,21 @@ final class BattlePassService {
             switch error {
             case .clientError(_, let msg, _), .serverError(_, let msg):
                 if msg.contains("Not enough gems") {
-                    subtitle = "Not enough gems"
+                    subtitle = tr("Not enough gems", "Не хватает камней")
                 } else if msg.contains("already premium") {
-                    subtitle = "Already premium"
+                    subtitle = tr("Already premium", "Премиум уже куплен")
                 } else if msg.contains("No active season") {
-                    subtitle = "No active season available"
+                    subtitle = tr("No active season available", "Сезон сейчас не идёт")
                 } else {
                     subtitle = msg
                 }
             default:
                 subtitle = error.localizedDescription
             }
-            appState.showToast("Failed to buy premium", subtitle: subtitle, type: .error)
+            appState.showToast(tr("Failed to buy premium", "Не удалось купить премиум"), subtitle: subtitle, type: .error)
             return false
         } catch {
-            appState.showToast("Failed to buy premium", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Failed to buy premium", "Не удалось купить премиум"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return false
         }
     }
@@ -134,12 +134,12 @@ enum BattlePassClaimError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noCharacter: "No active character"
-        case .alreadyClaimed: "Already claimed"
-        case .levelNotReached: "Level not reached yet"
-        case .inventoryFull: "Inventory full"
-        case .rateLimited: "Too many requests"
-        case .unauthorized: "Session expired"
+        case .noCharacter: tr("No active character", "Нет активного героя")
+        case .alreadyClaimed: tr("Already claimed", "Уже забрано")
+        case .levelNotReached: tr("Level not reached yet", "Уровень ещё не взят")
+        case .inventoryFull: tr("Inventory full", "Сумка полна")
+        case .rateLimited: tr("Too many requests", "Слишком много запросов")
+        case .unauthorized: tr("Session expired", "Сессия истекла")
         case .serverError(let msg): msg
         }
     }
@@ -147,12 +147,12 @@ enum BattlePassClaimError: LocalizedError {
     /// User-facing subtitle for the toast
     var toastSubtitle: String {
         switch self {
-        case .alreadyClaimed: "This reward was already collected"
-        case .levelNotReached: "Earn more XP to unlock this level"
-        case .inventoryFull: "Free up inventory space first"
-        case .rateLimited: "Wait a moment and try again"
-        case .unauthorized: "Please log in again"
-        case .noCharacter: "Select a character first"
+        case .alreadyClaimed: tr("This reward was already collected", "Эту награду уже забрали")
+        case .levelNotReached: tr("Earn more XP to unlock this level", "Набери опыта, чтобы открыть этот уровень")
+        case .inventoryFull: tr("Free up inventory space first", "Сначала освободи место в сумке")
+        case .rateLimited: tr("Wait a moment and try again", "Подожди немного и попробуй снова")
+        case .unauthorized: tr("Please log in again", "Войди заново")
+        case .noCharacter: tr("Select a character first", "Сначала выбери героя")
         case .serverError(let msg): msg
         }
     }

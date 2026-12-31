@@ -129,10 +129,13 @@ struct FighterWorn: Decodable, Equatable, Sendable {
         }
     }
 
-    /// The art is on the phone before the first blow asks for it.
+    /// The art is on the phone, cut and unpacked, before the first blow asks for it.
     @MainActor func prefetch() {
         for piece in [weapon, head, chest, legs].compactMap({ $0 }) {
-            Task { _ = await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) }
+            Task {
+                guard await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) != nil else { return }
+                await ItemImageView.unpack(piece.imageKey)
+            }
         }
     }
 }
@@ -397,15 +400,15 @@ enum InteractiveStrikeOutcome: String, Sendable {
 
     var label: String {
         switch self {
-        case .miss: return "MISS"
-        case .dodge: return "DODGE"
-        case .glancing: return "GLANCING"
-        case .hit: return "HIT"
-        case .antiRead: return "ANTI-READ"
-        case .crit: return "CRIT"
-        case .execute: return "EXECUTE"
-        case .blocked: return "BLOCKED"
-        case .fatigue: return "FATIGUE"
+        case .miss: return tr("MISS", "ПРОМАХ")
+        case .dodge: return tr("DODGE", "УКЛОН")
+        case .glancing: return tr("GLANCING", "ВСКОЛЬЗЬ")
+        case .hit: return tr("HIT", "УДАР")
+        case .antiRead: return tr("ANTI-READ", "КОНТРА")
+        case .crit: return tr("CRIT", "КРИТ")
+        case .execute: return tr("EXECUTE", "ДОБИВАНИЕ")
+        case .blocked: return tr("BLOCKED", "БЛОК")
+        case .fatigue: return tr("FATIGUE", "УСТАЛОСТЬ")
         }
     }
 

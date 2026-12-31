@@ -39,9 +39,9 @@ struct Item: Codable, Identifiable {
 
     var displayName: String {
         if let level = upgradeLevel, level > 0 {
-            return "\(itemName) +\(level)"
+            return "\(itemName.tr) +\(level)"
         }
-        return itemName
+        return itemName.tr
     }
 
     var totalStats: [String: Int] {
@@ -160,11 +160,11 @@ struct Item: Codable, Identifiable {
 
     /// Stat key → full display label mapping
     static let statLabels: [String: String] = [
-        "str": "Strength", "agi": "Agility", "vit": "Vitality", "end": "Endurance",
-        "int": "Intelligence", "wis": "Wisdom", "luk": "Luck", "cha": "Charisma",
-        "damageMin": "Min Damage", "damageMax": "Max Damage",
-        "critChance": "Crit Chance", "attackSpeed": "Attack Speed",
-        "defense": "Defense", "hpBonus": "HP Bonus", "manaBonus": "Mana Bonus",
+        "str": tr("Strength", "Сила"), "agi": tr("Agility", "Ловкость"), "vit": tr("Vitality", "Живучесть"), "end": tr("Endurance", "Стойкость"),
+        "int": tr("Intelligence", "Интеллект"), "wis": tr("Wisdom", "Мудрость"), "luk": tr("Luck", "Удача"), "cha": tr("Charisma", "Харизма"),
+        "damageMin": tr("Min Damage", "Мин. урон"), "damageMax": tr("Max Damage", "Макс. урон"),
+        "critChance": tr("Crit Chance", "Шанс крита"), "attackSpeed": tr("Attack Speed", "Скорость атаки"),
+        "defense": tr("Defense", "Защита"), "hpBonus": tr("HP Bonus", "Бонус здоровья"), "manaBonus": tr("Mana Bonus", "Бонус маны"),
     ]
 
     static let rarityOrder: [ItemRarity: Int] = [

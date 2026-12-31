@@ -56,13 +56,13 @@ struct CartRideView: View {
         .onChange(of: scenePhase) { _, _ in pauseIfNeeded() }
         .onChange(of: askToLeave) { _, _ in pauseIfNeeded() }
         .forgedDialog(
-            "Jump Off the Cart?",
+            tr("Jump Off the Cart?", "Спрыгнуть с вагонетки?"),
             isPresented: $askToLeave,
             medal: .flag,
-            message: "It tips without you: \(tipKeepPercent)% of the load is yours. The gold you sent this cart for is safe.",
+            message: tr("It tips without you: \(tipKeepPercent)% of the load is yours. The gold you sent this cart for is safe.", "Без тебя она перевернётся: \(tipKeepPercent)% груза твои. Золото, за которым посылали эту вагонетку, в безопасности."),
             actions: [
-                ForgedDialogAction(title: "Jump Off", role: .destructive) { stage?.jumpOff() },
-                .cancel("Keep Riding"),
+                ForgedDialogAction(title: tr("Jump Off", "Спрыгнуть"), role: .destructive) { stage?.jumpOff() },
+                .cancel(tr("Keep Riding", "Ехать дальше")),
             ]
         )
     }
@@ -142,7 +142,7 @@ private struct CartRideOverlay: View {
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("Gold ×\(CartTuning.worth[stage.depth].formatted())")
+                Text(tr("Gold ×\(CartTuning.worth[stage.depth].formatted())", "Золото ×\(CartTuning.worth[stage.depth].formatted())"))
                     .font(DarkFantasyTheme.itemSlotTab)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -162,10 +162,10 @@ private struct CartRideOverlay: View {
             ForgedProgressBar(fraction: stage.veinFill, height: 20)
                 .animation(MotionConstants.snappy, value: stage.veinFill)
             HStack {
-                Text(stage.isVein ? "Golden Vein: gold weighs nothing" : "Golden Vein")
+                Text(stage.isVein ? tr("Golden Vein: gold weighs nothing", "Золотая жила: золото ничего не весит") : tr("Golden Vein", "Золотая жила"))
                     .foregroundStyle(stage.isVein ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary)
                 Spacer(minLength: LayoutConstants.spaceSM)
-                Text("Lift in \(stage.secondsLeft)")
+                Text(tr("Lift in \(stage.secondsLeft)", "Подъём через \(stage.secondsLeft)"))
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .monospacedDigit()
             }
@@ -193,26 +193,26 @@ private struct CartRideOverlay: View {
         let next = min(stage.depth + 1, CartTuning.depthCount - 1)
         let isFull = stage.gold >= maxGold
         return VStack(spacing: LayoutConstants.spaceMS) {
-            Text("Lift \(stage.depth + 1)")
+            Text(tr("Lift \(stage.depth + 1)", "Подъём \(stage.depth + 1)"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(isFull
-                ? "\(maxGold) gold is all a ride can pay. Below there is only a chance of a gem or a secret wall."
-                : "Below: \(CartRideStage.names[next]). Gold ×\(CartTuning.worth[next].formatted()), but the cart tips sooner.")
+                ? tr("\(maxGold) gold is all a ride can pay. Below there is only a chance of a gem or a secret wall.", "Больше \(maxGold) золота за заезд не платят. Ниже только шанс на камень или тайную стену.")
+                : tr("Below: \(CartRideStage.names[next]). Gold ×\(CartTuning.worth[next].formatted()), but the cart tips sooner.", "Ниже: \(CartRideStage.names[next]). Золото ×\(CartTuning.worth[next].formatted()), но вагонетка опрокидывается раньше."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top) {
-                figure("You carry", stage.gold, DarkFantasyTheme.goldBright)
+                figure(tr("You carry", "Везёшь"), stage.gold, DarkFantasyTheme.goldBright)
                 Spacer()
-                figure("If she tips", kept, DarkFantasyTheme.textDanger)
+                figure(tr("If she tips", "Если опрокинется"), kept, DarkFantasyTheme.textDanger)
             }
-            Button { stage.goDeeper() } label: { Text("Go Deeper").frame(maxWidth: .infinity) }
+            Button { stage.goDeeper() } label: { Text(tr("Go Deeper", "Глубже")).frame(maxWidth: .infinity) }
                 .buttonStyle(.primary)
             Button { stage.haulUp() } label: {
-                Text(stage.gold > 0 ? "Haul Up \(min(stage.gold, maxGold))" : "Haul Up").frame(maxWidth: .infinity)
+                Text(stage.gold > 0 ? tr("Haul Up \(min(stage.gold, maxGold))", "Поднять \(min(stage.gold, maxGold))") : tr("Haul Up", "Поднять")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
         }

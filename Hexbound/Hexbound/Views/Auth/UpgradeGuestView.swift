@@ -10,7 +10,7 @@ struct UpgradeGuestView: View {
     @State private var vm = UpgradeGuestViewModel()
 
     private var isWalled: Bool { appState.isGuestWalled }
-    private var heroName: String { appState.currentCharacter?.characterName ?? "Your hero" }
+    private var heroName: String { appState.currentCharacter?.characterName ?? tr("Your hero", "Твой герой") }
 
     /// How much of the picture stands above the card.
     private static let rise: CGFloat = 150
@@ -39,7 +39,7 @@ struct UpgradeGuestView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Bind by Email")
+                Text(tr("Bind by Email", "Привязать к почте"))
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -50,7 +50,7 @@ struct UpgradeGuestView: View {
         VStack(spacing: LayoutConstants.spaceMD) {
             BindHeroPicture(isWalled: isWalled, rise: Self.rise)
 
-            Text("\(heroName) follows your email to any device. Everything he has stays his.")
+            Text(tr("\(heroName) follows your email to any device. Everything he has stays his.", "\(heroName) пойдёт за твоей почтой на любое устройство. Всё нажитое останется при нём."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -61,7 +61,7 @@ struct UpgradeGuestView: View {
             }
 
             StyledTextField(
-                placeholder: "Email",
+                placeholder: tr("Email", "Почта"),
                 text: $vm.email,
                 assetIcon: "hud-inbox",
                 keyboardType: .emailAddress,
@@ -70,7 +70,7 @@ struct UpgradeGuestView: View {
             .accessibilityLabel("Email address")
 
             StyledSecureField(
-                placeholder: "Password, 6 or more",
+                placeholder: tr("Password, 6 or more", "Пароль, от 6 знаков"),
                 text: $vm.password,
                 assetIcon: "icon-padlock"
             )
@@ -84,7 +84,7 @@ struct UpgradeGuestView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Button("Bind my hero") {
+            Button(tr("Bind my hero", "Привязать героя")) {
                 SFXManager.shared.play(.uiConfirm)
                 vm.username = vm.email.split(separator: "@").first.map(String.init) ?? "player"
                 Task { await vm.upgrade(appState: appState) }
@@ -170,8 +170,8 @@ final class UpgradeGuestViewModel {
                 appState.applyAuthoritativeRewardState(gold: hero.gold + gift.gold, gems: (hero.gems ?? 0) + gift.gems)
             }
             appState.claimRewardConfig = ClaimRewardConfig(
-                title: "HE KEEPS HIS WORD",
-                subtitle: "Your hero is bound to your account",
+                title: tr("HE KEEPS HIS WORD", "ОН ДЕРЖИТ СЛОВО"),
+                subtitle: tr("Your hero is bound to your account", "Герой привязан к твоему аккаунту"),
                 goldReward: gift.gold,
                 gemsReward: gift.gems,
                 xpReward: 0,
@@ -183,7 +183,7 @@ final class UpgradeGuestViewModel {
             isBound = true
             return
         } else {
-            appState.showToast("Your hero is bound", subtitle: "Sign in the same way on any device", type: .reward)
+            appState.showToast(tr("Your hero is bound", "Герой привязан"), subtitle: tr("Sign in the same way on any device", "Входи так же на любом устройстве"), type: .reward)
         }
         finish(appState)
     }
@@ -220,7 +220,7 @@ final class UpgradeGuestViewModel {
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
-            errorMessage = "Something went wrong. Please try again."
+            errorMessage = tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз.")
         }
         self.conflict = nil
         isLoading = false
@@ -261,7 +261,7 @@ final class UpgradeGuestViewModel {
         } catch let error as APIError {
             errorMessage = error.userMessage
         } catch {
-            errorMessage = "Something went wrong. Please try again."
+            errorMessage = tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз.")
         }
 
         isLoading = false
@@ -287,7 +287,7 @@ final class UpgradeGuestViewModel {
             guard let credential = auth.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let idToken = String(data: tokenData, encoding: .utf8) else {
-                errorMessage = "Apple Sign In failed"
+                errorMessage = tr("Apple Sign In failed", "Вход через Apple не удался")
                 return
             }
 
@@ -325,7 +325,7 @@ final class UpgradeGuestViewModel {
             if nsError.domain == "com.google.GIDSignIn" && nsError.code == -5 {
                 return // user cancelled
             }
-            errorMessage = "Google Sign In failed: \(error.localizedDescription)"
+            errorMessage = tr("Google Sign In failed: \(error.localizedDescription)", "Вход через Google не удался: \(error.localizedDescription)")
         }
     }
 
@@ -363,7 +363,7 @@ final class UpgradeGuestViewModel {
                 errorMessage = error.userMessage
             }
         } catch {
-            errorMessage = "Something went wrong. Please try again."
+            errorMessage = tr("Something went wrong. Please try again.", "Что-то пошло не так. Попробуй ещё раз.")
         }
 
         isLoading = false
@@ -378,7 +378,7 @@ extension UpgradeGuestViewModel {
     func pose(_ pose: Pose) {
         switch pose {
         case .conflict: conflict = Conflict(way: .google, hero: "Grimna", level: 12, token: "", accessToken: nil)
-        case .failed: errorMessage = "Google Sign In failed"
+        case .failed: errorMessage = tr("Google Sign In failed", "Вход через Google не удался")
         case .bound: isBound = true
         }
     }

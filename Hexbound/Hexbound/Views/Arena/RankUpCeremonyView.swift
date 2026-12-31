@@ -47,7 +47,7 @@ struct RankUpCeremonyView: View {
                     width: width,
                     artRatio: artRatio,
                     header: {
-                        RewardCardTitle(title: "Rank Up", tracking: 4)
+                        RewardCardTitle(title: tr("Rank Up", "Новый ранг"), tracking: 4)
                             .opacity(showOldRank ? 1 : 0)
                     },
                     content: { cardContent },
@@ -96,7 +96,7 @@ struct RankUpCeremonyView: View {
             }
             .frame(maxWidth: .infinity)
 
-            Text("Rating: \(newRating)")
+            Text(tr("Rating: \(newRating)", "Рейтинг: \(newRating)"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .opacity(showNewRank ? 1 : 0)
@@ -119,7 +119,7 @@ struct RankUpCeremonyView: View {
         Button {
             onDismiss()
         } label: {
-            Text("Glory Awaits")
+            Text(tr("Glory Awaits", "Слава ждёт"))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primary)

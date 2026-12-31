@@ -200,7 +200,7 @@ final class SettingsViewModel {
             appState.logout()
             LastHero.forget()
         } catch {
-            appState.showToast("Failed to delete account", subtitle: error.localizedDescription, type: .error)
+            appState.showToast(tr("Failed to delete account", "Аккаунт удалить не удалось"), subtitle: error.localizedDescription, type: .error)
         }
     }
 }

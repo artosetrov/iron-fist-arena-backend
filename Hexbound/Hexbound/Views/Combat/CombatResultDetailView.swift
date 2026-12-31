@@ -87,9 +87,9 @@ struct CombatResultDetailView: View {
         let hpPercent = Double(estimatedEnemyHp) / Double(enemyMaxHp)
 
         if hpPercent < 0.10 {
-            return "So close! Enemy had \(estimatedEnemyHp) HP left"
+            return tr("So close! Enemy had \(estimatedEnemyHp) HP left", "Совсем чуть-чуть! У врага оставалось \(estimatedEnemyHp) здоровья")
         } else if hpPercent < 0.25 {
-            return "Almost there! One more push"
+            return tr("Almost there! One more push", "Почти! Ещё один рывок")
         }
         return nil
     }
@@ -120,6 +120,7 @@ struct CombatResultDetailView: View {
                 // the dice table has had its horn or its knell under the emblem
                 // a moment ago, and the card says nothing over it.
                 if !isWin {
+                    if let hero = appState.currentCharacter?.id { GuideManager.shared.lostAFight(heroId: hero) }
                     if !AudioManager.shared.defeatHasJustSounded {
                         SFXManager.shared.play(.battleDefeat)
                         AudioManager.shared.playSting("defeat-sting.mp3")
@@ -246,19 +247,29 @@ struct CombatResultDetailView: View {
             // Every newcomer who stayed used to stop at his first defeat, and
             // after a bot the card had nothing but a way out to the city.
             buttons.append(ResultButton(
-                title: "Rematch",
-                caption: res.freeRematch == true ? "Free, once a day" : nextFightNote,
+                title: tr("Rematch", "Реванш"),
+                caption: res.freeRematch == true ? tr("Free, once a day", "Бесплатно, раз в день") : nextFightNote,
                 style: .primary,
                 action: { rematch() }
             ))
-            buttons.append(ResultButton(title: "Arena", style: .ghost, action: { backToArena() }))
-            buttons.append(ResultButton(title: "Castle", style: .ghost, action: { appState.leaveCombatToHub() }))
+            if let price = plainWeaponPrice {
+                // Lost with steel nobody has worked on: the smith is the next
+                // thing to try, and the card says what it costs (Art, 2026-12-31).
+                buttons.append(ResultButton(
+                    title: tr("Upgrade Your Weapon", "Улучши оружие"),
+                    caption: tr("The smith, from \(price.formatted()) gold", "Кузнец, от \(price.formatted()) золота"),
+                    style: .secondary,
+                    action: { toTheSmith() }
+                ))
+            }
+            buttons.append(ResultButton(title: tr("Arena", "Арена"), style: .ghost, action: { backToArena() }))
+            buttons.append(ResultButton(title: tr("Castle", "Замок"), style: .ghost, action: { appState.leaveCombatToHub() }))
         } else if source == "arena" || source == "pvp" || source == "challenge" || (source == "bot" && isWin) {
             // "Next fight" for the arena, "Guild Hall" for challenges. A bot of the
             // arena counts: a newcomer's first wins are over bots, and the card had
             // nothing but a way out to the city (2026-12-28).
             if source == "challenge" {
-                buttons.append(ResultButton(title: "Guild Hall", icon: "building.columns.fill", style: .primary, action: {
+                buttons.append(ResultButton(title: tr("Guild Hall", "Зал гильдии"), icon: "building.columns.fill", style: .primary, action: {
                     appState.combatData = nil
                     appState.combatResult = nil
                     appState.invalidateCache("quests")
@@ -270,7 +281,7 @@ struct CombatResultDetailView: View {
             } else {
                 // A win asks for the next one, and says what it costs: the
                 // same way back to the opponents (the spoils card, 2026-12-26).
-                buttons.append(ResultButton(title: "Next fight", caption: nextFightNote, style: .primary, action: {
+                buttons.append(ResultButton(title: tr("Next fight", "Следующий бой"), caption: nextFightNote, style: .primary, action: {
                     goBack()
                 }))
             }
@@ -278,13 +289,13 @@ struct CombatResultDetailView: View {
             // not as two more full-width buttons.
             // Back to Castle — leaves the arena; after a series this shows the
             // session summary on the way (AppState.leaveCombatToHub).
-            buttons.append(ResultButton(title: "Back to Castle", style: .ghost, action: {
+            buttons.append(ResultButton(title: tr("Back to Castle", "В замок"), style: .ghost, action: {
                 appState.leaveCombatToHub()
             }))
         } else {
             // Used to push the session summary after EVERY fight — an extra
             // tap in the core loop. Now only after a series (leaveCombatToHub).
-            buttons.append(ResultButton(title: "Continue", icon: nil, style: .primary, action: {
+            buttons.append(ResultButton(title: tr("Continue", "Дальше"), icon: nil, style: .primary, action: {
                 if source == "dungeon" || source == "deed" {
                     // A hunt on the world map (the server files it under "dungeon";
                     // bosses go back to their own room and never come here), or the
@@ -334,18 +345,18 @@ struct CombatResultDetailView: View {
             let hpPercent = Int((hpFraction * 100).rounded(.down))
             let keptHalf = hpFraction >= 0.5
             return [
-                StarCondition(label: "Win", earned: true, spoken: "Win the fight: earned"),
+                StarCondition(label: tr("Win", "Победа"), earned: true, spoken: tr("Win the fight: earned", "Победа в бою: получено")),
                 StarCondition(
-                    label: keptHalf ? "50%+ HP" : "\(hpPercent)% HP",
+                    label: keptHalf ? tr("50%+ HP", "50%+ здоровья") : tr("\(hpPercent)% HP", "\(hpPercent)% здоровья"),
                     earned: keptHalf,
                     spoken: keptHalf
-                        ? "Keep half your HP: earned"
-                        : "Keep half your HP: missed, you had \(hpPercent) percent"
+                        ? tr("Keep half your HP: earned", "Сохранить половину здоровья: получено")
+                        : tr("Keep half your HP: missed, you had \(hpPercent) percent", "Сохранить половину здоровья: мимо, у тебя было \(hpPercent) процентов")
                 ),
                 StarCondition(
-                    label: "Crit",
+                    label: tr("Crit", "Крит"),
                     earned: landedCrit,
-                    spoken: "Land a critical hit: \(landedCrit ? "earned" : "missed")"
+                    spoken: tr("Land a critical hit: \(landedCrit ? "earned" : "missed")", "Нанести критический удар: \(landedCrit ? "получено" : "мимо")")
                 )
             ]
         }()
@@ -388,7 +399,7 @@ struct CombatResultDetailView: View {
 
         return BattleResultConfig(
             isVictory: isWin,
-            title: isWin ? "Victory!" : "Defeat",
+            title: isWin ? tr("Victory!", "Победа!") : tr("Defeat", "Поражение"),
             subtitle: nearMissSubtitle,
             illustrationImage: nil,
             starConditions: spoils == nil ? starConditions : nil,
@@ -529,10 +540,10 @@ struct CombatResultDetailView: View {
         let limit = cache.gameConfig?.freePvpPerDay ?? AppConstants.freePvpPerDay
         let left = limit - (hero.freePvpToday ?? 0)
         if left > 0 {
-            return "\(left) of \(limit) free today"
+            return tr("\(left) of \(limit) free today", "Бесплатных сегодня: \(left) из \(limit)")
         }
         let cost = cache.gameConfig?.pvpStaminaCost ?? AppConstants.pvpStaminaCost
-        return "\(cost) stamina"
+        return tr("\(cost) stamina", "\(cost) выносливости")
     }
 
     // MARK: - Duel (PvP header)
@@ -775,6 +786,28 @@ struct CombatResultDetailView: View {
         }
     }
 
+    /// The price of +1 when the hero lost with a weapon that was never upgraded
+    /// and can pay for it; nil otherwise, and once the smith's lesson is learnt.
+    private var plainWeaponPrice: Int? {
+        guard !isWin, let hero = appState.currentCharacter,
+              let weapon = appState.cachedInventory?.first(where: { $0.isEquipped == true && $0.equippedSlot == "weapon" }),
+              GuideManager.shared.upgradeLessonIsDue(
+                heroId: hero.id, weaponLevel: weapon.upgradeLevel ?? 0, gold: hero.gold, level: hero.level
+              ) else { return nil }
+        return Item.upgradeCost(atLevel: 0)
+    }
+
+    /// Out of the fight and onto the hero's screen, where the smith takes over.
+    private func toTheSmith() {
+        appState.combatData = nil
+        appState.combatResult = nil
+        appState.invalidateCache("quests")
+        appState.mainPath = NavigationPath()
+        DispatchQueue.main.asyncAfter(deadline: .now() + MotionConstants.navigationDelay) {
+            appState.mainPath.append(AppRoute.hero)
+        }
+    }
+
     /// A lost arena duel, against a player or one of the arena's bots.
     private var canRematch: Bool {
         !isWin && (source == "arena" || source == "pvp" || source == "bot")
@@ -791,7 +824,7 @@ struct CombatResultDetailView: View {
         rematchWaits = false
         let isFree = data.result.freeRematch == true
         if !cache.isKillSwitchOn("pvp_enabled") {
-            appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
+            appState.showToast(tr("Arena closed", "Арена закрыта"), subtitle: tr("Back soon — try a dungeon meanwhile", "Скоро откроется. Сходи пока в подземелье"), type: .info)
             return
         }
         guard let hero = appState.currentCharacter else { return backToArena() }

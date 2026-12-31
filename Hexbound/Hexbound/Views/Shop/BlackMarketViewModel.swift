@@ -71,8 +71,8 @@ final class BlackMarketViewModel {
         if case .available(let offer) = contrabandState, !offer.isFree {
             guard gold >= offer.price else {
                 HapticManager.error()
-                appState.showToast("Not enough gold!", type: .error,
-                    actionLabel: "Get More",
+                appState.showToast(tr("Not enough gold!", "Не хватает золота!"), type: .error,
+                    actionLabel: tr("Get More", "Взять ещё"),
                     action: { [weak appState] in
                         appState?.mainPath.append(AppRoute.currencyPurchase())
                     }
@@ -109,8 +109,8 @@ final class BlackMarketViewModel {
                     passivePointsAwarded: response.passivePointsAwarded
                 )
                 var config = ClaimRewardConfig.fromOfferContents(
-                    title: "Claimed!",
-                    subtitle: "Crate #\(response.claimNumber)",
+                    title: tr("Claimed!", "Забрано!"),
+                    subtitle: tr("Crate #\(response.claimNumber)", "Ящик №\(response.claimNumber)"),
                     contents: response.contents
                 )
                 config.showsBalance = true  // the server's totals are applied above
@@ -124,11 +124,11 @@ final class BlackMarketViewModel {
                 Task { [weak self] in await self?.load() }
             } else {
                 rollBack(gold: savedGold, gems: savedGems)
-                appState.showToast("Claim failed", type: .error)
+                appState.showToast(tr("Claim failed", "Забрать не удалось"), type: .error)
             }
         } catch {
             rollBack(gold: savedGold, gems: savedGems)
-            appState.showToast("Claim failed", type: .error)
+            appState.showToast(tr("Claim failed", "Забрать не удалось"), type: .error)
         }
     }
 

@@ -108,7 +108,7 @@ final class DailyQuestsViewModel {
             // Keep stale `quests` on screen — the view will ignore
             // errorMessage if it has data to show. errorMessage only
             // surfaces when there is nothing to display (empty list).
-            errorMessage = "Could not load today's quests. Tap retry."
+            errorMessage = tr("Could not load today's quests. Tap retry.", "Дела на сегодня не загрузились. Жми «Ещё раз».")
         }
         isLoading = false
     }
@@ -155,7 +155,7 @@ final class DailyQuestsViewModel {
         let credit = appState.creditRewardOptimistically(gold: quest.rewardGold, gems: gems, xp: quest.rewardXp)
         let hold = appState.holdLevelUpForCeremony()
         let config = ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: Self.rewardSubtitle(gold: quest.rewardGold, xp: quest.rewardXp, gems: gems, fallback: quest.title),
             goldReward: quest.rewardGold,
             gemsReward: gems,
@@ -268,8 +268,8 @@ final class DailyQuestsViewModel {
     static func rewardSubtitle(gold: Int, xp: Int, gems: Int, fallback: String) -> String {
         var parts: [String] = []
         if gold > 0 { parts.append("+\(gold)g") }
-        if xp > 0 { parts.append("+\(xp) XP") }
-        if gems > 0 { parts.append("+\(gems) gems") }
+        if xp > 0 { parts.append(tr("+\(xp) XP", "+\(xp) опыта")) }
+        if gems > 0 { parts.append(tr("+\(gems) gems", "+\(gems) камней")) }
         return parts.isEmpty ? fallback : parts.joined(separator: "  ")
     }
 }

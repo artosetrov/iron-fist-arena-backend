@@ -86,22 +86,39 @@ struct DiceRuneSign: Hashable, Sendable {
 /// where it is what shines.
 enum DiceRuneLight {
     /// Painted once for each sign and size (2D). The 3D faces keep their own textures.
-    @MainActor private static var cache: [String: UIImage] = [:]
+    @MainActor private static var cache: [Key: UIImage] = [:]
 
+    private struct Key: Hashable, Sendable {
+        let sign: DiceRuneSign
+        let px: Int
+        init(_ sign: DiceRuneSign, side: CGFloat) {
+            self.sign = sign
+            px = max(16, Int(side.rounded()))
+        }
+    }
+
+    /// What `paint` has made, `side` pixels square.
     @MainActor
-    static func image(_ sign: DiceRuneSign, side: CGFloat) -> UIImage {
-        let px = max(16, side.rounded())
-        let key = "\(sign.power.rawValue)|\(sign.strength)|\(Int(px))"
-        if let hit = cache[key] { return hit }
+    static func image(_ sign: DiceRuneSign, side: CGFloat) -> UIImage? { cache[Key(sign, side: side)] }
+
+    /// Paints what is missing, off the main thread: a vein's light is two wide blurs, and the frame
+    /// that showed a die for the first time used to wait for them.
+    @MainActor
+    static func paint(_ signs: Set<DiceRuneSign>, side: CGFloat) async {
+        let missing = signs.map { Key($0, side: side) }.filter { cache[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let made = await Task.detached(priority: .userInitiated) { missing.map { ($0, picture($0.sign, px: CGFloat($0.px))) } }.value
+        for (key, picture) in made { cache[key] = picture }
+    }
+
+    private nonisolated static func picture(_ sign: DiceRuneSign, px: CGFloat) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         // See-through: a blend mode on black does not get past the mask of the die's tile.
         format.opaque = false
-        let made = UIGraphicsImageRenderer(size: CGSize(width: px, height: px), format: format).image { ctx in
+        return UIGraphicsImageRenderer(size: CGSize(width: px, height: px), format: format).image { ctx in
             draw(sign, side: px, in: ctx.cgContext)
         }
-        cache[key] = made
-        return made
     }
 
     /// Adds the lit veins to a picture `side` pixels square.

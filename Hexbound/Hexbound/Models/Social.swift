@@ -52,12 +52,12 @@ struct FriendEntry: Codable, Identifiable {
     var lastSeenText: String? {
         guard let lastActive = lastActiveDate else { return nil }
         let elapsed = Date().timeIntervalSince(lastActive)
-        if elapsed < 60 { return "Just now" }
-        if elapsed < 3600 { return "\(Int(elapsed / 60))m ago" }
-        if elapsed < 86400 { return "\(Int(elapsed / 3600))h ago" }
+        if elapsed < 60 { return tr("Just now", "Только что") }
+        if elapsed < 3600 { return tr("\(Int(elapsed / 60))m ago", "\(Int(elapsed / 60)) мин назад") }
+        if elapsed < 86400 { return tr("\(Int(elapsed / 3600))h ago", "\(Int(elapsed / 3600)) ч назад") }
         let days = Int(elapsed / 86400)
-        if days >= 7 { return "7d+ ago" }
-        return "\(days)d ago"
+        if days >= 7 { return tr("7d+ ago", "больше недели назад") }
+        return tr("\(days)d ago", "\(days) дн назад")
     }
 
     var classEnum: CharacterClass {

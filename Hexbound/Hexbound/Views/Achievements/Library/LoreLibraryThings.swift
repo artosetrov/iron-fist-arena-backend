@@ -190,7 +190,7 @@ struct LoreThingPage: View {
                 .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
         }
         if let item = tale.item {
-            Text(item.name)
+            Text(item.name.tr)
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.parchmentInk)
                 .fixedSize(horizontal: false, vertical: true)

@@ -634,6 +634,12 @@ export const DICE = {
   /** …which strikes at this share of a normal hit. */
   BOSS_SECOND_DIE_MULT: 0.6,
   /**
+   * Gems to have the rest of a fight thrown by the server at once (Art,
+   * 2026-12-31: "the price must bite"). About a day of free gems; 0 = not offered.
+   * Offered only where the `fight_skip` flag is open (lib/game/fight-skip.ts).
+   */
+  SKIP_GEMS: 15,
+  /**
    * Focus potion: once per dungeon boss fight, fills Focus to the max, for gold.
    * The price in arena wins at the hero's level (ECONOMY_RULES R7.4); 0 = off.
    * Never in PvP (R17).

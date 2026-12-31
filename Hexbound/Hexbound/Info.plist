@@ -20,12 +20,18 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ru</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Oswald-Regular.ttf</string>
 		<string>Inter-Regular.ttf</string>
 		<string>Cinzel-Bold.ttf</string>
 		<string>PirataOne-Regular.ttf</string>
+		<string>SkargathDisplay-Regular.ttf</string>
 		<string>RuslanDisplay-Regular.ttf</string>
 		<string>IMFellEnglish-Regular.ttf</string>
 		<string>IMFellEnglish-Italic.ttf</string>

@@ -238,7 +238,7 @@ struct WorldDeedPlate: View {
     private var spoken: String {
         let task = "\(deed.task.name). \(deed.task.rule)"
         guard let offer, !offer.paidToday else { return task }
-        return "\(task) Pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day"
+        return tr("\(task) Pays up to \(offer.gold(at: notch)) gold and \(offer.xp) XP once a day", "\(task) Платит до \(offer.gold(at: notch)) золота и \(offer.xp) опыта раз в день")
     }
 }
 

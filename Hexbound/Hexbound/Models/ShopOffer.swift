@@ -22,11 +22,11 @@ struct ShopOffer: Codable, Identifiable {
     var isGemPurchase: Bool { currency == "gems" }
 
     var displayPrice: String {
-        isGemPurchase ? "\(salePrice) gems" : "\(salePrice) gold"
+        isGemPurchase ? tr("\(salePrice) gems", "\(salePrice) \(ruPlural(salePrice, "камень", "камня", "камней"))") : tr("\(salePrice) gold", "\(salePrice) золота")
     }
 
     var displayOriginalPrice: String {
-        isGemPurchase ? "\(originalPrice) gems" : "\(originalPrice) gold"
+        isGemPurchase ? tr("\(originalPrice) gems", "\(originalPrice) \(ruPlural(originalPrice, "камень", "камня", "камней"))") : tr("\(originalPrice) gold", "\(originalPrice) золота")
     }
 
     var hasDiscount: Bool { discountPct > 0 }
@@ -40,7 +40,7 @@ struct ShopOffer: Codable, Identifiable {
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         guard let endDate = formatter.date(from: end) else { return nil }
         let remaining = endDate.timeIntervalSinceNow
-        if remaining <= 0 { return "Expired" }
+        if remaining <= 0 { return tr("Expired", "Истекло") }
         let hours = Int(remaining) / 3600
         let days = hours / 24
         if days > 0 { return "\(days)d \(hours % 24)h" }
@@ -53,9 +53,9 @@ struct ShopOffer: Codable, Identifiable {
     var contentsSummary: String {
         contents.map { item in
             switch item.type {
-            case "gold": return "\(item.quantity) Gold"
-            case "gems": return "\(item.quantity) Gems"
-            case "xp": return "\(item.quantity) XP"
+            case "gold": return tr("\(item.quantity) Gold", "\(item.quantity) золота")
+            case "gems": return tr("\(item.quantity) Gems", "\(item.quantity) \(ruPlural(item.quantity, "камень", "камня", "камней"))")
+            case "xp": return tr("\(item.quantity) XP", "\(item.quantity) опыта")
             case "consumable": return "\(item.quantity)× \(Self.displayName(for: item.id ?? "potion"))"
             case "item": return "\(item.quantity)× \(Self.displayName(for: item.id ?? "item"))"
             default: return "\(item.quantity)× \(item.type)"

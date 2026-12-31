@@ -18,10 +18,10 @@ extension HeroDetailView {
                 lowResourceBanner(
                     icon: "health_potion_small",
                     sfFallback: "heart.fill",
-                    title: "Health is low",
-                    subtitle: "Buy a health potion to restore HP",
+                    title: tr("Health is low", "Мало здоровья"),
+                    subtitle: tr("Buy a health potion to restore HP", "Купи зелье здоровья и подлечись"),
                     accentColor: DarkFantasyTheme.hpBlood,
-                    ctaText: "Get Potions"
+                    ctaText: tr("Get Potions", "За зельями")
                 ) {
                     appState.shopInitialTab = 3
                     appState.mainPath.append(AppRoute.shop)
@@ -33,10 +33,10 @@ extension HeroDetailView {
             lowResourceBanner(
                 icon: "stamina_potion_small",
                 sfFallback: GameIcon.stamina,
-                title: "Stamina is low",
-                subtitle: "Buy stamina potions to keep fighting",
+                title: tr("Stamina is low", "Мало выносливости"),
+                subtitle: tr("Buy stamina potions to keep fighting", "Купи зелья выносливости и дерись дальше"),
                 accentColor: DarkFantasyTheme.stamina,
-                ctaText: "Get Potions"
+                ctaText: tr("Get Potions", "За зельями")
             ) {
                 appState.mainPath.append(AppRoute.shop)
             }
@@ -125,12 +125,12 @@ extension HeroDetailView {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(damagedItems.count) Worn Item\(damagedItems.count == 1 ? "" : "s")")
+                    Text(tr("\(damagedItems.count) Worn Item\(damagedItems.count == 1 ? "" : "s")", "Изношенных вещей: \(damagedItems.count)"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    Text(canAfford ? "Fix before a fight" : "Not enough gold")
+                    Text(canAfford ? tr("Fix before a fight", "Почини перед боем") : tr("Not enough gold", "Не хватает золота"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(canAfford ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textDanger)
                         .lineLimit(1)
@@ -142,7 +142,7 @@ extension HeroDetailView {
                     let _ = Task { await repairAllDamagedItems() }
                 } label: {
                     HStack(spacing: 4) {
-                        Text("Repair")
+                        Text(tr("Repair", "Починить"))
                         Image("icon-gold")
                             .resizable()
                             .scaledToFit()
@@ -271,7 +271,7 @@ extension HeroDetailView {
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph("plus.square.dashed")
-                            Text("+10 Slots (\(vm.expandCost) gold)")
+                            Text(tr("+10 Slots (\(vm.expandCost) gold)", "+10 мест (\(vm.expandCost) золота)"))
                         }
                     }
                     .buttonStyle(.secondary)
@@ -285,24 +285,24 @@ extension HeroDetailView {
 
     private static func shelfName(_ slot: String) -> String {
         switch slot {
-        case "helmet": "Helmets"
-        case "chest": "Chest Armor"
-        case "legs": "Leggings"
-        case "amulet": "Amulets"
-        case "gloves": "Gloves"
-        case "boots": "Boots"
-        case "ring": "Rings"
-        case "weapon": "Weapons"
+        case "helmet": tr("Helmets", "Шлемы")
+        case "chest": tr("Chest Armor", "Нагрудники")
+        case "legs": tr("Leggings", "Поножи")
+        case "amulet": tr("Amulets", "Амулеты")
+        case "gloves": tr("Gloves", "Перчатки")
+        case "boots": tr("Boots", "Сапоги")
+        case "ring": tr("Rings", "Кольца")
+        case "weapon": tr("Weapons", "Оружие")
         case "relic": "Off-hand"
-        case "belt": "Belts"
+        case "belt": tr("Belts", "Пояса")
         default: slot.capitalized
         }
     }
 
     private func shelfNote(_ slot: String, vm: InventoryViewModel) -> String {
-        if vm.betterSlots.contains(slot) { return "Best first" }
+        if vm.betterSlots.contains(slot) { return tr("Best first", "Сначала лучшее") }
         let spare = vm.shelf(for: slot).contains { $0.isEquipped != true }
-        return spare ? "Yours is the best" : "Nothing else in the bag"
+        return spare ? tr("Yours is the best", "Твоя и так лучшая") : tr("Nothing else in the bag", "В сумке больше ничего")
     }
 
     // MARK: - Inventory Loading Grid

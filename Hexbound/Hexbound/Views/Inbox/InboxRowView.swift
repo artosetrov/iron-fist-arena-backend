@@ -103,7 +103,7 @@ struct InboxRowView: View {
 
                 // Sender + date row
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text((message.battleData.map { $0.isWin ? "Victory · " : "Defeat · " } ?? "") + message.senderName)
+                    Text((message.battleData.map { $0.isWin ? tr("Victory · ", "Победа · ") : tr("Defeat · ", "Поражение · ") } ?? "") + message.senderName)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                         .lineLimit(1)
@@ -356,7 +356,7 @@ struct InboxRowView: View {
 
                 Spacer()
 
-                Text(battle.totalTurns == 1 ? "1 turn" : "\(battle.totalTurns) turns")
+                Text(battle.totalTurns == 1 ? tr("1 turn", "1 ход") : tr("\(battle.totalTurns) turns", "\(battle.totalTurns) \(ruPlural(battle.totalTurns, "ход", "хода", "ходов"))"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             }
@@ -365,7 +365,7 @@ struct InboxRowView: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 rowIcon("icon-pvp-rating")
 
-                Text("Rating")
+                Text(tr("Rating", "Рейтинг"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -384,7 +384,7 @@ struct InboxRowView: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 rowIcon("icon-gold")
 
-                Text("Gold")
+                Text(tr("Gold", "Золото"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -399,7 +399,7 @@ struct InboxRowView: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 rowIcon("icon-xp")
 
-                Text("XP")
+                Text(tr("XP", "Опыт"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -428,7 +428,7 @@ struct InboxRowView: View {
 
     private func attachmentsCard(_ attachments: [MailAttachment]) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            OrnamentalSectionHeader(title: "Rewards", accentColor: accentColor)
+            OrnamentalSectionHeader(title: tr("Rewards", "Награды"), accentColor: accentColor)
 
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForEach(Array(attachments.enumerated()), id: \.offset) { _, attachment in
@@ -464,7 +464,7 @@ struct InboxRowView: View {
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
 
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Text("Lv.\(invite.challengerLevel)")
+                        Text(tr("Lv.\(invite.challengerLevel)", "Ур.\(invite.challengerLevel)"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -509,7 +509,7 @@ struct InboxRowView: View {
                     Button {
                         acceptInvite(invite)
                     } label: {
-                        Text("Fight")
+                        Text(tr("Fight", "В бой"))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
@@ -517,7 +517,7 @@ struct InboxRowView: View {
                     Button {
                         declineInvite(invite)
                     } label: {
-                        Text("Decline")
+                        Text(tr("Decline", "Отказать"))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondary)
@@ -558,12 +558,12 @@ struct InboxRowView: View {
                 )
                 // Mark the mail as read since the action is done
                 viewModel.markAsRead(messageId: message.id, characterId: characterId)
-                appState.showToast("Challenge declined", type: .info)
+                appState.showToast(tr("Challenge declined", "Вызов отклонён"), type: .info)
             } catch {
                 appState.showToast(
-                    "Failed to decline",
+                    tr("Failed to decline", "Отказать не удалось"),
                     type: .error,
-                    actionLabel: "Retry",
+                    actionLabel: tr("Retry", "Ещё раз"),
                     action: { declineInvite(invite) }
                 )
             }
@@ -603,7 +603,7 @@ struct InboxRowView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                            Text("Claim Rewards")
+                            Text(tr("Claim Rewards", "Забрать награды"))
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -614,7 +614,7 @@ struct InboxRowView: View {
                         GameGlyph("checkmark")
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.goldDim)
-                        Text("Rewards claimed")
+                        Text(tr("Rewards claimed", "Награды забраны"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                     }
@@ -640,7 +640,7 @@ struct InboxRowView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                            Text("Write to \(battle.opponentName)")
+                            Text(tr("Write to \(battle.opponentName)", "Написать: \(battle.opponentName)"))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
@@ -652,7 +652,7 @@ struct InboxRowView: View {
 
             // Rare and destructive — kept quiet so it is never hit instead of Claim.
             Button(role: .destructive, action: deleteMail) {
-                Text("Delete letter")
+                Text(tr("Delete letter", "Удалить письмо"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin)
@@ -677,11 +677,11 @@ struct InboxRowView: View {
 
     private func attachmentLabel(for type: String) -> String {
         switch type {
-        case "gold": return "Gold"
-        case "gems": return "Gems"
-        case "xp": return "XP"
-        case "item": return "Item"
-        case "consumable": return "Supplies"
+        case "gold": return tr("Gold", "Золото")
+        case "gems": return tr("Gems", "Камни")
+        case "xp": return tr("XP", "Опыт")
+        case "item": return tr("Item", "Вещь")
+        case "consumable": return tr("Supplies", "Припасы")
         default: return type.capitalized
         }
     }
@@ -705,7 +705,7 @@ struct InboxRowView: View {
         if calendar.isDateInToday(date) {
             return InboxRowDateFormat.time.string(from: date)
         } else if calendar.isDateInYesterday(date) {
-            return "Yesterday"
+            return tr("Yesterday", "Вчера")
         } else {
             return InboxRowDateFormat.day.string(from: date)
         }

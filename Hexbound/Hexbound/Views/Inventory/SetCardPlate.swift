@@ -103,15 +103,15 @@ extension ItemDetailSheet {
                 set: set,
                 lit: with,
                 count: after.count,
-                line: wins ? "Wear it: \(SetProgress.gift(after.step, set))" : after.next(set),
+                line: wins ? tr("Wear it: \(SetProgress.gift(after.step, set))", "Надень: \(SetProgress.gift(after.step, set))") : after.next(set),
                 ink: wins || after.isFull ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardEffect
             ) { openSet = set }
         } else if let broken = brokenSet {
             SetCardPlate(
                 set: broken.set,
                 lit: appState.wornCatalogIds.subtracting([comparedItem?.catalogId ?? ""]),
-                count: "Drops to \(broken.after.count)",
-                line: "You lose: \(SetProgress.gift(broken.now.step, broken.set))",
+                count: tr("Drops to \(broken.after.count)", "Упадёт до \(broken.after.count)"),
+                line: tr("You lose: \(SetProgress.gift(broken.now.step, broken.set))", "Потеряешь: \(SetProgress.gift(broken.now.step, broken.set))"),
                 ink: DarkFantasyTheme.itemCardLoss
             ) { openSet = broken.set }
         }
@@ -123,7 +123,7 @@ extension ItemDetailSheet {
         if let set = ownSet, dropMode == nil, shopMode == nil, !showsCompare {
             let have = appState.ownedPieces(of: set).union([item.catalogId ?? ""])
             if let missing = set.pieces.first(where: { !have.contains($0.catalogId) }), let beast = set.beast(for: missing) {
-                ItemCardFact(label: "\(beast.name) has \(missing.isWeapon ? "its weapon" : "the rest")", value: "\(beast.dropChance)%")
+                ItemCardFact(label: tr("\(beast.name) has \(missing.isWeapon ? "its weapon" : "the rest")", "\(missing.isWeapon ? "Его оружие" : "Остальное") у твари: \(beast.name.tr)"), value: "\(beast.dropChance)%")
             }
         }
     }

@@ -300,7 +300,7 @@ final class DiceNestsViewModel {
     var stageNest: String { stageKey ?? hallNest }
     var stageBoss: String? { stageEntry?.bossPortrait }
     var isStageTaken: Bool { stageEntry?.owned == true }
-    var lore: String { stageEntry?.lore ?? "The nest of the hall you stand in. It changes with the hall." }
+    var lore: String { stageEntry?.lore ?? tr("The nest of the hall you stand in. It changes with the hall.", "Гнездо зала, в котором ты стоишь. Меняется вместе с залом.") }
 
     /// The room behind the board: the boss's dungeon, the nest's own hall, else his.
     var stageRoom: String? {
@@ -313,13 +313,13 @@ final class DiceNestsViewModel {
 
     var items: [AppearanceItem] {
         let worn = wornKey
-        let own = AppearanceItem(id: Self.ownID, name: "Your Hall's Nest", art: .nest(hallNest), rarity: .common,
-                                 tag: "WITH YOUR HALL", offer: worn == nil ? .worn : .owned)
+        let own = AppearanceItem(id: Self.ownID, name: tr("Your Hall's Nest", "Гнездо твоего зала"), art: .nest(hallNest), rarity: .common,
+                                 tag: tr("WITH YOUR HALL", "С ТВОИМ ЗАЛОМ"), offer: worn == nil ? .worn : .owned)
         return [own] + nests.map { nest -> AppearanceItem in
             let tag: String = switch nest.source.kind {
-            case "boss": (nest.owned ? "TAKEN FROM " : "DROPS FROM ") + (nest.source.boss ?? "A BOSS").uppercased()
-            case "hall": "WITH A HALL"
-            default: "SHOP"
+            case "boss": (nest.owned ? tr("TAKEN FROM ", "ВЗЯТО У: ") : tr("DROPS FROM ", "ПАДАЕТ С: ")) + (nest.source.boss ?? tr("A BOSS", "БОСС")).uppercased()
+            case "hall": tr("WITH A HALL", "С ЗАЛОМ")
+            default: tr("SHOP", "ЛАВКА")
             }
             return AppearanceItem(id: nest.key, name: nest.name, art: .nest(nest.key), rarity: nest.itemRarity, tag: tag, offer: offer(of: nest, worn: worn))
         }
@@ -329,9 +329,9 @@ final class DiceNestsViewModel {
         if nest.key == worn { return .worn }
         if nest.owned { return .owned }
         switch nest.source.kind {
-        case "boss": return .hunt(nest.source.boss ?? "its boss")
+        case "boss": return .hunt(nest.source.boss ?? tr("its boss", "его босс"))
         case "shop": return nest.source.currency == "gems" ? .gems(nest.source.price ?? 0) : .gold(nest.source.price ?? 0)
-        default: return .locked("Comes with \(nest.source.hallName ?? "its hall")")
+        default: return .locked(tr("Comes with \(nest.source.hallName ?? "its hall")", "Идёт вместе с: \(nest.source.hallName ?? "свой зал")"))
         }
     }
 
@@ -370,8 +370,8 @@ final class DiceNestsViewModel {
         }
         let missing = price - balance
         if !appState.currencyFlights.refuse(currency, missing: missing) {
-            appState.showToast("Not enough \(currency == .gems ? "gems" : "gold")",
-                               subtitle: "\(missing.formatted()) more to buy \(name)",
+            appState.showToast(tr("Not enough \(currency == .gems ? "gems" : "gold")", "Не хватает \(currency == .gems ? "камней" : "золота")"),
+                               subtitle: tr("\(missing.formatted()) more to buy \(name)", "Ещё \(missing.formatted()), чтобы купить: \(name)"),
                                type: .error, actionLabel: "Shop") { [weak self] in
                 self?.appState.mainPath.append(AppRoute.shop)
             }
@@ -411,8 +411,8 @@ final class DiceNestsViewModel {
             appState.currentCharacter?.diceNest = res.equipped
         } catch {
             if nests.isEmpty {
-                appState.showToast("Nests didn't load", subtitle: "Check your connection", type: .error,
-                                   actionLabel: "Retry") { Task { await self.load() } }
+                appState.showToast(tr("Nests didn't load", "Гнёзда не загрузились"), subtitle: tr("Check your connection", "Проверь связь"), type: .error,
+                                   actionLabel: tr("Retry", "Ещё раз")) { Task { await self.load() } }
             }
         }
     }
@@ -421,7 +421,7 @@ final class DiceNestsViewModel {
 
     private func wear(_ key: String?, price: (FlightCurrency, Int)?) {
         guard let char = character else { return }
-        let name = nests.first { $0.key == key }?.name ?? "Nest"
+        let name = nests.first { $0.key == key }?.name ?? tr("Nest", "Гнездо")
         appState.currentCharacter?.diceNest = key
         var flown: FlightCurrency?
         if let (currency, cost) = price {
@@ -432,7 +432,7 @@ final class DiceNestsViewModel {
             SFXManager.shared.play(.uiPurchase)
             HapticManager.success()
             if flown == nil {
-                appState.showToast("\(name) unlocked", subtitle: "Your dice lie in it now", type: .reward)
+                appState.showToast(tr("\(name) unlocked", "\(name): открыто"), subtitle: tr("Your dice lie in it now", "Теперь твои кости лежат в нём"), type: .reward)
             }
         } else {
             SFXManager.shared.play(.diceHit)
@@ -454,8 +454,8 @@ final class DiceNestsViewModel {
                 appState.currentCharacter?.gems = char.gems
                 if price != nil, let key { markOwned(key, false) }
                 if let flown { appState.currencyFlights.settle(flown) }
-                let message = (error as? APIError)?.localizedDescription ?? "Couldn't change the nest"
-                appState.showToast("Nest not changed", subtitle: message, type: .error, actionLabel: "Retry") {
+                let message = (error as? APIError)?.localizedDescription ?? tr("Couldn't change the nest", "Гнездо сменить не удалось")
+                appState.showToast(tr("Nest not changed", "Гнездо не сменилось"), subtitle: message, type: .error, actionLabel: tr("Retry", "Ещё раз")) {
                     self.wear(key, price: price)
                 }
             }

@@ -26,12 +26,12 @@ enum ReportCategory: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .harassment: return "Harassment or bullying"
-        case .hate: return "Hate speech"
-        case .spam: return "Spam"
-        case .cheating: return "Cheating or exploits"
-        case .inappropriateName: return "Inappropriate name"
-        case .other: return "Something else"
+        case .harassment: return tr("Harassment or bullying", "Травля или оскорбления")
+        case .hate: return tr("Hate speech", "Язык вражды")
+        case .spam: return tr("Spam", "Спам")
+        case .cheating: return tr("Cheating or exploits", "Читы или эксплойты")
+        case .inappropriateName: return tr("Inappropriate name", "Неподобающее имя")
+        case .other: return tr("Something else", "Другое")
         }
     }
 }
@@ -161,10 +161,10 @@ class SocialService {
             case .clientError(_, let message, _):
                 return message
             default:
-                return "Network error"
+                return tr("Network error", "Ошибка сети")
             }
         } catch {
-            return "Network error"
+            return tr("Network error", "Ошибка сети")
         }
     }
 
@@ -231,10 +231,10 @@ struct ReportPlayerDialogModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.forgedDialog(
-            "Report \(targetName)",
+            tr("Report \(targetName)", "Пожаловаться на \(targetName)"),
             isPresented: $isPresented,
             medal: .flag,
-            message: "Reports are reviewed by the Skargath team. Abuse of reporting may be actioned.",
+            message: tr("Reports are reviewed by the Skargath team. Abuse of reporting may be actioned.", "Жалобы разбирает команда Skargath. За ложные жалобы можно получить наказание."),
             actions: ReportCategory.allCases.map { category in
                 ForgedDialogAction(title: category.label, role: .secondary) { submit(category) }
             } + [.cancel()]
@@ -253,9 +253,9 @@ struct ReportPlayerDialogModifier: ViewModifier {
                 contextId: contextId
             )
             if ok {
-                appState.showToast("Report sent", subtitle: "Thanks — we'll take a look.", type: .info)
+                appState.showToast(tr("Report sent", "Жалоба отправлена"), subtitle: tr("Thanks — we'll take a look.", "Спасибо, посмотрим."), type: .info)
             } else {
-                appState.showToast("Couldn't send report", subtitle: "Check connection and try again", type: .error)
+                appState.showToast(tr("Couldn't send report", "Жалоба не отправилась"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             }
         }
     }

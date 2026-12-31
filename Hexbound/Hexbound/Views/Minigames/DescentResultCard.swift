@@ -92,19 +92,19 @@ struct DescentResultCard: View {
 
     private var title: String {
         switch result.outcome {
-        case "victory": "Victory!"
-        case "escaped": "ESCAPED"
-        case "abandoned": "ABANDONED"
-        default: "Defeat"
+        case "victory": tr("Victory!", "Победа!")
+        case "escaped": tr("ESCAPED", "ВЫБРАЛСЯ")
+        case "abandoned": tr("ABANDONED", "БРОШЕНО")
+        default: tr("Defeat", "Поражение")
         }
     }
 
     private var subtitle: String {
         switch result.outcome {
-        case "victory": "The deep is conquered"
-        case "escaped": "Back in the daylight"
-        case "abandoned": "You turned back"
-        default: "You fell in the dark"
+        case "victory": tr("The deep is conquered", "Глубина взята")
+        case "escaped": tr("Back in the daylight", "Снова на свету")
+        case "abandoned": tr("You turned back", "Ты повернул назад")
+        default: tr("You fell in the dark", "Ты упал в темноте")
         }
     }
 
@@ -154,7 +154,7 @@ struct DescentResultCard: View {
 
     private var rewards: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Depth \(depthRoman) · \(result.rooms) rooms · \(result.kills) foes slain")
+            Text(tr("Depth \(depthRoman) · \(result.rooms) rooms · \(result.kills) foes slain", "Глубина \(depthRoman) · комнат: \(result.rooms) · убито врагов: \(result.kills)"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 .multilineTextAlignment(.center)
@@ -166,7 +166,7 @@ struct DescentResultCard: View {
             ], isActive: revealed)
 
             if result.keptItems.isEmpty {
-                Text("No items this time")
+                Text(tr("No items this time", "В этот раз без вещей"))
                     .font(DarkFantasyTheme.tale)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             } else {
@@ -174,12 +174,12 @@ struct DescentResultCard: View {
             }
 
             if fell {
-                DescentSummaryBox(title: "Lost in the dark", note: "Half your bag", danger: true) {
-                    DescentValueLine(label: "Gold from your bag", value: "−\(result.lostGold)", color: DarkFantasyTheme.textDanger)
+                DescentSummaryBox(title: tr("Lost in the dark", "Осталось в темноте"), note: tr("Half your bag", "Половина сумки"), danger: true) {
+                    DescentValueLine(label: tr("Gold from your bag", "Золото из сумки"), value: "−\(result.lostGold)", color: DarkFantasyTheme.textDanger)
                     if !result.lostItems.isEmpty {
                         DescentItemsList(items: result.lostItems)
                     }
-                    Text("The other half made it out with you. Stashed loot and experience are never lost.")
+                    Text(tr("The other half made it out with you. Stashed loot and experience are never lost.", "Вторая половина выбралась с тобой. Спрятанное и опыт не теряются никогда."))
                         .font(DarkFantasyTheme.tale)
                         .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                         .fixedSize(horizontal: false, vertical: true)
@@ -193,7 +193,7 @@ struct DescentResultCard: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             Button(action: onAgain) {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Descend again")
+                    Text(tr("Descend again", "Спуститься снова"))
                     Image("icon-stamina")
                         .resizable()
                         .scaledToFit()
@@ -207,7 +207,7 @@ struct DescentResultCard: View {
             .accessibilityLabel("Descend again, costs \(staminaCost) stamina")
 
             Button(action: onLeave) {
-                Text("Return to town")
+                Text(tr("Return to town", "Вернуться в город"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)

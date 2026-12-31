@@ -33,7 +33,7 @@ struct DuelTally: Equatable {
     var taken: Int
 
     var spoken: String {
-        "\(rounds) \(rounds == 1 ? "round" : "rounds"). Dealt \(dealt), took \(taken)."
+        tr("\(rounds) \(rounds == 1 ? "round" : "rounds"). Dealt \(dealt), took \(taken).", "\(rounds) \(ruPlural(rounds, "раунд", "раунда", "раундов")). Нанесено \(dealt), получено \(taken).")
     }
 }
 
@@ -333,7 +333,7 @@ struct VictoryEmblem: View {
         .opacity(still ? Cine.ramp(t, 0.8, Self.hit) : 1)
         .overlay(alignment: .bottom) {
             if counting {
-                Text("Counting the spoils…")
+                Text(tr("Counting the spoils…", "Считаем добычу…"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
@@ -682,9 +682,9 @@ struct VictoryEmblem: View {
         let u = f.u, d = t - Self.hit
         let side = f.h * 0.713
         let rows: [(value: Int, label: String, color: Color, x: CGFloat, y: CGFloat, size: CGFloat, room: CGFloat, at: Double)] = [
-            (tally.rounds, tally.rounds == 1 ? "ROUND" : "ROUNDS", DarkFantasyTheme.textPrimary, 0, f.h * Self.roundsY, Self.roundsSize, 0.27, Self.roundsAt),
-            (tally.dealt, "DEALT", DarkFantasyTheme.goldBright, -0.292, side, 0.105, 0.215, 0.94),
-            (tally.taken, "TAKEN", DarkFantasyTheme.diceSheetHitText, 0.292, side, 0.105, 0.215, 1.06),
+            (tally.rounds, tr(tally.rounds == 1 ? "ROUND" : "ROUNDS", ruPlural(tally.rounds, "РАУНД", "РАУНДА", "РАУНДОВ")), DarkFantasyTheme.textPrimary, 0, f.h * Self.roundsY, Self.roundsSize, 0.27, Self.roundsAt),
+            (tally.dealt, tr("DEALT", "НАНЕСЕНО"), DarkFantasyTheme.goldBright, -0.292, side, 0.105, 0.215, 0.94),
+            (tally.taken, tr("TAKEN", "ПОЛУЧЕНО"), DarkFantasyTheme.diceSheetHitText, 0.292, side, 0.105, 0.215, 1.06),
         ]
         for row in rows {
             let k = Self.clamp((d - row.at) / 0.2)

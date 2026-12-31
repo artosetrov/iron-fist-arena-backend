@@ -35,7 +35,7 @@ struct WorldDeed: Identifiable, Equatable {
     /// Your Outline (Art, 2026-12-28: "how do I interact with him, fight or talk?"): not a
     /// spot but somebody who walks the land (`WorldFolkKind.shadow`), fought once a day for
     /// pay against the hero's own copy.
-    static let outline = WorldDeed(id: "shadow", name: "Your Outline")
+    static let outline = WorldDeed(id: "shadow", name: tr("Your Outline", "Твой контур"))
 
     /// Two spots go by another name in the prototype.
     private static let ids = ["chest": "wreck", "dice": "cross"]
@@ -54,30 +54,30 @@ struct WorldDeed: Identifiable, Equatable {
     var task: (name: String, rule: String) { Self.tasks[id] ?? (name, "") }
 
     private static let tasks: [String: (name: String, rule: String)] = [
-        "stones": ("The Five", "No two in one line."),
-        "sword": ("Pull", "Three pulls. Time them."),
-        "pines": ("The Trail", "One line through the woods."),
-        "lantern": ("Light the Torch", "Take its fire with you."),
-        "bones": ("Dice by the Fire", "Beat the hunter's hand."),
-        "wreck": ("The Bone Lock", "Open it before the tries run out."),
-        "rock": ("Check the Tide", "Find where it stands today."),
-        "shallows": ("Low Tide", "Grab what shines. Run."),
-        "burrow": ("Keep Quiet", "Pull the roots. Wake nothing."),
-        "cart": ("Sort the Load", "Gold, bones and ore apart."),
-        "colossus": ("Rivets", "Three of a kind come off."),
-        "ice": ("Find Your Own", "Know the faces in the ice."),
-        "graves": ("Lay the Slabs", "A full row sinks."),
-        "cross": ("The One Who Waits", "Another hero. One duel."),
-        "shadow": ("Yourself", "He strikes where you strike."),
-        "mill": ("Millstones", "Grind like with like."),
-        "camp": ("One Throw", "Past the guards. Stop in time."),
-        "skull": ("The Dig", "The numbers lead to the bones."),
-        "shore": ("Stand and Listen", "Leave before it cracks."),
-        "pool": ("A Sip", "Repeat what the pool shows."),
-        "gallery": ("The Night Shift's Lock", "One of its faces is the Hand."),
-        "wheel": ("The Pointer", "Line up the rings."),
-        "tower": ("Don't Blink", "Eyes open? Ring the bell."),
-        "bell": ("Who Lies", "They speak. Somebody lies."),
+        "stones": (tr("The Five", "Пятеро"), tr("No two in one line.", "Двоих в одну линию нельзя.")),
+        "sword": (tr("Pull", "Тяни"), tr("Three pulls. Time them.", "Три рывка. Лови момент.")),
+        "pines": (tr("The Trail", "Тропа"), tr("One line through the woods.", "Одна линия через лес.")),
+        "lantern": (tr("Light the Torch", "Зажги факел"), tr("Take its fire with you.", "Унеси его огонь с собой.")),
+        "bones": (tr("Dice by the Fire", "Кости у костра"), tr("Beat the hunter's hand.", "Перебей руку охотника.")),
+        "wreck": ("The Bone Lock", tr("Open it before the tries run out.", "Открой, пока есть попытки.")),
+        "rock": (tr("Check the Tide", "Сверь прилив"), tr("Find where it stands today.", "Найди, где она стоит сегодня.")),
+        "shallows": (tr("Low Tide", "Отлив"), tr("Grab what shines. Run.", "Хватай, что блестит. Беги.")),
+        "burrow": (tr("Keep Quiet", "Не шуми"), tr("Pull the roots. Wake nothing.", "Тяни корни. Никого не буди.")),
+        "cart": (tr("Sort the Load", "Разбери груз"), tr("Gold, bones and ore apart.", "Золото, кости и руду врозь.")),
+        "colossus": (tr("Rivets", "Заклёпки"), tr("Three of a kind come off.", "Три одинаковые слетают.")),
+        "ice": (tr("Find Your Own", "Найди своего"), tr("Know the faces in the ice.", "Узнай лица во льду.")),
+        "graves": (tr("Lay the Slabs", "Уложи плиты"), tr("A full row sinks.", "Полный ряд тонет.")),
+        "cross": (tr("The One Who Waits", "Тот, кто ждёт"), tr("Another hero. One duel.", "Другой герой. Одна дуэль.")),
+        "shadow": (tr("Yourself", "Сам себе"), tr("He strikes where you strike.", "Он бьёт туда же, куда и ты.")),
+        "mill": (tr("Millstones", "Жернова"), tr("Grind like with like.", "Мели подобное с подобным.")),
+        "camp": (tr("One Throw", "Один бросок"), tr("Past the guards. Stop in time.", "Мимо стражи. Остановись вовремя.")),
+        "skull": (tr("The Dig", "Раскопки"), tr("The numbers lead to the bones.", "Числа ведут к костям.")),
+        "shore": (tr("Stand and Listen", "Стой и слушай"), tr("Leave before it cracks.", "Уйди, пока не треснуло.")),
+        "pool": (tr("A Sip", "Глоток"), tr("Repeat what the pool shows.", "Повтори, что покажет омут.")),
+        "gallery": (tr("The Night Shift's Lock", "Замок ночной смены"), tr("One of its faces is the Hand.", "Одна из его граней: Рука.")),
+        "wheel": (tr("The Pointer", "Стрелка"), tr("Line up the rings.", "Совмести кольца.")),
+        "tower": (tr("Don't Blink", "Не моргай"), tr("Eyes open? Ring the bell.", "Глаза открыты? Бей в колокол.")),
+        "bell": (tr("Who Lies", "Кто врёт"), tr("They speak. Somebody lies.", "Они говорят. Кто-то врёт.")),
     ]
 
     static var page: URL? {
@@ -322,7 +322,7 @@ private struct DeedCurtain: View {
                 HexPulseLoader(.large, message: deed.name)
                     .multilineTextAlignment(.center)
                 if isLate {
-                    Button("Leave", action: onLeave)
+                    Button(tr("Leave", "Уйти"), action: onLeave)
                         .buttonStyle(.secondary)
                         .frame(maxWidth: 220)
                         .transition(.opacity)

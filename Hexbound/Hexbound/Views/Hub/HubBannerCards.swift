@@ -24,12 +24,12 @@ struct FirstWinBonusCard: View {
                     .frame(width: 44, height: 44)
                     .background(ForgedIconPlate(kind: .gold))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("First Win Bonus")
+                    Text(tr("First Win Bonus", "Бонус за первую победу"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text("Win a duel today")
+                    Text(tr("Win a duel today", "Выиграй сегодня дуэль"))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
@@ -96,12 +96,12 @@ struct BattleInviteBanner: View {
                 .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Battle Challenge")
+                    Text(tr("Battle Challenge", "Вызов на бой"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text("\(challenge.challenger.characterName) · Lv.\(challenge.challenger.level) · \(challenge.challenger.rankName)")
+                    Text(tr("\(challenge.challenger.characterName) · Lv.\(challenge.challenger.level) · \(challenge.challenger.rankName)", "\(challenge.challenger.characterName) · Ур.\(challenge.challenger.level) · \(challenge.challenger.rankName)"))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
@@ -130,14 +130,14 @@ struct BattleInviteBanner: View {
                 Button {
                     acceptChallenge(challenge)
                 } label: {
-                    inviteButtonLabel("Fight", busy: isAccepting)
+                    inviteButtonLabel(tr("Fight", "В бой"), busy: isAccepting)
                 }
                 .buttonStyle(.compactFight)
 
                 Button {
                     declineChallenge(challenge)
                 } label: {
-                    inviteButtonLabel("Decline", busy: isDeclining)
+                    inviteButtonLabel(tr("Decline", "Отказать"), busy: isDeclining)
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.textSecondary))
             }
@@ -292,7 +292,7 @@ struct BattleInviteBanner: View {
                 HapticManager.error()
             } catch {
                 popCombat(ifDepth: combatDepth)
-                appState.showToast("Failed to start duel", type: .error)
+                appState.showToast(tr("Failed to start duel", "Дуэль не началась"), type: .error)
                 HapticManager.error()
             }
             isAccepting = false
@@ -320,11 +320,11 @@ struct BattleInviteBanner: View {
                     characterId: charId,
                     challengeId: challenge.id
                 )
-                appState.showToast("Challenge declined", type: .info)
+                appState.showToast(tr("Challenge declined", "Вызов отклонён"), type: .info)
             } catch {
                 // Revert on failure
                 cache.cacheIncomingChallenges(savedChallenges)
-                appState.showToast("Failed to decline", type: .error)
+                appState.showToast(tr("Failed to decline", "Отказать не удалось"), type: .error)
             }
             isDeclining = false
         }
@@ -392,7 +392,7 @@ struct QuestRewardWidget: View {
                         .tint(DarkFantasyTheme.textOnGold)
                         .frame(width: 60)
                 } else {
-                    Text("Claim")
+                    Text(tr("Claim", "Забрать"))
                         .frame(minWidth: 60)
                 }
             }
@@ -415,13 +415,13 @@ struct QuestRewardWidget: View {
                 questStud
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(claimableQuests.count) Rewards Ready")
+                    Text(tr("\(claimableQuests.count) Rewards Ready", "Наград готово: \(claimableQuests.count)"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
 
-                    Text("Tap to claim your quest rewards")
+                    Text(tr("Tap to claim your quest rewards", "Нажми и забери награды за задания"))
                         .font(DarkFantasyTheme.caption)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
@@ -458,7 +458,7 @@ struct QuestRewardWidget: View {
     private func rewardRow(gold: Int, xp: Int, gems: Int?) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             if gold > 0 { rewardAmount("icon-gold", gold, name: "gold") }
-            if xp > 0, appState.currentCharacter?.earnsXp ?? true { rewardAmount("icon-xp", xp, name: "XP") }
+            if xp > 0, appState.currentCharacter?.earnsXp ?? true { rewardAmount("icon-xp", xp, name: tr("XP", "Опыт")) }
             if let gems, gems > 0 { rewardAmount("icon-gems", gems, name: "gems") }
         }
     }

@@ -181,11 +181,11 @@ final class TitleSignIn {
         guard !isWaiting, let service else { return }
         let address = email.trimmingCharacters(in: .whitespaces)
         guard Self.looksLikeEmail(address) else {
-            correction = "That's not a full email. Check for a typo."
+            correction = tr("That's not a full email. Check for a typo.", "Это не вся почта. Проверь, нет ли опечатки.")
             return
         }
         guard password.count >= (isNew ? 6 : 1) else {
-            correction = isNew ? "The password needs 6 or more characters." : "Type the password too."
+            correction = isNew ? tr("The password needs 6 or more characters.", "В пароле должно быть от 6 знаков.") : tr("Type the password too.", "Введи и пароль тоже.")
             return
         }
         correction = nil
@@ -210,7 +210,7 @@ final class TitleSignIn {
         guard !isWaiting, let service else { return }
         let address = email.trimmingCharacters(in: .whitespaces)
         guard Self.looksLikeEmail(address) else {
-            correction = "That's not a full email. Check for a typo."
+            correction = tr("That's not a full email. Check for a typo.", "Это не вся почта. Проверь, нет ли опечатки.")
             return
         }
         correction = nil
@@ -282,7 +282,7 @@ final class TitleSignIn {
             face = .notice(.taken)
         case .unauthorized where way == .email:
             face = .email
-            correction = "Wrong email or password. If you came with Apple or Google the first time, use that button."
+            correction = tr("Wrong email or password. If you came with Apple or Google the first time, use that button.", "Неверная почта или пароль. Если в первый раз входил через Apple или Google, жми ту кнопку.")
         case .clientError(_, let message, _) where way == .email:
             face = .email
             correction = message

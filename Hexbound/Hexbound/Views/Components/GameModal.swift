@@ -130,7 +130,7 @@ struct ForgedDialogAction: Identifiable {
     var role: Role = .primary
     let action: () -> Void
 
-    static func cancel(_ title: String = "Cancel", _ action: @escaping () -> Void = {}) -> ForgedDialogAction {
+    static func cancel(_ title: String = tr("Cancel", "Отмена"), _ action: @escaping () -> Void = {}) -> ForgedDialogAction {
         ForgedDialogAction(title: title, role: .cancel, action: action)
     }
 }
@@ -373,7 +373,7 @@ private struct StaminaRefillCard: View {
     var body: some View {
         GameModal(accent: DarkFantasyTheme.stamina, dismissOnBackdropTap: false, onDismiss: onCancel) {
             VStack(spacing: LayoutConstants.spaceMD) {
-                Text("Refill Stamina?")
+                Text(tr("Refill Stamina?", "Восстановить выносливость?"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
 
@@ -382,7 +382,7 @@ private struct StaminaRefillCard: View {
                     .padding(.horizontal, LayoutConstants.spaceLG)
 
                 if let regularCost {
-                    Text("Your first refill: \(cost) gems, not \(regularCost)")
+                    Text(tr("Your first refill: \(cost) gems, not \(regularCost)", "Первое восстановление: \(cost) камней вместо \(regularCost)"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .multilineTextAlignment(.center)
@@ -394,14 +394,14 @@ private struct StaminaRefillCard: View {
 
                 VStack(spacing: LayoutConstants.spaceSM) {
                     if canPay {
-                        row("Gems left", value: gems - cost, color: DarkFantasyTheme.cyan)
+                        row(tr("Gems left", "Камней останется"), value: gems - cost, color: DarkFantasyTheme.cyan)
                     } else {
-                        row("Gems you need", value: cost - gems, color: DarkFantasyTheme.textDanger)
+                        row(tr("Gems you need", "Камней нужно"), value: cost - gems, color: DarkFantasyTheme.textDanger)
                     }
                     if let nextCost {
-                        row("Next refill today", value: nextCost, color: DarkFantasyTheme.textPrimary)
+                        row(tr("Next refill today", "Следующее сегодня"), value: nextCost, color: DarkFantasyTheme.textPrimary)
                     } else {
-                        Text("The last refill today")
+                        Text(tr("The last refill today", "Последнее на сегодня"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
@@ -412,7 +412,7 @@ private struct StaminaRefillCard: View {
                     if canPay {
                         Button(action: onRefill) {
                             HStack(spacing: LayoutConstants.spaceSM) {
-                                Text("Refill for")
+                                Text(tr("Refill for", "Восстановить за"))
                                 Image(decorative: "icon-gems")
                                     .resizable()
                                     .scaledToFit()
@@ -424,10 +424,10 @@ private struct StaminaRefillCard: View {
                         .buttonStyle(.primary)
                         .accessibilityLabel("Refill \(gain) stamina for \(cost) gems")
                     } else {
-                        Button("Get More Gems", action: onShop)
+                        Button(tr("Get More Gems", "Взять ещё камней"), action: onShop)
                             .buttonStyle(.primary)
                     }
-                    Button("Not Now", action: onCancel)
+                    Button(tr("Not Now", "Не сейчас"), action: onCancel)
                         .buttonStyle(.ghost)
                 }
                 .padding(.top, LayoutConstants.spaceXS)
@@ -437,7 +437,7 @@ private struct StaminaRefillCard: View {
 
     private var trade: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
-            side("icon-gems", figure: "-\(cost.formatted())", name: "Gems", color: DarkFantasyTheme.cyan)
+            side("icon-gems", figure: "-\(cost.formatted())", name: tr("Gems", "Камни"), color: DarkFantasyTheme.cyan)
 
             // The painted back arrow, turned to point forward
             Image(decorative: "ui-back-gold")
@@ -447,7 +447,7 @@ private struct StaminaRefillCard: View {
                 .scaleEffect(x: -1)
                 .frame(height: 60)   // level with the pictures, not with their names
 
-            side("icon-stamina", figure: "+\(gain)", name: "Stamina", color: DarkFantasyTheme.textSuccess)
+            side("icon-stamina", figure: "+\(gain)", name: tr("Stamina", "Выносливость"), color: DarkFantasyTheme.textSuccess)
         }
         .padding(.vertical, LayoutConstants.spaceMD)
         .padding(.horizontal, LayoutConstants.spaceSM)
@@ -482,7 +482,7 @@ private struct StaminaRefillCard: View {
         VStack(spacing: LayoutConstants.spaceXS) {
             ForgedProgressBar(fraction: 1, tint: DarkFantasyTheme.stamina, base: Double(stamina) / Double(max(cap, 1)))
             HStack {
-                Text("\(stamina) now, \(cap) after")
+                Text(tr("\(stamina) now, \(cap) after", "сейчас \(stamina), станет \(cap)"))
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Spacer(minLength: LayoutConstants.spaceSM)
                 Text("+\(moreFights) \(moreFights == 1 ? "fight" : "fights")")

@@ -54,17 +54,17 @@ struct SignInPanel: View {
 
     private var ways: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            head(binds ? "Bind your hero" : "He remembers everyone") {
-                if let onClose { Button("Close", action: onClose).buttonStyle(.closeButton) }
+            head(binds ? tr("Bind your hero", "Привяжи героя") : tr("He remembers everyone", "Он помнит всех")) {
+                if let onClose { Button(tr("Close", "Закрыть"), action: onClose).buttonStyle(.closeButton) }
             }
             words(waysWords)
             SocialSignInButtons(purpose: binds ? .continue : .signIn, onApple: onApple, onGoogle: onGoogle)
                 .opacity(model.isWaiting ? 0.45 : 1)
-            Button("Use my email") { model.open(.email, isNew: binds) }
+            Button(tr("Use my email", "Через почту")) { model.open(.email, isNew: binds) }
                 .buttonStyle(.secondary)
             if let correction = model.correction { correctionLine(correction) }
             if !binds {
-                link("Can't get in?") { model.open(.lost) }
+                link(tr("Can't get in?", "Не выходит войти?")) { model.open(.lost) }
                     .frame(maxWidth: .infinity)
             }
         }
@@ -72,24 +72,24 @@ struct SignInPanel: View {
     }
 
     private var waysWords: String {
-        if case .way(let way) = model.wait { return "Waiting for \(way.name)…" }
+        if case .way(let way) = model.wait { return tr("Waiting for \(way.name)…", "Ждём \(way.name)…") }
         return binds
-            ? "He lives only in this phone. Bind him, and he follows you to any device."
-            : "Remind him who you are. Sign in the way you saved your hero."
+            ? tr("He lives only in this phone. Bind him, and he follows you to any device.", "Он живёт только в этом телефоне. Привяжи его, и он будет с тобой на любом устройстве.")
+            : tr("Remind him who you are. Sign in the way you saved your hero.", "Напомни ему, кто ты. Войди так, как сохранял героя.")
     }
 
     // MARK: Email and password
 
     private var emailPage: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceMS) {
-            head(model.isNew ? "Sign the book" : "Log in by email") {
-                Button("Back") { model.open(.ways) }.buttonStyle(.signInBack)
+            head(model.isNew ? tr("Sign the book", "Вписаться в книгу") : tr("Log in by email", "Войти по почте")) {
+                Button(tr("Back", "Назад")) { model.open(.ways) }.buttonStyle(.signInBack)
             }
             words(model.isNew
-                ? "An email and a password. Your hero follows them to any device."
-                : "The email and the password you saved your hero with.")
+                ? tr("An email and a password. Your hero follows them to any device.", "Почта и пароль. Герой пойдёт за ними на любое устройство.")
+                : tr("The email and the password you saved your hero with.", "Почта и пароль, с которыми ты сохранял героя."))
             StyledTextField(
-                placeholder: "Email", text: $model.email, assetIcon: "hud-inbox",
+                placeholder: tr("Email", "Почта"), text: $model.email, assetIcon: "hud-inbox",
                 keyboardType: .emailAddress, autocapitalization: .never
             )
             .textContentType(.username)
@@ -97,7 +97,7 @@ struct SignInPanel: View {
             .onSubmit { wantsPassword = true }
             .accessibilityLabel("Email address")
             StyledSecureField(
-                placeholder: model.isNew ? "Password, 6 or more" : "Password",
+                placeholder: model.isNew ? tr("Password, 6 or more", "Пароль, от 6 знаков") : tr("Password", "Пароль"),
                 text: $model.password, assetIcon: "icon-padlock", takesFocus: $wantsPassword
             )
             .textContentType(model.isNew ? .newPassword : .password)
@@ -105,13 +105,13 @@ struct SignInPanel: View {
             .onSubmit(send)
             .accessibilityLabel(model.isNew ? "Password, six characters or more" : "Password")
             if let correction = model.correction { correctionLine(correction) }
-            Button(model.isNew ? "Make an account" : "Log in", action: send)
+            Button(model.isNew ? tr("Make an account", "Создать аккаунт") : tr("Log in", "Войти"), action: send)
                 .buttonStyle(.primary)
                 .buttonLoading(model.isWaiting)
             HStack(spacing: LayoutConstants.spaceSM) {
-                link(model.isNew ? "I have an account" : "I'm new here") { model.open(.email, isNew: !model.isNew) }
+                link(model.isNew ? tr("I have an account", "У меня есть аккаунт") : tr("I'm new here", "Я тут впервые")) { model.open(.email, isNew: !model.isNew) }
                 Spacer(minLength: 0)
-                if !model.isNew { link("Forgot password?") { model.open(.lost) } }
+                if !model.isNew { link(tr("Forgot password?", "Забыл пароль?")) { model.open(.lost) } }
             }
         }
         .disabled(model.isWaiting)
@@ -127,10 +127,10 @@ struct SignInPanel: View {
     private var lost: some View {
         VStack(spacing: LayoutConstants.spaceMS) {
             NoticePicture(art: .medal("dialog-medal-key"))
-            title("Can't get in?")
-            words("Type your email, and we'll send a link to set a new password.", centred: true)
+            title(tr("Can't get in?", "Не выходит войти?"))
+            words(tr("Type your email, and we'll send a link to set a new password.", "Введи почту, и мы пришлём ссылку для нового пароля."), centred: true)
             StyledTextField(
-                placeholder: "Email", text: $model.email, assetIcon: "hud-inbox",
+                placeholder: tr("Email", "Почта"), text: $model.email, assetIcon: "hud-inbox",
                 keyboardType: .emailAddress, autocapitalization: .never
             )
             .textContentType(.username)
@@ -138,12 +138,12 @@ struct SignInPanel: View {
             .onSubmit(sendLink)
             .accessibilityLabel("Email address")
             if let correction = model.correction { correctionLine(correction) }
-            Button("Send the link", action: sendLink)
+            Button(tr("Send the link", "Прислать ссылку"), action: sendLink)
                 .buttonStyle(.primary)
                 .buttonLoading(model.wait == .link)
-            Button("Try Apple or Google") { model.open(.ways) }
+            Button(tr("Try Apple or Google", "Попробуй Apple или Google")) { model.open(.ways) }
                 .buttonStyle(.ghost)
-            support("Lost the email too?")
+            support(tr("Lost the email too?", "Почту тоже потерял?"))
         }
         .disabled(model.isWaiting)
     }
@@ -155,12 +155,12 @@ struct SignInPanel: View {
 
     private var sent: some View {
         NoticeCard(
-            art: .medal("dialog-medal-scroll"), title: "Look in your mail",
-            words: "If \(model.email.trimmingCharacters(in: .whitespaces)) has a hero, the link is on its way. Set a new password there and come back. Nothing came? Look in spam."
+            art: .medal("dialog-medal-scroll"), title: tr("Look in your mail", "Загляни в почту"),
+            words: tr("If \(model.email.trimmingCharacters(in: .whitespaces)) has a hero, the link is on its way. Set a new password there and come back. Nothing came? Look in spam.", "Если на \(model.email.trimmingCharacters(in: .whitespaces)) есть герой, ссылка уже в пути. Задай там новый пароль и возвращайся. Ничего не пришло? Посмотри в спаме.")
         ) {
-            Button("Log in") { model.open(.email, isNew: false) }
+            Button(tr("Log in", "Войти")) { model.open(.email, isNew: false) }
                 .buttonStyle(.primary)
-            support("Still nothing?")
+            support(tr("Still nothing?", "Всё ещё ничего?"))
         }
     }
 
@@ -170,28 +170,28 @@ struct SignInPanel: View {
         NoticeCard(art: notice.art, title: notice.title, words: notice.words) {
             switch notice {
             case .offline, .server:
-                Button("Try again") { model.tryAgain() }.buttonStyle(.primary)
-                Button("Back") { model.close() }.buttonStyle(.ghost)
+                Button(tr("Try again", "Ещё раз")) { model.tryAgain() }.buttonStyle(.primary)
+                Button(tr("Back", "Назад")) { model.close() }.buttonStyle(.ghost)
             case .limit(let until):
                 TryAgainLater(until: until) { model.tryAgain() }
-                Button("Back") { model.close() }.buttonStyle(.ghost)
+                Button(tr("Back", "Назад")) { model.close() }.buttonStyle(.ghost)
             case .signedOut:
-                Button("Sign in") { model.open(.ways) }.buttonStyle(.primary)
-                Button("Back") { model.close() }.buttonStyle(.ghost)
+                Button(tr("Sign in", "Войти")) { model.open(.ways) }.buttonStyle(.primary)
+                Button(tr("Back", "Назад")) { model.close() }.buttonStyle(.ghost)
             case .banned:
                 SupportPlate()
-                Button("Back") { model.close() }.buttonStyle(.ghost)
+                Button(tr("Back", "Назад")) { model.close() }.buttonStyle(.ghost)
             case .refused:
-                Button("Try again") { model.tryAgain() }.buttonStyle(.primary)
-                Button("Sign in another way") { model.open(.ways) }.buttonStyle(.ghost)
+                Button(tr("Try again", "Ещё раз")) { model.tryAgain() }.buttonStyle(.primary)
+                Button(tr("Sign in another way", "Войти иначе")) { model.open(.ways) }.buttonStyle(.ghost)
             case .taken:
-                Button("Log in") { model.open(.email, isNew: false) }.buttonStyle(.primary)
-                Button("Sign in another way") { model.open(.ways) }.buttonStyle(.ghost)
+                Button(tr("Log in", "Войти")) { model.open(.email, isNew: false) }.buttonStyle(.primary)
+                Button(tr("Sign in another way", "Войти иначе")) { model.open(.ways) }.buttonStyle(.ghost)
             case .noHero:
-                Button("Forge a hero") { model.forgeHero() }.buttonStyle(.primary)
-                Button("Sign in another way") { model.leaveEmptyAccount() }.buttonStyle(.ghost)
+                Button(tr("Forge a hero", "Выковать героя")) { model.forgeHero() }.buttonStyle(.primary)
+                Button(tr("Sign in another way", "Войти иначе")) { model.leaveEmptyAccount() }.buttonStyle(.ghost)
             }
-            if notice.offersSupport { support("Still stuck?") }
+            if notice.offersSupport { support(tr("Still stuck?", "Всё ещё никак?")) }
         }
     }
 
@@ -264,7 +264,7 @@ struct SupportLine: View {
     @State private var isWriting = false
 
     var body: some View {
-        Text(LocalizedStringKey("\(question) [Write to support](\(AppConstants.supportURL))"))
+        Text(LocalizedStringKey(tr("\(question) [Write to support](\(AppConstants.supportURL))", "\(question) [Написать в поддержку](\(AppConstants.supportURL))")))
             .font(DarkFantasyTheme.body)
             .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
             .tint(DarkFantasyTheme.gold)
@@ -284,7 +284,7 @@ private struct SupportPlate: View {
     @State private var isWriting = false
 
     var body: some View {
-        Button("Write to support") { isWriting = true }
+        Button(tr("Write to support", "Написать в поддержку")) { isWriting = true }
             .buttonStyle(.primary)
             .fullScreenCover(isPresented: $isWriting) { SupportLetterScreen() }
     }
@@ -298,7 +298,7 @@ private struct TryAgainLater: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
             let left = max(0, Int(until.timeIntervalSince(timeline.date).rounded(.up)))
-            Button(left > 0 ? "Try again in \(left / 60):\(String(format: "%02d", left % 60))" : "Try again", action: action)
+            Button(left > 0 ? tr("Try again in \(left / 60):\(String(format: "%02d", left % 60))", "Ещё раз через \(left / 60):\(String(format: "%02d", left % 60))") : tr("Try again", "Ещё раз"), action: action)
                 .buttonStyle(.primary(enabled: left == 0))
                 .disabled(left > 0)
         }

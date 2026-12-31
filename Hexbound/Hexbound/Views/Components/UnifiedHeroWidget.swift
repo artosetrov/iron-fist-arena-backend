@@ -121,7 +121,7 @@ struct UnifiedHeroWidget: View {
         .buttonStyle(.plain)
         .accessibilityLabel(place.map { "Back to the \($0.spokenName)" } ?? "\(character.characterName), level \(character.level)")
         .accessibilityValue(isNearLevelUp ? "Almost at the next level" : "\(Int(character.xpPercentage * 100)) percent to next level")
-        .accessibilityHint(place != nil ? "" : statPointsAvailable > 0 ? "\(statPointsAvailable) stat points to spend. Opens your hero." : "Opens your hero.")
+        .accessibilityHint(place != nil ? "" : statPointsAvailable > 0 ? "\(statPointsAvailable) stat points to spend. Opens your hero." : tr("Opens your hero.", "Откроет героя."))
     }
 
     // MARK: - Counters
@@ -136,7 +136,7 @@ struct UnifiedHeroWidget: View {
                     icon: "icon-gold",
                     text: MedallionCounter.short(inPurse(.gold, character.gold)),
                     color: DarkFantasyTheme.textGold,
-                    label: "Gold \(character.gold.formatted())",
+                    label: tr("Gold \(character.gold.formatted())", "Золото \(character.gold.formatted())"),
                     purse: isHome ? .gold : nil
                 ))
             }
@@ -145,7 +145,7 @@ struct UnifiedHeroWidget: View {
                     icon: "icon-gems",
                     text: MedallionCounter.short(inPurse(.gems, character.gems ?? 0)),
                     color: DarkFantasyTheme.cyan,
-                    label: "Gems \(character.gems ?? 0)",
+                    label: tr("Gems \(character.gems ?? 0)", "Камни \(character.gems ?? 0)"),
                     purse: isHome ? .gems : nil
                 ))
             }
@@ -321,7 +321,7 @@ struct UnifiedHeroWidget: View {
                 .interpolation(.high)
                 .scaledToFit()
                 .frame(width: 16, height: 14)
-            Text(place.name)
+            Text(place.name.tr)
                 .font(DarkFantasyTheme.heroRibbonName)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)

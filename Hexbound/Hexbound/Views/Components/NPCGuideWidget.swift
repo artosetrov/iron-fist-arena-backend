@@ -268,7 +268,7 @@ struct NPCGuideWidget: View {
                 Button {
                     skipAll()
                 } label: {
-                    Text("Skip all")
+                    Text(tr("Skip all", "Пропустить всё"))
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.textSecondary))
             }
@@ -277,7 +277,7 @@ struct NPCGuideWidget: View {
                 Button {
                     dontShow()
                 } label: {
-                    Text("Don't show again")
+                    Text(tr("Don't show again", "Больше не показывать"))
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.textSecondary))
             }
@@ -286,7 +286,7 @@ struct NPCGuideWidget: View {
                 Button {
                     continueAction()
                 } label: {
-                    Text("Continue")
+                    Text(tr("Continue", "Дальше"))
                 }
                 .buttonStyle(.compactPrimary)
             }

@@ -57,23 +57,34 @@ enum EnemyPortraitResolver {
         return DungeonInfo.fallback
     }
 
+    /// Every boss by the name he goes by, with his dungeon; made once for a list. A fight asks who
+    /// stands there each time its views are worked out, a rival of the arena included, and every time
+    /// went through all the rosters.
+    private static var roster: (listOf: Date?, bosses: [String: (boss: BossInfo, dungeon: String)])?
+
+    private static func entry(_ name: String, _ cache: GameDataCache) -> (boss: BossInfo, dungeon: String)? {
+        let listOf = cache.cachedDungeonList() == nil ? nil : cache.dungeonListFetchedAt
+        if roster == nil || roster?.listOf != listOf {
+            var bosses: [String: (boss: BossInfo, dungeon: String)] = [:]
+            for dungeon in dungeonSources(cache) {
+                for boss in dungeon.bosses {
+                    let key = BossNames.current(boss.name).lowercased()
+                    if bosses[key] == nil { bosses[key] = (boss, dungeon.id) }
+                }
+            }
+            roster = (listOf, bosses)
+        }
+        return roster?.bosses[BossNames.current(name).lowercased()]
+    }
+
     /// The dungeon boss whose name matches `name` (case-insensitive, exact).
     static func bossInfo(for name: String, cache: GameDataCache) -> BossInfo? {
-        let lowered = BossNames.current(name).lowercased()
-        for dungeon in dungeonSources(cache) {
-            if let boss = dungeon.bosses.first(where: { BossNames.current($0.name).lowercased() == lowered }) {
-                return boss
-            }
-        }
-        return WorldBeast.boss(named: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.info : nil)
+        entry(name, cache)?.boss ?? WorldBeast.boss(named: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.info : nil)
     }
 
     /// The dungeon whose roster holds this boss — picks its lair backdrop.
     static func dungeonId(forBossName name: String, cache: GameDataCache) -> String? {
-        let lowered = BossNames.current(name).lowercased()
-        return dungeonSources(cache).first { dungeon in
-            dungeon.bosses.contains { BossNames.current($0.name).lowercased() == lowered }
-        }?.id ?? WorldBeast.hall(forBossName: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.hall : nil)
+        entry(name, cache)?.dungeon ?? WorldBeast.hall(forBossName: name) ?? (KnotBoss.isNamed(name) ? KnotBoss.hall : nil)
     }
 
     /// The opponent id a dungeon boss fight is started with
@@ -143,6 +154,7 @@ enum EnemyPortraitResolver {
     /// the standalone word "of" (e.g. "Lord of Ash" → "lord-ash") so the
     /// asset catalog stays terse.
     static func rushEnemyPortrait(for name: String) -> String? {
+        if let known = rushPortraits[name] { return known }
         let slug = name
             .lowercased()
             .replacingOccurrences(of: " ", with: "-")
@@ -150,12 +162,14 @@ enum EnemyPortraitResolver {
             .replacingOccurrences(of: "of", with: "")
             .replacingOccurrences(of: "--", with: "-")
             .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        let portrait = "rush-\(slug)-portrait"
-        if UIImage(named: portrait) != nil { return portrait }
-        let full = "rush-\(slug)-full"
-        if UIImage(named: full) != nil { return full }
-        return nil
+        let found = ["rush-\(slug)-portrait", "rush-\(slug)-full"].first { UIImage(named: $0) != nil }
+        rushPortraits[name] = .some(found)
+        return found
     }
+
+    /// What was found for a name, "nothing" too: a picture that is not there is looked for on the disk
+    /// every time it is asked for, and every rival of the arena was asked about on every pass.
+    private static var rushPortraits: [String: String?] = [:]
 }
 
 // MARK: - Boss art packs (On-Demand Resources)

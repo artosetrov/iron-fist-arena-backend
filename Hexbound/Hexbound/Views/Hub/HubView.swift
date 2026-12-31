@@ -80,7 +80,7 @@ struct HubView: View {
                 title: title,
                 goal: questGoal(for: activeQuest.questId, target: activeQuest.target) ?? title,
                 npcMessage: npcMessage,
-                destination: questDestination(for: activeQuest.questId) ?? "Go",
+                destination: questDestination(for: activeQuest.questId) ?? tr("Go", "Идти"),
                 rewardGold: activeQuest.rewards?.gold ?? 0,
                 rewardConsumable: activeQuest.rewards?.consumableType,
                 rewardConsumableAmount: activeQuest.rewards?.consumableAmount ?? 0,
@@ -108,13 +108,13 @@ struct HubView: View {
     /// The quest's goal in a few words, for the compact banner.
     private func questGoal(for questId: String, target: Int) -> String? {
         switch questId {
-        case "equip_gear": return "Put on a piece of armor"
-        case "win_3_pvp": return "Win \(target) Arena fights"
-        case "first_dungeon": return "Clear floor 1 of a dungeon"
-        case "start_mining": return "Start a dig in the Gold Mine"
-        case "try_tavern": return "Play a game in the Tavern"
-        case "explore_endgame": return "Open the Battle Pass"
-        case "join_guild": return "Join a guild"
+        case "equip_gear": return tr("Put on a piece of armor", "Надень любую броню")
+        case "win_3_pvp": return tr("Win \(target) Arena fights", "Выиграй боёв на арене: \(target)")
+        case "first_dungeon": return tr("Clear floor 1 of a dungeon", "Пройди первый этаж подземелья")
+        case "start_mining": return tr("Start a dig in the Gold Mine", "Начни копать в Золотой шахте")
+        case "try_tavern": return tr("Play a game in the Tavern", "Сыграй в таверне")
+        case "explore_endgame": return tr("Open the Battle Pass", "Открой Сезон")
+        case "join_guild": return tr("Join a guild", "Вступи в гильдию")
         default: return nil
         }
     }
@@ -124,11 +124,11 @@ struct HubView: View {
         switch questId {
         case "equip_gear": return "Shop"
         case "win_3_pvp": return "Arena"
-        case "first_dungeon": return "Dungeon"
-        case "start_mining": return "Mine"
+        case "first_dungeon": return tr("Dungeon", "Подземелье")
+        case "start_mining": return tr("Mine", "Шахта")
         case "try_tavern": return "Tavern"
-        case "explore_endgame": return "Pass"
-        case "join_guild": return "Guild"
+        case "explore_endgame": return tr("Pass", "Сезон")
+        case "join_guild": return tr("Guild", "Гильдия")
         default: return nil
         }
     }
@@ -166,9 +166,9 @@ struct HubView: View {
             if let result, let rewardConfig = buildTutorialQuestRewardConfig(from: result, questId: questId) {
                 appState.claimRewardConfig = rewardConfig
             } else if result != nil {
-                appState.showToast("Quest updated", type: .info)
+                appState.showToast(tr("Quest updated", "Задание обновлено"), type: .info)
             } else {
-                appState.showToast("Claim failed", subtitle: "Try again", type: .error)
+                appState.showToast(tr("Claim failed", "Забрать не удалось"), subtitle: tr("Try again", "Ещё раз"), type: .error)
             }
             // Refresh character data to update currency
             await appState.reloadCharacter()
@@ -179,19 +179,19 @@ struct HubView: View {
         from result: TutorialQuestClaimResponse,
         questId: String
     ) -> ClaimRewardConfig? {
-        TutorialManager.rewardConfig(from: result, title: questTitle(for: questId) ?? "Tutorial Quest")
+        TutorialManager.rewardConfig(from: result, title: questTitle(for: questId) ?? tr("Tutorial Quest", "Учебное задание"))
     }
 
     /// Fallback quest titles (matches backend TUTORIAL_QUESTS)
     private func questTitle(for questId: String) -> String? {
         let titles: [String: String] = [
-            "equip_gear": "Suit Up",
-            "win_3_pvp": "Battle Hardened",
-            "first_dungeon": "Into the Depths",
-            "start_mining": "Gold Vein",
-            "try_tavern": "Try Your Luck",
-            "explore_endgame": "Path of Glory",
-            "join_guild": "Brotherhood",
+            "equip_gear": tr("Suit Up", "Оденься"),
+            "win_3_pvp": tr("Battle Hardened", "Закалён в бою"),
+            "first_dungeon": tr("Into the Depths", "В глубину"),
+            "start_mining": tr("Gold Vein", "Золотая жила"),
+            "try_tavern": tr("Try Your Luck", "Испытай удачу"),
+            "explore_endgame": tr("Path of Glory", "Путь славы"),
+            "join_guild": tr("Brotherhood", "Братство"),
         ]
         return titles[questId]
     }
@@ -299,7 +299,7 @@ struct HubView: View {
                     ) { setQuestTalk(true) }
                 }
 
-                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? tr("Close the world map", "Закрыть карту мира") : tr("World map", "Карта мира"),
                           isOpen: atlas.isOpen, action: toggleAtlas)
                 VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(isTourStop: true) }
                     .modifier(StepsAway(isAway: atlas.land != nil && atlas.layout.cardMeetsRail))
@@ -319,7 +319,7 @@ struct HubView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
-                    Text("Adventures")
+                    Text(tr("Adventures", "Приключения"))
                         .font(DarkFantasyTheme.section)
                 }
                 .frame(width: 200)
@@ -794,14 +794,14 @@ struct HubView: View {
     private func useHealthPotion() async {
         // Find the first available health potion from cached inventory
         guard var items = appState.cachedInventory else {
-            appState.showToast("Open inventory first", type: .info)
+            appState.showToast(tr("Open inventory first", "Сначала открой сумку"), type: .info)
             return
         }
 
         guard let potion = items.first(where: {
             $0.consumableType?.contains("health_potion") == true && ($0.quantity ?? 0) > 0
         }) else {
-            appState.showToast("No health potions", subtitle: "Buy potions at the shop", type: .error)
+            appState.showToast(tr("No health potions", "Нет зелий здоровья"), subtitle: tr("Buy potions at the shop", "Зелья продаются в лавке"), type: .error)
             return
         }
 
@@ -827,7 +827,7 @@ struct HubView: View {
         appState.currentCharacter?.currentHp = newHp
 
         HapticManager.success()
-        appState.showToast("Healed! HP: \(newHp)/\(maxHp)", type: .reward)
+        appState.showToast(tr("Healed! HP: \(newHp)/\(maxHp)", "Здоровье восстановлено: \(newHp)/\(maxHp)"), type: .reward)
 
         // Fire API in background
         let potionId = potion.id
@@ -839,7 +839,7 @@ struct HubView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentHp = previousHp
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }
@@ -847,14 +847,14 @@ struct HubView: View {
 
     private func useStaminaPotion() async {
         guard var items = appState.cachedInventory else {
-            appState.showToast("Open inventory first", type: .info)
+            appState.showToast(tr("Open inventory first", "Сначала открой сумку"), type: .info)
             return
         }
 
         guard let potion = items.first(where: {
             $0.consumableType?.contains("stamina_potion") == true && ($0.quantity ?? 0) > 0
         }) else {
-            appState.showToast("No stamina potions", subtitle: "Buy potions at the shop", type: .error)
+            appState.showToast(tr("No stamina potions", "Зелий выносливости нет"), subtitle: tr("Buy potions at the shop", "Зелья продаются в лавке"), type: .error)
             return
         }
 
@@ -891,7 +891,7 @@ struct HubView: View {
         appState.currentCharacter?.currentStamina = newStamina
 
         HapticManager.success()
-        appState.showToast("+\(newStamina - previousStamina) Stamina restored!", type: .reward)
+        appState.showToast(tr("+\(newStamina - previousStamina) Stamina restored!", "Выносливость +\(newStamina - previousStamina)!"), type: .reward)
 
         // Fire API in background
         let potionId = potion.id
@@ -903,7 +903,7 @@ struct HubView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentStamina = previousStamina
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }

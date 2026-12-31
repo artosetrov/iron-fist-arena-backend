@@ -16,10 +16,10 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
     /// ClassTagView — matches onboarding.
     var displayName: String {
         switch self {
-        case .warrior: "Warrior"
-        case .rogue: "Assassin"
-        case .mage: "Warlock" // "Mage" read as nothing (Art, 2026-12-21); the enum stays `mage`
-        case .tank: "Guardian"
+        case .warrior: tr("Warrior", "Воин")
+        case .rogue: tr("Assassin", "Ассасин")
+        case .mage: tr("Warlock", "Варлок") // "Mage" read as nothing (Art, 2026-12-21); the enum stays `mage`
+        case .tank: tr("Guardian", "Страж")
         }
     }
 
@@ -27,19 +27,19 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
 
     var description: String {
         switch self {
-        case .warrior: "Masters of melee combat. Fearless front-liners who crush foes with raw power."
-        case .rogue: "Silent and deadly. Strike from the shadows with precision and speed."
-        case .mage: "Wielders of arcane power. Devastate enemies with elemental magic."
-        case .tank: "Living fortresses. Absorb punishment and protect allies with iron will."
+        case .warrior: tr("Masters of melee combat. Fearless front-liners who crush foes with raw power.", "Мастера ближнего боя. Идут первыми и ломают врага голой силой.")
+        case .rogue: tr("Silent and deadly. Strike from the shadows with precision and speed.", "Тихие и смертельные. Бьют из тени, точно и быстро.")
+        case .mage: tr("Wielders of arcane power. Devastate enemies with elemental magic.", "Владеют тайной силой. Выжигают врагов магией стихий.")
+        case .tank: tr("Living fortresses. Absorb punishment and protect allies with iron will.", "Живые крепости. Принимают удары на себя и не гнутся.")
         }
     }
 
     var mainAttribute: String {
         switch self {
-        case .warrior: "Strength"
-        case .rogue: "Agility"
-        case .mage: "Intelligence"
-        case .tank: "Vitality"
+        case .warrior: tr("Strength", "Сила")
+        case .rogue: tr("Agility", "Ловкость")
+        case .mage: tr("Intelligence", "Интеллект")
+        case .tank: tr("Vitality", "Живучесть")
         }
     }
 
@@ -54,19 +54,19 @@ enum CharacterClass: String, Codable, CaseIterable, Identifiable {
 
     var sfName: String {
         switch self {
-        case .warrior: "Warrior"
-        case .rogue: "Assassin"
-        case .mage: "Warlock"
-        case .tank: "Guardian"
+        case .warrior: tr("Warrior", "Воин")
+        case .rogue: tr("Assassin", "Ассасин")
+        case .mage: tr("Warlock", "Варлок")
+        case .tank: tr("Guardian", "Страж")
         }
     }
 
     var bonuses: String {
         switch self {
-        case .warrior: "+3 Strength  +2 Vitality"
-        case .rogue: "+3 Agility  +2 Luck"
-        case .mage: "+3 Intelligence  +2 Wisdom"
-        case .tank: "+3 Vitality  +2 Endurance"
+        case .warrior: tr("+3 Strength  +2 Vitality", "+3 Сила  +2 Живучесть")
+        case .rogue: tr("+3 Agility  +2 Luck", "+3 Ловкость  +2 Удача")
+        case .mage: tr("+3 Intelligence  +2 Wisdom", "+3 Интеллект  +2 Мудрость")
+        case .tank: tr("+3 Vitality  +2 Endurance", "+3 Живучесть  +2 Стойкость")
         }
     }
 }

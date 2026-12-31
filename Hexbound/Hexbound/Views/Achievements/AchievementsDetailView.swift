@@ -23,13 +23,13 @@ struct AchievementsDetailView: View {
                             height: 26
                         )
                         .overlay {
-                            Text("\(vm.completedCount) / \(vm.totalCount) Earned")
+                            Text(tr("\(vm.completedCount) / \(vm.totalCount) Earned", "Получено: \(vm.completedCount) / \(vm.totalCount)"))
                                 .font(DarkFantasyTheme.numeral)
                                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2)
                         }
                         if vm.unclaimedCount > 0 {
-                            ForgedTag(text: "\(vm.unclaimedCount) to Claim", ink: DarkFantasyTheme.goldBright, height: 28)
+                            ForgedTag(text: tr("\(vm.unclaimedCount) to Claim", "Забрать: \(vm.unclaimedCount)"), ink: DarkFantasyTheme.goldBright, height: 28)
                         }
                     }
                     .padding(.horizontal, LayoutConstants.screenPadding)
@@ -40,7 +40,7 @@ struct AchievementsDetailView: View {
                     Button {
                         showCollection = true
                     } label: {
-                        ForgedTag(text: "The Collection", ink: DarkFantasyTheme.goldBright, height: 28)
+                        ForgedTag(text: tr("The Collection", "Коллекция"), ink: DarkFantasyTheme.goldBright, height: 28)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -58,7 +58,7 @@ struct AchievementsDetailView: View {
                             .resizable().scaledToFit()
                             .frame(width: 22, height: 22)
                             .accessibilityHidden(true)
-                        Text("\(AchievementsViewModel.tabBlurbs[vm.selectedTab]) When a bar is full, tap Claim for the reward.")
+                        Text(tr("\(AchievementsViewModel.tabBlurbs[vm.selectedTab]) When a bar is full, tap Claim for the reward.", "\(AchievementsViewModel.tabBlurbs[vm.selectedTab]) Когда полоса заполнится, жми «Забрать»."))
                             .font(DarkFantasyTheme.tale)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -118,7 +118,7 @@ struct AchievementsDetailView: View {
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
                 // Between the arrow and The Book it was cut to "Achieve…".
-                Text("Achievements")
+                Text(tr("Achievements", "Летопись"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
@@ -128,7 +128,7 @@ struct AchievementsDetailView: View {
                 Button {
                     showBook = true
                 } label: {
-                    ForgedTag(text: "The Book", ink: DarkFantasyTheme.goldBright, height: 28)
+                    ForgedTag(text: tr("The Book", "Книга"), ink: DarkFantasyTheme.goldBright, height: 28)
                         .frame(minHeight: 44)
                 }
                 .accessibilityLabel("Open the Book of Skargath")

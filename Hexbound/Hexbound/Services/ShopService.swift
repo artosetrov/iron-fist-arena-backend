@@ -157,11 +157,11 @@ final class ShopService {
                 // with plenty of gold that they were short of gold.
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+                appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+            appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             return nil
         }
     }
@@ -191,11 +191,11 @@ final class ShopService {
             case .clientError(_, let message, _), .rateLimited(let message):
                 appState.showToast(message, type: .error)
             default:
-                appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+                appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+            appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             return false
         }
     }
@@ -221,11 +221,11 @@ final class ShopService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+                appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("Purchase failed", subtitle: "Check your gold balance and try again", type: .error)
+            appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your gold balance and try again", "Проверь, хватает ли золота, и попробуй снова"), type: .error)
             return false
         }
     }
@@ -292,11 +292,11 @@ final class ShopService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Repair failed", subtitle: "Check your gold and try again", type: .error)
+                appState.showToast(tr("Repair failed", "Починить не удалось"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Repair failed", subtitle: "Check your gold and try again", type: .error)
+            appState.showToast(tr("Repair failed", "Починить не удалось"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             return nil
         }
     }
@@ -324,11 +324,11 @@ final class ShopService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("The smith could not do it", subtitle: "Check your gold and try again", type: .error)
+                appState.showToast(tr("The smith could not do it", "Кузнец не справился"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             }
             return false
         } catch {
-            appState.showToast("The smith could not do it", subtitle: "Check your gold and try again", type: .error)
+            appState.showToast(tr("The smith could not do it", "Кузнец не справился"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             return false
         }
     }
@@ -368,11 +368,11 @@ final class ShopService {
             if case .clientError(_, let message, _) = error {
                 appState.showToast(message, type: .error)
             } else {
-                appState.showToast("Upgrade failed", subtitle: "Check your gold and try again", type: .error)
+                appState.showToast(tr("Upgrade failed", "Улучшить не удалось"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             }
             return nil
         } catch {
-            appState.showToast("Upgrade failed", subtitle: "Check your gold and try again", type: .error)
+            appState.showToast(tr("Upgrade failed", "Улучшить не удалось"), subtitle: tr("Check your gold and try again", "Проверь золото и попробуй снова"), type: .error)
             return nil
         }
     }

@@ -74,8 +74,8 @@ struct StanceOverlay: View {
 
     private var kindPrefix: String {
         switch kind {
-        case .attack: return "Attack"
-        case .defend: return "Defend"
+        case .attack: return tr("Attack", "Атака")
+        case .defend: return tr("Defend", "Защита")
         }
     }
 
@@ -115,7 +115,7 @@ struct TimerRingStrikeButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Text("Strike")
+                Text(tr("Strike", "Удар"))
                     .font(DarkFantasyTheme.buttonLabel)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
                     .frame(maxWidth: .infinity)
@@ -181,7 +181,7 @@ struct FighterStatusChip: View {
             if let gs = gearScore {
                 chipItem(icon: "shield.righthalf.filled",
                          color: DarkFantasyTheme.textSecondary,
-                         text: "GS \(gs)")
+                         text: tr("GS \(gs)", "ГС \(gs)"))
             }
         }
         .padding(.horizontal, LayoutConstants.spaceSM)
@@ -256,8 +256,8 @@ struct EnemyIntentPill: View {
 
     private var prefix: String {
         switch channel {
-        case .attack: return "LIKELY HITS"
-        case .defend: return "LIKELY GUARDS"
+        case .attack: return tr("LIKELY HITS", "СКОРЕЕ БЬЁТ")
+        case .defend: return tr("LIKELY GUARDS", "СКОРЕЕ ЗАКРОЕТ")
         }
     }
 
@@ -371,13 +371,13 @@ struct StanceBonusChip: View {
     }
 
     private var tooltipTitle: String {
-        let channel = kind == .attack ? "ATTACK" : "DEFENSE"
+        let channel = kind == .attack ? tr("ATTACK", "АТАКА") : tr("DEFENSE", "ЗАЩИТА")
         let zoneName: String
         switch mode {
         case .confirmed(let z), .predicted(let z):
             zoneName = z.rawValue.uppercased()
         case .hidden:
-            zoneName = "UNKNOWN"
+            zoneName = tr("UNKNOWN", "НЕИЗВЕСТНО")
         }
         return "\(channel) · \(zoneName)"
     }
@@ -397,8 +397,8 @@ struct StanceBonusChip: View {
 
     private var kindTag: String {
         switch kind {
-        case .attack: return "ATK"
-        case .defend: return "DEF"
+        case .attack: return tr("ATK", "АТК")
+        case .defend: return tr("DEF", "ЗАЩ")
         }
     }
 
@@ -479,9 +479,9 @@ struct StanceBonusChip: View {
         case .confirmed(let z):
             return "\(kindTag) \(z.rawValue), \(bonusText)"
         case .predicted(let z):
-            return "Predicted \(kindTag) \(z.rawValue), \(bonusText)"
+            return tr("Predicted \(kindTag) \(z.rawValue), \(bonusText)", "Прогноз: \(kindTag) \(z.rawValue), \(bonusText)")
         case .hidden:
-            return "\(kindTag) unknown"
+            return tr("\(kindTag) unknown", "\(kindTag): неизвестно")
         }
     }
 }
@@ -535,7 +535,7 @@ struct StanceBonusChipStack: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("Stance")
+            Text(tr("Stance", "Стойка"))
                 .font(DarkFantasyTheme.badge)
                 .tracking(2)
                 .foregroundStyle(labelColor)

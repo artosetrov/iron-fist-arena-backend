@@ -375,9 +375,9 @@ struct BossPathRow: View {
 
     private func medallionLabel(boss: BossInfo, index: Int, state: BossState) -> String {
         switch state {
-        case .defeated: return "Stage \(index + 1), \(boss.name), defeated"
-        case .current: return "Stage \(index + 1), \(boss.name), next fight"
-        case .locked: return "Stage \(index + 1), locked"
+        case .defeated: return tr("Stage \(index + 1), \(boss.name), defeated", "Этап \(index + 1), \(boss.name.tr), побеждён")
+        case .current: return tr("Stage \(index + 1), \(boss.name), next fight", "Этап \(index + 1), \(boss.name.tr), следующий бой")
+        case .locked: return tr("Stage \(index + 1), locked", "Этап \(index + 1), закрыт")
         }
     }
 }

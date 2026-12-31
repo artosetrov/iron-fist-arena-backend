@@ -29,14 +29,14 @@ struct LiveCallBanner: View {
 
     private var title: String {
         let name = call.from.characterName
-        if answersMyChallenge { return "\(name) Took Up Your Challenge" }
-        return call.isFriendly ? "\(name) Calls You to a Duel" : "\(name) Challenges You"
+        if answersMyChallenge { return tr("\(name) Took Up Your Challenge", "\(name) принимает твой вызов") }
+        return call.isFriendly ? tr("\(name) Calls You to a Duel", "\(name) зовёт тебя на дуэль") : tr("\(name) Challenges You", "\(name) бросает тебе вызов")
     }
 
     private var line: String {
-        let who = "Lv.\(call.from.level) \(call.from.classEnum.displayName)"
-        if answersMyChallenge { return "\(who) waits at the table" }
-        return call.isFriendly ? "\(who) · nothing at stake" : "\(who) · rating and gold at stake"
+        let who = tr("Lv.\(call.from.level) \(call.from.classEnum.displayName)", "Ур.\(call.from.level) \(call.from.classEnum.displayName)")
+        if answersMyChallenge { return tr("\(who) waits at the table", "\(who) ждёт за столом") }
+        return call.isFriendly ? tr("\(who) · nothing at stake", "\(who) · на кону ничего") : tr("\(who) · rating and gold at stake", "\(who) · на кону рейтинг и золото")
     }
 
     var body: some View {
@@ -73,7 +73,7 @@ struct LiveCallBanner: View {
             // quarter of the line: "Lv.27 Assassin · rating and gold at stake"
             // and a long name's title were both cut (the pictures of 2026-12-29).
             HStack(spacing: LayoutConstants.spaceSM) {
-                ForgedTag(text: "LIVE", ink: DarkFantasyTheme.danger, dot: DarkFantasyTheme.danger)
+                ForgedTag(text: tr("LIVE", "ВЖИВУЮ"), ink: DarkFantasyTheme.danger, dot: DarkFantasyTheme.danger)
                     .accessibilityHidden(true)
                 LiveFuse(ends: ends, span: span, height: 14)
             }
@@ -82,7 +82,7 @@ struct LiveCallBanner: View {
                 Button {
                     center.accept(call, appState: appState)
                 } label: {
-                    Text(answersMyChallenge ? "Sit Down" : "Fight")
+                    Text(answersMyChallenge ? tr("Sit Down", "Сесть за стол") : tr("Fight", "В бой"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                 }
@@ -91,14 +91,14 @@ struct LiveCallBanner: View {
                 Button {
                     center.putOff(call)
                 } label: {
-                    Text("Not Now")
+                    Text(tr("Not Now", "Не сейчас"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.textSecondary))
                 .accessibilityHint(call.type == "table"
-                                   ? "Their shadow fights in your place"
-                                   : "The challenge stays in your mail")
+                                   ? tr("Their shadow fights in your place", "Тогда с тобой подерётся его тень")
+                                   : tr("The challenge stays in your mail", "Вызов останется в почте"))
             }
         }
         .modifier(ForgedBannerStrip(tint: DarkFantasyTheme.btnOrangePrimary))

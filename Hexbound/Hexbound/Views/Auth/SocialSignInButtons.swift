@@ -34,9 +34,9 @@ struct SocialSignInButtons: View {
 
         var googleTitle: String {
             switch self {
-            case .signIn: "Sign in with Google"
-            case .signUp: "Sign up with Google"
-            case .continue: "Continue with Google"
+            case .signIn: tr("Sign in with Google", "Войти через Google")
+            case .signUp: tr("Sign up with Google", "Регистрация через Google")
+            case .continue: tr("Continue with Google", "Продолжить с Google")
             }
         }
     }

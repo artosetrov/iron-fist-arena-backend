@@ -97,7 +97,7 @@ struct UnlockCeremony: View {
 
                 Spacer()
 
-                Text("Tap to continue")
+                Text(tr("Tap to continue", "Нажми, чтобы продолжить"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary.opacity(0.7))
                     .padding(.bottom, LayoutConstants.spaceLG)

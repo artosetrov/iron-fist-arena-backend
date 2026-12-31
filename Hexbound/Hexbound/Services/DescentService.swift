@@ -19,9 +19,9 @@ final class DescentService {
 
         var message: String {
             switch self {
-            case .noCharacter: "No hero selected."
+            case .noCharacter: tr("No hero selected.", "Герой не выбран.")
             case .noStamina(let m), .runOver(let m), .doorShut(let m), .rejected(let m), .network(let m): m
-            case .stale: "The descent moved on. Showing the latest state."
+            case .stale: tr("The descent moved on. Showing the latest state.", "Спуск ушёл вперёд. Показываю, как сейчас.")
             }
         }
     }
@@ -76,14 +76,14 @@ final class DescentService {
     /// Takes a finished dice duel (the arena board) back into the run. Reads
     /// the run's step first: the act route only accepts the current `seq`.
     func settleFight(runId: String, matchId: String) async -> Result<DescentActResponse, Failure> {
-        var lastFailure: Failure = .network("Check your connection and try again.")
+        var lastFailure: Failure = .network(tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз."))
         for _ in 0..<2 {
             switch await state() {
             case .failure(let failure):
                 lastFailure = failure
             case .success(let res):
                 guard res.active, let view = res.view, view.runId == runId else {
-                    return .failure(.runOver("This descent is over."))
+                    return .failure(.runOver(tr("This descent is over.", "Этот спуск окончен.")))
                 }
                 switch await act(runId: runId, seq: view.seq, action: .settleFight(matchId: matchId)) {
                 case .success(let out): return .success(out)
@@ -99,7 +99,7 @@ final class DescentService {
 
     private static func failure(from error: Error) -> Failure {
         guard let api = error as? APIError else {
-            return .network("Check your connection and try again.")
+            return .network(tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз."))
         }
         switch api {
         case .clientError(let status, let message, let body):

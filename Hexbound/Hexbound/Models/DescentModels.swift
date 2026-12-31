@@ -66,13 +66,13 @@ enum DescentRoomType: String {
 
     var displayName: String {
         switch self {
-        case .combat: "Monster"
-        case .elite: "Elite"
-        case .treasure: "Treasure"
-        case .event: "Mystery"
-        case .camp: "Campfire"
-        case .merchant: "Merchant"
-        case .boss: "Guardian"
+        case .combat: tr("Monster", "Чудовище")
+        case .elite: tr("Elite", "Элита")
+        case .treasure: tr("Treasure", "Сокровище")
+        case .event: tr("Mystery", "Загадка")
+        case .camp: tr("Campfire", "Костёр")
+        case .merchant: tr("Merchant", "Торговец")
+        case .boss: tr("Guardian", "Страж")
         }
     }
 
