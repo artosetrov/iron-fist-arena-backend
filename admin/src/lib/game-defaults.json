@@ -214,6 +214,7 @@
     "item_balance.upgrade_cost_exponent": 1.4,
     "item_balance.upgrade_cost_formula": "exponential",
     "item_balance.upgrade_failure_downgrade_threshold": 8,
+    "item_balance.upgrade_move_share": 0.25,
     "item_balance.upgrade_protection_gem_cost": 40,
     "item_balance.upgrade_stat_bonus_per_level": 1,
     "level_gap.cap": 0.5,

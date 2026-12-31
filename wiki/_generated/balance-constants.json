@@ -3,8 +3,8 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 47,
-    "functions": 12,
+    "constants": 48,
+    "functions": 13,
     "unevaluated": 2
   },
   "constants": {
@@ -460,6 +460,10 @@
       "value": 0.5,
       "doc": "The part of the gold put into upgrades that a sale gives back at most."
     },
+    "UPGRADE_MOVE_SHARE": {
+      "value": 0.25,
+      "doc": "The part of the levels' own price that moving them to another item costs."
+    },
     "SKILLS": {
       "value": {
         "MAX_EQUIPPED_SLOTS": 4,
@@ -634,6 +638,11 @@
       "signature": "export function upgradeCost(plusLevel: number): number",
       "body": "return Math.round(UPGRADE_COSTS.BASE * Math.pow(plusLevel, UPGRADE_COSTS.EXPONENT));",
       "doc": "Gold cost for upgrading to +N: 150 × N^1.4 (same curve as the live route)."
+    },
+    "upgradeMoveCost": {
+      "signature": "export function upgradeMoveCost(levelCosts: readonly number[], levels: number, share: number): number",
+      "body": "let spent = 0\n  for (let i = 0; i < levels && i < levelCosts.length; i++) spent += levelCosts[i]\n  return Math.max(0, Math.round(spent * share))",
+      "doc": "Gold to carry `levels` upgrade levels over to another item of the same slot:\na share of what those levels cost at the anvil, luck not counted. The levels\nswap, so nothing is lost: gear changes every few levels of the hero, and an\nupgrade that dies with the item is an upgrade nobody buys (four days of the\nwallet ledger, 2026-12-31: 1,694 gold of 75,000 went into upgrades)."
     }
   }
 }

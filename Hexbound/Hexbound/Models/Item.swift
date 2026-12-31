@@ -118,6 +118,21 @@ struct Item: Codable, Identifiable {
         upgradeCosts.indices.contains(level) ? upgradeCosts[level] : nil
     }
 
+    /// The share of the levels' own price that moving them to another piece
+    /// costs (/shop/upgrade/move). Nil until the server names it: a server
+    /// without the route sends nothing, and the button stays away.
+    static var upgradeMoveShare: Double?
+
+    /// Gold to move the upgrade of a +`from` piece onto a +`to` one. Counted as
+    /// the server counts it (balance.ts `upgradeMoveCost`): two rounded sums.
+    static func upgradeMoveCost(from: Int, to: Int) -> Int? {
+        guard let share = upgradeMoveShare, from > to, from <= upgradeCosts.count else { return nil }
+        func whole(_ levels: Int) -> Int {
+            Int((Double(upgradeCosts.prefix(levels).reduce(0, +)) * share).rounded())
+        }
+        return whole(from) - whole(to)
+    }
+
     /// Repair pricing from /api/game/init (server: `repairCost` in
     /// item-balance.ts). Defaults are the server's own.
     static var repairGoldPerPoint: Int = 5

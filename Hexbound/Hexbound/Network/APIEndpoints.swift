@@ -106,6 +106,7 @@ enum APIEndpoints {
     static let shopContraband = "/api/shop/contraband"
     static let shopRepair = "/api/shop/repair"
     static let shopUpgrade = "/api/shop/upgrade"
+    static let shopUpgradeMove = "/api/shop/upgrade/move"
 
     // MARK: - Quests
     static let questsDaily = "/api/quests/daily"

@@ -123,6 +123,15 @@ export type AnalyticsEvent =
       toLevel: number
       success: boolean
     }
+  | {
+      name: 'shop_upgrade_move'
+      userId: string
+      characterId: string
+      itemId: string
+      fromItemId: string
+      levels: number
+      cost: number
+    }
 
 export type EventName = AnalyticsEvent['name']
 

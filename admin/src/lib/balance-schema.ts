@@ -156,6 +156,7 @@ const ROWS: Row[] = [
   ...[6, 7, 8, 9, 10].map((n): Row => ['upgrade', `upgrade_chances/${n - 1}`, `Шанс на +${n}`, n === 6 ? 'до +5 всегда удача' : '', '%', 1, 100, 5]),
   ['upgrade', 'item_balance.upgrade_failure_downgrade_threshold', 'Откат, если вещь уже', 'неудача снимает уровень', '+', 1, 10, 1],
   ['upgrade', 'item_balance.upgrade_protection_gem_cost', 'Защита от отката', '', 'гемов', 1, 1000, 5],
+  ['upgrade', 'item_balance.upgrade_move_share', 'Перенос заточки на другую вещь', 'доля цены переносимых уровней', 'доля', 0, 1, 0.05],
   ['upgrade', 'item_balance.upgrade_stat_bonus_per_level', 'Прибавка за уровень', 'к каждой характеристике вещи', '', 0, 20, 1],
 
   ['drop', 'drop_chances.pvp', 'Вещь за бой на арене', '', 'доля', 0, 1, 0.01],
