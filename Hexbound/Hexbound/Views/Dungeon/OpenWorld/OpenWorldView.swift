@@ -17,6 +17,7 @@ struct OpenWorldView: View {
     @Environment(GameDataCache.self) private var cache
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var vm: DungeonSelectViewModel?
     @State private var stage = WorldStage()
     /// The map of the whole world, over the land and under the header and the circles.
@@ -235,10 +236,12 @@ struct OpenWorldView: View {
         async let beasts: Void = model.loadBeasts()
         async let deeds: Void = model.loadDeeds()
         async let finds: Void = model.loadFinds()
+        async let story: Void = StoryStore.shared.load(for: appState.currentCharacter)
         await model.loadProgress()
         await beasts
         await deeds
         await finds
+        await story
         stage.folk.lay(model.finds)
         guard !Task.isCancelled else { return }
         LivingPacks.shared.fetchAhead(model.dungeons, progress: model.dungeonProgress)
@@ -248,7 +251,6 @@ struct OpenWorldView: View {
             if let place = places(model)[id] { stage.stand(at: place) }
             if hasArrived, selection == next.map(Selection.dungeon) { select(.dungeon(id)) }
         }
-        stage.signpostTarget = signpostTarget(model)
         // The Book sent the hero to a dungeon before the list of them was here.
         rideToGoal()
         updateDungeonHint()
@@ -398,9 +400,57 @@ struct OpenWorldView: View {
         return result
     }
 
-    private func signpostTarget(_ vm: DungeonSelectViewModel) -> CGPoint? {
-        guard let id = vm.nextDungeonId, let place = places(vm)[id] else { return nil }
-        return CGPoint(x: place.foot.x, y: place.foot.y - 70)
+    /// Everything the bubbles lead to: the story, the errand, the next fight, the day's jobs.
+    private func goals(_ vm: DungeonSelectViewModel) -> [QuestGoal] {
+        let next = vm.nextDungeonId
+        let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
+        var goals = QuestGoal.all(hero: appState.currentCharacter, day: day, nextDungeon: next, language: language)
+        if let next, !goals.contains(where: { $0.place == .dungeon(next) }) {
+            let fight = QuestGoal(place: .dungeon(next), name: nextName(vm), isStory: false, jobs: [])
+            goals.insert(fight, at: goals.firstIndex { !$0.isStory } ?? goals.count)
+        }
+        return goals
+    }
+
+    private func signpostTargets(_ goals: [QuestGoal], _ vm: DungeonSelectViewModel) -> [BeaconTarget] {
+        let places = places(vm)
+        return goals.compactMap { goal in
+            switch goal.place {
+            case .building:
+                return BeaconTarget(id: goal.id, point: WorldMap.gateArch, isBeyond: true)
+            case .dungeon(let id):
+                guard let foot = (places[id] ?? WorldMap.place(for: id))?.foot else { return nil }
+                return BeaconTarget(id: goal.id, point: CGPoint(x: foot.x, y: foot.y - 70), isBeyond: false)
+            case .spot(let name):
+                guard let spot = WorldMap.spots.first(where: { $0.name == name }) else { return nil }
+                return BeaconTarget(id: goal.id, point: spot.point, isBeyond: false)
+            case .dragon, .page:
+                return nil
+            }
+        }
+    }
+
+    /// A tap on a bubble: the camera rides to the place and its card comes up; a place in the
+    /// city is entered through the gate. The ribbon says what to do there.
+    private func follow(_ goal: QuestGoal) {
+        guard opening == nil else { return finishCeremony() }
+        guard darkness == nil else { return }
+        tapSound()
+        guard let id = goal.building else {
+            appState.tellJobs(of: goal)
+            appState.worldGoal = goal.place
+            return
+        }
+        guard let route = cityBuildings.first(where: { $0.id == id })?.route else { return }
+        appState.tellJobs(of: goal)
+        arrival?.cancel()
+        SFXManager.shared.play(.dungeonDoorOpen)
+        dive(to: WorldMap.gateArch, shade: DarkFantasyTheme.bgAbyss, seconds: MotionConstants.normal) {
+            if id == "shop" { appState.shopInitialTab = 0 }
+            var path = NavigationPath()
+            path.append(route)
+            appState.mainPath = path
+        }
     }
 
     // MARK: - The mist lifts
@@ -464,7 +514,6 @@ struct OpenWorldView: View {
         if let vm, let place = places(vm)[id] {
             stage.stand(at: place)
             stage.setMist(id, veil: place.veil, isClosed: false, lifts: true)
-            stage.signpostTarget = signpostTarget(vm)
         }
         select(.dungeon(id))
         updateDungeonHint()
@@ -476,9 +525,13 @@ struct OpenWorldView: View {
 
     @ViewBuilder
     private func world(vm: DungeonSelectViewModel, layout: WorldLayout) -> some View {
+        let goals = goals(vm)
+        let targets = signpostTargets(goals, vm)
+
         WorldStageView(stage: stage, pins: WorldPins(
             stage: stage,
             pins: pins(vm),
+            quests: Set(goals.filter { !$0.jobs.isEmpty }.map(\.id)),
             figurine: figurine,
             selectedId: selection?.key,
             onPick: { pick($0, vm: vm) },
@@ -503,13 +556,13 @@ struct OpenWorldView: View {
         // Under the map of the whole world nothing here can be seen: VoiceOver
         // still read every pin of it (QA 2026-12-28).
         .accessibilityHidden(atlas.isOpen)
+        .onChange(of: targets, initial: true) { _, targets in stage.signpostTargets = targets }
 
         scrims(layout: layout)
 
-        WorldSignpostView(stage: stage, boss: nextBoss(vm), name: nextName(vm)) {
-            tapSound()
-            if let id = vm.nextDungeonId { select(.dungeon(id)) }
-        }
+        WorldSignpostsView(stage: stage, goals: goals,
+                           boss: { goal in vm.nextDungeonId.map(LorePlace.dungeon) == goal.place ? nextBoss(vm) : nil },
+                           onPick: follow)
         .opacity(selection == nil && meeting == nil && opening == nil && hasArrived ? 1 : 0)
         .allowsHitTesting(selection == nil && meeting == nil)
         .accessibilityHidden(atlas.isOpen)
@@ -1328,6 +1381,8 @@ struct OpenWorldView: View {
         haul = nil
         // The place has been played: what it costs and pays now is the server's to say.
         Task { @MainActor in await vm?.loadDeeds() }
+        // It may have been the story's: its bubble moves on.
+        Task { await StoryStore.shared.load(for: appState.currentCharacter) }
         guard let paid else { return }
         let flights = appState.currencyFlights
         let source = selection == nil ? Self.deedGround : WorldCardMetrics.figureAnchor
@@ -1629,52 +1684,23 @@ struct OpenWorldView: View {
 
 // MARK: - Signpost
 
-/// At the edge of the screen while the next fight is out of sight: who waits,
-/// and which way.
-private struct WorldSignpostView: View {
+/// At the edge of the screen while the next fight or a quest's place is out of sight: who
+/// waits, and which way. A view of its own: the posts move with every frame of a drag.
+private struct WorldSignpostsView: View {
     let stage: WorldStage
-    let boss: BossInfo?
-    let name: String
-    let action: () -> Void
+    let goals: [QuestGoal]
+    let boss: (QuestGoal) -> BossInfo?
+    let onPick: (QuestGoal) -> Void
 
     var body: some View {
-        if let post = stage.signpost {
-            Button(action: action) {
-                ZStack {
-                    SignpostTip()
-                        .fill(DarkFantasyTheme.gold)
-                        .overlay(SignpostTip().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
-                        .frame(width: 20, height: 13)
-                        .offset(y: -25)
-                        .rotationEffect(.radians(post.angle))
-                    if let boss {
-                        BossArtImage(boss: boss, kind: .portrait, style: .lit, contentMode: .fill)
-                            .frame(width: 34, height: 34)
-                            .clipShape(Circle())
-                    }
-                    Circle()
-                        .strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5)
-                        .frame(width: 38, height: 38)
+        ZStack(alignment: .topLeading) {
+            Color.clear.allowsHitTesting(false)
+            ForEach(stage.signposts) { post in
+                if let goal = goals.first(where: { $0.id == post.id }) {
+                    BeaconBubble(goal: goal, beacon: post, boss: boss(goal),
+                                 isOnLeft: post.position.x < stage.clearArea.midX) { onPick(goal) }
                 }
-                .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 36, height: 36))
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
-                .frame(width: 60, height: 60)
-                .contentShape(Circle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Show \(name)")
-            .position(post.position)
-        }
-    }
-}
-
-private struct SignpostTip: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            path.closeSubpath()
         }
     }
 }

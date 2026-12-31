@@ -221,7 +221,8 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady, onOpen: { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady,
+                           rail: atlas.layout.rail, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)

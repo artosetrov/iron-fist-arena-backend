@@ -41,9 +41,26 @@ struct WorldPreviewView: View {
             cache.cacheDungeonList(LivingPreviewView.underLevel(Self.dungeons))
             // One cleared, one under way (the ember plate), the rest closed.
             cache.cacheDungeonProgress(["training_camp": 10, "desecrated_catacombs": 3])
+            Self.giveQuests(to: appState)
             isReady = true
             if Self.mode == "1" { await walk() }
         }
+    }
+
+    /// Two lands of the story and three jobs of the day: every kind of bubble at once.
+    private static func giveQuests(to appState: AppState) {
+        StoryStore.shared.pretend(StoryProgress(
+            done: [], current: .init(id: "who_went_before", act: 1, level: 5, open: true, have: 0, need: 2),
+            acts: [], heard: []), for: appState.currentCharacter)
+        func job(_ type: String, _ title: String, _ task: String, _ have: Int, of need: Int) -> Quest {
+            Quest(id: type, type: type, title: title, description: task, icon: "", target: need, progress: have,
+                  completed: false, rewardClaimed: false, rewardGold: 300, rewardXp: 150, rewardGems: 0)
+        }
+        appState.cachedTypedQuests = [
+            job("pvp_wins", "Warrior", "Win 3 PvP battles", 1, of: 3),
+            job("dungeons_complete", "Dungeon Crawler", "Complete a dungeon", 0, of: 1),
+            job("gold_mine_collect", "Gold Miner", "Collect from the gold mine 2 times", 1, of: 2),
+        ]
     }
 
     static var dungeons: [DungeonInfo] {
@@ -87,6 +104,13 @@ struct WorldPreviewView: View {
         // The first look at the whole world, then the flight down to the hero.
         try? await Task.sleep(for: .seconds(6))
         await stop("at the hero")
+
+        // The quests' bubbles with no card up: by the gate, and far from everything.
+        stage.onTouch()
+        for (name, point) in [("quests by the gate", CGPoint(x: 750, y: 300)), ("quests far south", CGPoint(x: 800, y: 1500))] {
+            stage.fly(.init(center: point, zoom: 1, duration: 0, cardHeight: 0))
+            await stop(name)
+        }
 
         // Every state of a name plate, at the everyday zoom: cleared, the next fight (ember),
         // closed with its levels, no road, the dragon.
@@ -135,6 +159,7 @@ struct WorldPreviewView: View {
 
         isInCity = true
         try? await Task.sleep(for: .seconds(15))
+        await stop("quests in the city")
         await atlasStops(from: .city)
         say("end")
     }

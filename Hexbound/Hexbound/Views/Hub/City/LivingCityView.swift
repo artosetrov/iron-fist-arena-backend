@@ -18,6 +18,8 @@ struct LivingCityView: View {
     let stage: CityStage
     /// Off while another screen lies over the hub.
     let isActive: Bool
+    /// The hub's round buttons, on screen: the quests' bubbles keep clear of them.
+    let rail: CGRect
     let onOpen: (CityBuilding) -> Void
     /// Out through the painted gate.
     let onGate: () -> Void
@@ -96,10 +98,16 @@ struct LivingCityView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+            CityBeaconsView(stage: stage, goals: goals, onPick: follow)
+                .opacity(showsBeacons ? 1 : 0)
+                .allowsHitTesting(showsBeacons)
+                .accessibilityHidden(!showsBeacons)
             noteView
             if let talk { talkView(talk) }
         }
         .onAppear { appeared() }
+        .onChange(of: beaconTargets, initial: true) { _, targets in stage.beaconTargets = targets }
+        .onChange(of: rail, initial: true) { _, rail in stage.rail = rail }
         .onDisappear {
             noteTimer?.cancel()
             if talk != nil || note != nil { NPCVoice.shared.stop() }
@@ -123,6 +131,40 @@ struct LivingCityView: View {
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else { return }
             followGuide(seconds: 0)
+        }
+    }
+
+    // MARK: - The quests' places
+
+    private var goals: [QuestGoal] {
+        let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
+        return QuestGoal.all(hero: appState.currentCharacter, day: day,
+                             nextDungeon: nextAvailableDungeonId(from: cache, characterLevel: heroLevel), language: language)
+    }
+
+    /// Not over a talk, a note or the guided tutorial, which lights one place alone.
+    private var showsBeacons: Bool {
+        isActive && talk == nil && note == nil && !GuideManager.shared.isRunning && GuideManager.shared.hubFocus == nil
+    }
+
+    private var beaconTargets: [BeaconTarget] {
+        goals.compactMap { goal in
+            guard let id = goal.building else { return BeaconTarget(id: goal.id, point: CityMap.gate, isBeyond: true) }
+            guard let body = CityMap.body(of: id) else { return nil }
+            return BeaconTarget(id: goal.id, point: CGPoint(x: body.midX, y: body.midY), isBeyond: false)
+        }
+    }
+
+    /// A tap on a bubble: the city slides to the house, or the open world rides to the place.
+    private func follow(_ goal: QuestGoal) {
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        appState.tellJobs(of: goal)
+        if let id = goal.building, let sign = CityMap.sign(of: id) {
+            stage.fly(.init(center: CGPoint(x: sign.x, y: CityMap.size.height / 2), duration: MotionConstants.reward))
+        } else {
+            appState.worldGoal = goal.place
+            onGate()
         }
     }
 
@@ -444,7 +486,8 @@ struct LivingCityView: View {
     private var signs: [CitySign] {
         let buildings = cityBuildings
         let badges = filteredBadges(for: buildings)
-        let questTarget = questTargetBuildingId
+        // The hub's own chain and every quest of the book that is done inside the wall.
+        let quests = Set(goals.compactMap(\.building) + [questTargetBuildingId].compactMap { $0 })
         let places: [CitySign] = buildings.compactMap { building in
             guard let hook = CityMap.sign(of: building.id), let body = CityMap.body(of: building.id) else { return nil }
             let locked = isLocked(building)
@@ -453,7 +496,7 @@ struct LivingCityView: View {
                 id: building.id, label: building.label, hook: hook, body: body,
                 badge: locked ? .none : (badges[building.id] ?? .none),
                 lockedLine: locked ? (level.map { "LV \($0)" } ?? "Soon") : nil,
-                hasQuest: !locked && building.id == questTarget
+                hasQuest: !locked && quests.contains(building.id)
             )
         }
         // The way out is never closed and nothing waits there.
@@ -588,6 +631,26 @@ struct LivingCityView: View {
         }
 
         return .none
+    }
+}
+
+// MARK: - Bubbles
+
+/// A view of its own: the bubbles move with every frame of a drag.
+private struct CityBeaconsView: View {
+    let stage: CityStage
+    let goals: [QuestGoal]
+    let onPick: (QuestGoal) -> Void
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.allowsHitTesting(false)
+            ForEach(stage.beacons) { beacon in
+                if let goal = goals.first(where: { $0.id == beacon.id }) {
+                    BeaconBubble(goal: goal, beacon: beacon, isOnLeft: beacon.position.x < stage.rail.minX / 2) { onPick(goal) }
+                }
+            }
+        }
     }
 }
 

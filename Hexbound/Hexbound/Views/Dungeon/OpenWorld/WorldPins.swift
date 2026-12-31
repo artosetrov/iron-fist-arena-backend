@@ -41,6 +41,8 @@ struct WorldPin: Identifiable, Equatable {
 struct WorldPins: View {
     let stage: WorldStage
     let pins: [WorldPin]
+    /// Places a quest leads to (`QuestGoal.id`): they wear its wax.
+    let quests: Set<String>
     /// His wooden figure (`Character.figurineAsset`).
     let figurine: String
     /// Its card is up: the plate would only repeat the name.
@@ -70,7 +72,8 @@ struct WorldPins: View {
                 .accessibilityHidden(true)
 
             ForEach(WorldMap.spots) { spot in
-                SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id)) { onPickSpot(spot) }
+                SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id),
+                           hasQuest: quests.contains(QuestGoal.id(of: .spot(spot.name)))) { onPickSpot(spot) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
                     // The thing itself stands on the card. A tap here meets the land and closes it.
@@ -90,7 +93,7 @@ struct WorldPins: View {
                 .accessibilityHidden(true)
                 .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y - 60)))
 
-                DungeonPlate(pin: pin, isFar: stage.isFar) { onPick(pin) }
+                DungeonPlate(pin: pin, isFar: stage.isFar, hasQuest: quests.contains(QuestGoal.id(of: .dungeon(pin.id)))) { onPick(pin) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y + DungeonPlate.height / 2 / WorldStage.unit)))
                     .opacity(pin.id == selectedId ? 0 : 1 - 0.25 * closeness)
@@ -141,6 +144,7 @@ struct WorldPins: View {
 private struct DungeonPlate: View {
     let pin: WorldPin
     let isFar: Bool
+    let hasQuest: Bool
     let action: () -> Void
 
     /// Near: two lines of ink (15.9 + 13 pt) with the same 5.5 pt above,
@@ -202,7 +206,10 @@ private struct DungeonPlate: View {
             .padding(.horizontal, isFar ? LayoutConstants.spaceMS : LayoutConstants.spaceMD)
         }
         .buttonStyle(MapPlateStyle(family: pin.isNext ? .ember : .smoke, height: isFar ? Self.farHeight : Self.height))
-        .accessibilityLabel("\(pin.name). \(pin.line)")
+        .overlay(alignment: .topTrailing) {
+            if hasQuest { QuestSeal(side: 30).offset(x: 10, y: -10) }
+        }
+        .accessibilityLabel("\(pin.name). \(pin.line)" + (hasQuest ? ". Quest here" : ""))
     }
 
     @ViewBuilder
@@ -337,6 +344,7 @@ private struct WorldHero: View {
 private struct SpotMarker: View {
     let spot: WorldSpot
     let isNear: Bool
+    let hasQuest: Bool
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -353,10 +361,13 @@ private struct SpotMarker: View {
             }
             .animation(reduceMotion ? nil : MotionConstants.springBouncy, value: isNear)
             .frame(width: 64, height: 72)
+            .overlay(alignment: .topTrailing) {
+                if hasQuest { QuestSeal(side: 30).offset(x: 6, y: -4) }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())
-        .accessibilityLabel(spot.name)
+        .accessibilityLabel(hasQuest ? spot.name + ". Quest here" : spot.name)
     }
 
     private var stud: some View {
