@@ -93,6 +93,7 @@
 		D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005E /* crowd_boo.caf */; };
 		D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005C /* crowd_cheer.caf */; };
 		D5E1B1A57100000000000003 /* victory_horn.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000002 /* victory_horn.caf */; };
+		D5E1B1A5DEFEA70000000003 /* defeat_knell.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5DEFEA70000000002 /* defeat_knell.caf */; };
 		D5E1B1A57100000000000103 /* titan_roar.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000102 /* titan_roar.caf */; };
 		D5E1B1A57100000000000105 /* titan_roar_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000104 /* titan_roar_2.caf */; };
 		A7C304BA1293BEB9B5A6697E /* wall_knock.caf in Resources */ = {isa = PBXBuildFile; fileRef = FC31F2F8365453D719683F73 /* wall_knock.caf */; };
@@ -103,6 +104,7 @@
 		976DC213C070E50DF60278FE /* gate_chase_left.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6418AD99B3B0C02231F9BE7E /* gate_chase_left.caf */; };
 		D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5700000000000005A /* DuelCrowd.swift */; };
 		D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A57100000000000000 /* VictoryEmblem.swift */; };
+		D5E1B1A5DEFEA70000000001 /* DefeatEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1B1A5DEFEA70000000000 /* DefeatEmblem.swift */; };
 		7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E13A5F21003693406B79FF /* DuelStands.swift */; };
 		0D37F927F6498E4C2DC1903C /* LiveDuelWait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */; };
 		2479D5E60BEDD5EC79385CBE /* LiveDuelHall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 212D143EB9DAD29DC3D9CF8C /* LiveDuelHall.swift */; };
@@ -964,6 +966,7 @@
 		D5E1B1A5700000000000005E /* crowd_boo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_boo.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005C /* crowd_cheer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = crowd_cheer.caf; sourceTree = "<group>"; };
 		D5E1B1A57100000000000002 /* victory_horn.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = victory_horn.caf; sourceTree = "<group>"; };
+		D5E1B1A5DEFEA70000000002 /* defeat_knell.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = defeat_knell.caf; sourceTree = "<group>"; };
 		D5E1B1A57100000000000102 /* titan_roar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = titan_roar.caf; sourceTree = "<group>"; };
 		D5E1B1A57100000000000104 /* titan_roar_2.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = titan_roar_2.caf; sourceTree = "<group>"; };
 		FC31F2F8365453D719683F73 /* wall_knock.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = wall_knock.caf; sourceTree = "<group>"; };
@@ -974,6 +977,7 @@
 		6418AD99B3B0C02231F9BE7E /* gate_chase_left.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = gate_chase_left.caf; sourceTree = "<group>"; };
 		D5E1B1A5700000000000005A /* DuelCrowd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelCrowd.swift; sourceTree = "<group>"; };
 		D5E1B1A57100000000000000 /* VictoryEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VictoryEmblem.swift; sourceTree = "<group>"; };
+		D5E1B1A5DEFEA70000000000 /* DefeatEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefeatEmblem.swift; sourceTree = "<group>"; };
 		F4E13A5F21003693406B79FF /* DuelStands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelStands.swift; sourceTree = "<group>"; };
 		933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDuelWait.swift; sourceTree = "<group>"; };
 		212D143EB9DAD29DC3D9CF8C /* LiveDuelHall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDuelHall.swift; sourceTree = "<group>"; };
@@ -2070,6 +2074,7 @@
 				D5E1B1A5700000000000005E /* crowd_boo.caf */,
 				D5E1B1A5700000000000005C /* crowd_cheer.caf */,
 				D5E1B1A57100000000000002 /* victory_horn.caf */,
+				D5E1B1A5DEFEA70000000002 /* defeat_knell.caf */,
 				D5E1B1A57100000000000102 /* titan_roar.caf */,
 				D5E1B1A57100000000000104 /* titan_roar_2.caf */,
 				FC31F2F8365453D719683F73 /* wall_knock.caf */,
@@ -2385,6 +2390,7 @@
 				15D69446FE29AD74F5AFB88E /* DuelShatter3D.swift */,
 				D5E1B1A5700000000000005A /* DuelCrowd.swift */,
 				D5E1B1A57100000000000000 /* VictoryEmblem.swift */,
+				D5E1B1A5DEFEA70000000000 /* DefeatEmblem.swift */,
 				F4E13A5F21003693406B79FF /* DuelStands.swift */,
 				933A08CE3E4895625F1AB597 /* LiveDuelWait.swift */,
 				212D143EB9DAD29DC3D9CF8C /* LiveDuelHall.swift */,
@@ -3181,6 +3187,7 @@
 				D5E1B1A5700000000000005F /* crowd_boo.caf in Resources */,
 				D5E1B1A5700000000000005D /* crowd_cheer.caf in Resources */,
 				D5E1B1A57100000000000003 /* victory_horn.caf in Resources */,
+				D5E1B1A5DEFEA70000000003 /* defeat_knell.caf in Resources */,
 				D5E1B1A57100000000000103 /* titan_roar.caf in Resources */,
 				D5E1B1A57100000000000105 /* titan_roar_2.caf in Resources */,
 				A7C304BA1293BEB9B5A6697E /* wall_knock.caf in Resources */,
@@ -3606,6 +3613,7 @@
 				24C4A717838FD9999F9078AC /* DuelShatter3D.swift in Sources */,
 				D5E1B1A5700000000000005B /* DuelCrowd.swift in Sources */,
 				D5E1B1A57100000000000001 /* VictoryEmblem.swift in Sources */,
+				D5E1B1A5DEFEA70000000001 /* DefeatEmblem.swift in Sources */,
 				7EE2388FF330185A382D4572 /* DuelStands.swift in Sources */,
 				0D37F927F6498E4C2DC1903C /* LiveDuelWait.swift in Sources */,
 				2479D5E60BEDD5EC79385CBE /* LiveDuelHall.swift in Sources */,

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: open, broken, empty, crowd, boss
+        description: open, broken, empty, crowd, boss; or one of DuelPreviewView's own (victory, defeat, defeat-live, …)
         default: open,broken,empty,crowd,boss
       runner:
         description: another macOS image when GitHub has no free macos-15
