@@ -4,10 +4,10 @@ name: Battle bench
 # (`BattleBenchView`, `Hexbound/scripts/battle_bench.py`): this commit and the one it is
 # compared with, on the same Mac, in turns.
 # A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
-# phone from Xcode (docs/10_operations/PERFORMANCE.md).
+# phone by a switch in the settings (docs/10_operations/PERFORMANCE.md).
 #
-# A push plays the heavy fights and listens to the main thread. `[bench: film wide soak]` in the
-# commit's message asks for these instead:
+# A push plays the heavy fights. `[bench: listen film]` in the commit's message asks for these instead:
+#   listen who works on the main thread, and what the GPU is asked for, before and after
 #   film   two fights filmed before and after: is the look the same?
 #   wide   other phones, and a slow network
 #   older  iOS 17 and 18
@@ -25,7 +25,7 @@ on:
         default: '3'
       what:
         description: heavy, listen, watch, film, wide, older, leaks, soak
-        default: heavy listen film wide soak
+        default: heavy
   push:
     branches: ['perf/battle-*']
     paths:
@@ -54,12 +54,12 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          AGAINST: ${{ inputs.against || 'perf/battle-base' }}
+          AGAINST: ${{ inputs.against || 'main' }}
           WHAT: ${{ inputs.what }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           what=${WHAT:-$(sed -n 's/.*\[bench: *\([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)}
-          echo "what=[$(printf '"%s",' ${what:-heavy listen} | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
+          echo "what=[$(printf '"%s",' ${what:-heavy} | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
           R="repos/$GITHUB_REPOSITORY"
           # An app goes by what it is built from: a change in the scripts alone needs no new one.
           key() {
@@ -125,7 +125,7 @@ jobs:
   weigh:
     name: ${{ matrix.what }}
     needs: [plan, build]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' && github.ref_name != 'perf/battle-base' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' }}
     # The older image still has the older systems.
     runs-on: ${{ matrix.what == 'older' && 'macos-14' || 'macos-26' }}
     timeout-minutes: 240
@@ -185,10 +185,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           for state in $(ls -r apps); do
-            BENCH_SAMPLE=1,2 BENCH_XCTRACE=1 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
+            BENCH_SAMPLE=1,2 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
             BENCH_CENSUS=1 BENCH_STALLS=1 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-counted" || true
           done
-          cat bench/*-xctrace.txt || true
           python3 battle_bench_report.py bench/*-counted.jsonl
 
       - name: Who works in the longest frames, this commit alone
