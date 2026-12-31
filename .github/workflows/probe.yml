@@ -5,8 +5,10 @@ on:
 concurrency: { group: probe, cancel-in-progress: true }
 jobs:
   probe:
-    strategy: { fail-fast: false, matrix: { image: [macos-26, macos-15] } }
-    runs-on: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15, macos-26] }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
