@@ -247,13 +247,12 @@ jobs:
         env:
           BENCH_FIGHTS: 6
           BENCH_STOPS: 2,6
-          BENCH_MALLOC: 1
+          BENCH_KEPT: re::ecs2::Entity
         run: |
           cd "$RUNNER_TEMP"
-          for state in $(ls apps); do
-            python3 battle_bench.py "apps/$state/Hexbound.app" short.json bench "$state-kept" || true
-            grep -h "re::ecs2::Entity \|total leaked bytes" bench/$state-kept-{heap,leaks}-*.txt
-          done
+          python3 battle_bench.py apps/after/Hexbound.app short.json bench after-kept || true
+          grep -h "re::ecs2::Entity \|total leaked bytes" bench/after-kept-{heap,leaks}-*.txt || true
+          cat bench/after-kept-kept-6.txt | cut -c1-240 | head -150
 
       - name: A hundred fights in a row
         if: matrix.what == 'soak'

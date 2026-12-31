@@ -13,6 +13,7 @@ usage: battle_bench.py <app> <fights.json> <folder for the results> <name of thi
        BENCH_CENSUS=1             counts the layers that are drawn aside, for the GPU's share of the work
        BENCH_STALLS=1             asks who held the main thread at every late frame: `<name>-late.jsonl`
        BENCH_MALLOC=1             remembers who asked for each piece of memory: `leaks` can name him then
+       BENCH_KEPT=<class>         at the stops: who holds some of the objects of this class
        BENCH_FILM=1               films the run, for `battle_bench_film.py`: the look is compared by eye
        BENCH_SECONDS=1800         the longest the whole run may take
 
@@ -152,12 +153,11 @@ def pid() -> str | None:
 
 
 def kept_by(process: str, kind: str) -> list[str]:
-    """Who made some of the objects of this kind that are still there, and who holds them."""
-    found = sorted(set(re.findall(r"0x[0-9a-f]{6,}", run("heap", process, f"--addresses={re.escape(kind)}", check=False, timeout=300))))
+    """Who holds some of the objects of this kind that are still there."""
+    found = sorted(set(re.findall(r"0x[0-9a-f]{6,}", run("heap", process, f"--addresses={kind}", check=False, timeout=120))))
     said = [f"{len(found)} of {kind}"]
-    for address in found[:: max(1, len(found) // 12)][:14]:
-        said += [f"===== {address}", run("malloc_history", process, address, check=False, timeout=120)[:6000],
-                 run("leaks", f"--traceTree={address}", process, check=False, timeout=120)[-5000:]]
+    for address in found[len(found) // 8 :: max(1, len(found) // 4)][:4]:
+        said += [f"===== {address}", run("leaks", f"--traceTree={address}", process, check=False, timeout=90)[-7000:]]
     return said
 
 
@@ -168,8 +168,8 @@ def look(fight: int) -> None:
         for tool, args in {"footprint": ["footprint", process], "heap": ["heap", "-s", process],
                            "leaks": ["leaks", process], "vmmap": ["vmmap", "-summary", process]}.items():
             (OUT / f"{NAME}-{tool}-{fight}.txt").write_text(run(*args, check=False, timeout=300))
-        if os.environ.get("BENCH_MALLOC"):
-            (OUT / f"{NAME}-kept-{fight}.txt").write_text("\n".join(kept_by(process, "re::ecs2::Entity")))
+        if kind := os.environ.get("BENCH_KEPT"):
+            (OUT / f"{NAME}-kept-{fight}.txt").write_text("\n".join(kept_by(process, kind)))
     ack.write_text(str(fight))
 
 
