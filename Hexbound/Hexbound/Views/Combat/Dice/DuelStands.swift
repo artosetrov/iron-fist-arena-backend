@@ -355,14 +355,14 @@ struct DuelStandsView: View {
 
     @Environment(\.displayScale) private var displayScale
 
-    /// The farthest anybody leans out over the table: one who throws from the front row, 121.
-    private static let reach: CGFloat = 132
+    /// Thirty a second at rest: a canvas forgets a picture it has not drawn for two or three frames of
+    /// the display and loads it anew, on the main thread. At twenty-four it did, a dozen faces a drawing.
+    private static let restful = 1.0 / 30
 
     var body: some View {
         GeometryReader { screen in
-            TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : 1.0 / 24, paused: paused || !ready)) { timeline in
-                strip(false, screen.size, timeline.date)
-                    .overlay(alignment: .topLeading) { strip(true, screen.size, timeline.date) }
+            TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : Self.restful, paused: paused || !ready)) { timeline in
+                both(screen.size, timeline.date)
             }
         }
         .allowsHitTesting(false)
@@ -370,18 +370,18 @@ struct DuelStandsView: View {
         .task(id: stands.seats.count) { await stands.prepare(scale: displayScale) }
     }
 
-    /// One stand on a canvas no larger than it needs, not one as large as the screen: what is drawn
-    /// here is laid over the table anew in every frame. Above and below nothing is seen (`fadeEnds`).
-    private func strip(_ right: Bool, _ screen: CGSize, _ now: Date) -> some View {
-        let top = (stands.span.lowerBound - 10).rounded(.down), left = right ? screen.width - Self.reach : 0
+    /// Both stands on one canvas, no higher than they are. Not a narrow one for each: on iOS 18 the two
+    /// make each other forget their faces, and load some twenty anew in every drawing.
+    private func both(_ screen: CGSize, _ now: Date) -> some View {
+        let top = (stands.span.lowerBound - 10).rounded(.down)
         return Canvas { context, _ in
             var ctx = context
-            ctx.translateBy(x: -left, y: -top)
-            stand(right, ctx, screen, now)
+            ctx.translateBy(x: 0, y: -top)
+            for right in [false, true] { stand(right, ctx, screen, now) }
             fadeEnds(ctx, screen)
         }
-        .frame(width: Self.reach, height: max(1, stands.span.upperBound - top))
-        .offset(x: left, y: top)
+        .frame(width: screen.width, height: max(1, stands.span.upperBound - top))
+        .offset(y: top)
         .frame(width: screen.width, height: screen.height, alignment: .topLeading)
     }
 

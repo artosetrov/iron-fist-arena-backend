@@ -17,6 +17,7 @@ usage: battle_bench.py <app> <fights.json> <folder for the results> <name of thi
        BENCH_FILM=1               films the run, for `battle_bench_film.py`: the look is compared by eye
        BENCH_SECONDS=1800         the longest the whole run may take
 
+BENCH_ARGS: more launch arguments, `-graphics.crowd <false/>` for a duel without its stands.
 Every line of the app goes to `<name>.txt`, its `[bench]` lines to `<name>.jsonl`.
 """
 import json
@@ -132,7 +133,7 @@ def launch() -> subprocess.Popen:
             cameras.append(film())
         # Asked three times already: "Want a Heads-Up?" must not lie over the fights.
         app = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle,
-                                "-push_soft_prompt_ask_count", "3"],
+                                "-push_soft_prompt_ask_count", "3", *os.environ.get("BENCH_ARGS", "").split()],
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1,
                                env={**os.environ, **{f"SIMCTL_CHILD_{name}": value for name, value in wishes.items()}})
         time.sleep(5)

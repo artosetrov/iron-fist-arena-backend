@@ -14,6 +14,8 @@ enum GraphicsLoad {
         var sharpness = 1
         var weather = true
         var shake = true
+        /// The townsfolk on both sides of the duel table (`DuelStands`), their shouts and what they throw.
+        var crowd = true
         var easesOff = true
         /// The sky over the city and the land outside it; nil: the hour picks.
         var sky: CityWeather? = nil
@@ -35,6 +37,7 @@ enum GraphicsLoad {
 
     static var drawsWeather: Bool { choice.weather }
     static var shakes: Bool { choice.shake }
+    static var seatsCrowd: Bool { choice.crowd }
 
     // MARK: Heat and Low Power Mode
 

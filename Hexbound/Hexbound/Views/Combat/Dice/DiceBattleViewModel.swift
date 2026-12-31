@@ -474,9 +474,10 @@ final class DiceBattleViewModel {
         self.prefers3DTable = !UIAccessibility.isReduceMotionEnabled
         self.tableMat = DiceTableMat.resolve(serverKey: nil, opponentType: opponentType,
                                              defenderClass: defenderProfile?.characterClass)
-        // The arena's own people; a place beyond the wall has no witnesses.
+        // The arena's own people; a place beyond the wall has no witnesses, nor has a player who sent them home
+        // (Settings → Graphics).
         self.stands = (opponentType == .pvp || opponentType == .bot) && deedSessionId == nil
-            && !UIAccessibility.isReduceMotionEnabled
+            && !UIAccessibility.isReduceMotionEnabled && GraphicsLoad.seatsCrowd
             ? DuelStands(mine: attackerProfile?.race, theirs: defenderProfile?.race) : nil
         self.lairDuel = Self.fightsInLairs && opponentType == .descent && defenderCharacterId == "descent_maggots"
             && !UIAccessibility.isReduceMotionEnabled
