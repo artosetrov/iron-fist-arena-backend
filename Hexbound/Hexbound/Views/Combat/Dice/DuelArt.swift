@@ -71,12 +71,13 @@ enum DuelArt {
         return names + plates + health
     }()
 
-    /// The metal of the verdicts and of the buttons (`ForgedPlate`). A canvas loads a picture anew each
-    /// time it draws it after a pause, and out of the catalog it is unpacked anew for that as well.
+    /// The metal of the verdicts and of the buttons (`ForgedPlate`), and the panel under the choice, the news
+    /// and the shouts. A canvas loads a picture anew each time it draws it after a pause, and out of the
+    /// catalog it is unpacked anew for that as well.
     private static let plates: [String] = {
         let metals = ["gold", "gold-pressed", "iron", "iron-pressed", "smoke", "smoke-pressed", "cobalt", "crimson", "ember",
                       "disabled", "smoke-disabled"]
-        return metals.flatMap { metal in ["l", "m", "r"].map { "fk-plate-\(metal)-\($0)" } }
+        return ["fk-panel-sm"] + metals.flatMap { metal in ["l", "m", "r"].map { "fk-plate-\(metal)-\($0)" } }
     }()
 
     /// What a blow brings out on an HP bar.

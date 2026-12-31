@@ -66,5 +66,10 @@ for part in PARTS:
             if c and "gpu" in c:
                 for title, key in {"aside": "why_mp", "large": "large_mp"}.items():
                     print(f"     {name}, {title}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"].get(key, {}).items(), key=lambda x: -x[1])[:18]))
+for name, (_, _, end) in runs.items():
+    for part in PARTS:
+        sizes = (end or {}).get("parts", {}).get(part, {}).get("unpacked")
+        if sizes:
+            print(f"{name}, {part}, unpacked on the main thread: " + ", ".join(f"{size} x{n}" for size, n in sorted(sizes.items(), key=lambda x: -x[1])[:16]))
 stayed = {name: {k: v for x in f[-1:] for k, v in x.get("stayed", {}).items()} for name, (_, f, _) in runs.items()}
 row("stayed after the last fight", [json.dumps(stayed[name]) if stayed[name] else "nobody" for name in runs])

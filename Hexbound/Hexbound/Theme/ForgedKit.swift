@@ -196,7 +196,8 @@ struct ForgedPanel: View {
 
     var body: some View {
         let corner = small ? ForgedKitMetrics.panelCornerSmall : ForgedKitMetrics.panelCorner
-        Image(decorative: small ? "fk-panel-sm" : "fk-panel")
+        // Its rails repeat, so it is painted like a canvas: a fight keeps it unpacked.
+        DuelArt.image(small ? "fk-panel-sm" : "fk-panel")
             .resizable(
                 capInsets: EdgeInsets(top: corner, leading: corner, bottom: corner, trailing: corner),
                 resizingMode: .tile
