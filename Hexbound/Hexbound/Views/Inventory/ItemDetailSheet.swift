@@ -197,6 +197,9 @@ struct ItemDetailSheet: View {
         return (wornLevel, cost)
     }
 
+    /// The smith's first lesson is on this very piece.
+    var isAnvilLesson: Bool { GuideManager.shared.upgradeTarget == item.id }
+
     var upgradeChance: Int {
         guard currentUpgradeLevel < upgradeChances.count else { return 0 }
         return upgradeChances[currentUpgradeLevel]
@@ -258,6 +261,7 @@ struct ItemDetailSheet: View {
                 }
                 .padding(.bottom, LayoutConstants.spaceSM)
                 .frame(width: geo.size.width, height: geo.size.height)
+                .guideAnchor(isAnvilLesson ? GuideAnchorID.itemCard : nil)
             }
             .onChange(of: geo.size.height, initial: true) { _, height in isShort = height < 700 }
         }
