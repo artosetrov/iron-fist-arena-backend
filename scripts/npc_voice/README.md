@@ -44,19 +44,27 @@ the hero's trophies and the first line of a page of the Book. **What people mutt
 purpose: the Book's paragraphs after the first line, the receipt, a line with a number in it.
 
 ## What heroes shout
-A duel has voices of its own since 2026-12-30: ten throats, a man and a woman of each race, 28 lines each, in both languages.
-The words are in `HeroShouts.swift`; everything about the recordings is one script, `hero_shouts.py`: it writes the requests,
-cuts the takes at their words, gives a race its throat and lists the files in `hero_shouts_manifest.json`, beside the NPCs'
-manifest. The key is the voice's name before the English line ("orcf Don't let me go cheap!"). Run without arguments it names
-every line that has no recording, is too long, or shows in Russian who is a man and who a woman.
+A duel has voices of its own since 2026-12-30: ten throats, a man and a woman of each race, 28 to 31 lines each, in both
+languages. The words are in `HeroShouts.swift`; everything about the recordings is one script, `hero_shouts.py`: it writes the
+requests, cuts the takes at their words, measures them, gives a race its throat and lists the files in
+`hero_shouts_manifest.json`, beside the NPCs' manifest. The key is the voice's name before the English line ("orcf In half! And
+in half again!"). Run without arguments it names every line that has no recording, is too long, or shows in Russian who is a
+man and who a woman, and every recording nobody says; CI runs it so.
 
-One take is one voice saying all its lines (`elevenlabs_v4`, eight turns of `dialogue`, a direction for each moment, stability
-0.3, about six credits). The throats are ffmpeg: an orc is lower and overdriven, a skeleton speaks through a pipe, a demon has
-somebody below saying it too, a beast growls under his words. They cost letters: the first orc (7 dB of drive, 3.6 semitones
-down) said «бесне» for «бей сильнее», so after any change of a throat let a speech model listen to the finished files.
-The Russian of 2026-12-30: 280 files, and a model understands every one, right or nearly so (`small` 272 of them, `medium`
-the rest). Seven had to be asked for again: a line alone, three times over in turns of its own, "every word clear" in the
-direction, each cut and put through the throat, the one the model hears kept.
+**The first set was thrown away** (Art, the same day: "boring, too positive, too soft"). It was as loud as this one and every
+word was clear, and it sounded glad. So the hate is measured now: a model of emotion says how pleasant a voice is, 0…1
+(`moods`). The old set had 0.37 on the average. What brought it down, one thing after another:
+- the direction names a feeling and a throat, not a trade: "furious, hoarse, spitting the words";
+- the words in CAPITALS, a turn of `dialogue` for each line, stability 0 (0.3 smooths the rage away);
+- every line said two ways, a weak one up to four, and the least pleasant one kept whose words a speech model understands;
+- the throats: everybody overdriven, with a growl under the voice. A woman keeps her pitch and has less of the growl: lowered
+  like the men she was heard as one of them. The she-demon is the exception, she has somebody else's voice under her own.
+Seed Audio refused such words as violent; `elevenlabs_v4` says them.
+
+This set: 146 lines, 584 recordings (12 MB), -16 LUFS, peaks under -1 dBFS, 1.3 to 3.8 seconds; 405 credits. 32 of them are
+the very recordings of the trial Art said yes to. The other 552 have 0.17 on the average (Russian 0.18, English 0.15), and the
+speech model gets back 85 % of the letters and more of all but two: «Рёбра в труху!» of both orcs. A line whose words
+themselves are glad ("Scream louder! I like it!") stays near 0.4 however it is said: the model hears words too.
 
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
@@ -97,9 +105,10 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 
 The four on the balcony have no portraits: they speak only in the bubble over the hall (`NPCRemark`), never in a talk.
 
-The heroes' shouts (2026-12-30, picked by Claude on measurements: the sex a listener hears after the throat, the pitch of the
-shout, how clear the Russian is; Ginger, Onyx and Raina sound like men when they shout): human Callan and Roxie, orc Orion and
-Zelda, skeleton Arthur and Mabel, demon Alexey and Sloane, beastfolk Bram and Skye.
+The heroes' shouts (2026-12-30, picked by Claude on measurements: the sex a listener hears after the throat, how much hate
+there is in the voice, how clear the Russian is; Ginger, Onyx and Raina sound like men when they shout, Roxie could not be made
+to hate): human Callan and Marisol, orc Orion and Zelda, skeleton Arthur and Mabel, demon Alexey and Sloane, beastfolk Bram and
+Skye.
 
 Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
 The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,

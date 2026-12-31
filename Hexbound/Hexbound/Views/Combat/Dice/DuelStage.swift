@@ -450,12 +450,13 @@ struct DuelFinaleOverlay: View {
     /// The horn, once the first flash is over; the emblem's word lands a second later.
     private static let horn = 1.55
     /// Last words: he opens his mouth while the card is still coming, and where the clock waits for
-    /// him (the card in the middle, not a crack in it).
-    private static let speaksAt = 0.3, pause = 0.58
+    /// him (the card in the middle, not a crack in it). Then nothing, for as long as his bubble needs to
+    /// go: the first pieces of a card hold the screen up, and it would stand in the flash.
+    private static let speaksAt = 0.3, pause = 0.58, hush = 0.2
 
     /// How much longer the end takes with the loser's last words.
     static func wait(for words: DiceBattleViewModel.LastWords?) -> Double {
-        words.map { max(0, speaksAt + $0.seconds - pause) } ?? 0
+        words.map { max(0, speaksAt + $0.seconds + hush - pause) } ?? 0
     }
 
     var body: some View {
@@ -573,9 +574,11 @@ struct DuelFinaleOverlay: View {
         }
         try? await Task.sleep(for: .seconds(words.seconds))
         guard !Task.isCancelled else { return false }
+        withAnimation(.easeOut(duration: MotionConstants.cryFade)) { cry = nil }
+        try? await Task.sleep(for: .seconds(Self.hush))
+        guard !Task.isCancelled else { return false }
         start = Date().addingTimeInterval(-Self.pause)
         isHeard = false
-        withAnimation(.easeOut(duration: MotionConstants.cryFade)) { cry = nil }
         return true
     }
 

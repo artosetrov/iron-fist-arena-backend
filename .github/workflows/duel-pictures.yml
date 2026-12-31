@@ -74,7 +74,11 @@ jobs:
         env:
           TOUR_MODEL: iPhone SE
           TOUR_SECONDS: 1200
-        run: python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
+        # The newer images have no SE of their own.
+        run: |
+          xcrun simctl list devices available | grep -q "iPhone SE" \
+            || xcrun simctl create "iPhone SE (3rd generation)" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation
+          python3 scripts/living_tour.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/tour/small"
 
       - name: The gate's ENTER and small copies in the log
         # For a reader who gets the log but not the artifact. The pictures of a
