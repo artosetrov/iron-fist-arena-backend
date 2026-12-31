@@ -612,6 +612,7 @@
 		AC2F4A6B8C9D0E1F2A3B4C5D /* GuildHallDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F4A6B8C9D0E1F2A3B4C5E /* GuildHallDetailView.swift */; };
 		AC2F4A6B8C9D0E1F2A3B4C52 /* GuildHallDuelsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F4A6B8C9D0E1F2A3B4C53 /* GuildHallDuelsTab.swift */; };
 		AC2F4A6B8C9D0E1F2A3B4C54 /* GuildHallScrollsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F4A6B8C9D0E1F2A3B4C55 /* GuildHallScrollsTab.swift */; };
+		28BA1FA1F43E4B26388D282E /* GuildHallThreadFights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0D20B7CEF4D4246CA4B012 /* GuildHallThreadFights.swift */; };
 		AD41D37DCCD627BDB0085647 /* combat_block_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = B6D065AB078ABF21D519E164 /* combat_block_3.caf */; };
 		AE77EBD74CC46B9302B05F64 /* magic_spark.caf in Resources */ = {isa = PBXBuildFile; fileRef = C050067D9218FEA233BB9C11 /* magic_spark.caf */; };
 		AEF2DE25A9A38E438380D2A3 /* combat_block_4.caf in Resources */ = {isa = PBXBuildFile; fileRef = F592F13EECE15960B2811748 /* combat_block_4.caf */; };
@@ -1446,6 +1447,7 @@
 		AC2F4A6B8C9D0E1F2A3B4C5E /* GuildHallDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallDetailView.swift; sourceTree = "<group>"; };
 		AC2F4A6B8C9D0E1F2A3B4C53 /* GuildHallDuelsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallDuelsTab.swift; sourceTree = "<group>"; };
 		AC2F4A6B8C9D0E1F2A3B4C55 /* GuildHallScrollsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallScrollsTab.swift; sourceTree = "<group>"; };
+		5F0D20B7CEF4D4246CA4B012 /* GuildHallThreadFights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildHallThreadFights.swift; sourceTree = "<group>"; };
 		AC7DFA5AA46E59CFF5DDEA2B /* AmbientManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientManager.swift; sourceTree = "<group>"; };
 		AC84A62ED896D7BFE13A0592 /* DailyLoginDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLoginDetailView.swift; sourceTree = "<group>"; };
 		797A2107EBBC9858EF3F5A54 /* DailyTributeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyTributeViews.swift; sourceTree = "<group>"; };
@@ -2850,6 +2852,7 @@
 				AC2F4A6B8C9D0E1F2A3B4C5E /* GuildHallDetailView.swift */,
 				AC2F4A6B8C9D0E1F2A3B4C53 /* GuildHallDuelsTab.swift */,
 				AC2F4A6B8C9D0E1F2A3B4C55 /* GuildHallScrollsTab.swift */,
+				5F0D20B7CEF4D4246CA4B012 /* GuildHallThreadFights.swift */,
 				9B1E3F5A7B8C9D0E1F2A3B4D /* GuildHallViewModel.swift */,
 			);
 			path = Social;
@@ -3784,6 +3787,7 @@
 				AC2F4A6B8C9D0E1F2A3B4C5D /* GuildHallDetailView.swift in Sources */,
 				AC2F4A6B8C9D0E1F2A3B4C52 /* GuildHallDuelsTab.swift in Sources */,
 				AC2F4A6B8C9D0E1F2A3B4C54 /* GuildHallScrollsTab.swift in Sources */,
+				28BA1FA1F43E4B26388D282E /* GuildHallThreadFights.swift in Sources */,
 				9B1E3F5A7B8C9D0E1F2A3B4C /* GuildHallViewModel.swift in Sources */,
 				55384939A59DB1194B7B4831 /* HeroDetailView.swift in Sources */,
 				55384939A59DB1194B7B4832 /* HeroInventoryTab.swift in Sources */,

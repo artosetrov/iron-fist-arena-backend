@@ -469,6 +469,7 @@ What skargath.com asks from the browser. CORS opens `/auth/login` and this to th
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
 | GET | /social/messages | Yes | Conversation list, without letters once sent to the arena's bots |
+| GET | /social/messages?with=:id | Yes | One conversation: the last 50 letters, oldest first, and `fights`, the last 20 finished fights between the two as the reader sees them (`outcome` won / lost / draw, `kind` ranked / revenge / challenge / friendly, `mine` = the reader opened it, `ratingChange`, `gold` = the reader's own pay or null, `playedAt`). The Crossroads' fights are not told. `lib/game/thread-fights.ts` |
 | POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |
 | POST | /social/status | Yes | Get friendship status between two characters |
