@@ -6,13 +6,14 @@ name: Battle bench
 # A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
 # phone by a switch in the settings (docs/10_operations/PERFORMANCE.md).
 #
-# A push plays the heavy fights. `[bench: listen film]` in the commit's message asks for these instead:
-#   listen who works on the main thread, and what the GPU is asked for, before and after
+# A push plays the heavy fights. `[bench: boss film]` in the commit's message asks for these instead:
+#   heavy  two fights of the arena, before and after
+#   boss   the same against a boss and one more
+#   listen the main thread's whole call tree, before and after
 #   film   two fights filmed before and after: is the look the same?
-#   wide   other phones, and a slow network
-#   older  iOS 17 and 18
+#   old, large, slow, older   this commit on an iPhone 11, on a 17 Pro Max, on a slow network, on iOS 18
 #   soak   a hundred fights in a row
-#   leaks  what six fights leave behind, and who made it
+#   leaks  what two fights leave behind, and who asked for it
 #   watch  the quick one: this commit alone, and who works in its longest frames
 on:
   workflow_dispatch:
@@ -20,11 +21,8 @@ on:
       against:
         description: branch or commit to compare with
         default: main
-      fights:
-        description: heavy fights a run
-        default: '3'
       what:
-        description: heavy, listen, watch, film, wide, older, leaks, soak
+        description: heavy, boss, listen, watch, film, old, large, slow, older, leaks, soak
         default: heavy
   push:
     branches: ['perf/battle-*']
@@ -67,6 +65,8 @@ jobs:
               --jq '[.[] | select(.name == "Hexbound" or .name == "Hexbound.xcodeproj" or .name == "Config") | .sha] | join(" ")' | sha1sum | cut -c1-12
           }
           before=$(gh api "$R/commits/$AGAINST" --jq .sha)
+          # A commit without the bench cannot fight: then this one is weighed alone.
+          gh api "$R/contents/Hexbound/Hexbound/Views/Dev/BattleBenchView.swift?ref=$before" --silent 2> /dev/null || before=$GITHUB_SHA
           missing=()
           seen=""
           for sha in "$GITHUB_SHA" "$before"; do
@@ -126,8 +126,8 @@ jobs:
     name: ${{ matrix.what }}
     needs: [plan, build]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' }}
-    # The older image still has the older systems.
-    runs-on: ${{ matrix.what == 'older' && 'macos-14' || 'macos-26' }}
+    # iOS 18 lives on the image before the newest; iOS 17 on none any more.
+    runs-on: ${{ matrix.what == 'older' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -162,110 +162,45 @@ jobs:
           take after "$AFTER"
           [ "$BEFORE" = "$AFTER" ] || take before "$BEFORE"
           ls -la
+          # This Mac has 7 GB and a simulator of iOS 26 wants more. A Mac that swaps for an hour is taken
+          # for dead, and its log is lost: so a job is one run or two, and whoever is not needed goes.
+          sudo mdutil -a -i off > /dev/null 2>&1 || true
+          sudo killall -9 Dock Finder NotificationCenter Siri Spotlight mediaanalysisd photoanalysisd photolibraryd suggestd 2> /dev/null || true
 
-      - name: Heavy fights, before and after in turns
-        if: matrix.what == 'heavy'
+      - name: Fight
         env:
-          BENCH_FIGHTS: ${{ inputs.fights || '3' }}
+          WHAT: ${{ matrix.what }}
         run: |
           cd "$RUNNER_TEMP"
-          # The fifth fight is against a boss.
-          for turn in 1 2; do
-            for state in $(ls -r apps); do
-              BENCH_FROM=$((1 + (turn - 1) * BENCH_FIGHTS)) \
-                python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-$turn" || true
-            done
+          # The smallest screen: the Mac's GPU holds it back the least, and it asks for the least memory.
+          small="iPhone SE (3rd generation)"
+          export BENCH_FIGHTS=2 BENCH_FROM=1 BENCH_MODEL="$small" BENCH_SECONDS=1500
+          fights=heavy.json states="before after"
+          case $WHAT in
+            heavy) ;;
+            boss) BENCH_FROM=5 ;;
+            film) export BENCH_FILM=1; BENCH_FROM=4 BENCH_MODEL="iPhone 17 Pro"
+              python3 -m pip install --quiet --break-system-packages opencv-python-headless ;;
+            listen) export BENCH_SAMPLE=1,2 ;;
+            watch) export BENCH_CENSUS=1 BENCH_STALLS=1; states=after ;;
+            old) BENCH_MODEL="iPhone 11" states=after ;;
+            large) BENCH_MODEL="iPhone 17 Pro Max" states=after ;;
+            slow) export BENCH_NET=1500; states=after ;;
+            older) export BENCH_SYSTEM=18; states=after ;;
+            leaks) export BENCH_MALLOC=1 BENCH_STOPS=2; fights=short.json states=after ;;
+            # Some two and a half hours.
+            soak) export BENCH_STOPS=2,50,100; BENCH_MODEL="iPhone 11" BENCH_FIGHTS=100 BENCH_SECONDS=12000 fights=short.json states=after ;;
+          esac
+          for state in $states; do
+            [ -d "apps/$state" ] || continue
+            python3 battle_bench.py "apps/$state/Hexbound.app" $fights bench "$state-$WHAT" || true
           done
-          python3 battle_bench_report.py bench/*-[12].jsonl
-
-      - name: Who works in a frame
-        if: matrix.what == 'listen'
-        env:
-          BENCH_FIGHTS: 2
-        run: |
-          cd "$RUNNER_TEMP"
-          for state in $(ls -r apps); do
-            BENCH_SAMPLE=1,2 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
-            BENCH_CENSUS=1 BENCH_STALLS=1 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-counted" || true
-          done
-          python3 battle_bench_report.py bench/*-counted.jsonl
-
-      - name: Who works in the longest frames, this commit alone
-        if: matrix.what == 'watch'
-        env:
-          BENCH_FIGHTS: 2
-          BENCH_CENSUS: 1
-          BENCH_STALLS: 1
-        run: |
-          cd "$RUNNER_TEMP"
-          python3 battle_bench.py apps/after/Hexbound.app heavy.json bench after-watched || true
-          python3 battle_bench_report.py bench/after-watched.jsonl
-
-      - name: The same two fights on film, before and after
-        if: matrix.what == 'film'
-        timeout-minutes: 45
-        env:
-          BENCH_FILM: 1
-          BENCH_FIGHTS: 2
-          # The second is against a boss.
-          BENCH_FROM: 4
-        run: |
-          cd "$RUNNER_TEMP"
-          python3 -m pip install --quiet --break-system-packages opencv-python-headless
-          for state in $(ls -r apps); do
-            python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-filmed" || true
-          done
-          python3 battle_bench_film.py bench before-filmed after-filmed
-
-      - name: Other phones, and a slow network
-        if: matrix.what == 'wide'
-        env:
-          BENCH_FIGHTS: 2
-        run: |
-          cd "$RUNNER_TEMP"
-          fight() { python3 battle_bench.py apps/after/Hexbound.app heavy.json bench "$1" || true; }
-          BENCH_MODEL="iPhone SE (3rd generation)" fight after-small
-          BENCH_MODEL="iPhone 11" fight after-old
-          BENCH_MODEL="iPhone 17 Pro Max" fight after-large
-          BENCH_NET=1500 fight after-slow-network
-          python3 battle_bench_report.py bench/after-*.jsonl
-
-      - name: The oldest system the game runs on
-        if: matrix.what == 'older'
-        env:
-          BENCH_FIGHTS: 2
-        run: |
-          cd "$RUNNER_TEMP"
-          for system in 17 18; do
-            BENCH_SYSTEM=$system python3 battle_bench.py apps/after/Hexbound.app heavy.json bench "after-ios$system" || true
-          done
-          python3 battle_bench_report.py bench/after-ios*.jsonl
-
-      - name: What a fight leaves behind, and who made it
-        if: matrix.what == 'leaks'
-        env:
-          BENCH_FIGHTS: 6
-          BENCH_STOPS: 2,6
-          BENCH_KEPT: re::ecs2::Entity
-        run: |
-          cd "$RUNNER_TEMP"
-          python3 battle_bench.py apps/after/Hexbound.app short.json bench after-kept || true
-          grep -h "re::ecs2::Entity \|total leaked bytes" bench/after-kept-{heap,leaks}-*.txt || true
-          cat bench/after-kept-kept-6.txt | cut -c1-240 | head -150
-
-      - name: A hundred fights in a row
-        if: matrix.what == 'soak'
-        env:
-          # Fewer pixels: some two and a half hours.
-          BENCH_MODEL: iPhone 11
-          BENCH_FIGHTS: 100
-          BENCH_STOPS: 2,50,100
-          BENCH_SECONDS: 12000
-        run: |
-          cd "$RUNNER_TEMP"
-          python3 battle_bench.py apps/after/Hexbound.app short.json bench after-soak || true
-          python3 battle_bench_report.py bench/after-soak.jsonl
-          for tool in footprint leaks; do head -60 bench/after-soak-$tool-*.txt; done
+          gzip bench/*-sample-*.txt 2> /dev/null || true
+          python3 battle_bench_report.py $(ls -r bench/*-$WHAT.jsonl)
+          [ $WHAT = film ] && python3 battle_bench_film.py bench before-film after-film
+          [ $WHAT = leaks ] && grep -v "ROOT LEAK: 0x" bench/after-leaks-leaks-2.txt | cut -c1-200 | head -150
+          [ $WHAT = soak ] && for tool in footprint leaks; do head -60 bench/after-soak-$tool-*.txt; done
+          true
 
       - name: Everything in the log
         # For a reader who gets the log but not the artifact.
