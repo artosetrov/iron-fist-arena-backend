@@ -49,7 +49,7 @@ export const STAMINA_REFILL_DR = {
 export const STAMINA_POTION_DR = {
   /** Maximum stamina potions of any size a character may drink per day. */
   // 2 (was 4): four large potions were four free gem refills a day
-  // (2026-10-16 balance audit §6).
+  // (2026-10-16 balance audit §6). Live as `stamina_potion_dr.daily_cap`.
   DAILY_CAP: 2,
 } as const;
 
@@ -105,6 +105,29 @@ export function staminaRefillGemCost(
   const mults = cfg.COST_MULTIPLIERS.length > 0 ? cfg.COST_MULTIPLIERS : STAMINA_REFILL_DR.COST_MULTIPLIERS;
   const mult = mults[refillsToday] ?? mults[mults.length - 1];
   return Math.ceil(baseCost * mult);
+}
+
+/** What the app shows before it takes the gems: today's next refill. */
+export interface StaminaRefillQuote {
+  /** Gems for the next refill; null when the day's are used up. */
+  cost: number | null;
+  /** Gems for the one after it; null when the next one is the day's last. */
+  nextCost: number | null;
+  /** Refills left today, the next one counted. */
+  left: number;
+}
+
+export function staminaRefillQuote(
+  baseCost: number,
+  refillsToday: number,
+  cfg: { DAILY_CAP: number; COST_MULTIPLIERS: readonly number[] } = STAMINA_REFILL_DR,
+): StaminaRefillQuote {
+  const used = Math.max(0, refillsToday);
+  return {
+    cost: staminaRefillGemCost(baseCost, used, cfg),
+    nextCost: staminaRefillGemCost(baseCost, used + 1, cfg),
+    left: Math.max(0, cfg.DAILY_CAP - used),
+  };
 }
 
 // --- Matchmaking (live-tunable via live-config `matchmaking.*`) ---

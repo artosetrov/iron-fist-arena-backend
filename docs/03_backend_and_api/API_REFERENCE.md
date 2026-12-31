@@ -403,7 +403,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /user/email | Yes | Update email |
 | POST | /user/password | Yes | Change password |
 | GET | /stamina | Yes | Current stamina |
-| POST | /stamina/refill | Yes | Restore stamina |
+| GET | /stamina/refill | Yes | What today's next refill costs, the one after it, how many are left |
+| POST | /stamina/refill | Yes | Restore stamina for gems; `expected_cost` = the price shown, else 409 `PRICE_CHANGED` |
 
 ## Cosmetics & Systems
 

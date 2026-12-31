@@ -20,6 +20,7 @@ import {
   getPvpLadderRanges,
   getBattlePassConfig,
   getGemCostsConfig,
+  getStaminaPotionDRConfig,
   getFirstWinBonusConfig,
 } from '@/lib/game/live-config'
 import { freePvpPerDay, getPremiumExpiresAt, PREMIUM_ENTITLEMENT_USER_SELECT } from '@/lib/game/premium'
@@ -325,10 +326,11 @@ export async function GET(req: NextRequest) {
     const upgradeStatBonus = await getUpgradeStatBonus()
     // Prices the client shows on the upgrade / repair buttons. It used to
     // compute its own (lower) numbers; these are the ones the routes charge.
-    const [upgradeCosts, upgradeProtectionGems, upgradeDowngradeFrom] = await Promise.all([
+    const [upgradeCosts, upgradeProtectionGems, upgradeDowngradeFrom, staminaPotions] = await Promise.all([
       Promise.all(upgradeChancesConfig.map((_: number, level: number) => getUpgradeCost(level))),
       getUpgradeProtectionCost(),
       getUpgradeDowngradeThreshold(),
+      getStaminaPotionDRConfig(),
     ])
 
     const config = {
@@ -352,6 +354,7 @@ export async function GET(req: NextRequest) {
       repairRarityMultipliers: REPAIR_RARITY_MULTIPLIERS,
       maxLevel: prestigeConfig.MAX_LEVEL,
       statPointsPerLevel: prestigeConfig.STAT_POINTS_PER_LEVEL,
+      staminaPotionsPerDay: staminaPotions.DAILY_CAP,
       pvpWinGold: goldRewardsConfig.PVP_WIN_BASE,
       pvpLossGold: goldRewardsConfig.PVP_LOSS_BASE,
       pvpWinXp: xpRewardsConfig.PVP_WIN_XP,

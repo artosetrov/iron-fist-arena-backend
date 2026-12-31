@@ -126,7 +126,7 @@ final class CharacterService {
     /// Until AUDIT-2026-10-13 H9 the route existed but nothing on iOS called
     /// it, so an empty bar was a dead end ("No dead ends" rule).
     @discardableResult
-    func refillStamina() async -> Bool {
+    func refillStamina(expectedCost: Int) async -> Bool {
         guard let charId = appState.currentCharacter?.id else { return false }
         // Latency pass (2026-10-15): the bar fills on the tap (the server
         // always refills to max). The gem price scales per refill and is
@@ -150,7 +150,7 @@ final class CharacterService {
         do {
             let response: StaminaRefillResponse = try await APIClient.shared.post(
                 APIEndpoints.staminaRefill,
-                body: CharacterIdBody(characterId: charId)
+                body: StaminaRefillBody(characterId: charId, expectedCost: expectedCost)
             )
             if var char = appState.currentCharacter {
                 char.currentStamina = response.stamina.after
@@ -184,17 +184,36 @@ final class CharacterService {
     /// Shared "out of stamina" toast with a Refill action. Call sites that
     /// pre-check stamina (Arena, Hub banner, Guild Hall duels) use this so the
     /// player always has a next step.
-    static func showOutOfStamina(appState: AppState, refillGemCost: Int?) {
-        let cost = refillGemCost.map { " (\($0) gems)" } ?? ""
+    static func showOutOfStamina(appState: AppState) {
         appState.showToast(
             "Not enough stamina",
             subtitle: "Wait for regen, use a potion, or refill now",
             type: .error,
-            actionLabel: "Refill\(cost)"
+            actionLabel: "Refill"
         ) {
             Task { @MainActor in
-                await CharacterService(appState: appState).refillStamina()
+                await CharacterService(appState: appState).askToRefill()
             }
+        }
+    }
+
+    /// Asks the server what today's next refill costs and puts the question up
+    /// (`StaminaRefillLayer`). Every refill of the day costs more than the last:
+    /// the toast used to name the first one's price and take the third one's.
+    func askToRefill() async {
+        guard appState.staminaRefill == nil, let charId = appState.currentCharacter?.id else { return }
+        do {
+            let quote: StaminaRefillQuote = try await APIClient.shared.get(
+                APIEndpoints.staminaRefill, params: ["character_id": charId]
+            )
+            guard appState.currentCharacter?.id == charId else { return }
+            guard quote.cost != nil else {
+                appState.showToast("No refills left today", subtitle: "They come back at midnight UTC", type: .error)
+                return
+            }
+            appState.staminaRefill = quote
+        } catch {
+            appState.showToast("Refill failed", subtitle: "Check connection and try again", type: .error)
         }
     }
 
@@ -276,6 +295,12 @@ private struct PrestigeResponse: Decodable {
     let prestigeLevel: Int
     let statBonusPercent: Double
     let message: String
+}
+
+private struct StaminaRefillBody: Encodable {
+    let characterId: String
+    /// What the card showed: the server takes nothing if its price is another.
+    let expectedCost: Int
 }
 
 /// `/api/stamina/refill` response. Backend sends snake_case; APIClient's

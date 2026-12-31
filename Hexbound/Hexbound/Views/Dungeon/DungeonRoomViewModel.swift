@@ -413,10 +413,7 @@ final class DungeonRoomViewModel {
         }
         guard stamina >= fightCost else {
             HapticManager.error()
-            CharacterService.showOutOfStamina(
-                appState: appState,
-                refillGemCost: cache.gameConfig?.staminaRefillGems
-            )
+            CharacterService.showOutOfStamina(appState: appState)
             return false
         }
         return true
