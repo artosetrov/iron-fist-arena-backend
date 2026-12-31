@@ -40,6 +40,7 @@ jobs:
     name: What is not built yet
     runs-on: ubuntu-latest
     outputs:
+      after: ${{ steps.plan.outputs.after }}
       before: ${{ steps.plan.outputs.before }}
       missing: ${{ steps.plan.outputs.missing }}
     steps:
@@ -49,31 +50,40 @@ jobs:
           AGAINST: ${{ inputs.against || 'perf/battle-base' }}
         run: |
           R="repos/$GITHUB_REPOSITORY"
+          # An app goes by what it is built from: a change in the scripts alone needs no new one.
+          key() {
+            gh api "$R/contents/Hexbound?ref=$1" \
+              --jq '[.[] | select(.name == "Hexbound" or .name == "Hexbound.xcodeproj" or .name == "Config") | .sha] | join(" ")' | sha1sum | cut -c1-12
+          }
           before=$(gh api "$R/commits/$AGAINST" --jq .sha)
           missing=()
-          for sha in $(printf '%s\n' "$GITHUB_SHA" "$before" | sort -u); do
-            built=$(gh api "$R/actions/artifacts?name=app-$sha" --jq '[.artifacts[] | select(.expired | not)] | length')
+          seen=""
+          for sha in "$GITHUB_SHA" "$before"; do
+            key=$(key "$sha")
+            if [ "$sha" = "$GITHUB_SHA" ]; then echo "after=$key" >> "$GITHUB_OUTPUT"; fi
+            if [ "$sha" = "$before" ]; then echo "before=$key" >> "$GITHUB_OUTPUT"; fi
+            built=$(gh api "$R/actions/artifacts?name=app-$key" --jq '[.artifacts[] | select(.expired | not)] | length')
             coming=$(gh api "$R/actions/workflows/battle-bench.yml/runs?head_sha=$sha" \
               --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID)] | length")
-            echo "$sha built $built coming $coming"
-            if [ "$built" = 0 ] && [ "$coming" = 0 ]; then missing+=("\"$sha\""); fi
+            echo "$sha is $key: built $built, coming $coming"
+            if [ "$built" = 0 ] && [ "$coming" = 0 ] && [ "$key" != "$seen" ]; then missing+=("{\"sha\":\"$sha\",\"key\":\"$key\"}"); fi
+            seen=$key
           done
-          echo "before=$before" >> "$GITHUB_OUTPUT"
           echo "missing=[$(IFS=,; echo "${missing[*]}")]" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build
+    name: Build ${{ matrix.app.key }}
     needs: plan
     if: needs.plan.outputs.missing != '[]'
     runs-on: macos-26
     timeout-minutes: 60
     strategy:
       matrix:
-        sha: ${{ fromJSON(needs.plan.outputs.missing) }}
+        app: ${{ fromJSON(needs.plan.outputs.missing) }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ matrix.sha }}
+          ref: ${{ matrix.app.sha }}
 
       - name: Select Xcode
         run: |
@@ -96,7 +106,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ matrix.sha }}
+          name: app-${{ matrix.app.key }}
           path: ${{ runner.temp }}/app.tar
           compression-level: 0
           retention-days: 3
@@ -124,6 +134,7 @@ jobs:
       - name: Get ready
         env:
           GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ needs.plan.outputs.after }}
           BEFORE: ${{ needs.plan.outputs.before }}
         run: |
           sudo xcode-select -switch /Applications/Xcode.app
@@ -143,8 +154,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > app.zip
             mkdir "$1" && unzip -p app.zip | tar xf - -C "$1" && rm app.zip
           }
-          take after "$GITHUB_SHA"
-          [ "$BEFORE" = "$GITHUB_SHA" ] || take before "$BEFORE"
+          take after "$AFTER"
+          [ "$BEFORE" = "$AFTER" ] || take before "$BEFORE"
           ls -la
 
       - name: Heavy fights, before and after in turns
