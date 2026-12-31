@@ -83,6 +83,9 @@ struct DiceBattleView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("fight")
+        #endif
         // No VICTORY/DEFEAT card inside the fight: the result screen comes
         // right after and says it again — "first I lost, then a modal says I
         // lost" (Art, 2026-12-16).

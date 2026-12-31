@@ -165,6 +165,9 @@ struct ForgedHPBar: View {
     private var layoutHeight: CGFloat { (hugsRails ? style.railBox : art.size.height) * scale }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("hp")
+        #endif
         GeometryReader { geo in
             let width = max(geo.size.width / scale, art.capLeading + art.capTrailing + 8)
             ZStack(alignment: .topLeading) {

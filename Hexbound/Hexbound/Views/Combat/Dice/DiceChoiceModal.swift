@@ -36,6 +36,9 @@ struct DiceChoiceModal: View {
     private static let maxWidth: CGFloat = 440
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("choice")
+        #endif
         GeometryReader { geo in
             let bare = geo.size.height - Self.footerHeight - 2 * Self.gap
             // A small phone gives the names' row to the lanes.

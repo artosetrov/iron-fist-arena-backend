@@ -1,0 +1,156 @@
+name: Battle bench
+
+# Fights whole duels on a simulator, one after another, and weighs them
+# (`BattleBenchView`, `Hexbound/scripts/battle_bench.py`): this branch and the state of
+# `perf/battle-before`, on the same Mac, in turns.
+# A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
+# phone from Xcode (docs/10_operations/PERFORMANCE.md).
+#
+# A push plays the heavy fights and listens to the main thread; `[soak]` in the commit's
+# message adds a hundred fights in a row.
+on:
+  workflow_dispatch:
+    inputs:
+      fights:
+        description: heavy fights a run
+        default: '5'
+      soak:
+        description: short fights in a row (empty = none)
+        default: '100'
+  push:
+    branches: ['perf/battle-*']
+    paths:
+      - 'Hexbound/**'
+      - 'backend/scripts/battle-bench-fights.ts'
+      - '.github/workflows/battle-bench.yml'
+
+concurrency:
+  group: battle-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.state }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        state: [after, before]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.state == 'before' && 'perf/battle-before' || github.sha }}
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -switch /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Build
+        # Debug for the bench itself, but compiled as the store's build is.
+        run: |
+          sed -e 's/your-project/preview/; s/your-supabase-publishable-key/preview-key/; s/your-google-client-id/preview/g; s/^HEXBOUND_SENTRY_DSN.*/HEXBOUND_SENTRY_DSN =/' \
+            Hexbound/Config/Local.secrets.example.xcconfig > Hexbound/Config/Local.secrets.xcconfig
+          xcodebuild build -project Hexbound/Hexbound.xcodeproj -scheme Hexbound -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule GCC_OPTIMIZATION_LEVEL=s \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -n -A12 -E "error:|Stack dump|While " "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160; exit 1; }
+          cd "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" && du -sh Hexbound.app
+          tar cf "$RUNNER_TEMP/${{ matrix.state }}.tar" Hexbound.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.state }}
+          path: ${{ runner.temp }}/${{ matrix.state }}.tar
+          compression-level: 0
+          retention-days: 3
+
+  weigh:
+    name: ${{ matrix.what }}
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [heavy, listen, soak]
+        go:
+          - ${{ github.event_name == 'workflow_dispatch' && inputs.soak || contains(github.event.head_commit.message, '[soak]') && '100' || '' }}
+        exclude:
+          - go: ''
+            what: soak
+    env:
+      SOAK: ${{ matrix.go }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          path: ${{ runner.temp }}/apps
+          merge-multiple: true
+
+      - name: Get ready
+        run: |
+          sudo xcode-select -switch /Applications/Xcode.app
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          cp Hexbound/scripts/battle_bench*.py "$RUNNER_TEMP/"
+          (cd backend
+          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/heavy.json" --fights 20 --hp 900
+          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/short.json" --fights 100 --hp 330)
+          cd "$RUNNER_TEMP/apps"
+          for state in after before; do mkdir "$state" && tar xf "$state.tar" -C "$state" && rm "$state.tar"; done
+          ls -la
+
+      - name: Heavy fights, before and after in turns
+        if: matrix.what == 'heavy'
+        env:
+          BENCH_FIGHTS: ${{ inputs.fights || '5' }}
+        run: |
+          cd "$RUNNER_TEMP"
+          for turn in 1 2; do
+            for state in before after; do
+              python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-$turn" || true
+            done
+          done
+          python3 battle_bench_report.py bench/*-[12].jsonl
+
+      - name: Who works in a frame
+        if: matrix.what == 'listen'
+        env:
+          BENCH_FIGHTS: 3
+          BENCH_SAMPLE: 1,2,3
+          BENCH_XCTRACE: 1
+        run: |
+          cd "$RUNNER_TEMP"
+          for state in before after; do
+            python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
+          done
+          cat bench/*-xctrace.txt || true
+
+      - name: A hundred fights in a row
+        if: matrix.what == 'soak'
+        env:
+          BENCH_FIGHTS: ${{ matrix.go }}
+          BENCH_STOPS: 2,${{ matrix.go }}
+          BENCH_SECONDS: 12000
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 battle_bench.py apps/after/Hexbound.app short.json bench after-soak || true
+          python3 battle_bench_report.py bench/after-soak.jsonl
+          for tool in footprint leaks; do head -60 bench/after-soak-$tool-*.txt; done
+
+      - name: Everything in the log
+        # For a reader who gets the log but not the artifact.
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/bench" && ls -la
+          tar czf ../bench.tgz --exclude '*.trace' . && base64 -i ../bench.tgz | fold -w 4000 | sed 's/^/BENCHLOG /'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.what }}
+          path: ${{ runner.temp }}/bench

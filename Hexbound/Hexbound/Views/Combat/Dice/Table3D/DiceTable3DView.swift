@@ -42,6 +42,9 @@ struct DiceTable3DView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("table")
+        #endif
         let overlay = scene.overlay
         ZStack {
             // Out of sight while the camera frames the table, but never at 0: it has to
