@@ -65,6 +65,6 @@ for part in PARTS:
         for name, c in zip(runs, cells):
             if c and "gpu" in c:
                 for title, key in {"aside": "why_mp", "large": "large_mp"}.items():
-                    print(f"     {name}, {title}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"].get(key, {}).items(), key=lambda x: -x[1])[:10]))
+                    print(f"     {name}, {title}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"].get(key, {}).items(), key=lambda x: -x[1])[:18]))
 stayed = {name: {k: v for x in f[-1:] for k, v in x.get("stayed", {}).items()} for name, (_, f, _) in runs.items()}
 row("stayed after the last fight", [json.dumps(stayed[name]) if stayed[name] else "nobody" for name in runs])

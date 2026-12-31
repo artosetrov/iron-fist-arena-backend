@@ -610,8 +610,7 @@ struct LayerCensus {
         if layer.contents != nil || layer.backgroundColor != nil || layer is CAGradientLayer || layer is CAMetalLayer {
             drawnPixels += pixels
             if pixels > 0.4 {
-                let owner = layer.delegate.map { "\(type(of: $0))" } ?? "\(type(of: layer))"
-                large["\(owner) \(Int(seen.width))x\(Int(seen.height))\(layer.isOpaque ? " opaque" : "")", default: 0] += pixels
+                large["\(Self.name(layer)) \(Int(seen.width))x\(Int(seen.height))\(layer.isOpaque ? " opaque" : "")", default: 0] += pixels
             }
         }
         var reasons = (layer.filters ?? []).map { "\($0)".split(separator: " ").first.map(String.init) ?? "filter" }
@@ -623,8 +622,13 @@ struct LayerCensus {
             aside += 1
             asidePixels += pixels
             why[reason, default: 0] += pixels
+            if pixels > 0.2 { large["aside for \(reason): \(Self.name(layer)) \(Int(seen.width))x\(Int(seen.height)) of \(kids.count)", default: 0] += pixels }
         }
         for kid in kids { count(kid, on: screen, scale: scale) }
+    }
+
+    @MainActor private static func name(_ layer: CALayer) -> String {
+        layer.delegate.map { "\(type(of: $0))" } ?? "\(type(of: layer))"
     }
 
     static func summary(of list: [LayerCensus]) -> [String: Any] {
