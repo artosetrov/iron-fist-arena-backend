@@ -274,6 +274,7 @@ struct DuelPreviewView: View {
             }
             if Self.scenes.contains("stamina-refill") {
                 let quotes: [(String, StaminaRefillQuote)] = [
+                    ("refill first ever", .init(cost: 15, regularCost: 200, nextCost: 400, left: 4, gems: 40)),
                     ("refill first", .init(cost: 200, nextCost: 400, left: 4, gems: 1_650)),
                     ("refill last", .init(cost: 1_600, nextCost: nil, left: 1, gems: 6_500)),
                     ("refill too few gems", .init(cost: 800, nextCost: 1_600, left: 2, gems: 120)),
@@ -282,7 +283,7 @@ struct DuelPreviewView: View {
                 for (i, (name, quote)) in quotes.enumerated() {
                     // A new card each time: it keeps the bar it was opened with.
                     appState.staminaRefill = nil
-                    appState.currentCharacter?.currentStamina = [4, 38, 0][i]
+                    appState.currentCharacter?.currentStamina = [6, 4, 38, 0][i]
                     try? await Task.sleep(for: .seconds(2))
                     appState.staminaRefill = quote
                     try? await Task.sleep(for: .seconds(12))

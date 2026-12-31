@@ -22,6 +22,7 @@ const {
       update: vi.fn(),
       findFirst: vi.fn(),
     },
+    walletLedger: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
@@ -52,6 +53,7 @@ vi.mock('@/lib/game/live-config', () => ({
 import { GET, POST } from '@/app/api/stamina/refill/route'
 
 type StaminaRefillTx = {
+  walletLedger?: typeof prismaMock.walletLedger
   $queryRawUnsafe: ReturnType<typeof vi.fn>
   user?: {
     update: ReturnType<typeof vi.fn>
@@ -73,7 +75,10 @@ describe('POST /api/stamina/refill', () => {
     })
     mockGetGemCostsConfig.mockResolvedValue({
       STAMINA_REFILL: 50,
+      STAMINA_REFILL_FIRST_EVER: 15,
     })
+    // Has refilled before, unless a test says otherwise.
+    prismaMock.walletLedger.findFirst.mockResolvedValue({ id: 1n })
   })
 
   it('returns 401 when unauthorized', async () => {
@@ -113,7 +118,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -150,7 +155,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -199,7 +204,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -269,7 +274,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -316,7 +321,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -354,7 +359,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -378,7 +383,7 @@ describe('POST /api/stamina/refill', () => {
     }
 
     prismaMock.$transaction.mockImplementation(
-      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback(tx),
+      async (callback: (innerTx: StaminaRefillTx) => Promise<unknown>) => callback({ walletLedger: prismaMock.walletLedger, ...tx }),
     )
 
     const response = await POST(
@@ -395,7 +400,7 @@ describe('POST /api/stamina/refill', () => {
   })
 
   /** The second refill of the day, asked for with this body. */
-  async function secondRefill(body: Record<string, unknown>) {
+  async function secondRefill(body: Record<string, unknown>, usedToday = 1) {
     mockCalculateCurrentStamina.mockResolvedValue({ stamina: 60, updated: true })
     const today = new Date()
     const tx = {
@@ -403,12 +408,12 @@ describe('POST /api/stamina/refill', () => {
         .mockResolvedValueOnce([{ id: 'user-1', gems: 100 }])
         .mockResolvedValueOnce([{
           id: 'char-1', user_id: 'user-1', current_stamina: 60, max_stamina: 120,
-          last_stamina_update: today, stamina_refills_today: 1, stamina_refills_date: today,
+          last_stamina_update: today, stamina_refills_today: usedToday, stamina_refills_date: today,
         }]),
       user: { update: vi.fn() },
       character: { update: vi.fn() },
     }
-    prismaMock.$transaction.mockImplementation(async (run: (t: StaminaRefillTx) => Promise<unknown>) => run(tx))
+    prismaMock.$transaction.mockImplementation(async (run: (t: StaminaRefillTx) => Promise<unknown>) => run({ walletLedger: prismaMock.walletLedger, ...tx }))
     const response = await POST(makeNextRequest('http://localhost/api/stamina/refill', {
       method: 'POST', body: JSON.stringify({ character_id: 'char-1', ...body }),
     }))
@@ -435,7 +440,7 @@ describe('POST /api/stamina/refill', () => {
     prismaMock.character.findFirst.mockResolvedValue({
       staminaRefillsToday: 1, staminaRefillsDate: new Date(), user: { gems: 700 },
     })
-    await expect((await look()).json()).resolves.toEqual({ cost: 80, next_cost: 140, left: 3, gems: 700 })
+    await expect((await look()).json()).resolves.toEqual({ cost: 80, regular_cost: null, next_cost: 140, left: 3, gems: 700 })
   })
 
   it('has no price once the day is used up, and nothing on another\'s hero', async () => {
@@ -445,5 +450,37 @@ describe('POST /api/stamina/refill', () => {
     await expect((await look()).json()).resolves.toMatchObject({ cost: null, next_cost: null, left: 0 })
     prismaMock.character.findFirst.mockResolvedValue(null)
     expect((await look()).status).toBe(404)
+  })
+
+  describe('the account\'s first refill ever', () => {
+    beforeEach(() => prismaMock.walletLedger.findFirst.mockResolvedValue(null))
+
+    it('is shown at 15, with the usual price beside it', async () => {
+      prismaMock.character.findFirst.mockResolvedValue({ staminaRefillsToday: 0, staminaRefillsDate: null, user: { gems: 20 } })
+      await expect((await look()).json()).resolves.toEqual({ cost: 15, regular_cost: 50, next_cost: 80, left: 4, gems: 20 })
+      expect(prismaMock.walletLedger.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: 'user-1', reason: 'stamina_refill' } }),
+      )
+    })
+
+    it.each([[{ expected_cost: 15 }], [{}]])('takes 15, whatever the app sends: %o', async (body) => {
+      const { response, tx } = await secondRefill(body, 0)
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toMatchObject({ gems_spent: 15, gems_remaining: 85, refill_index: 1 })
+      expect(tx.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ gems: { decrement: 15 } }) }))
+    })
+
+    it('is gone once taken: another hero who still shows 15 pays nothing', async () => {
+      prismaMock.walletLedger.findFirst.mockResolvedValue({ id: 1n })
+      const { response, tx } = await secondRefill({ expected_cost: 15 }, 0)
+      expect(response.status).toBe(409)
+      expect(tx.user.update).not.toHaveBeenCalled()
+    })
+
+    it('is off at 0', async () => {
+      mockGetGemCostsConfig.mockResolvedValue({ STAMINA_REFILL: 50, STAMINA_REFILL_FIRST_EVER: 0 })
+      prismaMock.character.findFirst.mockResolvedValue({ staminaRefillsToday: 0, staminaRefillsDate: null, user: { gems: 20 } })
+      await expect((await look()).json()).resolves.toMatchObject({ cost: 50, regular_cost: null })
+    })
   })
 })

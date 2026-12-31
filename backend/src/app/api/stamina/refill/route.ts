@@ -4,9 +4,21 @@ import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rate-limit'
 import { calculateCurrentStamina } from '@/lib/game/stamina'
 import { getStaminaConfig, getGemCostsConfig, getStaminaRefillDRConfig } from '@/lib/game/live-config'
-import { staminaRefillGemCost, staminaRefillQuote } from '@/lib/game/balance'
+import { firstEverRefillCost, staminaRefillGemCost, staminaRefillQuote } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { walletNote } from '@/lib/wallet-ledger'
+
+/**
+ * Whether the account has ever refilled, with any of its heroes. The wallet
+ * ledger knows since 2026-12-27; a refill from before it does not count.
+ */
+async function hasRefilledBefore(db: Pick<typeof prisma, 'walletLedger'>, userId: string): Promise<boolean> {
+  const row = await db.walletLedger.findFirst({
+    where: { userId, reason: 'stamina_refill' },
+    select: { id: true },
+  })
+  return row !== null
+}
 
 /**
  * GET /api/stamina/refill?character_id=
@@ -23,20 +35,24 @@ export async function GET(req: NextRequest) {
     const characterId = req.nextUrl.searchParams.get('character_id')
     if (!characterId) return NextResponse.json({ error: 'character_id is required' }, { status: 400 })
 
-    const [hero, gemCosts, refills] = await Promise.all([
+    const [hero, gemCosts, refills, refilledBefore] = await Promise.all([
       prisma.character.findFirst({
         where: { id: characterId, userId: user.id },
         select: { staminaRefillsToday: true, staminaRefillsDate: true, user: { select: { gems: true } } },
       }),
       getGemCostsConfig(),
       getStaminaRefillDRConfig(),
+      hasRefilledBefore(prisma, user.id),
     ])
     if (!hero) return NextResponse.json({ error: 'Character not found' }, { status: 404 })
 
     const used = currentDailyValue(hero.staminaRefillsToday, hero.staminaRefillsDate, new Date())
     const quote = staminaRefillQuote(gemCosts.STAMINA_REFILL, used, refills)
+    const offer = firstEverRefillCost(gemCosts.STAMINA_REFILL_FIRST_EVER, quote.cost, used, refilledBefore)
     return NextResponse.json({
-      cost: quote.cost,
+      cost: offer ?? quote.cost,
+      // The usual price beside the first refill's; null when there is no offer.
+      regular_cost: offer === null ? null : quote.cost,
       next_cost: quote.nextCost,
       left: quote.left,
       gems: hero.user.gems,
@@ -54,6 +70,7 @@ export async function GET(req: NextRequest) {
  * before it. `expected_cost` is what the app showed: if the price is another,
  * nothing is taken (409 PRICE_CHANGED). An app that sends none only ever showed
  * the day's first price, so it pays that (as the large potion does, R7.4).
+ * The account's first refill ever is cheaper (`firstEverRefillCost`), in any app.
  */
 export async function POST(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -66,6 +83,7 @@ export async function POST(req: NextRequest) {
   // Live: admin stamina_refill_dr.* (was a phantom key before AUDIT-2026-10-13 H7).
   // Resolved outside try so the cap is available to the 429 response below.
   const STAMINA_REFILL_DR = await getStaminaRefillDRConfig()
+  let required: number | undefined
 
   try {
     const [STAMINA, GEM_COSTS] = await Promise.all([
@@ -124,10 +142,15 @@ export async function POST(req: NextRequest) {
 
       const dayCost = staminaRefillGemCost(BASE_GEMS_PER_REFILL, refillsUsedToday, STAMINA_REFILL_DR)
       if (dayCost === null) throw new Error('REFILL_CAP_REACHED')
-      if (showedCost !== null && showedCost !== dayCost) throw new Error('PRICE_CHANGED')
-      const dynamicCost = showedCost === null
+      // Read under the user's lock: two heroes at once can't both be the first.
+      const offer = firstEverRefillCost(
+        GEM_COSTS.STAMINA_REFILL_FIRST_EVER, dayCost, refillsUsedToday, await hasRefilledBefore(tx, user.id),
+      )
+      if (showedCost !== null && showedCost !== (offer ?? dayCost)) throw new Error('PRICE_CHANGED')
+      const dynamicCost = offer ?? (showedCost === null
         ? staminaRefillGemCost(BASE_GEMS_PER_REFILL, 0, STAMINA_REFILL_DR) ?? dayCost
-        : dayCost
+        : dayCost)
+      required = dynamicCost
       if (!userRecord || userRecord.gems < dynamicCost) throw new Error('NOT_ENOUGH_GEMS')
 
       await tx.user.update({
@@ -175,12 +198,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'The price has changed. Look again.', code: 'PRICE_CHANGED' }, { status: 409 })
       }
       if (error.message === 'NOT_ENOUGH_GEMS') {
-        try {
-          const GEM_COSTS = await getGemCostsConfig()
-          return NextResponse.json({ error: 'Not enough gems', required: GEM_COSTS.STAMINA_REFILL }, { status: 400 })
-        } catch {
-          return NextResponse.json({ error: 'Not enough gems' }, { status: 400 })
-        }
+        return NextResponse.json({ error: 'Not enough gems', required }, { status: 400 })
       }
     }
     console.error('stamina refill error:', error)

@@ -290,6 +290,8 @@ extension View {
 struct StaminaRefillQuote: Decodable, Equatable {
     /// Nil when the day's refills are used up.
     let cost: Int?
+    /// The usual price, when this is the account's first refill ever and cheaper.
+    var regularCost: Int? = nil
     /// The one after it; nil when this is the day's last.
     let nextCost: Int?
     /// Refills left today, this one counted.
@@ -308,6 +310,7 @@ struct StaminaRefillLayer: View {
             if let quote = appState.staminaRefill, let cost = quote.cost, let hero = appState.currentCharacter {
                 StaminaRefillCard(
                     cost: cost,
+                    regularCost: quote.regularCost,
                     nextCost: quote.nextCost,
                     gems: quote.gems,
                     stamina: min(hero.currentStamina, hero.maxStamina),
@@ -336,6 +339,7 @@ struct StaminaRefillLayer: View {
 /// The stat point's card (`StatPointConfirmCard`) is its model.
 private struct StaminaRefillCard: View {
     let cost: Int
+    let regularCost: Int?
     let nextCost: Int?
     let gems: Int
     let cap: Int
@@ -347,9 +351,10 @@ private struct StaminaRefillCard: View {
     /// As it was when asked: the hero's bar fills while the card still fades.
     @State private var stamina: Int
 
-    init(cost: Int, nextCost: Int?, gems: Int, stamina: Int, cap: Int, fightCost: Int,
+    init(cost: Int, regularCost: Int?, nextCost: Int?, gems: Int, stamina: Int, cap: Int, fightCost: Int,
          onRefill: @escaping () -> Void, onShop: @escaping () -> Void, onCancel: @escaping () -> Void) {
         self.cost = cost
+        self.regularCost = regularCost
         self.nextCost = nextCost
         self.gems = gems
         self.cap = cap
@@ -375,6 +380,14 @@ private struct StaminaRefillCard: View {
                 ForgedDivider(railHeight: 7)
                     .frame(height: 14)
                     .padding(.horizontal, LayoutConstants.spaceLG)
+
+                if let regularCost {
+                    Text("Your first refill: \(cost) gems, not \(regularCost)")
+                        .font(DarkFantasyTheme.body)
+                        .foregroundStyle(DarkFantasyTheme.goldBright)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 trade
                 bar
