@@ -632,17 +632,24 @@ struct LayerCensus {
     }
 
     static func summary(of list: [LayerCensus]) -> [String: Any] {
-        ["layers": Spread(list.map { Double($0.layers) }).summary,
-         "aside": Spread(list.map { Double($0.aside) }).summary,
-         "aside_mp": Spread(list.map(\.asidePixels)).summary,
-         "drawn_mp": Spread(list.map(\.drawnPixels)).summary,
-         "why_mp": mean(list.map(\.why)), "large_mp": mean(list.map(\.large))]
+        var all: [String: Any] = [:]
+        all["layers"] = Spread(list.map { Double($0.layers) }).summary
+        all["aside"] = Spread(list.map { Double($0.aside) }).summary
+        all["aside_mp"] = Spread(list.map { $0.asidePixels }).summary
+        all["drawn_mp"] = Spread(list.map { $0.drawnPixels }).summary
+        all["why_mp"] = mean(list.map { $0.why })
+        all["large_mp"] = mean(list.map { $0.large })
+        return all
     }
 
     /// Of every name, over all the counts.
     private static func mean(_ list: [[String: Double]]) -> [String: Double] {
-        list.reduce(into: [:]) { sums, one in sums.merge(one, uniquingKeysWith: +) }
-            .mapValues { ($0 / Double(max(1, list.count)) * 100).rounded() / 100 }
+        var sums: [String: Double] = [:]
+        for one in list {
+            for (name, value) in one { sums[name, default: 0] += value }
+        }
+        let count = Double(max(1, list.count))
+        return sums.mapValues { ($0 / count * 100).rounded() / 100 }
     }
 }
 
