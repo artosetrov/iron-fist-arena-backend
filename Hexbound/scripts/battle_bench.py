@@ -96,10 +96,19 @@ def film() -> subprocess.Popen:
     """The camera, once it runs. When it began to, and what the app said when: `<name>-film.json`."""
     camera = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / f"{NAME}.mp4")],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    for line in camera.stdout:
-        if "Recording started" in line:
-            break
-    marks.append(["film", time.time()])
+    rolling = threading.Event()
+
+    def listen() -> None:
+        for line in camera.stdout:
+            print("camera:", line.rstrip(), flush=True)
+            if "Recording started" in line and not rolling.is_set():
+                marks.append(["film", time.time()])
+                rolling.set()
+
+    threading.Thread(target=listen, daemon=True).start()
+    if not rolling.wait(90):
+        print("the camera has not started in 90 s", flush=True)
+        marks.append(["film", time.time()])
     return camera
 
 
@@ -192,7 +201,10 @@ with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as 
 end.cancel()
 for camera in cameras:
     camera.send_signal(signal.SIGINT)
-    camera.wait(timeout=120)
+    try:
+        camera.wait(timeout=120)
+    except subprocess.TimeoutExpired:
+        camera.kill()
     (OUT / f"{NAME}-film.json").write_text(json.dumps(marks))
 for tool in listening:
     try:

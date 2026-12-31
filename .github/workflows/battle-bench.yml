@@ -8,7 +8,8 @@ name: Battle bench
 #
 # A push plays the heavy fights and listens to the main thread. `[bench: film wide soak]` in the
 # commit's message asks for these instead: a film of two fights before and after (is the look the
-# same?), other phones and a slow network, a hundred fights in a row.
+# same?), other phones and a slow network, a hundred fights in a row; `watch` is the quick one:
+# this commit alone, and who works in its longest frames.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +20,7 @@ on:
         description: heavy fights a run
         default: '3'
       what:
-        description: heavy, listen, film, wide, soak
+        description: heavy, listen, watch, film, wide, soak
         default: heavy listen film wide soak
   push:
     branches: ['perf/battle-*']
@@ -185,8 +186,20 @@ jobs:
           cat bench/*-xctrace.txt || true
           python3 battle_bench_report.py bench/*-counted.jsonl
 
+      - name: Who works in the longest frames, this commit alone
+        if: matrix.what == 'watch'
+        env:
+          BENCH_FIGHTS: 2
+          BENCH_CENSUS: 1
+          BENCH_STALLS: 1
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 battle_bench.py apps/after/Hexbound.app heavy.json bench after-watched || true
+          python3 battle_bench_report.py bench/after-watched.jsonl
+
       - name: The same two fights on film, before and after
         if: matrix.what == 'film'
+        timeout-minutes: 45
         env:
           BENCH_FILM: 1
           BENCH_FIGHTS: 2

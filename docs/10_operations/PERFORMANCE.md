@@ -56,6 +56,7 @@ Reading it:
 
 What it has shown (2026-12-31):
 - Setting `roughness` or `metallic` of a `PhysicallyBasedMaterial` goes over the whole shader, about a millisecond each. Keep the material and change only what changes.
+- A `Canvas` forgets a picture it has not drawn for some 50 ms and loads it onto the GPU anew, on the main thread. Drawn sixty times a second, nothing is loaded twice; at 24 a second, beside another canvas, thirty of fifty pictures are; at the bench's six frames a second all of them, always: that share of the bench's numbers a phone does not have. A picture out of the catalog is unpacked anew each time too: `DuelArt` keeps a fight's pictures unpacked.
 - A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
 - A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
 
