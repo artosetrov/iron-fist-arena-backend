@@ -48,6 +48,7 @@ import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBe
 import { knotEnemy, knotRefusal, loadFaceDoor } from '@/lib/game/face-door'
 import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
+import { track as trackAnalytics } from '@/lib/analytics'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
@@ -521,6 +522,10 @@ export async function POST(req: NextRequest) {
     const fightCost = isBeast ? STAMINA.DUNGEON_NORMAL : isLapBoss ? lapStamina : STAMINA.PVP_COST
     const preHasFree = !isRevenge && !isBeast && !isLapBoss && preFreeUsed < freePvpAllowance
     if (!skipStaminaGate && !preHasFree && preStamina.stamina < fightCost) {
+      trackAnalytics({
+        name: 'stamina_out', userId: user.id, characterId: attacker.id,
+        opponentType, stamina: preStamina.stamina, required: fightCost,
+      })
       return NextResponse.json(
         { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: fightCost },
         { status: 400 }

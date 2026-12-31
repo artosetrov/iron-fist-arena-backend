@@ -7,6 +7,7 @@ import { getStaminaConfig, getGemCostsConfig, getStaminaRefillDRConfig } from '@
 import { firstEverRefillCost, staminaRefillGemCost, staminaRefillQuote } from '@/lib/game/balance'
 import { currentDailyValue } from '@/lib/game/daily-counter'
 import { walletNote } from '@/lib/wallet-ledger'
+import { track as trackAnalytics } from '@/lib/analytics'
 
 /**
  * Whether the account has ever refilled, with any of its heroes. The wallet
@@ -49,6 +50,13 @@ export async function GET(req: NextRequest) {
     const used = currentDailyValue(hero.staminaRefillsToday, hero.staminaRefillsDate, new Date())
     const quote = staminaRefillQuote(gemCosts.STAMINA_REFILL, used, refills)
     const offer = firstEverRefillCost(gemCosts.STAMINA_REFILL_FIRST_EVER, quote.cost, used, refilledBefore)
+    const shown = offer ?? quote.cost
+    if (shown !== null) {
+      trackAnalytics({
+        name: 'offer_seen', userId: user.id, characterId,
+        offer: offer === null ? 'stamina_refill' : 'stamina_refill_first', price: shown, currency: 'gems', canPay: hero.user.gems >= shown,
+      })
+    }
     return NextResponse.json({
       cost: offer ?? quote.cost,
       // The usual price beside the first refill's; null when there is no offer.

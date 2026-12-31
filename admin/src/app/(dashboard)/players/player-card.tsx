@@ -79,6 +79,7 @@ export function PlayerCard({ player, fights, purchases, own, canGrant }: { playe
         {own && <p className="rounded-md bg-secondary px-3 py-2.5 text-parchment">Свой или тестовый аккаунт. В цифрах панели его нет. В игре он обычный игрок, только тестовые покупки работают у него всегда.</p>}
         <div className="flex flex-wrap gap-2">
           <button type="button" className="hx-btn hx-btn-gold" disabled={!hero || !canGrant} onClick={() => open('grant')}>Выдать награду</button>
+          <Link href={`/trail?id=${encodeURIComponent(player.id)}`} className="hx-btn">Лента</Link>
           {hero && <Link href={`/mail?to=${hero.id}&name=${encodeURIComponent(hero.characterName)}`} className="hx-btn">Написать</Link>}
           {canGrant && player.authProvider !== 'bot' && <button type="button" className="hx-btn" disabled={pending} onClick={mark}>{own ? 'Считать в статистике' : 'Не считать в статистике'}</button>}
           {player.isBanned
