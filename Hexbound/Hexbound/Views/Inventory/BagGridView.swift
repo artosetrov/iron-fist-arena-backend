@@ -276,7 +276,7 @@ struct BagGridView: View {
                 .aspectRatio(BagGridGeometry.aspect(cols: bag.cols, rows: 1), contentMode: .fit)
                 .overlay {
                     GeometryReader { geo in
-                        BagCells(cols: bag.cols, rows: 1, geometry: BagGridGeometry(width: geo.size.width, cols: bag.cols), dim: 0.3)
+                        BagCells(cols: bag.cols, rows: 1, geometry: BagGridGeometry(width: geo.size.width, cols: bag.cols), dim: 0.4)
                     }
                 }
                 .overlay {
@@ -306,7 +306,7 @@ struct BagCells: View {
     let cols: Int
     let rows: Int
     let geometry: BagGridGeometry
-    /// A row that is not the hero's yet is darker.
+    /// A row that is not the hero's yet is darker: how much of the leather's light is taken away.
     var dim: Double = 0
 
     var body: some View {
@@ -329,7 +329,9 @@ struct BagCells: View {
                 .resizable()
                 .interpolation(.medium)
                 .padding(geometry.cell * 0.035)
-                .brightness(-0.28 - dim)
+                // The leather is dark already (about a sixth of white): it is let
+                // through the groove's black, not darkened by an amount.
+                .opacity(0.78 - dim)
         }
         .frame(width: geometry.cell, height: geometry.cell)
     }
