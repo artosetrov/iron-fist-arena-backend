@@ -15,7 +15,7 @@ final class CombatViewModel {
     var currentTurnIndex = -1
     var totalTurns: Int
     var currentRound = 0
-    var turnLabel = "Preparing..."
+    var turnLabel = tr("Preparing...", "Готовимся...")
     var turnLabelColor: Color = DarkFantasyTheme.textSecondary
 
     // Current action display
@@ -100,10 +100,10 @@ final class CombatViewModel {
             // Update turn label — show attack vs defense context
             withAnimation(MotionConstants.snappy) {
                 if isPlayerAttacking {
-                    turnLabel = "YOUR ATTACK"
+                    turnLabel = tr("YOUR ATTACK", "ТВОЯ АТАКА")
                     turnLabelColor = DarkFantasyTheme.danger
                 } else {
-                    turnLabel = "YOUR DEFENSE"
+                    turnLabel = tr("YOUR DEFENSE", "ТВОЯ ЗАЩИТА")
                     turnLabelColor = DarkFantasyTheme.info
                 }
             }
@@ -283,9 +283,9 @@ final class CombatViewModel {
     private func spawnDamagePopup(turn: CombatLog, isPlayerAttacking: Bool) {
         let popup: DamagePopup
         if turn.isMiss {
-            popup = DamagePopup(text: "Missed!", color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
+            popup = DamagePopup(text: tr("Missed!", "Мимо!"), color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
         } else if turn.isDodge {
-            popup = DamagePopup(text: "Dodged!", color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
+            popup = DamagePopup(text: tr("Dodged!", "Уклон!"), color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
         } else {
             let text = turn.isCrit ? "\(turn.damage)!" : "\(turn.damage)"
             let dmgStyle = DamageTypeStyle(from: turn.damageType)
@@ -318,7 +318,7 @@ final class CombatViewModel {
 
     private func addLogEntry(_ turn: CombatLog, isPlayerAttacking: Bool) {
         let attackerName = isPlayerAttacking ? combatData.player.characterName : combatData.enemy.characterName
-        let zone = turn.targetZone?.capitalized ?? "Body"
+        let zone = turn.targetZone?.capitalized ?? tr("Body", "Грудь")
         let dmgStyle = DamageTypeStyle(from: turn.damageType)
         let actionVerb = turn.skillUsed ?? "attacks"
 
@@ -326,7 +326,7 @@ final class CombatViewModel {
         if turn.isDodge {
             entry = CombatLogEntry(
                 text: "\(attackerName) \(actionVerb) \(zone)",
-                result: "Dodged!",
+                result: tr("Dodged!", "Уклон!"),
                 resultColor: DarkFantasyTheme.textTertiary,
                 damageTypeLabel: nil,
                 damageTypeIcon: nil,
@@ -335,7 +335,7 @@ final class CombatViewModel {
         } else if turn.isMiss {
             entry = CombatLogEntry(
                 text: "\(attackerName) \(actionVerb) \(zone)",
-                result: "Missed!",
+                result: tr("Missed!", "Мимо!"),
                 resultColor: DarkFantasyTheme.textTertiary,
                 damageTypeLabel: nil,
                 damageTypeIcon: nil,
@@ -344,7 +344,7 @@ final class CombatViewModel {
         } else if turn.isBlocked {
             entry = CombatLogEntry(
                 text: "\(attackerName) \(actionVerb) \(zone)",
-                result: "Blocked! -\(turn.damage)",
+                result: tr("Blocked! -\(turn.damage)", "Блок! -\(turn.damage)"),
                 resultColor: DarkFantasyTheme.info,
                 damageTypeLabel: dmgStyle.label,
                 damageTypeIcon: dmgStyle.icon,
@@ -353,7 +353,7 @@ final class CombatViewModel {
         } else if turn.isCrit {
             entry = CombatLogEntry(
                 text: "\(attackerName) \(actionVerb) \(zone)",
-                result: "Critical! -\(turn.damage)",
+                result: tr("Critical! -\(turn.damage)", "Крит! -\(turn.damage)"),
                 resultColor: dmgStyle.color,
                 damageTypeLabel: dmgStyle.label,
                 damageTypeIcon: dmgStyle.icon,
@@ -473,7 +473,7 @@ final class CombatViewModel {
                 applyServerVerdict(resolve)
             } else {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-                    turnLabel = "RESOLVING..."
+                    turnLabel = tr("RESOLVING...", "СЧИТАЕМ...")
                     turnLabelColor = DarkFantasyTheme.textSecondary
                 }
                 Task { [weak self] in
@@ -514,7 +514,7 @@ final class CombatViewModel {
     private func applyServerVerdict(_ resolve: ResolveResult) {
         let serverIsWin = resolve.serverWinnerId == combatData.player.id
         withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-            turnLabel = serverIsWin ? "Victory!" : "Defeat"
+            turnLabel = serverIsWin ? tr("Victory!", "Победа!") : tr("Defeat", "Поражение")
             turnLabelColor = serverIsWin ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger
         }
     }
@@ -522,7 +522,7 @@ final class CombatViewModel {
     private func applyClientFallbackVerdict() {
         let isWin = combatData.result.isWin
         withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-            turnLabel = isWin ? "Victory!" : "Defeat"
+            turnLabel = isWin ? tr("Victory!", "Победа!") : tr("Defeat", "Поражение")
             turnLabelColor = isWin ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger
         }
     }
@@ -555,9 +555,9 @@ final class CombatViewModel {
             // Inform player when server verdict differs from client prediction
             if serverIsWin != clientIsWin {
                 let msg = serverIsWin
-                    ? "Server verified: you won!"
-                    : "Server verified: opponent won"
-                appState.showToast(msg, subtitle: "Battle result confirmed by server", type: .info)
+                    ? tr("Server verified: you won!", "Сервер подтвердил: победа твоя!")
+                    : tr("Server verified: opponent won", "Сервер подтвердил: победил соперник")
+                appState.showToast(msg, subtitle: tr("Battle result confirmed by server", "Итог боя подтверждён сервером"), type: .info)
             }
 
             let mergedResult = CombatResultInfo(
@@ -674,11 +674,11 @@ enum DamageTypeStyle {
 
     var label: String {
         switch self {
-        case .physical: "Physical"
-        case .magical:  "Magic"
-        case .poison:   "Poison"
-        case .trueDamage: "True"
-        case .unknown:  "Damage"
+        case .physical: tr("Physical", "Физический")
+        case .magical:  tr("Magic", "Магия")
+        case .poison:   tr("Poison", "Яд")
+        case .trueDamage: tr("True", "Чистый")
+        case .unknown:  tr("Damage", "Урон")
         }
     }
 

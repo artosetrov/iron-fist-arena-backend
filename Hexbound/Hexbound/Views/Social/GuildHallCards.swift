@@ -104,9 +104,9 @@ struct AllyHeroCard: View {
 
     private var statusText: String {
         switch friend.onlineStatus {
-        case .online: "Online"
-        case .away: "Away"
-        case .offline: friend.lastSeenText ?? "Offline"
+        case .online: tr("Online", "В игре")
+        case .away: tr("Away", "Отошёл")
+        case .offline: friend.lastSeenText ?? tr("Offline", "Не в игре")
         }
     }
 
@@ -205,8 +205,8 @@ struct GuildLetterRow: View {
         .rotationEffect(.degrees(tilt))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(unread > 0
-            ? "Unopened scroll from \(name), \(when): \(line)"
-            : "Scroll from \(name), \(when): \(line)")
+            ? tr("Unopened scroll from \(name), \(when): \(line)", "Непрочитанный свиток от \(name), \(when): \(line)")
+            : tr("Scroll from \(name), \(when): \(line)", "Свиток от \(name), \(when): \(line)"))
     }
 }
 

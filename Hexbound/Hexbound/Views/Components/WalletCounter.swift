@@ -21,9 +21,9 @@ struct HeroPurse: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceXS + LayoutConstants.space2XS) {
-            counter(.gold, gold, icon: "icon-gold", color: DarkFantasyTheme.textGold, name: "Gold")
+            counter(.gold, gold, icon: "icon-gold", color: DarkFantasyTheme.textGold, name: tr("Gold", "Золото"))
             if let gems {
-                counter(.gems, gems, icon: "icon-gems", color: DarkFantasyTheme.cyan, name: "Gems")
+                counter(.gems, gems, icon: "icon-gems", color: DarkFantasyTheme.cyan, name: tr("Gems", "Камни"))
             }
             if let staminaOf {
                 let counter = MedallionCounter.stamina(of: staminaOf)
@@ -183,7 +183,7 @@ struct MedallionCounter: View {
             icon: "icon-stamina",
             text: "\(hero.currentStamina)",
             color: isLow ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.stamina,
-            label: "Stamina \(hero.currentStamina) of \(hero.maxStamina)" + (isLow ? ", running out" : ""),
+            label: tr("Stamina \(hero.currentStamina) of \(hero.maxStamina)", "Выносливость \(hero.currentStamina) из \(hero.maxStamina)") + (isLow ? tr(", running out", ", на исходе") : ""),
             isLow: isLow
         )
     }

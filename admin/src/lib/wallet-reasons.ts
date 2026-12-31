@@ -52,6 +52,8 @@ export const WALLET_REASON_RU: Record<string, string> = {
   repair: 'Ремонт',
   upgrade: 'Заточка',
   upgrade_protection: 'Защита заточки',
+  upgrade_move: 'Перенос заточки',
+  fight_skip: 'Пропуск боя',
   inventory_slots: 'Места в сумке',
   stash_chest: 'Сундук в таверне',
   focus_potion: 'Зелье Фокуса в бою',

@@ -73,13 +73,14 @@ final class MessageService {
 
     // MARK: - Get Thread (Messages with specific character)
 
-    /// Fetches all messages in a conversation thread with another character.
-    /// Automatically marks all received messages from that character as read.
+    /// Fetches a conversation thread with another character: the letters and the
+    /// fights the two had. Automatically marks all received messages from that
+    /// character as read.
     /// - Parameters:
     ///   - characterId: The current character ID
     ///   - withCharacterId: The other character's ID
-    /// - Returns: Array of DirectMessageItem objects (chronologically ordered)
-    func getThread(characterId: String, withCharacterId: String) async throws -> [DirectMessageItem] {
+    /// - Returns: The letters and the fights, each chronologically ordered
+    func getThread(characterId: String, withCharacterId: String) async throws -> MessagesResponse {
         do {
             let response: MessagesResponse = try await APIClient.shared.get(
                 APIEndpoints.socialMessages,
@@ -88,7 +89,7 @@ final class MessageService {
                     "with": withCharacterId
                 ]
             )
-            return response.messages
+            return response
         } catch {
             #if DEBUG
             print("[MessageService] getThread error: \(error)")

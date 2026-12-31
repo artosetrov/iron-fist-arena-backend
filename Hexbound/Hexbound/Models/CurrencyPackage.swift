@@ -73,10 +73,10 @@ struct PackageReward: Identifiable, Hashable {
 
     var noun: String {
         switch kind {
-        case .gold: "Gold"
-        case .gems: quantity == 1 ? "Gem" : "Gems"
-        case .protectionScroll: quantity == 1 ? "Protection Scroll" : "Protection Scrolls"
-        case .legendaryShard: quantity == 1 ? "Legendary Shard" : "Legendary Shards"
+        case .gold: tr("Gold", "Золото")
+        case .gems: quantity == 1 ? tr("Gem", "Камень") : tr("Gems", "Камни")
+        case .protectionScroll: quantity == 1 ? tr("Protection Scroll", "Свиток защиты") : tr("Protection Scrolls", "Свитки защиты")
+        case .legendaryShard: quantity == 1 ? tr("Legendary Shard", "Легендарный осколок") : tr("Legendary Shards", "Легендарные осколки")
         }
     }
 

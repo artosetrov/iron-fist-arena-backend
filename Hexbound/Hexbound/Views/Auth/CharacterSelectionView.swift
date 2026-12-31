@@ -111,27 +111,27 @@ struct CharacterSelectionView: View {
                 }
             }
             .forgedDialog(
-                "Leave the Gate?",
+                tr("Leave the Gate?", "Уйти от ворот?"),
                 isPresented: $showExitConfirm,
                 medal: .key,
                 message: appState.isGuest
-                    ? "Back to the title screen. Your guest heroes stay on this device: press PLAY to return to them."
-                    : "Back to the title screen. You will need to sign in again to return to your heroes.",
+                    ? tr("Back to the title screen. Your guest heroes stay on this device: press PLAY to return to them.", "Вернёшься на заставку. Гостевые герои остаются на этом устройстве: нажми «ИГРАТЬ», чтобы вернуться к ним.")
+                    : tr("Back to the title screen. You will need to sign in again to return to your heroes.", "Вернёшься на заставку. Чтобы попасть к своим героям, придётся войти заново."),
                 actions: [
-                    ForgedDialogAction(title: "Leave") { appState.logout() },
-                    .cancel("Stay"),
+                    ForgedDialogAction(title: tr("Leave", "Уйти")) { appState.logout() },
+                    .cancel(tr("Stay", "Остаться")),
                 ]
             )
             .forgedDialog(
-                "Delete Hero?",
+                tr("Delete Hero?", "Удалить героя?"),
                 isPresented: Binding(
                     get: { heroToDelete != nil },
                     set: { if !$0 { heroToDelete = nil } }
                 ),
                 medal: .skull,
-                message: heroToDelete.map { "\"\($0.characterName)\" will be permanently deleted. This cannot be undone." },
+                message: heroToDelete.map { tr("\"\($0.characterName)\" will be permanently deleted. This cannot be undone.", "Герой «\($0.characterName)» будет удалён навсегда. Вернуть его нельзя.") },
                 actions: [
-                    ForgedDialogAction(title: "Delete Forever", role: .destructive) {
+                    ForgedDialogAction(title: tr("Delete Forever", "Удалить навсегда"), role: .destructive) {
                         guard let hero = heroToDelete else { return }
                         heroToDelete = nil
                         Task {
@@ -139,7 +139,7 @@ struct CharacterSelectionView: View {
                             if success {
                                 deckPosition = vm.selectedCharacterId
                             } else {
-                                appState.showToast("Failed to delete hero", type: .error)
+                                appState.showToast(tr("Failed to delete hero", "Героя удалить не удалось"), type: .error)
                             }
                         }
                     },
@@ -364,7 +364,7 @@ struct CharacterSelectionView: View {
                     .offset(y: entering ? 40 : 0)
                     .overlay {
                         if gateWaits {
-                            HeroNameRibbon(text: "Raising the gate", width: Self.captionWidth)
+                            HeroNameRibbon(text: tr("Raising the gate", "Поднимаю ворота"), width: Self.captionWidth)
                                 .transition(.opacity)
                         }
                     }
@@ -407,7 +407,7 @@ struct CharacterSelectionView: View {
                 .frame(maxWidth: 370)
                 .overlay(alignment: .top) {
                     GeometryReader { geo in
-                        DescentInkedTitle(text: "The Gate Awaits", font: DarkFantasyTheme.gateTitle)
+                        DescentInkedTitle(text: tr("The Gate Awaits", "Ворота ждут"), font: DarkFantasyTheme.gateTitle)
                             // Inside the plaque face: 22–78% of the width, centred at 47% of the height.
                             .frame(width: geo.size.width * 0.56)
                             .position(x: geo.size.width / 2, y: geo.size.height * 0.47)
@@ -419,7 +419,7 @@ struct CharacterSelectionView: View {
             // The caption hangs under the crest on the painted iron ribbon, the one a
             // hero's name sits on (2026-12-26, Art: the plain line "looks like a system one").
             HeroNameRibbon(
-                text: isForgeCardSelected ? "Another race, another class." : "Swipe to choose who walks through",
+                text: isForgeCardSelected ? tr("Another race, another class.", "Другая раса, другой класс.") : tr("Swipe to choose who walks through", "Листай и выбирай, кто пройдёт в ворота"),
                 width: Self.captionWidth
             )
             .padding(.top, -Self.captionTuck)
@@ -518,7 +518,7 @@ struct CharacterSelectionView: View {
                     Button(role: .destructive) {
                         heroToDelete = hero
                     } label: {
-                        Label { Text("Delete hero") } icon: { GameIcon.menuIcon("icon-trash") }
+                        Label { Text(tr("Delete hero", "Удалить героя")) } icon: { GameIcon.menuIcon("icon-trash") }
                     }
                 } label: {
                     GameGlyph("ellipsis")
@@ -550,9 +550,9 @@ struct CharacterSelectionView: View {
     }
 
     private var ctaTitle: String {
-        if isForgeCardSelected { return "FORGE A HERO" }
-        if let hero = vm.selectedCharacter { return "ENTER AS \(hero.characterName.uppercased())" }
-        return "SELECT A HERO"
+        if isForgeCardSelected { return tr("FORGE A HERO", "ВЫКОВАТЬ ГЕРОЯ") }
+        if let hero = vm.selectedCharacter { return tr("ENTER AS \(hero.characterName.uppercased())", "ВОЙТИ: \(hero.characterName.uppercased())") }
+        return tr("SELECT A HERO", "ВЫБЕРИ ГЕРОЯ")
     }
 
     private func openForge() {
@@ -831,7 +831,7 @@ struct CharacterSelectionView: View {
                 .frame(width: 260, height: 340)
                 .onTapGesture { appState.authPath.append(AppRoute.onboarding) }
 
-            Text("The gate waits for its first hero.")
+            Text(tr("The gate waits for its first hero.", "Ворота ждут первого героя."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -841,7 +841,7 @@ struct CharacterSelectionView: View {
                 SFXManager.shared.play(.uiConfirm)
                 appState.authPath.append(AppRoute.onboarding)
             } label: {
-                Text("Forge Your Hero")
+                Text(tr("Forge Your Hero", "Выкуй героя"))
                     .tracking(1)
                     .frame(maxWidth: 260)
                     .frame(height: 52)
@@ -864,7 +864,7 @@ struct CharacterSelectionView: View {
             HexPulseLoader(.compact)
                 .tint(DarkFantasyTheme.gold)
                 .scaleEffect(1.2)
-            Text("Summoning your heroes...")
+            Text(tr("Summoning your heroes...", "Созываю твоих героев..."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()
@@ -876,9 +876,9 @@ struct CharacterSelectionView: View {
     private func errorState(_ message: String) -> some View {
         ErrorStateView(
             assetIcon: "rush-ui-combat-skull",
-            title: "Failed to Load Heroes",
+            title: tr("Failed to Load Heroes", "Герои не загрузились"),
             message: message,
-            retryLabel: "RETRY",
+            retryLabel: tr("RETRY", "ЕЩЁ РАЗ"),
             retryAction: {
                 Task {
                     await vm.loadCharacters(appState: appState)
@@ -974,7 +974,7 @@ struct GateHeroCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     ForgedTag(
-                        text: isNewHero ? "New to the Arena" : "\(character.pvpRating) Arena",
+                        text: isNewHero ? tr("New to the Arena", "Новичок арены") : tr("\(character.pvpRating) Arena", "Арена: \(character.pvpRating)"),
                         icon: "icon-pvp-rating",
                         ink: DarkFantasyTheme.goldBright,
                         height: 26
@@ -1024,7 +1024,7 @@ struct GateHeroCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(character.characterName), level \(character.level) \(character.origin.displayName) \(character.characterClass.displayName), \(tier.name) card. \(status.text)"
+            tr("\(character.characterName), level \(character.level) \(character.origin.displayName) \(character.characterClass.displayName), \(tier.name) card. \(status.text)", "\(character.characterName), уровень \(character.level), \(character.origin.displayName) \(character.characterClass.displayName), карта «\(tier.name)». \(status.text)")
         )
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -1055,13 +1055,13 @@ struct GateHeroCard: View {
     private var status: (text: String, color: Color) {
         let points = (character.statPoints ?? 0)
         if points > 0 {
-            return ("\(points) stat point\(points == 1 ? "" : "s") to spend", DarkFantasyTheme.goldBright)
+            return (tr("\(points) stat point\(points == 1 ? "" : "s") to spend", "Очков характеристик: \(points)"), DarkFantasyTheme.goldBright)
         }
-        let age = character.ageFormatted.isEmpty ? "" : " · hero for \(character.ageFormatted)"
+        let age = character.ageFormatted.isEmpty ? "" : tr(" · hero for \(character.ageFormatted)", " · в игре: \(character.ageFormatted)")
         if character.currentStamina >= character.maxStamina {
-            return ("Stamina full\(age)", DarkFantasyTheme.success)
+            return (tr("Stamina full\(age)", "Выносливость полная\(age)"), DarkFantasyTheme.success)
         }
-        return ("Stamina \(character.currentStamina)/\(character.maxStamina)\(age)", DarkFantasyTheme.textSecondary)
+        return (tr("Stamina \(character.currentStamina)/\(character.maxStamina)\(age)", "Выносливость \(character.currentStamina)/\(character.maxStamina)\(age)"), DarkFantasyTheme.textSecondary)
     }
 }
 
@@ -1087,11 +1087,11 @@ enum HeroCardTier: Int {
 
     var name: String {
         switch self {
-        case .iron: "Iron"
-        case .bronze: "Bronze"
-        case .silver: "Silver"
-        case .gold: "Gold"
-        case .mythic: "Mythic"
+        case .iron: tr("Iron", "Железо")
+        case .bronze: tr("Bronze", "Бронза")
+        case .silver: tr("Silver", "Серебро")
+        case .gold: tr("Gold", "Золото")
+        case .mythic: tr("Mythic", "Миф")
         }
     }
 
@@ -1243,7 +1243,7 @@ struct GateForgeCard: View {
         VStack(spacing: LayoutConstants.space2XS) {
             // Two short lines: one line ran to "FORGE A NE…" on the deck's
             // card, and "Same gold…" under it (QA 2026-12-21).
-            Text("Forge a\nNew Hero")
+            Text(tr("Forge a\nNew Hero", "Выковать\nнового героя"))
                 .font(DarkFantasyTheme.cardTitle)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -1251,7 +1251,7 @@ struct GateForgeCard: View {
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-            Text("Same gold & gems")
+            Text(tr("Same gold & gems", "Золото и камни общие"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .lineLimit(1)

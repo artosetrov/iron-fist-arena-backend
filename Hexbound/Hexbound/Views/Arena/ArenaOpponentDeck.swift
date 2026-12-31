@@ -82,9 +82,9 @@ enum OpponentDifficulty {
     /// is for VoiceOver.
     var label: String {
         switch self {
-        case .easy: "Favored"
-        case .medium: "Even"
-        case .hard: "Risky"
+        case .easy: tr("Favored", "Лёгкий")
+        case .medium: tr("Even", "Равный")
+        case .hard: tr("Risky", "Опасный")
         }
     }
 
@@ -140,7 +140,7 @@ struct ArenaOpponentDeck: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
                         .accessibilityActions {
-                            if opponent.eye != nil { Button("What the eye means") { appState.openEyePage() } }
+                            if opponent.eye != nil { Button(tr("What the eye means", "Что значит глаз")) { appState.openEyePage() } }
                         }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
@@ -208,7 +208,7 @@ struct ArenaDeckPager: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMD) {
-            arrow("chevron.left", label: "Previous opponent", step: -1)
+            arrow("chevron.left", label: tr("Previous opponent", "Предыдущий соперник"), step: -1)
                 .disabled(index == 0)
 
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -222,7 +222,7 @@ struct ArenaDeckPager: View {
             .accessibilityElement()
             .accessibilityLabel("Opponent \(index + 1) of \(opponents.count)")
 
-            arrow("chevron.right", label: "Next opponent", step: 1)
+            arrow("chevron.right", label: tr("Next opponent", "Следующий соперник"), step: 1)
                 .disabled(index >= opponents.count - 1)
         }
     }
@@ -342,7 +342,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            tr("\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating).", "\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), уровень \(opponent.level), \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label) бой, шанс победы \(winChance) процентов. Рейтинг \(opponent.pvpRating).")
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -376,11 +376,11 @@ struct ArenaVersusPanel: View {
 
     private var rows: [VersusRow] {
         [
-            VersusRow(label: "Attack", icon: "icon-sword",
+            VersusRow(label: tr("Attack", "Атака"), icon: "icon-sword",
                       mine: opponent.odds?.yourAttack ?? character.attackPower,
                       theirs: opponent.odds?.attack ?? opponent.attackPower),
-            VersusRow(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
-            VersusRow(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
+            VersusRow(label: tr("Defense", "Защита"), icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
+            VersusRow(label: tr("HP", "Здоровье"), icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
         ]
     }
 
@@ -435,9 +435,9 @@ struct ArenaVersusPanel: View {
     private var verdict: String {
         let ahead = rows.filter { $0.mine > $0.theirs }.count
         switch ahead {
-        case 3: return "You lead in all three. \(difficulty.label) fight."
-        case 0: return "\(opponent.characterName) leads in all three. \(difficulty.label) fight."
-        default: return "You lead in \(ahead) of 3. \(difficulty.label) fight."
+        case 3: return tr("You lead in all three. \(difficulty.label) fight.", "Ты сильнее по всем трём. \(difficulty.label) бой.")
+        case 0: return tr("\(opponent.characterName) leads in all three. \(difficulty.label) fight.", "\(opponent.characterName) сильнее по всем трём. \(difficulty.label) бой.")
+        default: return tr("You lead in \(ahead) of 3. \(difficulty.label) fight.", "Ты сильнее в \(ahead) из 3. \(difficulty.label) бой.")
         }
     }
 
@@ -451,7 +451,7 @@ struct ArenaVersusPanel: View {
                  alignment: .leading)
             VStack(spacing: LayoutConstants.space2XS) {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: 64)
-                Text("To Win")
+                Text(tr("To Win", "Шанс победы"))
                     .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(0.5)
                     .foregroundStyle(difficulty.color)
@@ -493,7 +493,7 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text("Lv \(level) · \(rating.formatted()) · \(winRate)%")
+            Text(tr("Lv \(level) · \(rating.formatted()) · \(winRate)%", "Ур \(level) · \(rating.formatted()) · \(winRate)%"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .lineLimit(1)

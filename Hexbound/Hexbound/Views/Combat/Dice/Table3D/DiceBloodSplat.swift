@@ -35,9 +35,10 @@ enum DiceBloodSplat {
     private static let dropSeeds: [UInt32] = [2452, 3065, 3678, 4291, 4904, 5517, 6130, 6743]
     private static var made: [UInt32: Art] = [:]
 
-    /// Big splats for the landing under the portrait, small ones for drops.
-    static var big: [Art] { bigSeeds.compactMap { art(seed: $0, big: true) } }
-    static var drops: [Art] { dropSeeds.compactMap { art(seed: $0, big: false) } }
+    /// Any of the big splats for the landing under the portrait, or of the small ones for a drop.
+    static func any(big: Bool) -> Art? {
+        (big ? bigSeeds : dropSeeds).randomElement().flatMap { art(seed: $0, big: big) }
+    }
 
     /// One stain; painted on the spot if `prewarm` hasn't come to it yet.
     private static func art(seed: UInt32, big: Bool) -> Art? {
@@ -52,8 +53,10 @@ enum DiceBloodSplat {
     /// fourteen on the main thread held the table back ~130 ms (2026-12-23).
     static func prewarm() async {
         for (seed, big) in bigSeeds.map({ ($0, true) }) + dropSeeds.map({ ($0, false) }) where made[seed] == nil {
-            let painted = await Task.detached(priority: .userInitiated) { pictures(seed: seed, big: big) }.value
-            if made[seed] == nil, let painted, let art = upload(painted) { made[seed] = art }
+            guard let painted = await Task.detached(priority: .userInitiated, operation: { pictures(seed: seed, big: big) }).value,
+                  let color = await TextureResource.made(from: painted.color, .color),
+                  let mask = await TextureResource.made(from: painted.mask, .raw), made[seed] == nil else { continue }
+            made[seed] = Art(material: DiceMaterials.stain(color, mask: mask))
             try? await Task.sleep(for: .milliseconds(16))
         }
     }
@@ -171,14 +174,6 @@ enum DiceBloodSplat {
         guard let color = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
               let mask = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
-        var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: .white, texture: .init(color))
-        material.roughness = .init(floatLiteral: 0.3)
-        material.metallic = .init(floatLiteral: 0)
-        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
-        // Cut the empty texels out: see-through alone still lets the highlight and
-        // the room's reflection light the whole plane (the pale squares).
-        material.opacityThreshold = 0.5
-        return Art(material: material)
+        return Art(material: DiceMaterials.stain(color, mask: mask))
     }
 }

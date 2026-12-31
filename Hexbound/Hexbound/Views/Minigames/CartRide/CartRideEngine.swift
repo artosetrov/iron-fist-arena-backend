@@ -145,13 +145,13 @@ enum CartHint: Hashable {
 
     var line: String {
         switch self {
-        case .start: return "Tap the Gold"
-        case .balance: return "Left Loads Left. Keep It Level"
-        case .keg: return "Kegs: Hands Off"
-        case .boulder: return "Smash the Boulder!"
-        case .bat: return "Swat the Thief!"
-        case .wall: return "A Secret Wall! Break It!"
-        case .bend: return "Bends Throw the Load Outwards"
+        case .start: return tr("Tap the Gold", "Жми на золото")
+        case .balance: return tr("Left Loads Left. Keep It Level", "Левое грузит влево. Держи ровно")
+        case .keg: return tr("Kegs: Hands Off", "Бочки: руки прочь")
+        case .boulder: return tr("Smash the Boulder!", "Разбей валун!")
+        case .bat: return tr("Swat the Thief!", "Сбей вора!")
+        case .wall: return tr("A Secret Wall! Break It!", "Тайная стена! Ломай!")
+        case .bend: return tr("Bends Throw the Load Outwards", "На повороте груз несёт наружу")
         }
     }
 }

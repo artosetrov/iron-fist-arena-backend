@@ -87,7 +87,7 @@ struct ForgedPlate: View {
         let square = squareName
         Canvas { context, size in
             if let square, size.width < size.height * 1.45 {
-                context.draw(context.resolve(Image(square)), in: CGRect(origin: .zero, size: size))
+                context.draw(context.resolve(DuelArt.image(square)), in: CGRect(origin: .zero, size: size))
                 return
             }
             ForgedThreePart.draw(
@@ -110,6 +110,9 @@ enum ForgedThreePart {
     ///   - cap: width of a cap's sprite ÷ height (its inner part is an alpha fade).
     ///   - solid: the solid part of a cap ÷ height — the tile runs between the two.
     ///   - tile: width of one tile ÷ height.
+    ///
+    /// A fight keeps its plates unpacked; everywhere else `DuelArt` hands out the catalog's own.
+    @MainActor
     static func draw(stem: String, cap: CGFloat, solid: CGFloat, tile: CGFloat,
                      in context: inout GraphicsContext, size: CGSize) {
         let width = size.width
@@ -123,7 +126,7 @@ enum ForgedThreePart {
 
         let run = width - 2 * solidWidth
         if run > 0 {
-            let middle = context.resolve(Image("\(stem)-m"))
+            let middle = context.resolve(DuelArt.image("\(stem)-m"))
             var layer = context
             layer.clip(to: Path(CGRect(x: solidWidth, y: 0, width: run, height: height)))
             var x = solidWidth
@@ -134,8 +137,8 @@ enum ForgedThreePart {
                 x += tileWidth
             }
         }
-        context.draw(context.resolve(Image("\(stem)-l")), in: CGRect(x: 0, y: 0, width: capWidth, height: height))
-        context.draw(context.resolve(Image("\(stem)-r")), in: CGRect(x: width - capWidth, y: 0, width: capWidth, height: height))
+        context.draw(context.resolve(DuelArt.image("\(stem)-l")), in: CGRect(x: 0, y: 0, width: capWidth, height: height))
+        context.draw(context.resolve(DuelArt.image("\(stem)-r")), in: CGRect(x: width - capWidth, y: 0, width: capWidth, height: height))
     }
 
     /// A strip that repeats along its length, scaled to the rect's height.
@@ -193,7 +196,8 @@ struct ForgedPanel: View {
 
     var body: some View {
         let corner = small ? ForgedKitMetrics.panelCornerSmall : ForgedKitMetrics.panelCorner
-        Image(decorative: small ? "fk-panel-sm" : "fk-panel")
+        // Its rails repeat, so it is painted like a canvas: a fight keeps it unpacked.
+        DuelArt.image(small ? "fk-panel-sm" : "fk-panel")
             .resizable(
                 capInsets: EdgeInsets(top: corner, leading: corner, bottom: corner, trailing: corner),
                 resizingMode: .tile
@@ -310,17 +314,17 @@ enum RivalEye {
 
     var meaning: String {
         switch self {
-        case .drowned: "The blood does the fighting. Not a living player."
-        case .open: "There is white in the eye. A living player, here now."
-        case .shut: "The eye is shut. A living player, away for now."
+        case .drowned: tr("The blood does the fighting. Not a living player.", "Дерётся кровь. Не живой игрок.")
+        case .open: tr("There is white in the eye. A living player, here now.", "В глазу виден белок. Живой игрок, сейчас здесь.")
+        case .shut: tr("The eye is shut. A living player, away for now.", "Глаз закрыт. Живой игрок, сейчас не в игре.")
         }
     }
 
     var spokenName: String {
         switch self {
-        case .drowned: "Bot"
-        case .open: "Living player, online"
-        case .shut: "Living player, offline"
+        case .drowned: tr("Bot", "Бот")
+        case .open: tr("Living player, online", "Живой игрок, в игре")
+        case .shut: tr("Living player, offline", "Живой игрок, не в игре")
         }
     }
 
@@ -425,7 +429,7 @@ private struct RivalEyeOverRow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
-                if hasEye { Button("What the eye means") { appState.openEyePage() } }
+                if hasEye { Button(tr("What the eye means", "Что значит глаз")) { appState.openEyePage() } }
             }
             .overlayPreferenceValue(RivalEyeSpot.self) { spot in
                 GeometryReader { geo in

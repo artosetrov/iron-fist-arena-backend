@@ -113,6 +113,13 @@ extension ItemImageView {
     static func prewarm(keys: [String?]) {
         ItemTrimCache.prewarm(keys: keys.compactMap { $0 })
     }
+
+    /// Trims and unpacks one picture off the main thread, for an item that comes on with a blow: the
+    /// first frame that shows it has nothing left to do.
+    static func unpack(_ key: String?) async {
+        guard let key, let image = AssetManager.shared.image(forKey: key) else { return }
+        await Task.detached(priority: .userInitiated) { image.unpackTrimmed(key: key) }.value
+    }
 }
 
 private var alphaTrimmedAssocKey: UInt8 = 0
@@ -169,6 +176,12 @@ extension UIImage {
         )
         objc_setAssociatedObject(self, &alphaTrimmedAssocKey, result, .OBJC_ASSOCIATION_RETAIN)
         return result
+    }
+
+    /// Puts the unpacked picture where `alphaTrimmed` looks for the trimmed one.
+    fileprivate func unpackTrimmed(key: String) {
+        guard let ready = alphaTrimmed(key: key).unpacked() else { return }
+        objc_setAssociatedObject(self, &alphaTrimmedAssocKey, ready, .OBJC_ASSOCIATION_RETAIN)
     }
 
     /// Opaque bounding box of `cgImage` as a 0…1 rect (top-left origin,

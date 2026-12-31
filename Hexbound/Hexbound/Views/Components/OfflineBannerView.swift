@@ -9,13 +9,13 @@ struct OfflineBannerView: View {
     var body: some View {
         if !NetworkMonitor.shared.isConnected {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("No Connection")
+                Text(tr("No Connection", "Нет связи"))
                     .font(DarkFantasyTheme.heraldTitle)
                     .foregroundStyle(ForgedPlateFamily.crimson.ink)
 
                 Spacer(minLength: LayoutConstants.spaceXS)
 
-                Text("Some features may not work")
+                Text(tr("Some features may not work", "Часть игры может не работать"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(ForgedPlateFamily.crimson.ink)
             }

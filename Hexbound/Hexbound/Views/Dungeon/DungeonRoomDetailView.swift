@@ -106,7 +106,7 @@ struct DungeonRoomDetailView: View {
                         BossAwakeningOverlay(
                             boss: boss,
                             dungeonId: vm.dungeon?.id,
-                            dungeonName: vm.dungeon?.name ?? "Dungeon",
+                            dungeonName: vm.dungeon?.name ?? tr("Dungeon", "Подземелье"),
                             energyCost: vm.fightCost > 0 ? vm.fightCost : nil,
                             onFight: {
                                 opensDossierAfterAwakening = false
@@ -160,7 +160,7 @@ struct DungeonRoomDetailView: View {
                         HexPulseLoader(.compact)
                             .tint(DarkFantasyTheme.gold)
                             .scaleEffect(1.4)
-                        Text("Preparing for battle...")
+                        Text(tr("Preparing for battle...", "Готовим бой..."))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
@@ -296,8 +296,8 @@ struct DungeonRoomDetailView: View {
             }
 
             ForgedTag(text: vm.isDungeonComplete
-                      ? "ALL \(total) CLEARED"
-                      : "STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)",
+                      ? tr("ALL \(total) CLEARED", "ВСЕ \(total) ПРОЙДЕНЫ")
+                      : tr("STAGE \(min(vm.defeatedCount + 1, total)) OF \(total)", "ЭТАП \(min(vm.defeatedCount + 1, total)) ИЗ \(total)"),
                       ink: vm.isDungeonComplete ? DarkFantasyTheme.textStatusGood : DarkFantasyTheme.gold)
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -386,17 +386,17 @@ struct DungeonRoomDetailView: View {
         switch state {
         case .current:
             return boss.hookLine.isEmpty
-                ? "Lv \(boss.level) · \(boss.hp) HP"
+                ? tr("Lv \(boss.level) · \(boss.hp) HP", "Ур \(boss.level) · \(boss.hp) ХП")
                 : "\u{201C}\(boss.hookLine)\u{201D}"
         case .defeated:
-            return "Defeated · Lv \(boss.level)"
+            return tr("Defeated · Lv \(boss.level)", "Побеждён · Ур \(boss.level)")
         case .locked:
             if let previous = vm.dungeon?.bosses[safe: index - 1] {
                 return vm.bossState(at: index - 1) == .locked
-                    ? "Stage \(index + 1) · Locked"
-                    : "Beat \(previous.name) to reveal"
+                    ? tr("Stage \(index + 1) · Locked", "Этап \(index + 1) · Закрыт")
+                    : tr("Beat \(previous.name) to reveal", "Побей босса \(previous.name.tr), и откроется")
             }
-            return "Stage \(index + 1) · Locked"
+            return tr("Stage \(index + 1) · Locked", "Этап \(index + 1) · Закрыт")
         }
     }
 
@@ -412,7 +412,7 @@ struct DungeonRoomDetailView: View {
                     .background(Image("hero-level-seal").resizable().scaledToFit())
                     .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 3, y: 2)
                     .accessibilityLabel(Text("Level \(boss.level)"))
-                Text(boss.isRealBoss ? "BOSS" : "SPARRING")
+                Text(boss.isRealBoss ? tr("BOSS", "БОСС") : tr("SPARRING", "СПАРРИНГ"))
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(2)
                     .foregroundStyle(ForgedPlateFamily.crimson.ink)
@@ -423,9 +423,9 @@ struct DungeonRoomDetailView: View {
                     .fixedSize()
             }
         case .defeated:
-            ForgedTag(text: "Defeated", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
+            ForgedTag(text: tr("Defeated", "Побеждён"), icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
         case .locked:
-            ForgedTag(text: "Locked", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
+            ForgedTag(text: tr("Locked", "Закрыто"), icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
@@ -436,7 +436,7 @@ struct DungeonRoomDetailView: View {
         let drops = Array(boss.loot.prefix(1)) + [boss.trophies.first ?? boss.randomGear].compactMap { $0 }
 
         return HStack(spacing: LayoutConstants.spaceSM) {
-            ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
+            ForgedTag(text: tr("\(boss.hp) HP", "\(boss.hp) ХП"), ink: DarkFantasyTheme.diceSheetHitText, height: 30)
                 .accessibilityLabel(Text("\(boss.hp) HP"))
             ForEach(drops) { loot in
                 ForgedTag(text: loot.chanceText ?? loot.detail,
@@ -460,7 +460,7 @@ struct DungeonRoomDetailView: View {
                     startFight(vm: vm, boss: boss)
                 } label: {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Text(boss.isRealBoss ? "FIGHT BOSS" : "FIGHT")
+                        Text(boss.isRealBoss ? tr("FIGHT BOSS", "БИТЬ БОССА") : tr("FIGHT", "В БОЙ"))
                         // Inside a run of the first lap the next fight is free,
                         // so the cost only shows when due.
                         if cost > 0 {
@@ -478,8 +478,8 @@ struct DungeonRoomDetailView: View {
                 .buttonStyle(.primary)
                 .disabled(vm.isFighting || introBoss != nil)
                 .accessibilityLabel(Text(cost == 0
-                                         ? "Fight \(boss.name)"
-                                         : "Fight \(boss.name), costs \(cost) stamina"))
+                                         ? tr("Fight \(boss.name)", "В бой: \(boss.name.tr)")
+                                         : tr("Fight \(boss.name), costs \(cost) stamina", "В бой: \(boss.name.tr), стоит \(cost) выносливости")))
 
                 Button {
                     openDossier(of: boss, vm: vm)
@@ -497,7 +497,7 @@ struct DungeonRoomDetailView: View {
             Button {
                 openDossier(of: boss, vm: vm)
             } label: {
-                Text("Open Dossier")
+                Text(tr("Open Dossier", "Открыть досье"))
             }
             .buttonStyle(.secondary)
         case .locked:
@@ -528,11 +528,11 @@ struct DungeonRoomDetailView: View {
                 }
                 .frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("NEXT · STAGE \(nextIndex + 1)")
+                    Text(tr("NEXT · STAGE \(nextIndex + 1)", "ДАЛЬШЕ · ЭТАП \(nextIndex + 1)"))
                         .font(DarkFantasyTheme.diceRibbon)
                         .tracking(1.5)
                         .foregroundStyle(DarkFantasyTheme.gold)
-                    Text("Beat \(current.name) to break its seal")
+                    Text(tr("Beat \(current.name) to break its seal", "Побей босса \(current.name.tr), и печать сломается"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
@@ -580,8 +580,8 @@ struct DungeonRoomDetailView: View {
     }
 
     private func introStageLabel(for boss: BossInfo) -> String {
-        let name = vm?.dungeon?.name.uppercased() ?? "DUNGEON"
-        return "\(name) · STAGE \(boss.id)"
+        let name = vm?.dungeon?.name.uppercased() ?? tr("DUNGEON", "ПОДЗЕМЕЛЬЕ")
+        return tr("\(name) · STAGE \(boss.id)", "\(name) · ЭТАП \(boss.id)")
     }
 
     // MARK: - Potion Usage
@@ -593,11 +593,11 @@ struct DungeonRoomDetailView: View {
             _ = await InventoryService(appState: appState).loadInventory()
         }
         guard var items = appState.cachedInventory else {
-            appState.showToast("Couldn't open your bag", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Couldn't open your bag", "Сумка не открылась"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
             return
         }
         guard let potion = items.first(where: { $0.consumableType?.contains("stamina_potion") == true }) else {
-            appState.showToast("No stamina potions available", type: .error)
+            appState.showToast(tr("No stamina potions available", "Зелий выносливости нет"), type: .error)
             return
         }
 
@@ -635,7 +635,7 @@ struct DungeonRoomDetailView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentStamina = previousStamina
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }
@@ -652,7 +652,7 @@ struct DungeonBarTitle: View {
 
     var body: some View {
         ZStack {
-            title("Desecrated Catacombs").hidden()
+            title(tr("Desecrated Catacombs", "Осквернённые катакомбы")).hidden()
             title(name ?? "")
         }
         .fixedSize()

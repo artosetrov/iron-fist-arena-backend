@@ -66,11 +66,15 @@ Repo-wide summary:
 - Confirm token names in source before use; do not guess
 - **New or changed interface keeps the spacing rule** (Art, 2026-12-28; prototypes too): words stand at least 12 pt inside a small forged panel, 16 inside a big one, two-line buttons are `PlateTwoLines`, a one-line text shrinks before it is cut. Table: `Hexbound/CLAUDE.md` → *Spacing in new interface*; gate: `scripts/check_plate_lettering.py`
 
+## Two Languages
+
+The game is whole in English and in Russian (Art, 2026-12-31). A word a player reads is written twice where it stands, `tr("Shop", "Лавка")`; a name that is also a key (boss, place, thing) stays English in the data and is shown through `.tr` (`WorldRussian`). Rules: `Hexbound/CLAUDE.md` → *Two languages*.
+
 ## Art Assets (AI-generated)
 
 Canonical rules: `docs/08_prompts/ART_STYLE_GUIDE.md` (Visual DNA + *Generation Rules*). Repo-wide invariants:
 
-- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`) and the victory emblem's `victory-banner` carry their word — see ART_STYLE_GUIDE §1.
+- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`), the victory emblem's `victory-banner` and the defeat emblem's `defeat-banner` carry their word — see ART_STYLE_GUIDE §1.
 - The style bible (prompt template + the fixed light sentence) goes on every generation call **verbatim**; an approved asset of the same class rides along as the golden anchor.
 - Generate at ≥ 3× display size in points, fill `@1x/@2x/@3x`; no 1x-only imagesets.
 - Key out a magenta background, not white. Approve only in the assembled screen at display size (`canvas` agent, Step 6).

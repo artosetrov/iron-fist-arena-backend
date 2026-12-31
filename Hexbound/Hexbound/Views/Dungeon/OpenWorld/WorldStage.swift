@@ -19,13 +19,10 @@ final class WorldStage {
     private(set) var hero = WorldRoute([WorldMap.gate])
     /// The walk under way; nil while the hero stands at the end of `hero`.
     private(set) var walk: Walk?
-    /// Points the way to the next dungeon while it is off screen.
-    fileprivate(set) var signpost: Signpost?
-
-    struct Signpost: Equatable {
-        var position: CGPoint
-        var angle: Double
-    }
+    /// Point the way to the next dungeon and to the quests' places while they are off screen.
+    fileprivate(set) var signposts: [Beacon] = []
+    /// Whose signpost is up: changes far less often than where it stands.
+    fileprivate(set) var signposted: Set<String> = []
 
     struct Walk: Equatable {
         let start: Date
@@ -41,9 +38,9 @@ final class WorldStage {
 
     // MARK: Not drawn by SwiftUI
 
-    /// The place the signpost leads to; nil hides it.
-    @ObservationIgnored var signpostTarget: CGPoint?
-    /// Clear part of the screen for the signpost.
+    /// The places the signposts lead to, the most important first.
+    @ObservationIgnored var signpostTargets: [BeaconTarget] = []
+    /// Clear part of the screen for the signposts.
     @ObservationIgnored var clearArea = CGRect.zero
     /// Mist per land: where, and 1 = closed … 0 = open.
     @ObservationIgnored private var mist: [String: (veil: (center: CGPoint, radius: CGFloat), now: Double, target: Double)] = [:]
@@ -322,7 +319,7 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         advanceTrip(now: now)
         followHero()
         settleFoot(step: step)
-        updateSignpost()
+        updateSignposts()
         updateNearSpots()
         // Water runs well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
@@ -439,22 +436,25 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
         if walk.isOver(at: now) { isFollowing = false }
     }
 
-    private func updateSignpost() {
-        var next: WorldStage.Signpost?
-        let area = stage.clearArea
-        if let target = stage.signpostTarget, trip == nil, !isFollowing, !stage.isFar, !area.isEmpty {
+    private func updateSignposts() {
+        var next: [Beacon] = []
+        if !stage.signpostTargets.isEmpty, trip == nil, !isFollowing {
             let camera = camera
-            let point = CGPoint(x: (target.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
-                                y: (target.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2)
-            if !area.insetBy(dx: -20, dy: -20).contains(point) {
-                let (dx, dy) = (point.x - area.midX, point.y - area.midY)
-                let scale = min(area.width / 2 / max(abs(dx), 0.01), area.height / 2 / max(abs(dy), 0.01))
-                let turn = atan2(Double(dx), -Double(dy))
-                next = .init(position: CGPoint(x: (area.midX + dx * scale).rounded(), y: (area.midY + dy * scale).rounded()),
-                             angle: (turn * 60).rounded() / 60)
+            let seen = stage.signpostTargets.map { target in
+                BeaconTarget(id: target.id,
+                             point: CGPoint(x: (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
+                                            y: (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2),
+                             captionWidth: target.captionWidth)
             }
+            // Between the header and the circles, with room for the whole bubble.
+            let area = stage.clearArea
+            let top = area.minY - 146 + QuestMarks.reach
+            let sight = CGRect(x: 30, y: top, width: area.maxX - 20, height: scroll.bounds.height - top - 40)
+            next = BeaconLayout.place(seen, in: area, sight: sight)
         }
-        if stage.signpost != next { stage.signpost = next }
+        if stage.signposts != next { stage.signposts = next }
+        let ids = Set(next.map(\.id))
+        if stage.signposted != ids { stage.signposted = ids }
     }
 
     /// A thing opens its marker once it is well on the screen.

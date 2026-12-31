@@ -10,7 +10,7 @@ import { prisma } from '@/lib/prisma'
 import { rivalEye } from '@/lib/game/arena-bots'
 import { markActive } from '@/lib/game/mark-active'
 import { minFightHp } from '@/lib/game/fight-hp'
-import { isKillSwitchOn } from '@/lib/game/feature-flags'
+import { isFeatureOpen, isKillSwitchOn } from '@/lib/game/feature-flags'
 import { rateLimit } from '@/lib/rate-limit'
 import { createSeededRng, diceHitProfile, initCombatConfig, type CharacterStats } from '@/lib/game/combat'
 import { loadCombatCharacter } from '@/lib/game/combat-loader'
@@ -48,6 +48,8 @@ import { beastEnemy, beastUnlockLevel, beastsBeatenToday, loadFightGear, worldBe
 import { knotEnemy, knotRefusal, loadFaceDoor } from '@/lib/game/face-door'
 import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
+import { track as trackAnalytics } from '@/lib/analytics'
+import { FIGHT_SKIP_FLAG, autoWinChance, skipIsOffered } from '@/lib/game/fight-skip'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
   RUSH_ARTIFACTS, type RushArtifact, type RushState,
@@ -521,6 +523,10 @@ export async function POST(req: NextRequest) {
     const fightCost = isBeast ? STAMINA.DUNGEON_NORMAL : isLapBoss ? lapStamina : STAMINA.PVP_COST
     const preHasFree = !isRevenge && !isBeast && !isLapBoss && preFreeUsed < freePvpAllowance
     if (!skipStaminaGate && !preHasFree && preStamina.stamina < fightCost) {
+      trackAnalytics({
+        name: 'stamina_out', userId: user.id, characterId: attacker.id,
+        opponentType, stamina: preStamina.stamina, required: fightCost,
+      })
       return NextResponse.json(
         { error: 'Not enough stamina', currentStamina: preStamina.stamina, required: fightCost },
         { status: 400 }
@@ -670,9 +676,18 @@ export async function POST(req: NextRequest) {
         used: false,
       }
     }
+    // The rest of the fight at once, for gems: the arena, dungeon bosses and
+    // beasts. Not a duel between two players at one table, nor a friendly one,
+    // nor the runs that keep their own economy.
+    if (skipIsOffered({ gems: DICE_CFG.SKIP_GEMS, opponentType, isBeast, special: wantsLive || isFriendly || isDescent || isRush || isQuestBoss })
+      && await isFeatureOpen(FIGHT_SKIP_FLAG, user.id, { id: attacker.id, level: attacker.level, class: attacker.class })) {
+      diceState.skip = { gems: DICE_CFG.SKIP_GEMS }
+    }
     // What Grotmund poured (tavern-drinks.ts): bosses and beasts only, spent below with the fight.
     const drink = await drinkForFight(prisma, attacker.id, opponentType, defenderStats.name)
     if (drink) pourDrink(diceState, DRINK_EFFECTS[drink])
+    // Before the first throw, with the drink already poured: what AUTO makes of this fight.
+    if (diceState.skip) diceState.skip.chance = autoWinChance(matchId, diceState)
     rollRound(diceState, createSeededRng(deriveCombatSeed(matchId, 1, 'roll')))
     // Kept with the duel: the app shows it on the board, the history to both fighters.
     if (braveView) diceState.courage = braveView

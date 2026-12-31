@@ -36,9 +36,9 @@ struct Item: Codable, Identifiable {
 
     var displayName: String {
         if let level = upgradeLevel, level > 0 {
-            return "\(itemName) +\(level)"
+            return "\(itemName.tr) +\(level)"
         }
-        return itemName
+        return itemName.tr
     }
 
     var totalStats: [String: Int] {
@@ -118,6 +118,21 @@ struct Item: Codable, Identifiable {
         upgradeCosts.indices.contains(level) ? upgradeCosts[level] : nil
     }
 
+    /// The share of the levels' own price that moving them to another piece
+    /// costs (/shop/upgrade/move). Nil until the server names it: a server
+    /// without the route sends nothing, and the button stays away.
+    static var upgradeMoveShare: Double?
+
+    /// Gold to move the upgrade of a +`from` piece onto a +`to` one. Counted as
+    /// the server counts it (balance.ts `upgradeMoveCost`): two rounded sums.
+    static func upgradeMoveCost(from: Int, to: Int) -> Int? {
+        guard let share = upgradeMoveShare, from > to, from <= upgradeCosts.count else { return nil }
+        func whole(_ levels: Int) -> Int {
+            Int((Double(upgradeCosts.prefix(levels).reduce(0, +)) * share).rounded())
+        }
+        return whole(from) - whole(to)
+    }
+
     /// Repair pricing from /api/game/init (server: `repairCost` in
     /// item-balance.ts). Defaults are the server's own.
     static var repairGoldPerPoint: Int = 5
@@ -142,11 +157,11 @@ struct Item: Codable, Identifiable {
 
     /// Stat key → full display label mapping
     static let statLabels: [String: String] = [
-        "str": "Strength", "agi": "Agility", "vit": "Vitality", "end": "Endurance",
-        "int": "Intelligence", "wis": "Wisdom", "luk": "Luck", "cha": "Charisma",
-        "damageMin": "Min Damage", "damageMax": "Max Damage",
-        "critChance": "Crit Chance", "attackSpeed": "Attack Speed",
-        "defense": "Defense", "hpBonus": "HP Bonus", "manaBonus": "Mana Bonus",
+        "str": tr("Strength", "Сила"), "agi": tr("Agility", "Ловкость"), "vit": tr("Vitality", "Живучесть"), "end": tr("Endurance", "Стойкость"),
+        "int": tr("Intelligence", "Интеллект"), "wis": tr("Wisdom", "Мудрость"), "luk": tr("Luck", "Удача"), "cha": tr("Charisma", "Харизма"),
+        "damageMin": tr("Min Damage", "Мин. урон"), "damageMax": tr("Max Damage", "Макс. урон"),
+        "critChance": tr("Crit Chance", "Шанс крита"), "attackSpeed": tr("Attack Speed", "Скорость атаки"),
+        "defense": tr("Defense", "Защита"), "hpBonus": tr("HP Bonus", "Бонус здоровья"), "manaBonus": tr("Mana Bonus", "Бонус маны"),
     ]
 
     static let rarityOrder: [ItemRarity: Int] = [

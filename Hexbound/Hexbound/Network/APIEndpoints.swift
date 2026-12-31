@@ -49,6 +49,7 @@ enum APIEndpoints {
     // Dice combat (DICE_RUNES_DESIGN.md)
     static let pvpDiceAct = "/api/pvp/dice/act"
     static let pvpDiceFocusPotion = "/api/pvp/dice/focus-potion"
+    static let pvpDiceSkip = "/api/pvp/dice/skip"
     static let pvpDiceResolve = "/api/pvp/dice/resolve"
     // Live duels: both players throw for themselves (docs/06_game_systems/LIVE_DUELS.md)
     static let pvpLivePresence = "/api/pvp/live/presence"
@@ -106,6 +107,7 @@ enum APIEndpoints {
     static let shopContraband = "/api/shop/contraband"
     static let shopRepair = "/api/shop/repair"
     static let shopUpgrade = "/api/shop/upgrade"
+    static let shopUpgradeMove = "/api/shop/upgrade/move"
 
     // MARK: - Quests
     static let questsDaily = "/api/quests/daily"

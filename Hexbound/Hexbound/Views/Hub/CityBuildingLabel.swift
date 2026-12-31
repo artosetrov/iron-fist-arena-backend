@@ -62,13 +62,13 @@ struct CityBuildingLabel: View {
 
     private var accessibilityText: String {
         var parts = [text]
-        if isLocked, let requirement { parts.append("locked, \(requirement)") }
-        if hasQuest && !isLocked { parts.append("quest here") }
+        if isLocked, let requirement { parts.append(tr("locked, \(requirement)", "закрыто, \(requirement)")) }
+        if hasQuest && !isLocked { parts.append(tr("quest here", "здесь задание")) }
         if showsBadge {
             if let free = HubSignTag.freeCount(badge.text) {
-                parts.append("\(free) free \(free == 1 ? "fight" : "fights")")
+                parts.append(tr("\(free) free \(free == 1 ? "fight" : "fights")", "бесплатных боёв: \(free)"))
             } else {
-                parts.append(badge.text == "READY" ? "ready to collect" : "\(badge.text) waiting")
+                parts.append(badge.text == "READY" ? tr("ready to collect", "можно забрать") : tr("\(badge.text) waiting", "ждёт: \(badge.text)"))
             }
         }
         return parts.joined(separator: ", ")
@@ -131,7 +131,7 @@ struct HubSignTag: View {
                     Text(count)
                         .font(DarkFantasyTheme.numeralLarge)
                     if isFree {
-                        Text("free")
+                        Text(tr("free", "даром"))
                             .font(DarkFantasyTheme.diceRibbon)
                     }
                 }

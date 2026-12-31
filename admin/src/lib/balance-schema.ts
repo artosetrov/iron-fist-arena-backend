@@ -75,6 +75,7 @@ const ROWS: Row[] = [
   ['dice', 'level_gap.from_level', 'Босс выше героя: с какого уровня босса', 'ниже правило молчит: Учебный лагерь остаётся как есть; 1 включает везде', 'уровень', 1, 50, 1],
   ['dice', 'courage.share', 'Кураж: сколько отнять у сильного', 'вызвал сильного: доля его перевеса, которая уходит; 0 выключает. Работает только с флагом courage', 'доля', 0, 1, 0.05],
   ['dice', 'courage.cap', 'Кураж: предел', 'больше этого удар слабого не вырастет', 'доля', 0, 1, 0.05],
+  ['dice', 'dice.skip_gems', 'Пропуск боя', 'остаток боя сразу, автобоем; 0 выключает; нужен флаг fight_skip', 'гемов', 0, 1000, 1],
   ['dice', 'dice.focus_potion_wins', 'Зелье фокуса', 'раз за бой, только боссы подземелий; 0 выключает', 'побед на арене', 0, 100, 1],
 
   ['stats', 'item_balance.class_damage_scaling/warrior/multiplier', 'Воин', 'урон за единицу силы', '×', 0.5, 4, 0.1],
@@ -108,11 +109,13 @@ const ROWS: Row[] = [
   ['stamina', 'stamina.dungeon_normal', 'Обычное подземелье', '', 'очков', 1, 100, 1],
   ['stamina', 'stamina.dungeon_hard', 'Трудное подземелье', '', 'очков', 1, 100, 1],
   ['stamina', 'stamina.free_pvp_per_day', 'Бесплатных боёв в день', '', '', 0, 50, 1],
+  ['stamina', 'gem_costs.stamina_refill_first_ever', 'Самое первое в жизни', 'один раз на аккаунт, 0 = выключено', 'гемов', 0, 1000, 5],
   ['stamina', 'gem_costs.stamina_refill', 'Первое восполнение', '', 'гемов', 1, 1000, 5],
   ['stamina', 'stamina_refill_dr.cost_multipliers/1', 'Второе дороже в', '', '×', 1, 20, 0.1],
   ['stamina', 'stamina_refill_dr.cost_multipliers/2', 'Третье дороже в', '', '×', 1, 20, 0.1],
   ['stamina', 'stamina_refill_dr.cost_multipliers/3', 'Четвёртое дороже в', '', '×', 1, 20, 0.1],
   ['stamina', 'stamina_refill_dr.daily_cap', 'Восполнений в день', '', '', 1, 10, 1],
+  ['stamina', 'stamina_potion_dr.daily_cap', 'Зелий стамины в день', 'выпить, любого размера', '', 0, 10, 1],
   ['stamina', 'hp_regen.regen_interval_minutes', 'Здоровье растёт раз в', '', 'минут', 1, 120, 1],
   ['stamina', 'hp_regen.regen_rate', 'Здоровья за раз', 'от полного запаса', '%', 0.5, 100, 0.5],
 
@@ -154,6 +157,7 @@ const ROWS: Row[] = [
   ...[6, 7, 8, 9, 10].map((n): Row => ['upgrade', `upgrade_chances/${n - 1}`, `Шанс на +${n}`, n === 6 ? 'до +5 всегда удача' : '', '%', 1, 100, 5]),
   ['upgrade', 'item_balance.upgrade_failure_downgrade_threshold', 'Откат, если вещь уже', 'неудача снимает уровень', '+', 1, 10, 1],
   ['upgrade', 'item_balance.upgrade_protection_gem_cost', 'Защита от отката', '', 'гемов', 1, 1000, 5],
+  ['upgrade', 'item_balance.upgrade_move_share', 'Перенос заточки на другую вещь', 'доля цены переносимых уровней', 'доля', 0, 1, 0.05],
   ['upgrade', 'item_balance.upgrade_stat_bonus_per_level', 'Прибавка за уровень', 'к каждой характеристике вещи', '', 0, 20, 1],
 
   ['drop', 'drop_chances.pvp', 'Вещь за бой на арене', '', 'доля', 0, 1, 0.01],

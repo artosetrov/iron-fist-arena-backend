@@ -115,7 +115,7 @@ struct MinigameResultModal<Illustration: View>: View {
 
     private var continueButton: some View {
         Button(action: onContinue) {
-            Text("Continue")
+            Text(tr("Continue", "Дальше"))
                 .font(DarkFantasyTheme.cardTitle)
                 .tracking(0.5)
                 .frame(maxWidth: .infinity)

@@ -113,7 +113,7 @@ struct TabSwitcher: View {
     private func tabAccessibilityLabel(_ index: Int) -> String {
         let count = badgeCount(at: index)
         guard badgeStyle == .count, count > 0 else { return tabs[index] }
-        return "\(tabs[index]), \(count) unread"
+        return tr("\(tabs[index]), \(count) unread", "\(tabs[index]), непрочитанных: \(count)")
     }
 
     @ViewBuilder

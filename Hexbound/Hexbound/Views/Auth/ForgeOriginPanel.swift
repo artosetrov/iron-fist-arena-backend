@@ -35,7 +35,7 @@ struct ForgeOriginPanel: View {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("Next: Class")
+                Text(tr("Next: Class", "Дальше: класс"))
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
@@ -48,7 +48,7 @@ struct ForgeOriginPanel: View {
 
     /// The kit's switcher: a gold plate sliding in the outline trough.
     private var genderToggle: some View {
-        TabSwitcher(tabs: ["MALE", "FEMALE"], selectedIndex: genderIndex)
+        TabSwitcher(tabs: [tr("MALE", "МУЖЧИНА"), tr("FEMALE", "ЖЕНЩИНА")], selectedIndex: genderIndex)
     }
 
     private var genderIndex: Binding<Int> {
@@ -95,10 +95,10 @@ struct ForgeMedal: Identifiable, Equatable {
     var spoken: String {
         switch kind {
         case .stat(let value):
-            let change = value > 0 ? "plus \(value)" : "minus \(abs(value))"
+            let change = value > 0 ? tr("plus \(value)", "плюс \(value)") : tr("minus \(abs(value))", "минус \(abs(value))")
             return [name, change, effect].compactMap { $0 }.joined(separator: ", ")
         case .effort(let level):
-            return "\(name), \(level) of \(ForgeMedalRow.effortSteps)"
+            return tr("\(name), \(level) of \(ForgeMedalRow.effortSteps)", "\(name), \(level) из \(ForgeMedalRow.effortSteps)")
         }
     }
 }

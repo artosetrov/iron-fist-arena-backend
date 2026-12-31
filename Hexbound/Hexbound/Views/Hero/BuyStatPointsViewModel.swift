@@ -75,7 +75,7 @@ final class BuyStatPointsViewModel {
                 applyPurchaseLocally(result)
             } else {
                 HapticManager.light()
-                errorMessage = "Purchase failed"
+                errorMessage = tr("Purchase failed", "Покупка не прошла")
                 // On error, verify ground truth in the background.
                 Task { [weak self] in await self?.loadStatus() }
             }

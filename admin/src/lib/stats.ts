@@ -261,3 +261,134 @@ export async function getHealth() {
   ])
   return { db, analytics, push, iap, stuck, season }
 }
+
+// ── Where players get stuck, and one player's trail (2026-12-31) ─────────────
+// Until real players come these blocks are empty for "people": the pages take
+// `who = 'own'` to read our own accounts instead, so the queries can be seen working.
+
+export type Who = 'people' | 'own'
+const whoIs = (who: Who) => (who === 'own' ? OWN : PEOPLE)
+/** Screens every road passes through: not a choice the player made. */
+const PASSING = Prisma.sql`('combatResult', 'interactiveBattle', 'combat', 'hub', 'arena', 'game', 'sessionSummary', 'dungeonTrail', 'dungeonMap', 'dungeonRoom', 'characterSelect')`
+const SCREEN = Prisma.sql`split_part(e.props->>'screen', '(', 1)`
+/** Fights `m` of hero `h` of user `u`, settled, in the last `days` days. */
+const settled = (who: Who, days: number) => Prisma.sql`
+  FROM pvp_matches m JOIN characters h ON h.id = m.player1_id JOIN users u ON u.id = h.user_id
+  WHERE ${whoIs(who)} AND m.status = 'completed' AND m.played_at >= ${since(days - 1)}`
+
+/** The first thing a player did in the ten minutes after a lost fight. */
+export function getAfterLoss(who: Who, days = 30) {
+  return prisma.$queryRaw<{ kind: string; next: string; n: number }[]>(Prisma.sql`
+    SELECT CASE WHEN COALESCE(m.opponent_type, 'pvp') IN ('pvp', 'bot') THEN 'arena' ELSE 'boss' END AS kind,
+      COALESCE(nx.step, 'left') AS next, count(*)::int AS n
+    ${settled(who, days)} AND m.winner_id IS DISTINCT FROM h.id
+    LEFT JOIN LATERAL (
+      SELECT CASE WHEN e.name = 'pvp_fight_start' THEN 'fight' ELSE ${SCREEN} END AS step
+      FROM analytics_events e
+      WHERE e.user_id = u.id AND e.created_at > COALESCE(m.updated_at, m.played_at)
+        AND e.created_at <= COALESCE(m.updated_at, m.played_at) + interval '10 minutes'
+        AND (e.name = 'pvp_fight_start' OR (e.name = 'screen_view' AND ${SCREEN} NOT IN ${PASSING}))
+      ORDER BY e.created_at LIMIT 1) nx ON true
+    GROUP BY 1, 2 ORDER BY 1, 3 DESC`)
+}
+
+/** Bosses and beasts that beat heroes: who met them, who lost, who lost twice and more. */
+export function getWalls(who: Who, days = 30) {
+  return prisma.$queryRaw<{ foe: string; level: number | null; fights: number; losses: number; heroes: number; stuck: number }[]>(Prisma.sql`
+    WITH f AS (
+      SELECT h.id AS hero, COALESCE(m.opponent_snapshot->>'character_name', 'без имени') AS foe,
+        NULLIF(m.opponent_snapshot->>'level', '')::int AS level, (m.winner_id = h.id) AS won
+      ${settled(who, days)} AND COALESCE(m.opponent_type, 'pvp') IN ('dungeon_boss', 'world_beast', 'quest_boss')),
+    per AS (SELECT foe, level, hero, count(*) AS n, count(*) FILTER (WHERE won IS NOT TRUE) AS lost FROM f GROUP BY 1, 2, 3)
+    SELECT foe, level, sum(n)::int AS fights, sum(lost)::int AS losses, count(*)::int AS heroes, count(*) FILTER (WHERE lost >= 2)::int AS stuck
+    FROM per GROUP BY 1, 2 HAVING sum(lost) > 0 ORDER BY 4 DESC, 3 DESC LIMIT 15`)
+}
+
+/** Players silent for `idle` days and more: the last screen they opened, and who they are. */
+export async function getGone(who: Who, idle = 3) {
+  const gone = Prisma.sql`
+    WITH act AS (
+      SELECT e.user_id, max(e.created_at) AS seen FROM analytics_events e WHERE e.user_id IS NOT NULL GROUP BY 1),
+    g AS (
+      SELECT u.id, u.username, act.seen,
+        (SELECT ${SCREEN} FROM analytics_events e WHERE e.user_id = u.id AND e.name = 'screen_view' ORDER BY e.created_at DESC LIMIT 1) AS screen,
+        (SELECT h.character_name FROM characters h WHERE h.user_id = u.id ORDER BY h.level DESC LIMIT 1) AS hero,
+        (SELECT max(h.level) FROM characters h WHERE h.user_id = u.id) AS level,
+        (SELECT (m.winner_id = hh.id) FROM pvp_matches m JOIN characters hh ON hh.id = m.player1_id WHERE hh.user_id = u.id AND m.status = 'completed' ORDER BY m.played_at DESC LIMIT 1) AS "wonLast"
+      FROM users u JOIN act ON act.user_id = u.id
+      WHERE ${whoIs(who)} AND act.seen < now() - make_interval(days => ${idle}::int))`
+  const [screens, players] = await Promise.all([
+    prisma.$queryRaw<{ screen: string | null; n: number }[]>(Prisma.sql`${gone} SELECT screen, count(*)::int AS n FROM g GROUP BY 1 ORDER BY 2 DESC`),
+    prisma.$queryRaw<{ id: string; username: string | null; hero: string | null; level: number | null; seen: Date; screen: string | null; wonLast: boolean | null }[]>(
+      Prisma.sql`${gone} SELECT id, username, hero, level::int AS level, seen, screen, "wonLast" FROM g ORDER BY seen DESC LIMIT 30`),
+  ])
+  return { screens, players }
+}
+
+/** Energy ran out, an offer was shown: how often, to how many, and how many paid within ten minutes. */
+export async function getPaywalls(who: Who, days = 30) {
+  const paid = (reasons: Prisma.Sql) => Prisma.sql`EXISTS (
+    SELECT 1 FROM wallet_ledger w WHERE w.user_id = e.user_id AND w.reason IN ${reasons}
+      AND w.created_at > e.created_at AND w.created_at <= e.created_at + interval '10 minutes')`
+  const energy = Prisma.sql`('stamina_refill', 'shop_potion', 'shop_potion_large')`
+  return prisma.$queryRaw<{ what: string; times: number; people: number; paid: number }[]>(Prisma.sql`
+    SELECT x.what, count(*)::int AS times, count(DISTINCT x.user_id)::int AS people, count(*) FILTER (WHERE x.paid)::int AS paid
+    FROM (
+      SELECT 'stamina_out' AS what, e.user_id, ${paid(energy)} AS paid
+      FROM analytics_events e JOIN users u ON u.id = e.user_id
+      WHERE e.name = 'stamina_out' AND ${whoIs(who)} AND e.created_at >= ${since(days - 1)}
+      UNION ALL
+      SELECT 'offer:' || COALESCE(e.props->>'offer', '?'), e.user_id, ${paid(Prisma.sql`('stamina_refill')`)}
+      FROM analytics_events e JOIN users u ON u.id = e.user_id
+      WHERE e.name = 'offer_seen' AND ${whoIs(who)} AND e.created_at >= ${since(days - 1)}
+    ) x GROUP BY 1 ORDER BY 2 DESC`)
+}
+
+export interface TrailRow {
+  at: Date
+  kind: 'event' | 'wallet' | 'fight'
+  name: string
+  hero: string | null
+  level: number | null
+  gold: number
+  gems: number
+  props: Record<string, unknown> | null
+}
+
+/** Everything one account did, newest first: events, every move of the wallet, every fight. */
+export function getTrail(userId: string, opts: { screens: boolean; before: Date | null; limit: number }) {
+  const until = opts.before ? Prisma.sql`${opts.before}::timestamp` : Prisma.sql`(now() AT TIME ZONE 'UTC') + interval '1 day'`
+  return prisma.$queryRaw<TrailRow[]>(Prisma.sql`
+    SELECT * FROM (
+      SELECT e.created_at AS at, 'event' AS kind, e.name, h.character_name AS hero, NULL::int AS level, 0::float8 AS gold, 0::float8 AS gems, e.props::jsonb AS props
+      FROM analytics_events e LEFT JOIN characters h ON h.id = e.character_id
+      WHERE e.user_id = ${userId} AND e.name NOT IN ('pvp_fight_start', 'fight_end') ${opts.screens ? Prisma.empty : Prisma.sql`AND e.name <> 'screen_view'`}
+      UNION ALL
+      SELECT w.created_at, 'wallet', w.reason, h.character_name, w.level::int, w.gold_delta::float8, w.gems_delta::float8,
+        jsonb_build_object('goldAfter', w.gold_after, 'gemsAfter', w.gems_after)
+      FROM wallet_ledger w LEFT JOIN characters h ON h.id = w.character_id
+      WHERE w.user_id = ${userId}
+      UNION ALL
+      SELECT m.played_at, 'fight', COALESCE(m.opponent_type, 'pvp'), h.character_name, NULLIF(fe.props->>'heroLevel', '')::int, 0, 0,
+        jsonb_build_object(
+          'status', m.status, 'won', m.winner_id = h.id,
+          'foe', COALESCE(m.opponent_snapshot->>'character_name', foe.character_name),
+          'foeLevel', COALESCE(m.opponent_snapshot->>'level', foe.level::text),
+          'rounds', CASE WHEN jsonb_typeof(m.interactive_choices) = 'array' THEN jsonb_array_length(m.interactive_choices) END,
+          'hp', m.interactive_actives->'dice'->'p'->'hp', 'hpMax', m.interactive_actives->'dice'->'p'->'maxHp',
+          'foeHp', m.interactive_actives->'dice'->'o'->'hp', 'foeHpMax', m.interactive_actives->'dice'->'o'->'maxHp',
+          'seconds', fe.props->'seconds', 'actions', fe.props->'actions')
+      FROM pvp_matches m JOIN characters h ON h.id = m.player1_id
+      LEFT JOIN characters foe ON foe.id = m.player2_id
+      LEFT JOIN analytics_events fe ON fe.name = 'fight_end' AND fe.user_id = h.user_id AND fe.props->>'matchId' = m.id
+      WHERE h.user_id = ${userId}
+    ) t WHERE t.at < ${until} ORDER BY t.at DESC LIMIT ${opts.limit}`)
+}
+
+export function getTrailOwner(userId: string) {
+  return prisma.$queryRaw<{ id: string; username: string | null; hero: string | null; level: number | null; gold: number; gems: number; createdAt: Date }[]>(Prisma.sql`
+    SELECT u.id, u.username, u.gold::float8 AS gold, u.gems::float8 AS gems, u.created_at AS "createdAt",
+      (SELECT h.character_name FROM characters h WHERE h.user_id = u.id ORDER BY h.level DESC LIMIT 1) AS hero,
+      (SELECT max(h.level)::int FROM characters h WHERE h.user_id = u.id) AS level
+    FROM users u WHERE u.id = ${userId}`).then((rows) => rows[0] ?? null)
+}

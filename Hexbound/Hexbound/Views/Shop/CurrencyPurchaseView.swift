@@ -127,7 +127,7 @@ struct CurrencyPurchaseView: View {
                     appState.mainPath.removeLast(1)
                 }
             }
-            Text("The Hoard")
+            Text(tr("The Hoard", "Сокровищница"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -226,7 +226,7 @@ struct CurrencyPurchaseView: View {
     }
 
     private var floor: some View {
-        Button { restorePurchases() } label: { Text("Restore Purchases") }
+        Button { restorePurchases() } label: { Text(tr("Restore Purchases", "Восстановить покупки")) }
             .buttonStyle(.ghost)
             .padding(.horizontal, LayoutConstants.screenPadding)
             // Clear of the tags hanging from the last shelf.
@@ -263,17 +263,17 @@ struct CurrencyPurchaseView: View {
             if offer.id == HoardOffer.starterId {
                 if starterJustSold { return (offer, HoardTagText(main: .sold)) }
                 guard onSale.contains(offer.id) else { return nil }
-                return (offer, HoardTagText(main: priceTag(offer), note: "one per account"))
+                return (offer, HoardTagText(main: priceTag(offer), note: tr("one per account", "один на аккаунт")))
             }
             if case .premium = offer.kind {
-                if store.isPremium { return (offer, HoardTagText(main: .word("Active"))) }
-                return (offer, HoardTagText(main: priceTag(offer), note: "Premium, monthly"))
+                if store.isPremium { return (offer, HoardTagText(main: .word(tr("Active", "Работает")))) }
+                return (offer, HoardTagText(main: priceTag(offer), note: tr("Premium, monthly", "Премиум, на месяц")))
             }
             if case .gemCard = offer.kind, offers.gemCard.active {
                 let days = offers.gemCard.daysRemaining
-                return (offer, HoardTagText(main: priceTag(offer), note: days == 1 ? "1 day left" : "\(days) days left"))
+                return (offer, HoardTagText(main: priceTag(offer), note: days == 1 ? tr("1 day left", "остался 1 день") : tr("\(days) days left", "осталось дней: \(days)")))
             }
-            if case .gemCard = offer.kind { return (offer, HoardTagText(main: priceTag(offer), note: "Gem Card")) }
+            if case .gemCard = offer.kind { return (offer, HoardTagText(main: priceTag(offer), note: tr("Gem Card", "Карта камней"))) }
             return (offer, HoardTagText(main: priceTag(offer)))
         }
     }
@@ -287,10 +287,10 @@ struct CurrencyPurchaseView: View {
         var parts: [String]
         switch offer.kind {
         case .package(let package): parts = [offer.name, package.rewards.map(\.label).joined(separator: ", ")]
-        case .gemCard: parts = [offer.name, "Up to \(offers.gemCard.maxGems.formatted()) gems over \(offers.gemCard.days) days"]
-        case .premium: parts = [offer.name, "Monthly subscription"]
+        case .gemCard: parts = [offer.name, tr("Up to \(offers.gemCard.maxGems.formatted()) gems over \(offers.gemCard.days) days", "До \(offers.gemCard.maxGems.formatted()) камней за \(offers.gemCard.days) дней")]
+        case .premium: parts = [offer.name, tr("Monthly subscription", "Подписка на месяц")]
         }
-        parts.append(price(for: offer.productId) ?? "Price unavailable")
+        parts.append(price(for: offer.productId) ?? tr("Price unavailable", "Цена недоступна"))
         return parts.joined(separator: ". ")
     }
 
@@ -353,17 +353,17 @@ struct CurrencyPurchaseView: View {
     private func subtitle(for offer: HoardOffer) -> String? {
         switch offer.kind {
         case .package(let package):
-            if offer.id == HoardOffer.starterId { return "One per account" }
-            return package.bonusPercent.map { "+\($0)% bonus gems" }
+            if offer.id == HoardOffer.starterId { return tr("One per account", "Один на аккаунт") }
+            return package.bonusPercent.map { tr("+\($0)% bonus gems", "+\($0)% камней сверху") }
         case .gemCard:
             let terms = offers.gemCard
-            if isWon { return "\(terms.daysRemaining) days of +\(terms.dailyGems) gems ahead" }
+            if isWon { return tr("\(terms.daysRemaining) days of +\(terms.dailyGems) gems ahead", "Впереди дней: \(terms.daysRemaining), по +\(terms.dailyGems) камней") }
             if terms.active {
-                return terms.daysRemaining == 1 ? "Active · 1 day left" : "Active · \(terms.daysRemaining) days left"
+                return terms.daysRemaining == 1 ? tr("Active · 1 day left", "Работает · остался 1 день") : tr("Active · \(terms.daysRemaining) days left", "Работает · осталось дней: \(terms.daysRemaining)")
             }
-            return "Up to \(terms.maxGems.formatted()) gems over \(terms.days) days"
+            return tr("Up to \(terms.maxGems.formatted()) gems over \(terms.days) days", "До \(terms.maxGems.formatted()) камней за \(terms.days) дней")
         case .premium:
-            return store.isPremium ? "Active" : nil
+            return store.isPremium ? tr("Active", "Работает") : nil
         }
     }
 
@@ -478,7 +478,7 @@ struct CurrencyPurchaseView: View {
     private func startPurchase(_ offer: HoardOffer) {
         guard purchaseState == .idle else { return }
         guard cache.isKillSwitchOn("iap_enabled") else {
-            appState.showToast("Purchases unavailable", subtitle: "Please check back soon", type: .info)
+            appState.showToast(tr("Purchases unavailable", "Покупки недоступны"), subtitle: tr("Please check back soon", "Загляни чуть позже"), type: .info)
             return
         }
 
@@ -511,7 +511,7 @@ struct CurrencyPurchaseView: View {
         if picked != offer {
             purchaseState = .idle
             appState.invalidateCache("character")
-            appState.showToast("Purchase delivered", subtitle: "\(offer.name) is yours.", type: .reward)
+            appState.showToast(tr("Purchase delivered", "Покупка выдана"), subtitle: tr("\(offer.name) is yours.", "\(offer.name.tr): теперь твоё."), type: .reward)
             return
         }
         withAnimation(MotionConstants.dramatic) { isWon = true }
@@ -575,17 +575,17 @@ struct CurrencyPurchaseView: View {
             // Ask to Buy / bank confirmation: not a failure. The transaction
             // listener credits it once it is approved.
             appState.showToast(
-                "Waiting for approval",
-                subtitle: "Your purchase arrives as soon as it's approved.",
+                tr("Waiting for approval", "Ждём одобрения"),
+                subtitle: tr("Your purchase arrives as soon as it's approved.", "Покупка придёт, как только её одобрят."),
                 type: .info
             )
 
         case .deliveryDeferred?:
             appState.showToast(
-                "Payment received — delivery delayed",
-                subtitle: "It will arrive automatically. Retry to deliver it now.",
+                tr("Payment received — delivery delayed", "Оплата прошла, выдача задерживается"),
+                subtitle: tr("It will arrive automatically. Retry to deliver it now.", "Придёт само. Нажми «Ещё раз», чтобы выдать сейчас."),
                 type: .error,
-                actionLabel: "Retry",
+                actionLabel: tr("Retry", "Ещё раз"),
                 action: { retryDelivery(offer) }
             )
 
@@ -593,17 +593,17 @@ struct CurrencyPurchaseView: View {
             // Charged but permanently undeliverable. No Retry on purpose
             // (exception to the toast rule): buying again would charge again.
             appState.showToast(
-                "Purchase couldn't be delivered",
-                subtitle: "Your receipt is saved. Please contact support.",
+                tr("Purchase couldn't be delivered", "Покупку не удалось выдать"),
+                subtitle: tr("Your receipt is saved. Please contact support.", "Чек сохранён. Напиши в поддержку."),
                 type: .error
             )
 
         case .productNotFound?, .purchaseFailed?:
             appState.showToast(
-                "Purchase failed",
+                tr("Purchase failed", "Покупка не прошла"),
                 subtitle: error.localizedDescription,
                 type: .error,
-                actionLabel: "Retry",
+                actionLabel: tr("Retry", "Ещё раз"),
                 action: retryPurchase
             )
 
@@ -611,10 +611,10 @@ struct CurrencyPurchaseView: View {
             // StoreKit failed before charging (network, App Store unavailable),
             // so buying again is the right retry.
             appState.showToast(
-                "Purchase failed",
-                subtitle: "Check your connection and try again.",
+                tr("Purchase failed", "Покупка не прошла"),
+                subtitle: tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз."),
                 type: .error,
-                actionLabel: "Retry",
+                actionLabel: tr("Retry", "Ещё раз"),
                 action: retryPurchase
             )
         }
@@ -632,17 +632,17 @@ struct CurrencyPurchaseView: View {
                 if result.hasUnresolved {
                     withAnimation(MotionConstants.snappy) { purchaseState = .idle }
                     appState.showToast(
-                        "Still couldn't deliver it",
-                        subtitle: "Check your connection. It will also arrive automatically.",
+                        tr("Still couldn't deliver it", "Всё ещё не удалось выдать"),
+                        subtitle: tr("Check your connection. It will also arrive automatically.", "Проверь связь. Она придёт и сама."),
                         type: .error,
-                        actionLabel: "Retry",
+                        actionLabel: tr("Retry", "Ещё раз"),
                         action: { retryDelivery(offer) }
                     )
                 } else if result.hasUndeliverable {
                     withAnimation(MotionConstants.snappy) { purchaseState = .idle }
                     appState.showToast(
-                        "Purchase couldn't be delivered",
-                        subtitle: "Your receipt is saved. Please contact support.",
+                        tr("Purchase couldn't be delivered", "Покупку не удалось выдать"),
+                        subtitle: tr("Your receipt is saved. Please contact support.", "Чек сохранён. Напиши в поддержку."),
                         type: .error
                     )
                 } else {
@@ -659,30 +659,30 @@ struct CurrencyPurchaseView: View {
             await MainActor.run {
                 if result.hasUnresolved {
                     appState.showToast(
-                        "Some purchases couldn't be restored",
-                        subtitle: "Check your connection and try again.",
+                        tr("Some purchases couldn't be restored", "Часть покупок восстановить не удалось"),
+                        subtitle: tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз."),
                         type: .error,
-                        actionLabel: "Retry",
+                        actionLabel: tr("Retry", "Ещё раз"),
                         action: { restorePurchases() }
                     )
                 } else if result.hasUndeliverable {
                     // Permanent — retrying cannot help, so no Retry.
                     appState.showToast(
-                        "A purchase couldn't be delivered",
-                        subtitle: "Please contact support with your receipt.",
+                        tr("A purchase couldn't be delivered", "Покупку не удалось выдать"),
+                        subtitle: tr("Please contact support with your receipt.", "Напиши в поддержку и приложи чек."),
                         type: .error
                     )
                 } else if result.recoveredPurchases > 0 {
                     appState.invalidateCache("character")
                     appState.showToast(
-                        "Purchases restored",
-                        subtitle: "Your account has been credited.",
+                        tr("Purchases restored", "Покупки восстановлены"),
+                        subtitle: tr("Your account has been credited.", "Всё зачислено на твой аккаунт."),
                         type: .reward
                     )
                 } else {
                     appState.showToast(
-                        "You're all set",
-                        subtitle: "Everything you bought has already been delivered.",
+                        tr("You're all set", "Всё в порядке"),
+                        subtitle: tr("Everything you bought has already been delivered.", "Всё купленное уже выдано."),
                         type: .info
                     )
                 }

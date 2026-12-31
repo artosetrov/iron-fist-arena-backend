@@ -213,8 +213,8 @@ final class AppearanceEditorViewModel {
                 let isGems = status == .gems(price)
                 HapticManager.light()
                 appState.showToast(
-                    isGems ? "Not enough gems" : "Not enough gold",
-                    subtitle: "\(skin.name) costs \(price) \(isGems ? "gems" : "gold").",
+                    isGems ? tr("Not enough gems", "Не хватает камней") : tr("Not enough gold", "Не хватает золота"),
+                    subtitle: tr("\(skin.name) costs \(price) \(isGems ? "gems" : "gold").", "\(skin.name.tr) стоит \(price) \(isGems ? "камней" : "золота")."),
                     type: .error,
                     actionLabel: "Shop"
                 ) { [appState] in
@@ -307,7 +307,7 @@ final class AppearanceEditorViewModel {
 
         HapticManager.success()
         if status.isPurchase {
-            appState.showToast("\(skin.name) unlocked", subtitle: "New look equipped", type: .reward)
+            appState.showToast(tr("\(skin.name) unlocked", "\(skin.name.tr): открыто"), subtitle: tr("New look equipped", "Новый облик надет"), type: .reward)
         }
         isSaving = true
         errorMessage = ""
@@ -338,13 +338,13 @@ final class AppearanceEditorViewModel {
                 appState.currentCharacter?.gold = prevGold
                 appState.currentCharacter?.gems = prevGems
                 if newlyPurchased { purchasedKeys.remove(skin.skinKey) }
-                let message = (error as? APIError)?.localizedDescription ?? "Failed to update appearance"
+                let message = (error as? APIError)?.localizedDescription ?? tr("Failed to update appearance", "Облик не обновился")
                 errorMessage = message
                 appState.showToast(
-                    "Appearance change failed",
+                    tr("Appearance change failed", "Облик сменить не удалось"),
                     subtitle: message,
                     type: .error,
-                    actionLabel: "Retry"
+                    actionLabel: tr("Retry", "Ещё раз")
                 ) {
                     self.save()
                 }

@@ -87,7 +87,7 @@ final class StashViewModel {
         showItemDetail = false
         // Invalidate inventory cache so Hero screen reloads fresh
         appState.cachedInventory = nil
-        appState.showToast("\(item.displayName) is in the bag", type: .success)
+        appState.showToast(tr("\(item.displayName) is in the bag", "\(item.displayName.tr): в сумке"), type: .success)
 
         let success = await service.withdraw(stashItemId: item.id)
         if !success {

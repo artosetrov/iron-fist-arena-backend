@@ -63,7 +63,7 @@ struct AppearanceEditorDetailView: View {
                         .tint(DarkFantasyTheme.gold)
                 } else {
                     VStack(spacing: 0) {
-                        TabSwitcher(tabs: ["LOOKS", "FRAMES", "HALLS", "NESTS"], selectedIndex: $tabIndex)
+                        TabSwitcher(tabs: [tr("LOOKS", "ОБЛИКИ"), tr("FRAMES", "РАМКИ"), tr("HALLS", "ЗАЛЫ"), tr("NESTS", "ГНЁЗДА")], selectedIndex: $tabIndex)
                             .padding(.horizontal, LayoutConstants.screenPadding)
                             .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
@@ -135,7 +135,7 @@ struct AppearanceEditorDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Appearance")
+                Text(tr("Appearance", "Облик"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .opacity(isAsking ? 0 : 1)
@@ -356,7 +356,7 @@ struct AppearanceEditorDetailView: View {
         HStack(alignment: .bottom, spacing: LayoutConstants.spaceSM) {
             controlButton(
                 asset: vm.selectedGender == .male ? "ui-gender-male" : "ui-gender-female",
-                label: vm.selectedGender == .male ? "Switch to female looks" : "Switch to male looks"
+                label: vm.selectedGender == .male ? tr("Switch to female looks", "Показать женские облики") : tr("Switch to male looks", "Показать мужские облики")
             ) {
                 vm.toggleGender()
             }
@@ -368,7 +368,7 @@ struct AppearanceEditorDetailView: View {
                 if let item = selectedItem {
                     let ink = DarkFantasyTheme.itemCardTint(for: item.rarity)
                     ForgedTag(text: item.tag, ink: ink, dot: ink)
-                    Text(item.name)
+                    Text(item.name.tr)
                         .font(DarkFantasyTheme.wardrobeLookName)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .lineLimit(1)
@@ -382,7 +382,7 @@ struct AppearanceEditorDetailView: View {
 
             controlButton(
                 asset: "ui-dice",
-                label: "Random owned look",
+                label: tr("Random owned look", "Случайный свой облик"),
                 rotation: vm.diceRotation
             ) {
                 vm.diceRotation += 360
@@ -481,7 +481,7 @@ struct AppearanceEditorDetailView: View {
         switch offer {
         case .gems(let price):
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Buy for")
+                Text(tr("Buy for", "Купить за"))
                 CurrencyDisplay(
                     gold: 0, gems: price, size: .mini, currencyType: .gems,
                     animated: false, textColorOverride: DarkFantasyTheme.ladderName
@@ -489,20 +489,20 @@ struct AppearanceEditorDetailView: View {
             }
         case .gold(let price):
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Buy for")
+                Text(tr("Buy for", "Купить за"))
                 CurrencyDisplay(
                     gold: price, size: .mini, currencyType: .gold,
                     animated: false, textColorOverride: DarkFantasyTheme.textOnGold
                 )
             }
         case .owned:
-            Text("Equip")
+            Text(tr("Equip", "Надеть"))
         case .worn:
-            Text("Equipped")
+            Text(tr("Equipped", "Надето"))
         case .money(let price):
-            Text(price.map { "Buy for \($0)" } ?? "Buy")
+            Text(price.map { tr("Buy for \($0)", "Купить за \($0)") } ?? tr("Buy", "Купить"))
         case .hunt(let boss):
-            Text("Hunt \(boss)")
+            Text(tr("Hunt \(boss)", "Охота: \(boss)"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         case .locked(let how):
@@ -558,12 +558,12 @@ private struct AppearancePurchaseCard: View {
 
     private var note: String {
         if case .hall = item.art {
-            return "Your room, your side of the duel and your dice nests. Stats don't change."
+            return tr("Your room, your side of the duel and your dice nests. Stats don't change.", "Твоя комната, твоя сторона дуэли и гнёзда для костей. Характеристики не меняются.")
         }
         if case .nest = item.art {
-            return "Round both your dice in every duel, in any hall. Your rival sees it. Stats don't change."
+            return tr("Round both your dice in every duel, in any hall. Your rival sees it. Stats don't change.", "Окружает обе твои кости в каждой дуэли, в любом зале. Соперник это видит. Характеристики не меняются.")
         }
-        return "Only for show. Stats don't change."
+        return tr("Only for show. Stats don't change.", "Только для красоты. Характеристики не меняются.")
     }
 
     /// A look has a rarity of its own; a frame's and a hall's is only read off the
@@ -571,9 +571,9 @@ private struct AppearancePurchaseCard: View {
     private var kind: String {
         switch item.art {
         case .look: item.tag
-        case .frame: "PORTRAIT FRAME"
-        case .hall: "HALL"
-        case .nest: "DICE NEST"
+        case .frame: tr("PORTRAIT FRAME", "РАМКА ПОРТРЕТА")
+        case .hall: tr("HALL", "ЗАЛ")
+        case .nest: tr("DICE NEST", "ГНЕЗДО ДЛЯ КОСТЕЙ")
         }
     }
 
@@ -585,7 +585,7 @@ private struct AppearancePurchaseCard: View {
                 ForgedTag(text: kind, ink: rarityColor, dot: rarityColor)
 
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Text(item.name)
+                    Text(item.name.tr)
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                     Text(note)
@@ -603,7 +603,7 @@ private struct AppearancePurchaseCard: View {
 
                 VStack(spacing: LayoutConstants.spaceSM) {
                     buyButton
-                    Button("Cancel", action: onCancel)
+                    Button(tr("Cancel", "Отмена"), action: onCancel)
                         .buttonStyle(.ghost)
                 }
             }
@@ -670,9 +670,9 @@ private struct AppearancePurchaseCard: View {
     private var balanceLeft: some View {
         switch item.offer {
         case .gems(let price):
-            balanceRow("Gems left", value: gems - price, color: DarkFantasyTheme.cyan)
+            balanceRow(tr("Gems left", "Камней останется"), value: gems - price, color: DarkFantasyTheme.cyan)
         case .gold(let price):
-            balanceRow("Gold left", value: gold - price, color: DarkFantasyTheme.goldBright)
+            balanceRow(tr("Gold left", "Золота останется"), value: gold - price, color: DarkFantasyTheme.goldBright)
         case .money, .worn, .owned, .locked, .hunt:
             EmptyView()
         }
@@ -705,7 +705,7 @@ private struct AppearancePurchaseCard: View {
                 .buttonStyle(.primary)
                 .accessibilityLabel("Buy and equip for \(price) gold")
         case .money(let price):
-            Button(action: onBuy) { Text(price.map { "Buy for \($0)" } ?? "Buy & Equip") }
+            Button(action: onBuy) { Text(price.map { tr("Buy for \($0)", "Купить за \($0)") } ?? tr("Buy & Equip", "Купить и надеть")) }
                 .buttonStyle(.primary)
         case .worn, .owned, .locked, .hunt:
             EmptyView()
@@ -714,7 +714,7 @@ private struct AppearancePurchaseCard: View {
 
     private func buyLabel(_ icon: String, _ price: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            Text("Buy & Equip")
+            Text(tr("Buy & Equip", "Купить и надеть"))
             Image(decorative: icon)
                 .resizable()
                 .scaledToFit()

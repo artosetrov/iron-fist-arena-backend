@@ -23,7 +23,7 @@ final class BattlePassViewModel {
         self.service = BattlePassService(appState: appState)
     }
 
-    var seasonName: String { data?.seasonName ?? "Battle Pass" }
+    var seasonName: String { data?.seasonName ?? tr("Battle Pass", "Сезон") }
     var currentLevel: Int { data?.currentLevel ?? 0 }
     var currentXp: Int { data?.currentXp ?? 0 }
     var xpToNext: Int { data?.xpToNext ?? 100 }
@@ -40,7 +40,7 @@ final class BattlePassViewModel {
     /// "1,800 gold · 15 gems · 1 item"
     var waitingPremiumWorth: String {
         let kinds: [(type: String, one: String, many: String)] = [
-            ("gold", "gold", "gold"), ("gems", "gem", "gems"), ("xp", "XP", "XP"),
+            ("gold", "gold", "gold"), ("gems", "gem", "gems"), ("xp", tr("XP", "Опыт"), tr("XP", "Опыт")),
             ("stamina", "stamina", "stamina"), ("item", "item", "items"),
             ("chest", "chest", "chests"), ("skin", "look", "looks"),
         ]
@@ -76,7 +76,7 @@ final class BattlePassViewModel {
             data = patched
             cache.cacheBattlePass(patched)
         } else if data == nil {
-            errorMessage = "Failed to load Battle Pass"
+            errorMessage = tr("Failed to load Battle Pass", "Сезон не загрузился")
         }
         isLoading = false
     }
@@ -137,12 +137,12 @@ final class BattlePassViewModel {
             return
         } catch let error as BattlePassClaimError {
             if case .alreadyClaimed = error {
-                appState.showToast("Already claimed", subtitle: error.toastSubtitle, type: .info)
+                appState.showToast(tr("Already claimed", "Уже забрано"), subtitle: error.toastSubtitle, type: .info)
             } else {
-                appState.showToast("Claim failed", subtitle: error.toastSubtitle, type: .error)
+                appState.showToast(tr("Claim failed", "Забрать не удалось"), subtitle: error.toastSubtitle, type: .error)
             }
         } catch {
-            appState.showToast("Claim failed", subtitle: "Check connection and try again", type: .error)
+            appState.showToast(tr("Claim failed", "Забрать не удалось"), subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error)
         }
 
         // ── Roll back + resync with server truth ──
@@ -321,16 +321,16 @@ final class BattlePassViewModel {
             }
         }
 
-        let tracks = Set(rewards.map { $0.isPremium ? "Premium" : "Free" })
+        let tracks = Set(rewards.map { $0.isPremium ? tr("Premium", "Премиум") : tr("Free", "Бесплатно") })
         let subtitle: String
         if tracks.count == 2 {
-            subtitle = "Level \(level) — Free + Premium"
+            subtitle = tr("Level \(level) — Free + Premium", "Уровень \(level) — бесплатная и премиум")
         } else {
-            subtitle = "Level \(level) — \(tracks.first ?? "Reward")"
+            subtitle = tr("Level \(level) — \(tracks.first ?? "Reward")", "Уровень \(level) — \(tracks.first ?? "Награда")")
         }
 
         return ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: subtitle,
             goldReward: goldReward,
             gemsReward: gemsReward,

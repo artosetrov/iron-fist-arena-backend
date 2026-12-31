@@ -125,6 +125,8 @@ CHECKS: list[Check] = [
     Check('lettering', 'words fit the plates they stand on', [PY, 'scripts/check_plate_lettering.py']),
     Check('icons', 'every icon is painted, no system symbols', [PY, 'scripts/check_painted_icons.py']),
     Check('fanfare', 'the victory trumpets sound only where something was won', [PY, 'scripts/check_fanfare.py']),
+    Check('russian', 'every thing has its Russian name, and WorldRussian.swift is current',
+          [PY, 'scripts/l10n/world_russian.py', '--check']),
     Check('shouts', "every hero's shout is recorded, in both languages", [PY, 'scripts/npc_voice/hero_shouts.py']),
     Check('audio', 'the sounds are mixed: takes of one sound as loud as each other, nothing clips',
           [PY, 'scripts/check_audio_levels.py'], needs=['ffmpeg'], timeout=1500),

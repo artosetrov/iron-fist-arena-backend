@@ -19,7 +19,7 @@ struct ForgeNamePanel: View {
             .padding(.bottom, LayoutConstants.spaceXS)
 
             HStack {
-                Text("What Do They Call You?")
+                Text(tr("What Do They Call You?", "Как тебя зовут?"))
                     .font(DarkFantasyTheme.uiLabel.weight(.semibold))
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.goldDim)
@@ -34,7 +34,7 @@ struct ForgeNamePanel: View {
                     TextField(
                         "",
                         text: $vm.characterName,
-                        prompt: Text("Hero name").foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.6))
+                        prompt: Text(tr("Hero name", "Имя героя")).foregroundStyle(DarkFantasyTheme.textTertiary.opacity(0.6))
                     )
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -81,7 +81,7 @@ struct ForgeNamePanel: View {
                 .animation(MotionConstants.snappy, value: vm.nameAvailability)
 
             Button(action: onForge) {
-                Text("Forge Hero")
+                Text(tr("Forge Hero", "Выковать героя"))
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .buttonLoading(vm.isCreating)
@@ -130,7 +130,7 @@ struct ForgeNamePanel: View {
             }
             .transition(.opacity)
         } else {
-            Text(vm.characterName.isEmpty ? "3–16 letters or digits. Tap the die for a name worthy of song." : "3–16 letters or digits.")
+            Text(vm.characterName.isEmpty ? tr("3–16 letters or digits. Tap the die for a name worthy of song.", "3–16 букв или цифр. Нажми на кость, и выпадет имя, достойное песни.") : tr("3–16 letters or digits.", "3–16 букв или цифр."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .lineLimit(2)

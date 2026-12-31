@@ -141,8 +141,8 @@ struct DescentForkScene: View {
     }
 
     private func accessibilityLabel(_ option: DescentForkOption) -> String {
-        let what = option.known ? (option.typeName ?? "Passage") : "Darkness"
-        return "\(option.side) passage: \(what). \(option.cue)"
+        let what = option.known ? (option.typeName ?? tr("Passage", "Проход")) : tr("Darkness", "Темнота")
+        return tr("\(option.side) passage: \(what). \(option.cue)", "Проход \(option.side): \(what). \(option.cue)")
     }
 
     /// Wall torches between the doorways (and either side of a lone one).

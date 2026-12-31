@@ -252,6 +252,13 @@ A sale gives back +10% of the price per upgrade level, but at most **half of the
 
 This is a clean monetization surface: scroll cost is small enough to feel buyable, but spending 40 gems × 5 attempts = 200 gems per +10 push is real money pressure.
 
+### R7.3a — The upgrade outlives the item (2026-12-31)
+`POST /shop/upgrade/move`: two pieces worn in the same place swap their upgrade levels for gold. Price = `item_balance.upgrade_move_share` (0.25) of what the levels that change hands cost at the anvil, luck not counted: a whole +5 moves for 929, a whole +10 for 4,406.
+
+**Why:** gear changes every few hero levels, and an upgrade that died with the piece was an upgrade nobody bought. Four days of the wallet ledger (2026-12-27…31, own accounts): 1,694 gold of about 75,000 earned went into upgrades. A swap, never a copy: a sale pays for upgrade levels (`salePrice`).
+
+**What the simulator says** (`npm run sim:upgrades`, PvP only, assumed habits): moving makes the levels to +5 a smaller sink (they are bought once), and makes the push to +8 / +10 worth starting, which is where the gold and the Protection Scrolls go.
+
 ### R7.4 — Consumable cost
 Consumable prices live on a **multiple-of-PvP-win** scale, level-scaled:
 - Stamina Potion Small ≈ **0.85× one PvP win** at the player's level.
@@ -267,7 +274,7 @@ If a consumable falls outside ±20% of its target ratio after a balance change, 
 with code defaults in `consumable-pricing.ts` — stamina 100 / 250 / **2,000**
 (large was 500: a full bar is ~4,800 gold of fights at L40), HP 150 / 350 / 700.
 `levelScaledConsumableCost` was never built; the ratio scale above stays the
-target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
+target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`, live key `stamina_potion_dr.daily_cap`).
 
 **Shipped (2026-12-28, Art):** the large stamina potion costs 2,000 for the first one a hero buys in a UTC day and **4,000** for each one after it the same day (`consumable.price.stamina_potion_large_again`). At level 11 potions had taken 6,400 of the 14,000 gold a hero had spent: two full bars a day for gold left no reason to look at the gem refill (50 for the first). The count is the wallet ledger's own reason, `shop_potion_large`. The app sends `expected_cost`, what its button showed; the server takes nothing and answers 409 `PRICE_CHANGED` if its price is another. An app that sends none is from before the rule: it shows the flat price and pays it.
 
@@ -280,8 +287,23 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 - **The clock keeps its minutes (2026-12-28).** `last_stamina_update` is the moment the next point counts from, not the moment of the last write: `calculateCurrentStamina` hands it back as `since`, and every route that stores stamina stores it too (guard: `tests/lib/stamina.test.ts`). Before, each fight stored "now", the free ones as well, and burned up to 8 minutes: a hero with a fight every 5 minutes regenerated nothing while he played. Only a full bar starts the clock anew.
 - Free PvP per day: **3** (unchanged). Plus the free rematch of a close loss, once a day (R6.3).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
-- First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
+- First refill in the player's lifetime: **15 gems** (one-time per account, whichever hero; live key `gem_costs.stamina_refill_first_ever`, 0 = off). This is Wave 1's hook. Built 2026-12-31: the refill card names it and the usual price. It counts as the day's first refill, so the next one costs the second's price. "First" is read from the wallet ledger, which starts 2026-12-27. It stays at 15 when the dear prices (R8.2) are on.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
+
+### R8.2 — What speeds the game up is dear
+
+**Art, 2026-12-31:** "everything that speeds up the game and the levelling must be insanely expensive." The prices, kept in `backend/scripts/dear-speedups-on.sql` and **not on yet**:
+
+| What | Now | Dear |
+|---|---|---|
+| Stamina refill, 1st to 4th of the day | 50 / 80 / 140 / 240 gems | 200 / 400 / 800 / 1,600 |
+| Waking a cleared dungeon (R6.6) | 40 gems | 150 |
+| Stamina potion, small / medium / large | 100 / 250 / 2,000 gold (4,000 again) | 1,500 / 3,000 / 8,000 |
+| Stamina potions drunk a day (`stamina_potion_dr.daily_cap`) | 2 | 1 |
+
+Why the potions move with the gems: two large ones a day (6,000 gold) gave three bars a day, and a level 50 in about 11 days without a gem (arena only, 75% wins, `xpToNextLevel` against `levelScaledReward`). Four refills a day without potions take about 7 days: some 3,500 gems now, some 20,500 dear.
+
+**On only when players have the app that asks first.** The app before it named the day's first price and the server took the second, third or fourth one's. Now `GET /stamina/refill` gives the price, the card shows it, and the POST carries `expected_cost`: another price takes nothing (409 `PRICE_CHANGED`). An app that sends none pays the day's first price every time, the one it shows.
 
 ### R8.1 — Health between fights
 

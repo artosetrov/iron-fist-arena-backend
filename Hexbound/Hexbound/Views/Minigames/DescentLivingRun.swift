@@ -108,7 +108,7 @@ struct DescentLivingRun: View {
             ForEach(snapshot.fork?.options ?? []) { option in
                 if let frame = scene.doorFrame(option.id) {
                     VStack(spacing: 0) {
-                        Text(option.door?.cost ?? "Darkness")
+                        Text(option.door?.cost ?? tr("Darkness", "Темнота"))
                             .foregroundStyle(option.door == nil ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.textDanger)
                         if let gain = option.door?.gain {
                             Text(gain).foregroundStyle(DarkFantasyTheme.textSuccess)
@@ -174,8 +174,8 @@ struct DescentLivingRun: View {
         case .belly:
             guard let pick = snapshot.relicChoice, !pick.choices.isEmpty else { return snapshot.tale }
             return (pick.picks ?? 1) > 1
-                ? "Greed pays. It swallowed so much, you may tear out two."
-                : "Everything it ever ate is still in here."
+                ? tr("Greed pays. It swallowed so much, you may tear out two.", "Жадность платит. Оно столько проглотило, что можешь вырвать два.")
+                : tr("Everything it ever ate is still in here.", "Всё, что оно когда-либо съело, до сих пор здесь.")
         default: return snapshot.tale
         }
     }
@@ -198,25 +198,25 @@ struct DescentLivingRun: View {
     @ViewBuilder
     private var forkControls: some View {
         if let option = aimedOption {
-            Text(option.door?.name ?? "Darkness")
+            Text(option.door?.name ?? tr("Darkness", "Темнота"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
             if option.known {
-                note("Hold the door to walk in")
+                note(tr("Hold the door to walk in", "Держи дверь, чтобы войти"))
             } else {
-                note("Hold to walk in blind, or see first")
-                Button("Light a torch · \(snapshot.hero.torches)") { vm.perform(.torch(nodeId: option.id)) }
+                note(tr("Hold to walk in blind, or see first", "Держи, чтобы войти вслепую, или сперва посмотри"))
+                Button(tr("Light a torch · \(snapshot.hero.torches)", "Зажечь факел · \(snapshot.hero.torches)")) { vm.perform(.torch(nodeId: option.id)) }
                     .buttonStyle(.secondary)
                     .disabled(snapshot.hero.torches == 0 || vm.isBusy)
             }
         } else {
-            note("Bring the torch closer to a door")
+            note(tr("Bring the torch closer to a door", "Поднеси факел ближе к двери"))
         }
         DescentGrip(fraction: scene.grip)
     }
 
-    private func note(_ text: LocalizedStringKey) -> some View {
-        Text(text)
+    private func note(_ text: String) -> some View {
+        Text(LocalizedStringKey(text))
             .font(DarkFantasyTheme.body)
             .foregroundStyle(DarkFantasyTheme.worldInkClosed)
             .multilineTextAlignment(.center)
@@ -240,8 +240,8 @@ struct DescentLivingRun: View {
         if let event = snapshot.event, let dare = event.dare {
             DescentMarks(step: dare.step, grip: scene.grip, icons: ["rush2-icon-goldpouch", "rush2-icon-potion", "rush2-relic-bloodstone"])
             hint(0)
-            DescentHoldButton(title: "Hold to bleed", isOn: choice(0)?.disabledReason == nil) { scene.isHolding = $0 }
-            stopButton(dare.step > 0 ? "Enough" : "Walk away")
+            DescentHoldButton(title: tr("Hold to bleed", "Держи, чтобы пустить кровь"), isOn: choice(0)?.disabledReason == nil) { scene.isHolding = $0 }
+            stopButton(dare.step > 0 ? tr("Enough", "Хватит") : tr("Walk away", "Уйти"))
         } else {
             taken(snapshot.event?.loot)
         }
@@ -250,12 +250,12 @@ struct DescentLivingRun: View {
     @ViewBuilder
     private var holeControls: some View {
         if let event = snapshot.event, let dare = event.dare {
-            pile(dare.pile, "in your fist")
+            pile(dare.pile, tr("in your fist", "в кулаке"))
             hint(0)
-            Button(dare.step == 0 ? "Reach in" : "Reach deeper") { scene.reach() }
+            Button(dare.step == 0 ? tr("Reach in", "Сунуть руку") : tr("Reach deeper", "Сунуть глубже")) { scene.reach() }
                 .buttonStyle(.primary)
                 .disabled(vm.isBusy)
-            stopButton(dare.step > 0 ? "Pull out" : "Leave it")
+            stopButton(dare.step > 0 ? tr("Pull out", "Вытащить") : tr("Leave it", "Оставить"))
         } else {
             taken(snapshot.event?.loot)
         }
@@ -264,18 +264,18 @@ struct DescentLivingRun: View {
     @ViewBuilder
     private var trollControls: some View {
         if let event = snapshot.event, let dare = event.dare {
-            pile(dare.pile, "in your arms")
+            pile(dare.pile, tr("in your arms", "в руках"))
             DescentGrip(fraction: scene.grip)
             // Stays pressable while he listens: letting go in time is the game.
-            DescentHoldButton(title: dare.stir ? "Let go" : "Hold to grab", isOn: true) { scene.isHolding = $0 }
-            stopButton("Slip away")
+            DescentHoldButton(title: dare.stir ? tr("Let go", "Отпустить") : tr("Hold to grab", "Держи, чтобы хватать"), isOn: true) { scene.isHolding = $0 }
+            stopButton(tr("Slip away", "Улизнуть"))
         } else {
             taken(snapshot.event?.loot)
         }
     }
 
     @ViewBuilder
-    private func pile(_ gold: Int, _ place: LocalizedStringKey) -> some View {
+    private func pile(_ gold: Int, _ place: String) -> some View {
         if gold > 0 {
             HStack(spacing: LayoutConstants.spaceXS) {
                 Text("\(gold)")
@@ -291,7 +291,7 @@ struct DescentLivingRun: View {
         }
     }
 
-    private func stopButton(_ title: LocalizedStringKey) -> some View {
+    private func stopButton(_ title: String) -> some View {
         Button(title) { vm.perform(.choose(1)) }
             .buttonStyle(.secondary)
             .disabled(vm.isBusy && vm.pendingAction != .choose(1))
@@ -302,7 +302,7 @@ struct DescentLivingRun: View {
     private func taken(_ loot: [DescentLoot]?) -> some View {
         let loot = loot ?? []
         if !loot.isEmpty { DescentLootSummary(loot: loot, bag: snapshot.bag.gold, countDelay: 0.2) }
-        Button(loot.isEmpty ? "Walk on" : "Take it") { vm.perform(loot.isEmpty ? .proceed : .takeLoot) }
+        Button(loot.isEmpty ? tr("Walk on", "Идти дальше") : tr("Take it", "Забрать")) { vm.perform(loot.isEmpty ? .proceed : .takeLoot) }
             .buttonStyle(.primary)
             .disabled(vm.isBusy && vm.pendingAction != .takeLoot && vm.pendingAction != .proceed)
     }
@@ -316,20 +316,20 @@ struct DescentLivingRun: View {
                 taken(chest.loot)
             } else {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Open it") { vm.perform(.openChest) }
+                    Button(tr("Open it", "Открыть")) { vm.perform(.openChest) }
                         .buttonStyle(.primary)
-                    Button("Hit it first") { vm.perform(.hitChest) }
+                    Button(tr("Hit it first", "Сначала ударить")) { vm.perform(.hitChest) }
                         .buttonStyle(.danger)
                 }
                 .disabled(vm.isBusy)
-                note("Hit a mimic: gold ×3. Hit a box: half of it is lost.")
+                note(tr("Hit a mimic: gold ×3. Hit a box: half of it is lost.", "Ударил мимика: золото ×3. Ударил ящик: половина пропала."))
                 HStack(spacing: LayoutConstants.spaceSM) {
                     if !chest.inspected {
-                        Button("Look · 1 torch") { vm.perform(.inspect) }
+                        Button(tr("Look · 1 torch", "Посмотреть · 1 факел")) { vm.perform(.inspect) }
                             .buttonStyle(.secondary)
                             .disabled(vm.isBusy || snapshot.hero.torches == 0)
                     }
-                    Button("Leave it be") { vm.perform(.leave) }
+                    Button(tr("Leave it be", "Не трогать")) { vm.perform(.leave) }
                         .buttonStyle(.secondary)
                         .disabled(vm.isBusy)
                 }
@@ -343,10 +343,10 @@ struct DescentLivingRun: View {
     private var bellyControls: some View {
         if let pick = snapshot.relicChoice {
             if let relic = pick.choices.first(where: { $0.key == scene.held }) {
-                Text(relic.name)
+                Text(relic.name.tr)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
-                note(LocalizedStringKey(relic.desc))
+                note(relic.desc)
                 DescentGrip(fraction: scene.grip)
             } else if !pick.choices.isEmpty {
                 // Every name is readable before the hand goes in.
@@ -355,26 +355,26 @@ struct DescentLivingRun: View {
                         .font(DarkFantasyTheme.body)
                         .multilineTextAlignment(.center)
                 }
-                note("Hold one to tear it out")
+                note(tr("Hold one to tear it out", "Держи один, чтобы вырвать"))
             }
             if pick.choices.isEmpty {
-                Button("Take the spoils") { vm.perform(.takeRelic(nil)) }
+                Button(tr("Take the spoils", "Забрать добычу")) { vm.perform(.takeRelic(nil)) }
                     .buttonStyle(.primary)
                     .disabled(vm.isBusy)
             }
-            if !pick.loot.isEmpty { note("Also yours: \(Self.names(pick.loot))") }
+            if !pick.loot.isEmpty { note(tr("Also yours: \(Self.names(pick.loot))", "Тоже твоё: \(Self.names(pick.loot))")) }
         }
     }
 
     private static func names(_ loot: [DescentLoot]) -> String {
         loot.map { l in
             switch l.kind {
-            case "gold": "\(l.amount) gold"
-            case "xp": "\(l.amount) XP"
-            case "potion": "a potion"
-            case "torch": "a torch"
-            case "relic": l.relic?.name ?? "a relic"
-            default: l.item?.name ?? "an item"
+            case "gold": tr("\(l.amount) gold", "\(l.amount) золота")
+            case "xp": tr("\(l.amount) XP", "\(l.amount) опыта")
+            case "potion": tr("a potion", "зелье")
+            case "torch": tr("a torch", "факел")
+            case "relic": l.relic?.name ?? tr("a relic", "реликвия")
+            default: l.item?.name ?? tr("an item", "вещь")
             }
         }.joined(separator: ", ")
     }
@@ -389,7 +389,7 @@ struct DescentHunger: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            Text(living.hunger == 0 ? "The guardian is starving" : "The guardian is fed")
+            Text(living.hunger == 0 ? tr("The guardian is starving", "Страж голоден") : tr("The guardian is fed", "Страж сыт"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(living.hunger == 0 ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.textDanger)
             ForEach(0..<living.maxHunger, id: \.self) { i in
@@ -456,14 +456,14 @@ struct DescentMarks: View {
 
 /// A crimson plate that works while it is held down.
 struct DescentHoldButton: View {
-    let title: LocalizedStringKey
+    let title: String
     let isOn: Bool
     let onHold: (Bool) -> Void
 
     @GestureState private var isDown = false
 
     // Explicit init: the `@GestureState private` would make the memberwise one private.
-    init(title: LocalizedStringKey, isOn: Bool, onHold: @escaping (Bool) -> Void) {
+    init(title: String, isOn: Bool, onHold: @escaping (Bool) -> Void) {
         self.title = title
         self.isOn = isOn
         self.onHold = onHold

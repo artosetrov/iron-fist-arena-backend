@@ -50,6 +50,8 @@ struct ItemDetailSheet: View {
     var isUpgrading: Bool = false
     /// The player has read the verdict: clear it.
     var onUpgradeOutcomeSeen: (() -> Void)? = nil
+    /// The smith moves the worn piece's upgrade onto this one (bag only).
+    var onMoveUpgrade: (() -> Void)? = nil
 
     /// A thing nobody holds yet, or has just won: a boss's drop, the spoils of a
     /// fight. The shop's card with its facts and one button, Close.
@@ -111,8 +113,8 @@ struct ItemDetailSheet: View {
         var dayPriceNote: String? {
             guard let nextPrice, let dayFirstPrice else { return nil }
             return price < nextPrice
-                ? "Each one after it today costs \(nextPrice.formatted()) gold"
-                : "Tomorrow the first costs \(dayFirstPrice.formatted()) gold again"
+                ? tr("Each one after it today costs \(nextPrice.formatted()) gold", "Каждое следующее сегодня стоит \(nextPrice.formatted()) золота")
+                : tr("Tomorrow the first costs \(dayFirstPrice.formatted()) gold again", "Завтра первое снова стоит \(dayFirstPrice.formatted()) золота")
         }
     }
 
@@ -185,6 +187,19 @@ struct ItemDetailSheet: View {
     /// What /shop/upgrade charges (from /game/init). It used to show
     /// (level+1)×100 — 500 on the button, 1 428 charged at +5.
     var upgradeCost: Int { Item.upgradeCost(atLevel: currentUpgradeLevel) ?? 0 }
+    /// The worn piece in this one's place is upgraded further: what moving its
+    /// levels here would cost. Nil when there is nothing to move or the server
+    /// does not do it.
+    var upgradeMove: (level: Int, cost: Int)? {
+        guard onMoveUpgrade != nil, !isEquipped, !isBroken, item.itemType != .consumable,
+              let wornLevel = comparedItem?.upgradeLevel,
+              let cost = Item.upgradeMoveCost(from: wornLevel, to: currentUpgradeLevel) else { return nil }
+        return (wornLevel, cost)
+    }
+
+    /// The smith's first lesson is on this very piece.
+    var isAnvilLesson: Bool { GuideManager.shared.upgradeTarget == item.id }
+
     var upgradeChance: Int {
         guard currentUpgradeLevel < upgradeChances.count else { return 0 }
         return upgradeChances[currentUpgradeLevel]
@@ -246,6 +261,7 @@ struct ItemDetailSheet: View {
                 }
                 .padding(.bottom, LayoutConstants.spaceSM)
                 .frame(width: geo.size.width, height: geo.size.height)
+                .guideAnchor(isAnvilLesson ? GuideAnchorID.itemCard : nil)
             }
             .onChange(of: geo.size.height, initial: true) { _, height in isShort = height < 700 }
         }
@@ -290,7 +306,7 @@ struct ItemDetailSheet: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            ItemCardClose(label: "Close item detail", action: onClose)
+            ItemCardClose(label: tr("Close item detail", "Закрыть карточку вещи"), action: onClose)
                 .offset(x: LayoutConstants.spaceSM, y: -LayoutConstants.spaceSM)
         }
     }

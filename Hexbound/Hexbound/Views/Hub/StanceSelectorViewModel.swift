@@ -52,7 +52,7 @@ final class StanceSelectorViewModel {
                 if let prevAttack, let prevDefense {
                     appState.currentCharacter?.combatStance = CombatStance(attack: prevAttack, defense: prevDefense)
                 }
-                appState.showToast("Failed to save stance", subtitle: "Please try again", type: .error)
+                appState.showToast(tr("Failed to save stance", "Стойка не сохранилась"), subtitle: tr("Please try again", "Попробуй ещё раз"), type: .error)
             }
         }
     }

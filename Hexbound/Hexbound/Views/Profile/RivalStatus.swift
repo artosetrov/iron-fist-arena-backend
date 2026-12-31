@@ -18,10 +18,10 @@ extension OpponentProfile {
         let hisMath = his.map { HeroMath(characterClass: characterClass, level: level, totals: $0) }
         func percent(_ value: Double) -> Int { Int(value.rounded()) }
         return stats + [
-            VersusRow(label: "Resist", icon: "icon-magic", mine: me.magicResist ?? 0, theirs: magicResist ?? 0),
-            VersusRow(label: "Crit", icon: "icon-crit", mine: percent(myMath?.crit ?? me.critChance),
+            VersusRow(label: tr("Resist", "Сопрот."), icon: "icon-magic", mine: me.magicResist ?? 0, theirs: magicResist ?? 0),
+            VersusRow(label: tr("Crit", "Крит"), icon: "icon-crit", mine: percent(myMath?.crit ?? me.critChance),
                       theirs: percent(hisMath?.crit ?? critChance), suffix: "%"),
-            VersusRow(label: "Dodge", icon: "icon-boots", mine: percent(myMath?.dodge ?? me.dodgeChance),
+            VersusRow(label: tr("Dodge", "Уклон"), icon: "icon-boots", mine: percent(myMath?.dodge ?? me.dodgeChance),
                       theirs: percent(hisMath?.dodge ?? dodgeChance), suffix: "%"),
         ]
     }

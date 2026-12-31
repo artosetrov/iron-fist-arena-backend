@@ -12,63 +12,63 @@ enum ConsumableCatalog {
 
     private static let metadataByID: [String: Metadata] = [
         "stamina_potion_small": Metadata(
-            displayName: "Small Stamina Potion",
+            displayName: tr("Small Stamina Potion", "Малое зелье выносливости"),
             rarity: .common,
             imageKey: "stamina_potion_small",
             systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "stamina_potion_medium": Metadata(
-            displayName: "Medium Stamina Potion",
+            displayName: tr("Medium Stamina Potion", "Среднее зелье выносливости"),
             rarity: .uncommon,
             imageKey: "stamina_potion_medium",
             systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "stamina_potion_large": Metadata(
-            displayName: "Large Stamina Potion",
+            displayName: tr("Large Stamina Potion", "Большое зелье выносливости"),
             rarity: .rare,
             imageKey: "stamina_potion_large",
             systemIcon: GameIcon.stamina,
             systemIconColor: DarkFantasyTheme.success
         ),
         "health_potion_small": Metadata(
-            displayName: "Small Health Potion",
+            displayName: tr("Small Health Potion", "Малое зелье здоровья"),
             rarity: .common,
             imageKey: "health_potion_small",
             systemIcon: "heart.fill",
             systemIconColor: DarkFantasyTheme.danger
         ),
         "health_potion_medium": Metadata(
-            displayName: "Medium Health Potion",
+            displayName: tr("Medium Health Potion", "Среднее зелье здоровья"),
             rarity: .uncommon,
             imageKey: "health_potion_medium",
             systemIcon: "heart.fill",
             systemIconColor: DarkFantasyTheme.danger
         ),
         "health_potion_large": Metadata(
-            displayName: "Large Health Potion",
+            displayName: tr("Large Health Potion", "Большое зелье здоровья"),
             rarity: .rare,
             imageKey: "health_potion_large",
             systemIcon: "heart.fill",
             systemIconColor: DarkFantasyTheme.danger
         ),
         "gem_pack_small": Metadata(
-            displayName: "Small Gem Pack",
+            displayName: tr("Small Gem Pack", "Малый мешок камней"),
             rarity: .rare,
             imageKey: "gem_pack_small",
             systemIcon: "diamond.fill",
             systemIconColor: DarkFantasyTheme.cyan
         ),
         "gem_pack_medium": Metadata(
-            displayName: "Medium Gem Pack",
+            displayName: tr("Medium Gem Pack", "Средний мешок камней"),
             rarity: .epic,
             imageKey: "gem_pack_medium",
             systemIcon: "diamond.fill",
             systemIconColor: DarkFantasyTheme.cyan
         ),
         "gem_pack_large": Metadata(
-            displayName: "Large Gem Pack",
+            displayName: tr("Large Gem Pack", "Большой мешок камней"),
             rarity: .legendary,
             imageKey: "gem_pack_large",
             systemIcon: "diamond.fill",

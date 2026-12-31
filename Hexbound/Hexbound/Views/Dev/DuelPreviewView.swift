@@ -27,6 +27,7 @@ import SwiftUI
 /// then all five of them; nobody enters.
 /// `forge`, without the duel's scenes: the Hero Forge, the card with the hero over its rail and
 /// the medals under it on Origin and Class, the card's back with every number, the Name step.
+/// `stamina-refill`: what the day's next refill costs, the last one, and too few gems.
 /// `stat-points`, without the duel's scenes: the stat points for gems, the page and its question.
 /// `look-purchase`, the same way: the question before a look (gems, gold), a frame and a hall is bought.
 /// `nest-drop`, the same way: a dice nest out of a boss, at its last beat; then on the
@@ -37,6 +38,10 @@ import SwiftUI
 /// the hero on his Status tab, the tribute with the second day's gift.
 /// `coffin`, the same way: the rival's coffin on the card, moment by moment, then the
 /// emblem with the crowd that carries it.
+/// `defeat`, the same way: the emblem of a lost fight, moment by moment: the arms coming down,
+/// the coffin's walls and its lid, then three moments at full size, and the still one of
+/// Reduce Motion for a fight he left. `defeat-live`: the same inside the duel's own end, its
+/// clock held at eight seconds in turn; the fourth is a fight he left.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
@@ -51,6 +56,8 @@ import SwiftUI
 /// `live`, the same way: a live duel. The call on the hub (a friend's, a challenge, an
 /// answer to mine), the wait at the curtain (called out, and at my own table), the
 /// rival ready before me.
+/// `scrolls`, the same way: a conversation with the fights the two had between the letters, day by day;
+/// then the widest numbers, then a thread of fights alone.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -81,6 +88,8 @@ struct DuelPreviewView: View {
     @State private var hook: String?
     @State private var coffinPage: Int?
     @State private var coffinEmblem: VictoryEmblemArt?
+    @State private var defeatPage: Int?
+    @State private var defeatEmblem: DefeatEmblemArt?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
@@ -90,6 +99,7 @@ struct DuelPreviewView: View {
     @State private var bookPage: String?
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
+    @State private var letters: (page: Int, model: GuildHallViewModel)?
     @State private var forge: ForgeStop?
     /// A white screen for a moment: `film_frames.py` sets its clock by it.
     @State private var isWhite = false
@@ -135,12 +145,14 @@ struct DuelPreviewView: View {
             }
             if let hook { hookScreen(hook).id(hook) }
             if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
+            if let defeatPage { defeatScreen(defeatPage).id(defeatPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
             if let supportPage { supportScreen(supportPage).id(supportPage) }
             if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
+            if let letters { NavigationStack { GuildHallDetailView(isStill: true, vm: letters.model) }.id(letters.page) }
             if let forge {
                 NavigationStack { OnboardingDetailView(vm: Self.forgeModel(forge), sheetUp: forge.sheetUp) }.id(forge.name)
             }
@@ -207,6 +219,14 @@ struct DuelPreviewView: View {
                 }
                 return stop("end")
             }
+            if Self.scenes.contains("scrolls") {
+                for page in 0..<3 {
+                    letters = (page, threadModel(page))
+                    await wait(4)
+                    await hold("scrolls \(page)")
+                }
+                return stop("end")
+            }
             if Self.scenes.contains("owners") {
                 for page in 0..<4 {
                     ownerPage = page
@@ -269,6 +289,26 @@ struct DuelPreviewView: View {
                         await Self.lateScreen("purse \(name) \(size)")
                     }
                 }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("stamina-refill") {
+                let quotes: [(String, StaminaRefillQuote)] = [
+                    ("refill first ever", .init(cost: 15, regularCost: 200, nextCost: 400, left: 4, gems: 40)),
+                    ("refill first", .init(cost: 200, nextCost: 400, left: 4, gems: 1_650)),
+                    ("refill last", .init(cost: 1_600, nextCost: nil, left: 1, gems: 6_500)),
+                    ("refill too few gems", .init(cost: 800, nextCost: 1_600, left: 2, gems: 120)),
+                ]
+                appState.currentCharacter?.maxStamina = 180
+                for (i, (name, quote)) in quotes.enumerated() {
+                    // A new card each time: it keeps the bar it was opened with.
+                    appState.staminaRefill = nil
+                    appState.currentCharacter?.currentStamina = [6, 4, 38, 0][i]
+                    try? await Task.sleep(for: .seconds(2))
+                    appState.staminaRefill = quote
+                    try? await Task.sleep(for: .seconds(12))
+                    await Self.picture(name)
+                }
+                appState.staminaRefill = nil
                 return Self.write("[tour] end")
             }
             if Self.scenes.contains("stat-points") {
@@ -376,6 +416,14 @@ struct DuelPreviewView: View {
                 for page in 0..<2 {
                     coffinPage = page
                     await Self.lateScreen(page == 0 ? "coffin on the card" : "coffin on their hands")
+                }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("defeat") {
+                defeatEmblem = await DefeatEmblemArt.load(dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
+                for (page, name) in Self.defeatPages.enumerated() {
+                    defeatPage = page
+                    await Self.lateScreen("defeat \(name)")
                 }
                 return Self.write("[tour] end")
             }
@@ -909,6 +957,7 @@ struct DuelPreviewView: View {
         if name == "live" { return await liveScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
+        if name == "defeat-live" { return await defeat() }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17,
@@ -1372,6 +1421,65 @@ struct DuelPreviewView: View {
         }
     }
 
+    /// A conversation with Daria: letters and the fights the two had, over four days;
+    /// the widest numbers a fight can carry; fights with not one letter.
+    private func threadModel(_ page: Int) -> GuildHallViewModel {
+        let me = MockData.character.id
+        let her = "o-player"
+        func ago(_ hours: Double) -> String {
+            ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hours * 3600))
+        }
+        func letter(_ id: String, mine: Bool, _ words: String, quick: String? = nil, hours: Double) -> DirectMessageItem {
+            DirectMessageItem(id: id, senderId: mine ? me : her, content: words, isQuick: quick != nil, quickId: quick,
+                              isRead: true, createdAt: ago(hours))
+        }
+        func fight(_ id: String, _ outcome: String, _ kind: String, mine: Bool, rating: Int, gold: Int?, hours: Double) -> ThreadFight {
+            ThreadFight(id: id, outcome: outcome, kind: kind, mine: mine, ratingChange: rating, gold: gold, playedAt: ago(hours))
+        }
+        let model = GuildHallViewModel(characterId: me, appState: appState)
+        model.selectedTab = .scrolls
+        model.activeThreadCharacterId = her
+        model.activeThreadCharacterName = "Daria"
+        model.activeThreadCharacterAvatar = "human_f_knight"
+        model.activeThreadCharacterClass = "warrior"
+        model.threadLoadState = .loaded
+        switch page {
+        case 0:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "accepted", pvp: PvpHeadToHead(totalBattles: 5, wins: 3, losses: 2, draws: 0, lastBattleAt: nil))
+            model.threadFights = [
+                fight("f1", "lost", "ranked", mine: false, rating: -14, gold: nil, hours: 76),
+                fight("f2", "won", "revenge", mine: true, rating: 18, gold: 210, hours: 51),
+                fight("f3", "won", "ranked", mine: true, rating: 16, gold: 185, hours: 3),
+                fight("f4", "lost", "challenge", mine: true, rating: -12, gold: nil, hours: 1),
+                fight("f5", "won", "friendly", mine: false, rating: 0, gold: 0, hours: 0.2),
+            ]
+            model.activeThread = [
+                letter("l1", mine: false, "Good game!", quick: "gg", hours: 50),
+                letter("l2", mine: true, "You fight like a drowned rat.", hours: 27),
+                letter("l3", mine: false, "Rematch?", quick: "rematch", hours: 2),
+            ]
+        case 1:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "none", pvp: PvpHeadToHead(totalBattles: 4, wins: 2, losses: 1, draws: 1, lastBattleAt: nil))
+            model.threadFights = [
+                fight("w1", "won", "ranked", mine: true, rating: 128, gold: 124_800, hours: 30),
+                fight("w2", "lost", "ranked", mine: false, rating: -128, gold: nil, hours: 29),
+                fight("w3", "draw", "challenge", mine: false, rating: 0, gold: nil, hours: 5),
+                fight("w4", "won", "challenge", mine: false, rating: 32, gold: 99_999, hours: 0.5),
+            ]
+            model.activeThread = [letter("l4", mine: true, "Again.", hours: 28)]
+        default:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "none", pvp: PvpHeadToHead(totalBattles: 2, wins: 0, losses: 2, draws: 0, lastBattleAt: nil))
+            model.threadFights = [
+                fight("o1", "lost", "ranked", mine: false, rating: -21, gold: nil, hours: 400 * 24),
+                fight("o2", "lost", "revenge", mine: false, rating: -19, gold: nil, hours: 20),
+            ]
+        }
+        return model
+    }
+
     /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.
     private func rivals() async {
         appState.currentCharacter = MockData.character
@@ -1428,6 +1536,59 @@ struct DuelPreviewView: View {
                 .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
             }
         }
+    }
+
+    private static let defeatPages = ["arms come down", "the coffin", "arms whole", "over the rim", "nailed", "left, still"]
+    /// The emblem's seconds of the first two pages, nine to a page.
+    private static let defeatMoments = [
+        [0.75, 1.02, 1.3, 1.9, 2.3, 2.62, 2.85, 3.05, 3.25],
+        [3.36, 3.44, 3.5, 3.56, 3.7, 3.86, 4.02, 4.16, 4.22],
+    ]
+
+    /// Nine moments side by side, as for the coffin; then single moments at full size.
+    @ViewBuilder
+    private func defeatScreen(_ page: Int) -> some View {
+        let tally = DuelTally(rounds: 7, dealt: 386, taken: 1240)
+        if page < Self.defeatMoments.count {
+            GeometryReader { geo in
+                let cell = CGSize(width: geo.size.width / 3, height: geo.size.height / 3)
+                ForEach(0..<9, id: \.self) { i in
+                    DefeatEmblem(art: defeatEmblem, tally: tally, t: Self.defeatMoments[page][i], still: false)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .scaleEffect(1 / 3)
+                        .frame(width: cell.width, height: cell.height)
+                        .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
+                }
+            }
+            .ignoresSafeArea()
+        } else if page < 5 {
+            DefeatEmblem(art: defeatEmblem, tally: tally, t: [2.62, 3.12, 3.6][page - 2], still: false)
+                .ignoresSafeArea()
+        } else {
+            DefeatEmblem(art: defeatEmblem, tally: tally, t: 3, still: true, forfeited: true)
+                .ignoresSafeArea()
+        }
+    }
+
+    /// The end of a lost fight as the duel shows it, the whole overlay with its clock held at
+    /// one second after another (`DuelFinaleOverlay.previewHoldsAt`): a runner's picture comes
+    /// seconds late, and this end is dark by then. The knell is 1.55 s in.
+    private func defeat() async {
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        hero.origin = .orc
+        var rival = FighterProfile(id: "o", name: "Vexara", level: 18, characterClass: .tank, avatar: nil)
+        rival.origin = .demon
+        for (i, held) in [2.3, 2.6, 3.6, 4.2, 4.6, 5.1, 5.5, 5.85].enumerated() {
+            DuelFinaleOverlay.previewHoldsAt = held
+            ending = DuelFinaleOverlay(
+                finale: .init(won: false, loser: .player, forfeited: i == 3), loser: hero, winner: rival, startFrame: nil,
+                tally: DuelTally(rounds: 7, dealt: 386, taken: 1240),
+                dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
+            await Self.lateScreen("defeat live \(held)")
+            ending = nil
+            await wait(0.4)
+        }
+        DuelFinaleOverlay.previewHoldsAt = nil
     }
 
     /// The finale alone, in the time a real one takes.

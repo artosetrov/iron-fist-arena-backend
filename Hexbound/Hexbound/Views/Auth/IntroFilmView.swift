@@ -25,29 +25,29 @@ enum IntroFilm {
     }
 
     static let lines: [Line] = [
-        Line(from: 0.55, to: 3.20, text: "You want to know how the world ended?"),
-        Line(from: 3.35, to: 4.90, text: "We rolled for it."),
-        Line(from: 5.35, to: 7.10, text: "A god died here."),
-        Line(from: 7.30, to: 8.35, text: "Nobody wept."),
-        Line(from: 8.45, to: 9.60, text: "We brought saws."),
-        Line(from: 9.90, to: 11.75, text: "We carved his bones into dice,"),
-        Line(from: 11.80, to: 14.10, text: "and hammered runes into them."),
-        Line(from: 14.35, to: 17.50, text: "Then he breathed out, one last time."),
-        Line(from: 17.65, to: 19.10, text: "We named it the Hex."),
-        Line(from: 19.25, to: 20.80, text: "Men prayed."),
-        Line(from: 20.90, to: 22.30, text: "Orcs laughed."),
-        Line(from: 22.35, to: 23.90, text: "The dead got up."),
-        Line(from: 23.95, to: 25.95, text: "Demons came to feed."),
-        Line(from: 26.00, to: 28.00, text: "And the beasts learned to hunt."),
-        Line(from: 28.10, to: 31.40, text: "Now every quarrel has one law."),
-        Line(from: 32.00, to: 33.25, text: "Throw the bones."),
-        Line(from: 33.50, to: 37.50, text: "Below the city, a hundred horrors wait their turn."),
-        Line(from: 37.70, to: 39.70, text: "And above them all..."),
+        Line(from: 0.55, to: 3.20, text: tr("You want to know how the world ended?", "Хочешь знать, как кончился мир?")),
+        Line(from: 3.35, to: 4.90, text: tr("We rolled for it.", "Мы разыграли его в кости.")),
+        Line(from: 5.35, to: 7.10, text: tr("A god died here.", "Здесь умер бог.")),
+        Line(from: 7.30, to: 8.35, text: tr("Nobody wept.", "Никто не плакал.")),
+        Line(from: 8.45, to: 9.60, text: tr("We brought saws.", "Мы принесли пилы.")),
+        Line(from: 9.90, to: 11.75, text: tr("We carved his bones into dice,", "Из его костей мы вырезали кости,")),
+        Line(from: 11.80, to: 14.10, text: tr("and hammered runes into them.", "и вбили в них руны.")),
+        Line(from: 14.35, to: 17.50, text: tr("Then he breathed out, one last time.", "А потом он выдохнул. В последний раз.")),
+        Line(from: 17.65, to: 19.10, text: tr("We named it the Hex.", "Мы назвали это Hex.")),
+        Line(from: 19.25, to: 20.80, text: tr("Men prayed.", "Люди молились.")),
+        Line(from: 20.90, to: 22.30, text: tr("Orcs laughed.", "Орки смеялись.")),
+        Line(from: 22.35, to: 23.90, text: tr("The dead got up.", "Мёртвые встали.")),
+        Line(from: 23.95, to: 25.95, text: tr("Demons came to feed.", "Демоны пришли жрать.")),
+        Line(from: 26.00, to: 28.00, text: tr("And the beasts learned to hunt.", "А звери научились охотиться.")),
+        Line(from: 28.10, to: 31.40, text: tr("Now every quarrel has one law.", "Теперь у любой ссоры один закон.")),
+        Line(from: 32.00, to: 33.25, text: tr("Throw the bones.", "Бросай кости.")),
+        Line(from: 33.50, to: 37.50, text: tr("Below the city, a hundred horrors wait their turn.", "Под городом сотня тварей ждёт своей очереди.")),
+        Line(from: 37.70, to: 39.70, text: tr("And above them all...", "А над ними всеми...")),
         Line(from: 39.85, to: 40.80, text: "him."),
-        Line(from: 40.90, to: 43.90, text: "He has never lost a throw."),
-        Line(from: 44.90, to: 46.90, text: "I should know."),
-        Line(from: 47.05, to: 49.00, text: "I bet everything I had."),
-        Line(from: 49.25, to: 51.20, text: "Your throw."),
+        Line(from: 40.90, to: 43.90, text: tr("He has never lost a throw.", "Он не проиграл ни одного броска.")),
+        Line(from: 44.90, to: 46.90, text: tr("I should know.", "Уж я-то знаю.")),
+        Line(from: 47.05, to: 49.00, text: tr("I bet everything I had.", "Я поставил всё, что имел.")),
+        Line(from: 49.25, to: 51.20, text: tr("Your throw.", "Твой бросок.")),
     ]
 }
 
@@ -137,7 +137,7 @@ struct IntroFilmView: View {
             .buttonStyle(.forgedIcon(.round, size: 40))
             .accessibilityLabel(settings.isMuted ? "Turn sound on" : "Turn sound off")
 
-            Button("Skip") { finish("skipped") }
+            Button(tr("Skip", "Пропустить")) { finish("skipped") }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.textPrimary))
                 .accessibilityLabel("Skip the intro")
         }

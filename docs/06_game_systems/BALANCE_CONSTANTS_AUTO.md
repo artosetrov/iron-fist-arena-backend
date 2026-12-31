@@ -441,6 +441,7 @@ Valid zones: `head`, `chest`, `legs`
 | Key | Value |
 |-----|-------|
 | `STAMINA_REFILL` | `50` |
+| `STAMINA_REFILL_FIRST_EVER` | `15` |
 | `EXTRA_PVP_COMBAT` | `50` |
 | `BATTLE_PASS_PREMIUM` | `600` |
 | `GOLD_MINE_BUY_SLOT` | `50` |

@@ -47,6 +47,8 @@ final class AudioManager {
     private var voiceFadeTask: Task<Void, Never>?
     /// The voice that is wanted next, read and ready (`prepareVoice`).
     private var readyVoice: (name: String, player: AVAudioPlayer)?
+    /// On its way to the audio server and not heard yet (`startVoice`).
+    private var startingVoice: AVAudioPlayer?
 
     // MARK: - BGM ducking
 
@@ -97,7 +99,7 @@ final class AudioManager {
     }
 
     var isPlaying: Bool { bgmPlayer?.isPlaying ?? false }
-    var isVoicePlaying: Bool { voicePlayer?.isPlaying ?? false }
+    var isVoicePlaying: Bool { voicePlayer.map { $0.isPlaying || $0 === startingVoice } ?? false }
 
     private init() {
         setupAudioSession()
@@ -401,9 +403,7 @@ final class AudioManager {
     func playVoice(_ filename: String, onFinish: (@MainActor @Sendable () -> Void)? = nil) {
         // Don't restart same voice track if already playing. One that is fading out
         // is on its way to silence: asked for again, it has to start again.
-        if currentVoice == filename, voiceFadeTask == nil, let player = voicePlayer, player.isPlaying {
-            return
-        }
+        if currentVoice == filename, voiceFadeTask == nil, isVoicePlaying { return }
 
         stopVoice(fadeOut: false)
 
@@ -435,42 +435,54 @@ final class AudioManager {
             // Speech has its own level; BGM is ducked underneath it
             player.volume = settings.voiceVolume
             player.numberOfLoops = 0
-            player.prepareToPlay()
             voicePlayer = player
             currentVoice = filename
             duckBGM(for: .voice)
-            if !player.play() {
-                // The session was taken away while we thought it was ours: take it back, once.
-                AudioLoadQueue.shared.sync {
-                    try? AVAudioSession.sharedInstance().setActive(true)
-                }
-                if !player.play() {
-                    #if DEBUG
-                    print("[AudioManager] Voice would not start: \(filename)")
-                    #endif
-                }
-            }
-
-            // Always un-duck BGM when the line ends naturally — previously this
-            // only happened when a completion handler was passed, so a voice
-            // played without one left the music quiet until the next stop.
-            let duration = player.duration
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(duration))
-                // Only if this exact player is still the active track
-                if self.voicePlayer === player {
-                    self.restoreBGM(for: .voice)
-                    self.currentVoice = nil
-                    self.voicePlayer = nil
-                    AudioPlayerRetirement.retire([player])
-                    onFinish?()
-                }
-            }
+            startVoice(player, onFinish: onFinish)
         } catch {
             #if DEBUG
             print("[AudioManager] Failed to load voice: \(error)")
             #endif
             onFinish?()
+        }
+    }
+
+    /// `play()` waits for the audio server, some 20 ms: a hero's shout comes with a blow, and on the main
+    /// thread it took the blow's frame.
+    private func startVoice(_ player: AVAudioPlayer, onFinish: (@MainActor @Sendable () -> Void)?) {
+        startingVoice = player
+        AudioLoadQueue.shared.async {
+            if !player.play() {
+                // The session was taken away while we thought it was ours: take it back, once.
+                try? AVAudioSession.sharedInstance().setActive(true)
+                if !player.play() {
+                    #if DEBUG
+                    print("[AudioManager] Voice would not start: \(player.url?.lastPathComponent ?? "")")
+                    #endif
+                }
+            }
+            DispatchQueue.main.async { self.voiceStarted(player, onFinish: onFinish) }
+        }
+    }
+
+    private func voiceStarted(_ player: AVAudioPlayer, onFinish: (@MainActor @Sendable () -> Void)?) {
+        if startingVoice === player { startingVoice = nil }
+        // Stopped or replaced while it was starting.
+        guard voicePlayer === player else { return player.stop() }
+        // Always un-duck BGM when the line ends naturally — previously this
+        // only happened when a completion handler was passed, so a voice
+        // played without one left the music quiet until the next stop.
+        let duration = player.duration
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(duration))
+            // Only if this exact player is still the active track
+            if self.voicePlayer === player {
+                self.restoreBGM(for: .voice)
+                self.currentVoice = nil
+                self.voicePlayer = nil
+                AudioPlayerRetirement.retire([player])
+                onFinish?()
+            }
         }
     }
 
@@ -674,6 +686,20 @@ final class AudioManager {
     func playVictorySting() {
         guard !victoryHasJustSounded else { return }
         playSting("victory-fanfare.mp3")
+    }
+
+    // MARK: - One loss, one knell
+
+    /// When the defeat emblem last sounded its knell (`DuelFinaleOverlay`).
+    private var defeatKnellAt: Date?
+
+    /// The emblem's knell is the sound of a lost fight on the table. Say so as it starts.
+    func defeatKnellSounded() { defeatKnellAt = Date() }
+
+    /// True while the loss the knell was for is still on screen: the card that opens
+    /// after the coffin's lid says nothing over it. The same rule as for a win.
+    var defeatHasJustSounded: Bool {
+        defeatKnellAt.map { Date().timeIntervalSince($0) < Self.victoryHornReach } ?? false
     }
 
     /// Fades the running sting out and lets the track back up.

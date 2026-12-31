@@ -88,7 +88,7 @@ struct WinStreakHook: Equatable {
     }
 
     var text: String {
-        winsLeft == 1 ? "Win again: +\(percent)% gold" : "\(winsLeft) more in a row: +\(percent)% gold"
+        winsLeft == 1 ? tr("Win again: +\(percent)% gold", "Победи ещё раз: +\(percent)% золота") : tr("\(winsLeft) more in a row: +\(percent)% gold", "Ещё побед подряд: \(winsLeft), и +\(percent)% золота")
     }
 }
 
@@ -252,7 +252,7 @@ struct SpoilsRatingMedallion: View {
             if let progress {
                 let left = max(0, progress.rangeEnd - now)
                 // One more win like this one and the rank is theirs: said in gold.
-                Text("· \(left) to \(progress.next.label)")
+                Text(tr("· \(left) to \(progress.next.label)", "· ещё \(left) до ранга \(progress.next.label)"))
                     .font(DarkFantasyTheme.body)
                     .monospacedDigit()
                     .foregroundStyle(left <= max(change, 0) ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
@@ -270,9 +270,9 @@ struct SpoilsRatingMedallion: View {
     }
 
     private func spoken(rank: PvPRank, progress: PvPRankProgress?, after: Int) -> String {
-        var text = "Arena rating \(change >= 0 ? "up" : "down") \(abs(change)), \(before) to \(after), \(rank.label)"
+        var text = tr("Arena rating \(change >= 0 ? "up" : "down") \(abs(change)), \(before) to \(after), \(rank.label)", "Рейтинг арены \(change >= 0 ? "вырос" : "упал") на \(abs(change)), с \(before) до \(after), \(rank.label)")
         if let progress {
-            text += ", \(progress.ratingToNext) to \(progress.next.label)"
+            text += tr(", \(progress.ratingToNext) to \(progress.next.label)", ", ещё \(progress.ratingToNext) до ранга \(progress.next.label)")
         }
         return text
     }
@@ -395,7 +395,7 @@ struct SpoilsPanel: View {
                 tint: DarkFantasyTheme.xpRing,
                 base: Double(bar.fraction(of: bar.from))
             )
-            Text(bar.spilled ? "Level up" : "\(bar.level + 1)")
+            Text(bar.spilled ? tr("Level up", "Новый уровень") : "\(bar.level + 1)")
                 .font(DarkFantasyTheme.numeral)
                 .monospacedDigit()
                 .foregroundStyle(bar.spilled ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textSecondary)
@@ -403,20 +403,20 @@ struct SpoilsPanel: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(bar.spilled
-            ? "Level up, level \(bar.level)"
-            : "Level \(bar.level), \(bar.xp) of \(bar.needed) experience"))
+            ? tr("Level up, level \(bar.level)", "Новый уровень: \(bar.level)")
+            : tr("Level \(bar.level), \(bar.xp) of \(bar.needed) experience", "Уровень \(bar.level), опыт \(bar.xp) из \(bar.needed)")))
     }
 
     /// The torn ribbon over the panel's edge and the seal stamped on its end.
     private func ribbon(sealText: String?) -> some View {
-        let spoken: String = sealText.map { "First win of the day, rewards " + $0 } ?? "First win of the day"
+        let spoken: String = sealText.map { tr("First win of the day, rewards ", "Первая победа дня, награды ") + $0 } ?? tr("First win of the day", "Первая победа дня")
         return HStack(spacing: -LayoutConstants.spaceLG) {
             ZStack {
                 Image("reward-first-win-ribbon")
                     .resizable()
                     .interpolation(.high)
                     .frame(width: ArenaSpoilsLayout.ribbonWidth, height: ArenaSpoilsLayout.ribbonHeight)
-                Text("First win")
+                Text(tr("First win", "Первая победа"))
                     .font(DarkFantasyTheme.spoilsRibbon)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.spoilsBone)

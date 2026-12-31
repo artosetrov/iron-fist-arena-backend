@@ -32,8 +32,8 @@ final class PvPService {
                     try? await Task.sleep(for: .seconds(1))
                     continue
                 }
-                let msg = apiError.errorDescription ?? "Failed to load opponents"
-                appState.showToast(msg, subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [weak self] in
+                let msg = apiError.errorDescription ?? tr("Failed to load opponents", "Соперники не загрузились")
+                appState.showToast(msg, subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error, actionLabel: tr("Retry", "Ещё раз")) { [weak self] in
                     Task { @MainActor in
                         _ = await self?.getOpponents()
                     }
@@ -44,8 +44,8 @@ final class PvPService {
                     try? await Task.sleep(for: .seconds(1))
                     continue
                 }
-                let msg = "Failed to load opponents"
-                appState.showToast(msg, subtitle: "Check connection and try again", type: .error, actionLabel: "Retry") { [weak self] in
+                let msg = tr("Failed to load opponents", "Соперники не загрузились")
+                appState.showToast(msg, subtitle: tr("Check connection and try again", "Проверь связь и попробуй ещё раз"), type: .error, actionLabel: tr("Retry", "Ещё раз")) { [weak self] in
                     Task { @MainActor in
                         _ = await self?.getOpponents()
                     }

@@ -244,7 +244,7 @@ private struct DiceShieldFace: View {
     let width: CGFloat
 
     var body: some View {
-        Image(art.imageName)
+        DuelArt.image(art.imageName)
             .resizable()
             .interpolation(.high)
             .frame(width: width, height: width * art.aspect)
@@ -265,7 +265,7 @@ private struct DiceShieldFace: View {
             ItemImageView(imageKey: piece.imageKey, imageUrl: piece.imageUrl)
                 .frame(width: width * art.emblem * 0.84, height: width * art.emblem * 0.84)
         case .bare(let name), .emblem(let name):
-            Image(name)
+            DuelArt.image(name)
                 .resizable()
                 .scaledToFit()
                 .frame(width: width * art.emblem)
@@ -529,7 +529,7 @@ struct DiceThrowCue: View {
                 }
                 .offset(y: -1 + 6 * sin(2 * .pi * t / (Self.period * 2)))
             }
-            if says == nil { DiceForgedRibbon(text: "Flick", textColor: DarkFantasyTheme.goldBright) }
+            if says == nil { DiceForgedRibbon(text: tr("Flick", "Бросок"), textColor: DarkFantasyTheme.goldBright) }
         }
         .frame(height: Self.height, alignment: .bottom)
         .accessibilityHidden(true)

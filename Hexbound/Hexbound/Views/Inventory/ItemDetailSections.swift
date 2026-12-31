@@ -26,7 +26,7 @@ extension ItemDetailSheet {
                     Button {
                         showTale = true
                     } label: {
-                        ItemCardMark(sign: .picture("lore-book"), word: "Its Tale")
+                        ItemCardMark(sign: .picture("lore-book"), word: tr("Its Tale", "Её история"))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.scalePress)
@@ -51,32 +51,32 @@ extension ItemDetailSheet {
         if dropMode?.headline != nil { return nil }
         if let fit = dropMode?.fit {
             switch fit {
-            case .foreign: return picture("slot-mark-locked", "Not yours")
-            case .later: return picture("slot-mark-locked", "Too early")
-            case .upgrade: return picture("slot-mark-better", "Better")
-            case .weaker: return picture("slot-mark-worse", "Worse")
+            case .foreign: return picture("slot-mark-locked", tr("Not yours", "Не твоё"))
+            case .later: return picture("slot-mark-locked", tr("Too early", "Рано"))
+            case .upgrade: return picture("slot-mark-better", tr("Better", "Лучше"))
+            case .weaker: return picture("slot-mark-worse", tr("Worse", "Хуже"))
             }
         }
         if item.itemType == .consumable {
             if let shop = shopMode, shop.isConsumable, purchaseQuantity > 1 {
-                return ItemCardMark(sign: .tab("×\(purchaseQuantity)", hot: false), word: "You take")
+                return ItemCardMark(sign: .tab("×\(purchaseQuantity)", hot: false), word: tr("You take", "Берёшь"))
             }
             // In the bag the stock stands on its own plate.
             guard !showsStock, let quantity = item.quantity, quantity > 1 else { return nil }
-            return ItemCardMark(sign: .tab("×\(quantity)", hot: false), word: "In the bag")
+            return ItemCardMark(sign: .tab("×\(quantity)", hot: false), word: tr("In the bag", "В сумке"))
         }
-        if isBroken { return picture("slot-mark-broken", "Broken") }
-        if onWithdraw != nil { return picture(ChestStore.shared.picture, "In chest") }
-        if viewMode { return level("Worn") }
-        if isEquipped { return level("Equipped") ?? ItemCardMark(sign: .worn, word: "Equipped") }
-        if isTooEarly { return picture("slot-mark-locked", "Too early") }
-        if shouldCheckEquipEligibility && !classMet { return picture("slot-mark-locked", "Not yours") }
-        if brokenSet != nil { return picture("slot-mark-worse", "Breaks set") }
+        if isBroken { return picture("slot-mark-broken", tr("Broken", "Сломано")) }
+        if onWithdraw != nil { return picture(ChestStore.shared.picture, tr("In chest", "В сундуке")) }
+        if viewMode { return level(tr("Worn", "Надето")) }
+        if isEquipped { return level(tr("Equipped", "Надето")) ?? ItemCardMark(sign: .worn, word: tr("Equipped", "Надето")) }
+        if isTooEarly { return picture("slot-mark-locked", tr("Too early", "Рано")) }
+        if shouldCheckEquipEligibility && !classMet { return picture("slot-mark-locked", tr("Not yours", "Не твоё")) }
+        if brokenSet != nil { return picture("slot-mark-worse", tr("Breaks set", "Ломает сет")) }
         guard showsCompare, let verdict = compareVerdict else { return nil }
         switch verdict {
-        case .better: return picture("slot-mark-better", "Better")
-        case .worse: return picture("slot-mark-worse", "Worse")
-        case .sidegrade: return picture("slot-mark-even", "Even")
+        case .better: return picture("slot-mark-better", tr("Better", "Лучше"))
+        case .worse: return picture("slot-mark-worse", tr("Worse", "Хуже"))
+        case .sidegrade: return picture("slot-mark-even", tr("Even", "Вровень"))
         }
     }
 
@@ -126,8 +126,8 @@ extension ItemDetailSheet {
     var cardContent: some View {
         cardHeader
         if isUpgrading {
-            statsPlate(upgradePreviewEntries, caption: "If it becomes +\(currentUpgradeLevel + 1)")
-            ItemCardLine(text: "The smith is striking…", icon: "fx-forge-hammer")
+            statsPlate(upgradePreviewEntries, caption: tr("If it becomes +\(currentUpgradeLevel + 1)", "Если станет +\(currentUpgradeLevel + 1)"))
+            ItemCardLine(text: tr("The smith is striking…", "Кузнец бьёт…"), icon: "fx-forge-hammer")
         } else if let outcome = upgradeOutcome {
             outcomePlates(outcome)
         } else if showUpgradeConfirm {
@@ -205,8 +205,8 @@ extension ItemDetailSheet {
     private var accessibilityHeaderLabel: String {
         if let headline = dropMode?.headline { return "\(headline.name), \(headline.kind), \(headline.line)" }
         var parts = [item.displayName, kindLine]
-        if !classRestrictionName.isEmpty { parts.append("\(classRestrictionName) only") }
-        if let quantity = item.quantity, quantity > 1 { parts.append("quantity \(quantity)") }
+        if !classRestrictionName.isEmpty { parts.append(tr("\(classRestrictionName) only", "только \(classRestrictionName)")) }
+        if let quantity = item.quantity, quantity > 1 { parts.append(tr("quantity \(quantity)", "количество \(quantity)")) }
         return parts.joined(separator: ", ")
     }
 
@@ -282,10 +282,10 @@ extension ItemDetailSheet {
     /// "Against your Dragon Visage +7".
     private var compareCaption: String? {
         guard showsCompare else { return nil }
-        if let worn = comparedItem { return "Against your \(worn.displayName)" }
+        if let worn = comparedItem { return tr("Against your \(worn.displayName)", "Против твоего: \(worn.displayName.tr)") }
         switch item.itemType {
-        case .gloves, .boots, .legs: return "You wear no \(item.itemType.displayName.lowercased()) yet"
-        default: return "Nothing worn in its place yet"
+        case .gloves, .boots, .legs: return tr("You wear no \(item.itemType.displayName.lowercased()) yet", "На этом месте пока ничего: \(item.itemType.displayName.lowercased())")
+        default: return tr("Nothing worn in its place yet", "На этом месте пока ничего не надето")
         }
     }
 
@@ -369,7 +369,7 @@ extension ItemDetailSheet {
 
     /// "Intellect" and "Endurance" stand whole in a quarter of the card.
     private func statTitle(_ key: String) -> String {
-        key == "int" ? "Intellect" : Item.statLabels[key] ?? key.capitalized
+        key == "int" ? tr("Intellect", "Интеллект") : Item.statLabels[key] ?? key.capitalized
     }
 
     @ViewBuilder
@@ -401,10 +401,10 @@ extension ItemDetailSheet {
 
     private func statA11y(_ entry: ItemStatEntry, struck: Bool) -> String {
         let name = Item.statLabels[entry.key] ?? entry.key.capitalized
-        var text = entry.value.map { "\(name) \($0)" } ?? "\(name) none"
-        if entry.delta > 0 { text += ", up \(entry.delta)" }
-        if entry.delta < 0 { text += ", down \(-entry.delta)" }
-        if struck { text += ", not counted while broken" }
+        var text = entry.value.map { "\(name) \($0)" } ?? tr("\(name) none", "\(name): нет")
+        if entry.delta > 0 { text += tr(", up \(entry.delta)", ", больше на \(entry.delta)") }
+        if entry.delta < 0 { text += tr(", down \(-entry.delta)", ", меньше на \(-entry.delta)") }
+        if struck { text += tr(", not counted while broken", ", пока сломано, не считается") }
         return text
     }
 
@@ -461,14 +461,14 @@ extension ItemDetailSheet {
             if let now = currentMaxHp, now > 0, !tight {
                 let after = max(1, now + maxHpDelta)
                 ItemCardBar(
-                    label: "Your max HP",
+                    label: tr("Your max HP", "Твоё макс. здоровье"),
                     fraction: Double(min(now, after)) / Double(max(now, after)),
                     tint: DarkFantasyTheme.hpBlood,
                     rest: maxHpDelta > 0 ? DarkFantasyTheme.success : DarkFantasyTheme.itemCardLoss
                 ) { healthChange(now) }
             } else {
                 HStack {
-                    Text("Your max HP")
+                    Text(tr("Your max HP", "Твоё макс. здоровье"))
                         .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                     Spacer(minLength: LayoutConstants.spaceXS)
@@ -492,7 +492,7 @@ extension ItemDetailSheet {
     private var attackPlate: some View {
         if showsCompare, attackDelta != 0, ownSet == nil, brokenSet == nil {
             HStack {
-                Text("Your attack")
+                Text(tr("Your attack", "Твоя атака"))
                     .font(DarkFantasyTheme.itemCardLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Spacer(minLength: LayoutConstants.spaceXS)
@@ -539,10 +539,10 @@ extension ItemDetailSheet {
         let coin = shop.isGemPurchase ? "icon-gems" : "icon-gold"
         if shop.meetsLevel {
             if shop.canAfford {
-                ItemCardFact(label: shop.isGemPurchase ? "Gems left after" : "Gold left after",
+                ItemCardFact(label: shop.isGemPurchase ? tr("Gems left after", "Камней останется") : tr("Gold left after", "Золота останется"),
                              value: max(0, purse - price).formatted(), icon: coin, ink: DarkFantasyTheme.textPrimary)
             } else {
-                ItemCardFact(label: "You are short", value: max(0, price - purse).formatted(), icon: coin,
+                ItemCardFact(label: tr("You are short", "Не хватает"), value: max(0, price - purse).formatted(), icon: coin,
                              ink: DarkFantasyTheme.itemCardLoss)
             }
             if let note = shop.dayPriceNote { ItemCardLine(text: note, ink: DarkFantasyTheme.textSecondary) }
@@ -551,14 +551,14 @@ extension ItemDetailSheet {
 
     @ViewBuilder
     private var sellPlates: some View {
-        ItemCardLine(text: "Sell it? You cannot get it back", ink: DarkFantasyTheme.itemCardLoss)
-        ItemCardFact(label: "You get", value: (item.sellPrice ?? 0).formatted(), icon: "icon-gold")
+        ItemCardLine(text: tr("Sell it? You cannot get it back", "Продать? Назад не вернёшь"), ink: DarkFantasyTheme.itemCardLoss)
+        ItemCardFact(label: tr("You get", "Получишь"), value: (item.sellPrice ?? 0).formatted(), icon: "icon-gold")
     }
 
     // MARK: - Status: what keeps the hero from it, its wear
 
     private func levelLine(_ need: Int) -> some View {
-        ItemCardLine(text: "You are level \(playerLevel), \(max(0, need - playerLevel)) more to go",
+        ItemCardLine(text: tr("You are level \(playerLevel), \(max(0, need - playerLevel)) more to go", "У тебя уровень \(playerLevel), осталось ещё \(max(0, need - playerLevel))"),
                      icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
     }
 
@@ -569,10 +569,10 @@ extension ItemDetailSheet {
                 if let stamina = heroStamina { staminaBar(restore: restore, current: stamina.current, cap: stamina.max) }
                 if let drunk = staminaPotionsToday, drunk >= AppConstants.staminaPotionsPerDay {
                     // Said before the gold is spent: the shop sold a third one in silence.
-                    ItemCardLine(text: shopMode == nil ? "You drank both of today's stamina potions" : "Both drunk today. This one is for tomorrow",
+                    ItemCardLine(text: shopMode == nil ? tr("You drank all of today's stamina potions", "Зелья выносливости на сегодня выпиты") : tr("Enough drunk today. This one is for tomorrow", "На сегодня хватит. Это на завтра"),
                                  ink: DarkFantasyTheme.itemCardWarning)
                 } else {
-                    ItemCardLine(text: "Two stamina potions a day, any size", ink: DarkFantasyTheme.textSecondary)
+                    ItemCardLine(text: AppConstants.staminaPotionsPerDay == 1 ? tr("One stamina potion a day, any size", "Одно зелье выносливости в день, любого размера") : tr("\(AppConstants.staminaPotionsPerDay) stamina potions a day, any size", "Зелий выносливости в день: \(AppConstants.staminaPotionsPerDay), любого размера"), ink: DarkFantasyTheme.textSecondary)
                 }
             } else if isHealthPotion, let health = heroHealth {
                 healthBar(current: health.current, cap: health.max)
@@ -584,14 +584,14 @@ extension ItemDetailSheet {
             } else if shouldCheckEquipEligibility && !levelMet {
                 levelLine(item.itemLevel)
             } else if shouldCheckEquipEligibility && !classMet {
-                ItemCardLine(text: "Only a \(classRestrictionName) can wear it", icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
+                ItemCardLine(text: tr("Only a \(classRestrictionName) can wear it", "Носить может только \(classRestrictionName)"), icon: "slot-mark-locked", ink: DarkFantasyTheme.textDanger)
             }
             if shopMode == nil, dropMode == nil {
                 if isBroken || isWorn { wearBar }
-                if currentUpgradeLevel >= 10 { ItemCardLine(text: "Fully upgraded", icon: "fx-forge-hammer") }
+                if currentUpgradeLevel >= 10 { ItemCardLine(text: tr("Fully upgraded", "Улучшено до предела"), icon: "fx-forge-hammer") }
             }
             if onWithdraw != nil {
-                ItemCardLine(text: "All your heroes share this chest", icon: ChestStore.shared.picture, ink: DarkFantasyTheme.textSecondary)
+                ItemCardLine(text: tr("All your heroes share this chest", "Этот сундук общий для всех твоих героев"), icon: ChestStore.shared.picture, ink: DarkFantasyTheme.textSecondary)
             }
         }
     }
@@ -600,7 +600,7 @@ extension ItemDetailSheet {
     private var wearBar: some View {
         let ink = isBroken ? DarkFantasyTheme.itemCardLoss : DarkFantasyTheme.itemCardWarning
         return ItemCardBar(
-            label: isBroken ? "Gives nothing until repaired" : "Nearly broken, repair it soon",
+            label: isBroken ? tr("Gives nothing until repaired", "Пока не починишь, ничего не даёт") : tr("Nearly broken, repair it soon", "Почти сломано, почини скорее"),
             ink: ink, fraction: durabilityFraction, tint: ink
         ) {
             Text("\(item.durability ?? 0) / \(item.maxDurability ?? 0)")
@@ -628,7 +628,7 @@ extension ItemDetailSheet {
 
     private func staminaBar(restore: Int, current: Int, cap: Int) -> some View {
         let after = max(current, min(cap, current + restore))
-        return ItemCardBar(label: "Stamina", fraction: Double(after) / Double(max(cap, 1)), tint: DarkFantasyTheme.stamina,
+        return ItemCardBar(label: tr("Stamina", "Выносливость"), fraction: Double(after) / Double(max(cap, 1)), tint: DarkFantasyTheme.stamina,
                            base: Double(current) / Double(max(cap, 1))) {
             restored(after, cap: cap, gain: after - current)
         }
@@ -651,7 +651,7 @@ extension ItemDetailSheet {
     private func healthBar(current: Int, cap: Int) -> some View {
         let now = min(max(0, current), cap)
         let after = min(cap, now + InventoryService.estimatedHpRestore(consumableType: item.resolvedImageKey, maxHp: cap))
-        return ItemCardBar(label: now >= cap ? "Health is full" : "Health", fraction: Double(after) / Double(max(cap, 1)),
+        return ItemCardBar(label: now >= cap ? tr("Health is full", "Здоровье полное") : tr("Health", "Здоровье"), fraction: Double(after) / Double(max(cap, 1)),
                            tint: DarkFantasyTheme.danger, base: Double(now) / Double(max(cap, 1))) {
             restored(after, cap: cap, gain: after - now)
         }
@@ -672,19 +672,19 @@ extension ItemDetailSheet {
     @ViewBuilder
     private var upgradePlates: some View {
         let ink = upgradeChance >= 100 ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardWarning
-        statsPlate(upgradePreviewEntries, caption: "If it becomes +\(currentUpgradeLevel + 1)")
-        ItemCardBar(label: "Chance to land", fraction: Double(upgradeChance) / 100, tint: ink) {
+        statsPlate(upgradePreviewEntries, caption: tr("If it becomes +\(currentUpgradeLevel + 1)", "Если станет +\(currentUpgradeLevel + 1)"))
+        ItemCardBar(label: tr("Chance to land", "Шанс удачи"), fraction: Double(upgradeChance) / 100, tint: ink) {
             Text("\(upgradeChance)%")
                 .font(DarkFantasyTheme.itemCardValue)
                 .foregroundStyle(ink)
                 .monospacedDigit()
         }
         if canDrop {
-            ItemCardLine(text: useProtection ? "A miss leaves it at +\(currentUpgradeLevel)" : "A miss drops it to +\(currentUpgradeLevel - 1)",
+            ItemCardLine(text: useProtection ? tr("A miss leaves it at +\(currentUpgradeLevel)", "При неудаче останется +\(currentUpgradeLevel)") : tr("A miss drops it to +\(currentUpgradeLevel - 1)", "При неудаче упадёт до +\(currentUpgradeLevel - 1)"),
                          ink: useProtection ? DarkFantasyTheme.textSuccess : DarkFantasyTheme.itemCardLoss)
             scrollPlate
         } else if upgradeChance < 100 {
-            ItemCardLine(text: "On a miss only the gold is gone", ink: DarkFantasyTheme.textSecondary)
+            ItemCardLine(text: tr("On a miss only the gold is gone", "При неудаче пропадёт только золото"), ink: DarkFantasyTheme.textSecondary)
         }
     }
 
@@ -696,11 +696,11 @@ extension ItemDetailSheet {
                     .scaledToFit()
                     .frame(width: LayoutConstants.iconXL, height: LayoutConstants.iconXL)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Protection Scroll")
+                    Text(tr("Protection Scroll", "Свиток защиты"))
                         .font(DarkFantasyTheme.itemCardLabel)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("Only on a miss")
+                        Text(tr("Only on a miss", "Только при неудаче"))
                             .font(DarkFantasyTheme.itemCardLabel)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                         CurrencyDisplay(gold: 0, gems: Item.upgradeProtectionGems, size: .mini, currencyType: .gems, animated: false)
@@ -719,18 +719,18 @@ extension ItemDetailSheet {
     private func outcomePlates(_ outcome: ItemUpgradeOutcome) -> some View {
         switch outcome {
         case .success(let level):
-            ItemCardLine(text: level >= 10 ? "It worked. +10, there is no higher" : "It worked. Now it is +\(level)",
+            ItemCardLine(text: level >= 10 ? tr("It worked. +10, there is no higher", "Получилось. +10, выше некуда") : tr("It worked. Now it is +\(level)", "Получилось. Теперь +\(level)"),
                          icon: "slot-mark-better", ink: DarkFantasyTheme.textSuccess)
         case .protected(let level):
-            ItemCardLine(text: "Missed, but the scroll held. Still +\(level)", icon: "icon-protection-scroll", ink: DarkFantasyTheme.itemCardSaved)
+            ItemCardLine(text: tr("Missed, but the scroll held. Still +\(level)", "Мимо, но свиток удержал. Всё ещё +\(level)"), icon: "icon-protection-scroll", ink: DarkFantasyTheme.itemCardSaved)
         case .dropped(let level):
-            ItemCardLine(text: "Missed. It dropped to +\(level)", icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
+            ItemCardLine(text: tr("Missed. It dropped to +\(level)", "Мимо. Упало до +\(level)"), icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
         case .failed(let level):
-            ItemCardLine(text: "Missed. Still +\(level), only the gold is gone", icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
+            ItemCardLine(text: tr("Missed. Still +\(level), only the gold is gone", "Мимо. Всё ещё +\(level), пропало только золото"), icon: "slot-mark-worse", ink: DarkFantasyTheme.itemCardLoss)
         }
         statsPlate(outcomeEntries(outcome))
         if case .dropped = outcome {
-            ItemCardLine(text: "A Protection Scroll would have held it", icon: "icon-protection-scroll", ink: DarkFantasyTheme.textSecondary)
+            ItemCardLine(text: tr("A Protection Scroll would have held it", "Свиток защиты удержал бы"), icon: "icon-protection-scroll", ink: DarkFantasyTheme.textSecondary)
         }
     }
 

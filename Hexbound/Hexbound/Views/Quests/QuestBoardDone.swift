@@ -21,10 +21,10 @@ enum QuestDay {
     /// Under "Paid in Full", one a day.
     static func words(notices: Int, on day: Date = .now) -> String {
         var lines = [
-            "The work is done. The gravedigger sends his thanks.",
-            "No one else needs help today. The ones who did are quiet now."
+            tr("The work is done. The gravedigger sends his thanks.", "Работа сделана. Могильщик передаёт спасибо."),
+            tr("No one else needs help today. The ones who did are quiet now.", "Сегодня помощь больше никому не нужна. Те, кому была нужна, уже молчат.")
         ]
-        if notices == 3 { lines.append("All three settled up. One of them from the grave.") }
+        if notices == 3 { lines.append(tr("All three settled up. One of them from the grave.", "Все трое расплатились. Один из могилы.")) }
         return lines[Int(day.timeIntervalSince1970) / 86_400 % lines.count]
     }
 }
@@ -48,13 +48,13 @@ extension Quest {
     /// What is written under a paid notice.
     fileprivate var epitaph: String? {
         switch type {
-        case "pvp_wins":          return "They came for you. The sand is still being raked."
-        case "dungeons_complete": return "Whatever lived down there has stopped."
-        case "gold_spent":        return "The merchant counted it twice. Then he bit it."
-        case "item_upgrade":      return "The smith burned his hand. He asks you not to mention it."
-        case "consumable_use":    return "It tasted of something that once had a name."
-        case "shell_game_play":   return "You watched the cup. Everyone watches the cup."
-        case "gold_mine_collect": return "The cart came back full. The last crew did not."
+        case "pvp_wins":          return tr("They came for you. The sand is still being raked.", "Они пришли за тобой. Песок до сих пор ровняют.")
+        case "dungeons_complete": return tr("Whatever lived down there has stopped.", "Что бы там внизу ни жило, оно перестало.")
+        case "gold_spent":        return tr("The merchant counted it twice. Then he bit it.", "Торговец пересчитал дважды. Потом попробовал на зуб.")
+        case "item_upgrade":      return tr("The smith burned his hand. He asks you not to mention it.", "Кузнец обжёг руку. Просит об этом не говорить.")
+        case "consumable_use":    return tr("It tasted of something that once had a name.", "На вкус как что-то, у чего раньше было имя.")
+        case "shell_game_play":   return tr("You watched the cup. Everyone watches the cup.", "Глаз с кружки не спускает никто. Ты тоже.")
+        case "gold_mine_collect": return tr("The cart came back full. The last crew did not.", "Вагонетка вернулась полной. Прошлая бригада не вернулась.")
         default:                  return nil
         }
     }
@@ -269,7 +269,7 @@ struct QuestBoardDone: View {
 
     private func words(_ layout: BoardLayout) -> some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("Paid in Full")
+            Text(tr("Paid in Full", "Уплачено сполна"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -305,7 +305,7 @@ struct QuestBoardDone: View {
             }
 
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
-                ForgedTag(text: "New notices in \(QuestDay.untilReset(from: timeline.date))",
+                ForgedTag(text: tr("New notices in \(QuestDay.untilReset(from: timeline.date))", "Новые дела через \(QuestDay.untilReset(from: timeline.date))"),
                           icon: "icon-hourglass", ink: DarkFantasyTheme.goldBright, height: 32, iconSide: 28)
             }
             .position(layout.at(382.5, 469))
@@ -317,7 +317,7 @@ struct QuestBoardDone: View {
             chestOnShelf(layout)
 
             if tip {
-                Text("Emptied and sealed. It opens again with the next notices.")
+                Text(tr("Emptied and sealed. It opens again with the next notices.", "Пуст и запечатан. Откроется с новыми делами."))
                     .font(DarkFantasyTheme.machineNoteFace)
                     .foregroundStyle(DarkFantasyTheme.medallionParchment)
                     .multilineTextAlignment(.center)
@@ -443,7 +443,7 @@ struct QuestBoardDone: View {
         let width = layout.size.width - LayoutConstants.screenPadding * 2
         return ZStack(alignment: .topLeading) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Today's Haul")
+                Text(tr("Today's Haul", "Улов дня"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
@@ -475,7 +475,7 @@ struct QuestBoardDone: View {
             .accessibilityLabel("Today's haul: \(spoken(gold: haul.gold, xp: haul.xp, gems: haul.gems))")
             .offset(x: LayoutConstants.screenPadding, y: layout.haulTop)
 
-            Button("To the Arena") { appState.toTheArena() }
+            Button(tr("To the Arena", "На арену")) { appState.toTheArena() }
                 .buttonStyle(.primary)
                 .frame(width: width)
                 .opacity(isSaid ? 1 : 0)
@@ -514,7 +514,7 @@ struct QuestBoardDone: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(gold: quest.rewardGold, xp: quest.rewardXp, gems: quest.rewardGems ?? 0))
-                Button("Close", action: putBack)
+                Button(tr("Close", "Закрыть"), action: putBack)
                     .buttonStyle(.ghost)
                     .frame(width: 200)
             }
@@ -566,9 +566,9 @@ struct QuestBoardDone: View {
 
     private func spoken(gold: Int, xp: Int, gems: Int) -> String {
         var parts: [String] = []
-        if gold > 0 { parts.append("\(gold) gold") }
-        if xp > 0, earnsXp { parts.append("\(xp) XP") }
-        if gems > 0 { parts.append("\(gems) gems") }
+        if gold > 0 { parts.append(tr("\(gold) gold", "\(gold) золота")) }
+        if xp > 0, earnsXp { parts.append(tr("\(xp) XP", "\(xp) опыта")) }
+        if gems > 0 { parts.append(tr("\(gems) gems", "\(gems) \(ruPlural(gems, "камень", "камня", "камней"))")) }
         return parts.joined(separator: ", ")
     }
 

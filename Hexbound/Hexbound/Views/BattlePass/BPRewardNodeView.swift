@@ -10,7 +10,7 @@ struct BPRewardNodeView: View {
     var body: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             // Level
-            Text("Lv.\(reward.level)")
+            Text(tr("Lv.\(reward.level)", "Ур.\(reward.level)"))
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
@@ -45,18 +45,18 @@ struct BPRewardNodeView: View {
             // Status
             switch state {
             case .locked:
-                Text(reward.track == "premium" ? "Premium" : "Locked")
+                Text(reward.track == "premium" ? tr("Premium", "Премиум") : tr("Locked", "Закрыто"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
             case .claimable:
                 Button {
                     onClaim()
                 } label: {
-                    Text("Claim")
+                    Text(tr("Claim", "Забрать"))
                 }
                 .buttonStyle(.compactPrimary)
             case .claimed:
-                Text("Claimed")
+                Text(tr("Claimed", "Забрано"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.success)
             }

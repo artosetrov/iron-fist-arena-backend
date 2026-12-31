@@ -9,6 +9,9 @@ struct GuildHallDetailView: View {
     /// The rival's profile lies right under this conversation: his portrait goes
     /// back to it instead of pushing a second one.
     var openedFromProfile = false
+    /// For pictures of the screen without a server (`DuelPreviewView`, scene `scrolls`):
+    /// the model comes filled, nothing is loaded or asked again, no keyboard comes up.
+    var isStill = false
 
     @Environment(AppState.self) var appState
     @Environment(GameDataCache.self) var cache
@@ -40,7 +43,7 @@ struct GuildHallDetailView: View {
                         Spacer()
                         HexPulseLoader(.compact)
                             .tint(DarkFantasyTheme.gold)
-                        Text("Opening conversation...")
+                        Text(tr("Opening conversation...", "Открываем разговор..."))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                             .padding(.top, LayoutConstants.spaceSM)
@@ -99,7 +102,7 @@ struct GuildHallDetailView: View {
             .noGlassPlatter()
         }
         .task {
-            guard let charId = appState.currentCharacter?.id else { return }
+            guard !isStill, let charId = appState.currentCharacter?.id else { return }
             // Reuse the view model on re-appear (back from a profile, a duel…)
             // instead of rebuilding it — a fresh VM reset every tab to its
             // loading state and refetched all three lists (latency pass
@@ -158,7 +161,7 @@ struct GuildHallDetailView: View {
         let tabs = GuildHallViewModel.Tab.allCases
         return GuildBannerTabs(
             items: tabs.enumerated().map { index, tab in
-                GuildBannerTabs.Item(id: index, title: tab.rawValue, emblem: tab.emblem, badge: vm.badgeCount(for: tab))
+                GuildBannerTabs.Item(id: index, title: tab.rawValue.tr, emblem: tab.emblem, badge: vm.badgeCount(for: tab))
             },
             selectedIndex: Binding(
                 get: { tabs.firstIndex(of: vm.selectedTab) ?? 0 },

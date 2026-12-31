@@ -64,6 +64,7 @@ final class SettingsManager {
             store.set(graphics.sharpness, forKey: "graphics.sharpness")
             store.set(graphics.weather, forKey: GraphicsLoad.weatherKey)
             store.set(graphics.shake, forKey: "graphics.shake")
+            store.set(graphics.crowd, forKey: "graphics.crowd")
             store.set(graphics.easesOff, forKey: "graphics.easesOff")
             // No key: the hour picks the sky.
             if let sky = graphics.sky {
@@ -73,6 +74,11 @@ final class SettingsManager {
             }
             GraphicsLoad.choice = graphics
         }
+    }
+
+    /// Settings → Game: the bubbles and the wax that lead to the quests (`QuestGoal`).
+    var marksQuests: Bool {
+        didSet { UserDefaults.standard.set(marksQuests, forKey: "map.marksQuests") }
     }
 
     var hapticsEnabled: Bool {
@@ -90,6 +96,7 @@ final class SettingsManager {
         self.npcVoiceEnabled = UserDefaults.standard.object(forKey: AppConstants.udNPCVoiceEnabled) as? Bool ?? true
         self.pushNotifications = UserDefaults.standard.object(forKey: AppConstants.udPushNotifications) as? Bool ?? true
         self.hapticsEnabled = UserDefaults.standard.object(forKey: "hapticsEnabled") as? Bool ?? true
+        self.marksQuests = UserDefaults.standard.object(forKey: "map.marksQuests") as? Bool ?? true
         let store = UserDefaults.standard
         self.isMusicMuted = store.bool(forKey: "is_music_muted")
         self.isSFXMuted = store.bool(forKey: "is_sfx_muted")
@@ -101,6 +108,7 @@ final class SettingsManager {
             sharpness: store.object(forKey: "graphics.sharpness") as? Int ?? usual.sharpness,
             weather: store.object(forKey: GraphicsLoad.weatherKey) as? Bool ?? usual.weather,
             shake: store.object(forKey: "graphics.shake") as? Bool ?? usual.shake,
+            crowd: store.object(forKey: "graphics.crowd") as? Bool ?? usual.crowd,
             easesOff: store.object(forKey: "graphics.easesOff") as? Bool ?? usual.easesOff,
             sky: (store.object(forKey: "graphics.sky") as? Int).flatMap(CityWeather.init(rawValue:))
         )

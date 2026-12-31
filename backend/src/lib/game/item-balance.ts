@@ -6,7 +6,9 @@
 import { STAT_ROLL_MAX } from './item-stats'
 import { getGameConfig, getGameConfigs } from './config'
 import { getUpgradeChancesConfig } from './live-config'
-import { GEM_COSTS } from './balance'
+import { GEM_COSTS, UPGRADE_MOVE_SHARE, upgradeMoveCost } from './balance'
+
+export { UPGRADE_MOVE_SHARE, upgradeMoveCost }
 import { prisma } from '@/lib/prisma'
 
 // --- Types ---
@@ -547,6 +549,18 @@ export async function getUpgradeProtectionCost(): Promise<number> {
  */
 export async function getUpgradeDowngradeThreshold(): Promise<number> {
   return getGameConfig<number>('item_balance.upgrade_failure_downgrade_threshold', 8)
+}
+
+export async function getUpgradeMoveShare(): Promise<number> {
+  return getGameConfig<number>('item_balance.upgrade_move_share', UPGRADE_MOVE_SHARE)
+}
+
+export async function getUpgradeMoveCost(levels: number): Promise<number> {
+  const [share, costs] = await Promise.all([
+    getUpgradeMoveShare(),
+    Promise.all(Array.from({ length: Math.max(0, levels) }, (_, level) => getUpgradeCost(level))),
+  ])
+  return upgradeMoveCost(costs, levels, share)
 }
 
 /**

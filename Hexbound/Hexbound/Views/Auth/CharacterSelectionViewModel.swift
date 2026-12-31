@@ -59,10 +59,10 @@ final class CharacterSelectionViewModel {
             // User-facing copy is generic; DEBUG builds get the underlying reason
             // so we can actually see what's wrong in the next run.
             #if DEBUG
-            self.error = "Failed to load heroes\n\(error.localizedDescription)"
+            self.error = tr("Failed to load heroes\n\(error.localizedDescription)", "Герои не загрузились\n\(error.localizedDescription)")
             print("[CharacterSelectionVM] loadCharacters error: \(error)")
             #else
-            self.error = "Failed to load heroes"
+            self.error = tr("Failed to load heroes", "Герои не загрузились")
             #endif
             isLoading = false
         }
@@ -96,7 +96,7 @@ final class CharacterSelectionViewModel {
             isDeletingCharacter = false
             return true
         } catch {
-            deleteError = "Failed to delete hero"
+            deleteError = tr("Failed to delete hero", "Героя удалить не удалось")
             isDeletingCharacter = false
             return false
         }

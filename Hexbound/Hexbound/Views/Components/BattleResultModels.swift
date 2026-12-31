@@ -172,8 +172,8 @@ struct DungeonProgressConfig {
     /// Bug #16: Training Camp and other PvE tracks can override the "Dungeon
     /// Progress" / "DUNGEON CLEARED!" copy with their own label. Nil = default
     /// dungeon copy.
-    var progressLabel: String = "Dungeon Progress"
-    var completeLabel: String = "DUNGEON CLEARED!"
+    var progressLabel: String = tr("Dungeon Progress", "Прогресс подземелья")
+    var completeLabel: String = tr("DUNGEON CLEARED!", "ПОДЗЕМЕЛЬЕ ПРОЙДЕНО!")
 
     var fraction: Double {
         Double(defeated) / Double(max(total, 1))

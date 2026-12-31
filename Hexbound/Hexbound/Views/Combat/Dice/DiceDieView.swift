@@ -80,7 +80,7 @@ struct DiceDieView: View {
 
     var body: some View {
         ZStack {
-            Image(look.skin.tileAsset(kind))
+            DuelArt.image(look.skin.tileAsset(kind))
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
@@ -92,11 +92,11 @@ struct DiceDieView: View {
 
             if shownFace != nil, let sign {
                 DiceRuneGlow(sign: sign, side: size, isFlashing: pulseOn)
-                    .mask { Image(look.skin.tileAsset(kind)).resizable().scaledToFit() }
+                    .mask { DuelArt.image(look.skin.tileAsset(kind)).resizable().scaledToFit() }
             }
 
             if let f = shownFace {
-                Image(look.emblemAsset(DiceZone.of(face: f)))
+                DuelArt.image(look.emblemAsset(DiceZone.of(face: f)))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -113,7 +113,7 @@ struct DiceDieView: View {
             }
 
             if shownFace != nil, let rune = shownRune {
-                Image(rune)
+                DuelArt.image(rune)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -127,9 +127,9 @@ struct DiceDieView: View {
                     .padding(size * 0.01)
             }
 
-            if opened { statusTag("Open", color: DarkFantasyTheme.danger) }
-            else if frozen { statusTag("FROZEN", color: DarkFantasyTheme.cyan) }
-            else if stunned { statusTag("STUNNED", color: DarkFantasyTheme.gold) }
+            if opened { statusTag(tr("Open", "Открыта"), color: DarkFantasyTheme.danger) }
+            else if frozen { statusTag(tr("FROZEN", "ЗАМОРОЖЕНА"), color: DarkFantasyTheme.cyan) }
+            else if stunned { statusTag(tr("STUNNED", "ОГЛУШЕНИЕ"), color: DarkFantasyTheme.gold) }
         }
         .frame(width: size, height: size)
         .overlay {
@@ -146,6 +146,10 @@ struct DiceDieView: View {
         }
         .rotationEffect(.degrees(tumbling ? (wobble ? 9 : -9) : 0))
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 8, y: 6)
+        // Every rune this die may turn up, not only the one on top: it tumbles through them all.
+        .task(id: faceRunes) {
+            await DiceRuneLight.paint(Set((faceRunes + [runeAsset]).compactMap { DiceRuneSign(asset: $0) }), side: size * displayScale)
+        }
         .task(id: tumbling) {
             guard tumbling else { wobble = false; return }
             while !Task.isCancelled {
@@ -178,11 +182,11 @@ struct DiceDieView: View {
     }
 
     private var accessibilityText: String {
-        guard let f = face else { return "\(kind.title), not rolled" }
+        guard let f = face else { return tr("\(kind.title), not rolled", "\(kind.title.tr), не брошена") }
         var s = "\(kind.title): \(DiceZone.of(face: f).label)"
-        if runeAsset != nil { s += ", rune" }
-        if opened { s += ", guard broken" }
-        if frozen { s += ", frozen" }
+        if runeAsset != nil { s += tr(", rune", ", руна") }
+        if opened { s += tr(", guard broken", ", защита сломана") }
+        if frozen { s += tr(", frozen", ", заморожена") }
         return s
     }
 }
@@ -195,21 +199,31 @@ private struct DiceRuneGlow: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDim = false
+    /// How many lights have come since this view asked for them.
+    @State private var painted = 0
 
     var body: some View {
+        let _ = painted
+        let light = DiceRuneLight.image(sign, side: side * displayScale)
         ZStack {
             veins(turned: false)
             if sign.isGreat { veins(turned: true) }
-            Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
-                .resizable()
-                .opacity(isDim ? 0.68 : 1)
-            if isFlashing {
-                Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
-                    .resizable()
+            // It breathes from the start, also if the light comes a moment later.
+            ZStack {
+                if let light { Image(uiImage: light).resizable() }
+            }
+            .opacity(isDim ? 0.68 : 1)
+            if isFlashing, let light {
+                Image(uiImage: light).resizable()
             }
         }
         .frame(width: side, height: side)
         .allowsHitTesting(false)
+        .task(id: sign) {
+            guard DiceRuneLight.image(sign, side: side * displayScale) == nil else { return }
+            await DiceRuneLight.paint([sign], side: side * displayScale)
+            painted += 1
+        }
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { isDim = true }
@@ -219,7 +233,7 @@ private struct DiceRuneGlow: View {
 
     /// The metal under the veins is dulled, or their colour washes out on it.
     private func veins(turned: Bool) -> some View {
-        Image(sign.power.veinsAsset)
+        DuelArt.image(sign.power.veinsAsset)
             .renderingMode(.template)
             .resizable()
             .foregroundStyle(DarkFantasyTheme.bgAbyss)

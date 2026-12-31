@@ -69,7 +69,7 @@ struct AuthView: View {
     }
 
     private var guestName: String {
-        appState.userCharacters.max { $0.level < $1.level }?.characterName ?? "your hero"
+        appState.userCharacters.max { $0.level < $1.level }?.characterName ?? tr("your hero", "твой герой")
     }
 
     private var panel: some View {
@@ -105,7 +105,7 @@ struct AuthView: View {
         }
         let email = model.email.trimmingCharacters(in: .whitespaces)
         guard TitleSignIn.looksLikeEmail(email), model.password.count >= 6 else {
-            model.correction = "Enter an email and a password of 6 or more characters."
+            model.correction = tr("Enter an email and a password of 6 or more characters.", "Введи почту и пароль от 6 знаков.")
             return
         }
         model.correction = nil

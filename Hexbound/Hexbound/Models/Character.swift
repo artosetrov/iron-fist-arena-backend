@@ -137,14 +137,14 @@ struct Character: Codable, Identifiable {
     /// Formatted age string: "12d", "3mo", "1yr"
     var ageFormatted: String {
         guard let days = ageDays else { return "" }
-        if days < 1 { return "Today" }
+        if days < 1 { return tr("Today", "Сегодня") }
         if days < 30 { return "\(days)d" }
         if days < 365 {
             let months = days / 30
-            return "\(months)mo"
+            return tr("\(months)mo", "\(months) мес")
         }
         let years = days / 365
-        return "\(years)yr"
+        return tr("\(years)yr", "\(years) г")
     }
 
     /// XP to finish the current level. Mirrors backend `xpToNextLevel`:
@@ -235,9 +235,9 @@ struct Character: Codable, Identifiable {
 
     var damageTypeName: String {
         switch characterClass {
-        case .mage: "Magical"
-        case .rogue: "Poison"
-        default: "Physical"
+        case .mage: tr("Magical", "Магический")
+        case .rogue: tr("Poison", "Яд")
+        default: tr("Physical", "Физический")
         }
     }
 
@@ -330,41 +330,41 @@ enum StatType: String, CaseIterable {
 
     var fullName: String {
         switch self {
-        case .strength: "Strength"
-        case .agility: "Agility"
-        case .vitality: "Vitality"
-        case .endurance: "Endurance"
-        case .intelligence: "Intelligence"
-        case .wisdom: "Wisdom"
-        case .luck: "Luck"
-        case .charisma: "Charisma"
+        case .strength: tr("Strength", "Сила")
+        case .agility: tr("Agility", "Ловкость")
+        case .vitality: tr("Vitality", "Живучесть")
+        case .endurance: tr("Endurance", "Стойкость")
+        case .intelligence: tr("Intelligence", "Интеллект")
+        case .wisdom: tr("Wisdom", "Мудрость")
+        case .luck: tr("Luck", "Удача")
+        case .charisma: tr("Charisma", "Харизма")
         }
     }
 
     var description: String {
         switch self {
-        case .strength:     "Increases physical attack power"
-        case .agility:      "Increases dodge chance and attack speed"
-        case .vitality:     "Increases max HP"
-        case .endurance:    "Increases armor and damage reduction"
-        case .intelligence: "Increases magic attack power"
-        case .wisdom:       "Increases magic resistance"
-        case .luck:         "Increases critical hit chance and loot quality"
-        case .charisma:     "Increases gold and XP rewards"
+        case .strength:     tr("Increases physical attack power", "Усиливает физическую атаку")
+        case .agility:      tr("Increases dodge chance and attack speed", "Повышает шанс уклонения и скорость атаки")
+        case .vitality:     tr("Increases max HP", "Повышает макс. здоровье")
+        case .endurance:    tr("Increases armor and damage reduction", "Повышает броню и снижает урон")
+        case .intelligence: tr("Increases magic attack power", "Усиливает магическую атаку")
+        case .wisdom:       tr("Increases magic resistance", "Повышает защиту от магии")
+        case .luck:         tr("Increases critical hit chance and loot quality", "Повышает шанс крита и качество добычи")
+        case .charisma:     tr("Increases gold and XP rewards", "Повышает награды: золото и опыт")
         }
     }
 
     /// What one point buys, in two or three words (Forge bonuses, stat rows).
     var shortEffect: String {
         switch self {
-        case .strength:     "Attack power"
-        case .agility:      "Dodge chance"
-        case .vitality:     "Max HP"
-        case .endurance:    "Armor"
-        case .intelligence: "Magic attack"
-        case .wisdom:       "Magic resist"
-        case .luck:         "Crit chance"
-        case .charisma:     "Gold & XP"
+        case .strength:     tr("Attack power", "Сила атаки")
+        case .agility:      tr("Dodge chance", "Шанс уклонения")
+        case .vitality:     tr("Max HP", "Макс. здоровье")
+        case .endurance:    tr("Armor", "Броня")
+        case .intelligence: tr("Magic attack", "Маг. атака")
+        case .wisdom:       tr("Magic resist", "Защита от магии")
+        case .luck:         tr("Crit chance", "Шанс крита")
+        case .charisma:     tr("Gold & XP", "Золото и опыт")
         }
     }
 

@@ -88,10 +88,10 @@ struct DailyLoginRewardDef: Codable, Equatable {
     /// missing. Kept as a complete enumeration so we never show `"1×"` for
     /// any consumable we already know about.
     private static let consumableLabelMap: [String: (singular: String, plural: String)] = [
-        "stamina_potion_small": ("Stamina Potion",  "Stamina Potions"),
-        "stamina_potion_large": ("Large Stamina Potion",  "Large Stamina Potions"),
-        "health_potion_small":  ("HP Potion",  "HP Potions"),
-        "health_potion_large":  ("HP Potion+", "HP Potions+"),
+        "stamina_potion_small": (tr("Stamina Potion", "Зелье выносливости"),  tr("Stamina Potions", "Зелья выносливости")),
+        "stamina_potion_large": (tr("Large Stamina Potion", "Большое зелье выносливости"),  tr("Large Stamina Potions", "Большие зелья выносливости")),
+        "health_potion_small":  (tr("HP Potion", "Зелье здоровья"),  tr("HP Potions", "Зелья здоровья")),
+        "health_potion_large":  (tr("HP Potion+", "Зелье здоровья+"), tr("HP Potions+", "Зелья здоровья+")),
         // NOTE: extend as new consumables are introduced in daily login.
     ]
 
@@ -112,8 +112,8 @@ struct DailyLoginRewardDef: Codable, Equatable {
 
     private static func fallbackLabel(type: String, amount: Int, itemId: String?) -> String {
         switch type {
-        case "gold": return "\(amount) Gold"
-        case "gems": return "\(amount) Gems"
+        case "gold": return tr("\(amount) Gold", "\(amount) золота")
+        case "gems": return tr("\(amount) Gems", "\(amount) \(ruPlural(amount, "камень", "камня", "камней"))")
         case "consumable":
             if let id = itemId, let labels = consumableLabelMap[id] {
                 let noun = amount == 1 ? labels.singular : labels.plural

@@ -159,8 +159,8 @@ final class DailyLoginPopupViewModel {
                     ))
                 } else if claimResponse.premiumGemsAwarded > 0 {
                     appState.showToast(
-                        "+\(claimResponse.premiumGemsAwarded) gems",
-                        subtitle: "Premium daily bonus",
+                        tr("+\(claimResponse.premiumGemsAwarded) gems", "+\(claimResponse.premiumGemsAwarded) камней"),
+                        subtitle: tr("Premium daily bonus", "Ежедневный бонус премиума"),
                         type: .reward
                     )
                 }
@@ -331,8 +331,8 @@ final class DailyLoginPopupViewModel {
         }
 
         return ClaimRewardConfig(
-            title: "Claimed!",
-            subtitle: "Day \(claimedDay)",
+            title: tr("Claimed!", "Забрано!"),
+            subtitle: tr("Day \(claimedDay)", "День \(claimedDay)"),
             goldReward: goldReward,
             gemsReward: gemsReward,
             xpReward: 0,

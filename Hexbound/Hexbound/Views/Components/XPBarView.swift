@@ -60,11 +60,11 @@ struct XPBarView: View {
             return ""
         case .widget:
             if let label = levelLabel {
-                return "\(label) · \(currentXp) / \(xpNeeded) XP\(isNearLevelUp ? " · READY" : "")"
+                return tr("\(label) · \(currentXp) / \(xpNeeded) XP\(isNearLevelUp ? " · READY" : "")", "\(label) · \(currentXp) / \(xpNeeded) опыта\(isNearLevelUp ? " · ГОТОВО" : "")")
             }
-            return "\(currentXp) / \(xpNeeded) XP\(isNearLevelUp ? " · READY" : "")"
+            return tr("\(currentXp) / \(xpNeeded) XP\(isNearLevelUp ? " · READY" : "")", "\(currentXp) / \(xpNeeded) опыта\(isNearLevelUp ? " · ГОТОВО" : "")")
         case .large:
-            return "XP  \(currentXp) / \(xpNeeded)\(isNearLevelUp ? " READY" : "")"
+            return tr("XP  \(currentXp) / \(xpNeeded)\(isNearLevelUp ? " READY" : "")", "Опыт  \(currentXp) / \(xpNeeded)\(isNearLevelUp ? " ГОТОВО" : "")")
         }
     }
 

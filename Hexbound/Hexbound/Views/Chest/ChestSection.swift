@@ -38,15 +38,15 @@ struct ChestSection: View {
                 .interpolation(.high)
                 .scaledToFit()
                 .frame(height: 150)
-            Text("You Have No Chest Yet")
+            Text(tr("You Have No Chest Yet", "Сундука у тебя пока нет"))
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
-            Text("Buy one and keep gear outside the bag. All your heroes share it.")
+            Text(tr("Buy one and keep gear outside the bag. All your heroes share it.", "Купи сундук и держи вещи вне сумки. Он общий для всех твоих героев."))
                 .font(DarkFantasyTheme.itemCardLabel)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Choose a Chest") { vm.isShopOpen = true }
+            Button(tr("Choose a Chest", "Выбрать сундук")) { vm.isShopOpen = true }
                 .buttonStyle(.primary)
         }
         .padding(LayoutConstants.spaceMD)
@@ -65,12 +65,12 @@ struct ChestSection: View {
                 .scaledToFit()
                 .frame(width: 72, height: 66)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(chest.owned?.name ?? "Shared Chest")
+                Text(chest.owned?.name ?? tr("Shared Chest", "Общий сундук"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("\(chest.used) of \(chest.slots) places taken")
+                Text(tr("\(chest.used) of \(chest.slots) places taken", "Занято мест: \(chest.used) из \(chest.slots)"))
                     .font(DarkFantasyTheme.itemCardLabel)
                     .foregroundStyle(chest.isFull ? DarkFantasyTheme.textDanger : DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
@@ -78,7 +78,7 @@ struct ChestSection: View {
             }
             Spacer(minLength: LayoutConstants.spaceXS)
             if !chest.isLargest {
-                Button("Bigger") { vm.isShopOpen = true }
+                Button(tr("Bigger", "Побольше")) { vm.isShopOpen = true }
                     .buttonStyle(.compactPrimary)
                     .accessibilityLabel("Buy a bigger chest")
             }
@@ -90,7 +90,7 @@ struct ChestSection: View {
     }
 
     private var emptyLine: some View {
-        ItemCardLine(text: "Empty. Open a thing in the bag and press To Chest", ink: DarkFantasyTheme.textSecondary)
+        ItemCardLine(text: tr("Empty. Open a thing in the bag and press To Chest", "Пусто. Открой вещь в сумке и нажми «В сундук»"), ink: DarkFantasyTheme.textSecondary)
             .padding(.horizontal, LayoutConstants.screenPadding)
     }
 
@@ -104,7 +104,7 @@ struct ChestSection: View {
                         HStack(spacing: LayoutConstants.spaceXS) {
                             GameGlyph(mode.icon)
                                 .font(DarkFantasyTheme.body)
-                            Text(mode.rawValue)
+                            Text(mode.rawValue.tr)
                                 .font(DarkFantasyTheme.body)
                         }
                         .padding(.horizontal, LayoutConstants.spaceSM)

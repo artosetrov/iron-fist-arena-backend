@@ -70,14 +70,14 @@ struct LivingPanels: View {
 
     private var map: some View {
         VStack(spacing: 0) {
-            header(title: dungeon.name, isWorld: true, onBack: onLeave)
+            header(title: dungeon.name.tr, isWorld: true, onBack: onLeave)
             sideButton
             Spacer(minLength: 0)
             VStack(spacing: LayoutConstants.spaceMS) {
                 LivingVitals(vm: vm)
                 if let boss = boss(standing), !vm.isDungeonComplete {
                     Button { stage.go() } label: {
-                        Text("Face \(boss.name)")
+                        Text(tr("Face \(boss.name)", "Выйти на: \(boss.name.tr)"))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
@@ -85,14 +85,14 @@ struct LivingPanels: View {
                     .accessibilityLabel("Face \(boss.name), boss \(standing) of \(total)")
                 } else if vm.lap?.isAsleep == true {
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Button("Leave", action: onLeave)
+                        Button(tr("Leave", "Уйти"), action: onLeave)
                             .buttonStyle(.secondary)
-                        Button("Wake them", action: onWake)
+                        Button(tr("Wake them", "Разбудить их"), action: onWake)
                             .buttonStyle(.primary)
                             .accessibilityHint("Walk this dungeon again")
                     }
                 } else {
-                    Button("Back to the map", action: onLeave)
+                    Button(tr("Back to the map", "Назад к карте"), action: onLeave)
                         .buttonStyle(.primary)
                 }
             }
@@ -111,7 +111,7 @@ struct LivingPanels: View {
         // Hidden things are found by torchlight; without eyes, by name of the place.
         .accessibilityActions {
             ForEach(Array(vm.finds.prefix(total).enumerated()), id: \.offset) { index, thing in
-                if thing != nil, vm.slainPlaces.contains(index + 1) || index == vm.currentBossIndex { Button("Search \(home(index + 1)?.name ?? "place \(index + 1)")") { stage.find(at: index + 1) } }
+                if thing != nil, vm.slainPlaces.contains(index + 1) || index == vm.currentBossIndex { Button(tr("Search \(home(index + 1)?.name ?? "place \(index + 1)")", "Обыскать: \(home(index + 1)?.name ?? "место \(index + 1)")")) { stage.find(at: index + 1) } }
             }
         }
         .padding(.top, LayoutConstants.spaceXS)
@@ -188,7 +188,7 @@ struct LivingPanels: View {
 
     private var countLine: String {
         if vm.isDungeonComplete { return story.quiet }
-        return "\(vm.defeatedCount) of \(total) slain" + (vm.picksBoss ? " · tap whom to fight" : "")
+        return tr("\(vm.defeatedCount) of \(total) slain", "Убито: \(vm.defeatedCount) из \(total)") + (vm.picksBoss ? tr(" · tap whom to fight", " · нажми, с кем драться") : "")
     }
 
     // MARK: A place up close
@@ -199,14 +199,14 @@ struct LivingPanels: View {
         let isOpen = !isSlain && (vm.picksBoss || place == standing)
         let isNext = place == vm.defeatedCount + 2
         return VStack(spacing: 0) {
-            header(title: dungeon.name, isWorld: true, onBack: onLeave)
+            header(title: dungeon.name.tr, isWorld: true, onBack: onLeave)
             Spacer(minLength: 0)
             VStack(spacing: LayoutConstants.spaceXS) {
                 Text(home(place)?.name ?? "")
                     .font(DarkFantasyTheme.worldName)
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .multilineTextAlignment(.center)
-                Text(isSlain ? "\(boss(place)?.name ?? "The boss"), slain" : isOpen ? boss(place)?.name ?? "" : isNext ? "Someone is waiting there" : "Closed")
+                Text(isSlain ? tr("\(boss(place)?.name ?? "The boss"), slain", "\(boss(place)?.name ?? "Босс"), убит") : isOpen ? boss(place)?.name ?? "" : isNext ? tr("Someone is waiting there", "Там кто-то ждёт") : tr("Closed", "Закрыто"))
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(isSlain ? DarkFantasyTheme.worldLine : DarkFantasyTheme.livingBlood)
                 Text(home(place)?.lore ?? "")
@@ -225,9 +225,9 @@ struct LivingPanels: View {
                         .padding(.top, LayoutConstants.spaceXS)
                 }
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Leave it") { stage.closeCard() }
+                    Button(tr("Leave it", "Оставить")) { stage.closeCard() }
                         .buttonStyle(.secondary)
-                    Button(isSlain ? "Visit the room" : isOpen ? "Go in" : "Peek inside") { stage.visit() }
+                    Button(isSlain ? tr("Visit the room", "Зайти в комнату") : isOpen ? tr("Go in", "Войти") : tr("Peek inside", "Заглянуть")) { stage.visit() }
                         .buttonStyle(.fight)
                 }
                 .padding(.top, LayoutConstants.spaceMS)
@@ -254,10 +254,10 @@ struct LivingPanels: View {
                 Spacer(minLength: 0)
                 VStack(spacing: LayoutConstants.spaceSM) {
                     if let gap = boss.door?.levelGap { LevelGapPlate(gap: gap) }
-                    LivingName(text: boss.name)
+                    LivingName(text: boss.name.tr)
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        ForgedTag(text: "Level \(boss.level)", ink: DarkFantasyTheme.goldBright, height: 30)
-                        ForgedTag(text: "\(boss.hp) HP", ink: DarkFantasyTheme.diceSheetHitText, height: 30)
+                        ForgedTag(text: tr("Level \(boss.level)", "Уровень \(boss.level)"), ink: DarkFantasyTheme.goldBright, height: 30)
+                        ForgedTag(text: tr("\(boss.hp) HP", "\(boss.hp) ХП"), ink: DarkFantasyTheme.diceSheetHitText, height: 30)
                     }
                     if !boss.hookLine.isEmpty {
                         Text(boss.hookLine)
@@ -294,7 +294,7 @@ struct LivingPanels: View {
         let cost = vm.fightCost
         return Button(action: onFight) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Fight")
+                Text(tr("Fight", "В бой"))
                 if cost > 0 {
                     HStack(spacing: LayoutConstants.space2XS) {
                         Image("icon-stamina").resizable().scaledToFit().frame(width: 26, height: 26)
@@ -309,7 +309,7 @@ struct LivingPanels: View {
     }
 
     private func roomHeader(_ place: Int) -> some View {
-        header(title: "Boss \(place) of \(total)", line: home(place)?.name ?? "", isWorld: false) { stage.back() }
+        header(title: tr("Boss \(place) of \(total)", "Босс \(place) из \(total)"), line: home(place)?.name ?? "", isWorld: false) { stage.back() }
     }
 
     // MARK: He is dead
@@ -333,7 +333,7 @@ struct LivingPanels: View {
             Spacer(minLength: 0)
             VStack(spacing: LayoutConstants.spaceSM) {
                 LivingName(text: boss(place)?.name ?? "")
-                Text("Slain")
+                Text(tr("Slain", "Убит"))
                     .font(DarkFantasyTheme.worldLevel)
                     .foregroundStyle(DarkFantasyTheme.worldLine)
                 Text(home(place)?.lore ?? "")
@@ -341,7 +341,7 @@ struct LivingPanels: View {
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .livingWords()
                 if let boss = boss(place) {
-                    Button("Open dossier") { onDossier(boss) }
+                    Button(tr("Open dossier", "Открыть досье")) { onDossier(boss) }
                         .buttonStyle(.secondary)
                         .padding(.top, LayoutConstants.spaceXS)
                 }
@@ -358,7 +358,7 @@ struct LivingPanels: View {
             VStack(spacing: LayoutConstants.spaceSM) {
                 LivingName(text: "???")
                 if let guardian = boss(place - 1) {
-                    Text("Beat \(guardian.name) to see who lives here.")
+                    Text(tr("Beat \(guardian.name) to see who lives here.", "Побей босса \(guardian.name.tr) и узнаешь, кто здесь живёт."))
                         .font(DarkFantasyTheme.body.italic())
                         .foregroundStyle(DarkFantasyTheme.worldInk)
                         .livingWords()
@@ -541,7 +541,7 @@ private struct LivingSkip: View {
         VStack {
             Spacer()
             Button(action: action) {
-                Text("Tap to skip")
+                Text(tr("Tap to skip", "Нажми, чтобы пропустить"))
                     .font(DarkFantasyTheme.worldPinLine)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                     .subtleShadow()

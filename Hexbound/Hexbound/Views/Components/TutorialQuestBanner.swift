@@ -66,7 +66,7 @@ struct TutorialQuestBanner: View {
                         SFXManager.shared.play(.uiRewardClaim)
                         onClaim()
                     } label: {
-                        Text("Claim").frame(minWidth: 60)
+                        Text(tr("Claim", "Забрать")).frame(minWidth: 60)
                     }
                     .buttonStyle(.compactPrimary)
                 } else {
@@ -148,7 +148,7 @@ struct TutorialQuestBanner: View {
 
     private var rewardSpoken: String {
         var parts: [String] = []
-        if rewardGold > 0 { parts.append("Reward \(rewardGold) gold.") }
+        if rewardGold > 0 { parts.append(tr("Reward \(rewardGold) gold.", "Награда: \(rewardGold) золота.")) }
         if let consumable = rewardConsumable, rewardConsumableAmount > 0 {
             parts.append("\(rewardConsumableAmount) \(ConsumableCatalog.displayName(forKnownOrRaw: consumable)).")
         }
