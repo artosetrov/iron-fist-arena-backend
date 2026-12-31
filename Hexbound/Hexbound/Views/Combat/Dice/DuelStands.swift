@@ -474,7 +474,7 @@ struct DuelStandsShots: View {
                     }
                 } symbols: {
                     ForEach(["tomato", "splat", "bone", "cabbage"], id: \.self) { name in
-                        Image("crowd-\(name)").tag(name)
+                        DuelArt.image("crowd-\(name)").tag(name)
                     }
                 }
             }

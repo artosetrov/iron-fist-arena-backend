@@ -66,6 +66,10 @@ enum DiceFaceArt {
     /// them to the GPU. The fight's own looks are known only once the server
     /// names the match, so this runs behind the closed curtain.
     static func prepare(_ faces: Set<Face>) async {
+        // The faces of the last match are nobody's any more: every match deals its dice their looks anew,
+        // and kept for good they pile up from fight to fight.
+        cache = cache.filter { faces.contains($0.key) }
+        lights = lights.filter { faces.contains($0.key) }
         let missing = faces.filter { cache[$0] == nil }
         guard !missing.isEmpty else { return }
         let jobs = missing.map { ($0, panel($0)) }

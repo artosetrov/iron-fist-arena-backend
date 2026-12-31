@@ -1,0 +1,94 @@
+//
+//  DuelArt.swift
+//  Hexbound
+//
+//  The pictures of a fight, unpacked before the blow that shows them. A picture that is drawn for
+//  the first time is unpacked by the frame that draws it, on the main thread, and a blow draws many
+//  at once: the shield, the burst, the sparks, the shards, the mark. Here they are unpacked in the
+//  background while the curtain is shut, and once more when the server names the round's blows, for
+//  an element nobody expected. The fight keeps them until it goes.
+//
+
+import SwiftUI
+import UIKit
+
+@MainActor
+enum DuelArt {
+    private static var ready: [String: UIImage] = [:]
+    /// Asked for already: it is ready, or on its way.
+    private static var asked: Set<String> = []
+    /// Whose pictures these are. A rematch opens before the old fight has left the screen.
+    private static var owner: ObjectIdentifier?
+
+    /// The unpacked picture; until it is here, the catalog's own.
+    static func image(_ name: String) -> Image {
+        ready[name].map { Image(uiImage: $0) } ?? Image(decorative: name)
+    }
+
+    static func unpack(_ names: [String], for fight: DiceBattleViewModel) {
+        let its = ObjectIdentifier(fight)
+        if owner != its { (owner, ready, asked) = (its, [:], []) }
+        let wanted = names.filter { asked.insert($0).inserted }
+        guard !wanted.isEmpty else { return }
+        Task.detached(priority: .userInitiated) {
+            for name in wanted {
+                guard let picture = UIImage(named: name)?.preparingForDisplay() else { continue }
+                await keep(picture, as: name, for: its)
+            }
+        }
+    }
+
+    private static func keep(_ picture: UIImage, as name: String, for fight: ObjectIdentifier) {
+        if owner == fight { ready[name] = picture }
+    }
+
+    /// The fight is over.
+    static func release(by fight: DiceBattleViewModel) {
+        guard owner == ObjectIdentifier(fight) else { return }
+        (owner, ready, asked) = (nil, [:], [])
+    }
+
+    // MARK: What a fight shows
+
+    /// The elements in a round's blows and in what follows them.
+    static func elements(in events: [DiceEvent]) -> Set<DiceStrikeElement> {
+        Set(events.indices.compactMap { index -> DiceStrikeElement? in
+            switch events[index].t {
+            case "strike": return DiceBattleViewModel.strikeElement(at: index, in: events)
+            case "dot": return DiceStrikeElement(effect: events[index].kind)
+            case "rune": return RuneSpirit(events[index].rune)?.element ?? DiceStrikeElement(effect: events[index].fx)
+            default: return nil
+            }
+        })
+    }
+
+    /// In every fight, whoever fights: the blood, the sparks, the stone and the greens of the stands.
+    static let always: [String] = {
+        var names = pictures(of: DiceStrikeElement.blood)
+        names += ["fx-slash", "fx-sparks", "fx-ring", "fx-dust-1", "fx-dust-2", "fx-dust-3", "fx-crack-great"]
+        names += ["fx-chip-1", "fx-chip-2", "fx-chip-3", "fx-chip-4"]
+        names += ["crowd-tomato", "crowd-splat", "crowd-bone", "crowd-cabbage"]
+        return names
+    }()
+
+    /// A blow of this element: the burst, its great one, the shards, the marks.
+    static func pictures(of element: DiceStrikeElement) -> [String] {
+        var names = [element.burstAsset, element.greatAsset]
+        for i in 0..<6 { names.append(element.bitAsset(i)) }
+        for i in 0..<element.markVariants { names.append(element.markAsset(i)) }
+        return names
+    }
+
+    /// What this fighter holds up against a blow: his class's shield, and on it whatever covers the zone.
+    static func pictures(of guarding: FighterProfile?, look: DiceLook) -> [String] {
+        var names = [GuardShieldArt(look.characterClass).imageName]
+        for zone in DiceZone.allCases {
+            switch GuardCover(of: guarding, zone: zone, emblem: look.emblemAsset(zone)) {
+            // Items are trimmed too, so they are unpacked by themselves (`ItemImageView.unpack`).
+            case .gear: break
+            case .bare(let name), .emblem(let name): names.append(name)
+            }
+        }
+        return names
+    }
+}

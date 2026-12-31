@@ -129,6 +129,7 @@
 		D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */; };
 		A1C5E0F1D29B4A7E90215E02 /* StrikeWeaponFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */; };
 		A1C5E0F1D29B4A7E90215E04 /* RuneSpiritFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */; };
+		D0E1A27700000000000000A2 /* DuelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1A27700000000000000A1 /* DuelArt.swift */; };
 		E1C0B640D97442058159CE09 /* HeroShouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58DA34A6AE92D8935C641C29 /* HeroShouts.swift */; };
 		E7EC2C590802B38E7E913B01 /* HeroShouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9A720B39C9D503CDCB2C371 /* HeroShouter.swift */; };
 		B66EFBF433F38FB68FCA58EA /* HeroCryBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA8179F70C7253A4DFB2307 /* HeroCryBubble.swift */; };
@@ -999,6 +1000,7 @@
 		350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceStrikeFX.swift; sourceTree = "<group>"; };
 		A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrikeWeaponFX.swift; sourceTree = "<group>"; };
 		A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuneSpiritFX.swift; sourceTree = "<group>"; };
+		D0E1A27700000000000000A1 /* DuelArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuelArt.swift; sourceTree = "<group>"; };
 		58DA34A6AE92D8935C641C29 /* HeroShouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroShouts.swift; sourceTree = "<group>"; };
 		B9A720B39C9D503CDCB2C371 /* HeroShouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroShouter.swift; sourceTree = "<group>"; };
 		9BA8179F70C7253A4DFB2307 /* HeroCryBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCryBubble.swift; sourceTree = "<group>"; };
@@ -2393,6 +2395,7 @@
 				350D554EA8D082E6503C65D9 /* DiceStrikeFX.swift */,
 				A1C5E0F1D29B4A7E90215E01 /* StrikeWeaponFX.swift */,
 				A1C5E0F1D29B4A7E90215E03 /* RuneSpiritFX.swift */,
+				D0E1A27700000000000000A1 /* DuelArt.swift */,
 				58DA34A6AE92D8935C641C29 /* HeroShouts.swift */,
 				B9A720B39C9D503CDCB2C371 /* HeroShouter.swift */,
 				9BA8179F70C7253A4DFB2307 /* HeroCryBubble.swift */,
@@ -3619,6 +3622,7 @@
 				D3E7A983AFDBE3216943A7DC /* DiceStrikeFX.swift in Sources */,
 				A1C5E0F1D29B4A7E90215E02 /* StrikeWeaponFX.swift in Sources */,
 				A1C5E0F1D29B4A7E90215E04 /* RuneSpiritFX.swift in Sources */,
+				D0E1A27700000000000000A2 /* DuelArt.swift in Sources */,
 				E1C0B640D97442058159CE09 /* HeroShouts.swift in Sources */,
 				E7EC2C590802B38E7E913B01 /* HeroShouter.swift in Sources */,
 				B66EFBF433F38FB68FCA58EA /* HeroCryBubble.swift in Sources */,

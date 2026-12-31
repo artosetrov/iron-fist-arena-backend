@@ -888,11 +888,7 @@ final class DiceBattleViewModel {
         live = res.live
         giveVoices()
         apply(dice, syncHp: true)
-        if prefers3DTable, !lairDuel {
-            RuneSpiritArt.prewarm([dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
-                RuneSpirit(key.flatMap { $0.split(separator: ".").last }.map(String.init))
-            })
-        }
+        if prefers3DTable, !lairDuel { unpackArt(for: dice) }
         await waitForTable()
         // The match id seeds the dice skins: redraw before the first throw,
         // so the dice waiting in the trays already wear this match's look.
@@ -909,6 +905,19 @@ final class DiceBattleViewModel {
         guard let first = match else { return }
         await rollIn(first.roll)
         beginDecide()
+    }
+
+    /// Every picture the runes, the shields and the blows of this fight can show, unpacked behind the curtain.
+    private func unpackArt(for dice: DiceMatchView) {
+        let spirits = [dice.p, dice.o].flatMap { $0.atk + $0.grd }.compactMap { key in
+            RuneSpirit(key.flatMap { $0.split(separator: ".").last }.map(String.init))
+        }
+        RuneSpiritArt.prewarm(spirits, width: portraitFrames[.enemy]?.width ?? 112, scale: UIScreen.main.scale, for: self)
+        var names = DuelArt.always
+        names += DuelArt.pictures(of: attackerProfile, look: diceLook(.pa))
+        names += DuelArt.pictures(of: defenderProfile, look: diceLook(.oa))
+        for element in Set(spirits.map(\.element)) { names += DuelArt.pictures(of: element) }
+        DuelArt.unpack(names, for: self)
     }
 
     // MARK: - Live duel: the way to the table
@@ -1964,6 +1973,8 @@ final class DiceBattleViewModel {
         let sm = reduceMotion ? 0.35 : 1.0
         // Walked out in the middle of a blow: nobody is left waiting to answer.
         defer { runeMoments.filter { $0.leaves == .distantFuture }.forEach { dismiss($0) } }
+        // A weapon's trait and a set strike with an element the runes did not foretell.
+        if prefers3DTable, !lairDuel { DuelArt.unpack(DuelArt.elements(in: events).flatMap { DuelArt.pictures(of: $0) }, for: self) }
         let shouts = self.shouts(of: events)
         for (index, e) in events.enumerated() {
             if Task.isCancelled { return }

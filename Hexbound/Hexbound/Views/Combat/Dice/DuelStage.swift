@@ -86,11 +86,17 @@ struct DuelStageCard: View {
 }
 
 extension View {
-    /// The hero's outline is the hero with the light gone out of him: violet and dark.
+    /// The hero's outline is the hero with the light gone out of him: violet and dark. Everybody else
+    /// goes without the filters: a portrait would be drawn aside through three of them for nothing.
+    @ViewBuilder
     func inShadow(_ isOutline: Bool) -> some View {
-        saturation(isOutline ? 0.2 : 1)
-            .colorMultiply(isOutline ? DarkFantasyTheme.blastArcaneLight : .white)
-            .brightness(isOutline ? -0.12 : 0)
+        if isOutline {
+            saturation(0.2)
+                .colorMultiply(DarkFantasyTheme.blastArcaneLight)
+                .brightness(-0.12)
+        } else {
+            self
+        }
     }
 }
 
@@ -1013,6 +1019,58 @@ struct DuelImpact: Equatable {
     let side: DuelSide
 }
 
+/// The rim of fire round the screen on a crit: a frame 10 pt wide, blurred by 14. Worked out once and at
+/// a quarter of the size, for it is nothing but blur. Blurred live, the whole screen went through
+/// a filter in every frame of the crit.
+@MainActor
+private enum DuelFireRim {
+    private static var made: (size: CGSize, image: UIImage)?
+
+    static func image(_ size: CGSize) -> UIImage {
+        if let made, made.size == size { return made.image }
+        let image = paint(size) ?? UIImage()
+        made = (size, image)
+        return image
+    }
+
+    private static func paint(_ size: CGSize) -> UIImage? {
+        let line = 10.0, blur = 14.0
+        let columns = Int(size.width / 4), rows = Int(size.height / 4)
+        guard columns > 1, rows > 1 else { return nil }
+        /// How much of a bar from `a` to `b` is seen at `x` once it is blurred.
+        func bar(_ x: Double, _ a: Double, _ b: Double) -> Double {
+            0.5 * (erf((b - x) / (blur * 2.0.squareRoot())) - erf((a - x) / (blur * 2.0.squareRoot())))
+        }
+        /// The frame is the outer rectangle without the inner one, and a blurred rectangle is a blurred bar
+        /// across times a blurred bar down.
+        func bars(_ count: Int, _ length: Double) -> [(outer: Double, inner: Double)] {
+            (0..<count).map { i in
+                let x = (Double(i) + 0.5) / Double(count) * length
+                return (bar(x, 0, length), bar(x, line, length - line))
+            }
+        }
+        let across = bars(columns, Double(size.width)), down = bars(rows, Double(size.height))
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, solid: CGFloat = 0
+        UIColor(DarkFantasyTheme.danger).getRed(&red, green: &green, blue: &blue, alpha: &solid)
+        let r = Double(red) * 255, g = Double(green) * 255, b = Double(blue) * 255
+        var pixels = [UInt8]()
+        pixels.reserveCapacity(columns * rows * 4)
+        for y in down {
+            for x in across {
+                let alpha = max(0, min(1, x.outer * y.outer - x.inner * y.inner)) * Double(solid)
+                pixels.append(UInt8((r * alpha).rounded()))
+                pixels.append(UInt8((g * alpha).rounded()))
+                pixels.append(UInt8((b * alpha).rounded()))
+                pixels.append(UInt8((255 * alpha).rounded()))
+            }
+        }
+        return pixels.withUnsafeMutableBytes { bytes in
+            CGContext(data: bytes.baseAddress, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage()
+        }.map { UIImage(cgImage: $0) }
+    }
+}
+
 /// The screen-wide part of a hit (Art, 2026-12-20: "a kick from every little
 /// animation"): a white-hot flash and a shock ring where the blow lands; on a
 /// crit the world dims to a vignette rimmed in red for a beat, with a second,
@@ -1038,9 +1096,9 @@ struct DuelImpactLayer: View {
                                    center: UnitPoint(x: p.x / max(geo.size.width, 1), y: p.y / max(geo.size.height, 1)),
                                    startRadius: r * 0.5, endRadius: geo.size.height * 0.75)
                         .opacity(dim ? 1 : 0)
-                    Rectangle()
-                        .strokeBorder(DarkFantasyTheme.danger, lineWidth: 10)
-                        .blur(radius: 14)
+                    Image(uiImage: DuelFireRim.image(geo.size))
+                        .resizable()
+                        .interpolation(.high)
                         .opacity(dim ? 0.85 : 0)
                 }
                 // The flash at the point of the blow.
@@ -1090,10 +1148,12 @@ struct DuelImpactLayer: View {
 /// The screen jolts with a blow: a short damped shake, harder on a heavy hit,
 /// hardest on a crit. Offsets only, so it costs nothing to draw.
 struct DuelScreenShake: ViewModifier {
-    let impact: DuelImpact?
+    /// Asked here, not by whoever shakes: a blow must not have the screen worked out anew.
+    let vm: DiceBattleViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
+        let impact = vm.impact
         let a: CGFloat = reduceMotion || impact == nil ? 0
             : impact!.crit ? 11 : impact!.heavy ? 7 : 4
         content.keyframeAnimator(initialValue: CGSize.zero, trigger: impact?.id) { view, off in

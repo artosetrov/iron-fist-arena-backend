@@ -35,9 +35,10 @@ enum DiceBloodSplat {
     private static let dropSeeds: [UInt32] = [2452, 3065, 3678, 4291, 4904, 5517, 6130, 6743]
     private static var made: [UInt32: Art] = [:]
 
-    /// Big splats for the landing under the portrait, small ones for drops.
-    static var big: [Art] { bigSeeds.compactMap { art(seed: $0, big: true) } }
-    static var drops: [Art] { dropSeeds.compactMap { art(seed: $0, big: false) } }
+    /// Any of the big splats for the landing under the portrait, or of the small ones for a drop.
+    static func any(big: Bool) -> Art? {
+        (big ? bigSeeds : dropSeeds).randomElement().flatMap { art(seed: $0, big: big) }
+    }
 
     /// One stain; painted on the spot if `prewarm` hasn't come to it yet.
     private static func art(seed: UInt32, big: Bool) -> Art? {

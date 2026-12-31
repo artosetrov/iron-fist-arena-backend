@@ -150,6 +150,12 @@ final class DiceTableScene {
     private var drops: [BloodDrop] = []
     private var stains: [ModelEntity] = []
     private static let maxStains = 110
+    /// What flies off a blow and lies on the board after it, made behind the curtain and used again:
+    /// a crit made some hundred of them in the very frames that show it.
+    private lazy var bloodDrops = PiecePool(root) { ModelEntity(mesh: DiceBloodSplat.dropMesh, materials: [DiceBloodSplat.dropMaterial]) }
+    private lazy var bloodStains = PiecePool(root) { ModelEntity(mesh: DiceBloodSplat.stainMesh, materials: []) }
+    private lazy var woodChips = PiecePool(root) { ModelEntity(mesh: DiceBoardScars.chipMesh, materials: []) }
+    private lazy var teeth = PiecePool(root) { ModelEntity(mesh: DiceBoardScars.toothMesh, materials: []) }
 
     private struct BloodDrop {
         let entity: ModelEntity
@@ -160,7 +166,7 @@ final class DiceTableScene {
     /// Wood chips and teeth knocked off by a blow (DiceBoardScars): in the air
     /// they tumble and bounce; at rest they stay with the stains.
     private var debris: [Debris] = []
-    private var restingDebris: [ModelEntity] = []
+    private var restingDebris: [(piece: ModelEntity, tooth: Bool)] = []
     private static let maxDebris = 70
     /// Burns, frost and acid where element blows landed.
     private var scars: [ModelEntity] = []
@@ -236,10 +242,19 @@ final class DiceTableScene {
     private func build() {
         camera.camera.fieldOfViewInDegrees = 34
         root.addChild(camera)
-        // Stains and scars, painted while the fight opens, not on the first blow.
-        Task {
+        // Stains and scars, painted while the fight opens, not on the first blow. The pieces of two
+        // crits and what they leave lie ready too, a few a frame.
+        Task { [weak self] in
             await DiceBloodSplat.prewarm()
             await DiceBoardScars.prewarm()
+            for _ in 0..<12 {
+                guard let self, self.arView != nil else { return }
+                self.bloodDrops.stock(6, upTo: 60)
+                self.bloodStains.stock(8, upTo: 90)
+                self.woodChips.stock(3, upTo: 26)
+                self.teeth.stock(1, upTo: 6)
+                try? await Task.sleep(for: .milliseconds(16))
+            }
         }
 
         let key = DirectionalLight()
@@ -840,10 +855,9 @@ final class DiceTableScene {
             let a = base + Float.random(in: -0.5...0.5) * (crit ? 1.6 : 1.15)
             let speed = Float.random(in: 2.2...(crit ? 7.8 : 5.6))
             let size = Float.random(in: 0.025...0.06) * (crit ? 1.3 : 1)
-            let drop = ModelEntity(mesh: DiceBloodSplat.dropMesh, materials: [DiceBloodSplat.dropMaterial])
+            let drop = bloodDrops.take()
             drop.scale = SIMD3(repeating: size)
             drop.position = from + SIMD3<Float>.random(in: -0.12...0.12)
-            root.addChild(drop)
             drops.append(BloodDrop(entity: drop, velocity: [cos(a) * speed, Float.random(in: 0.6...3.4), sin(a) * speed], size: size))
         }
         let land = Self.onBoard(from + dir * (crit ? 0.95 : 0.65), inset: crit ? 0.8 : 0.5)
@@ -863,24 +877,24 @@ final class DiceTableScene {
 
     /// One splat on the felt, growing in.
     private func stain(x: Float, z: Float, size: Float, angle: Float, big: Bool) {
-        guard let art = (big ? DiceBloodSplat.big : DiceBloodSplat.drops).randomElement() else { return }
+        guard let art = DiceBloodSplat.any(big: big) else { return }
         let half = Self.tableHalf
         let onMat = abs(x) < half.x && abs(z) < half.y
-        let entity = ModelEntity(mesh: DiceBloodSplat.stainMesh, materials: [art.material])
+        let entity = bloodStains.take()
+        entity.model?.materials = [art.material]
         entity.position = [x, (onMat ? 0.002 : -0.046) + Float(stains.count) * 0.00002, z]
         // Along the throw, give or take a little, so no two stains of one shape match.
         entity.orientation = simd_quatf(angle: angle + Float.random(in: -0.35...0.35), axis: [0, 1, 0])
         let stretch: Float = big ? Float.random(in: 0.85...1.1) : Float.random(in: 0.6...0.9)
         let size = size * (big ? Float.random(in: 0.85...1.2) : 1)
         entity.scale = [size * 0.3, 1, size * 0.3 * stretch]
-        root.addChild(entity)
         stains.append(entity)
         tweens.append(Tween(start: clock, duration: big ? 0.17 : 0.09, ease: Ease.out, step: { k in
             let s = size * (0.3 + 0.7 * k)
             entity.scale = [s, 1, s * stretch]
         }, done: nil))
         if stains.count > Self.maxStains {
-            stains.removeFirst().removeFromParent()
+            bloodStains.put(stains.removeFirst())
         }
     }
 
@@ -894,7 +908,7 @@ final class DiceTableScene {
             guard Self.isOverBoard(p) else {
                 // Past the edge it falls out of sight.
                 if p.y < -2 {
-                    drops[i].entity.removeFromParent()
+                    bloodDrops.put(drops[i].entity)
                     drops.remove(at: i)
                 }
                 continue
@@ -904,20 +918,20 @@ final class DiceTableScene {
             let spot = Self.onBoard(p, inset: 0.12)
             stain(x: spot.x, z: spot.z, size: drops[i].size * Float.random(in: 4.5...7.5) * (1 + speed * 0.07),
                   angle: atan2(-v.z, v.x), big: false)
-            drops[i].entity.removeFromParent()
+            bloodDrops.put(drops[i].entity)
             drops.remove(at: i)
         }
     }
 
     /// The board is clean again (the fight is over).
     func clearBlood() {
-        drops.forEach { $0.entity.removeFromParent() }
+        drops.forEach { bloodDrops.put($0.entity) }
         drops.removeAll()
-        stains.forEach { $0.removeFromParent() }
+        stains.forEach { bloodStains.put($0) }
         stains.removeAll()
-        debris.forEach { $0.entity.removeFromParent() }
+        debris.forEach { ($0.tooth ? teeth : woodChips).put($0.entity) }
         debris.removeAll()
-        restingDebris.forEach { $0.removeFromParent() }
+        restingDebris.forEach { ($0.tooth ? teeth : woodChips).put($0.piece) }
         restingDebris.removeAll()
         scars.forEach { $0.removeFromParent() }
         scars.removeAll()
@@ -947,15 +961,16 @@ final class DiceTableScene {
             let length = Float.random(in: 0.1...0.26)
             let material = charred && Bool.random() ? DiceBoardScars.charMaterial
                 : DiceBoardScars.woodMaterials.randomElement() ?? DiceBoardScars.charMaterial
-            let chip = ModelEntity(mesh: DiceBoardScars.chipMesh, materials: [material])
+            let chip = woodChips.take()
+            chip.model?.materials = [material]
             chip.scale = [length, length, length * Float.random(in: 0.7...1.3)]
             launch(chip, from: from, base: base, crit: crit, rest: length * 0.08, tooth: false)
         }
-        let teeth = crit && element == .blood ? Int.random(in: 2...4) : 0
-        for _ in 0..<teeth {
+        let knocked = crit && element == .blood ? Int.random(in: 2...4) : 0
+        for _ in 0..<knocked {
             let size = Float.random(in: 0.075...0.1)
-            let tooth = ModelEntity(mesh: DiceBoardScars.toothMesh,
-                                    materials: [DiceBoardScars.toothMaterials.randomElement() ?? DiceBoardScars.charMaterial])
+            let tooth = teeth.take()
+            tooth.model?.materials = [DiceBoardScars.toothMaterials.randomElement() ?? DiceBoardScars.charMaterial]
             tooth.scale = SIMD3(repeating: size)
             launch(tooth, from: from, base: base, crit: true, rest: size * 0.425, tooth: true)
         }
@@ -963,7 +978,7 @@ final class DiceTableScene {
             let land = Self.onBoard(from + dir * (crit ? 0.8 : 0.55), inset: crit ? 0.7 : 0.5)
             scar(kind, x: land.x, z: land.z, size: crit ? 1.9 : 1.35)
         }
-        return teeth
+        return knocked
     }
 
     private func launch(_ piece: ModelEntity, from: SIMD3<Float>, base: Float, crit: Bool, rest: Float, tooth: Bool) {
@@ -971,7 +986,6 @@ final class DiceTableScene {
         let speed = Float.random(in: 1.6...(crit ? 5.2 : 3.8))
         piece.position = from + SIMD3<Float>.random(in: -0.1...0.1)
         piece.orientation = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: simd_normalize(SIMD3<Float>.random(in: -1...1) + [0, 0.01, 0]))
-        root.addChild(piece)
         debris.append(Debris(entity: piece, velocity: [cos(a) * speed, Float.random(in: 1.2...4.2), sin(a) * speed],
                              spinAxis: simd_normalize(SIMD3<Float>.random(in: -1...1) + [0.01, 0, 0]),
                              spin: Float.random(in: 9...22) * (Bool.random() ? 1 : -1), rest: rest, bounces: 0, tooth: tooth))
@@ -986,7 +1000,7 @@ final class DiceTableScene {
             e.orientation = simd_quatf(angle: debris[i].spin * dt, axis: debris[i].spinAxis) * e.orientation
             guard Self.isOverBoard(e.position) else {
                 if e.position.y < -2 {
-                    e.removeFromParent()
+                    (debris[i].tooth ? teeth : woodChips).put(e)
                     debris.remove(at: i)
                 }
                 continue
@@ -1010,10 +1024,11 @@ final class DiceTableScene {
             tweens.append(Tween(start: clock, duration: 0.09, ease: Ease.out, step: { k in
                 e.orientation = simd_slerp(from, flat, k)
             }, done: nil))
-            restingDebris.append(e)
+            restingDebris.append((e, debris[i].tooth))
             debris.remove(at: i)
             if restingDebris.count > Self.maxDebris {
-                restingDebris.removeFirst().removeFromParent()
+                let oldest = restingDebris.removeFirst()
+                (oldest.tooth ? teeth : woodChips).put(oldest.piece)
             }
         }
     }
@@ -1465,6 +1480,47 @@ final class DiceTableScene {
     }
 
     private func clamp(_ face: Int) -> Int { max(0, min(5, face)) }
+}
+
+// MARK: - Pieces used again
+
+/// Pieces of one mesh, thrown again and again: made ahead and put away instead of dropped. A put away
+/// piece stays in the scene, switched off.
+@MainActor
+private final class PiecePool {
+    private let root: Entity
+    private let make: @MainActor () -> ModelEntity
+    private var idle: [ModelEntity] = []
+    private var made = 0
+
+    init(_ root: Entity, make: @escaping @MainActor () -> ModelEntity) {
+        self.root = root
+        self.make = make
+    }
+
+    /// Makes some more ahead of time.
+    func stock(_ count: Int, upTo most: Int) {
+        for _ in 0..<max(0, min(count, most - made)) { put(new()) }
+    }
+
+    func take() -> ModelEntity {
+        // The longest put away first: they lie in the scene in the order they were laid.
+        let piece = idle.isEmpty ? new() : idle.removeFirst()
+        piece.isEnabled = true
+        return piece
+    }
+
+    func put(_ piece: ModelEntity) {
+        piece.isEnabled = false
+        idle.append(piece)
+    }
+
+    private func new() -> ModelEntity {
+        made += 1
+        let piece = make()
+        root.addChild(piece)
+        return piece
+    }
 }
 
 // MARK: - Easing

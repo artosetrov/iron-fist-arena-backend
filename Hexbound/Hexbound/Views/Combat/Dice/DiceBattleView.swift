@@ -138,11 +138,13 @@ struct DiceBattleView: View {
 
                 // Only while the first answer is overdue: the fight opens on the
                 // VS slam and dice the player can already pick up.
-                if vm.showsConnecting {
-                    ConnectingPillStrip(label: "Connecting · rolling the dice")
-                        .padding(.top, LayoutConstants.spaceMD)
-                        .transition(.opacity)
-                        .allowsHitTesting(false)
+                DuelPart {
+                    if vm.showsConnecting {
+                        ConnectingPillStrip(label: "Connecting · rolling the dice")
+                            .padding(.top, LayoutConstants.spaceMD)
+                            .transition(.opacity)
+                            .allowsHitTesting(false)
+                    }
                 }
 
                 // The opening on stage (Art, 2026-12-20): the curtain with both
@@ -180,30 +182,38 @@ struct DiceBattleView: View {
                 }
 
                 // The rotten greens fly over the cards; a tomato stays until the next throw.
-                if let stands = vm.stands, !stands.shots.isEmpty {
-                    DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
-                        .ignoresSafeArea()
-                        .opacity(vm.choosing ? 0 : 1)
-                        .zIndex(13)
+                DuelPart {
+                    if let stands = vm.stands, !stands.shots.isEmpty {
+                        DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
+                            .ignoresSafeArea()
+                            .opacity(vm.choosing ? 0 : 1)
+                    }
                 }
+                .zIndex(13)
 
-                if let bolt = vm.strikeBolt, !vm.lairDuel {
-                    StrikeBoltLayer(bolt: bolt)
-                        .id(bolt.id)
-                        .zIndex(11)
+                DuelPart {
+                    if let bolt = vm.strikeBolt, !vm.lairDuel {
+                        StrikeBoltLayer(bolt: bolt)
+                            .id(bolt.id)
+                    }
                 }
+                .zIndex(11)
 
-                let striking = vm.runeMoments.last { $0.isInAir }
-                if striking != nil || vm.runeSwarm != nil {
-                    RuneFlightLayer(strike: striking, swarm: vm.runeSwarm, width: vm.portraitFrames[.enemy]?.width ?? 0)
-                        .zIndex(11)
+                DuelPart {
+                    let striking = vm.runeMoments.last { $0.isInAir }
+                    if striking != nil || vm.runeSwarm != nil {
+                        RuneFlightLayer(strike: striking, swarm: vm.runeSwarm, width: vm.portraitFrames[.enemy]?.width ?? 0)
+                    }
                 }
+                .zIndex(11)
 
-                if let impact = vm.impact, !vm.lairDuel {
-                    DuelImpactLayer(impact: impact)
-                        .id(impact.id)
-                        .zIndex(12)
+                DuelPart {
+                    if let impact = vm.impact, !vm.lairDuel {
+                        DuelImpactLayer(impact: impact)
+                            .id(impact.id)
+                    }
                 }
+                .zIndex(12)
 
                 // A lair bleeds by itself.
                 if !vm.lairDuel {
@@ -265,7 +275,7 @@ struct DiceBattleView: View {
             }
             .animation(.easeOut(duration: 0.2), value: vm.choosing)
             // The whole screen kicks with a blow that goes through.
-            .modifier(DuelScreenShake(impact: vm.impact))
+            .modifier(DuelScreenShake(vm: vm))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
             .animation(.easeOut(duration: MotionConstants.normal), value: vm.showsHall)
             // In a live duel somebody is waiting, and the server's clock runs on.
@@ -302,12 +312,17 @@ struct DiceBattleView: View {
         }
         .onDisappear {
             AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
-            RuneSpiritArt.release()
+            RuneSpiritArt.release(by: vm)
+            DuelArt.release(by: vm)
         }
-        .onChange(of: phaseKey(vm.phase)) { _, _ in
-            switch vm.phase {
-            case .finished, .unavailable, .error: onFinished?(vm.phase)
-            default: break
+        .background {
+            DuelPart {
+                Color.clear.onChange(of: phaseKey(vm.phase)) { _, _ in
+                    switch vm.phase {
+                    case .finished, .unavailable, .error: onFinished?(vm.phase)
+                    default: break
+                    }
+                }
             }
         }
     }
@@ -423,15 +438,17 @@ struct DiceBattleView: View {
         // top of the background").
         Color.clear
             .overlay(alignment: .topLeading) {
-                DuelHallsView(
-                    halls: halls,
-                    standIns: standInHalls,
-                    layout: hallLayout(screen, safe: safe, columnX: Self.duelEdge + edge + Self.sideGap),
-                    seam: (insets.top + screen.height - insets.bottom) / 2,
-                    winner: vm.finale.map { $0.loser == .player ? .enemy : .player },
-                    foeHit: vm.enemyFlash,
-                    mineHit: vm.playerFlash
-                )
+                DuelPart {
+                    DuelHallsView(
+                        halls: halls,
+                        standIns: standInHalls,
+                        layout: hallLayout(screen, safe: safe, columnX: Self.duelEdge + edge + Self.sideGap),
+                        seam: (insets.top + screen.height - insets.bottom) / 2,
+                        winner: vm.finale.map { $0.loser == .player ? .enemy : .player },
+                        foeHit: vm.enemyFlash,
+                        mineHit: vm.playerFlash
+                    )
+                }
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
@@ -469,19 +486,19 @@ struct DiceBattleView: View {
 
         VStack(spacing: 0) {
             enemyRow(edge: edge, barWidth: barWidth)
-                .overlay(alignment: .topLeading) { cry(.enemy, edge: edge, column: column, zone: lowerZone) }
+                .overlay(alignment: .topLeading) { DuelPart { cry(.enemy, edge: edge, column: column, zone: lowerZone) } }
                 .padding(.top, LayoutConstants.spaceSM)
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
             Spacer(minLength: 0)
             playerRow(edge: edge, zone: lowerZone, barWidth: barWidth)
-                .overlay(alignment: .topLeading) { cry(.player, edge: edge, column: column, zone: lowerZone) }
+                .overlay(alignment: .topLeading) { DuelPart { cry(.player, edge: edge, column: column, zone: lowerZone) } }
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
                 // Laid out all the same: the dice need to know where to fly.
                 .opacity(vm.choosing ? 0 : 1)
                 .accessibilityHidden(vm.choosing)
-            duelControls
+            DuelPart { duelControls }
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.top, Self.controlsGap)
                 .padding(.bottom, LayoutConstants.spaceSM)
@@ -534,13 +551,15 @@ struct DiceBattleView: View {
     private func standsLayer(_ stands: DuelStands, insets: EdgeInsets) -> some View {
         GeometryReader { full in
             let top = insets.top - 4, bottom = full.size.height - insets.bottom + 12
-            ZStack {
-                // The finale draws them itself, over its own dark.
-                if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
-                Color.clear
-                    .contentShape(StandsStrips())
-                    .gesture(SpatialTapGesture().onEnded { stands.poke(at: $0.location, width: full.size.width) })
-                    .allowsHitTesting(!vm.awaitingThrow && !vm.choosing)
+            DuelPart {
+                ZStack {
+                    // The finale draws them itself, over its own dark.
+                    if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
+                    Color.clear
+                        .contentShape(StandsStrips())
+                        .gesture(SpatialTapGesture().onEnded { stands.poke(at: $0.location, width: full.size.width) })
+                        .allowsHitTesting(!vm.awaitingThrow && !vm.choosing)
+                }
             }
             .onAppear { stands.lay(top: top, bottom: bottom) }
             .onChange(of: [top, bottom]) { _, now in stands.lay(top: now[0], bottom: now[1]) }
@@ -554,19 +573,20 @@ struct DiceBattleView: View {
     /// bottom right, everything else over it"), then the round's ribbon.
     private func enemyRow(edge: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
-            duelPortrait(.enemy, edge: edge)
+            DuelPart { duelPortrait(.enemy, edge: edge) }
+                .zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-                nameAndFocus(.enemy)
+                DuelPart { nameAndFocus(.enemy) }
                 if boss != nil {
-                    bossStatuses
+                    DuelPart { bossStatuses }
                         .padding(.top, LayoutConstants.spaceXS)
                 }
-                Group {
+                DuelPart {
                     if boss != nil { bossHPBar } else { sideHPBar(.enemy) }
                 }
                 .frame(width: barWidth)
                 .padding(.top, Self.barGap)
-                duelRoundRibbon
+                DuelPart { duelRoundRibbon }
                     .padding(.top, LayoutConstants.spaceSM)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -600,10 +620,11 @@ struct DiceBattleView: View {
     /// middle of the table (`DuelNewsRibbon`).
     private func playerRow(edge: CGFloat, zone: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
-            duelPortrait(.player, edge: edge)
+            DuelPart { duelPortrait(.player, edge: edge) }
+                .zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-                nameAndFocus(.player)
-                sideHPBar(.player)
+                DuelPart { nameAndFocus(.player) }
+                DuelPart { sideHPBar(.player) }
                     .frame(width: barWidth)
                     .padding(.top, Self.barGap)
             }
@@ -710,7 +731,6 @@ struct DiceBattleView: View {
             [FighterAnchorKey.Entry(side: side, bounds: $0)]
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.portraitFrames[side] = $0 }
-        .zIndex(1)
     }
 
     private func hpFraction(_ side: DuelSide) -> Double {
@@ -1407,6 +1427,15 @@ extension DiceBattleView {
         case .dungeonRush: return .dungeon
         }
     }
+}
+
+/// A piece of the duel's screen worked out by itself: what it reads of the fight wakes it and nothing
+/// around it. A blow changes a dozen things one after another (a flash, a number, the HP, a shake), and
+/// each of them used to have the whole screen worked out anew.
+private struct DuelPart<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View { content() }
 }
 
 /// The two strips of the screen the stands take: the only part that answers a tap.

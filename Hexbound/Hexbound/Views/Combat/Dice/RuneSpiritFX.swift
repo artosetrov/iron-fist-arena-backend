@@ -192,28 +192,73 @@ struct RuneMoment: Equatable, Identifiable {
     var isInAir: Bool { isStrike && (!hasLanded || outcome == "miss") }
 }
 
-/// The pictures of the runes in this fight, unpacked before the first blow: a first draw
-/// must not cost it a frame.
+/// The spirits of the runes in this fight, made ready before the first blow: a first draw must not
+/// cost it a frame. The rim of light and the ink edge are painted in here, once. Drawn live they were
+/// two blurs a spirit a frame, over a canvas as large as half the screen.
 @MainActor
 enum RuneSpiritArt {
-    private static var ready: [String: UIImage] = [:]
+    /// A spirit with its edges on.
+    struct Edged {
+        let image: Image
+        /// The picture with the room for its edges, in shares of the spirit's longer side.
+        let size: CGSize
+    }
 
-    /// Keeps these and drops the rest.
-    static func prewarm(_ spirits: [RuneSpirit]) {
-        let names = Set(spirits.map(\.picture))
-        ready = ready.filter { names.contains($0.key) }
-        Task {
-            for name in names where ready[name] == nil {
-                guard let art = UIImage(named: name), let unpacked = await art.byPreparingForDisplay() else { continue }
-                ready[name] = unpacked
+    /// The light round a spirit, then the ink round both: how far each reaches, points.
+    nonisolated static let rim: CGFloat = 2.5, ink: CGFloat = 5.5
+    private nonisolated static let room: CGFloat = 18
+
+    private static var ready: [String: Edged] = [:]
+    /// Whose spirits these are. A rematch opens before the old fight has left the screen.
+    private static var owner: ObjectIdentifier?
+
+    /// `width`: the portrait's.
+    static func prewarm(_ spirits: [RuneSpirit], width: CGFloat, scale: CGFloat, for fight: DiceBattleViewModel) {
+        let its = ObjectIdentifier(fight)
+        (owner, ready) = (its, [:])
+        for (slug, spirit) in Dictionary(spirits.map { ($0.slug, $0) }, uniquingKeysWith: { first, _ in first }) {
+            let name = spirit.picture, light = spirit.power.color, side = width * spirit.span
+            Task.detached(priority: .userInitiated) {
+                guard let art = UIImage(named: name), let edged = edge(art, light: light, side: side, scale: scale) else { return }
+                await keep(edged.image, size: edged.size, as: slug, for: its)
             }
         }
     }
 
-    static func release() { ready = [:] }
+    private static func keep(_ image: UIImage, size: CGSize, as slug: String, for fight: ObjectIdentifier) {
+        if owner == fight { ready[slug] = Edged(image: Image(uiImage: image), size: size) }
+    }
 
-    static func image(_ name: String) -> Image {
-        ready[name].map { Image(uiImage: $0) } ?? Image(decorative: name)
+    static func release(by fight: DiceBattleViewModel) {
+        guard owner == ObjectIdentifier(fight) else { return }
+        (owner, ready) = (nil, [:])
+    }
+
+    static func edged(_ spirit: RuneSpirit) -> Edged? { ready[spirit.slug] }
+
+    /// As fine as the painting is, and no finer than the largest of its poses can show.
+    private nonisolated static func edge(_ art: UIImage, light: UIColor, side: CGFloat, scale: CGFloat) -> (image: UIImage, size: CGSize)? {
+        guard let painting = art.cgImage, side > 1 else { return nil }
+        let longest = CGFloat(max(painting.width, painting.height))
+        let fine = min(longest / side, scale * RunePose.largest)
+        let shrunk = side * fine / longest
+        let w = CGFloat(painting.width) * shrunk, h = CGFloat(painting.height) * shrunk, margin = room * fine
+        let whole = CGSize(width: (w + 2 * margin).rounded(.up), height: (h + 2 * margin).rounded(.up))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        format.preferredRange = .standard
+        let image = UIGraphicsImageRenderer(size: whole, format: format).image { ctx in
+            let g = ctx.cgContext
+            g.interpolationQuality = .high
+            // CoreGraphics counts a blur from end to end, SwiftUI from the middle.
+            g.setShadow(offset: .zero, blur: 2 * ink * fine, color: UIColor(DarkFantasyTheme.bgAbyss).withAlphaComponent(0.95).cgColor)
+            g.beginTransparencyLayer(auxiliaryInfo: nil)
+            g.setShadow(offset: .zero, blur: 2 * rim * fine, color: light.withAlphaComponent(0.9).cgColor)
+            art.draw(in: CGRect(x: (whole.width - w) / 2, y: (whole.height - h) / 2, width: w, height: h))
+            g.endTransparencyLayer()
+        }
+        return (image, CGSize(width: whole.width / (side * fine), height: whole.height / (side * fine)))
     }
 }
 
@@ -279,6 +324,8 @@ struct RunePose {
     static let way: Double = MotionConstants.strikeWindup + MotionConstants.strikeFlight
     /// How a hurled thing leans where it sticks.
     private static let lean: Double = 0.24
+    /// The most a spirit is drawn over its own size: a maw wide open.
+    static let largest: CGFloat = 1.34
 
     private mutating func scale(_ k: Double) {
         wide *= k
@@ -465,17 +512,23 @@ private extension GraphicsContext {
         let lamp = spirit.power == .blood ? 0.42 : 0.6
         let reach: Double = side * 0.66 * (0.8 + 0.25 * pose.light) * max(pose.wide, pose.high)
         shine(spirit.light, at: pose.at, radius: reach, strength: lamp * pose.light * pose.alpha)
-        let picture = resolve(RuneSpiritArt.image(spirit.picture))
-        let longest = Double(max(picture.size.width, picture.size.height, 1))
-        let w = Double(picture.size.width) / longest * side
-        let h = Double(picture.size.height) / longest * side
         var brush = self
         brush.opacity = pose.alpha
         brush.translateBy(x: pose.at.x, y: pose.at.y)
         brush.rotate(by: .radians(pose.turn))
         brush.scaleBy(x: CGFloat(isMirrored ? -pose.wide : pose.wide), y: CGFloat(pose.high))
-        brush.addFilter(.shadow(color: spirit.light.opacity(0.9), radius: 2.5))
-        brush.addFilter(.shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.95), radius: 5.5))
+        if let edged = RuneSpiritArt.edged(spirit) {
+            let w = Double(edged.size.width) * side, h = Double(edged.size.height) * side
+            brush.draw(edged.image, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+            return
+        }
+        // Not made ready yet: its edges are drawn on the spot.
+        let picture = resolve(Image(decorative: spirit.picture))
+        let longest = Double(max(picture.size.width, picture.size.height, 1))
+        let w = Double(picture.size.width) / longest * side
+        let h = Double(picture.size.height) / longest * side
+        brush.addFilter(.shadow(color: spirit.light.opacity(0.9), radius: RuneSpiritArt.rim))
+        brush.addFilter(.shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.95), radius: RuneSpiritArt.ink))
         brush.draw(picture, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
     }
 
@@ -577,7 +630,7 @@ struct RuneFlightLayer: View {
             // The shards are painted leaning to the right; rock tumbles.
             let spin: Double = isRock ? k * 7 : 0
             shard.rotate(by: .radians(head - 0.7 + spin))
-            shard.draw(Image(decorative: swarm.element.bitAsset(i)), in: CGRect(x: -side / 2, y: -side / 2, width: side, height: side))
+            shard.draw(DuelArt.image(swarm.element.bitAsset(i)), in: CGRect(x: -side / 2, y: -side / 2, width: side, height: side))
         }
     }
 }
