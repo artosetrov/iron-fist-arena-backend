@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
-import { BOT_TAKES_NO_ALLIES, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { BOT_TAKES_NO_ALLIES, guildHero, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { isBlockedPair } from '@/lib/game/blocks'
 
@@ -29,14 +29,14 @@ export async function GET(req: NextRequest) {
     if (character.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
     // Fetch all friendships involving this character
-    const [sentFriendships, receivedFriendships] = await Promise.all([
+    const [sent, received] = await Promise.all([
       prisma.friendship.findMany({
         where: { userId: characterId, status: { in: ['accepted', 'pending'] } },
         include: {
           friend: {
             select: {
               id: true, characterName: true, class: true, origin: true,
-              level: true, pvpRating: true, avatar: true, lastActiveAt: true,
+              level: true, pvpRating: true, avatar: true, lastActiveAt: true, ...OWNER_KIND,
             },
           },
         },
@@ -48,13 +48,22 @@ export async function GET(req: NextRequest) {
           user: {
             select: {
               id: true, characterName: true, class: true, origin: true,
-              level: true, pvpRating: true, avatar: true, lastActiveAt: true,
+              level: true, pvpRating: true, avatar: true, lastActiveAt: true, ...OWNER_KIND,
             },
           },
         },
         orderBy: { updatedAt: 'desc' },
       }),
     ])
+
+    const sentFriendships = sent.flatMap((friendship) => {
+      const friend = guildHero(friendship.friend)
+      return friend ? [{ ...friendship, friend }] : []
+    })
+    const receivedFriendships = received.flatMap((friendship) => {
+      const user = guildHero(friendship.user)
+      return user ? [{ ...friendship, user }] : []
+    })
 
     // Build friends list (accepted from both directions)
     const friends = [
