@@ -30,6 +30,7 @@ import SwiftUI
 ///     the Mac, so two builds can be compared by it;
 ///   • cpu: seconds of all threads for a second of the fight, what heats a phone and eats its battery;
 ///   • reaction: from a press to the end of the pass that draws its answer;
+///   • sounds: from the call to the moment the sound is on its way, ms;
 ///   • bodies: how many times the big views were worked out anew (`BodyCount`);
 ///   • gpu: what the layers ask of it: how many are drawn aside before they are laid on the screen (a
 ///     filter, a mask, a shadow without an outline), and how many megapixels that is;
@@ -81,6 +82,7 @@ struct BattleBenchView: View {
         // The launch has its own work to finish.
         await pause(3)
         meter.start()
+        SFXPlaybackEngine.onStart = { SoundMeter.add($0) }
         Self.say(["begin": total, "footprint": BattleMeter.footprint(), "phone": UIDevice.current.name,
                   "system": UIDevice.current.systemVersion, "scale": UIScreen.main.scale, "hz": UIScreen.main.maximumFramesPerSecond])
         var broken = 0
@@ -171,7 +173,7 @@ struct BattleBenchView: View {
             "clash": (clashes.reduce(0, +) / Double(max(1, clashes.count))).rounded3, "end": ended.rounded3,
             "parts": meter.fight.mapValues(\.summary), "footprint": BattleMeter.footprint(), "peak": meter.peak.rounded(),
             "heat": ProcessInfo.processInfo.thermalState.rawValue, "bodies": BodyCount.take(),
-            "stayed": Dictionary(grouping: left, by: \.name).mapValues(\.count),
+            "stayed": Dictionary(grouping: left, by: \.name).mapValues(\.count), "sounds": SoundMeter.take().summary,
         ])
         for stall in meter.takeStalls(25) { Self.say(stall) }
         return nil
@@ -262,6 +264,21 @@ struct BattleBenchView: View {
 
 private extension Double {
     var rounded3: Double { (self * 1000).rounded() / 1000 }
+}
+
+/// Sounds start on their own queue.
+enum SoundMeter {
+    private static let lock = NSLock()
+    private nonisolated(unsafe) static var list: [Double] = []
+
+    static func add(_ milliseconds: Double) { lock.withLock { list.append(milliseconds) } }
+
+    static func take() -> Spread {
+        lock.withLock {
+            defer { list = [] }
+            return Spread(list)
+        }
+    }
 }
 
 /// How many times a view was worked out anew. One line at the top of its body:
@@ -573,6 +590,8 @@ struct LayerCensus {
     private(set) var why: [String: Double] = [:]
     /// Megapixels of pictures, colours and canvases laid over one another.
     private(set) var drawnPixels = 0.0
+    /// The large ones among them, by what they are and how big.
+    private(set) var large: [String: Double] = [:]
 
     @MainActor init() {
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
@@ -588,7 +607,13 @@ struct LayerCensus {
         let seen = layer.convert(layer.bounds, to: screen).intersection(screen.bounds)
         let pixels = seen.isNull ? 0 : Double(seen.width * seen.height) * scale * scale / 1e6
         let kids = layer.sublayers ?? []
-        if layer.contents != nil || layer.backgroundColor != nil || layer is CAGradientLayer || layer is CAMetalLayer { drawnPixels += pixels }
+        if layer.contents != nil || layer.backgroundColor != nil || layer is CAGradientLayer || layer is CAMetalLayer {
+            drawnPixels += pixels
+            if pixels > 0.4 {
+                let owner = layer.delegate.map { "\(type(of: $0))" } ?? "\(type(of: layer))"
+                large["\(owner) \(Int(seen.width))x\(Int(seen.height))\(layer.isOpaque ? " opaque" : "")", default: 0] += pixels
+            }
+        }
         var reasons = (layer.filters ?? []).map { "\($0)".split(separator: " ").first.map(String.init) ?? "filter" }
         if layer.mask != nil { reasons.append("mask") }
         if layer.shadowOpacity > 0, layer.shadowPath == nil { reasons.append("shadow") }
@@ -603,14 +628,17 @@ struct LayerCensus {
     }
 
     static func summary(of list: [LayerCensus]) -> [String: Any] {
-        let reasons = Set(list.flatMap(\.why.keys))
-        return ["layers": Spread(list.map { Double($0.layers) }).summary,
-                "aside": Spread(list.map { Double($0.aside) }).summary,
-                "aside_mp": Spread(list.map(\.asidePixels)).summary,
-                "drawn_mp": Spread(list.map(\.drawnPixels)).summary,
-                "why_mp": Dictionary(uniqueKeysWithValues: reasons.map { reason in
-                    (reason, (list.reduce(0) { $0 + ($1.why[reason] ?? 0) } / Double(list.count) * 100).rounded() / 100)
-                })]
+        ["layers": Spread(list.map { Double($0.layers) }).summary,
+         "aside": Spread(list.map { Double($0.aside) }).summary,
+         "aside_mp": Spread(list.map(\.asidePixels)).summary,
+         "drawn_mp": Spread(list.map(\.drawnPixels)).summary,
+         "why_mp": mean(list.map(\.why)), "large_mp": mean(list.map(\.large))]
+    }
+
+    /// Of every name, over all the counts.
+    private static func mean(_ list: [[String: Double]]) -> [String: Double] {
+        list.reduce(into: [:]) { sums, one in sums.merge(one, uniquingKeysWith: +) }
+            .mapValues { ($0 / Double(max(1, list.count)) * 100).rounded() / 100 }
     }
 }
 

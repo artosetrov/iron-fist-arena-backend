@@ -41,6 +41,7 @@ for body in sorted({b for _, f, _ in runs.values() for x in f for b in x.get("bo
     row("   " + body, [f"{sum(x.get('bodies', {}).get(body, 0) for x in f) / max(1, sum(x['rounds'] for x in f)):.1f}" for _, f, _ in runs.values()])
 for name in sorted({n for _, _, e in runs.values() if e for n in e["reactions"]}):
     row(f"press: {name}, ms p50 / p95 / max", ["/".join(f"{e['reactions'][name][k]:.0f}" for k in ("p50", "p95", "max")) if e and name in e["reactions"] else "" for _, _, e in runs.values()])
+row("a sound starts, ms p50 / p95 / max", ["/".join(f"{max([x['sounds'][k] for x in f if 'sounds' in x] or [0]):.1f}" for k in ("p50", "p95", "max")) for _, f, _ in runs.values()])
 for part in PARTS:
     print(f"— {part}")
     cells = [(e or {}).get("parts", {}).get(part) for _, _, e in runs.values()]
@@ -63,6 +64,7 @@ for part in PARTS:
             row("  " + title, [take(c["gpu"]) if c and "gpu" in c else "" for c in cells])
         for name, c in zip(runs, cells):
             if c and "gpu" in c:
-                print(f"     {name}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"]["why_mp"].items(), key=lambda x: -x[1])[:8]))
+                for title, key in {"aside": "why_mp", "large": "large_mp"}.items():
+                    print(f"     {name}, {title}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"].get(key, {}).items(), key=lambda x: -x[1])[:10]))
 stayed = {name: {k: v for x in f[-1:] for k, v in x.get("stayed", {}).items()} for name, (_, f, _) in runs.items()}
 row("stayed after the last fight", [json.dumps(stayed[name]) if stayed[name] else "nobody" for name in runs])

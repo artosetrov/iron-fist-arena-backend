@@ -46,7 +46,7 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          AGAINST: ${{ inputs.against || 'perf/battle-before' }}
+          AGAINST: ${{ inputs.against || 'perf/battle-base' }}
         run: |
           R="repos/$GITHUB_REPOSITORY"
           before=$(gh api "$R/commits/$AGAINST" --jq .sha)
@@ -104,7 +104,7 @@ jobs:
   weigh:
     name: ${{ matrix.what }}
     needs: [plan, build]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' && github.ref_name != 'perf/battle-base' }}
     runs-on: macos-26
     timeout-minutes: 240
     strategy:
