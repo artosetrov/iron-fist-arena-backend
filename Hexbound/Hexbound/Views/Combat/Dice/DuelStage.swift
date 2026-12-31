@@ -676,7 +676,8 @@ struct DuelFinaleOverlay: View {
                     } else if shatter == nil {
                         shattered(t: t - Self.burst, card: card, cw: cw, ch: ch, center: center)
                     }
-                    if let shatter {
+                    // Once the last piece is gone, so is the view: it would go on drawing nothing.
+                    if let shatter, t < Self.burst + CardShatterScene.flight {
                         CardShatterView(scene: shatter)
                             .frame(width: size.width, height: size.height)
                             .opacity(t >= Self.crack ? 1 : 0)

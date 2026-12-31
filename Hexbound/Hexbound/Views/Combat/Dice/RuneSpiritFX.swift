@@ -258,7 +258,7 @@ enum RuneSpiritArt {
             art.draw(in: CGRect(x: (whole.width - w) / 2, y: (whole.height - h) / 2, width: w, height: h))
             g.endTransparencyLayer()
         }
-        return (image, CGSize(width: whole.width / (side * fine), height: whole.height / (side * fine)))
+        return (image.preparingForDisplay() ?? image, CGSize(width: whole.width / (side * fine), height: whole.height / (side * fine)))
     }
 }
 

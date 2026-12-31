@@ -4,7 +4,7 @@
 usage: battle_bench.py <app> <fights.json> <folder for the results> <name of this run>
        BENCH_FIGHTS=6             fights in a row
        BENCH_FROM=1               the first of them
-       BENCH_MODEL="iPhone SE"    another phone, if this Mac has it
+       BENCH_MODEL="iPhone 11"    another phone, by its full name; made if this Mac has none
        BENCH_STOPS=2,100          after these fights `leaks`, `heap` and `footprint` look at the app
        BENCH_SAMPLE=1             `sample` listens to the whole of these fights; it slows the app
                                   a little: not in the run whose times are compared
@@ -41,19 +41,25 @@ def run(*args: str, check: bool = True, timeout: float | None = None) -> str:
 
 
 def phone() -> str:
-    """The newest iPhone Pro this Mac has a simulator for, or the one asked for."""
-    devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "-j"))["devices"]
+    """The newest iPhone Pro this Mac has a simulator for, or the one asked for: made, if there is none."""
+    here = json.loads(run("xcrun", "simctl", "list", "-j"))
     wanted, best = os.environ.get("BENCH_MODEL"), None
-    for runtime, found in devices.items():
+    for runtime, found in here["devices"].items():
         version = re.search(r"iOS-(\d+)-(\d+)", runtime)
         for device in found:
-            model = device["name"].startswith(wanted) if wanted else re.fullmatch(r"iPhone (\d+) Pro", device["name"])
-            if version and model:
+            model = device["name"] == wanted if wanted else re.fullmatch(r"iPhone (\d+) Pro", device["name"])
+            if version and model and device.get("isAvailable", True):
                 key = (int(version[1]), int(version[2]), 0 if wanted else int(model[1]))
                 if best is None or key > best[0]:
                     best = (key, device["udid"], device["name"])
     if best is None:
-        sys.exit("no such simulator")
+        kind = next((d["identifier"] for d in here["devicetypes"] if d["name"] == wanted), None)
+        systems = [r for r in here["runtimes"] if r.get("isAvailable") and "iOS" in r["identifier"]
+                   and any(d["identifier"] == kind for d in r.get("supportedDeviceTypes", []))]
+        if not kind or not systems:
+            sys.exit(f"no such simulator; there are {', '.join(d['name'] for d in here['devicetypes'] if 'iPhone' in d['name'])}")
+        system = max(systems, key=lambda r: [int(n) for n in r["version"].split(".")])
+        best = ([int(n) for n in system["version"].split(".")], run("xcrun", "simctl", "create", wanted, kind, system["identifier"]).strip(), wanted)
     print("on", best[2], "iOS", ".".join(map(str, best[0][:2])), flush=True)
     return best[1]
 
@@ -150,7 +156,8 @@ with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as 
                     stdout=open(OUT / f"{NAME}-xctrace.txt", "w"), stderr=subprocess.STDOUT))
         if "stop" in said:
             look(said["stop"])
-        if "end" in said or ("error" in said and "fight" not in said):
+        # A fight's own line tells how long its end took, too.
+        if "fight" not in said and ("end" in said or "error" in said):
             done = "end" in said
             break
 end.cancel()

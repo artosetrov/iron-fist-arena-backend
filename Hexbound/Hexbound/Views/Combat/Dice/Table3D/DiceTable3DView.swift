@@ -28,6 +28,8 @@ struct DiceTable3DView: View {
     @State private var touching = false
     /// The round whose goblin has already dropped in; back from the choice window he just hangs.
     @State private var goblinRound = 0
+    /// The finale has covered the table for good.
+    @State private var isOver = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
@@ -49,7 +51,7 @@ struct DiceTable3DView: View {
         ZStack {
             // Out of sight while the camera frames the table, but never at 0: it has to
             // keep rendering for that. The hall shows meanwhile.
-            DiceARViewContainer(scene: scene)
+            DiceARViewContainer(scene: scene, isSeen: !isOver)
                 .opacity(overlay.ready ? 1 : 0.02)
                 .animation(.easeOut(duration: 0.35), value: overlay.ready)
                 .accessibilityHidden(true)
@@ -121,6 +123,12 @@ struct DiceTable3DView: View {
         .onDisappear {
             vm.detachTable(scene)
             scene.teardown()
+        }
+        .task(id: vm.finale == nil) {
+            // Its own fading out first (`DiceBattleView`).
+            guard vm.finale != nil else { return }
+            try? await Task.sleep(for: .seconds(MotionConstants.duelTableStays + MotionConstants.duelTableFade + 0.1))
+            if !Task.isCancelled { isOver = true }
         }
         .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat, nests: nests) }
         .onChange(of: nests) { _, laid in scene.setMat(vm.tableMat, nests: laid) }
@@ -325,14 +333,27 @@ struct DiceTable3DView: View {
     }
 }
 
-/// Hosts the scene's ARView.
+/// Hosts the scene's ARView, in a frame it can be taken out of. A 3D view draws as long as it is in a
+/// window: seen by nobody, the whole board went on being drawn sixty times a second under the finale.
 private struct DiceARViewContainer: UIViewRepresentable {
     let scene: DiceTableScene
+    let isSeen: Bool
 
-    func makeUIView(context: Context) -> ARView { scene.makeView() }
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func makeUIView(context: Context) -> UIView {
+        let frame = UIView()
+        frame.backgroundColor = .clear
+        return frame
+    }
+
+    func updateUIView(_ frame: UIView, context: Context) {
+        let view = scene.makeView()
+        guard isSeen else { return view.removeFromSuperview() }
+        guard view.superview !== frame else { return }
+        view.frame = frame.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        frame.addSubview(view)
+    }
 }
-
 
 // MARK: - Die frame
 

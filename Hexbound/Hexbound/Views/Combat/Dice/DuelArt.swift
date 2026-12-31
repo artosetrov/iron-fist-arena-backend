@@ -67,7 +67,7 @@ enum DuelArt {
         var names = pictures(of: DiceStrikeElement.blood)
         names += ["fx-slash", "fx-sparks", "fx-ring", "fx-dust-1", "fx-dust-2", "fx-dust-3", "fx-crack-great"]
         names += ["fx-chip-1", "fx-chip-2", "fx-chip-3", "fx-chip-4"]
-        names += ["crowd-tomato", "crowd-splat", "crowd-bone", "crowd-cabbage"]
+        names += ["crowd-tomato", "crowd-splat", "crowd-bone", "crowd-cabbage", "stands-rail"]
         return names
     }()
 

@@ -566,6 +566,11 @@ struct CardCut: @unchecked Sendable {
 
 @MainActor
 final class CardShatterScene {
+    /// Seconds from the burst till the last piece is gone (`DuelBlast.motion` past `end`), and some.
+    static let flight = 1.95
+    /// The pieces' own time at which nothing is left of them.
+    private static let end = 1.5
+
     let view: ARView
     private let root = AnchorEntity(world: .zero)
     private let camera = PerspectiveCamera()
@@ -753,7 +758,7 @@ final class CardShatterScene {
             let jolt: Float = cardWidth * 0.05 * Float(exp(-r * 6))
             camera.position = cameraHome + SIMD3<Float>(Float(sin(r * 90)) * jolt, Float(cos(r * 77)) * jolt,
                                                         -0.16 * Float(exp(-r * 9)))
-            if m > 1.5 {
+            if m > Self.end {
                 for (entity, _) in pieces { entity.isEnabled = false }
                 stop()
             }

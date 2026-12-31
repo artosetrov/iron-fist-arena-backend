@@ -1634,6 +1634,9 @@ private final class DieEntity {
     /// The colour the pool under this die wears now.
     var poolPower: DiceRunePower?
     private var glowing: Int?
+    /// Each face's material as it is at rest. Roughness and metal are dear to set (RealityKit goes over the
+    /// whole shader each time, a millisecond and more), and a face that breathes is set anew twenty times a second.
+    private var materials: [PhysicallyBasedMaterial?] = Array(repeating: nil, count: 6)
     /// What each plate wears now, so an unchanged face isn't painted again.
     private var painted = Array(repeating: false, count: 6)
     private var glows: [Float] = Array(repeating: 0, count: 6)
@@ -1670,6 +1673,7 @@ private final class DieEntity {
     func setFaces(look newLook: DiceLook, _ rune: (Int) -> String?) {
         if newLook != look {
             look = newLook
+            materials = Array(repeating: nil, count: 6)
             applyBody()
         }
         for geo in 0..<6 {
@@ -1681,6 +1685,7 @@ private final class DieEntity {
             textures[geo] = texture
             lights[geo] = DiceFaceArt.light(art)
             signs[geo] = art.sign
+            materials[geo] = nil
             applyMaterial(geo, glow: 0)
         }
     }
@@ -1702,24 +1707,31 @@ private final class DieEntity {
         applyMaterial(geo, glow: glows[geo])
     }
 
-    private func applyMaterial(_ geo: Int, glow: Float) {
+    private func atRest(_ geo: Int) -> PhysicallyBasedMaterial {
+        if let made = materials[geo] { return made }
         var m = PhysicallyBasedMaterial()
         if let tex = textures[geo] {
             m.baseColor = .init(tint: .white, texture: .init(tex))
-            if let light = lights[geo] {
-                // Always lit, so it is seen in the air and in the hand too.
-                // No colour beside the texture: RealityKit adds the two, white burnt the face out.
-                m.emissiveColor = .init(texture: .init(light))
-                m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
-            } else if glow > 0.01 {
-                m.emissiveColor = .init(texture: .init(tex))
-                m.emissiveIntensity = glow
-            }
+            // Always lit, so it is seen in the air and in the hand too.
+            // No colour beside the texture: RealityKit adds the two, white burnt the face out.
+            if let light = lights[geo] { m.emissiveColor = .init(texture: .init(light)) }
         } else {
             m.baseColor = .init(tint: look.skin.bodyColor(kind))
         }
         m.roughness = .init(floatLiteral: 0.5)
         m.metallic = .init(floatLiteral: 0.2)
+        materials[geo] = m
+        return m
+    }
+
+    private func applyMaterial(_ geo: Int, glow: Float) {
+        var m = atRest(geo)
+        if lights[geo] != nil {
+            m.emissiveIntensity = 1.1 + 0.3 * breaths[geo] + 2 * glow
+        } else if glow > 0.01, let tex = textures[geo] {
+            m.emissiveColor = .init(texture: .init(tex))
+            m.emissiveIntensity = glow
+        }
         plates[geo].model?.materials = [m]
         painted[geo] = true
         glows[geo] = glow

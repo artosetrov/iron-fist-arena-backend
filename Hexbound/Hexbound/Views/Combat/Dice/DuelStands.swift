@@ -98,8 +98,8 @@ final class DuelStands {
     private(set) var lean: (on: Bool, at: Date) = (false, .distantPast)
     /// Something quick is going on: the clock runs at full speed.
     private(set) var lively = false
-    /// Three faces a seat, ready to draw (`face`).
-    private(set) var faces: [UIImage] = []
+    /// Everybody's face, one sheet a mood, ready to draw.
+    private(set) var faces: [PictureSheet] = []
 
     @ObservationIgnored private var livelyUntil = Date.distantPast
 
@@ -146,30 +146,21 @@ final class DuelStands {
         if list.count == seats.count { faces = ready }
     }
 
-    private nonisolated static func cut(_ seats: [StandSeat], scale: CGFloat) -> [UIImage] {
-        let size = cell
+    private nonisolated static func cut(_ seats: [StandSeat], scale: CGFloat) -> [PictureSheet] {
         let night = UIColor(DarkFantasyTheme.bgAbyss).withAlphaComponent(0.4).cgColor
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = min(3, scale)
-        format.opaque = false
         var atlases: [CharacterOrigin: UIImage] = [:]
         for race in CharacterOrigin.allCases { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
-        return seats.flatMap { seat in
-            (0..<3).map { mood in
-                UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-                    atlases[seat.race]?.draw(at: CGPoint(x: -CGFloat(seat.column) * size.width, y: -CGFloat(mood) * size.height))
-                    guard !seat.near else { return }
-                    ctx.cgContext.setBlendMode(.sourceAtop)
-                    ctx.cgContext.setFillColor(night)
-                    ctx.cgContext.fill(CGRect(origin: .zero, size: size))
-                }
+        return (0..<3).compactMap { mood in
+            PictureSheet(count: seats.count, cell: cell, scale: min(3, scale)) { index, place, ctx in
+                let seat = seats[index]
+                atlases[seat.race]?.draw(at: CGPoint(x: place.minX - CGFloat(seat.column) * cell.width,
+                                                     y: place.minY - CGFloat(mood) * cell.height))
+                guard !seat.near else { return }
+                ctx.setBlendMode(.sourceAtop)
+                ctx.setFillColor(night)
+                ctx.fill(place)
             }
         }
-    }
-
-    func face(_ seat: Int, _ mood: Mood) -> UIImage? {
-        let i = seat * 3 + mood.rawValue
-        return faces.indices.contains(i) ? faces[i] : nil
     }
 
     // MARK: Whom they are for
@@ -355,16 +346,34 @@ struct DuelStandsView: View {
 
     @Environment(\.displayScale) private var displayScale
 
+    /// The farthest anybody leans out over the table: one who throws from the front row, 121.
+    private static let reach: CGFloat = 132
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : 1.0 / 24, paused: paused || !ready)) { timeline in
-            Canvas { ctx, size in
-                for right in [false, true] { stand(right, ctx, size, timeline.date) }
-                fadeEnds(ctx, size)
+        GeometryReader { screen in
+            TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : 1.0 / 24, paused: paused || !ready)) { timeline in
+                strip(false, screen.size, timeline.date)
+                    .overlay(alignment: .topLeading) { strip(true, screen.size, timeline.date) }
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: stands.seats.count) { await stands.prepare(scale: displayScale) }
+    }
+
+    /// One stand on a canvas no larger than it needs, not one as large as the screen: what is drawn
+    /// here is laid over the table anew in every frame. Above and below nothing is seen (`fadeEnds`).
+    private func strip(_ right: Bool, _ screen: CGSize, _ now: Date) -> some View {
+        let top = (stands.span.lowerBound - 10).rounded(.down), left = right ? screen.width - Self.reach : 0
+        return Canvas { context, _ in
+            var ctx = context
+            ctx.translateBy(x: -left, y: -top)
+            stand(right, ctx, screen, now)
+            fadeEnds(ctx, screen)
+        }
+        .frame(width: Self.reach, height: max(1, stands.span.upperBound - top))
+        .offset(x: left, y: top)
+        .frame(width: screen.width, height: screen.height, alignment: .topLeading)
     }
 
     private func stand(_ right: Bool, _ context: GraphicsContext, _ size: CGSize, _ now: Date) {
@@ -383,7 +392,7 @@ struct DuelStandsView: View {
                                        startPoint: CGPoint(x: DuelStands.visible - 2, y: 0),
                                        endPoint: CGPoint(x: DuelStands.visible + 12, y: 0)))
         // The rail runs under the people (Art: "they should be over it, not under it").
-        ctx.draw(Image("stands-rail"), in: CGRect(x: railX, y: top, width: DuelStands.railWidth, height: height))
+        ctx.draw(DuelArt.image("stands-rail"), in: CGRect(x: railX, y: top, width: DuelStands.railWidth, height: height))
 
         var throwing: [Int: Double] = [:]
         for shot in stands.shots {
@@ -443,7 +452,7 @@ struct DuelStandsView: View {
             case .boo: pose = .booing(age, phase: seat.phase)
             }
         }
-        guard let face = stands.face(i, mood) else { return }
+        guard stands.faces.indices.contains(mood.rawValue) else { return }
         let cell = DuelStands.cell
         // He turns on his seat: a fifth in from his back, at the waist.
         let pivot = CGPoint(x: cell.width * 0.2, y: cell.height)
@@ -451,7 +460,7 @@ struct DuelStandsView: View {
         ctx.translateBy(x: seat.x + pivot.x + pose.x, y: seat.y + pivot.y + pose.y)
         ctx.rotate(by: .degrees(pose.angle))
         ctx.scaleBy(x: pose.size, y: pose.size)
-        ctx.draw(Image(uiImage: face), in: CGRect(x: -pivot.x, y: -pivot.y, width: cell.width, height: cell.height))
+        ctx.draw(i, of: stands.faces[mood.rawValue], in: CGRect(x: -pivot.x, y: -pivot.y, width: cell.width, height: cell.height))
     }
 }
 

@@ -264,6 +264,9 @@ extension MotionConstants {
     static let focusSettle: Double = 0.18
     static let focusGlow: Double = 0.55
     static let focusDropStagger: Double = 0.14
+    /// The fight is over: the board stays a moment under the finale, then fades.
+    static let duelTableStays: Double = 0.3
+    static let duelTableFade: Double = 0.6
     /// The blow lands and everything holds: this is where its weight comes from.
     static let strikeHitStop: Double = 0.06
     static let strikeHitStopCrit: Double = 0.09

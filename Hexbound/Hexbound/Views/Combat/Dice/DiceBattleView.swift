@@ -500,7 +500,7 @@ struct DiceBattleView: View {
             DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true, nests: duelNests)
                 // The board goes with the last blow: the winner's hall is what is left.
                 .opacity(vm.finale == nil ? 1 : 0)
-                .animation(.easeInOut(duration: 0.6).delay(0.3), value: vm.finale == nil)
+                .animation(.easeInOut(duration: MotionConstants.duelTableFade).delay(MotionConstants.duelTableStays), value: vm.finale == nil)
                 .ignoresSafeArea()
         }
 
