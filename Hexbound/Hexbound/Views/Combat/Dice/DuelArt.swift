@@ -67,9 +67,22 @@ enum DuelArt {
         var names = pictures(of: DiceStrikeElement.blood)
         names += ["fx-slash", "fx-sparks", "fx-ring", "fx-dust-1", "fx-dust-2", "fx-dust-3", "fx-crack-great"]
         names += ["fx-chip-1", "fx-chip-2", "fx-chip-3", "fx-chip-4"]
-        names += ["crowd-tomato", "crowd-splat", "crowd-bone", "crowd-cabbage", "stands-rail"]
-        return names
+        names += ["crowd-tomato", "crowd-splat", "crowd-bone", "crowd-cabbage", "stands-rail", "dice-ribbon-iron"]
+        return names + plates + health
     }()
+
+    /// The metal of the verdicts and of the buttons (`ForgedPlate`). A canvas loads a picture anew each
+    /// time it draws it after a pause, and out of the catalog it is unpacked anew for that as well.
+    private static let plates: [String] = {
+        let metals = ["gold", "gold-pressed", "iron", "iron-pressed", "smoke", "smoke-pressed", "cobalt", "crimson", "ember",
+                      "disabled", "smoke-disabled"]
+        return metals.flatMap { metal in ["l", "m", "r"].map { "fk-plate-\(metal)-\($0)" } }
+    }()
+
+    /// What a blow brings out on an HP bar.
+    private static let health = ["hp-fill-empty", "hp-fill-neutral", "hp-fill-blood", "hp-fill-blood-low", "hp-fill-steel", "hp-cracks",
+                                 "hp-fx-bleed-bottom", "hp-fx-burn-top", "hp-fx-frost-top", "hp-fx-frost-bottom", "hp-fx-ooze-top",
+                                 "hp-fx-ooze-bottom"]
 
     /// A blow of this element: the burst, its great one, the shards, the marks.
     static func pictures(of element: DiceStrikeElement) -> [String] {
@@ -82,7 +95,7 @@ enum DuelArt {
     /// The window the round's choice is made in. It opens anew every round, and so did its pictures.
     static let choice = ["round-stroke-strike", "round-stroke-guard", "round-chalk", "round-swords", "round-shield",
                          "round-shield-broken", "dice-zone-slash", "duel-shield", "ui-arrow-right", "focus-crystal",
-                         "focus-crystal-empty"]
+                         "focus-crystal-empty", "focus-potion", "round-goblin", "round-goblin-legs", "round-goblin-snort"]
 
     /// A flat die: its frame, his emblems, the stones on its faces and their veins.
     static func pictures(of die: DiceKind, look: DiceLook, runes: [String?]) -> [String] {

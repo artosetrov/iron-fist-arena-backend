@@ -209,7 +209,7 @@ struct DiceChoiceModal: View {
         let full = vm.playerFocus >= vm.focusMax
         return Button { vm.askPotion() } label: {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(decorative: "focus-potion")
+                DuelArt.image("focus-potion")
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -1091,7 +1091,7 @@ private struct FallingCrystal: View {
                 sparks(pose.burst)
                 FocusCrystal(lit: true, width: width)
                     .overlay {
-                        Image(decorative: "focus-crystal")
+                        DuelArt.image("focus-crystal")
                             .resizable()
                             .scaledToFit()
                             .brightness(0.7)
@@ -1197,7 +1197,7 @@ private struct MissingCrystal: View {
     @State private var flare = 1.0
 
     var body: some View {
-        Image(decorative: "focus-crystal")
+        DuelArt.image("focus-crystal")
             .resizable()
             .scaledToFit()
             .frame(width: width, height: width * 84 / 37)
