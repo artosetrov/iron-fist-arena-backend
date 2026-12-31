@@ -3,11 +3,14 @@
 
 usage: battle_bench.py <app> <fights.json> <folder for the results> <name of this run>
        BENCH_FIGHTS=6             fights in a row
+       BENCH_FROM=1               the first of them
        BENCH_MODEL="iPhone SE"    another phone, if this Mac has it
        BENCH_STOPS=2,100          after these fights `leaks`, `heap` and `footprint` look at the app
        BENCH_SAMPLE=1             `sample` listens to the whole of these fights; it slows the app
                                   a little: not in the run whose times are compared
        BENCH_XCTRACE=1            Instruments' Time Profiler on the first fight, if this Mac lets it
+       BENCH_CENSUS=1             counts the layers that are drawn aside, for the GPU's share of the work
+       BENCH_STALLS=1             asks who held the main thread at every late frame: `<name>-late.jsonl`
        BENCH_SECONDS=1800         the longest the whole run may take
 
 Every line of the app goes to `<name>.txt`, its `[bench]` lines to `<name>.jsonl`.
@@ -55,10 +58,25 @@ def phone() -> str:
     return best[1]
 
 
+def boot() -> str:
+    """The phone, awake. On a fresh runner it may hang on its way: then it is wiped and woken again."""
+    chosen = phone()
+    for attempt in range(4):
+        began = time.time()
+        said = run("xcrun", "simctl", "bootstatus", chosen, "-b", check=False, timeout=420).strip().splitlines()
+        states = json.loads(run("xcrun", "simctl", "list", "devices", "-j"))["devices"].values()
+        state = next(d["state"] for found in states for d in found if d["udid"] == chosen)
+        print(f"{state} after {time.time() - began:.0f} s", "" if state == "Booted" else said[-6:], flush=True)
+        if state == "Booted":
+            return chosen
+        run("xcrun", "simctl", "shutdown", chosen, check=False, timeout=120)
+        run("killall", "-9", "com.apple.CoreSimulator.CoreSimulatorService", check=False)
+        run("xcrun", "simctl", "erase", chosen, check=False, timeout=120)
+    sys.exit("the simulator does not wake")
+
+
 bundle = plistlib.loads((APP / "Info.plist").read_bytes())["CFBundleIdentifier"]
-udid = phone()
-run("xcrun", "simctl", "boot", udid, check=False)
-run("xcrun", "simctl", "bootstatus", udid, "-b")
+udid = boot()
 run("xcrun", "simctl", "uninstall", udid, bundle, check=False)
 run("xcrun", "simctl", "install", udid, str(APP))
 # The first launch of a fresh copy unpacks and links; it is not the fight's business.
@@ -68,7 +86,11 @@ run("xcrun", "simctl", "terminate", udid, bundle, check=False)
 
 ack = OUT / f"{NAME}.ack"
 ack.write_text("0")
+for wish in ("CENSUS", "STALLS"):
+    if os.environ.get("BENCH_" + wish):
+        os.environ["SIMCTL_CHILD_BATTLE_BENCH_" + wish] = "1"
 for key, value in {"BATTLE_BENCH": COUNT, "BATTLE_BENCH_FIGHTS": str(FIGHTS), "BATTLE_BENCH_STOPS": STOPS,
+                   "BATTLE_BENCH_FROM": os.environ.get("BENCH_FROM", "1"),
                    "BATTLE_BENCH_ACK": str(ack), "BATTLE_BENCH_NET": os.environ.get("BENCH_NET", "120")}.items():
     os.environ["SIMCTL_CHILD_" + key] = value
 console = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
@@ -94,21 +116,27 @@ listening: list[subprocess.Popen] = []
 end = threading.Timer(LIMIT, console.terminate)
 end.start()
 start, fights, done = time.time(), 0, False
-with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as kept:
+with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as kept, open(OUT / f"{NAME}-late.jsonl", "w") as late:
     for line in console.stdout:
-        log.write(f"{time.time() - start:8.2f} {line}")
-        log.flush()
         if "[bench]" not in line:
+            log.write(f"{time.time() - start:8.2f} {line}")
+            log.flush()
             continue
         said = json.loads(line[line.index("{"):])
+        if "late" in said:
+            late.write(json.dumps({"fight": fights, **said}) + "\n")
+            continue
+        log.write(f"{time.time() - start:8.2f} {line}")
+        log.flush()
         kept.write(json.dumps(said) + "\n")
         kept.flush()
         if "fight" in said:
             fights = said["fight"]
             clash = said.get("parts", {}).get("clash", {})
             print(f"{time.time() - start:7.0f} s  {NAME} fight {fights}:", said.get("error") or
-                  f"{said['rounds']} rounds, {said['footprint']:.0f} MB, main {clash['main']['p50']}/{clash['main']['p95']}/{clash['main']['max']} ms, "
-                  f"cpu {clash['cpu']}, late {clash['late']} of {clash['frame']['n']:.0f}", flush=True)
+                  f"{said['rounds']} rounds, {said['clash']} s a clash, {said['footprint']:.0f} MB,",
+                  f"main {clash['main']['p50']}/{clash['main']['p95']}/{clash['main']['max']} ms, cpu {clash['cpu']}, "
+                  f"{clash['frame']['n'] / max(0.1, clash['wall']):.0f} frames a second" if clash else "", flush=True)
         if "begin" in said or "fight" in said:
             coming = fights + 1
             process = pid()
@@ -143,6 +171,13 @@ if not done:
         for frame in report["threads"][report.get("faultingThread", 0)]["frames"][:40]:
             image = report["usedImages"][frame["imageIndex"]].get("name", "?")
             print("   ", image, frame.get("symbol", hex(frame["imageOffset"])), frame.get("sourceFile", ""), frame.get("sourceLine", ""), flush=True)
+# Swift's names as people write them.
+stalls = OUT / f"{NAME}-late.jsonl"
+if stalls.stat().st_size:
+    plain = subprocess.run(["xcrun", "swift-demangle", "--simplified"], input=stalls.read_bytes(), capture_output=True).stdout
+    stalls.write_bytes(plain or stalls.read_bytes())
+else:
+    stalls.unlink()
 console.terminate()
 run("xcrun", "simctl", "terminate", udid, bundle, check=False)
 sys.exit(0 if done else 1)

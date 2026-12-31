@@ -1,8 +1,8 @@
 name: Battle bench
 
 # Fights whole duels on a simulator, one after another, and weighs them
-# (`BattleBenchView`, `Hexbound/scripts/battle_bench.py`): this branch and the state of
-# `perf/battle-before`, on the same Mac, in turns.
+# (`BattleBenchView`, `Hexbound/scripts/battle_bench.py`): this commit and the one it is
+# compared with, on the same Mac, in turns.
 # A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
 # phone from Xcode (docs/10_operations/PERFORMANCE.md).
 #
@@ -11,9 +11,12 @@ name: Battle bench
 on:
   workflow_dispatch:
     inputs:
+      against:
+        description: branch or commit to compare with
+        default: main
       fights:
         description: heavy fights a run
-        default: '5'
+        default: '3'
       soak:
         description: short fights in a row (empty = none)
         default: '100'
@@ -28,18 +31,49 @@ concurrency:
   group: battle-bench-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
+  plan:
+    name: What is not built yet
+    runs-on: ubuntu-latest
+    outputs:
+      before: ${{ steps.plan.outputs.before }}
+      missing: ${{ steps.plan.outputs.missing }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGAINST: ${{ inputs.against || 'perf/battle-before' }}
+        run: |
+          R="repos/$GITHUB_REPOSITORY"
+          before=$(gh api "$R/commits/$AGAINST" --jq .sha)
+          missing=()
+          for sha in $(printf '%s\n' "$GITHUB_SHA" "$before" | sort -u); do
+            built=$(gh api "$R/actions/artifacts?name=app-$sha" --jq '[.artifacts[] | select(.expired | not)] | length')
+            coming=$(gh api "$R/actions/workflows/battle-bench.yml/runs?head_sha=$sha" \
+              --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID)] | length")
+            echo "$sha built $built coming $coming"
+            if [ "$built" = 0 ] && [ "$coming" = 0 ]; then missing+=("\"$sha\""); fi
+          done
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+          echo "missing=[$(IFS=,; echo "${missing[*]}")]" >> "$GITHUB_OUTPUT"
+
   build:
-    name: Build ${{ matrix.state }}
+    name: Build
+    needs: plan
+    if: needs.plan.outputs.missing != '[]'
     runs-on: macos-26
     timeout-minutes: 60
     strategy:
       matrix:
-        state: [after, before]
+        sha: ${{ fromJSON(needs.plan.outputs.missing) }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ matrix.state == 'before' && 'perf/battle-before' || github.sha }}
+          ref: ${{ matrix.sha }}
 
       - name: Select Xcode
         run: |
@@ -58,18 +92,19 @@ jobs:
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
             || { grep -n -A12 -E "error:|Stack dump|While " "$RUNNER_TEMP/xcodebuild.log" | cut -c1-400 | head -160; exit 1; }
           cd "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" && du -sh Hexbound.app
-          tar cf "$RUNNER_TEMP/${{ matrix.state }}.tar" Hexbound.app
+          tar cf "$RUNNER_TEMP/app.tar" Hexbound.app
 
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ matrix.state }}
-          path: ${{ runner.temp }}/${{ matrix.state }}.tar
+          name: app-${{ matrix.sha }}
+          path: ${{ runner.temp }}/app.tar
           compression-level: 0
           retention-days: 3
 
   weigh:
     name: ${{ matrix.what }}
-    needs: build
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build.result != 'failure' }}
     runs-on: macos-26
     timeout-minutes: 240
     strategy:
@@ -86,33 +121,43 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: app-*
-          path: ${{ runner.temp }}/apps
-          merge-multiple: true
-
       - name: Get ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ needs.plan.outputs.before }}
         run: |
           sudo xcode-select -switch /Applications/Xcode.app
           sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
           cp Hexbound/scripts/battle_bench*.py "$RUNNER_TEMP/"
           (cd backend
-          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/heavy.json" --fights 20 --hp 900
+          npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/heavy.json" --fights 20 --hp 520
           npx --yes tsx scripts/battle-bench-fights.ts "$RUNNER_TEMP/short.json" --fights 100 --hp 330)
-          cd "$RUNNER_TEMP/apps"
-          for state in after before; do mkdir "$state" && tar xf "$state.tar" -C "$state" && rm "$state.tar"; done
+          mkdir "$RUNNER_TEMP/apps" && cd "$RUNNER_TEMP/apps"
+          take() {
+            # Another run may be building it at this moment.
+            for _ in $(seq 100); do
+              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=app-$2" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+              [ -n "$id" ] && break
+              sleep 30
+            done
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > app.zip
+            mkdir "$1" && unzip -p app.zip | tar xf - -C "$1" && rm app.zip
+          }
+          take after "$GITHUB_SHA"
+          [ "$BEFORE" = "$GITHUB_SHA" ] || take before "$BEFORE"
           ls -la
 
       - name: Heavy fights, before and after in turns
         if: matrix.what == 'heavy'
         env:
-          BENCH_FIGHTS: ${{ inputs.fights || '5' }}
+          BENCH_FIGHTS: ${{ inputs.fights || '3' }}
         run: |
           cd "$RUNNER_TEMP"
+          # The fifth fight is against a boss.
           for turn in 1 2; do
-            for state in before after; do
-              python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-$turn" || true
+            for state in $(ls -r apps); do
+              BENCH_FROM=$((1 + (turn - 1) * BENCH_FIGHTS)) \
+                python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-$turn" || true
             done
           done
           python3 battle_bench_report.py bench/*-[12].jsonl
@@ -120,15 +165,15 @@ jobs:
       - name: Who works in a frame
         if: matrix.what == 'listen'
         env:
-          BENCH_FIGHTS: 3
-          BENCH_SAMPLE: 1,2,3
-          BENCH_XCTRACE: 1
+          BENCH_FIGHTS: 2
         run: |
           cd "$RUNNER_TEMP"
-          for state in before after; do
-            python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
+          for state in $(ls -r apps); do
+            BENCH_SAMPLE=1,2 BENCH_XCTRACE=1 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-listened" || true
+            BENCH_CENSUS=1 BENCH_STALLS=1 python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-counted" || true
           done
           cat bench/*-xctrace.txt || true
+          python3 battle_bench_report.py bench/*-counted.jsonl
 
       - name: A hundred fights in a row
         if: matrix.what == 'soak'

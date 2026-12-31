@@ -11,11 +11,15 @@ import SwiftUI
 /// phone from Xcode with the same variables in the scheme:
 ///
 ///     BATTLE_BENCH=100              fights in a row
+///     BATTLE_BENCH_FROM=1           the first of them
 ///     BATTLE_BENCH_FIGHTS=/…/f.json the recorded fights; without it `battle-bench-fights.json` of the
 ///                                   bundle's `NPC` folder (a phone cannot read the Mac's disk)
 ///     BATTLE_BENCH_NET=120          how long the server thinks, ms
 ///     BATTLE_BENCH_STOPS=2,100      after these fights it stands still until the file named by
 ///     BATTLE_BENCH_ACK=/…/ack       holds the fight's number: `leaks` and `heap` look at it meanwhile
+///     BATTLE_BENCH_CENSUS=1         counts the layers four times a second (`LayerCensus`)
+///     BATTLE_BENCH_STALLS=1         asks who holds the main thread when a frame is late (`StallWatch`).
+///                                   Neither of the two in a run whose times are compared
 ///
 /// The player it plays throws after a beat, spends his Focus as the record says and presses FIGHT.
 /// Every fight prints one `[bench] {…}` line, the end one more with all of them together:
@@ -27,6 +31,8 @@ import SwiftUI
 ///   • cpu: seconds of all threads for a second of the fight, what heats a phone and eats its battery;
 ///   • reaction: from a press to the end of the pass that draws its answer;
 ///   • bodies: how many times the big views were worked out anew (`BodyCount`);
+///   • gpu: what the layers ask of it: how many are drawn aside before they are laid on the screen (a
+///     filter, a mask, a shadow without an outline), and how many megapixels that is;
 ///   • memory, heat and whoever did not leave with his fight.
 struct BattleBenchView: View {
     static let count = ProcessInfo.processInfo.environment["BATTLE_BENCH"].flatMap(Int.init)
@@ -71,6 +77,7 @@ struct BattleBenchView: View {
         TutorialManager.shared.skipAll()
         guard let fights = BenchFight.load(), !fights.isEmpty else { return Self.say(["error": "no fights to play"]) }
         let total = Self.count ?? 1
+        let first = (ProcessInfo.processInfo.environment["BATTLE_BENCH_FROM"].flatMap(Int.init) ?? 1) - 1
         // The launch has its own work to finish.
         await pause(3)
         meter.start()
@@ -79,9 +86,9 @@ struct BattleBenchView: View {
         var broken = 0
         for i in 0..<total {
             number = i + 1
-            if let error = await fight(fights[i % fights.count]) {
+            if let error = await fight(fights[(first + i) % fights.count]) {
                 broken += 1
-                Self.say(["fight": number, "error": error])
+                Self.say(["fight": number, "error": error, "parts": meter.fight.mapValues(\.summary)])
                 vm?.cancel()
                 vm = nil
                 await pause(2)
@@ -117,32 +124,31 @@ struct BattleBenchView: View {
 
         for (i, round) in fight.rounds.enumerated() {
             meter.part = .throwing
-            await pause(0.35)
-            await react("throw") { model.table?.throwNow() }
-            guard await until(20, { model.phase.isDeciding }) else { return "round \(i + 1): the dice never lay, \(model.phase)" }
+            guard await throwDice(model) else { return "round \(i + 1): the dice were never thrown, \(model.phase)" }
+            guard await until(60, { model.phase.isDeciding }) else { return "round \(i + 1): the dice never lay, \(model.phase)" }
             meter.part = .choice
             if let face = round.face {
-                guard await until(6, { model.choosing }) else { return "round \(i + 1): no window to choose in" }
+                guard await until(20, { model.choosing }) else { return "round \(i + 1): no window to choose in" }
                 await pause(0.5)
                 await react("choose") { model.choose(.attack, face: face) }
                 await pause(0.3)
                 guard model.pick != nil else { return "round \(i + 1): the face was refused" }
             } else if round.act != nil {
-                guard await until(6, { model.choosing }) else { return "round \(i + 1): no window to reroll in" }
+                guard await until(20, { model.choosing }) else { return "round \(i + 1): no window to reroll in" }
                 await pause(0.5)
                 await react("reroll") { model.reroll(.attack) }
-                guard await until(10, { model.phase.isDeciding && model.hasActed }) else { return "round \(i + 1): the reroll never came" }
+                guard await until(60, { model.phase.isDeciding && model.hasActed }) else { return "round \(i + 1): the reroll never came" }
                 await pause(0.3)
             } else {
                 // The window opens by itself, or the round is fought without it.
-                _ = await until(4) { model.choosing || !model.phase.isDeciding }
+                _ = await until(5) { model.choosing || !model.phase.isDeciding }
                 if model.choosing { await pause(0.5) }
             }
             let struck = CACurrentMediaTime()
             if model.phase.isDeciding { await react("fight") { model.fight() } }
             meter.part = .clash
             let next = i + 2
-            guard await until(90, { model.finale != nil || (model.awaitingThrow && model.round == next) || Self.isOver(model.phase) })
+            guard await until(240, { model.finale != nil || (model.awaitingThrow && model.round == next) || Self.isOver(model.phase) })
             else { return "round \(i + 1): the clash never ended, \(model.phase)" }
             clashes.append(CACurrentMediaTime() - struck)
             if model.finale != nil { break }
@@ -151,7 +157,7 @@ struct BattleBenchView: View {
 
         meter.part = .finale
         let fell = CACurrentMediaTime()
-        guard await until(60, { Self.isOver(model.phase) }) else { return "the end never came, \(model.phase)" }
+        guard await until(120, { Self.isOver(model.phase) }) else { return "the end never came, \(model.phase)" }
         let ended = CACurrentMediaTime() - fell
         if case .error(let message) = model.phase { return "the end: \(message)" }
         meter.part = .between
@@ -167,7 +173,17 @@ struct BattleBenchView: View {
             "heat": ProcessInfo.processInfo.thermalState.rawValue, "bodies": BodyCount.take(),
             "stayed": Dictionary(grouping: left, by: \.name).mapValues(\.count),
         ])
+        for stall in meter.takeStalls(25) { Self.say(stall) }
         return nil
+    }
+
+    /// Between two rounds the table first puts the dice back in the trays, and hears no throw until they lie there.
+    private func throwDice(_ model: DiceBattleViewModel) async -> Bool {
+        guard let overlay = (model.table as? DiceTableScene)?.overlay,
+              await until(30, { model.awaitingThrow && overlay.awaitingThrow }) else { return false }
+        await pause(0.35)
+        await react("throw") { model.table?.throwNow() }
+        return await until(60, { !overlay.awaitingThrow })
     }
 
     /// Somebody from outside looks at the app between two fights.
@@ -288,10 +304,17 @@ final class BattleMeter: NSObject {
         var main: [Double] = []
         /// Processor time of all threads and the clock's, s.
         var cpu = 0.0, wall = 0.0
+        var census: [LayerCensus] = []
 
         var summary: [String: Any] {
             let late = gaps.filter { $0 > 25 }
-            return ["frame": Spread(gaps).summary, "main": Spread(main).summary,
+            var all = times(late)
+            if !census.isEmpty { all["gpu"] = LayerCensus.summary(of: census) }
+            return all
+        }
+
+        private func times(_ late: [Double]) -> [String: Any] {
+            ["frame": Spread(gaps).summary, "main": Spread(main).summary,
                     "late": late.count, "over50": gaps.filter { $0 > 50 }.count, "over100": gaps.filter { $0 > 100 }.count,
                     // How much of a second is spent waiting for a frame that did not come.
                     "hitch": wall > 0 ? (late.reduce(0) { $0 + $1 - 16.7 } / wall).rounded3 : 0,
@@ -304,6 +327,7 @@ final class BattleMeter: NSObject {
             a.main += b.main
             a.cpu += b.cpu
             a.wall += b.wall
+            a.census += b.census
         }
     }
 
@@ -320,9 +344,12 @@ final class BattleMeter: NSObject {
     private var link: CADisplayLink?
     private var observer: CFRunLoopObserver?
     private var waiters: [CheckedContinuation<Void, Never>] = []
-    private var lastStamp = 0.0, lastMain = 0.0
+    private var lastStamp = 0.0, lastMain = 0.0, lastTick = 0.0
     private var cutWall = 0.0, cutCpu = 0.0
     private var ticks = 0
+    private var watch: StallWatch?
+    private var waker: CFRunLoopObserver?
+    private var stalls: [(part: String, gap: Double, looks: [[UInt]])] = []
 
     func start() {
         let link = CADisplayLink(target: self, selector: #selector(tick))
@@ -334,12 +361,38 @@ final class BattleMeter: NSObject {
         }
         CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
         self.observer = observer
+        guard StallWatch.isOn else { return }
+        let watch = StallWatch()
+        let waker = CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, CFRunLoopActivity.afterWaiting.rawValue, true, CFIndex.min) { _, _ in
+            watch.busySince.pointee = CACurrentMediaTime()
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), waker, .commonModes)
+        self.waker = waker
+        self.watch = watch
     }
 
     func stop() {
         link?.invalidate()
         link = nil
-        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        watch?.stop()
+        for observer in [observer, waker].compactMap({ $0 }) { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+    }
+
+    /// The latest frames of this fight, and what was on the main thread while they were awaited.
+    func takeStalls(_ most: Int) -> [[String: Any]] {
+        defer { stalls = [] }
+        var names: [UInt: String] = [:]
+        return stalls.sorted { $0.gap > $1.gap }.prefix(most).map { stall in
+            ["late": stall.gap.rounded(), "part": stall.part,
+             "stacks": stall.looks.map { look in
+                 look.enumerated().map { place, address in
+                     if let known = names[address] { return known }
+                     let name = StallWatch.name(of: address, isReturn: place > 0)
+                     names[address] = name
+                     return name
+                 }
+             }]
+        }
     }
 
     func open() {
@@ -359,6 +412,7 @@ final class BattleMeter: NSObject {
     }
 
     private func passed() {
+        watch?.busySince.pointee = 0
         lastPass = CACurrentMediaTime()
         guard !waiters.isEmpty else { return }
         let woken = waiters
@@ -376,12 +430,20 @@ final class BattleMeter: NSObject {
 
     @objc private func tick(_ link: CADisplayLink) {
         let main = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) / 1e6
+        let now = CACurrentMediaTime()
         defer {
             lastStamp = link.timestamp
             lastMain = main
+            lastTick = now
+            // Every frame is asked for anew, also when the run loop has had no rest since the last one.
+            if let watch, watch.busySince.pointee > 0 { watch.busySince.pointee = now }
+        }
+        if let watch, lastStamp > 0, link.timestamp - lastStamp > 0.025, stalls.count < 400 {
+            stalls.append((part.rawValue, (link.timestamp - lastStamp) * 1000, watch.looks(from: lastTick, to: now, most: 6)))
         }
         ticks += 1
         if ticks % 30 == 0 { peak = max(peak, Self.footprint()) }
+        if ticks % 15 == 0, LayerCensus.isOn { fight[part.rawValue, default: Tally()].census.append(LayerCensus()) }
         guard lastStamp > 0 else { return }
         fight[part.rawValue, default: Tally()].gaps.append((link.timestamp - lastStamp) * 1000)
         fight[part.rawValue, default: Tally()].main.append(main - lastMain)
@@ -404,6 +466,151 @@ final class BattleMeter: NSObject {
             }
         }
         return answer == KERN_SUCCESS ? (Double(info.phys_footprint) / 1_048_576).rounded() : 0
+    }
+}
+
+// MARK: - Who held the main thread
+
+/// Looks at the main thread from another one, every other millisecond while it is at work longer than
+/// it should be, so that a late frame can tell who held it. Unlike `sample` it works on a phone.
+final class StallWatch: @unchecked Sendable {
+    static let isOn = ProcessInfo.processInfo.environment["BATTLE_BENCH_STALLS"] != nil
+
+    private struct Look { var time = 0.0; var depth = 0 }
+    private static let deep = 96, room = 4096
+
+    /// Since when the run loop has had no rest; 0 while it waits. The main thread writes it.
+    let busySince = UnsafeMutablePointer<Double>.allocate(capacity: 1)
+    private let main = mach_thread_self()
+    private let taken = UnsafeMutablePointer<Look>.allocate(capacity: room)
+    private let frames = UnsafeMutablePointer<UInt>.allocate(capacity: room * deep)
+    private var next = 0
+    private var isWatching = true
+
+    /// Made on the main thread: that is the one it looks at.
+    init() {
+        busySince.initialize(to: 0)
+        taken.initialize(repeating: Look(), count: Self.room)
+        frames.initialize(repeating: 0, count: Self.room * Self.deep)
+        let watcher = Thread { [self] in
+            while isWatching {
+                usleep(2000)
+                let since = busySince.pointee, now = CACurrentMediaTime()
+                guard since > 0, now - since > 0.006 else { continue }
+                let slot = next % Self.room
+                let depth = look(into: frames + slot * Self.deep)
+                taken[slot] = Look(time: now, depth: depth)
+                next += 1
+            }
+        }
+        watcher.qualityOfService = .userInteractive
+        watcher.start()
+    }
+
+    func stop() { isWatching = false }
+
+    /// The main thread stands still meanwhile, perhaps in the middle of `malloc`: nothing here may allocate.
+    private func look(into stack: UnsafeMutablePointer<UInt>) -> Int {
+        guard thread_suspend(main) == KERN_SUCCESS else { return 0 }
+        defer { thread_resume(main) }
+        var state = arm_thread_state64_t()
+        var count = mach_msg_type_number_t(MemoryLayout<arm_thread_state64_t>.size / MemoryLayout<natural_t>.size)
+        let answer = withUnsafeMutablePointer(to: &state) { pointer in
+            pointer.withMemoryRebound(to: natural_t.self, capacity: Int(count)) {
+                thread_get_state(main, thread_state_flavor_t(ARM_THREAD_STATE64), $0, &count)
+            }
+        }
+        guard answer == KERN_SUCCESS else { return 0 }
+        stack[0] = UInt(state.__pc)
+        var depth = 1
+        var frame = UInt(state.__fp)
+        while depth < Self.deep, frame != 0, frame & 7 == 0 {
+            // The caller's frame, and where it goes on.
+            var pair: (UInt, UInt) = (0, 0)
+            var read: vm_size_t = 0
+            let answer = withUnsafeMutablePointer(to: &pair) {
+                vm_read_overwrite(mach_task_self_, vm_address_t(frame), 16, vm_address_t(UInt(bitPattern: $0)), &read)
+            }
+            guard answer == KERN_SUCCESS, pair.1 != 0 else { break }
+            // Without the signature a phone puts into the upper bits.
+            stack[depth] = pair.1 & 0xF_FFFF_FFFF
+            depth += 1
+            guard pair.0 > frame else { break }
+            frame = pair.0
+        }
+        return depth
+    }
+
+    /// Some of the stacks seen between two moments, evenly spread.
+    func looks(from: Double, to: Double, most: Int) -> [[UInt]] {
+        let last = next
+        let seen = (max(0, last - Self.room + 8)..<last).map { $0 % Self.room }.filter { taken[$0].time >= from && taken[$0].time <= to && taken[$0].depth > 0 }
+        guard !seen.isEmpty else { return [] }
+        let step = max(1, seen.count / most)
+        return stride(from: 0, to: seen.count, by: step).prefix(most).map { i in
+            Array(UnsafeBufferPointer(start: frames + seen[i] * Self.deep, count: taken[seen[i]].depth))
+        }
+    }
+
+    static func name(of address: UInt, isReturn: Bool) -> String {
+        var info = Dl_info()
+        guard dladdr(UnsafeRawPointer(bitPattern: isReturn ? address - 1 : address), &info) != 0 else { return String(address, radix: 16) }
+        let image = info.dli_fname.map { (String(cString: $0) as NSString).lastPathComponent } ?? "?"
+        guard let name = info.dli_sname else { return "\(image) \(String(address - UInt(bitPattern: info.dli_fbase), radix: 16))" }
+        return "\(image) \(String(cString: name))"
+    }
+}
+
+// MARK: - What the layers ask of the GPU
+
+/// The tree as Core Animation gets it. A simulator's GPU is not a phone's, but the tree is the same.
+struct LayerCensus {
+    static let isOn = ProcessInfo.processInfo.environment["BATTLE_BENCH_CENSUS"] != nil
+
+    private(set) var layers = 0
+    /// Drawn aside first, then laid on the screen: how many, how many megapixels, and why.
+    private(set) var aside = 0, asidePixels = 0.0
+    private(set) var why: [String: Double] = [:]
+    /// Megapixels of pictures, colours and canvases laid over one another.
+    private(set) var drawnPixels = 0.0
+
+    @MainActor init() {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows where !window.isHidden {
+                count(window.layer, on: window.layer, scale: Double(window.screen.scale))
+            }
+        }
+    }
+
+    @MainActor private mutating func count(_ layer: CALayer, on screen: CALayer, scale: Double) {
+        guard !layer.isHidden, layer.opacity > 0.004 else { return }
+        layers += 1
+        let seen = layer.convert(layer.bounds, to: screen).intersection(screen.bounds)
+        let pixels = seen.isNull ? 0 : Double(seen.width * seen.height) * scale * scale / 1e6
+        let kids = layer.sublayers ?? []
+        if layer.contents != nil || layer.backgroundColor != nil || layer is CAGradientLayer || layer is CAMetalLayer { drawnPixels += pixels }
+        var reasons = (layer.filters ?? []).map { "\($0)".split(separator: " ").first.map(String.init) ?? "filter" }
+        if layer.mask != nil { reasons.append("mask") }
+        if layer.shadowOpacity > 0, layer.shadowPath == nil { reasons.append("shadow") }
+        if layer.masksToBounds, layer.cornerRadius > 0, !kids.isEmpty { reasons.append("round corners") }
+        if layer.opacity < 0.996, layer.allowsGroupOpacity, kids.count > 1 { reasons.append("group opacity") }
+        for reason in reasons {
+            aside += 1
+            asidePixels += pixels
+            why[reason, default: 0] += pixels
+        }
+        for kid in kids { count(kid, on: screen, scale: scale) }
+    }
+
+    static func summary(of list: [LayerCensus]) -> [String: Any] {
+        let reasons = Set(list.flatMap(\.why.keys))
+        return ["layers": Spread(list.map { Double($0.layers) }).summary,
+                "aside": Spread(list.map { Double($0.aside) }).summary,
+                "aside_mp": Spread(list.map(\.asidePixels)).summary,
+                "drawn_mp": Spread(list.map(\.drawnPixels)).summary,
+                "why_mp": Dictionary(uniqueKeysWithValues: reasons.map { reason in
+                    (reason, (list.reduce(0) { $0 + ($1.why[reason] ?? 0) } / Double(list.count) * 100).rounded() / 100)
+                })]
     }
 }
 

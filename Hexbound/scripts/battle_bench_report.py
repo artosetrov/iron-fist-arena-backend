@@ -53,5 +53,16 @@ for part in PARTS:
         "all threads, cores": lambda c: f"{c['cpu']:.2f}",
     }.items():
         row("  " + title, [take(c) if c else "" for c in cells])
+    if any(c and "gpu" in c for c in cells):
+        for title, take in {
+            "layers p50 / max": lambda g: f"{g['layers']['p50']:.0f}/{g['layers']['max']:.0f}",
+            "drawn aside p50 / max": lambda g: f"{g['aside']['p50']:.0f}/{g['aside']['max']:.0f}",
+            "   megapixels p50 / p95 / max": lambda g: "/".join(f"{g['aside_mp'][k]:.1f}" for k in ("p50", "p95", "max")),
+            "drawn, megapixels p50 / max": lambda g: f"{g['drawn_mp']['p50']:.1f}/{g['drawn_mp']['max']:.1f}",
+        }.items():
+            row("  " + title, [take(c["gpu"]) if c and "gpu" in c else "" for c in cells])
+        for name, c in zip(runs, cells):
+            if c and "gpu" in c:
+                print(f"     {name}: " + ", ".join(f"{k} {v}" for k, v in sorted(c["gpu"]["why_mp"].items(), key=lambda x: -x[1])[:8]))
 stayed = {name: {k: v for x in f[-1:] for k, v in x.get("stayed", {}).items()} for name, (_, f, _) in runs.items()}
 row("stayed after the last fight", [json.dumps(stayed[name]) if stayed[name] else "nobody" for name in runs])
