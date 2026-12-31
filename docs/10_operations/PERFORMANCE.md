@@ -44,9 +44,9 @@ Things the bench showed about Prisma here:
 
 `BattleBenchView` (Debug) fights whole duels by itself: the real screen, the real model and the real requests, answered by fights the server's own engine has fought (`backend/scripts/battle-bench-fights.ts`). It throws, spends the Focus, presses FIGHT, watches the finale, and starts the next one.
 
-- **In CI**: workflow **Battle bench** (`.github/workflows/battle-bench.yml`), by hand, with the branch to compare with, or by a push to a branch `perf/battle-…`. Both states fight on one Mac, in turns. `[bench: film wide soak]` in the commit's message asks for more than the numbers: the same two fights on film before and after, other phones and a slow network, a hundred fights in a row.
+- **In CI**: workflow **Battle bench** (`.github/workflows/battle-bench.yml`), by hand, with the branch to compare with, or by a push to a branch `perf/battle-…`. Both states fight on one Mac, in turns. `[bench: film wide soak]` in the commit's message asks for more than the numbers: the same two fights on film before and after, other phones and a slow network, a hundred fights in a row. `[bench: watch]` is the quick look: this commit alone, two fights, and who works in its longest frames.
 - **On a Mac**: `Hexbound/scripts/battle_bench.py <app> <fights.json> <folder> <name>`, then `battle_bench_report.py <run.jsonl> …` puts the runs side by side, `battle_bench_film.py` cuts a film into sheets of small frames.
-- **On a phone**: from Xcode, with `BATTLE_BENCH=10` in the scheme and the recorded fights as `battle-bench-fights.json` in the `NPC` folder. The numbers come to the console and to the screen. Only here are frame rate, heat and the GPU's own time real; Instruments (Metal System Trace, Animation Hitches) can record the same run.
+- **On a phone**: a Debug build, Settings → Developer → *Battle bench at the next launch*, then close the game and open it again: ten fights (`Views/Dev/battle-bench-fights.json`, five recorded ones, twice), then the numbers on the screen in plain words, with a Copy button. For more fights or one of the variables: Xcode, `BATTLE_BENCH=100` in the scheme. Only here are frame rate, heat and the GPU's own time real; Instruments (Metal System Trace, Animation Hitches) can record the same run.
 
 What it tells, by part of a fight (opening, throwing, choice, clash, finale): the gaps between frames, the main thread's own processor time in a frame, the time of all threads, from a press to the picture that answers it, from the call of a sound to its start, memory after each fight and who has not left with it. `BENCH_STALLS=1` names who held the main thread in the late frames, `BENCH_CENSUS=1` counts what the GPU is asked for, `BENCH_SAMPLE=1` keeps the whole call tree.
 
@@ -57,6 +57,8 @@ Reading it:
 What it has shown (2026-12-31):
 - Setting `roughness` or `metallic` of a `PhysicallyBasedMaterial` goes over the whole shader, about a millisecond each. Keep the material and change only what changes.
 - A `Canvas` forgets a picture it has not drawn for some 50 ms and loads it onto the GPU anew, on the main thread. Drawn sixty times a second, nothing is loaded twice; at 24 a second, beside another canvas, thirty of fifty pictures are; at the bench's six frames a second all of them, always: that share of the bench's numbers a phone does not have. A picture out of the catalog is unpacked anew each time too: `DuelArt` keeps a fight's pictures unpacked.
+- `TextureResource.generate` keeps the main thread waiting until the GPU has taken the picture, and a fight opens with about a hundred of them: `TextureResource.made(from:_:)` does it without the main thread.
+- What is used for the first time is learnt in the frame that shows it: the first blow of the first fight took half a second of the main thread. `DiceTableScene.rehearse()` shows one piece of every kind behind the curtain.
 - A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
 - A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
 

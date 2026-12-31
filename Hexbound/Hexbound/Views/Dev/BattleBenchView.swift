@@ -97,6 +97,10 @@ struct BattleBenchView: View {
         // It is remembered: a phone's own hero keeps his lessons.
         TutorialManager.shared.skipAll()
         #endif
+        // What the launch warms up for the fights (`HexboundApp`): the rest of it stays out of the bench.
+        SFXManager.shared.preloadUI()
+        HapticManager.prepareAll()
+        DiceThrowLibrary.shared.prewarm()
         guard let fights = BenchFight.load(), !fights.isEmpty else { return Self.say(["error": "no fights to play"]) }
         let total = Self.count ?? 1
         let first = (ProcessInfo.processInfo.environment["BATTLE_BENCH_FROM"].flatMap(Int.init) ?? 1) - 1
