@@ -279,21 +279,14 @@ enum DiceBoardScars {
         guard let color = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
               let mask = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
-        return unlit(color: color, mask: mask)
+        return DiceMaterials.flat(.white, color, mask: mask)
     }
 
     /// The same without the main thread.
     private static func unlit(made pictures: Pictures) async -> UnlitMaterial? {
         guard let color = await TextureResource.made(from: pictures.color, .color),
               let mask = await TextureResource.made(from: pictures.mask, .raw) else { return nil }
-        return unlit(color: color, mask: mask)
-    }
-
-    private static func unlit(color: TextureResource, mask: TextureResource) -> UnlitMaterial {
-        var material = UnlitMaterial()
-        material.color = .init(tint: .white, texture: .init(color))
-        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
-        return material
+        return DiceMaterials.flat(.white, color, mask: mask)
     }
 
     /// The alpha channel as a grey picture (the opacity texture reads its red).
@@ -322,15 +315,9 @@ enum DiceBoardScars {
     /// A tooth: a stubby rounded block.
     static let toothMesh = MeshResource.generateBox(size: [0.55, 0.85, 0.5], cornerRadius: 0.2)
 
-    static let woodMaterials: [PhysicallyBasedMaterial] = {
-        // Roughness and metal are dear to set: once for all four.
-        let wood = pbr(red: 0.56, green: 0.4, blue: 0.24, roughness: 0.85)
-        return [wood] + [(0.43, 0.29, 0.16), (0.31, 0.2, 0.11), (0.62, 0.47, 0.3)].map { red, green, blue in
-            var other = wood
-            other.baseColor = .init(tint: UIColor(red: red, green: green, blue: blue, alpha: 1))
-            return other
-        }
-    }()
+    static let woodMaterials: [PhysicallyBasedMaterial] = [
+        (0.56, 0.4, 0.24), (0.43, 0.29, 0.16), (0.31, 0.2, 0.11), (0.62, 0.47, 0.3),
+    ].map { pbr(red: $0.0, green: $0.1, blue: $0.2, roughness: 0.85) }
 
     static let toothMaterials: [PhysicallyBasedMaterial] = [
         pbr(red: 0.88, green: 0.84, blue: 0.72, roughness: 0.38),
@@ -341,10 +328,6 @@ enum DiceBoardScars {
     static let charMaterial = pbr(red: 0.09, green: 0.06, blue: 0.045, roughness: 0.9)
 
     private static func pbr(red: Double, green: Double, blue: Double, roughness: Float) -> PhysicallyBasedMaterial {
-        var m = PhysicallyBasedMaterial()
-        m.baseColor = .init(tint: UIColor(red: red, green: green, blue: blue, alpha: 1))
-        m.roughness = .init(floatLiteral: roughness)
-        m.metallic = .init(floatLiteral: 0)
-        return m
+        DiceMaterials.solid(UIColor(red: red, green: green, blue: blue, alpha: 1), roughness: roughness)
     }
 }

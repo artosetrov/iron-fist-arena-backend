@@ -577,6 +577,8 @@ final class CardShatterScene {
     private let backLight = PointLight()
     private var glow: ModelEntity?
     private var glowMaterial = UnlitMaterial()
+    /// Out after the burst: nothing to set again in every frame of the flight.
+    private var glowNow: Float = -1
     private var pieces: [(entity: ModelEntity, flight: CardCut.Piece)] = []
     private var sub: Cancellable?
     private var cameraHome: SIMD3<Float> = .zero
@@ -643,20 +645,11 @@ final class CardShatterScene {
             glow = plate
         }
 
-        var face = PhysicallyBasedMaterial()
-        face.baseColor = .init(tint: .white, texture: .init(texture))
-        face.roughness = 0.55
-        face.metallic = 0.05
-        face.clearcoat = 0.35
-        face.clearcoatRoughness = 0.25
-        var back = PhysicallyBasedMaterial()
-        back.baseColor = .init(tint: UIColor(red: 0.09, green: 0.08, blue: 0.08, alpha: 1))
-        back.roughness = 0.45
-        back.metallic = 0.7
-        edge.baseColor = .init(tint: UIColor(red: 0.55, green: 0.41, blue: 0.23, alpha: 1))
-        edge.roughness = 0.36
-        edge.metallic = 0.8
-        edge.emissiveColor = .init(color: UIColor(s.element.glow))
+        await DiceMaterials.ready()
+        let face = DiceMaterials.lacquered(texture)
+        let back = DiceMaterials.solid(UIColor(red: 0.09, green: 0.08, blue: 0.08, alpha: 1), roughness: 0.45, metallic: 0.7)
+        edge = DiceMaterials.solid(UIColor(red: 0.55, green: 0.41, blue: 0.23, alpha: 1), roughness: 0.36, metallic: 0.8)
+        edge.emissiveColor = await DiceMaterials.glow(UIColor(s.element.glow))
         edge.emissiveIntensity = 0
 
         var since = CACurrentMediaTime()
@@ -775,7 +768,10 @@ final class CardShatterScene {
     }
 
     private func setGlow(_ opacity: Double) {
-        glowMaterial.blending = .transparent(opacity: .init(floatLiteral: Float(max(0, min(1, opacity)))))
+        let now = Float(max(0, min(1, opacity)))
+        guard now != glowNow else { return }
+        glowNow = now
+        glowMaterial.blending = .transparent(opacity: .init(floatLiteral: now))
         glow?.model?.materials = [glowMaterial]
     }
 }

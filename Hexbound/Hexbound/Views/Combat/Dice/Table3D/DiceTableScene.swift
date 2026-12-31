@@ -111,8 +111,9 @@ final class DiceTableScene {
     private lazy var root = AnchorEntity(world: SIMD3<Float>(0, 0, 0))
     private lazy var camera = PerspectiveCamera()
     private var felt: ModelEntity?
-    /// The mat is being painted; the table waits for it.
+    /// The mat is being painted, and the board's shade; the table waits for them.
     private var laying: Task<Void, Never>?
+    private var shading: Task<Void, Never>?
     private var stageCue: Cancellable?
     private var dice: [Slot: DieEntity] = [:]
     /// The light a face with a rune throws on the felt, one under every die.
@@ -247,6 +248,7 @@ final class DiceTableScene {
         // Stains and scars, painted while the fight opens, not on the first blow. The pieces of two
         // crits and what they leave lie ready too, a few a frame.
         Task { [weak self] in
+            await DiceMaterials.ready()
             await Self.preparePool()
             await DiceBloodSplat.prewarm()
             await DiceBoardScars.prewarm()
@@ -310,7 +312,7 @@ final class DiceTableScene {
         )
         board.position = [0, Self.boardTop - Self.boardThickness / 2, 0]
         root.addChild(board)
-        Task { [root = self.root] in
+        shading = Task { [root = self.root] in
             if let shade = await Self.boardShade() { root.addChild(shade) }
         }
 
@@ -333,18 +335,11 @@ final class DiceTableScene {
         placeCamera()
     }
 
-    /// One piece of every kind lies inside the board for a moment, where nobody sees it: what they are made
-    /// of is ready, and the engine has learnt to draw it, before the first blow. (That blow held the main
-    /// thread for half a second on a simulator, 2026-12-31.)
+    /// One piece of every kind lies inside the board for a moment, where nobody sees it: the engine has
+    /// learnt to draw them all before the first blow.
     private func rehearse() async {
-        func frame() async { try? await Task.sleep(for: .milliseconds(16)) }
-        _ = DiceBoardScars.charMaterial
-        await frame()
-        _ = DiceBoardScars.toothMaterials
-        await frame()
-        _ = DiceBoardScars.woodMaterials
         // The table comes two seconds later at the latest.
-        for _ in 0..<200 where !isStaged { await frame() }
+        for _ in 0..<200 where !isStaged { try? await Task.sleep(for: .milliseconds(16)) }
         guard isStaged else { return }
         let inside = SIMD3<Float>(0, Self.boardTop - Self.boardThickness / 2, 0.1), small = SIMD3<Float>(repeating: 0.05)
         let pieces: [(pool: PiecePool, material: (any RealityKit.Material)?)] = [
@@ -388,11 +383,7 @@ final class DiceTableScene {
         nests = newNests
         laying = Task { [weak self] in
             guard let texture = await Self.feltTexture(newMat, newNests), let self, self.mat == newMat, self.nests == newNests else { return }
-            var material = PhysicallyBasedMaterial()
-            material.baseColor = .init(tint: UIColor(white: newMat.tint, alpha: 1), texture: .init(texture))
-            material.roughness = .init(floatLiteral: 0.92)
-            material.metallic = .init(floatLiteral: 0)
-            self.felt?.model?.materials = [material]
+            self.felt?.model?.materials = [DiceMaterials.painted(texture, tint: UIColor(white: newMat.tint, alpha: 1), roughness: 0.92)]
         }
     }
 
@@ -422,6 +413,7 @@ final class DiceTableScene {
                 await laying.value
                 if self?.laying == laying { break }
             }
+            await self?.shading?.value
             self?.stage()
         }
     }
@@ -431,11 +423,11 @@ final class DiceTableScene {
         if shadeTexture == nil, let art = await Task.detached(priority: .userInitiated, operation: { shadePicture() }).value {
             shadeTexture = await TextureResource.made(from: art, .raw)
         }
+        await DiceMaterials.ready()
         guard let texture = shadeTexture else { return nil }
-        var material = UnlitMaterial(color: .black)
-        material.blending = .transparent(opacity: .init(scale: 0.85, texture: .init(texture)))
         let w = (tableHalf.x + boardRim) * 2, d = (tableHalf.y + boardRim) * 2
-        let plane = ModelEntity(mesh: .generatePlane(width: w + shadeBlur * 2, depth: d + shadeBlur * 2), materials: [material])
+        let plane = ModelEntity(mesh: .generatePlane(width: w + shadeBlur * 2, depth: d + shadeBlur * 2),
+                                materials: [DiceMaterials.flat(.black, mask: texture, scale: 0.85)])
         plane.position = [0, boardTop - boardThickness - 0.02, 0.1]
         return plane
     }
@@ -1227,8 +1219,7 @@ final class DiceTableScene {
     private static func poolMaterial(_ power: DiceRunePower) -> UnlitMaterial? {
         if let done = poolMaterials[power] { return done }
         guard let mask = poolMask else { return nil }
-        var material = UnlitMaterial(color: power.color)
-        material.blending = .transparent(opacity: .init(scale: 0.7, texture: .init(mask)))
+        let material = DiceMaterials.flat(power.color, mask: mask, scale: 0.7)
         poolMaterials[power] = material
         return material
     }
@@ -1706,8 +1697,8 @@ private final class DieEntity {
     /// The colour the pool under this die wears now.
     var poolPower: DiceRunePower?
     private var glowing: Int?
-    /// Each face's material as it is at rest. Roughness and metal are dear to set (RealityKit goes over the
-    /// whole shader each time, a millisecond and more), and a face that breathes is set anew twenty times a second.
+    /// Each face's material as it is at rest: a face that breathes is set anew twenty times a second, and
+    /// to set a material's surface goes over its whole shader each time.
     private var materials: [PhysicallyBasedMaterial?] = Array(repeating: nil, count: 6)
     /// What each plate wears now, so an unchanged face isn't painted again.
     private var painted = Array(repeating: false, count: 6)
@@ -1734,11 +1725,7 @@ private final class DieEntity {
 
     /// The die body follows the skin: bronze, bone, obsidian, gold, ice, void stone.
     private func applyBody() {
-        var bodyMaterial = PhysicallyBasedMaterial()
-        bodyMaterial.baseColor = .init(tint: look.skin.bodyColor(kind))
-        bodyMaterial.metallic = .init(floatLiteral: look.skin.bodyMetallic)
-        bodyMaterial.roughness = .init(floatLiteral: look.skin.bodyRoughness)
-        body.model?.materials = [bodyMaterial]
+        body.model?.materials = [DiceMaterials.solid(look.skin.bodyColor(kind), roughness: look.skin.bodyRoughness, metallic: look.skin.bodyMetallic)]
     }
 
     /// `rune(serverFace)` → rune asset on that face, nil for a bare face.
@@ -1779,25 +1766,13 @@ private final class DieEntity {
         applyMaterial(geo, glow: glows[geo])
     }
 
-    /// A face without its picture: thirty of them are made for every match.
-    private static let bare: PhysicallyBasedMaterial = {
-        var m = PhysicallyBasedMaterial()
-        m.roughness = .init(floatLiteral: 0.5)
-        m.metallic = .init(floatLiteral: 0.2)
-        return m
-    }()
-
     private func atRest(_ geo: Int) -> PhysicallyBasedMaterial {
         if let made = materials[geo] { return made }
-        var m = Self.bare
-        if let tex = textures[geo] {
-            m.baseColor = .init(tint: .white, texture: .init(tex))
-            // Always lit, so it is seen in the air and in the hand too.
-            // No colour beside the texture: RealityKit adds the two, white burnt the face out.
-            if let light = lights[geo] { m.emissiveColor = .init(texture: .init(light)) }
-        } else {
-            m.baseColor = .init(tint: look.skin.bodyColor(kind))
-        }
+        var m = textures[geo].map { DiceMaterials.painted($0, roughness: 0.5, metallic: 0.2) }
+            ?? DiceMaterials.solid(look.skin.bodyColor(kind), roughness: 0.5, metallic: 0.2)
+        // Always lit, so it is seen in the air and in the hand too.
+        // No colour beside the texture: RealityKit adds the two, white burnt the face out.
+        if textures[geo] != nil, let light = lights[geo] { m.emissiveColor = .init(texture: .init(light)) }
         materials[geo] = m
         return m
     }

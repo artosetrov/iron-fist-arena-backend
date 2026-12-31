@@ -56,7 +56,7 @@ enum DiceBloodSplat {
             guard let painted = await Task.detached(priority: .userInitiated, operation: { pictures(seed: seed, big: big) }).value,
                   let color = await TextureResource.made(from: painted.color, .color),
                   let mask = await TextureResource.made(from: painted.mask, .raw), made[seed] == nil else { continue }
-            made[seed] = art(color: color, mask: mask)
+            made[seed] = Art(material: DiceMaterials.stain(color, mask: mask))
             try? await Task.sleep(for: .milliseconds(16))
         }
     }
@@ -174,24 +174,6 @@ enum DiceBloodSplat {
         guard let color = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
               let mask = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
-        return art(color: color, mask: mask)
+        return Art(material: DiceMaterials.stain(color, mask: mask))
     }
-
-    private static func art(color: TextureResource, mask: TextureResource) -> Art {
-        var material = bare
-        material.baseColor = .init(tint: .white, texture: .init(color))
-        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
-        // Cut the empty texels out: see-through alone still lets the highlight and
-        // the room's reflection light the whole plane (the pale squares).
-        material.opacityThreshold = 0.5
-        return Art(material: material)
-    }
-
-    /// What all the stains share. Roughness and metal are dear to set: once for all.
-    private static let bare: PhysicallyBasedMaterial = {
-        var material = PhysicallyBasedMaterial()
-        material.roughness = .init(floatLiteral: 0.3)
-        material.metallic = .init(floatLiteral: 0)
-        return material
-    }()
 }

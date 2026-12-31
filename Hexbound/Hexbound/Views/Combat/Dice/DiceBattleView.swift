@@ -101,6 +101,7 @@ struct DiceBattleView: View {
         await PerfTrace.waitForCalmMainThread(maxWait: 0.5)
         guard !Task.isCancelled else { return }
         forge.prepareScene(on: screen)
+        await DiceMaterials.ready()
         await DuelBlastFire.warmUp()
     }
 
