@@ -67,12 +67,12 @@ func bitmap(_ size: CGSize, prepared: Bool = false, _ paint: (CGContext) -> Void
 
 let count = 40
 let people: [UIImage] = (0..<count).map { i in bitmap(cell) { person(i, $0, CGRect(origin: .zero, size: cell)) } }
-let step = CGSize(width: cell.width + 2, height: cell.height + 2)
+let place = CGSize(width: cell.width + 2, height: cell.height + 2)
 let columns = 8, rows = 5
-let sheetSize = CGSize(width: step.width * CGFloat(columns), height: step.height * CGFloat(rows))
-let sheet: UIImage = bitmap(sheetSize, prepared: true) { ctx in
+let sheetSize = CGSize(width: place.width * CGFloat(columns), height: place.height * CGFloat(rows))
+let crowdSheet: UIImage = bitmap(sheetSize, prepared: true) { ctx in
     for i in 0..<count {
-        person(i, ctx, CGRect(x: CGFloat(i % columns) * step.width + 1, y: CGFloat(i / columns) * step.height + 1, width: cell.width, height: cell.height))
+        person(i, ctx, CGRect(x: CGFloat(i % columns) * place.width + 1, y: CGFloat(i / columns) * place.height + 1, width: cell.width, height: cell.height))
     }
 }
 
@@ -173,7 +173,7 @@ struct Stage: View {
             if way == .largeSheet || way == .stripsSheet {
                 c.translateBy(x: r.minX - 1, y: r.minY - 1)
                 let part = CGRect(x: CGFloat(i % columns) / CGFloat(columns), y: CGFloat(i / columns) / CGFloat(rows), width: 1 / CGFloat(columns), height: 1 / CGFloat(rows))
-                c.fill(Path(CGRect(origin: .zero, size: step)), with: .tiledImage(Image(uiImage: sheet), sourceRect: part))
+                c.fill(Path(CGRect(origin: .zero, size: place)), with: .tiledImage(Image(uiImage: crowdSheet), sourceRect: part))
             } else {
                 c.draw(Image(uiImage: people[i]), in: r)
             }

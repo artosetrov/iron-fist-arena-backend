@@ -16,6 +16,7 @@ cat > "$APP/Info.plist" <<'PLIST'
 <key>LSRequiresIPhoneOS</key><true/><key>UIDeviceFamily</key><array><integer>1</integer></array>
 </dict></plist>
 PLIST
+[ -x "$APP/Probe" ] || exit 1
 codesign -s - --force "$APP"
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].endswith('Pro') or 'SE (3rd' in d['name']))")
 for i in 1 2 3; do xcrun simctl bootstatus "$ID" -b | tail -1; xcrun simctl install "$ID" "$APP" && break; sleep 5; done
