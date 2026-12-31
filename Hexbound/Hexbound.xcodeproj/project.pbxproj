@@ -433,6 +433,7 @@
 		67bedf2b79f62a87bf402c22 /* NPCGuideWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = b3dbf063205e999acde9526d /* NPCGuideWidget.swift */; };
 		2F7A10C4E5B84D0C9A61F001 /* NPCSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */; };
 		FACED00B0000000000000B02 /* QuestSeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACED00B0000000000000A02 /* QuestSeal.swift */; };
+		BEAC0A310000000000000B01 /* QuestBeacons.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAC0A310000000000000A01 /* QuestBeacons.swift */; };
 		6803C8D75E743FA8C424C2FE /* dungeon_enter_3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1A5B5A0C77C035AA4DA3B248 /* dungeon_enter_3.caf */; };
 		686C1E3DC89210E398D031FF /* InventoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B4BDE312B412B655B4901 /* InventoryViewModel.swift */; };
 		69ed6fbf2f47f2843d8c3f50 /* ChallengeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44e83640753af3d064cd2dda /* ChallengeService.swift */; };
@@ -1729,6 +1730,7 @@
 		b3dbf063205e999acde9526d /* NPCGuideWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCGuideWidget.swift; sourceTree = "<group>"; };
 		2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCSpeech.swift; sourceTree = "<group>"; };
 		FACED00B0000000000000A02 /* QuestSeal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestSeal.swift; sourceTree = "<group>"; };
+		BEAC0A310000000000000A01 /* QuestBeacons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestBeacons.swift; sourceTree = "<group>"; };
 		bd20a992a694f67ff80a485d /* TutorialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialService.swift; sourceTree = "<group>"; };
 		d60c75bd38e27a687e9b77fb /* CombatColdOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombatColdOpenView.swift; sourceTree = "<group>"; };
 		dd4b1106e1a68e29a267cae4 /* UnifiedHeroWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedHeroWidget.swift; sourceTree = "<group>"; };
@@ -2306,6 +2308,7 @@
 				b3dbf063205e999acde9526d /* NPCGuideWidget.swift */,
 				2F7A10C4E5B84D0C9A61F002 /* NPCSpeech.swift */,
 				FACED00B0000000000000A02 /* QuestSeal.swift */,
+				BEAC0A310000000000000A01 /* QuestBeacons.swift */,
 				05F010E8E77B4EDA2AE47724 /* NPCGuideOverlay.swift */,
 				1F8FA34A0C0EE75D22B6C2B9 /* ContextualHintBar.swift */,
 				47D25C881865117CB558F2C7 /* ContextualHintOverlay.swift */,
@@ -4015,6 +4018,7 @@
 				67bedf2b79f62a87bf402c22 /* NPCGuideWidget.swift in Sources */,
 				2F7A10C4E5B84D0C9A61F001 /* NPCSpeech.swift in Sources */,
 				FACED00B0000000000000B02 /* QuestSeal.swift in Sources */,
+				BEAC0A310000000000000B01 /* QuestBeacons.swift in Sources */,
 				E98C717455EA0F5535382D04 /* NPCGuideOverlay.swift in Sources */,
 				6F7F11A2E2D3489715C43550 /* BuildingLockOverlay.swift in Sources */,
 				651F64F2C939FDC2746C1799 /* TutorialQuestBanner.swift in Sources */,

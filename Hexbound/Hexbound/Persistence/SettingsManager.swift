@@ -75,6 +75,11 @@ final class SettingsManager {
         }
     }
 
+    /// Settings → Game: the bubbles and the wax that lead to the quests (`QuestGoal`).
+    var marksQuests: Bool {
+        didSet { UserDefaults.standard.set(marksQuests, forKey: "map.marksQuests") }
+    }
+
     var hapticsEnabled: Bool {
         didSet { UserDefaults.standard.set(hapticsEnabled, forKey: "hapticsEnabled") }
     }
@@ -90,6 +95,7 @@ final class SettingsManager {
         self.npcVoiceEnabled = UserDefaults.standard.object(forKey: AppConstants.udNPCVoiceEnabled) as? Bool ?? true
         self.pushNotifications = UserDefaults.standard.object(forKey: AppConstants.udPushNotifications) as? Bool ?? true
         self.hapticsEnabled = UserDefaults.standard.object(forKey: "hapticsEnabled") as? Bool ?? true
+        self.marksQuests = UserDefaults.standard.object(forKey: "map.marksQuests") as? Bool ?? true
         let store = UserDefaults.standard
         self.isMusicMuted = store.bool(forKey: "is_music_muted")
         self.isSFXMuted = store.bool(forKey: "is_sfx_muted")

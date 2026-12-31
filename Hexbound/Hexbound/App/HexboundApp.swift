@@ -126,6 +126,8 @@ struct HexboundApp: App {
             let notified = screens
             // A guest's gift for an account, or the wall. Last of the ceremonies.
             .overlay(alignment: .center) { BindHeroLayer().environment(appState) }
+            // "Refill for so many gems?", over whatever screen ran dry.
+            .overlay(alignment: .center) { StaminaRefillLayer().environment(appState) }
             // Notifications — what flies (coins to and from the wallet, the
             // wallet's answers) and, over it, the ribbon that drops from under
             // the header (a card at the bottom until 2026-12-18). Above every

@@ -15,7 +15,7 @@ import {
   isHealthPotion,
 } from '@/lib/game/consumable-effects'
 import { invalidateActiveSlotsCache } from '@/lib/game/active-slots'
-import { STAMINA_POTION_DR } from '@/lib/game/balance'
+import { getStaminaPotionDRConfig } from '@/lib/game/live-config'
 import { currentDailyValue, isDifferentUtcDay } from '@/lib/game/daily-counter'
 
 /**
@@ -30,6 +30,9 @@ export async function POST(req: NextRequest) {
   if (!(await rateLimit(`consumable-use:${user.id}`, 10, 60_000))) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
+
+  // Live: admin stamina_potion_dr.daily_cap.
+  const STAMINA_POTION_DR = await getStaminaPotionDRConfig()
 
   try {
     const body = await req.json()
@@ -243,7 +246,7 @@ export async function POST(req: NextRequest) {
       if (error.message === 'STAMINA_POTION_CAP') {
         return NextResponse.json(
           {
-            error: `You can drink ${STAMINA_POTION_DR.DAILY_CAP} stamina potions per day. Resets at 00:00 UTC.`,
+            error: `You can drink ${STAMINA_POTION_DR.DAILY_CAP} stamina potion${STAMINA_POTION_DR.DAILY_CAP === 1 ? '' : 's'} per day. Resets at 00:00 UTC.`,
             code: 'STAMINA_POTION_CAP',
             dailyCap: STAMINA_POTION_DR.DAILY_CAP,
           },

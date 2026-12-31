@@ -151,6 +151,7 @@
     "gem_costs.gold_mine_boost": 15,
     "gem_costs.gold_mine_buy_slot": 50,
     "gem_costs.stamina_refill": 50,
+    "gem_costs.stamina_refill_first_ever": 15,
     "gold_mine.rides_per_day": 3,
     "gold_rewards.defender_paid_per_day": 5,
     "gold_rewards.defender_reward_share": 0.34,
@@ -255,6 +256,7 @@
     "stamina.regen_interval_minutes": 8,
     "stamina.regen_rate": 1,
     "stamina.training": 5,
+    "stamina_potion_dr.daily_cap": 2,
     "stamina_refill_dr.cost_multipliers": [
       1,
       1.6,

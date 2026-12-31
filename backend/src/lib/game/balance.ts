@@ -49,7 +49,7 @@ export const STAMINA_REFILL_DR = {
 export const STAMINA_POTION_DR = {
   /** Maximum stamina potions of any size a character may drink per day. */
   // 2 (was 4): four large potions were four free gem refills a day
-  // (2026-10-16 balance audit §6).
+  // (2026-10-16 balance audit §6). Live as `stamina_potion_dr.daily_cap`.
   DAILY_CAP: 2,
 } as const;
 
@@ -105,6 +105,43 @@ export function staminaRefillGemCost(
   const mults = cfg.COST_MULTIPLIERS.length > 0 ? cfg.COST_MULTIPLIERS : STAMINA_REFILL_DR.COST_MULTIPLIERS;
   const mult = mults[refillsToday] ?? mults[mults.length - 1];
   return Math.ceil(baseCost * mult);
+}
+
+/** What the app shows before it takes the gems: today's next refill. */
+export interface StaminaRefillQuote {
+  /** Gems for the next refill; null when the day's are used up. */
+  cost: number | null;
+  /** Gems for the one after it; null when the next one is the day's last. */
+  nextCost: number | null;
+  /** Refills left today, the next one counted. */
+  left: number;
+}
+
+export function staminaRefillQuote(
+  baseCost: number,
+  refillsToday: number,
+  cfg: { DAILY_CAP: number; COST_MULTIPLIERS: readonly number[] } = STAMINA_REFILL_DR,
+): StaminaRefillQuote {
+  const used = Math.max(0, refillsToday);
+  return {
+    cost: staminaRefillGemCost(baseCost, used, cfg),
+    nextCost: staminaRefillGemCost(baseCost, used + 1, cfg),
+    left: Math.max(0, cfg.DAILY_CAP - used),
+  };
+}
+
+/**
+ * The account's first refill ever, when it is cheaper than the day's price;
+ * null = no offer. It counts as the day's first: the next one costs the second's.
+ */
+export function firstEverRefillCost(
+  offer: number,
+  dayCost: number | null,
+  refillsToday: number,
+  refilledBefore: boolean,
+): number | null {
+  if (refilledBefore || refillsToday > 0 || dayCost === null) return null;
+  return offer > 0 && offer < dayCost ? offer : null;
 }
 
 // --- Matchmaking (live-tunable via live-config `matchmaking.*`) ---
@@ -870,6 +907,7 @@ export const PASSIVES = {
 // See ECONOMY_RULES.md R7.3 (protection), R8 (stamina), R11/R12 (BP), R13 (mine).
 export const GEM_COSTS = {
   STAMINA_REFILL: 50,           // v3: 30 → 50 (1st of day). Diminishing curve via STAMINA_REFILL_DR: 50 / 80 / 140 / 240.
+  STAMINA_REFILL_FIRST_EVER: 15, // The account's first refill ever (ECONOMY_RULES R8; Art, 2026-12-31). 0 = no offer.
   EXTRA_PVP_COMBAT: 50,         // kept for backward compat, prefer STAMINA_REFILL
   BATTLE_PASS_PREMIUM: 600,     // 700 → 600 (Art, 2026-12-28): the $4.99 bundle holds 600 gems and left the hero 9 short of the pass it was bought for.
   GOLD_MINE_BUY_SLOT: 50,
