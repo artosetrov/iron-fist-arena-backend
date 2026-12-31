@@ -308,7 +308,7 @@ struct SettingsGraphicsPage: View {
                              note: language("Rain, fog, embers", "Дождь, туман, угли"), isOn: $vm.graphics.weather)
             skyPlate
             SettingsLeverRow(icon: "icon-skull-laugh", title: language("Arena crowd", "Трибуны"),
-                             note: language("Shouts and rotten food", "Орут и кидаются"), isOn: $vm.graphics.crowd)
+                             note: language("Shouts, tomatoes", "Орут и кидаются"), isOn: $vm.graphics.crowd)
             SettingsLeverRow(icon: "icon-losses", title: language("Screen shake", "Тряска экрана"),
                              note: language("On heavy hits", "От ударов"), isOn: $vm.graphics.shake)
             SettingsLeverRow(icon: "icon-frost", title: language("Ease off when hot", "Беречь при нагреве"),
