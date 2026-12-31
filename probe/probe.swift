@@ -203,7 +203,7 @@ struct Root: View {
     /// The way, how often it is drawn, a canvas beside it at 60, how long every frame is held up.
     static let steps: [(way: Way, rate: Double, near: Bool, hold: Double)] = {
         var all: [(way: Way, rate: Double, near: Bool, hold: Double)] = []
-        for (rate, near, hold) in [(24.0, false, 0.0), (24, true, 0), (60, false, 0), (60, true, 0), (24, false, 0.06), (24, true, 0.06)] {
+        for (rate, near, hold) in [(24.0, false, 0.0), (24, true, 0), (30, false, 0), (30, true, 0), (60, false, 0), (60, true, 0), (24, false, 0.06), (24, true, 0.06), (24, false, 0.025), (24, true, 0.025)] {
             for way in Way.allCases { all.append((way, rate, near, hold)) }
         }
         return all
@@ -234,7 +234,7 @@ struct Root: View {
                 let time = CACurrentMediaTime() - start, work = Meter.threadTime() - main
                 let drawn = Double(max(1, drawings))
                 print(String(format: "PROBE %@ at %.0f%@%@: %.0f frames a second, %.0f drawings, %.1f loads a drawing, %.1f MB a second, main thread %.0f ms a second",
-                             now.way.rawValue as NSString, now.rate, (now.near ? ", a neighbour" : "") as NSString, (now.hold > 0 ? ", held up" : "") as NSString,
+                             now.way.rawValue as NSString, now.rate, (now.near ? ", a neighbour" : "") as NSString, (now.hold > 0 ? ", held up \(Int(now.hold * 1000)) ms" : "") as NSString,
                              Double(ticker.frames) / time, Double(drawings) / time, Double(Meter.uploads) / drawn, Double(Meter.bytes) / time / 1e6, work / time))
                 step = -1
                 try? await Task.sleep(for: .seconds(0.4))
