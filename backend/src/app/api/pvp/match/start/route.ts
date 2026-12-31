@@ -49,7 +49,6 @@ import { knotEnemy, knotRefusal, loadFaceDoor } from '@/lib/game/face-door'
 import { botTrait } from '@/lib/game/weapon-traits'
 import { deriveCombatSeed } from '@/lib/game/combat-seed'
 import { track as trackAnalytics } from '@/lib/analytics'
-import { FIGHT_SKIP_FLAG, skipIsOffered } from '@/lib/game/fight-skip'
 import { FIGHT_SKIP_FLAG, autoWinChance, skipIsOffered } from '@/lib/game/fight-skip'
 import {
   applyArtifactStatBoosts, applyRushBuffs, effectiveHp, generateRushEnemy, isCombatRoom,
