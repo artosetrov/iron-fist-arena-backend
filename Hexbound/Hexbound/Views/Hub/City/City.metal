@@ -38,7 +38,7 @@ struct CitySprite {
 };
 
 constant float2 citySize = float2(2000, 857);
-constant float2 atlasSize = float2(2048, 1408);
+constant float2 atlasSize = float2(4096, 1472);
 
 constexpr sampler cityPaint(filter::linear, mip_filter::linear, address::clamp_to_edge);
 constexpr sampler citySmooth(filter::linear, address::clamp_to_edge);
