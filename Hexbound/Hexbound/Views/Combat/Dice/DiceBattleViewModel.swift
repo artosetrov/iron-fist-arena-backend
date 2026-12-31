@@ -235,6 +235,8 @@ final class DiceBattleViewModel {
         var lastWords: LastWords?
     }
     var finale: Finale?
+    /// Who falls at the end of the round being played: the server has said it, the screen not yet.
+    private(set) var falling: DuelSide?
     /// A line, how loud it is said (nil: it has no recording) and the time it takes: his voice, or
     /// the reading of it.
     struct LastWords: Equatable {
@@ -1908,6 +1910,9 @@ final class DiceBattleViewModel {
     /// The round's answer is in: the blows, then the next roll or the end.
     private func continueRound(_ res: DiceResolveResponse) async {
         PerfTrace.shared.arrive(.round)
+        if res.matchFinished || res.dice.finished {
+            falling = res.winnerId == attackerCharacterId || res.dice.winner == "p" ? .enemy : .player
+        }
         await play(res.events)
         if Task.isCancelled { return }
         apply(res.dice, syncHp: true)

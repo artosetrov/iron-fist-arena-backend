@@ -39,6 +39,8 @@ struct DiceBattleView: View {
     /// tapped and nothing moved (tech audit 2026-12-22). Now the curtain answers
     /// the tap, and the table is built behind it.
     @State private var tableMounted: Bool
+    /// Makes the end of the fight ready while there is time for it.
+    @State private var forge = DuelFinaleForge()
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil) {
@@ -80,6 +82,33 @@ struct DiceBattleView: View {
             dungeonId: bossDungeonId,
             counting: vm.phase == .completing
         )
+    }
+
+    private func finaleCard(of side: DuelSide) -> DuelFinaleCard? {
+        guard let loser = side == .player ? vm.attackerProfile : vm.defenderProfile else { return nil }
+        let isBoss = side == .enemy && vm.opponentType.isBoss && boss != nil
+        return DuelFinaleCard(loser: loser, side: side, boss: isBoss ? boss : nil, dungeonId: isBoss ? bossDungeonId : nil)
+    }
+
+    /// Behind the shut curtain: what the end needs whoever falls (`DuelFinaleForge`), one thing at a time.
+    private func readyEnd(on screen: CGSize) async {
+        guard vm.match != nil, screen.width > 0 else { return }
+        for side in [DuelSide.enemy, .player] {
+            await PerfTrace.waitForCalmMainThread(maxWait: 0.5)
+            guard !Task.isCancelled, vm.finale == nil else { return }
+            if let card = finaleCard(of: side) { forge.image(of: card, on: screen, cache: cache) }
+        }
+        await PerfTrace.waitForCalmMainThread(maxWait: 0.5)
+        guard !Task.isCancelled else { return }
+        forge.prepareScene(on: screen)
+        await DuelBlastFire.warmUp()
+    }
+
+    private func cutCard(on screen: CGSize) {
+        guard let side = vm.falling, let card = finaleCard(of: side) else { return }
+        let winner = side == .player ? vm.defenderProfile : vm.attackerProfile
+        forge.pieces(of: card, at: DuelFinaleOverlay.cardCenter(on: screen), on: screen,
+                     element: DuelElement(winner: winner?.characterClass), cache: cache)
     }
 
     var body: some View {
@@ -181,6 +210,19 @@ struct DiceBattleView: View {
                         .zIndex(16)
                 }
 
+                if vm.prefers3DTable, !vm.lairDuel {
+                    GeometryReader { screen in
+                        DuelPart {
+                            Color.clear
+                                .task(id: vm.match != nil) { await readyEnd(on: screen.size) }
+                                .task(id: vm.falling) { cutCard(on: screen.size) }
+                        }
+                    }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+
                 // The rotten greens fly over the cards; a tomato stays until the next throw.
                 DuelPart {
                     if let stands = vm.stands, !stands.shots.isEmpty {
@@ -244,7 +286,8 @@ struct DiceBattleView: View {
                         boss: bossFinale(finale),
                         stands: vm.stands,
                         carriesRival: !vm.fightsMonster,
-                        lastWords: finale.lastWords
+                        lastWords: finale.lastWords,
+                        forge: forge
                     )
                     .transition(.opacity)
                     .zIndex(25)

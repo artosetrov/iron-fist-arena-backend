@@ -349,40 +349,49 @@ struct ShatterRNG {
     mutating func float(_ lo: Float, _ hi: Float) -> Float { lo + (hi - lo) * Float(next()) }
 }
 
-// MARK: - Scene
+// MARK: - The pieces
 
-@MainActor
-final class CardShatterScene {
-    /// Card face texture + where the card sits, in the overlay's points.
-    struct Setup {
-        let image: CGImage
-        let cardSize: CGSize
-        let center: CGPoint
-        let viewSize: CGSize
-        let seed: String
-        let element: DuelElement
+/// Card face texture + where the card sits, in the overlay's points.
+struct ShatterSetup: @unchecked Sendable {
+    let image: CGImage
+    let cardSize: CGSize
+    let center: CGPoint
+    let viewSize: CGSize
+    let seed: String
+    let element: DuelElement
+}
+
+/// The card's place in the world of its view: the camera stands at `distance` and sees 30° from top to bottom.
+struct ShatterSpace: Sendable {
+    static let distance: Float = 2
+    /// World units per point, and the view's height in them.
+    let unit: Float, height: Float
+    /// The card.
+    let w: Float, h: Float
+    let center: SIMD3<Float>
+    var thickness: Float { w * 0.045 }
+
+    init(_ s: ShatterSetup) {
+        height = 2 * Self.distance * tan(Float.pi / 12)
+        unit = height / Float(max(1, s.viewSize.height))
+        w = Float(s.cardSize.width) * unit
+        h = Float(s.cardSize.height) * unit
+        center = SIMD3<Float>(Float(s.center.x - s.viewSize.width / 2) * unit, Float(s.viewSize.height / 2 - s.center.y) * unit, 0)
+    }
+}
+
+/// The card cut up. All of it is arithmetic, so none of it is done on the main thread; RealityKit gets
+/// the pieces from `CardShatterScene`.
+struct CardCut: @unchecked Sendable {
+    /// What a mesh is made of.
+    struct Slab {
+        var positions: [SIMD3<Float>] = [], normals: [SIMD3<Float>] = [], uvs: [SIMD2<Float>] = []
+        var indices: [UInt32] = [], materials: [UInt32] = []
     }
 
-    let view: ARView
-    private let root = AnchorEntity(world: .zero)
-    private let camera = PerspectiveCamera()
-    private let backLight = PointLight()
-    private var glow: ModelEntity?
-    private var glowMaterial = UnlitMaterial()
-    private var pieces: [Piece] = []
-    private var sub: Cancellable?
-    private var cameraHome: SIMD3<Float> = .zero
-    /// When the card bursts, and how long it cracks before that.
-    private var burstDate = Date()
-    private var crackFor: Double = 0.53
-    private var center: SIMD3<Float> = .zero
-    /// The broken edges: glowing when it bursts, cooling to bronze.
-    private var edge = PhysicallyBasedMaterial()
-    private var edgeStep = -1
-    private var running = false
-
-    private struct Piece {
-        let entity: ModelEntity
+    struct Piece {
+        /// Its mesh, one of `slabs`; the splinters share eight.
+        let slab: Int
         let home: SIMD3<Float>
         let crackOffset: SIMD3<Float>
         let crackAxis: SIMD3<Float>
@@ -393,96 +402,31 @@ final class CardShatterScene {
         var crumb = false
     }
 
-    /// World units per point, and the world's gravity for this card.
-    private var unit: Float = 0.001
-    private var cardWorld: SIMD2<Float> = .zero
+    /// The render on a bronze ground: where the outline runs a hair wide of the
+    /// paint, the rim is bronze and not the black of empty pixels.
+    let face: CGImage
+    /// The furnace that shows through the cracks.
+    private(set) var plate: Slab?
+    private(set) var slabs: [Slab] = []
+    private(set) var pieces: [Piece] = []
 
-    init?(_ s: Setup) {
-        let v = ARView(frame: CGRect(origin: .zero, size: s.viewSize), cameraMode: .nonAR,
-                       automaticallyConfigureSession: false)
-        v.environment.background = .color(.clear)
-        v.isOpaque = false
-        v.backgroundColor = .clear
-        v.renderOptions.formUnion([.disableMotionBlur, .disableDepthOfField, .disableCameraGrain,
-                                   .disablePersonOcclusion, .disableAREnvironmentLighting])
-        view = v
-        guard build(s) else { return nil }
-    }
+    init(_ s: ShatterSetup, in space: ShatterSpace) {
+        face = Self.backed(s.image)
+        let unit = space.unit, w = space.w, h = space.h, center = space.center, thickness = space.thickness
+        let visibleHeight = space.height
+        // Card points → world, relative to the card centre (y up).
+        let halfW = Float(s.cardSize.width / 2), halfH = Float(s.cardSize.height / 2)
+        let cardW = Float(s.cardSize.width), cardH = Float(s.cardSize.height)
 
-    private func build(_ s: Setup) -> Bool {
-        guard s.viewSize.height > 0,
-              let texture = try? TextureResource.generate(from: Self.backed(s.image), options: .init(semantic: .color))
-        else { return false }
-
-        // Camera: 30° vertical field at distance 2 — the view's height in world units.
-        let distance: Float = 2
-        camera.camera.fieldOfViewInDegrees = 30
-        cameraHome = [0, 0, distance]
-        camera.position = cameraHome
-        root.addChild(camera)
-        let visibleHeight = 2 * distance * tan(Float.pi / 12)
-        unit = visibleHeight / Float(s.viewSize.height)
-
-        let w = Float(s.cardSize.width) * unit, h = Float(s.cardSize.height) * unit
-        cardWorld = [w, h]
-        let cx = Float(s.center.x - s.viewSize.width / 2) * unit
-        let cy = Float(s.viewSize.height / 2 - s.center.y) * unit
-        self.center = SIMD3<Float>(cx, cy, 0)
-        let thickness = w * 0.045
-
-        // Light: warm key from the upper left, cold rim, and the furnace behind.
-        let key = DirectionalLight()
-        key.light.color = UIColor(red: 1, green: 0.9, blue: 0.78, alpha: 1)
-        key.light.intensity = 2600
-        key.look(at: center, from: center + [-1.2, 1.6, 2.2], relativeTo: nil)
-        root.addChild(key)
-        let rim = DirectionalLight()
-        rim.light.color = UIColor(red: 0.55, green: 0.65, blue: 1, alpha: 1)
-        rim.light.intensity = 900
-        rim.look(at: center, from: center + [1.6, -0.4, 1.0], relativeTo: nil)
-        root.addChild(rim)
-        backLight.light.color = UIColor(s.element.light)
-        backLight.light.intensity = 0
-        backLight.light.attenuationRadius = 3
-        backLight.position = center + [0, 0, -thickness * 4]
-        root.addChild(backLight)
-
-        // The furnace showing through the cracks.
-        glowMaterial.color = .init(tint: backLight.light.color)
-        glowMaterial.blending = .transparent(opacity: .init(floatLiteral: 0))
         let outline = CardOutline.trace(s.image, card: s.cardSize)
-        if let mesh = flat(outline.map { p in
-            SIMD2<Float>((Float(p.x) - Float(s.cardSize.width / 2)) * unit, (Float(s.cardSize.height / 2) - Float(p.y)) * unit) * 0.97
-        }) {
-            let plate = ModelEntity(mesh: mesh, materials: [glowMaterial])
-            plate.position = center + [0, 0, -thickness * 0.9]
-            root.addChild(plate)
-            glow = plate
-        }
-
-        var face = PhysicallyBasedMaterial()
-        face.baseColor = .init(tint: .white, texture: .init(texture))
-        face.roughness = 0.55
-        face.metallic = 0.05
-        face.clearcoat = 0.35
-        face.clearcoatRoughness = 0.25
-        var back = PhysicallyBasedMaterial()
-        back.baseColor = .init(tint: UIColor(red: 0.09, green: 0.08, blue: 0.08, alpha: 1))
-        back.roughness = 0.45
-        back.metallic = 0.7
-        edge.baseColor = .init(tint: UIColor(red: 0.55, green: 0.41, blue: 0.23, alpha: 1))
-        edge.roughness = 0.36
-        edge.metallic = 0.8
-        edge.emissiveColor = .init(color: UIColor(s.element.glow))
-        edge.emissiveIntensity = 0
+        plate = Self.flat(outline.map { p in
+            SIMD2<Float>((Float(p.x) - halfW) * unit, (halfH - Float(p.y)) * unit) * 0.97
+        })
 
         var rng = ShatterRNG(seed: s.seed + "-motion")
         let cut = CardFracture.pieces(card: s.cardSize, outline: outline, seed: s.seed)
         let polygons = cut.pieces
-        guard !polygons.isEmpty else { return false }
-        // Card points → world, relative to the card centre (y up).
-        let halfW = Float(s.cardSize.width / 2), halfH = Float(s.cardSize.height / 2)
-        let cardW = Float(s.cardSize.width), cardH = Float(s.cardSize.height)
+        guard !polygons.isEmpty else { return }
         let impact = SIMD2<Float>((Float(cut.impact.x) - halfW) * unit, (halfH - Float(cut.impact.y)) * unit)
         var passing = 0
         for poly in polygons {
@@ -493,13 +437,9 @@ final class CardShatterScene {
                 pts.append(SIMD2<Float>((px - halfW) * unit, (halfH - py) * unit))
                 uvs.append(SIMD2<Float>(px / cardW, 1 - py / cardH))
             }
-            if signedArea(pts) < 0 { pts.reverse(); uvs.reverse() }   // counter-clockwise from the front
+            if Self.signedArea(pts) < 0 { pts.reverse(); uvs.reverse() }   // counter-clockwise from the front
             let c = pts.reduce(SIMD2<Float>.zero, +) / Float(pts.count)
-            guard let mesh = slab(pts.map { $0 - c }, uvs: uvs, thickness: thickness) else { continue }
-            let e = ModelEntity(mesh: mesh, materials: [face, back, edge])
-            let home = center + SIMD3<Float>(c.x, c.y, 0)
-            e.position = home
-            root.addChild(e)
+            guard let slab = Self.slab(pts.map { $0 - c }, uvs: uvs, thickness: thickness) else { continue }
 
             var dir: SIMD2<Float> = c - impact
             let len: Float = max(simd_length(dir), 0.0001)
@@ -522,12 +462,13 @@ final class CardShatterScene {
             let spinAxis: SIMD3<Float> = simd_normalize(sa + SIMD3<Float>(0, 0.001, 0))
             let sign: Float = rng.next() < 0.5 ? -1 : 1
             let spin: Float = rng.float(4, 11) * sign
-            pieces.append(Piece(entity: e, home: home, crackOffset: crackOffset, crackAxis: crackAxis,
+            pieces.append(Piece(slab: slabs.count, home: center + SIMD3<Float>(c.x, c.y, 0), crackOffset: crackOffset, crackAxis: crackAxis,
                                 velocity: velocity, axis: spinAxis, spin: spin))
+            slabs.append(slab)
         }
 
         // Splinters off the seams: eight meshes, shared.
-        var chips: [MeshResource] = []
+        let firstChip = slabs.count
         for _ in 0..<8 {
             let at = polygons[Int(rng.next() * Double(polygons.count))][0]
             let turn = rng.float(0, 6.28)
@@ -539,26 +480,217 @@ final class CardShatterScene {
                 uvs.append(SIMD2<Float>(min(max((Float(at.x) + d.x) / cardW, 0.15), 0.85),
                                         min(max(1 - (Float(at.y) - d.y) / cardH, 0.15), 0.85)))
             }
-            if let mesh = slab(pts, uvs: uvs, thickness: thickness * 0.45) { chips.append(mesh) }
+            if let slab = Self.slab(pts, uvs: uvs, thickness: thickness * 0.45) { slabs.append(slab) }
         }
-        for _ in 0..<(chips.isEmpty ? 0 : 48) {
+        let chips = slabs.count - firstChip
+        for _ in 0..<(chips == 0 ? 0 : 48) {
             let poly = polygons[Int(rng.next() * Double(polygons.count))]
             let q = poly[Int(rng.next() * Double(poly.count))]
             let c = SIMD2<Float>((Float(q.x) - halfW) * unit, (halfH - Float(q.y)) * unit)
-            let e = ModelEntity(mesh: chips[Int(rng.next() * Double(chips.count))], materials: [face, back, edge])
-            e.isEnabled = false
-            root.addChild(e)
+            let chip = firstChip + Int(rng.next() * Double(chips))
             var dir = c - impact
             dir /= max(simd_length(dir), 0.0001)
             let speed = visibleHeight * rng.float(0.5, 1.9)
             let axis = simd_normalize(SIMD3<Float>(rng.float(-1, 1), rng.float(-1, 1), rng.float(-1, 1)) + SIMD3<Float>(0, 0.001, 0))
-            pieces.append(Piece(entity: e, home: center + SIMD3<Float>(c.x, c.y, 0), crackOffset: .zero, crackAxis: [0, 1, 0],
+            pieces.append(Piece(slab: chip, home: center + SIMD3<Float>(c.x, c.y, 0), crackOffset: .zero, crackAxis: [0, 1, 0],
                                 velocity: SIMD3<Float>(dir.x * speed, dir.y * speed + visibleHeight * 0.38, visibleHeight * rng.float(-0.2, 1.1)),
                                 axis: axis, spin: rng.float(8, 20) * (rng.next() < 0.5 ? -1 : 1), crumb: true))
         }
-        gravity = -visibleHeight * 2.6
+    }
+
+    private static func backed(_ image: CGImage) -> CGImage {
+        guard let ctx = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return image }
+        let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        ctx.setFillColor(red: 0.27, green: 0.21, blue: 0.13, alpha: 1)
+        ctx.fill(rect)
+        ctx.draw(image, in: rect)
+        return ctx.makeImage() ?? image
+    }
+
+    private static func signedArea(_ p: [SIMD2<Float>]) -> Float {
+        var a: Float = 0
+        for i in 0..<p.count {
+            let j = (i + 1) % p.count
+            a += p[i].x * p[j].y - p[j].x * p[i].y
+        }
+        return a / 2
+    }
+
+    /// A flat plate facing the camera, any outline.
+    private static func flat(_ outline: [SIMD2<Float>]) -> Slab? {
+        let pts = signedArea(outline) < 0 ? Array(outline.reversed()) : outline
+        let tris = CardFracture.triangles(pts)
+        guard !tris.isEmpty else { return nil }
+        return Slab(positions: pts.map { SIMD3<Float>($0.x, $0.y, 0) }, normals: pts.map { _ in SIMD3<Float>(0, 0, 1) },
+                    indices: tris.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] })
+    }
+
+    /// A solid slab from a counter-clockwise polygon: face (material 0), back (1), edges (2).
+    private static func slab(_ pts: [SIMD2<Float>], uvs: [SIMD2<Float>], thickness: Float) -> Slab? {
+        let n = pts.count
+        let tris = CardFracture.triangles(pts)
+        guard !tris.isEmpty else { return nil }
+        let z = thickness / 2
+        var pos: [SIMD3<Float>] = [], nrm: [SIMD3<Float>] = [], uv: [SIMD2<Float>] = []
+        var idx: [UInt32] = [], mats: [UInt32] = []
+
+        // Front.
+        for i in 0..<n { pos.append([pts[i].x, pts[i].y, z]); nrm.append([0, 0, 1]); uv.append(uvs[i]) }
+        for t in tris { idx += [UInt32(t.0), UInt32(t.1), UInt32(t.2)]; mats.append(0) }
+        // Back: reversed.
+        let b = UInt32(pos.count)
+        for i in 0..<n { pos.append([pts[i].x, pts[i].y, -z]); nrm.append([0, 0, -1]); uv.append(uvs[i]) }
+        for t in tris { idx += [b + UInt32(t.0), b + UInt32(t.2), b + UInt32(t.1)]; mats.append(1) }
+        // Edges.
+        for i in 0..<n {
+            let a2 = pts[i], c2 = pts[(i + 1) % n]
+            let d = c2 - a2
+            let len = simd_length(d)
+            guard len > 0.00001 else { continue }
+            let out = SIMD3<Float>(d.y / len, -d.x / len, 0)
+            let s = UInt32(pos.count)
+            pos += [[a2.x, a2.y, z], [c2.x, c2.y, z], [c2.x, c2.y, -z], [a2.x, a2.y, -z]]
+            nrm += [out, out, out, out]
+            uv += [uvs[i], uvs[(i + 1) % n], uvs[(i + 1) % n], uvs[i]]
+            // Outward winding: (a_f, a_b, c_b), (a_f, c_b, c_f).
+            idx += [s, s + 3, s + 2, s, s + 2, s + 1]
+            mats += [2, 2]
+        }
+        return Slab(positions: pos, normals: nrm, uvs: uv, indices: idx, materials: mats)
+    }
+}
+
+// MARK: - Scene
+
+@MainActor
+final class CardShatterScene {
+    let view: ARView
+    private let root = AnchorEntity(world: .zero)
+    private let camera = PerspectiveCamera()
+    private let backLight = PointLight()
+    private var glow: ModelEntity?
+    private var glowMaterial = UnlitMaterial()
+    private var pieces: [(entity: ModelEntity, flight: CardCut.Piece)] = []
+    private var sub: Cancellable?
+    private var cameraHome: SIMD3<Float> = .zero
+    /// When the card bursts, and how long it cracks before that.
+    private var burstDate = Date()
+    private var crackFor: Double = 0.53
+    private var center: SIMD3<Float> = .zero
+    /// The broken edges: glowing when it bursts, cooling to bronze.
+    private var edge = PhysicallyBasedMaterial()
+    private var edgeStep = -1
+    private var running = false
+    private var cardWidth: Float = 0
+
+    /// Only the view; the card comes with `build`.
+    init(size: CGSize) {
+        view = ARView(frame: CGRect(origin: .zero, size: size), cameraMode: .nonAR, automaticallyConfigureSession: false)
+        view.environment.background = .color(.clear)
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.renderOptions.formUnion([.disableMotionBlur, .disableDepthOfField, .disableCameraGrain,
+                                      .disablePersonOcclusion, .disableAREnvironmentLighting])
+    }
+
+    /// Lays the pieces in the scene, a few a frame: the last blows of the fight are still on the screen.
+    /// False = there is no card to break.
+    func build(_ s: ShatterSetup) async -> Bool {
+        let space = ShatterSpace(s)
+        let cut = await Task.detached(priority: .userInitiated) { CardCut(s, in: space) }.value
+        guard !cut.pieces.isEmpty, !Task.isCancelled,
+              let texture = try? TextureResource.generate(from: cut.face, options: .init(semantic: .color)) else { return false }
+        await Self.nextFrame()
+
+        camera.camera.fieldOfViewInDegrees = 30
+        cameraHome = [0, 0, ShatterSpace.distance]
+        camera.position = cameraHome
+        root.addChild(camera)
+        center = space.center
+        cardWidth = space.w
+        gravity = -space.height * 2.6
+
+        // Light: warm key from the upper left, cold rim, and the furnace behind.
+        let key = DirectionalLight()
+        key.light.color = UIColor(red: 1, green: 0.9, blue: 0.78, alpha: 1)
+        key.light.intensity = 2600
+        key.look(at: center, from: center + [-1.2, 1.6, 2.2], relativeTo: nil)
+        root.addChild(key)
+        let rim = DirectionalLight()
+        rim.light.color = UIColor(red: 0.55, green: 0.65, blue: 1, alpha: 1)
+        rim.light.intensity = 900
+        rim.look(at: center, from: center + [1.6, -0.4, 1.0], relativeTo: nil)
+        root.addChild(rim)
+        backLight.light.color = UIColor(s.element.light)
+        backLight.light.intensity = 0
+        backLight.light.attenuationRadius = 3
+        backLight.position = center + [0, 0, -space.thickness * 4]
+        root.addChild(backLight)
+
+        // The furnace showing through the cracks.
+        glowMaterial.color = .init(tint: backLight.light.color)
+        glowMaterial.blending = .transparent(opacity: .init(floatLiteral: 0))
+        if let slab = cut.plate, let mesh = Self.mesh(slab) {
+            let plate = ModelEntity(mesh: mesh, materials: [glowMaterial])
+            plate.position = center + [0, 0, -space.thickness * 0.9]
+            root.addChild(plate)
+            glow = plate
+        }
+
+        var face = PhysicallyBasedMaterial()
+        face.baseColor = .init(tint: .white, texture: .init(texture))
+        face.roughness = 0.55
+        face.metallic = 0.05
+        face.clearcoat = 0.35
+        face.clearcoatRoughness = 0.25
+        var back = PhysicallyBasedMaterial()
+        back.baseColor = .init(tint: UIColor(red: 0.09, green: 0.08, blue: 0.08, alpha: 1))
+        back.roughness = 0.45
+        back.metallic = 0.7
+        edge.baseColor = .init(tint: UIColor(red: 0.55, green: 0.41, blue: 0.23, alpha: 1))
+        edge.roughness = 0.36
+        edge.metallic = 0.8
+        edge.emissiveColor = .init(color: UIColor(s.element.glow))
+        edge.emissiveIntensity = 0
+
+        var since = CACurrentMediaTime()
+        func rest() async {
+            guard CACurrentMediaTime() - since > 0.003 else { return }
+            await Self.nextFrame()
+            since = CACurrentMediaTime()
+        }
+        var meshes: [MeshResource?] = []
+        for slab in cut.slabs {
+            meshes.append(Self.mesh(slab))
+            await rest()
+            if Task.isCancelled { return false }
+        }
+        for flight in cut.pieces {
+            guard let mesh = meshes[flight.slab] else { continue }
+            let entity = ModelEntity(mesh: mesh, materials: [face, back, edge])
+            entity.position = flight.home
+            entity.isEnabled = !flight.crumb
+            root.addChild(entity)
+            pieces.append((entity, flight))
+            await rest()
+            if Task.isCancelled { return false }
+        }
         view.scene.addAnchor(root)
         return true
+    }
+
+    private static func nextFrame() async { try? await Task.sleep(for: .milliseconds(8)) }
+
+    private static func mesh(_ slab: CardCut.Slab) -> MeshResource? {
+        var d = MeshDescriptor(name: "shard")
+        d.positions = MeshBuffers.Positions(slab.positions)
+        d.normals = MeshBuffers.Normals(slab.normals)
+        if !slab.uvs.isEmpty { d.textureCoordinates = MeshBuffers.TextureCoordinates(slab.uvs) }
+        d.primitives = .triangles(slab.indices)
+        if !slab.materials.isEmpty { d.materials = .perFace(slab.materials) }
+        return try? MeshResource.generate(from: [d])
     }
 
     private var gravity: Float = -3
@@ -590,12 +722,12 @@ final class CardShatterScene {
             let inward = Float(max(0, 1 + r / 0.11))
             let held = inward * inward
             let pull: Float = 1 - 0.07 * held
-            let amp: Float = cardWorld.x * 0.007 * k
+            let amp: Float = cardWidth * 0.007 * k
             let tremble = SIMD3<Float>(Float(sin(r * 83)) * amp, Float(cos(r * 71)) * amp, 0)
-            for p in pieces where !p.crumb {
-                p.entity.position = center + (p.home - center) * pull + p.crackOffset * (ease * (1 - held)) + tremble
-                p.entity.orientation = simd_quatf(angle: 0.055 * ease * (1 - held), axis: p.crackAxis)
-                p.entity.scale = SIMD3<Float>(repeating: pull)
+            for (entity, p) in pieces where !p.crumb {
+                entity.position = center + (p.home - center) * pull + p.crackOffset * (ease * (1 - held)) + tremble
+                entity.orientation = simd_quatf(angle: 0.055 * ease * (1 - held), axis: p.crackAxis)
+                entity.scale = SIMD3<Float>(repeating: pull)
             }
             setGlow(Double(0.35 + 0.6 * ease))
             setEdge(1.1 * ease)
@@ -603,26 +735,26 @@ final class CardShatterScene {
         } else {
             let m = DuelBlast.motion(r)
             let tau = Float(m)
-            for p in pieces {
+            for (entity, p) in pieces {
                 var pos = p.home + p.crackOffset + p.velocity * tau
                 pos.y += 0.5 * gravity * tau * tau
                 // Gone once it has passed the camera.
-                p.entity.isEnabled = pos.z < cameraHome.z - 0.1
-                p.entity.position = pos
-                p.entity.orientation = simd_quatf(angle: 0.055, axis: p.crackAxis) * simd_quatf(angle: p.spin * tau, axis: p.axis)
+                entity.isEnabled = pos.z < cameraHome.z - 0.1
+                entity.position = pos
+                entity.orientation = simd_quatf(angle: 0.055, axis: p.crackAxis) * simd_quatf(angle: p.spin * tau, axis: p.axis)
                 // Then the pieces dwindle away (OpacityComponent needs iOS 18).
                 let left = max(0, min(1, 1 - (tau - (p.crumb ? 0.7 : 0.95)) / 0.5))
-                p.entity.scale = SIMD3<Float>(repeating: max(0.001, left))
+                entity.scale = SIMD3<Float>(repeating: max(0.001, left))
             }
             // The furnace flares and dies; the camera is punched forward and shakes.
             setGlow(0)
             setEdge(1.1 * exp(-tau * 4))
             backLight.light.intensity = 34000 * exp(-tau * 4.5)
-            let jolt: Float = cardWorld.x * 0.05 * Float(exp(-r * 6))
+            let jolt: Float = cardWidth * 0.05 * Float(exp(-r * 6))
             camera.position = cameraHome + SIMD3<Float>(Float(sin(r * 90)) * jolt, Float(cos(r * 77)) * jolt,
                                                         -0.16 * Float(exp(-r * 9)))
             if m > 1.5 {
-                for p in pieces { p.entity.isEnabled = false }
+                for (entity, _) in pieces { entity.isEnabled = false }
                 stop()
             }
         }
@@ -635,86 +767,12 @@ final class CardShatterScene {
         guard step != edgeStep else { return }
         edgeStep = step
         edge.emissiveIntensity = Float(step) / 10
-        for p in pieces { p.entity.model?.materials[2] = edge }
-    }
-
-    /// The render on a bronze ground: where the outline runs a hair wide of the
-    /// paint, the rim is bronze and not the black of empty pixels.
-    private static func backed(_ image: CGImage) -> CGImage {
-        guard let ctx = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
-                                  space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return image }
-        let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-        ctx.setFillColor(red: 0.27, green: 0.21, blue: 0.13, alpha: 1)
-        ctx.fill(rect)
-        ctx.draw(image, in: rect)
-        return ctx.makeImage() ?? image
-    }
-
-    /// A flat plate facing the camera, any outline.
-    private func flat(_ outline: [SIMD2<Float>]) -> MeshResource? {
-        let pts = signedArea(outline) < 0 ? Array(outline.reversed()) : outline
-        let tris = CardFracture.triangles(pts)
-        guard !tris.isEmpty else { return nil }
-        var d = MeshDescriptor(name: "glow")
-        d.positions = MeshBuffers.Positions(pts.map { SIMD3<Float>($0.x, $0.y, 0) })
-        d.normals = MeshBuffers.Normals(pts.map { _ in SIMD3<Float>(0, 0, 1) })
-        d.primitives = .triangles(tris.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] })
-        return try? MeshResource.generate(from: [d])
+        for (entity, _) in pieces { entity.model?.materials[2] = edge }
     }
 
     private func setGlow(_ opacity: Double) {
         glowMaterial.blending = .transparent(opacity: .init(floatLiteral: Float(max(0, min(1, opacity)))))
         glow?.model?.materials = [glowMaterial]
-    }
-
-    private func signedArea(_ p: [SIMD2<Float>]) -> Float {
-        var a: Float = 0
-        for i in 0..<p.count {
-            let j = (i + 1) % p.count
-            a += p[i].x * p[j].y - p[j].x * p[i].y
-        }
-        return a / 2
-    }
-
-    /// A solid slab from a counter-clockwise polygon: face (material 0), back (1), edges (2).
-    private func slab(_ pts: [SIMD2<Float>], uvs: [SIMD2<Float>], thickness: Float) -> MeshResource? {
-        let n = pts.count
-        let tris = CardFracture.triangles(pts)
-        guard !tris.isEmpty else { return nil }
-        let z = thickness / 2
-        var pos: [SIMD3<Float>] = [], nrm: [SIMD3<Float>] = [], uv: [SIMD2<Float>] = []
-        var idx: [UInt32] = [], mats: [UInt32] = []
-
-        // Front.
-        for i in 0..<n { pos.append([pts[i].x, pts[i].y, z]); nrm.append([0, 0, 1]); uv.append(uvs[i]) }
-        for t in tris { idx += [UInt32(t.0), UInt32(t.1), UInt32(t.2)]; mats.append(0) }
-        // Back: reversed.
-        let b = UInt32(pos.count)
-        for i in 0..<n { pos.append([pts[i].x, pts[i].y, -z]); nrm.append([0, 0, -1]); uv.append(uvs[i]) }
-        for t in tris { idx += [b + UInt32(t.0), b + UInt32(t.2), b + UInt32(t.1)]; mats.append(1) }
-        // Edges.
-        for i in 0..<n {
-            let a2 = pts[i], c2 = pts[(i + 1) % n]
-            let d = c2 - a2
-            let len = simd_length(d)
-            guard len > 0.00001 else { continue }
-            let out = SIMD3<Float>(d.y / len, -d.x / len, 0)
-            let s = UInt32(pos.count)
-            pos += [[a2.x, a2.y, z], [c2.x, c2.y, z], [c2.x, c2.y, -z], [a2.x, a2.y, -z]]
-            nrm += [out, out, out, out]
-            uv += [uvs[i], uvs[(i + 1) % n], uvs[(i + 1) % n], uvs[i]]
-            // Outward winding: (a_f, a_b, c_b), (a_f, c_b, c_f).
-            idx += [s, s + 3, s + 2, s, s + 2, s + 1]
-            mats += [2, 2]
-        }
-        var d = MeshDescriptor(name: "shard")
-        d.positions = MeshBuffers.Positions(pos)
-        d.normals = MeshBuffers.Normals(nrm)
-        d.textureCoordinates = MeshBuffers.TextureCoordinates(uv)
-        d.primitives = .triangles(idx)
-        d.materials = .perFace(mats)
-        return try? MeshResource.generate(from: [d])
     }
 }
 
@@ -747,15 +805,23 @@ struct DuelBlastFire: View {
             Rectangle()
                 .fill(.white)
                 .frame(width: geo.size.width / k, height: geo.size.height / k)
-                .colorEffect(ShaderLibrary.duelExplosion(
-                    .float2(center), .float(k), .float(cardWidth),
-                    .float(m), .float(crack * crack), .float(Double(element.rawValue))
-                ))
+                .colorEffect(Self.shader(center: center, k: k, cardWidth: cardWidth, m: m, crack: crack * crack, element: element))
                 .drawingGroup()
                 .scaleEffect(k, anchor: .topLeading)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
+    }
+
+    private static func shader(center: CGPoint, k: CGFloat, cardWidth: CGFloat, m: Double, crack: Double, element: DuelElement) -> Shader {
+        ShaderLibrary.duelExplosion(.float2(center), .float(k), .float(cardWidth),
+                                    .float(m), .float(crack), .float(Double(element.rawValue)))
+    }
+
+    /// The first frame that draws a shader waits for the phone to compile it: here it is compiled ahead.
+    static func warmUp() async {
+        guard #available(iOS 18, *) else { return }
+        try? await shader(center: .zero, k: 1, cardWidth: 1, m: 0, crack: 0, element: .fire).compile(as: .colorEffect)
     }
 }
 

@@ -146,6 +146,10 @@ struct DiceDieView: View {
         }
         .rotationEffect(.degrees(tumbling ? (wobble ? 9 : -9) : 0))
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.55), radius: 8, y: 6)
+        // Every rune this die may turn up, not only the one on top: it tumbles through them all.
+        .task(id: faceRunes) {
+            await DiceRuneLight.paint(Set((faceRunes + [runeAsset]).compactMap { DiceRuneSign(asset: $0) }), side: size * displayScale)
+        }
         .task(id: tumbling) {
             guard tumbling else { wobble = false; return }
             while !Task.isCancelled {
@@ -195,21 +199,31 @@ private struct DiceRuneGlow: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDim = false
+    /// How many lights have come since this view asked for them.
+    @State private var painted = 0
 
     var body: some View {
+        let _ = painted
+        let light = DiceRuneLight.image(sign, side: side * displayScale)
         ZStack {
             veins(turned: false)
             if sign.isGreat { veins(turned: true) }
-            Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
-                .resizable()
-                .opacity(isDim ? 0.68 : 1)
-            if isFlashing {
-                Image(uiImage: DiceRuneLight.image(sign, side: side * displayScale))
-                    .resizable()
+            // It breathes from the start, also if the light comes a moment later.
+            ZStack {
+                if let light { Image(uiImage: light).resizable() }
+            }
+            .opacity(isDim ? 0.68 : 1)
+            if isFlashing, let light {
+                Image(uiImage: light).resizable()
             }
         }
         .frame(width: side, height: side)
         .allowsHitTesting(false)
+        .task(id: sign) {
+            guard DiceRuneLight.image(sign, side: side * displayScale) == nil else { return }
+            await DiceRuneLight.paint([sign], side: side * displayScale)
+            painted += 1
+        }
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { isDim = true }
