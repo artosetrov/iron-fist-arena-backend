@@ -10,13 +10,13 @@
 //
 //  End: the loser's portrait leaves its place as a hero card, flies to the
 //  centre, cracks and is torn apart by fire. A win ends under the emblem
-//  (`VictoryEmblem.swift`, 2026-12-26), a loss under the painted DEFEAT banner
-//  that drops and sways; then the result screen opens. A dungeon boss falls the
-//  same way over his own pit. Leaving an arena duel loses it — the same defeat plays.
+//  (`VictoryEmblem.swift`, 2026-12-26), a loss under its own and in the coffin
+//  (`DefeatEmblem.swift`, 2026-12-31; until then a painted DEFEAT banner dropped
+//  and swayed); then the result screen opens. A dungeon boss falls the same way
+//  over his own pit. Leaving an arena duel loses it — the same defeat plays.
 //
-//  Art: `DuelStage/duel-curtain`, `duel-curtain-right`, `duel-valance`,
-//  `duel-banner-defeat` (docs/08_prompts/DUEL_STAGE_PROMPTS.md). The word is
-//  typeset in code on the banner's blank band.
+//  Art: `DuelStage/duel-curtain`, `duel-curtain-right`, `duel-valance`
+//  (docs/08_prompts/DUEL_STAGE_PROMPTS.md).
 //
 
 import SwiftUI
@@ -404,7 +404,7 @@ struct DuelCurtainIntro: View {
     }
 }
 
-// MARK: - End: the shattering card and the banner
+// MARK: - End: the shattering card and the emblem
 
 struct DuelFinaleOverlay: View {
     let finale: DiceBattleViewModel.Finale
@@ -413,7 +413,7 @@ struct DuelFinaleOverlay: View {
     let winner: FighterProfile?
     /// The loser's portrait in window coordinates; nil = the card rises from the centre.
     let startFrame: CGRect?
-    /// The fight's numbers and the player's own dice, for the victory emblem.
+    /// The fight's numbers and the player's own dice, for the emblem of a won or a lost fight.
     let tally: DuelTally
     let dice: DiceLook
     /// A dungeon boss fell (`BossShatterOverlay.swift`): his own card over his pit.
@@ -437,6 +437,8 @@ struct DuelFinaleOverlay: View {
     /// The loser's card drawn once — the flight animates an image, not the live card.
     @State private var cardImage: UIImage?
     @State private var emblem: VictoryEmblemArt?
+    /// The same for a lost fight.
+    @State private var fallen: DefeatEmblemArt?
     /// He is being heard out: the clock stands at `pause`. And his words are on the screen.
     @State private var isHeard = false
     @State private var cry: HeroCry?
@@ -444,10 +446,10 @@ struct DuelFinaleOverlay: View {
     /// Where the loser's card stands, as a share of the screen's height.
     private static let cardAt: CGFloat = 0.6
     /// The beats, in seconds (the view model holds the screen for
-    /// `DiceBattleViewModel.finaleDuration`, a win for `victoryDuration`). The banner
-    /// waits for the fire.
-    private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.75
-    /// The horn, once the first flash is over; the emblem's word lands a second later.
+    /// `DiceBattleViewModel.emblemDuration`).
+    private static let fly = 0.55, crack = 0.62, burst = 1.15
+    /// The horn of a won fight or the knell of a lost one, once the first flash is
+    /// over; the emblem's word lands a second later.
     private static let horn = 1.55
     /// Last words: he opens his mouth while the card is still coming, and where the clock waits for
     /// him (the card in the middle, not a crack in it). Then nothing, for as long as his bubble needs to
@@ -479,7 +481,7 @@ struct DuelFinaleOverlay: View {
                 if !reduceMotion {
                     var sounds: [SFX] = [.finaleCrack, .finaleBurst, finale.won ? .crowdCheer : .crowdBoo]
                     if let own = element.sound { sounds.append(own) }
-                    if finale.won { sounds.append(.victoryHorn) }
+                    sounds.append(finale.won ? .victoryHorn : .defeatKnell)
                     if beaten != nil { sounds += [.swingWhoosh, .bodyThud] }
                     SFXManager.shared.preload(sounds)
                     AudioManager.shared.duckBGM(for: .finale)
@@ -504,10 +506,14 @@ struct DuelFinaleOverlay: View {
                     // The crowd finds its voice once it is back on its feet.
                     try? await Task.sleep(for: .seconds(0.35))
                     guard !Task.isCancelled else { return }
-                    // A roar, held under the horn; the second one meets the banner.
-                    SFXManager.shared.play(finale.won ? .crowdCheer : .crowdBoo, level: finale.won ? 0.5 : 1)
+                    // A roar, held under the horn; the second one meets the banner. The
+                    // knell of a lost fight has its own boos mixed in.
+                    SFXManager.shared.play(finale.won ? .crowdCheer : .crowdBoo, level: finale.won ? 0.5 : 0.75)
                 }
-                guard finale.won else { return }
+                guard finale.won else {
+                    await toll()
+                    return
+                }
                 guard await reach(Self.horn) else { return }
                 // The one fanfare of this win: the cards after it stay quiet.
                 AudioManager.shared.victoryHornSounded()
@@ -538,8 +544,11 @@ struct DuelFinaleOverlay: View {
                 HapticManager.medium()
             }
             .task {
-                guard finale.won else { return }
-                emblem = await VictoryEmblemArt.load(dice: dice, beaten: beaten)
+                if finale.won {
+                    emblem = await VictoryEmblemArt.load(dice: dice, beaten: beaten)
+                } else {
+                    fallen = await DefeatEmblemArt.load(dice: dice)
+                }
             }
             .onDisappear {
                 shatter?.stop()
@@ -558,9 +567,38 @@ struct DuelFinaleOverlay: View {
         return AvatarImageView.bundled(loser.avatar, seed: loser.id, cache: cache)
     }
 
+    /// A lost fight: the knell, and a blow in the hand for everything that comes down
+    /// (`DefeatEmblem`). The knell is one file from its first note to the last nail.
+    /// Under Reduce Motion the emblem stands still and the old sound has played instead
+    /// (`DiceBattleViewModel.endsUnderKnell`).
+    @MainActor
+    private func toll() async {
+        guard !reduceMotion else { return }
+        guard await reach(Self.horn) else { return }
+        // The one sound of this loss: the card after it stays quiet.
+        AudioManager.shared.defeatKnellSounded()
+        SFXManager.shared.play(.defeatKnell)
+        for landing in DefeatEmblem.swords {
+            guard await reach(Self.horn + landing) else { return }
+            HapticManager.medium()
+        }
+        guard await reach(Self.horn + DefeatEmblem.hit) else { return }
+        HapticManager.stamp()
+        for landing in DefeatEmblem.diceLand {
+            guard await reach(Self.horn + landing) else { return }
+            HapticManager.light()
+        }
+        guard await reach(Self.horn + DefeatCoffin.shut) else { return }
+        HapticManager.heavy()
+        for nail in DefeatCoffin.nails {
+            guard await reach(Self.horn + nail) else { return }
+            HapticManager.medium()
+        }
+    }
+
     private var spoken: String {
         if finale.forfeited { return "Defeat. You left the fight." }
-        guard finale.won else { return "Defeat" }
+        guard finale.won else { return "Defeat in \(tally.spoken)" }
         if let boss { return "Victory. \(boss.boss.name) slain in \(tally.spoken)" }
         return "Victory in \(tally.spoken)"
     }
@@ -677,10 +715,8 @@ struct DuelFinaleOverlay: View {
                 VictoryEmblem(art: emblem, tally: tally, t: t - Self.horn, still: reduceMotion,
                               counting: boss?.counting ?? false)
             } else {
-                DuelBannerDrop(forfeited: finale.forfeited, t: t - Self.banner,
-                               width: min(size.width * 0.64, 250), still: reduceMotion)
-                    .position(x: size.width / 2, y: 0)
-                    .frame(width: size.width, height: size.height, alignment: .top)
+                DefeatEmblem(art: fallen, tally: tally, t: t - Self.horn, still: reduceMotion,
+                             forfeited: finale.forfeited)
             }
         }
         .frame(width: size.width, height: size.height)
@@ -866,88 +902,6 @@ struct StageRNG {
         z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
         z ^= z >> 31
         return Double(z >> 11) / Double(1 << 53)
-    }
-}
-
-// MARK: - The banner
-
-/// A lost fight: the painted banner drops from the top, bounces on its rod, sways
-/// and sheds ash; the word sits on its blank band. (A win has `VictoryEmblem`.)
-struct DuelBannerDrop: View {
-    let forfeited: Bool
-    /// Seconds since the drop began (negative: not yet).
-    let t: Double
-    let width: CGFloat
-    let still: Bool
-
-    /// Painted art: height ÷ width, and the blank band's centre (share of the height).
-    private var aspect: CGFloat { 1019.0 / 675.0 }
-    private var bandY: CGFloat { 0.26 }
-    private var top: CGFloat { 64 }
-
-    var body: some View {
-        let h = width * aspect
-        let drop: Double = still ? 1 : StageEase.outBack(StageEase.phase(t, 0, 0.6))
-        let shown = still ? StageEase.phase(t, 0, 0.3) : (t > 0 ? 1.0 : 0.0)
-        // A damped swing after landing, then a slow idle sway.
-        let landed = max(0, t - 0.5)
-        let swing = still ? 0 : 7 * exp(-2.6 * landed) * sin(landed * 8.5) + 1.2 * sin(t * 1.9)
-        ZStack(alignment: .top) {
-            Image("duel-banner-defeat")
-                .resizable()
-                .frame(width: width, height: h)
-                .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.85), radius: 8, y: 6)
-            DescentInkedTitle(text: "Defeat", font: DarkFantasyTheme.duelVerdict)
-                .frame(width: width * 0.56)
-                .position(x: width / 2, y: h * bandY)
-                .frame(width: width, height: h, alignment: .topLeading)
-            if forfeited {
-                Text("You left the fight")
-                    .font(DarkFantasyTheme.uiLabel.weight(.semibold))
-                    .foregroundStyle(DarkFantasyTheme.textSecondary)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
-                    .offset(y: h + LayoutConstants.spaceSM)
-            }
-            if !still && t > 0.4 {
-                DuelBannerAsh(t: t - 0.4, width: width, height: h)
-            }
-        }
-        .frame(width: width, height: h, alignment: .top)
-        .rotationEffect(.degrees(swing), anchor: .top)
-        .offset(y: top + StageEase.lerp(-(h + top + 40), 0, drop))
-        .opacity(shown)
-        .frame(width: width, height: h, alignment: .top)
-    }
-}
-
-/// Grey ash drifting off the banner.
-private struct DuelBannerAsh: View {
-    let t: Double
-    let width: CGFloat
-    let height: CGFloat
-
-    var body: some View {
-        Canvas { ctx, size in
-            var rng = StageRNG(seed: "ash")
-            for _ in 0..<28 {
-                let x0 = CGFloat(rng.next()) * size.width
-                let y0 = CGFloat(0.2 + 0.7 * rng.next()) * size.height
-                let speed = 30 + 50 * rng.next()
-                let life = 1.6 + 1.2 * rng.next()
-                let born = rng.next() * 1.8
-                let age = (t - born).truncatingRemainder(dividingBy: life + 0.4)
-                guard age > 0, age < life else { continue }
-                let k = age / life
-                let drift = CGFloat(sin(age * 2.3 + rng.next() * 6) * 10)
-                let y = y0 + CGFloat(speed * 0.6 * age)
-                let r = CGFloat(1.5 + 2.5 * rng.next())
-                let rect = CGRect(x: x0 + drift - r, y: y - r, width: r * 2, height: r * 2)
-                ctx.fill(Path(ellipseIn: rect), with: .color(DarkFantasyTheme.textTertiary.opacity((1 - k) * 0.6)))
-            }
-        }
-        .frame(width: width + 60, height: height + 120)
-        .offset(y: -60)
-        .allowsHitTesting(false)
     }
 }
 

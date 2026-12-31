@@ -116,12 +116,14 @@ struct CombatResultDetailView: View {
                 appState.fightsSinceSessionSummary += 1
                 // The result's sound and the musical sting over it (M4/M5 in
                 // SOUND_CATALOG.md), once for the card: they used to play again
-                // every time it came back from under another screen. A win on
-                // the dice table has had its horn under the emblem a moment
-                // ago, and the card says nothing over it.
+                // every time it came back from under another screen. A fight on
+                // the dice table has had its horn or its knell under the emblem
+                // a moment ago, and the card says nothing over it.
                 if !isWin {
-                    SFXManager.shared.play(.battleDefeat)
-                    AudioManager.shared.playSting("defeat-sting.mp3")
+                    if !AudioManager.shared.defeatHasJustSounded {
+                        SFXManager.shared.play(.battleDefeat)
+                        AudioManager.shared.playSting("defeat-sting.mp3")
+                    }
                 } else if !AudioManager.shared.victoryHasJustSounded {
                     SFXManager.shared.play(.battleVictory)
                     AudioManager.shared.playVictorySting()

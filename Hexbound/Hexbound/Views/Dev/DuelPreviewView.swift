@@ -38,6 +38,9 @@ import SwiftUI
 /// the hero on his Status tab, the tribute with the second day's gift.
 /// `coffin`, the same way: the rival's coffin on the card, moment by moment, then the
 /// emblem with the crowd that carries it.
+/// `defeat`, the same way: the emblem of a lost fight, moment by moment: the arms coming down,
+/// the coffin's walls and its lid, then three moments at full size, and the still one of
+/// Reduce Motion for a fight he left. `defeat-live`: the end of a lost fight as it plays.
 /// `loss`, the same way: a duel lost by a hair with its free rematch, then without; levels 2, 4, 5, 6 and 11.
 /// `runes`, `runes-great`, `runes-window`: every die on the table shows a face with a rune in it.
 /// `dice`, the same way: the hero's Dice tab, a rune set on a face, the Book open at the runes.
@@ -82,6 +85,8 @@ struct DuelPreviewView: View {
     @State private var hook: String?
     @State private var coffinPage: Int?
     @State private var coffinEmblem: VictoryEmblemArt?
+    @State private var defeatPage: Int?
+    @State private var defeatEmblem: DefeatEmblemArt?
     @State private var diceTab: DiceTabViewModel?
     @State private var diceRules = false
     @State private var title: TitlePose?
@@ -136,6 +141,7 @@ struct DuelPreviewView: View {
             }
             if let hook { hookScreen(hook).id(hook) }
             if let coffinPage { coffinScreen(coffinPage).id(coffinPage) }
+            if let defeatPage { defeatScreen(defeatPage).id(defeatPage) }
             if let iconPage { iconScreen(iconPage).id(iconPage) }
             if let ownerPage { ownerScreen(ownerPage).id(ownerPage) }
             if let supportPage { supportScreen(supportPage).id(supportPage) }
@@ -396,6 +402,14 @@ struct DuelPreviewView: View {
                 for page in 0..<2 {
                     coffinPage = page
                     await Self.lateScreen(page == 0 ? "coffin on the card" : "coffin on their hands")
+                }
+                return Self.write("[tour] end")
+            }
+            if Self.scenes.contains("defeat") {
+                defeatEmblem = await DefeatEmblemArt.load(dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
+                for (page, name) in Self.defeatPages.enumerated() {
+                    defeatPage = page
+                    await Self.lateScreen("defeat \(name)")
                 }
                 return Self.write("[tour] end")
             }
@@ -929,6 +943,7 @@ struct DuelPreviewView: View {
         if name == "live" { return await liveScreens() }
         if name == "hero" { return await heroScreens() }
         if name.hasPrefix("victory") { return await victory(isBoss: name == "victory-boss") }
+        if name == "defeat-live" { return await defeat() }
         guard let match = Self.match(name) else { return stop("broken") }
         let isBoss = name == "boss"
         var hero = FighterProfile(id: "p", name: "Grumbak", level: 17,
@@ -1447,6 +1462,58 @@ struct DuelPreviewView: View {
                 .frame(width: cell.width, height: cell.height)
                 .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
             }
+        }
+    }
+
+    private static let defeatPages = ["arms come down", "the coffin", "arms whole", "over the rim", "nailed", "left, still"]
+    /// The emblem's seconds of the first two pages, nine to a page.
+    private static let defeatMoments = [
+        [0.75, 1.02, 1.3, 1.9, 2.3, 2.62, 2.85, 3.05, 3.25],
+        [3.36, 3.44, 3.5, 3.56, 3.7, 3.86, 4.02, 4.16, 4.22],
+    ]
+
+    /// Nine moments side by side, as for the coffin; then single moments at full size.
+    @ViewBuilder
+    private func defeatScreen(_ page: Int) -> some View {
+        let tally = DuelTally(rounds: 7, dealt: 386, taken: 1240)
+        if page < Self.defeatMoments.count {
+            GeometryReader { geo in
+                let cell = CGSize(width: geo.size.width / 3, height: geo.size.height / 3)
+                ForEach(0..<9, id: \.self) { i in
+                    DefeatEmblem(art: defeatEmblem, tally: tally, t: Self.defeatMoments[page][i], still: false)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .scaleEffect(1 / 3)
+                        .frame(width: cell.width, height: cell.height)
+                        .position(x: cell.width * (CGFloat(i % 3) + 0.5), y: cell.height * (CGFloat(i / 3) + 0.5))
+                }
+            }
+            .ignoresSafeArea()
+        } else if page < 5 {
+            DefeatEmblem(art: defeatEmblem, tally: tally, t: [2.62, 3.12, 3.6][page - 2], still: false)
+                .ignoresSafeArea()
+        } else {
+            DefeatEmblem(art: defeatEmblem, tally: tally, t: 3, still: true, forfeited: true)
+                .ignoresSafeArea()
+        }
+    }
+
+    /// The end of a lost fight, in the time a real one takes: the knell is at 1.55 s.
+    private func defeat() async {
+        var hero = FighterProfile(id: "p", name: "Grumbak", level: 17, characterClass: .mage, avatar: nil)
+        hero.origin = .orc
+        var rival = FighterProfile(id: "o", name: "Vexara", level: 18, characterClass: .tank, avatar: nil)
+        rival.origin = .demon
+        // One run per picture, as for a won one.
+        for beat in [2.7, 4.15, 4.75, 5.2] {
+            ending = DuelFinaleOverlay(
+                finale: .init(won: false, loser: .player), loser: hero, winner: rival, startFrame: nil,
+                tally: DuelTally(rounds: 7, dealt: 386, taken: 1240),
+                dice: DiceLook(skin: .dragonHoard, characterClass: .mage))
+            await wait(beat)
+            stop("defeat live \(beat)")
+            await wait(6)
+            ending = nil
+            await wait(0.4)
         }
     }
 

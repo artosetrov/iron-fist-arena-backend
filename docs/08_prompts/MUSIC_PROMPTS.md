@@ -21,7 +21,7 @@ further if that left the true peak above -1.5 dBFS, then re-encoded at
 | M2 | `hub`, `hubRain` | `stray-city.mp3` | ✅ |
 | M3 | `arenaFight` | `battle-combat.mp3` | ✅ wired 2026-10-15 |
 | M4 | — (result screen, win) | `victory-fanfare.mp3` | ✅ wired 2026-10-15 |
-| M5 | — (result screen, loss) | `defeat-sting.mp3` | ✅ wired 2026-10-15 |
+| M5 | — (result screen, loss; silent right after the defeat emblem's knell, 2026-12-31) | `defeat-sting.mp3` | ✅ wired 2026-10-15 |
 | M6 | `arena` | `arena-pvp.mp3` | ✅ |
 | M7 | `dungeon`, `dungeonDeep` | `music-dungeon.mp3` | ✅ wired 2026-10-16 |
 | M8 | `dungeonBoss` | `music-boss.mp3` | ✅ wired 2026-10-16 |
