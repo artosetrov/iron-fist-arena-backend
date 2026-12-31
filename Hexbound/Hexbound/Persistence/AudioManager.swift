@@ -45,6 +45,8 @@ final class AudioManager {
     private var voicePlayer: AVAudioPlayer?
     private var currentVoice: String?
     private var voiceFadeTask: Task<Void, Never>?
+    /// The voice that is wanted next, read and ready (`prepareVoice`).
+    private var readyVoice: (name: String, player: AVAudioPlayer)?
 
     // MARK: - BGM ducking
 
@@ -411,13 +413,7 @@ final class AudioManager {
             return
         }
 
-        // "NPC/npc_merchant_ab12cd34.m4a" → subdirectory "NPC" (folder reference)
-        let path = filename as NSString
-        let dir = path.deletingLastPathComponent
-        let name = (path.lastPathComponent as NSString).deletingPathExtension
-        let ext = path.pathExtension.isEmpty ? "mp3" : path.pathExtension
-
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: dir.isEmpty ? nil : dir) else {
+        guard let url = Self.voiceURL(filename) else {
             #if DEBUG
             print("[AudioManager] Voice file not found: \(filename)")
             #endif
@@ -435,7 +431,7 @@ final class AudioManager {
                     try? AVAudioSession.sharedInstance().setActive(true)
                 }
             }
-            let player = try AVAudioPlayer(contentsOf: url)
+            let player = try takeReadyVoice(filename) ?? AVAudioPlayer(contentsOf: url)
             // Speech has its own level; BGM is ducked underneath it
             player.volume = settings.voiceVolume
             player.numberOfLoops = 0
@@ -476,6 +472,36 @@ final class AudioManager {
             #endif
             onFinish?()
         }
+    }
+
+    /// "NPC/npc_merchant_ab12cd34.m4a" → subdirectory "NPC" (folder reference).
+    private static func voiceURL(_ filename: String) -> URL? {
+        let path = filename as NSString
+        let dir = path.deletingLastPathComponent
+        let name = (path.lastPathComponent as NSString).deletingPathExtension
+        let ext = path.pathExtension.isEmpty ? "mp3" : path.pathExtension
+        return Bundle.main.url(forResource: name, withExtension: ext, subdirectory: dir.isEmpty ? nil : dir)
+    }
+
+    /// Reads a voice and makes its player off the main thread, for a line that must come with a blow
+    /// and not cost it a frame. One at a time: the next takes the place of one never played.
+    func prepareVoice(_ filename: String) {
+        guard readyVoice?.name != filename, let url = Self.voiceURL(filename) else { return }
+        AudioLoadQueue.shared.async {
+            let player = try? AVAudioPlayer(contentsOf: url)
+            player?.prepareToPlay()
+            DispatchQueue.main.async {
+                guard let player else { return }
+                if let old = self.readyVoice { AudioPlayerRetirement.retire([old.player]) }
+                self.readyVoice = (filename, player)
+            }
+        }
+    }
+
+    private func takeReadyVoice(_ filename: String) -> AVAudioPlayer? {
+        guard let ready = readyVoice, ready.name == filename else { return nil }
+        readyVoice = nil
+        return ready.player
     }
 
     /// Stop voice playback. If `fadeOut` is true, fades over 200ms.

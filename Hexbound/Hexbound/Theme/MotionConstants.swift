@@ -310,4 +310,16 @@ extension MotionConstants {
     static let runeNumberLag: Double = 0.14
     /// Shards thrown back: the first of them reaches the one who struck.
     static let runeSwarm: Double = 0.34
+    /// A hero's shout (`HeroCryBubble.swift`): its bubble comes and goes in this time and stays this
+    /// long after the last word.
+    static let cryFade: Double = 0.12
+    static let cryStays: Double = 0.45
+    /// The words come one by one in this share of the voice's time, each in a moment.
+    static let cryWords: Double = 0.82
+    static let cryWordFade: Double = 0.05
+    /// How fast a word comes to rest: after a tenth of a second hardly any way is left.
+    static let cryWordFall: Double = 26
+    /// Reading it takes at least this, with or without a voice: a moment, and so much a letter.
+    static let cryRead: Double = 0.4
+    static let cryLetter: Double = 0.045
 }

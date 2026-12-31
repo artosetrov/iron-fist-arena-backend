@@ -423,6 +423,9 @@ struct DuelFinaleOverlay: View {
     /// The card after this win shows the rival's coffin (`RivalCoffin`): the
     /// townsfolk carry him in it under the emblem.
     var carriesRival = false
+    /// The loser has his say first (`HeroShouter`): his card comes to the middle, he says it, and
+    /// only then the card breaks. The view model holds the screen so much longer (`wait`).
+    var lastWords: DiceBattleViewModel.LastWords? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
@@ -434,24 +437,42 @@ struct DuelFinaleOverlay: View {
     /// The loser's card drawn once — the flight animates an image, not the live card.
     @State private var cardImage: UIImage?
     @State private var emblem: VictoryEmblemArt?
+    /// He is being heard out: the clock stands at `pause`. And his words are on the screen.
+    @State private var isHeard = false
+    @State private var cry: HeroCry?
 
+    /// Where the loser's card stands, as a share of the screen's height.
+    private static let cardAt: CGFloat = 0.6
     /// The beats, in seconds (the view model holds the screen for
     /// `DiceBattleViewModel.finaleDuration`, a win for `victoryDuration`). The banner
     /// waits for the fire.
     private static let fly = 0.55, crack = 0.62, burst = 1.15, banner = 1.75
     /// The horn, once the first flash is over; the emblem's word lands a second later.
     private static let horn = 1.55
+    /// Last words: he opens his mouth while the card is still coming, and where the clock waits for
+    /// him (the card in the middle, not a crack in it). Then nothing, for as long as his bubble needs to
+    /// go: the first pieces of a card hold the screen up, and it would stand in the flash.
+    private static let speaksAt = 0.3, pause = 0.58, hush = 0.2
+
+    /// How much longer the end takes with the loser's last words.
+    static func wait(for words: DiceBattleViewModel.LastWords?) -> Double {
+        words.map { max(0, speaksAt + $0.seconds + hush - pause) } ?? 0
+    }
 
     var body: some View {
         GeometryReader { geo in
             let space = StageSpace(origin: geo.frame(in: .global).origin)
             let cw = min(geo.size.width * 0.58, 260)
             TimelineView(.animation) { tl in
-                let t = tl.date.timeIntervalSince(start)
-                stage(t: t, size: geo.size, space: space, cw: cw)
+                let now = tl.date.timeIntervalSince(start)
+                // His card shakes with his last words.
+                let throat = CryShake.offset(of: cry, at: tl.date, reach: LayoutConstants.cryShakeFace)
+                stage(t: isHeard ? min(now, Self.pause) : now, size: geo.size, space: space, cw: cw, throat: throat)
             }
+            .overlay(alignment: .top) { saying(size: geo.size, cw: cw) }
             .onAppear {
                 start = Date()
+                isHeard = lastWords != nil && !reduceMotion
                 let card = CGSize(width: cw, height: cw * DuelStageCard.aspect)
                 shards = StageShard.make(card: card, seed: loser?.id ?? "duel")
                 if finale.won { HapticManager.victory() } else { HapticManager.defeat() }
@@ -468,8 +489,10 @@ struct DuelFinaleOverlay: View {
             .task {
                 // The seams open at the crack beat, the card bursts at the burst beat,
                 // each with its sound: until 2026-12-23 it broke in silence (Art).
-                try? await Task.sleep(for: .seconds(Self.crack))
-                guard !Task.isCancelled else { return }
+                if let lastWords, !reduceMotion {
+                    guard await hear(lastWords) else { return }
+                }
+                guard await reach(Self.crack) else { return }
                 shatter?.begin(burst: start.addingTimeInterval(Self.burst))
                 if !reduceMotion { SFXManager.shared.play(.finaleCrack) }
                 try? await Task.sleep(for: .seconds(Self.burst - Self.crack))
@@ -542,6 +565,34 @@ struct DuelFinaleOverlay: View {
         return "Victory in \(tally.spoken)"
     }
 
+    /// He says it on his card; the clock goes on from where it stood. False = the screen is gone.
+    private func hear(_ words: DiceBattleViewModel.LastWords) async -> Bool {
+        guard await reach(Self.speaksAt) else { return false }
+        NPCVoice.shared.speak(words.line.spoken, in: words.line.language)
+        withAnimation(.easeOut(duration: MotionConstants.cryFade)) {
+            cry = HeroCry(side: finale.loser, line: words.line, stain: .crit, track: words.track, silence: words.seconds)
+        }
+        try? await Task.sleep(for: .seconds(words.seconds))
+        guard !Task.isCancelled else { return false }
+        withAnimation(.easeOut(duration: MotionConstants.cryFade)) { cry = nil }
+        try? await Task.sleep(for: .seconds(Self.hush))
+        guard !Task.isCancelled else { return false }
+        start = Date().addingTimeInterval(-Self.pause)
+        isHeard = false
+        return true
+    }
+
+    /// The bubble over the loser's card, its tail down at him.
+    @ViewBuilder
+    private func saying(size: CGSize, cw: CGFloat) -> some View {
+        if let cry {
+            HeroCryBubble(cry: cry, tail: .bottomMiddle, width: min(size.width - 2 * LayoutConstants.screenPadding, 300))
+                .padding(.bottom, LayoutConstants.npcBubbleTailOut)
+                .frame(height: size.height * Self.cardAt - cw * DuelStageCard.aspect / 2, alignment: .bottom)
+                .transition(.opacity.combined(with: .offset(y: 8)))
+        }
+    }
+
     /// Waits for a beat of the finale; false = the screen is gone.
     private func reach(_ beat: Double) async -> Bool {
         try? await Task.sleep(for: .seconds(max(0, beat - Date().timeIntervalSince(start))))
@@ -561,9 +612,9 @@ struct DuelFinaleOverlay: View {
     }
 
     @ViewBuilder
-    private func stage(t: Double, size: CGSize, space: StageSpace, cw: CGFloat) -> some View {
+    private func stage(t: Double, size: CGSize, space: StageSpace, cw: CGFloat, throat: CGSize) -> some View {
         let ch = cw * DuelStageCard.aspect
-        let center = CGPoint(x: size.width / 2, y: size.height * 0.6)
+        let center = CGPoint(x: size.width / 2, y: size.height * Self.cardAt)
         ZStack {
             let cracked = StageEase.phase(t, Self.crack, Self.burst - Self.crack)
             // The screen takes the blow: the fire jolts with the pieces' camera.
@@ -605,13 +656,13 @@ struct DuelFinaleOverlay: View {
                 } else if let shatter {
                     // Flies in as a view; from the crack on the 3D pieces take over.
                     if t < Self.crack {
-                        whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
+                        whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center, throat: throat)
                     }
                     CardShatterView(scene: shatter)
                         .frame(width: size.width, height: size.height)
                         .opacity(t >= Self.crack ? 1 : 0)
                 } else if t < Self.burst {
-                    whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center)
+                    whole(t: t, loser: loser, size: size, space: space, cw: cw, ch: ch, center: center, throat: throat)
                 } else {
                     shattered(t: t - Self.burst, loser: loser, cw: cw, ch: ch, center: center)
                 }
@@ -650,7 +701,7 @@ struct DuelFinaleOverlay: View {
         cardImage = UIImage(cgImage: image, scale: 3, orientation: .up)
         return CardShatterScene(.init(
             image: image, cardSize: card,
-            center: CGPoint(x: size.width / 2, y: size.height * 0.6),
+            center: CGPoint(x: size.width / 2, y: size.height * Self.cardAt),
             viewSize: size, seed: loser.id, element: element
         ))
     }
@@ -658,7 +709,7 @@ struct DuelFinaleOverlay: View {
     /// Before the burst: the portrait becomes the card, flies to the centre, cracks.
     @ViewBuilder
     private func whole(t: Double, loser: FighterProfile, size: CGSize, space: StageSpace,
-                       cw: CGFloat, ch: CGFloat, center: CGPoint) -> some View {
+                       cw: CGFloat, ch: CGFloat, center: CGPoint, throat: CGSize) -> some View {
         let from = space.local(startFrame)
         let fly = StageEase.outBack(StageEase.phase(t, 0, Self.fly))
         let startPoint = from.map { CGPoint(x: $0.midX, y: $0.midY) } ?? center
@@ -680,8 +731,8 @@ struct DuelFinaleOverlay: View {
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 10, y: 8)
         .rotationEffect(.degrees(-8 * (1 - fly)))
         .scaleEffect(StageEase.lerp(startScale, 1, fly))
-        .position(x: StageEase.lerp(startPoint.x, center.x, fly) + shake,
-                  y: StageEase.lerp(startPoint.y, center.y, fly))
+        .position(x: StageEase.lerp(startPoint.x, center.x, fly) + shake + throat.width,
+                  y: StageEase.lerp(startPoint.y, center.y, fly) + throat.height)
     }
 
     /// After the burst: the shards fly out, spin and fall.
@@ -799,8 +850,9 @@ struct StageShard {
     }
 }
 
-/// SplitMix64 seeded from a string: the same fighter breaks the same way.
-private struct StageRNG {
+/// SplitMix64 seeded from a string: the same fighter breaks the same way, and in a live duel
+/// both phones shout the same (`HeroShouter`).
+struct StageRNG {
     private var state: UInt64
     init(seed: String) {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325

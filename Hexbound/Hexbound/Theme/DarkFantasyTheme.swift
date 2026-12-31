@@ -792,6 +792,13 @@ enum DarkFantasyTheme {
     static let loreRow = Font.custom(displayFace, size: 22)
     static let loreRowCyrillic = Font.custom("RuslanDisplay", size: 17)
     static let loreLabel = Font.custom("Oswald-Regular", size: 16)
+    /// What a hero shouts in the duel, in capitals (Art, 2026-12-30, of 22 pt: "very big; caps may stay,
+    /// but smaller"). `ShoutPage` measures it: a fixed size.
+    static let heroShoutFace = "Oswald-Regular"
+    static let heroShoutSize: CGFloat = 16
+    static let heroShout = Font.custom(heroShoutFace, fixedSize: heroShoutSize)
+    static let heroShoutBone = Color(hex: 0xF6EAD0)
+    static let heroShoutBlood = Color(hex: 0xFF4B38)         // his last words
     // Settings (2026-12-26): rows and small print in Oswald, like the orbs' labels, in both
     // languages. Art turned the Library's serifs down here.
     static let machineText = Font.custom("Oswald-Regular", size: 20)

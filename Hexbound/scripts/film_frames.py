@@ -155,7 +155,7 @@ def ceremony(folder: Path) -> None:
 SPIRIT_AT = (-0.25, -0.05, 0.08, 0.26, 0.5, 1.05)
 # Blows wanted whole, the full screen: from when to when.
 WHOLE = {"headsman": (-0.8, 0.9), "meteor": (-0.8, 0.9), "riposte": (-0.4, 2.2), "thorns": (-0.4, 1.9),
-         "headsman-into-bastion": (-0.4, 1.9)}
+         "headsman-into-bastion": (-0.4, 1.9), "shout-blow": (-0.4, 3.6), "shout-last": (0, 5.6)}
 
 
 def label(image: np.ndarray, text: str) -> np.ndarray:

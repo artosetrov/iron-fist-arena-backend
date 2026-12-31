@@ -10,7 +10,8 @@ import SwiftUI
 //   remark  a host in his own scene, a line beside his head (`NPCRemark`)
 //   hint    a coach with one button (`NPCGuideWidget`)
 //
-// Do not put an NPC's words on a screen in any other way.
+// Do not put an NPC's words on a screen in any other way. A hero who shouts in a duel is no NPC
+// at his ease: his words are hammered into the same panel (`HeroCryBubble`).
 
 // MARK: - A line
 
@@ -175,10 +176,10 @@ struct NPCSpokenLine: View {
 // MARK: - The bubble
 
 /// Where the bubble points at whoever speaks: the edge, and how far along it, from the
-/// leading end or from the bottom.
+/// leading end or from the bottom (`upperLeading`: from the top); `bottomMiddle` is its own middle.
 enum NPCBubbleTail: Equatable {
-    case none
-    case top(CGFloat), bottom(CGFloat), leading(CGFloat), trailing(CGFloat)
+    case none, bottomMiddle
+    case top(CGFloat), bottom(CGFloat), leading(CGFloat), trailing(CGFloat), upperLeading(CGFloat)
 }
 
 /// Which tip or step a speaking NPC is on: rivets on the bubble's bottom edge.
@@ -198,9 +199,10 @@ extension View {
         tail: NPCBubbleTail = .none,
         nameEdge: HorizontalAlignment = .trailing,
         steps: NPCFrameSteps? = nil,
+        tailScale: CGFloat = 1,
         onClose: (() -> Void)? = nil
     ) -> some View {
-        modifier(NPCBubble(name: name, tail: tail, nameEdge: nameEdge, steps: steps, onClose: onClose))
+        modifier(NPCBubble(name: name, tail: tail, nameEdge: nameEdge, steps: steps, tailScale: tailScale, onClose: onClose))
     }
 }
 
@@ -209,6 +211,7 @@ private struct NPCBubble: ViewModifier {
     let tail: NPCBubbleTail
     let nameEdge: HorizontalAlignment
     let steps: NPCFrameSteps?
+    let tailScale: CGFloat
     let onClose: (() -> Void)?
 
     private var showsSteps: Bool { (steps?.count ?? 0) > 1 }
@@ -231,8 +234,9 @@ private struct NPCBubble: ViewModifier {
 
     private var tailAlignment: Alignment {
         switch tail {
-        case .none, .top: .topLeading
+        case .none, .top, .upperLeading: .topLeading
         case .bottom, .leading: .bottomLeading
+        case .bottomMiddle: .bottom
         case .trailing: .bottomTrailing
         }
     }
@@ -240,18 +244,21 @@ private struct NPCBubble: ViewModifier {
     /// Its open foot lies over the panel's rail and hides it.
     @ViewBuilder
     private var tailPiece: some View {
-        let out = LayoutConstants.npcBubbleTailOut
+        let out = LayoutConstants.npcBubbleTailOut * tailScale
         switch tail {
         case .none: EmptyView()
         case .top(let along): tailArt(turned: 0).offset(x: along, y: -out)
         case .bottom(let along): tailArt(turned: 180).offset(x: along, y: out)
+        case .bottomMiddle: tailArt(turned: 180).offset(y: out)
         case .leading(let along): tailArt(turned: -90).offset(x: -out, y: -along)
+        case .upperLeading(let along): tailArt(turned: -90).offset(x: -out, y: along)
         case .trailing(let along): tailArt(turned: 90).offset(x: out, y: -along)
         }
     }
 
     private func tailArt(turned degrees: Double) -> some View {
-        let size = LayoutConstants.npcBubbleTail
+        let size = CGSize(width: LayoutConstants.npcBubbleTail.width * tailScale,
+                          height: LayoutConstants.npcBubbleTail.height * tailScale)
         let isSide = abs(degrees) == 90
         return Image("npc-bubble-tail")
             .resizable()
