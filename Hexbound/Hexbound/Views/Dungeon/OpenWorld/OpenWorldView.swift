@@ -418,14 +418,13 @@ struct OpenWorldView: View {
         return goals.compactMap { goal in
             switch goal.place {
             case .building:
-                return BeaconTarget(id: goal.id, point: WorldMap.gateArch, isBeyond: true, captionWidth: goal.captionWidth)
+                return BeaconTarget(id: goal.id, point: WorldPins.gateMark, captionWidth: goal.captionWidth)
             case .dungeon(let id):
                 guard let foot = (places[id] ?? WorldMap.place(for: id))?.foot else { return nil }
-                return BeaconTarget(id: goal.id, point: CGPoint(x: foot.x, y: foot.y - 70), isBeyond: false,
-                                    captionWidth: goal.captionWidth)
+                return BeaconTarget(id: goal.id, point: WorldPins.dungeonMark(foot), captionWidth: goal.captionWidth)
             case .spot(let name):
                 guard let spot = WorldMap.spots.first(where: { $0.name == name }) else { return nil }
-                return BeaconTarget(id: goal.id, point: spot.point, isBeyond: false, captionWidth: goal.captionWidth)
+                return BeaconTarget(id: goal.id, point: CGPoint(x: spot.point.x, y: spot.point.y - 62), captionWidth: goal.captionWidth)
             case .dragon, .page:
                 return nil
             }
@@ -533,7 +532,9 @@ struct OpenWorldView: View {
         WorldStageView(stage: stage, pins: WorldPins(
             stage: stage,
             pins: pins(vm),
-            quests: Set(goals.filter { !$0.jobs.isEmpty }.map(\.id)),
+            goals: opening == nil ? goals : [],
+            boss: { goal in vm.nextDungeonId.map(LorePlace.dungeon) == goal.place ? nextBoss(vm) : nil },
+            onPickGoal: follow,
             figurine: figurine,
             selectedId: selection?.key,
             onPick: { pick($0, vm: vm) },
