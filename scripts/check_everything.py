@@ -72,6 +72,26 @@ def project_files():
     return (on_disk == in_proj, f'on disk {on_disk}, in the Xcode project {in_proj}')
 
 
+def dev_screens():
+    """Views/Dev exists only in Debug. A line of code left outside `#if DEBUG` there compiles on a
+    test phone and breaks the Archive: 2026-12-31, an extension written after the closing #endif."""
+    loose = []
+    for path in sorted((ROOT / 'Hexbound' / 'Hexbound' / 'Views' / 'Dev').rglob('*.swift')):
+        depth = 0
+        for number, raw in enumerate(path.read_text().splitlines(), 1):
+            line = raw.strip()
+            if line.startswith('#if'):
+                depth += 1
+            elif line.startswith('#endif'):
+                depth -= 1
+            elif depth == 0 and line and not line.startswith(('//', '/*', '*', 'import ', '@preconcurrency import ')):
+                loose.append(f'{path.name}:{number}')
+                break
+    files = len(list((ROOT / 'Hexbound' / 'Hexbound' / 'Views' / 'Dev').rglob('*.swift')))
+    return (not loose, f'{files} files, each wholly inside #if DEBUG' if not loose
+            else 'code outside #if DEBUG: ' + ', '.join(loose[:6]))
+
+
 def xcodebuild(configuration: str) -> list[str]:
     # A folder of its own: Xcode's own build products, and an Archive under way, are left alone.
     derived = Path(tempfile.gettempdir()) / f'skargath-check-{configuration.lower()}'
@@ -87,6 +107,7 @@ CHECKS: list[Check] = [
     # ── The repo agrees with itself ──
     Check('conflicts', 'no merge was left half-done', fn=conflict_markers),
     Check('project-files', 'every Swift and Metal file is in the Xcode project', fn=project_files),
+    Check('dev-screens', 'the developer-only screens stay out of the build that ships', fn=dev_screens),
     Check('schemas', 'backend and admin read the same database schema',
           ['diff', '-q', 'backend/prisma/schema.prisma', 'admin/prisma/schema.prisma']),
     Check('schema-drift', 'every table and column has its migration', [PY, 'scripts/check_schema_drift.py']),
