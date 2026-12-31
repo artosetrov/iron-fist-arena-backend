@@ -301,16 +301,27 @@ struct StaminaRefillQuote: Decodable, Equatable {
 /// one screen's. Nothing is taken before the price has been seen and pressed.
 struct StaminaRefillLayer: View {
     @Environment(AppState.self) private var appState
+    @Environment(GameDataCache.self) private var cache
 
     var body: some View {
         ZStack {
-            if let quote = appState.staminaRefill, let cost = quote.cost {
-                ForgedDialogView(
-                    title: "Refill Stamina?",
-                    medal: .key,
-                    message: message(quote, cost: cost),
-                    actions: actions(quote, cost: cost),
-                    onDismiss: { appState.staminaRefill = nil }
+            if let quote = appState.staminaRefill, let cost = quote.cost, let hero = appState.currentCharacter {
+                StaminaRefillCard(
+                    cost: cost,
+                    nextCost: quote.nextCost,
+                    gems: quote.gems,
+                    stamina: min(hero.currentStamina, hero.maxStamina),
+                    cap: hero.maxStamina,
+                    fightCost: cache.gameConfig?.pvpStaminaCost ?? AppConstants.pvpStaminaCost,
+                    onRefill: {
+                        appState.staminaRefill = nil
+                        Task { await CharacterService(appState: appState).refillStamina(expectedCost: cost) }
+                    },
+                    onShop: {
+                        appState.staminaRefill = nil
+                        appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 1))
+                    },
+                    onCancel: { appState.staminaRefill = nil }
                 )
                 .accessibilityAddTraits(.isModal)
                 .transition(.opacity)
@@ -318,27 +329,172 @@ struct StaminaRefillLayer: View {
         }
         .animation(.easeOut(duration: MotionConstants.overlayFade), value: appState.staminaRefill)
     }
+}
 
-    private func message(_ quote: StaminaRefillQuote, cost: Int) -> String {
-        let bar = "A full bar for \(cost.formatted()) gems.\nYou have \(quote.gems.formatted())."
-        guard let next = quote.nextCost else { return bar + "\nThis is the last refill today." }
-        return bar + "\nThe next one today costs \(next.formatted())."
+/// What is given and what is got, seen and not read (Art, 2026-12-31): the gems,
+/// the forged arrow, the stamina with its plus, and the bar as it will stand.
+/// The stat point's card (`StatPointConfirmCard`) is its model.
+private struct StaminaRefillCard: View {
+    let cost: Int
+    let nextCost: Int?
+    let gems: Int
+    let cap: Int
+    let fightCost: Int
+    let onRefill: () -> Void
+    let onShop: () -> Void
+    let onCancel: () -> Void
+
+    /// As it was when asked: the hero's bar fills while the card still fades.
+    @State private var stamina: Int
+
+    init(cost: Int, nextCost: Int?, gems: Int, stamina: Int, cap: Int, fightCost: Int,
+         onRefill: @escaping () -> Void, onShop: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        self.cost = cost
+        self.nextCost = nextCost
+        self.gems = gems
+        self.cap = cap
+        self.fightCost = fightCost
+        self.onRefill = onRefill
+        self.onShop = onShop
+        self.onCancel = onCancel
+        _stamina = State(initialValue: stamina)
     }
 
-    private func actions(_ quote: StaminaRefillQuote, cost: Int) -> [ForgedDialogAction] {
-        if quote.gems < cost {
-            return [
-                ForgedDialogAction(title: "Get More Gems") {
-                    appState.mainPath.append(AppRoute.currencyPurchase(initialTab: 1))
-                },
-                .cancel("Not Now"),
-            ]
+    private var gain: Int { max(0, cap - stamina) }
+    private var canPay: Bool { gems >= cost }
+    /// Arena fights the full bar pays for, over those the bar pays for now.
+    private var moreFights: Int { cap / max(fightCost, 1) - stamina / max(fightCost, 1) }
+
+    var body: some View {
+        GameModal(accent: DarkFantasyTheme.stamina, dismissOnBackdropTap: false, onDismiss: onCancel) {
+            VStack(spacing: LayoutConstants.spaceMD) {
+                Text("Refill Stamina?")
+                    .font(DarkFantasyTheme.section)
+                    .foregroundStyle(DarkFantasyTheme.goldBright)
+
+                ForgedDivider(railHeight: 7)
+                    .frame(height: 14)
+                    .padding(.horizontal, LayoutConstants.spaceLG)
+
+                trade
+                bar
+
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    if canPay {
+                        row("Gems left", value: gems - cost, color: DarkFantasyTheme.cyan)
+                    } else {
+                        row("Gems you need", value: cost - gems, color: DarkFantasyTheme.textDanger)
+                    }
+                    if let nextCost {
+                        row("Next refill today", value: nextCost, color: DarkFantasyTheme.textPrimary)
+                    } else {
+                        Text("The last refill today")
+                            .font(DarkFantasyTheme.body)
+                            .foregroundStyle(DarkFantasyTheme.textSecondary)
+                    }
+                }
+                .padding(.horizontal, LayoutConstants.spaceXS)
+
+                VStack(spacing: LayoutConstants.spaceSM) {
+                    if canPay {
+                        Button(action: onRefill) {
+                            HStack(spacing: LayoutConstants.spaceSM) {
+                                Text("Refill for")
+                                Image(decorative: "icon-gems")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
+                                Text(cost.formatted())
+                                    .font(DarkFantasyTheme.numeral)
+                            }
+                        }
+                        .buttonStyle(.primary)
+                        .accessibilityLabel("Refill \(gain) stamina for \(cost) gems")
+                    } else {
+                        Button("Get More Gems", action: onShop)
+                            .buttonStyle(.primary)
+                    }
+                    Button("Not Now", action: onCancel)
+                        .buttonStyle(.ghost)
+                }
+                .padding(.top, LayoutConstants.spaceXS)
+            }
         }
-        return [
-            ForgedDialogAction(title: "Refill for \(cost.formatted()) Gems") {
-                Task { await CharacterService(appState: appState).refillStamina(expectedCost: cost) }
-            },
-            .cancel("Not Now"),
-        ]
+    }
+
+    private var trade: some View {
+        HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
+            side("icon-gems", figure: "-\(cost.formatted())", name: "Gems", color: DarkFantasyTheme.cyan)
+
+            // The painted back arrow, turned to point forward
+            Image(decorative: "ui-back-gold")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 34, height: 30)
+                .scaleEffect(x: -1)
+                .frame(height: 60)   // level with the pictures, not with their names
+
+            side("icon-stamina", figure: "+\(gain)", name: "Stamina", color: DarkFantasyTheme.textSuccess)
+        }
+        .padding(.vertical, LayoutConstants.spaceMD)
+        .padding(.horizontal, LayoutConstants.spaceSM)
+        .forgedWell(tint: DarkFantasyTheme.stamina)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(cost) gems for \(gain) stamina")
+    }
+
+    private func side(_ art: String, figure: String, name: String, color: Color) -> some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            Image(decorative: art)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 60, height: 60)
+                .subtleShadow()
+            Text(figure)
+                .font(DarkFantasyTheme.numeralLarge)
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(name)
+                .font(DarkFantasyTheme.itemSlotTab)
+                .foregroundStyle(DarkFantasyTheme.textPrimary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// What is there now is drawn dim, what the refill adds is bright.
+    private var bar: some View {
+        VStack(spacing: LayoutConstants.spaceXS) {
+            ForgedProgressBar(fraction: 1, tint: DarkFantasyTheme.stamina, base: Double(stamina) / Double(max(cap, 1)))
+            HStack {
+                Text("\(stamina) now, \(cap) after")
+                    .foregroundStyle(DarkFantasyTheme.textSecondary)
+                Spacer(minLength: LayoutConstants.spaceSM)
+                Text("+\(moreFights) \(moreFights == 1 ? "fight" : "fights")")
+                    .foregroundStyle(DarkFantasyTheme.textSuccess)
+            }
+            .font(DarkFantasyTheme.body)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ label: String, value: Int, color: Color) -> some View {
+        HStack {
+            Text(label)
+                .font(DarkFantasyTheme.body)
+                .foregroundStyle(DarkFantasyTheme.textSecondary)
+            Spacer()
+            Image(decorative: "icon-gems")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
+            Text(value.formatted())
+                .font(DarkFantasyTheme.numeral)
+                .foregroundStyle(color)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

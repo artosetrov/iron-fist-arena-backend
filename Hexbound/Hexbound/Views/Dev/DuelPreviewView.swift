@@ -278,9 +278,14 @@ struct DuelPreviewView: View {
                     ("refill last", .init(cost: 1_600, nextCost: nil, left: 1, gems: 6_500)),
                     ("refill too few gems", .init(cost: 800, nextCost: 1_600, left: 2, gems: 120)),
                 ]
-                for (name, quote) in quotes {
+                appState.currentCharacter?.maxStamina = 180
+                for (i, (name, quote)) in quotes.enumerated() {
+                    // A new card each time: it keeps the bar it was opened with.
+                    appState.staminaRefill = nil
+                    appState.currentCharacter?.currentStamina = [4, 38, 0][i]
+                    try? await Task.sleep(for: .seconds(2))
                     appState.staminaRefill = quote
-                    try? await Task.sleep(for: .seconds(6))
+                    try? await Task.sleep(for: .seconds(12))
                     await Self.picture(name)
                 }
                 appState.staminaRefill = nil
