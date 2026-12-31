@@ -108,6 +108,7 @@ const ROWS: Row[] = [
   ['stamina', 'stamina.dungeon_normal', 'Обычное подземелье', '', 'очков', 1, 100, 1],
   ['stamina', 'stamina.dungeon_hard', 'Трудное подземелье', '', 'очков', 1, 100, 1],
   ['stamina', 'stamina.free_pvp_per_day', 'Бесплатных боёв в день', '', '', 0, 50, 1],
+  ['stamina', 'gem_costs.stamina_refill_first_ever', 'Самое первое в жизни', 'один раз на аккаунт, 0 = выключено', 'гемов', 0, 1000, 5],
   ['stamina', 'gem_costs.stamina_refill', 'Первое восполнение', '', 'гемов', 1, 1000, 5],
   ['stamina', 'stamina_refill_dr.cost_multipliers/1', 'Второе дороже в', '', '×', 1, 20, 0.1],
   ['stamina', 'stamina_refill_dr.cost_multipliers/2', 'Третье дороже в', '', '×', 1, 20, 0.1],

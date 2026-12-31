@@ -383,6 +383,7 @@ export async function getPassivesConfig() {
 export async function getGemCostsConfig() {
   const configs = await getGameConfigs({
     'gem_costs.stamina_refill': GEM_COSTS.STAMINA_REFILL,
+    'gem_costs.stamina_refill_first_ever': GEM_COSTS.STAMINA_REFILL_FIRST_EVER,
     'gem_costs.extra_pvp_combat': GEM_COSTS.EXTRA_PVP_COMBAT,
     'gem_costs.battle_pass_premium': GEM_COSTS.BATTLE_PASS_PREMIUM,
     'gem_costs.gold_mine_buy_slot': GEM_COSTS.GOLD_MINE_BUY_SLOT,
@@ -390,6 +391,7 @@ export async function getGemCostsConfig() {
   })
   return {
     STAMINA_REFILL: configs['gem_costs.stamina_refill'] as number,
+    STAMINA_REFILL_FIRST_EVER: configs['gem_costs.stamina_refill_first_ever'] as number,
     EXTRA_PVP_COMBAT: configs['gem_costs.extra_pvp_combat'] as number,
     BATTLE_PASS_PREMIUM: configs['gem_costs.battle_pass_premium'] as number,
     GOLD_MINE_BUY_SLOT: configs['gem_costs.gold_mine_buy_slot'] as number,

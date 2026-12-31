@@ -280,7 +280,7 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`, live 
 - **The clock keeps its minutes (2026-12-28).** `last_stamina_update` is the moment the next point counts from, not the moment of the last write: `calculateCurrentStamina` hands it back as `since`, and every route that stores stamina stores it too (guard: `tests/lib/stamina.test.ts`). Before, each fight stored "now", the free ones as well, and burned up to 8 minutes: a hero with a fight every 5 minutes regenerated nothing while he played. Only a full bar starts the clock anew.
 - Free PvP per day: **3** (unchanged). Plus the free rematch of a close loss, once a day (R6.3).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
-- First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
+- First refill in the player's lifetime: **15 gems** (one-time per account, whichever hero; live key `gem_costs.stamina_refill_first_ever`, 0 = off). This is Wave 1's hook. Built 2026-12-31: the refill card names it and the usual price. It counts as the day's first refill, so the next one costs the second's price. "First" is read from the wallet ledger, which starts 2026-12-27. It stays at 15 when the dear prices (R8.2) are on.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
 
 ### R8.2 — What speeds the game up is dear

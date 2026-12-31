@@ -130,6 +130,20 @@ export function staminaRefillQuote(
   };
 }
 
+/**
+ * The account's first refill ever, when it is cheaper than the day's price;
+ * null = no offer. It counts as the day's first: the next one costs the second's.
+ */
+export function firstEverRefillCost(
+  offer: number,
+  dayCost: number | null,
+  refillsToday: number,
+  refilledBefore: boolean,
+): number | null {
+  if (refilledBefore || refillsToday > 0 || dayCost === null) return null;
+  return offer > 0 && offer < dayCost ? offer : null;
+}
+
 // --- Matchmaking (live-tunable via live-config `matchmaking.*`) ---
 export const MATCHMAKING = {
   LEVEL_RANGE: 10,            // ± levels for opponent search
@@ -893,6 +907,7 @@ export const PASSIVES = {
 // See ECONOMY_RULES.md R7.3 (protection), R8 (stamina), R11/R12 (BP), R13 (mine).
 export const GEM_COSTS = {
   STAMINA_REFILL: 50,           // v3: 30 → 50 (1st of day). Diminishing curve via STAMINA_REFILL_DR: 50 / 80 / 140 / 240.
+  STAMINA_REFILL_FIRST_EVER: 15, // The account's first refill ever (ECONOMY_RULES R8; Art, 2026-12-31). 0 = no offer.
   EXTRA_PVP_COMBAT: 50,         // kept for backward compat, prefer STAMINA_REFILL
   BATTLE_PASS_PREMIUM: 600,     // 700 → 600 (Art, 2026-12-28): the $4.99 bundle holds 600 gems and left the hero 9 short of the pass it was bought for.
   GOLD_MINE_BUY_SLOT: 50,
