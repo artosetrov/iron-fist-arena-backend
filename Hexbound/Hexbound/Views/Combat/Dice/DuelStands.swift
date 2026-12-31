@@ -355,16 +355,34 @@ struct DuelStandsView: View {
 
     @Environment(\.displayScale) private var displayScale
 
+    /// Thirty a second at rest: a canvas forgets a picture it has not drawn for two or three frames of
+    /// the display and loads it anew, on the main thread. At twenty-four it did, a dozen faces a drawing.
+    private static let restful = 1.0 / 30
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : 1.0 / 24, paused: paused || !ready)) { timeline in
-            Canvas { ctx, size in
-                for right in [false, true] { stand(right, ctx, size, timeline.date) }
-                fadeEnds(ctx, size)
+        GeometryReader { screen in
+            TimelineView(.animation(minimumInterval: stands.lively ? 1.0 / 60 : Self.restful, paused: paused || !ready)) { timeline in
+                both(screen.size, timeline.date)
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: stands.seats.count) { await stands.prepare(scale: displayScale) }
+    }
+
+    /// Both stands on one canvas, no higher than they are. Not a narrow one for each: on iOS 18 the two
+    /// make each other forget their faces, and load some twenty anew in every drawing.
+    private func both(_ screen: CGSize, _ now: Date) -> some View {
+        let top = (stands.span.lowerBound - 10).rounded(.down)
+        return Canvas { context, _ in
+            var ctx = context
+            ctx.translateBy(x: 0, y: -top)
+            for right in [false, true] { stand(right, ctx, screen, now) }
+            fadeEnds(ctx, screen)
+        }
+        .frame(width: screen.width, height: max(1, stands.span.upperBound - top))
+        .offset(y: top)
+        .frame(width: screen.width, height: screen.height, alignment: .topLeading)
     }
 
     private func stand(_ right: Bool, _ context: GraphicsContext, _ size: CGSize, _ now: Date) {
@@ -383,7 +401,7 @@ struct DuelStandsView: View {
                                        startPoint: CGPoint(x: DuelStands.visible - 2, y: 0),
                                        endPoint: CGPoint(x: DuelStands.visible + 12, y: 0)))
         // The rail runs under the people (Art: "they should be over it, not under it").
-        ctx.draw(Image("stands-rail"), in: CGRect(x: railX, y: top, width: DuelStands.railWidth, height: height))
+        ctx.draw(DuelArt.image("stands-rail"), in: CGRect(x: railX, y: top, width: DuelStands.railWidth, height: height))
 
         var throwing: [Int: Double] = [:]
         for shot in stands.shots {
@@ -474,7 +492,7 @@ struct DuelStandsShots: View {
                     }
                 } symbols: {
                     ForEach(["tomato", "splat", "bone", "cabbage"], id: \.self) { name in
-                        Image("crowd-\(name)").tag(name)
+                        DuelArt.image("crowd-\(name)").tag(name)
                     }
                 }
             }

@@ -70,7 +70,7 @@ struct HeroCryBubble: View {
             let size = stain == .crit ? LayoutConstants.cryStainCrit : LayoutConstants.cryStain
             let isLow = cry.side == .enemy && tail != .bottomMiddle
             let kind = cry.words.joined().unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
-            Image(decorative: DiceStrikeElement.blood.markAsset(kind))
+            DuelArt.image(DiceStrikeElement.blood.markAsset(kind))
                 .resizable()
                 .scaledToFit()
                 .frame(width: size, height: size)

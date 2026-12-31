@@ -26,6 +26,9 @@ struct DiceChoiceModal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The dice have flown in from the table: the signs, the paint and the chalk come out.
     @State private var landed = false
+    /// Which of the lanes' pieces are there already. What is not seen until the dice have landed is built
+    /// while they fly, a piece a frame: all at once with the rest, it held the first frame of their flight.
+    @State private var built = 0
 
     // Explicit init — the `@State private` var would make the memberwise one private.
     init(vm: DiceBattleViewModel) { _vm = Bindable(wrappedValue: vm) }
@@ -36,6 +39,9 @@ struct DiceChoiceModal: View {
     private static let maxWidth: CGFloat = 440
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("choice")
+        #endif
         GeometryReader { geo in
             let bare = geo.size.height - Self.footerHeight - 2 * Self.gap
             // A small phone gives the names' row to the lanes.
@@ -46,9 +52,9 @@ struct DiceChoiceModal: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Self.gap) {
                     if isNamed { names }
-                    ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed)
+                    ChoiceLane(vm: vm, kind: .attack, size: CGSize(width: width, height: lane), landed: landed, built: built)
                         .guideAnchor(GuideAnchorID.battleStrikeLane)
-                    ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed)
+                    ChoiceLane(vm: vm, kind: .guardDie, size: CGSize(width: width, height: lane), landed: landed, built: built - 1)
                         .guideAnchor(GuideAnchorID.battleGuardLane)
                     footer
                 }
@@ -75,6 +81,13 @@ struct DiceChoiceModal: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Choose where you strike and what you guard"))
         .task { await land() }
+        .task {
+            // The upper lane's three pieces, the lower lane's a frame behind them.
+            while built < 4, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(16))
+                built += 1
+            }
+        }
     }
 
     /// Where the die lies on the table now, in the dice layer's own coordinates.
@@ -196,7 +209,7 @@ struct DiceChoiceModal: View {
         let full = vm.playerFocus >= vm.focusMax
         return Button { vm.askPotion() } label: {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Image(decorative: "focus-potion")
+                DuelArt.image("focus-potion")
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -349,6 +362,8 @@ private struct ChoiceLane: View {
     let kind: DiceKind
     let size: CGSize
     let landed: Bool
+    /// Of its signs, its verdicts and its button, in this order.
+    let built: Int
 
     static let minHeight: CGFloat = 164
     /// Shorter than this, the lanes take the names' row too.
@@ -409,7 +424,7 @@ private struct ChoiceLane: View {
     var body: some View {
         VStack(spacing: Self.gap) {
             ZStack {
-                signs
+                if built > 0 { signs }
                 ChoiceBody(
                     size: CGSize(width: inner, height: stage),
                     yours: RoundFighterLook(profile: vm.attackerProfile, isMonster: false),
@@ -425,13 +440,17 @@ private struct ChoiceLane: View {
                     onTap: { vm.choose(kind, face: $0) }
                 )
                 dice
-                action
-                    .position(x: yourX, y: stage - Self.buttonHeight / 2)
-                    .opacity(landed ? 1 : 0)
+                if built > 2 {
+                    action
+                        .position(x: yourX, y: stage - Self.buttonHeight / 2)
+                        .opacity(landed ? 1 : 0)
+                }
             }
             .frame(width: inner, height: stage)
-            verdicts
-                .opacity(landed ? 1 : 0)
+            Group {
+                if built > 1 { verdicts } else { Color.clear.frame(height: Self.plateHeight) }
+            }
+            .opacity(landed ? 1 : 0)
         }
         .padding(Self.pad)
         .frame(width: size.width, height: size.height)
@@ -726,7 +745,7 @@ private struct ChoiceBody: View {
                 // The rune this choice would show, on the cell's outer foot.
                 .overlay(alignment: cell.count == 2 && cell.place == 0 ? .bottomLeading : .bottomTrailing) {
                     if let rune = cell.rune {
-                        Image(decorative: rune)
+                        DuelArt.image(rune)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 20, height: 23)
@@ -768,7 +787,7 @@ private struct ChoiceBody: View {
         ZStack(alignment: .topLeading) {
             ForEach(blows) { blow in
                 if !blow.stopped {
-                    Image(decorative: "dice-zone-slash")
+                    DuelArt.image("dice-zone-slash")
                         .resizable().scaledToFit()
                         .frame(width: (blow.crit ? 68 : 56) * k)
                         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.8), radius: 2, y: 2)
@@ -777,7 +796,7 @@ private struct ChoiceBody: View {
             }
             if let guardZone {
                 let edge = (shieldHolds ? 52 : 36) * k
-                Image(decorative: "duel-shield")
+                DuelArt.image("duel-shield")
                     .resizable().scaledToFit()
                     .frame(width: edge, height: edge)
                     .shadow(color: DarkFantasyTheme.diceSheetGuardGlow.opacity(0.85), radius: 6)
@@ -786,7 +805,7 @@ private struct ChoiceBody: View {
             }
             ForEach(blows) { blow in
                 let edge = (blow.id == 0 ? 46 : 38) * k
-                Image(decorative: "ui-arrow-right")
+                DuelArt.image("ui-arrow-right")
                     .resizable().scaledToFit()
                     .frame(width: edge, height: edge)
                     .scaleEffect(x: way)
@@ -930,7 +949,7 @@ struct FocusCrystal: View {
     let width: CGFloat
 
     var body: some View {
-        Image(lit ? "focus-crystal" : "focus-crystal-empty")
+        DuelArt.image(lit ? "focus-crystal" : "focus-crystal-empty")
             .resizable()
             .scaledToFit()
             .frame(width: width, height: width * 84 / 37)
@@ -1072,7 +1091,7 @@ private struct FallingCrystal: View {
                 sparks(pose.burst)
                 FocusCrystal(lit: true, width: width)
                     .overlay {
-                        Image(decorative: "focus-crystal")
+                        DuelArt.image("focus-crystal")
                             .resizable()
                             .scaledToFit()
                             .brightness(0.7)
@@ -1178,7 +1197,7 @@ private struct MissingCrystal: View {
     @State private var flare = 1.0
 
     var body: some View {
-        Image(decorative: "focus-crystal")
+        DuelArt.image("focus-crystal")
             .resizable()
             .scaledToFit()
             .frame(width: width, height: width * 84 / 37)

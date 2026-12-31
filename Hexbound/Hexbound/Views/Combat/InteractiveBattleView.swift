@@ -503,6 +503,9 @@ struct DuelFighterCard: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("portrait")
+        #endif
         // Compact duel header (combat v3.1 — 2026-05-03 Variant B):
         //   • YOU/ENEMY moved from a dedicated row above the avatar into a
         //     small corner ribbon on the avatar itself (top-leading).

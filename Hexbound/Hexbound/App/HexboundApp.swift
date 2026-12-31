@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if TavernPreviewView.mode != nil { TavernPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
+                    if BattleBenchView.isOn { BattleBenchView() } else if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if TavernPreviewView.mode != nil { TavernPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -190,6 +190,10 @@ struct HexboundApp: App {
             .animation(.easeInOut(duration: 0.3), value: appState.currentScreen)
             .animation(.easeInOut(duration: 0.3), value: appState.isForgingHero)
             .task {
+                #if DEBUG
+                // The bench's server knows nothing but its fights: asked for the session, it would sign the player out.
+                if BattleBenchView.isOn { return }
+                #endif
                 // Crash reporting first, so anything that fails below is
                 // actually reported. No-op when no DSN is configured.
                 ObservabilityService.start()
@@ -294,6 +298,9 @@ struct HexboundApp: App {
                 }
             }
             .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
+                #if DEBUG
+                if BattleBenchView.isOn { return }
+                #endif
                 // First Arena win → now it's worth asking for notifications.
                 if oldWins == 0 && newWins > 0 {
                     Task { await pushService.askAfterFirstWinIfNeeded() }

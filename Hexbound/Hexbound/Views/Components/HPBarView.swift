@@ -165,6 +165,9 @@ struct ForgedHPBar: View {
     private var layoutHeight: CGFloat { (hugsRails ? style.railBox : art.size.height) * scale }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("hp")
+        #endif
         GeometryReader { geo in
             let width = max(geo.size.width / scale, art.capLeading + art.capTrailing + 8)
             ZStack(alignment: .topLeading) {
@@ -423,7 +426,7 @@ private struct HPTexture: View {
     let height: CGFloat
 
     var body: some View {
-        Image(name)
+        DuelArt.image(name)
             .resizable()
             .scaledToFill()
             .frame(width: width, height: height, alignment: .leading)
@@ -461,7 +464,7 @@ private struct HPStrip: View {
         let count = max(1, Int((width / tile).rounded(.up)))
         HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { _ in
-                Image(name)
+                DuelArt.image(name)
                     .resizable()
                     .frame(width: tile, height: height)
             }

@@ -152,7 +152,7 @@ struct DiceForgedRibbon: View {
             .padding(.horizontal, Self.textInset)
             .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
             .background(alignment: .top) {
-                Image("dice-ribbon-iron")
+                DuelArt.image("dice-ribbon-iron")
                     .resizable(capInsets: EdgeInsets(top: 0, leading: Self.capInset, bottom: 0, trailing: Self.capInset),
                                resizingMode: .stretch)
                     .frame(height: Self.paintedHeight)

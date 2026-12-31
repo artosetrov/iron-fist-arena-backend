@@ -71,7 +71,7 @@ final class GameDataCache {
     private(set) var dungeonFinds: [String: [String?]] = [:]
 
     private(set) var dungeonList: [DungeonInfo] = []
-    private var dungeonListFetchedAt: Date?
+    private(set) var dungeonListFetchedAt: Date?
 
     private(set) var goldMineSlots: [GoldMineSlotResponse] = []
     var goldMineMaxSlots: Int = 3

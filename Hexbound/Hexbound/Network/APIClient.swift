@@ -35,6 +35,10 @@ actor APIClient {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = AppConstants.requestTimeout
         config.httpMaximumConnectionsPerHost = 5
+        #if DEBUG
+        // The battle bench fights against recorded answers.
+        if BattleBenchView.isOn { config.protocolClasses = [BenchServer.self] }
+        #endif
         self.session = URLSession(configuration: config)
 
         self.decoder = JSONDecoder()
