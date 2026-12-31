@@ -52,6 +52,8 @@ import SwiftUI
 /// `live`, the same way: a live duel. The call on the hub (a friend's, a challenge, an
 /// answer to mine), the wait at the curtain (called out, and at my own table), the
 /// rival ready before me.
+/// `scrolls`, the same way: a conversation with the fights the two had between the letters, day by day;
+/// then the widest numbers, then a thread of fights alone.
 /// `title-scene`: only the scene, its moments and the plates over it.
 /// Every frame that came late goes to the console as `[gap] <seconds since ENTER> <ms>`.
 /// open = everything can be pressed; broken = both guards broken, then the clock's
@@ -91,6 +93,7 @@ struct DuelPreviewView: View {
     @State private var bookPage: String?
     @State private var bossMarks: Int?
     @State private var purse: (name: String, route: AppRoute)?
+    @State private var letters: (page: Int, model: GuildHallViewModel)?
     @State private var forge: ForgeStop?
     /// A white screen for a moment: `film_frames.py` sets its clock by it.
     @State private var isWhite = false
@@ -142,6 +145,7 @@ struct DuelPreviewView: View {
             if let bossMarks { bossMarksScreen(bossMarks).id(bossMarks) }
             if let bookPage { LoreLibraryView(opening: bookPage).id(bookPage) }
             if let purse { NavigationStack { MainRouterView.destination(for: purse.route) }.id(purse.name) }
+            if let letters { NavigationStack { GuildHallDetailView(isStill: true, vm: letters.model) }.id(letters.page) }
             if let forge {
                 NavigationStack { OnboardingDetailView(vm: Self.forgeModel(forge), sheetUp: forge.sheetUp) }.id(forge.name)
             }
@@ -205,6 +209,14 @@ struct DuelPreviewView: View {
                     bossMarks = page
                     await wait(5)
                     await hold("bosses \(page)")
+                }
+                return stop("end")
+            }
+            if Self.scenes.contains("scrolls") {
+                for page in 0..<3 {
+                    letters = (page, threadModel(page))
+                    await wait(4)
+                    await hold("scrolls \(page)")
                 }
                 return stop("end")
             }
@@ -1391,6 +1403,65 @@ struct DuelPreviewView: View {
                 .padding(.horizontal, LayoutConstants.screenPadding)
             }
         }
+    }
+
+    /// A conversation with Daria: letters and the fights the two had, over four days;
+    /// the widest numbers a fight can carry; fights with not one letter.
+    private func threadModel(_ page: Int) -> GuildHallViewModel {
+        let me = MockData.character.id
+        let her = "o-player"
+        func ago(_ hours: Double) -> String {
+            ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hours * 3600))
+        }
+        func letter(_ id: String, mine: Bool, _ words: String, quick: String? = nil, hours: Double) -> DirectMessageItem {
+            DirectMessageItem(id: id, senderId: mine ? me : her, content: words, isQuick: quick != nil, quickId: quick,
+                              isRead: true, createdAt: ago(hours))
+        }
+        func fight(_ id: String, _ outcome: String, _ kind: String, mine: Bool, rating: Int, gold: Int?, hours: Double) -> ThreadFight {
+            ThreadFight(id: id, outcome: outcome, kind: kind, mine: mine, ratingChange: rating, gold: gold, playedAt: ago(hours))
+        }
+        let model = GuildHallViewModel(characterId: me, appState: appState)
+        model.selectedTab = .scrolls
+        model.activeThreadCharacterId = her
+        model.activeThreadCharacterName = "Daria"
+        model.activeThreadCharacterAvatar = "human_f_knight"
+        model.activeThreadCharacterClass = "warrior"
+        model.threadLoadState = .loaded
+        switch page {
+        case 0:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "accepted", pvp: PvpHeadToHead(totalBattles: 5, wins: 3, losses: 2, draws: 0, lastBattleAt: nil))
+            model.threadFights = [
+                fight("f1", "lost", "ranked", mine: false, rating: -14, gold: nil, hours: 76),
+                fight("f2", "won", "revenge", mine: true, rating: 18, gold: 210, hours: 51),
+                fight("f3", "won", "ranked", mine: true, rating: 16, gold: 185, hours: 3),
+                fight("f4", "lost", "challenge", mine: true, rating: -12, gold: nil, hours: 1),
+                fight("f5", "won", "friendly", mine: false, rating: 0, gold: 0, hours: 0.2),
+            ]
+            model.activeThread = [
+                letter("l1", mine: false, "Good game!", quick: "gg", hours: 50),
+                letter("l2", mine: true, "You fight like a drowned rat.", hours: 27),
+                letter("l3", mine: false, "Rematch?", quick: "rematch", hours: 2),
+            ]
+        case 1:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "none", pvp: PvpHeadToHead(totalBattles: 4, wins: 2, losses: 1, draws: 1, lastBattleAt: nil))
+            model.threadFights = [
+                fight("w1", "won", "ranked", mine: true, rating: 128, gold: 124_800, hours: 30),
+                fight("w2", "lost", "ranked", mine: false, rating: -128, gold: nil, hours: 29),
+                fight("w3", "draw", "challenge", mine: false, rating: 0, gold: nil, hours: 5),
+                fight("w4", "won", "challenge", mine: false, rating: 32, gold: 99_999, hours: 0.5),
+            ]
+            model.activeThread = [letter("l4", mine: true, "Again.", hours: 28)]
+        default:
+            model.relationshipStats = RelationshipStats(
+                friendshipStatus: "none", pvp: PvpHeadToHead(totalBattles: 2, wins: 0, losses: 2, draws: 0, lastBattleAt: nil))
+            model.threadFights = [
+                fight("o1", "lost", "ranked", mine: false, rating: -21, gold: nil, hours: 400 * 24),
+                fight("o2", "lost", "revenge", mine: false, rating: -19, gold: nil, hours: 20),
+            ]
+        }
+        return model
     }
 
     /// Rivals' profiles: a cutout, a wounded one, horns, a bot with no look of his own.

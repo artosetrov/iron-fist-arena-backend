@@ -141,6 +141,8 @@ extension GuildHallDetailView {
     // beside a DUEL plate, their letters on iron, yours on parchment sealed
     // with red wax once delivered, a duel they sent you as a card in the
     // thread, quick replies and the field on smoke plates, send on gold.
+    // The fights the two had lie between the letters, each on its day
+    // (2026-12-31, `GuildHallThreadFights.swift`).
 
     @ViewBuilder
     func threadView(_ vm: GuildHallViewModel) -> some View {
@@ -167,7 +169,7 @@ extension GuildHallDetailView {
                     .fixedSize()
                 }
                 Spacer()
-            } else if vm.activeThread.isEmpty && !vm.isLoadingThreadMessages {
+            } else if vm.activeThread.isEmpty && vm.threadFights.isEmpty && !vm.isLoadingThreadMessages {
                 Spacer()
                 threadEmptyState
                 if let duel = incomingDuel(vm) {
@@ -176,7 +178,7 @@ extension GuildHallDetailView {
                         .padding(.top, LayoutConstants.sectionGap)
                 }
                 Spacer()
-            } else if vm.activeThread.isEmpty && vm.isLoadingThreadMessages {
+            } else if vm.activeThread.isEmpty && vm.threadFights.isEmpty && vm.isLoadingThreadMessages {
                 Spacer()
                 VStack(spacing: LayoutConstants.spaceSM) {
                     HexPulseLoader(.compact)
@@ -187,19 +189,28 @@ extension GuildHallDetailView {
                 }
                 Spacer()
             } else {
+                // Letters (the backend sends them oldest first) and the fights the
+                // two had, in one line of time, a tag before each new day.
+                let entries = threadEntries(vm)
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: LayoutConstants.spaceMS) {
-                            dateDivider("Today")
-
-                            // Backend returns ASC order (oldest→newest) — no reverse needed
-                            ForEach(vm.activeThread) { msg in
-                                messageBubble(msg, vm: vm)
-                                    .id(msg.id)
-                                    .transition(.asymmetric(
-                                        insertion: .move(edge: .bottom).combined(with: .opacity),
-                                        removal: .opacity
-                                    ))
+                            ForEach(entries) { entry in
+                                Group {
+                                    switch entry {
+                                    case .day(let name):
+                                        dateDivider(name)
+                                    case .letter(let msg):
+                                        messageBubble(msg, vm: vm)
+                                    case .fight(let fight):
+                                        fightNote(fight)
+                                    }
+                                }
+                                .id(entry.id)
+                                .transition(.asymmetric(
+                                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                                    removal: .opacity
+                                ))
                             }
 
                             if let duel = incomingDuel(vm) {
@@ -213,9 +224,9 @@ extension GuildHallDetailView {
                         .padding(.bottom, LayoutConstants.spaceSM)
                     }
                     .defaultScrollAnchor(.bottom)
-                    .onChange(of: vm.activeThread.count) { _, _ in
-                        // Auto-scroll to newest message
-                        if let lastId = vm.activeThread.last?.id {
+                    .onChange(of: vm.activeThread.count + vm.threadFights.count) { _, _ in
+                        // Auto-scroll to the newest letter or fight
+                        if let lastId = threadEntries(vm).last?.id {
                             withAnimation(MotionConstants.snappy) {
                                 proxy.scrollTo(lastId, anchor: .bottom)
                             }
@@ -239,6 +250,7 @@ extension GuildHallDetailView {
             contextId: reportedMessage?.id
         )
         .onAppear {
+            guard !isStill else { return }
             // Auto-focus compose field with short delay for keyboard animation
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 isComposeFieldFocused = true
