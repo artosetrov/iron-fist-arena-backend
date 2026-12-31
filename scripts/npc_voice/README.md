@@ -64,7 +64,9 @@ Seed Audio refused such words as violent; `elevenlabs_v4` says them.
 This set: 146 lines, 584 recordings (12 MB), -16 LUFS, peaks under -1 dBFS, 1.3 to 3.8 seconds; 405 credits. 32 of them are
 the very recordings of the trial Art said yes to. The other 552 have 0.17 on the average (Russian 0.18, English 0.15), and the
 speech model gets back 85 % of the letters and more of all but two: «Рёбра в труху!» of both orcs. A line whose words
-themselves are glad ("Scream louder! I like it!") stays near 0.4 however it is said: the model hears words too.
+themselves are glad ("Scream louder! I like it!") stays near 0.4 however it is said: the model hears words too. Where the
+throat drowns the words, half of it is used (`throat`, `much`): six recordings. The gender model hears a woman in about nine
+of ten lines of the women; in two of three Russian lines of the orc woman it hears a man, and in the she-demon nearly always.
 
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
