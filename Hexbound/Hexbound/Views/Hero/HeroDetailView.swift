@@ -116,6 +116,7 @@ struct HeroDetailView: View {
                         onClose: {
                             vm.showItemDetail = false
                             vm.upgradeOutcome = nil
+                            GuideManager.shared.leaveUpgradeLesson()
                         },
                         // BUG-63: pass player level + class so the sheet can
                         // paint the required-level / class-restriction red and
@@ -237,6 +238,7 @@ struct HeroDetailView: View {
             if tab != .dice { GuideManager.shared.leftDiceTab() }
         }
         .task(id: diceVM?.data) { await offerRuneLesson() }
+        .task(id: inventoryVM?.items.count) { await offerAnvilLesson() }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
         .contextualHint(isCovered || isPhotographed || isSpending || GuideManager.shared.isRunning ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
@@ -267,6 +269,28 @@ struct HeroDetailView: View {
             guard !Task.isCancelled else { return }
         }
         GuideManager.shared.offerRuneLesson(heroId: hero, dice: dice)
+    }
+
+    // MARK: - The first upgrade
+
+    /// The smith's lesson on the weapon the hero wears: a heavy purse, or a lost
+    /// fight, and steel nobody has worked on. It opens the weapon's own card.
+    private func offerAnvilLesson() async {
+        guard selectedTab == .equipment, let vm = inventoryVM, !vm.showItemDetail,
+              let hero = appState.currentCharacter else { return }
+        // The screen settles first: the card would open over its own arrival.
+        try? await Task.sleep(for: .seconds(0.6))
+        guard !Task.isCancelled, !isCovered, !vm.showItemDetail else { return }
+        let worn = vm.items.filter { $0.isEquipped == true }
+        let weapon = worn.first { $0.equippedSlot == "weapon" }
+        guard GuideManager.shared.offerUpgradeLesson(
+            heroId: hero.id, weapon: weapon,
+            anyUpgraded: worn.contains { ($0.upgradeLevel ?? 0) > 0 },
+            gold: hero.gold, level: hero.level
+        ), let weapon else { return }
+        vm.upgradeOutcome = nil
+        vm.selectedItem = weapon
+        vm.showItemDetail = true
     }
 
     // MARK: - Contextual Hint

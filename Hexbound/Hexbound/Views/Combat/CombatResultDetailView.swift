@@ -120,6 +120,7 @@ struct CombatResultDetailView: View {
                 // the dice table has had its horn or its knell under the emblem
                 // a moment ago, and the card says nothing over it.
                 if !isWin {
+                    if let hero = appState.currentCharacter?.id { GuideManager.shared.lostAFight(heroId: hero) }
                     if !AudioManager.shared.defeatHasJustSounded {
                         SFXManager.shared.play(.battleDefeat)
                         AudioManager.shared.playSting("defeat-sting.mp3")
@@ -251,6 +252,16 @@ struct CombatResultDetailView: View {
                 style: .primary,
                 action: { rematch() }
             ))
+            if let price = plainWeaponPrice {
+                // Lost with steel nobody has worked on: the smith is the next
+                // thing to try, and the card says what it costs (Art, 2026-12-31).
+                buttons.append(ResultButton(
+                    title: "Upgrade Your Weapon",
+                    caption: "The smith, from \(price.formatted()) gold",
+                    style: .secondary,
+                    action: { toTheSmith() }
+                ))
+            }
             buttons.append(ResultButton(title: "Arena", style: .ghost, action: { backToArena() }))
             buttons.append(ResultButton(title: "Castle", style: .ghost, action: { appState.leaveCombatToHub() }))
         } else if source == "arena" || source == "pvp" || source == "challenge" || (source == "bot" && isWin) {
@@ -772,6 +783,28 @@ struct CombatResultDetailView: View {
             guard appState.mainPath.count <= depth else { return }
             appState.combatData = nil
             appState.combatResult = nil
+        }
+    }
+
+    /// The price of +1 when the hero lost with a weapon that was never upgraded
+    /// and can pay for it; nil otherwise, and once the smith's lesson is learnt.
+    private var plainWeaponPrice: Int? {
+        guard !isWin, let hero = appState.currentCharacter,
+              let weapon = appState.cachedInventory?.first(where: { $0.isEquipped == true && $0.equippedSlot == "weapon" }),
+              GuideManager.shared.upgradeLessonIsDue(
+                heroId: hero.id, weaponLevel: weapon.upgradeLevel ?? 0, gold: hero.gold, level: hero.level
+              ) else { return nil }
+        return Item.upgradeCost(atLevel: 0)
+    }
+
+    /// Out of the fight and onto the hero's screen, where the smith takes over.
+    private func toTheSmith() {
+        appState.combatData = nil
+        appState.combatResult = nil
+        appState.invalidateCache("quests")
+        appState.mainPath = NavigationPath()
+        DispatchQueue.main.asyncAfter(deadline: .now() + MotionConstants.navigationDelay) {
+            appState.mainPath.append(AppRoute.hero)
         }
     }
 
