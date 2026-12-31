@@ -146,6 +146,7 @@ For repo-local smoke verification, `xcodebuild -project Hexbound/Hexbound.xcodep
 - [ ] Create provisioning profile "Hexbound AppStore"
 - [ ] Create app in App Store Connect (see `docs/10_operations/TESTFLIGHT_GUIDE.md` for details)
 - [ ] Run `python3 scripts/check_release_config.py`
+- [ ] Run the **Everything** workflow on the commit that ships (Actions → Everything → Run workflow) and read its summary: it compiles the app as **Release**, which `ci.yml` does not, and runs every other check the repo has (`scripts/check_everything.py --list`)
 - [ ] Run `fastlane build` to verify everything works
 
 ## Common Mistakes
