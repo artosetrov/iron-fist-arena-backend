@@ -606,8 +606,7 @@ final class CardShatterScene {
         let space = ShatterSpace(s)
         let cut = await Task.detached(priority: .userInitiated) { CardCut(s, in: space) }.value
         guard !cut.pieces.isEmpty, !Task.isCancelled,
-              let texture = try? TextureResource.generate(from: cut.face, options: .init(semantic: .color)) else { return false }
-        await Self.nextFrame()
+              let texture = await TextureResource.made(from: cut.face, .color) else { return false }
 
         camera.camera.fieldOfViewInDegrees = 30
         cameraHome = [0, 0, ShatterSpace.distance]

@@ -48,12 +48,15 @@ enum DiceBoardScars {
             var done: [UnlitMaterial] = []
             for seed in seeds {
                 let painted = await Task.detached(priority: .userInitiated) { pictures(kind, seed: seed) }.value
-                if let painted, let material = unlit(painted) { done.append(material) }
+                if let painted, let material = await unlit(made: painted) { done.append(material) }
                 try? await Task.sleep(for: .milliseconds(16))
             }
             if cache[kind] == nil { cache[kind] = done }
         }
-        _ = emberSteps
+        if embers == nil, let painted = await Task.detached(priority: .userInitiated, operation: { emberRing() }).value,
+           let ring = await unlit(made: painted), embers == nil {
+            embers = steps(of: ring)
+        }
     }
 
     private static let seeds: [UInt32] = [11, 23, 37].map { UInt32($0) &* 2_654_435_761 }
@@ -70,18 +73,28 @@ enum DiceBoardScars {
 
     /// The hot rim of a fresh burn as it cools: the same ring at falling opacity.
     /// The scene steps through them (OpacityComponent needs iOS 18; we ship 17).
-    static let emberSteps: [UnlitMaterial] = {
-        guard var ring = emberMaterial else { return [] }
+    /// Painted on the spot if `prewarm` hasn't come to it yet.
+    static var emberSteps: [UnlitMaterial] {
+        if let embers { return embers }
+        let made = emberRing().flatMap { unlit($0) }.map { steps(of: $0) } ?? []
+        embers = made
+        return made
+    }
+
+    private static var embers: [UnlitMaterial]?
+
+    private static func steps(of ring: UnlitMaterial) -> [UnlitMaterial] {
+        var ring = ring
         return [1, 0.82, 0.64, 0.47, 0.32, 0.19, 0.08].map { (scale: Float) -> UnlitMaterial in
             if case .transparent(let opacity) = ring.blending {
                 ring.blending = .transparent(opacity: .init(scale: scale, texture: opacity.texture))
             }
             return ring
         }
-    }()
+    }
 
     /// The hot rim of a fresh burn: an orange ring.
-    private static let emberMaterial: UnlitMaterial? = {
+    private nonisolated static func emberRing() -> Pictures? {
         let size = CGSize(width: 128, height: 128)
         let image = renderer(size, opaque: false).image { ctx in
             let g = ctx.cgContext
@@ -93,8 +106,8 @@ enum DiceBoardScars {
                 (1.0, UIColor(red: 0.6, green: 0.1, blue: 0, alpha: 0)),
             ])
         }
-        return pictures(image.cgImage).flatMap { unlit($0) }
-    }()
+        return pictures(image.cgImage)
+    }
 
     private struct Seeded {
         var state: UInt32
@@ -263,12 +276,23 @@ enum DiceBoardScars {
 
     /// Unlit, see-through by the picture's own alpha (no threshold: the edge stays soft).
     private static func unlit(_ pictures: Pictures) -> UnlitMaterial? {
-        guard let colorTex = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
-              let maskTex = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
+        guard let color = try? TextureResource.generate(from: pictures.color, options: .init(semantic: .color)),
+              let mask = try? TextureResource.generate(from: pictures.mask, options: .init(semantic: .raw))
         else { return nil }
+        return unlit(color: color, mask: mask)
+    }
+
+    /// The same without the main thread.
+    private static func unlit(made pictures: Pictures) async -> UnlitMaterial? {
+        guard let color = await TextureResource.made(from: pictures.color, .color),
+              let mask = await TextureResource.made(from: pictures.mask, .raw) else { return nil }
+        return unlit(color: color, mask: mask)
+    }
+
+    private static func unlit(color: TextureResource, mask: TextureResource) -> UnlitMaterial {
         var material = UnlitMaterial()
-        material.color = .init(tint: .white, texture: .init(colorTex))
-        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(maskTex)))
+        material.color = .init(tint: .white, texture: .init(color))
+        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
         return material
     }
 
@@ -298,9 +322,15 @@ enum DiceBoardScars {
     /// A tooth: a stubby rounded block.
     static let toothMesh = MeshResource.generateBox(size: [0.55, 0.85, 0.5], cornerRadius: 0.2)
 
-    static let woodMaterials: [PhysicallyBasedMaterial] = [
-        (0.56, 0.4, 0.24), (0.43, 0.29, 0.16), (0.31, 0.2, 0.11), (0.62, 0.47, 0.3),
-    ].map { pbr(red: $0.0, green: $0.1, blue: $0.2, roughness: 0.85) }
+    static let woodMaterials: [PhysicallyBasedMaterial] = {
+        // Roughness and metal are dear to set: once for all four.
+        let wood = pbr(red: 0.56, green: 0.4, blue: 0.24, roughness: 0.85)
+        return [wood] + [(0.43, 0.29, 0.16), (0.31, 0.2, 0.11), (0.62, 0.47, 0.3)].map { red, green, blue in
+            var other = wood
+            other.baseColor = .init(tint: UIColor(red: red, green: green, blue: blue, alpha: 1))
+            return other
+        }
+    }()
 
     static let toothMaterials: [PhysicallyBasedMaterial] = [
         pbr(red: 0.88, green: 0.84, blue: 0.72, roughness: 0.38),

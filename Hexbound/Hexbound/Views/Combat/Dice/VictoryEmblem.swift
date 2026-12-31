@@ -43,15 +43,14 @@ struct DuelTally: Equatable {
 /// cut into strips, so that it can sway without a clip per strip per frame.
 struct VictoryEmblemArt: @unchecked Sendable {
     let trophy, sword, rememberer, banner, skull: CGImage
-    /// The cheering townsfolk, by their place in `VictoryCrowd.seats`.
-    let people: PictureSheet?
+    /// The cheering townsfolk, one picture a place in `VictoryCrowd.seats`.
+    let people: [CGImage]
+    /// The pole with its rings, then the cloth under it.
+    let pole: CGImage
+    let cloth: [CGImage]
     /// Left, right, middle: the order they are drawn in.
-    let pennants: [CGImage]
+    let pennants: [[CGImage]]
     let crows: [CGImage]
-    /// The banner's pole with its rings, then the cloth under it, and a whole pennant: the strips they
-    /// wave in, as parts of the picture. (One picture a strip was sixty-four of them, see `PictureSheet`.)
-    let pole: CGRect
-    let cloth: [CGRect], pennant: [[CGRect]]
     /// Attack and guard, each: head, chest, legs.
     let dice: [[CGImage]]
     /// The beaten rival in his open coffin; nil = nobody is carried.
@@ -78,16 +77,15 @@ struct VictoryEmblemArt: @unchecked Sendable {
         guard let trophy = bitmap("victory-trophy"), let sword = bitmap("victory-sword"),
               let rememberer = bitmap("victory-rememberer"), let banner = bitmap("victory-banner"), let left = bitmap("victory-pennant-left"),
               let right = bitmap("victory-pennant-right"), let middle = bitmap("victory-pennant-middle"),
-              let skull = bitmap("victory-skull")
+              let skull = bitmap("victory-skull"),
+              let pole = slice(banner, from: 0, to: clothTop)
         else { return nil }
-        let pennants = [left, right, middle]
         return VictoryEmblemArt(
             trophy: trophy, sword: sword, rememberer: rememberer, banner: banner, skull: skull,
             people: VictoryCrowd.cut(),
-            pennants: pennants,
+            pole: pole, cloth: strips(banner, from: clothTop, count: 16),
+            pennants: [left, right, middle].map { strips($0, from: 0, count: 16) },
             crows: (1...4).compactMap { bitmap("arrival-crow-\($0)") },
-            pole: part(banner, from: 0, to: clothTop), cloth: strips(banner, from: clothTop, count: 16),
-            pennant: pennants.map { strips($0, from: 0, count: 16) },
             dice: dice,
             coffin: beaten.flatMap(VictoryToss.coffin)
         )
@@ -98,21 +96,19 @@ struct VictoryEmblemArt: @unchecked Sendable {
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
         format.preferredRange = .standard
-        let bitmap = UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }
-        return (bitmap.preparingForDisplay() ?? bitmap).cgImage
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }.cgImage
     }
 
-    /// Whole rows of the picture, in shares of it.
-    private nonisolated static func part(_ image: CGImage, from: CGFloat, to: CGFloat) -> CGRect {
-        let h = CGFloat(max(1, image.height))
+    private nonisolated static func slice(_ image: CGImage, from: CGFloat, to: CGFloat) -> CGImage? {
+        let h = CGFloat(image.height)
         let top = (from * h).rounded(), bottom = (to * h).rounded()
-        return CGRect(x: 0, y: top / h, width: 1, height: (bottom - top) / h)
+        return image.cropping(to: CGRect(x: 0, y: top, width: CGFloat(image.width), height: bottom - top))
     }
 
-    private nonisolated static func strips(_ image: CGImage, from: CGFloat, count: Int) -> [CGRect] {
-        (0..<count).map { i in
-            part(image, from: from + (1 - from) * CGFloat(i) / CGFloat(count),
-                 to: from + (1 - from) * CGFloat(i + 1) / CGFloat(count))
+    private nonisolated static func strips(_ image: CGImage, from: CGFloat, count: Int) -> [CGImage] {
+        (0..<count).compactMap { i in
+            slice(image, from: from + (1 - from) * CGFloat(i) / CGFloat(count),
+                  to: from + (1 - from) * CGFloat(i + 1) / CGFloat(count))
         }
     }
 }
@@ -154,18 +150,23 @@ private enum VictoryCrowd {
     }()
 
     /// Dark is painted into the pictures: a filter per head per frame is dear.
-    static func cut() -> PictureSheet? {
+    static func cut() -> [CGImage] {
         let size = DuelStands.cell
         let night = UIColor(DarkFantasyTheme.bgAbyss)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        format.preferredRange = .standard
         var atlases: [CharacterOrigin: UIImage] = [:]
         for race in races { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
         let roar = CGFloat(DuelStands.Mood.roar.rawValue)
-        return PictureSheet(count: seats.count, cell: size, scale: 3) { index, place, ctx in
-            let seat = seats[index]
-            atlases[seat.race]?.draw(at: CGPoint(x: place.minX - CGFloat(seat.column) * size.width, y: place.minY - roar * size.height))
-            ctx.setBlendMode(.sourceAtop)
-            ctx.setFillColor(night.withAlphaComponent(rows[seat.row].dark).cgColor)
-            ctx.fill(place)
+        return seats.compactMap { seat in
+            UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                atlases[seat.race]?.draw(at: CGPoint(x: -CGFloat(seat.column) * size.width, y: -roar * size.height))
+                ctx.cgContext.setBlendMode(.sourceAtop)
+                ctx.cgContext.setFillColor(night.withAlphaComponent(rows[seat.row].dark).cgColor)
+                ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+            }.cgImage
         }
     }
 }
@@ -363,10 +364,6 @@ struct VictoryEmblem: View {
 
     private func aspect(_ image: CGImage) -> CGFloat { CGFloat(image.height) / CGFloat(max(image.width, 1)) }
 
-    private func draw(_ part: CGRect, of image: CGImage, _ ctx: GraphicsContext, in rect: CGRect) {
-        ctx.draw(part, of: picture(image), size: CGSize(width: image.width, height: image.height), in: rect)
-    }
-
     // MARK: Back to front
 
     private func paint(_ art: VictoryEmblemArt, _ base: GraphicsContext, _ size: CGSize, _ t: Double) {
@@ -536,11 +533,11 @@ struct VictoryEmblem: View {
             guard k > 0 else { continue }
             let w = f.u * place.w, h = f.h * place.h * CGFloat(max(0.03, Self.back(k)))
             let x = f.mid + f.u * place.x
-            let step = h / CGFloat(max(art.pennant[i].count, 1))
-            for (j, strip) in art.pennant[i].enumerated() {
-                let v = Double(j) / Double(art.pennant[i].count)
+            let step = h / CGFloat(max(art.pennants[i].count, 1))
+            for (j, strip) in art.pennants[i].enumerated() {
+                let v = Double(j) / Double(art.pennants[i].count)
                 let drift = CGFloat(sin(t * 1.6 - v * 3 + Double(i) * 1.4) * 0.022 * v * sway) * w
-                draw(strip, of: art.pennants[i], ctx, in: CGRect(x: x - w / 2 + drift, y: top + step * CGFloat(j), width: w, height: step + 0.7))
+                ctx.draw(picture(strip), in: CGRect(x: x - w / 2 + drift, y: top + step * CGFloat(j), width: w, height: step + 0.7))
             }
             // The banner over it keeps its upper half in the dark.
             let dark = CGRect(x: x - w * 0.47, y: top, width: w * 0.94, height: h * 0.6)
@@ -570,9 +567,9 @@ struct VictoryEmblem: View {
         for (j, strip) in art.cloth.enumerated() {
             let v = Double(j) / Double(art.cloth.count)
             let drift = CGFloat(sin(t * 1.8 - v * 4) * 0.006 * v * sway) * h
-            draw(strip, of: art.banner, c, in: CGRect(x: -w / 2 + drift, y: clothY + step * CGFloat(j), width: w, height: step + 0.7))
+            c.draw(picture(strip), in: CGRect(x: -w / 2 + drift, y: clothY + step * CGFloat(j), width: w, height: step + 0.7))
         }
-        draw(art.pole, of: art.banner, c, in: CGRect(x: -w / 2, y: -poleY, width: w, height: h * VictoryEmblemArt.clothTop + 0.6))
+        c.draw(picture(art.pole), in: CGRect(x: -w / 2, y: -poleY, width: w, height: h * VictoryEmblemArt.clothTop + 0.6))
 
         // A light runs over the word now and then.
         let run = (d - 0.7).truncatingRemainder(dividingBy: 4.2) / 0.7
@@ -599,13 +596,13 @@ struct VictoryEmblem: View {
         ctx.fill(Path(dark), with: .linearGradient(
             Gradient(colors: [DarkFantasyTheme.bgAbyss.opacity(0), DarkFantasyTheme.bgAbyss.opacity(0.85 * came)]),
             startPoint: CGPoint(x: 0, y: dark.minY), endPoint: CGPoint(x: 0, y: f.h * 0.9)))
-        guard let faces = art.people else { return }
+        guard art.people.count == VictoryCrowd.seats.count else { return }
         // By the height: on a short phone their fists must stay under the numbers.
         let unit = max(f.w / 480, f.h / 852)
         let carries = art.coffin != nil && !still
         let calm = carries ? VictoryToss.calm(t) : 1, heave = carries ? VictoryToss.heave(t) : 0
         var isCarried = false
-        for (index, seat) in VictoryCrowd.seats.enumerated() {
+        for (seat, face) in zip(VictoryCrowd.seats, art.people) {
             let row = VictoryCrowd.rows[seat.row]
             // Over the back rows, behind the front one and its fists.
             if carries, seat.row == 2, !isCarried {
@@ -623,7 +620,7 @@ struct VictoryEmblem: View {
             c.translateBy(x: f.w * seat.x, y: f.h - row.lift * unit + CGFloat(1 - Self.back(up)) * h * 1.3 - hop)
             c.rotate(by: .radians(sin(beat * 0.5) * 0.075 * wild * calm))
             if seat.flipped { c.scaleBy(x: -1, y: 1) }
-            c.draw(index, of: faces, in: CGRect(x: -w / 2, y: -h, width: w, height: h))
+            c.draw(picture(face), in: CGRect(x: -w / 2, y: -h, width: w, height: h))
         }
     }
 

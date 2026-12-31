@@ -18,7 +18,7 @@ import SwiftUI
 ///     BATTLE_BENCH_STOPS=2,100      after these fights it stands still until the file named by
 ///     BATTLE_BENCH_ACK=/…/ack       holds the fight's number: `leaks` and `heap` look at it meanwhile
 ///     BATTLE_BENCH_CENSUS=1         counts the layers four times a second (`LayerCensus`)
-///     BATTLE_BENCH_STALLS=1         asks who holds the main thread when a frame is late (`StallWatch`).
+///     BATTLE_BENCH_STALLS=1         asks who works on the main thread in its longest frames (`StallWatch`).
 ///                                   Neither of the two in a run whose times are compared
 ///
 /// The player it plays throws after a beat, spends his Focus as the record says and presses FIGHT.
@@ -175,7 +175,7 @@ struct BattleBenchView: View {
             "heat": ProcessInfo.processInfo.thermalState.rawValue, "bodies": BodyCount.take(),
             "stayed": Dictionary(grouping: left, by: \.name).mapValues(\.count), "sounds": SoundMeter.take().summary,
         ])
-        for stall in meter.takeStalls(25) { Self.say(stall) }
+        for stall in meter.takeStalls(40) { Self.say(stall) }
         return nil
     }
 
@@ -366,7 +366,7 @@ final class BattleMeter: NSObject {
     private var ticks = 0
     private var watch: StallWatch?
     private var waker: CFRunLoopObserver?
-    private var stalls: [(part: String, gap: Double, looks: [[UInt]])] = []
+    private var stalls: [(part: String, gap: Double, work: Double, looks: [[UInt]])] = []
 
     func start() {
         let link = CADisplayLink(target: self, selector: #selector(tick))
@@ -395,20 +395,24 @@ final class BattleMeter: NSObject {
         for observer in [observer, waker].compactMap({ $0 }) { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
     }
 
-    /// The latest frames of this fight, and what was on the main thread while they were awaited.
+    /// The frames of this fight that cost the main thread the most, and what it was seen doing in them.
     func takeStalls(_ most: Int) -> [[String: Any]] {
         defer { stalls = [] }
-        var names: [UInt: String] = [:]
-        return stalls.sorted { $0.gap > $1.gap }.prefix(most).map { stall in
-            ["late": stall.gap.rounded(), "part": stall.part,
-             "stacks": stall.looks.map { look in
-                 look.enumerated().map { place, address in
-                     if let known = names[address] { return known }
-                     let name = StallWatch.name(of: address, isReturn: place > 0)
-                     names[address] = name
-                     return name
-                 }
-             }]
+        var known: [UInt: String] = [:]
+        return stalls.sorted { $0.work > $1.work }.prefix(most).map { stall in
+            // Each name once, the stacks by its number.
+            var names: [String] = [], numbers: [String: Int] = [:]
+            let stacks = stall.looks.map { look in
+                look.enumerated().map { place, address -> Int in
+                    let name = known[address] ?? StallWatch.name(of: address, isReturn: place > 0)
+                    known[address] = name
+                    if let number = numbers[name] { return number }
+                    numbers[name] = names.count
+                    names.append(name)
+                    return names.count - 1
+                }
+            }
+            return ["late": stall.gap.rounded(), "work": stall.work.rounded(), "part": stall.part, "names": names, "stacks": stacks]
         }
     }
 
@@ -455,8 +459,9 @@ final class BattleMeter: NSObject {
             // Every frame is asked for anew, also when the run loop has had no rest since the last one.
             if let watch, watch.busySince.pointee > 0 { watch.busySince.pointee = now }
         }
-        if let watch, lastStamp > 0, link.timestamp - lastStamp > 0.025, stalls.count < 400 {
-            stalls.append((part.rawValue, (link.timestamp - lastStamp) * 1000, watch.looks(from: lastTick, to: now, most: 6)))
+        // A frame's worth of work and more, whether or not the frame came late.
+        if let watch, lastStamp > 0, main - lastMain > 16, stalls.count < 400 {
+            stalls.append((part.rawValue, (link.timestamp - lastStamp) * 1000, main - lastMain, watch.looks(from: lastTick, to: now, most: 40)))
         }
         ticks += 1
         if ticks % 30 == 0 { peak = max(peak, Self.footprint()) }
@@ -493,7 +498,7 @@ final class BattleMeter: NSObject {
 final class StallWatch: @unchecked Sendable {
     static let isOn = ProcessInfo.processInfo.environment["BATTLE_BENCH_STALLS"] != nil
 
-    private struct Look { var time = 0.0; var depth = 0 }
+    private struct Look { var time = 0.0; var depth = 0; var isAtWork = false }
     private static let deep = 96, room = 4096
 
     /// Since when the run loop has had no rest; 0 while it waits. The main thread writes it.
@@ -515,8 +520,9 @@ final class StallWatch: @unchecked Sendable {
                 let since = busySince.pointee, now = CACurrentMediaTime()
                 guard since > 0, now - since > 0.006 else { continue }
                 let slot = next % Self.room
+                let works = isAtWork()
                 let depth = look(into: frames + slot * Self.deep)
-                taken[slot] = Look(time: now, depth: depth)
+                taken[slot] = Look(time: now, depth: depth, isAtWork: works)
                 next += 1
             }
         }
@@ -525,6 +531,18 @@ final class StallWatch: @unchecked Sendable {
     }
 
     func stop() { isWatching = false }
+
+    /// Or it waits for somebody: on a simulator mostly for the GPU, which a phone does not make it wait for.
+    private func isAtWork() -> Bool {
+        var info = thread_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<integer_t>.size)
+        let answer = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                thread_info(main, thread_flavor_t(THREAD_BASIC_INFO), $0, &count)
+            }
+        }
+        return answer == KERN_SUCCESS && info.run_state == TH_STATE_RUNNING
+    }
 
     /// The main thread stands still meanwhile, perhaps in the middle of `malloc`: nothing here may allocate.
     private func look(into stack: UnsafeMutablePointer<UInt>) -> Int {
@@ -558,10 +576,11 @@ final class StallWatch: @unchecked Sendable {
         return depth
     }
 
-    /// Some of the stacks seen between two moments, evenly spread.
+    /// Some of the stacks it was seen at work with between two moments, evenly spread.
     func looks(from: Double, to: Double, most: Int) -> [[UInt]] {
         let last = next
-        let seen = (max(0, last - Self.room + 8)..<last).map { $0 % Self.room }.filter { taken[$0].time >= from && taken[$0].time <= to && taken[$0].depth > 0 }
+        let seen = (max(0, last - Self.room + 8)..<last).map { $0 % Self.room }
+            .filter { taken[$0].time >= from && taken[$0].time <= to && taken[$0].depth > 0 && taken[$0].isAtWork }
         guard !seen.isEmpty else { return [] }
         let step = max(1, seen.count / most)
         return stride(from: 0, to: seen.count, by: step).prefix(most).map { i in

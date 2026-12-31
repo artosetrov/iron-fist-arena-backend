@@ -11,6 +11,7 @@ usage: battle_bench.py <app> <fights.json> <folder for the results> <name of thi
        BENCH_XCTRACE=1            Instruments' Time Profiler on the first fight, if this Mac lets it
        BENCH_CENSUS=1             counts the layers that are drawn aside, for the GPU's share of the work
        BENCH_STALLS=1             asks who held the main thread at every late frame: `<name>-late.jsonl`
+       BENCH_FILM=1               films the run, for `battle_bench_film.py`: the look is compared by eye
        BENCH_SECONDS=1800         the longest the whole run may take
 
 Every line of the app goes to `<name>.txt`, its `[bench]` lines to `<name>.jsonl`.
@@ -19,6 +20,7 @@ import json
 import os
 import plistlib
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -90,6 +92,17 @@ wishes = {"BATTLE_BENCH": COUNT, "BATTLE_BENCH_FIGHTS": str(FIGHTS), "BATTLE_BEN
           **{f"BATTLE_BENCH_{w}": "1" for w in ("CENSUS", "STALLS") if os.environ.get(f"BENCH_{w}")}}
 
 
+def film() -> subprocess.Popen:
+    """The camera, once it runs. When it began to, and what the app said when: `<name>-film.json`."""
+    camera = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", str(OUT / f"{NAME}.mp4")],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    for line in camera.stdout:
+        if "Recording started" in line:
+            break
+    marks.append(["film", time.time()])
+    return camera
+
+
 def launch() -> subprocess.Popen:
     """The app in the phone, and what it says. A fresh runner's phone may go down again by itself: then all over."""
     global udid
@@ -101,6 +114,8 @@ def launch() -> subprocess.Popen:
         run("xcrun", "simctl", "launch", udid, bundle, check=False)
         time.sleep(15)
         run("xcrun", "simctl", "terminate", udid, bundle, check=False)
+        if os.environ.get("BENCH_FILM") and not cameras:
+            cameras.append(film())
         app = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", udid, bundle],
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1,
                                env={**os.environ, **{f"SIMCTL_CHILD_{name}": value for name, value in wishes.items()}})
@@ -111,6 +126,8 @@ def launch() -> subprocess.Popen:
     sys.exit("the app does not start")
 
 
+marks: list[list] = []
+cameras: list[subprocess.Popen] = []
 console = launch()
 
 
@@ -147,6 +164,7 @@ with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as 
         log.flush()
         kept.write(json.dumps(said) + "\n")
         kept.flush()
+        marks.append([said.get("fight", next(iter(said))), time.time(), said.get("end", 0)])
         if "fight" in said:
             fights = said["fight"]
             clash = said.get("parts", {}).get("clash", {})
@@ -172,6 +190,10 @@ with open(OUT / f"{NAME}.txt", "w") as log, open(OUT / f"{NAME}.jsonl", "w") as 
             done = "end" in said
             break
 end.cancel()
+for camera in cameras:
+    camera.send_signal(signal.SIGINT)
+    camera.wait(timeout=120)
+    (OUT / f"{NAME}-film.json").write_text(json.dumps(marks))
 for tool in listening:
     try:
         tool.wait(timeout=240)

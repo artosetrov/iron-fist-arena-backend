@@ -6,8 +6,9 @@ name: Battle bench
 # A simulator says nothing about a phone's GPU, heat or battery; the same bench runs on a
 # phone from Xcode (docs/10_operations/PERFORMANCE.md).
 #
-# A push plays the heavy fights and listens to the main thread; `[soak]` in the commit's
-# message adds a hundred fights in a row.
+# A push plays the heavy fights and listens to the main thread. `[bench: film wide soak]` in the
+# commit's message asks for these instead: a film of two fights before and after (is the look the
+# same?), other phones and a slow network, a hundred fights in a row.
 on:
   workflow_dispatch:
     inputs:
@@ -17,9 +18,9 @@ on:
       fights:
         description: heavy fights a run
         default: '3'
-      soak:
-        description: short fights in a row (empty = none)
-        default: '100'
+      what:
+        description: heavy, listen, film, wide, soak
+        default: heavy listen film wide soak
   push:
     branches: ['perf/battle-*']
     paths:
@@ -43,12 +44,17 @@ jobs:
       after: ${{ steps.plan.outputs.after }}
       before: ${{ steps.plan.outputs.before }}
       missing: ${{ steps.plan.outputs.missing }}
+      what: ${{ steps.plan.outputs.what }}
     steps:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
           AGAINST: ${{ inputs.against || 'perf/battle-base' }}
+          WHAT: ${{ inputs.what }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          what=${WHAT:-$(sed -n 's/.*\[bench: *\([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)}
+          echo "what=[$(printf '"%s",' ${what:-heavy listen} | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
           R="repos/$GITHUB_REPOSITORY"
           # An app goes by what it is built from: a change in the scripts alone needs no new one.
           key() {
@@ -120,14 +126,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [heavy, listen, soak]
-        go:
-          - ${{ github.event_name == 'workflow_dispatch' && inputs.soak || contains(github.event.head_commit.message, '[soak]') && '100' || '' }}
-        exclude:
-          - go: ''
-            what: soak
-    env:
-      SOAK: ${{ matrix.go }}
+        what: ${{ fromJSON(needs.plan.outputs.what) }}
     steps:
       - uses: actions/checkout@v5
 
@@ -186,11 +185,39 @@ jobs:
           cat bench/*-xctrace.txt || true
           python3 battle_bench_report.py bench/*-counted.jsonl
 
+      - name: The same two fights on film, before and after
+        if: matrix.what == 'film'
+        env:
+          BENCH_FILM: 1
+          BENCH_FIGHTS: 2
+          # The second is against a boss.
+          BENCH_FROM: 4
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m pip install --quiet --break-system-packages opencv-python-headless
+          for state in $(ls -r apps); do
+            python3 battle_bench.py "apps/$state/Hexbound.app" heavy.json bench "$state-filmed" || true
+          done
+          python3 battle_bench_film.py bench before-filmed after-filmed
+
+      - name: Other phones, and a slow network
+        if: matrix.what == 'wide'
+        env:
+          BENCH_FIGHTS: 2
+        run: |
+          cd "$RUNNER_TEMP"
+          fight() { python3 battle_bench.py apps/after/Hexbound.app heavy.json bench "$1" || true; }
+          BENCH_MODEL="iPhone SE (3rd generation)" fight after-small
+          BENCH_MODEL="iPhone 11" fight after-old
+          BENCH_MODEL="iPhone 17 Pro Max" fight after-large
+          BENCH_NET=1500 fight after-slow-network
+          python3 battle_bench_report.py bench/after-*.jsonl
+
       - name: A hundred fights in a row
         if: matrix.what == 'soak'
         env:
-          BENCH_FIGHTS: ${{ matrix.go }}
-          BENCH_STOPS: 2,${{ matrix.go }}
+          BENCH_FIGHTS: 100
+          BENCH_STOPS: 2,50,100
           BENCH_SECONDS: 12000
         run: |
           cd "$RUNNER_TEMP"
@@ -203,7 +230,7 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP/bench" && ls -la
-          tar czf ../bench.tgz --exclude '*.trace' . && base64 -i ../bench.tgz | fold -w 4000 | sed 's/^/BENCHLOG /'
+          tar czf ../bench.tgz --exclude '*.trace' --exclude '*.mp4' . && base64 -i ../bench.tgz | fold -w 4000 | sed 's/^/BENCHLOG /'
 
       - uses: actions/upload-artifact@v4
         if: always()

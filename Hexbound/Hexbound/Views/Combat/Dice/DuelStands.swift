@@ -98,8 +98,8 @@ final class DuelStands {
     private(set) var lean: (on: Bool, at: Date) = (false, .distantPast)
     /// Something quick is going on: the clock runs at full speed.
     private(set) var lively = false
-    /// Everybody's face, one sheet a mood, ready to draw.
-    private(set) var faces: [PictureSheet] = []
+    /// Three faces a seat, ready to draw (`face`).
+    private(set) var faces: [UIImage] = []
 
     @ObservationIgnored private var livelyUntil = Date.distantPast
 
@@ -146,21 +146,30 @@ final class DuelStands {
         if list.count == seats.count { faces = ready }
     }
 
-    private nonisolated static func cut(_ seats: [StandSeat], scale: CGFloat) -> [PictureSheet] {
+    private nonisolated static func cut(_ seats: [StandSeat], scale: CGFloat) -> [UIImage] {
+        let size = cell
         let night = UIColor(DarkFantasyTheme.bgAbyss).withAlphaComponent(0.4).cgColor
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = min(3, scale)
+        format.opaque = false
         var atlases: [CharacterOrigin: UIImage] = [:]
         for race in CharacterOrigin.allCases { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
-        return (0..<3).compactMap { mood in
-            PictureSheet(count: seats.count, cell: cell, scale: min(3, scale)) { index, place, ctx in
-                let seat = seats[index]
-                atlases[seat.race]?.draw(at: CGPoint(x: place.minX - CGFloat(seat.column) * cell.width,
-                                                     y: place.minY - CGFloat(mood) * cell.height))
-                guard !seat.near else { return }
-                ctx.setBlendMode(.sourceAtop)
-                ctx.setFillColor(night)
-                ctx.fill(place)
+        return seats.flatMap { seat in
+            (0..<3).map { mood in
+                UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                    atlases[seat.race]?.draw(at: CGPoint(x: -CGFloat(seat.column) * size.width, y: -CGFloat(mood) * size.height))
+                    guard !seat.near else { return }
+                    ctx.cgContext.setBlendMode(.sourceAtop)
+                    ctx.cgContext.setFillColor(night)
+                    ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+                }
             }
         }
+    }
+
+    func face(_ seat: Int, _ mood: Mood) -> UIImage? {
+        let i = seat * 3 + mood.rawValue
+        return faces.indices.contains(i) ? faces[i] : nil
     }
 
     // MARK: Whom they are for
@@ -452,7 +461,7 @@ struct DuelStandsView: View {
             case .boo: pose = .booing(age, phase: seat.phase)
             }
         }
-        guard stands.faces.indices.contains(mood.rawValue) else { return }
+        guard let face = stands.face(i, mood) else { return }
         let cell = DuelStands.cell
         // He turns on his seat: a fifth in from his back, at the waist.
         let pivot = CGPoint(x: cell.width * 0.2, y: cell.height)
@@ -460,7 +469,7 @@ struct DuelStandsView: View {
         ctx.translateBy(x: seat.x + pivot.x + pose.x, y: seat.y + pivot.y + pose.y)
         ctx.rotate(by: .degrees(pose.angle))
         ctx.scaleBy(x: pose.size, y: pose.size)
-        ctx.draw(i, of: stands.faces[mood.rawValue], in: CGRect(x: -pivot.x, y: -pivot.y, width: cell.width, height: cell.height))
+        ctx.draw(Image(uiImage: face), in: CGRect(x: -pivot.x, y: -pivot.y, width: cell.width, height: cell.height))
     }
 }
 

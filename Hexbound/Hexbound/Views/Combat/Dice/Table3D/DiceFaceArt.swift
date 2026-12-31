@@ -8,8 +8,46 @@
 //  body colour so the art plane can stay opaque.
 //
 
+import Combine
 import RealityKit
 import UIKit
+
+extension TextureResource {
+    /// A texture made without the main thread. `generate` keeps it waiting till the GPU has taken the
+    /// picture, and a fight opens with some hundred of them.
+    static func made(from picture: CGImage, _ semantic: Semantic) async -> TextureResource? {
+        let options = CreateOptions(semantic: semantic)
+        if let texture = await TextureOrder().texture(from: picture, options: options) { return texture }
+        return try? generate(from: picture, options: options)
+    }
+}
+
+/// One texture asked for. An order nobody answers in a second counts as refused.
+@MainActor
+private final class TextureOrder {
+    private var request: AnyCancellable?
+    private var waiter: CheckedContinuation<TextureResource?, Never>?
+
+    func texture(from picture: CGImage, options: TextureResource.CreateOptions) async -> TextureResource? {
+        await withCheckedContinuation { waiter in
+            self.waiter = waiter
+            request = TextureResource.generateAsync(from: picture, options: options)
+                .receive(on: DispatchQueue.main)
+                .sink(receiveCompletion: { _ in MainActor.assumeIsolated { self.answer(nil) } },
+                      receiveValue: { texture in MainActor.assumeIsolated { self.answer(texture) } })
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                answer(nil)
+            }
+        }
+    }
+
+    private func answer(_ texture: TextureResource?) {
+        waiter?.resume(returning: texture)
+        waiter = nil
+        request = nil
+    }
+}
 
 @MainActor
 enum DiceFaceArt {
@@ -81,9 +119,13 @@ enum DiceFaceArt {
             for await one in group { out.append(one) }
             return out
         }
-        for (face, picture, light) in painted where cache[face] == nil {
-            store(face, picture.cgImage)
-            if let light { storeLight(face, light.cgImage) }
+        await withTaskGroup(of: Void.self) { group in
+            for (face, picture, light) in painted where cache[face] == nil {
+                group.addTask { @MainActor in
+                    if let picture = picture.cgImage, let texture = await TextureResource.made(from: picture, .color) { cache[face] = texture }
+                    if let light = light?.cgImage, let texture = await TextureResource.made(from: light, .color) { lights[face] = texture }
+                }
+            }
         }
     }
 

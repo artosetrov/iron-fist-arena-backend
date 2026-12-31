@@ -44,8 +44,8 @@ Things the bench showed about Prisma here:
 
 `BattleBenchView` (Debug) fights whole duels by itself: the real screen, the real model and the real requests, answered by fights the server's own engine has fought (`backend/scripts/battle-bench-fights.ts`). It throws, spends the Focus, presses FIGHT, watches the finale, and starts the next one.
 
-- **In CI**: workflow **Battle bench** (`.github/workflows/battle-bench.yml`). By hand, with the branch to compare with, or by a push to a branch `perf/battle-…`, which is compared with `perf/battle-base`. Both states fight on one Mac, in turns. `[soak]` in the commit's message adds a hundred fights in a row.
-- **On a Mac**: `Hexbound/scripts/battle_bench.py <app> <fights.json> <folder> <name>`, then `battle_bench_report.py <run.jsonl> …` puts the runs side by side.
+- **In CI**: workflow **Battle bench** (`.github/workflows/battle-bench.yml`), by hand, with the branch to compare with, or by a push to a branch `perf/battle-…`. Both states fight on one Mac, in turns. `[bench: film wide soak]` in the commit's message asks for more than the numbers: the same two fights on film before and after, other phones and a slow network, a hundred fights in a row.
+- **On a Mac**: `Hexbound/scripts/battle_bench.py <app> <fights.json> <folder> <name>`, then `battle_bench_report.py <run.jsonl> …` puts the runs side by side, `battle_bench_film.py` cuts a film into sheets of small frames.
 - **On a phone**: from Xcode, with `BATTLE_BENCH=10` in the scheme and the recorded fights as `battle-bench-fights.json` in the `NPC` folder. The numbers come to the console and to the screen. Only here are frame rate, heat and the GPU's own time real; Instruments (Metal System Trace, Animation Hitches) can record the same run.
 
 What it tells, by part of a fight (opening, throwing, choice, clash, finale): the gaps between frames, the main thread's own processor time in a frame, the time of all threads, from a press to the picture that answers it, from the call of a sound to its start, memory after each fight and who has not left with it. `BENCH_STALLS=1` names who held the main thread in the late frames, `BENCH_CENSUS=1` counts what the GPU is asked for, `BENCH_SAMPLE=1` keeps the whole call tree.
@@ -56,7 +56,6 @@ Reading it:
 
 What it has shown (2026-12-31):
 - Setting `roughness` or `metallic` of a `PhysicallyBasedMaterial` goes over the whole shader, about a millisecond each. Keep the material and change only what changes.
-- A `Canvas` keeps only so many pictures on the GPU. Fifty different ones in a frame are loaded anew in every frame, on the main thread: put them on a `PictureSheet`.
 - A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
 - A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
 
