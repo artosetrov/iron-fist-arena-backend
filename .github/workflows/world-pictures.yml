@@ -26,7 +26,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     env:
-      SIMCTL_CHILD_WORLD_PREVIEW: '1'
+      # A branch about the quests' bubbles takes only their pictures.
+      SIMCTL_CHILD_WORLD_PREVIEW: ${{ contains(github.ref_name, 'quest') && 'quests' || '1' }}
       SIMCTL_CHILD_PREVIEW_GAP: ${{ inputs.gap }}
     defaults:
       run:

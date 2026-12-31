@@ -15,6 +15,7 @@ struct HubView: View {
     /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     // Onboarding flow state
     @State private var currentOnboardingStep = 0
@@ -221,7 +222,8 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady, onOpen: { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady,
+                           rail: atlas.layout.rail, goals: questGoals, onQuest: follow, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
@@ -237,7 +239,7 @@ struct HubView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
-            WorldAtlasView(atlas: atlas, here: .city) {
+            WorldAtlasView(atlas: atlas, here: .city, goals: questGoals, onQuest: follow) {
                 var cut = Transaction()
                 cut.disablesAnimations = true
                 withTransaction(cut) { appState.mainPath.append(AppRoute.dungeonMap) }
@@ -522,6 +524,31 @@ struct HubView: View {
         if atlas.isOpen { return atlas.dive(into: .city) {} }
         SFXManager.shared.play(.uiTap)
         atlas.open(from: .city)
+    }
+
+    // MARK: - The quests' places
+
+    private var questGoals: [QuestGoal] {
+        let hero = appState.currentCharacter
+        let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
+        return QuestGoal.all(hero: hero, day: day, nextDungeon: nextAvailableDungeonId(from: cache, characterLevel: hero?.level ?? 1),
+                             language: language)
+    }
+
+    /// A tap on a quest's bubble, over the city or on the map of the whole world: the city slides
+    /// to the house, or the open world rides to the place.
+    private func follow(_ goal: QuestGoal) {
+        guard !isEntering else { return }
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        atlas.shut()
+        appState.tellJobs(of: goal)
+        if let id = goal.building, let sign = CityMap.sign(of: id) {
+            city.fly(.init(center: CGPoint(x: sign.x, y: CityMap.size.height / 2), duration: MotionConstants.reward))
+        } else {
+            appState.worldGoal = goal.place
+            leaveCity()
+        }
     }
 
     private func leaveCity() {

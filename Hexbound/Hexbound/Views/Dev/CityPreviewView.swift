@@ -21,6 +21,8 @@ struct CityPreviewView: View {
 
     /// Set by `LivingCityView`.
     static var ask: ((Ask) -> Void)?
+    /// The camera to an x of the city, at once. Set by `LivingCityView`.
+    static var fly: ((CGFloat) -> Void)?
     /// Set by the talk on the screen: a question by its place, nil = a tap on the bubble.
     static var press: ((Int?) -> Void)?
 
@@ -40,7 +42,7 @@ struct CityPreviewView: View {
         ZStack {
             DarkFantasyTheme.worldDock.ignoresSafeArea()
             if isReady {
-                LivingCityView(stage: stage, isActive: true, onOpen: { _ in }, onGate: {})
+                LivingCityView(stage: stage, isActive: true, rail: .zero, goals: [], onQuest: { _ in }, onOpen: { _ in }, onGate: {})
                     .ignoresSafeArea()
             }
             if let keeper {
