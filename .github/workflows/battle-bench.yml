@@ -258,6 +258,8 @@ jobs:
       - name: A hundred fights in a row
         if: matrix.what == 'soak'
         env:
+          # Fewer pixels: some two and a half hours.
+          BENCH_MODEL: iPhone 11
           BENCH_FIGHTS: 100
           BENCH_STOPS: 2,50,100
           BENCH_SECONDS: 12000
