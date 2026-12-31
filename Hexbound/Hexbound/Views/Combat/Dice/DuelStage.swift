@@ -456,6 +456,10 @@ struct DuelFinaleOverlay: View {
     /// go: the first pieces of a card hold the screen up, and it would stand in the flash.
     private static let speaksAt = 0.3, pause = 0.58, hush = 0.2
 
+    /// For the pictures of `DuelPreviewView`: the end's clock stands still at this second.
+    /// What is torn apart in 3D has its own clock and flies on.
+    static var previewHoldsAt: Double?
+
     /// How much longer the end takes with the loser's last words.
     static func wait(for words: DiceBattleViewModel.LastWords?) -> Double {
         words.map { max(0, speaksAt + $0.seconds + hush - pause) } ?? 0
@@ -466,7 +470,7 @@ struct DuelFinaleOverlay: View {
             let space = StageSpace(origin: geo.frame(in: .global).origin)
             let cw = min(geo.size.width * 0.58, 260)
             TimelineView(.animation) { tl in
-                let now = tl.date.timeIntervalSince(start)
+                let now = min(tl.date.timeIntervalSince(start), Self.previewHoldsAt ?? .infinity)
                 // His card shakes with his last words.
                 let throat = CryShake.offset(of: cry, at: tl.date, reach: LayoutConstants.cryShakeFace)
                 stage(t: isHeard ? min(now, Self.pause) : now, size: geo.size, space: space, cw: cw, throat: throat)

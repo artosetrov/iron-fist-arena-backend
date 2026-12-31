@@ -65,4 +65,4 @@ Measured: -16.2 LUFS, true peak -2.3 dBFS (`victory_horn` is -15.9 / -2.3).
 `.github/workflows/duel-pictures.yml`, on a Pro and on the smallest phone:
 
 - `defeat`: the emblem's moments side by side (the clock held at each), three at full size, and the still one of Reduce Motion for a fight he left;
-- `defeat-live`: the end of a lost fight as it plays, once. `scripts/film_frames.py` cuts 24 frames of it out of the film into the job's log (`CEREMONIES`, "defeat plays").
+- `defeat-live`: the same inside the duel's own end (`DuelFinaleOverlay`), its clock held at eight seconds in turn (`previewHoldsAt`); the fourth is a fight he left. The film is of no use for this end: the screen stands still before it, and a film of a still screen keeps no time.
