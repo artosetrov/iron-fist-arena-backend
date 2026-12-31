@@ -41,8 +41,10 @@ struct WorldPin: Identifiable, Equatable {
 struct WorldPins: View {
     let stage: WorldStage
     let pins: [WorldPin]
-    /// Places a quest leads to (`QuestGoal.id`): they wear its wax.
-    let quests: Set<String>
+    /// Where the quests and the next fight are: a bubble stands on each (`QuestMarks`).
+    let goals: [QuestGoal]
+    let boss: (QuestGoal) -> BossInfo?
+    let onPickGoal: (QuestGoal) -> Void
     /// His wooden figure (`Character.figurineAsset`).
     let figurine: String
     /// Its card is up: the plate would only repeat the name.
@@ -73,7 +75,7 @@ struct WorldPins: View {
 
             ForEach(WorldMap.spots) { spot in
                 SpotMarker(spot: spot, isNear: stage.nearSpots.contains(spot.id),
-                           hasQuest: quests.contains(QuestGoal.id(of: .spot(spot.name)))) { onPickSpot(spot) }
+                           hasQuest: hasQuest(.spot(spot.name))) { onPickSpot(spot) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(spot.point))
                     // The thing itself stands on the card. A tap here meets the land and closes it.
@@ -93,13 +95,14 @@ struct WorldPins: View {
                 .accessibilityHidden(true)
                 .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y - 60)))
 
-                DungeonPlate(pin: pin, isFar: stage.isFar, hasQuest: quests.contains(QuestGoal.id(of: .dungeon(pin.id)))) { onPick(pin) }
+                DungeonPlate(pin: pin, isFar: stage.isFar, hasQuest: hasQuest(.dungeon(pin.id))) { onPick(pin) }
                     .scaleEffect(scale(floor: 0.8))
                     .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y + DungeonPlate.height / 2 / WorldStage.unit)))
                     .opacity(pin.id == selectedId ? 0 : 1 - 0.25 * closeness)
                     .allowsHitTesting(pin.id != selectedId)
 
-                if pin.isNext {
+                // The bubble there is an arrow too.
+                if pin.isNext, !goals.contains(where: { $0.place == .dungeon(pin.id) }) {
                     NextArrow()
                         .scaleEffect(scale(floor: 0.74), anchor: .bottom)
                         .position(ground(CGPoint(x: pin.foot.x, y: pin.foot.y - 178)))
@@ -107,10 +110,52 @@ struct WorldPins: View {
             }
 
             WorldHero(stage: stage, figurine: figurine, scale: scale(floor: 0.6))
+
+            marks
         }
         .frame(width: WorldMap.size.width * WorldStage.unit, height: WorldMap.size.height * WorldStage.unit)
         .opacity(stage.showsPins ? 1 : 0)
         .animation(.easeOut(duration: MotionConstants.normal), value: stage.showsPins)
+    }
+
+    // MARK: The quests' bubbles
+
+    /// Before the painted gate, on the bridge: what is to be done in the city.
+    static let gateMark = CGPoint(x: 752, y: 236)
+    /// In a dungeon's doorway: over the roof it went under the header on a short phone.
+    static func dungeonMark(_ foot: CGPoint) -> CGPoint { CGPoint(x: foot.x, y: foot.y - 130) }
+
+    private func hasQuest(_ place: LorePlace) -> Bool { goals.contains { $0.place == place && !$0.jobs.isEmpty } }
+
+    @ViewBuilder
+    private var marks: some View {
+        ForEach(goals.filter { $0.building == nil }) { goal in
+            switch goal.place {
+            case .spot(let name):
+                if let spot = WorldMap.spots.first(where: { $0.name == name }) {
+                    // Over the marker, or over the stud it is from afar.
+                    mark([goal])
+                        .offset(y: stage.nearSpots.contains(spot.id) ? -66 : -42)
+                        .scaleEffect(scale(floor: 0.8))
+                        .position(ground(spot.point))
+                }
+            case .dungeon(let id):
+                if let foot = pins.first(where: { $0.id == id })?.foot {
+                    mark([goal])
+                        .scaleEffect(scale(floor: 0.8))
+                        .position(ground(Self.dungeonMark(foot)))
+                }
+            case .building, .dragon, .page:
+                EmptyView()
+            }
+        }
+        mark(goals.filter { $0.building != nil })
+            .scaleEffect(scale(floor: 0.8))
+            .position(ground(Self.gateMark))
+    }
+
+    private func mark(_ goals: [QuestGoal]) -> some View {
+        QuestMarks(goals: goals, away: stage.signposted, boss: boss, isUnder: goals.first?.building != nil, onPick: onPickGoal)
     }
 
     /// The ground a dungeon's building stands on, pt.
@@ -206,9 +251,6 @@ private struct DungeonPlate: View {
             .padding(.horizontal, isFar ? LayoutConstants.spaceMS : LayoutConstants.spaceMD)
         }
         .buttonStyle(MapPlateStyle(family: pin.isNext ? .ember : .smoke, height: isFar ? Self.farHeight : Self.height))
-        .overlay(alignment: .topTrailing) {
-            if hasQuest { QuestSeal(side: 30).offset(x: 10, y: -10) }
-        }
         .accessibilityLabel("\(pin.name). \(pin.line)" + (hasQuest ? ". Quest here" : ""))
     }
 
@@ -361,9 +403,6 @@ private struct SpotMarker: View {
             }
             .animation(reduceMotion ? nil : MotionConstants.springBouncy, value: isNear)
             .frame(width: 64, height: 72)
-            .overlay(alignment: .topTrailing) {
-                if hasQuest { QuestSeal(side: 30).offset(x: 6, y: -4) }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())

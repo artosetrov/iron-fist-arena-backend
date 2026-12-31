@@ -74,7 +74,7 @@ The game is whole in English and in Russian (Art, 2026-12-31). A word a player r
 
 Canonical rules: `docs/08_prompts/ART_STYLE_GUIDE.md` (Visual DNA + *Generation Rules*). Repo-wide invariants:
 
-- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`) and the victory emblem's `victory-banner` carry their word — see ART_STYLE_GUIDE §1.
+- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`), the victory emblem's `victory-banner` and the defeat emblem's `defeat-banner` carry their word — see ART_STYLE_GUIDE §1.
 - The style bible (prompt template + the fixed light sentence) goes on every generation call **verbatim**; an approved asset of the same class rides along as the golden anchor.
 - Generate at ≥ 3× display size in points, fill `@1x/@2x/@3x`; no 1x-only imagesets.
 - Key out a magenta background, not white. Approve only in the assembled screen at display size (`canvas` agent, Step 6).

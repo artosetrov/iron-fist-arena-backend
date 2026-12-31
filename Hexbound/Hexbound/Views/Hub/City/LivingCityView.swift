@@ -87,9 +87,10 @@ struct LivingCityView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             CityStageView(stage: stage, signs: CitySigns(
-                stage: stage, signs: signs, pressed: pressed,
+                stage: stage, signs: signs, goals: showsMarks ? goals : [], pressed: pressed,
                 onTap: { tapped(at: $0) },
-                onOpen: { $0 == CityMap.gateID ? leave() : open($0) }
+                onOpen: { $0 == CityMap.gateID ? leave() : open($0) },
+                onPickGoal: enter
             ))
             // The guided tutorial lights a building: this reports its frame.
             if let frame = stage.guideFrame, let focus = GuideManager.shared.hubFocus {
@@ -140,19 +141,23 @@ struct LivingCityView: View {
     // MARK: - The quests' places
 
     /// Not over a talk, a note or the guided tutorial, which lights one place alone.
-    private var showsBeacons: Bool {
-        isActive && talk == nil && note == nil && !GuideManager.shared.isRunning && GuideManager.shared.hubFocus == nil
+    private var showsBeacons: Bool { isActive && showsMarks }
+
+    private var showsMarks: Bool {
+        talk == nil && note == nil && !GuideManager.shared.isRunning && GuideManager.shared.hubFocus == nil
+    }
+
+    /// A tap on a bubble that stands on its house: in, and the ribbon says what to do there.
+    private func enter(_ goal: QuestGoal) {
+        guard let id = goal.building else { return onQuest(goal) }
+        appState.tellJobs(of: goal)
+        open(id)
     }
 
     private var beaconTargets: [BeaconTarget] {
         goals.compactMap { goal in
-            // With the gate in sight its sign wears the medal: a heap of bubbles hid the sign itself.
-            guard let id = goal.building else {
-                return BeaconTarget(id: goal.id, point: CityMap.gate, isBeyond: false, captionWidth: goal.captionWidth)
-            }
-            guard let body = CityMap.body(of: id) else { return nil }
-            return BeaconTarget(id: goal.id, point: CGPoint(x: body.midX, y: body.midY), isBeyond: false,
-                                captionWidth: goal.captionWidth)
+            guard let point = goal.building == nil ? CityMap.gate : goal.building.flatMap(CityMap.sign(of:)) else { return nil }
+            return BeaconTarget(id: goal.id, point: point, captionWidth: goal.captionWidth)
         }
     }
 
@@ -475,8 +480,9 @@ struct LivingCityView: View {
     private var signs: [CitySign] {
         let buildings = cityBuildings
         let badges = filteredBadges(for: buildings)
-        // The hub's own chain and every quest of the book that is done inside the wall.
-        let quests = Set(goals.compactMap(\.building) + [questTargetBuildingId].compactMap { $0 })
+        // The hub's own chain; the book's quests have their bubbles.
+        let marked = Set(goals.compactMap(\.building))
+        let questTarget = questTargetBuildingId.flatMap { marked.contains($0) ? nil : $0 }
         let places: [CitySign] = buildings.compactMap { building in
             guard let hook = CityMap.sign(of: building.id), let body = CityMap.body(of: building.id) else { return nil }
             let locked = isLocked(building)
@@ -485,12 +491,12 @@ struct LivingCityView: View {
                 id: building.id, label: building.label, hook: hook, body: body,
                 badge: locked ? .none : (badges[building.id] ?? .none),
                 lockedLine: locked ? (level.map { tr("LV \($0)", "УР \($0)") } ?? tr("Soon", "Скоро")) : nil,
-                hasQuest: !locked && quests.contains(building.id)
+                hasQuest: !locked && building.id == questTarget
             )
         }
-        // The way out is never closed; a quest may wait beyond it.
+        // The way out is never closed and nothing waits there.
         let gate = CitySign(id: CityMap.gateID, label: tr("Adventures", "Приключения"), hook: CityMap.gateSign, body: CityMap.gateBody,
-                            badge: .none, lockedLine: nil, hasQuest: goals.contains { $0.building == nil })
+                            badge: .none, lockedLine: nil, hasQuest: false)
         return places + [gate]
     }
 
@@ -664,9 +670,12 @@ struct CitySign: Identifiable, Equatable {
 private struct CitySigns: View {
     let stage: CityStage
     let signs: [CitySign]
+    /// A bubble stands on every place a quest leads to; the lands' ones in the gate.
+    let goals: [QuestGoal]
     let pressed: String?
     let onTap: (CGPoint) -> Void
     let onOpen: (String) -> Void
+    let onPickGoal: (QuestGoal) -> Void
 
     /// Room for a sign with everything that can hang off it.
     private static let box = CGSize(width: 220, height: 130)
@@ -699,6 +708,20 @@ private struct CitySigns: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+
+            // On the sign's plank, over it.
+            ForEach(goals.filter { $0.building != nil }) { goal in
+                if let hook = goal.building.flatMap(CityMap.sign(of:)) {
+                    QuestMarks(goals: [goal], away: stage.signposted, onPick: onPickGoal)
+                        .offset(y: -QuestMarks.reach)
+                        .scaleEffect(scale)
+                        .position(x: hook.x * unit, y: (hook.y - 16) * unit)
+                }
+            }
+            // Under the gate's own sign, in the arch.
+            QuestMarks(goals: goals.filter { $0.building == nil }, away: stage.signposted, isUnder: true, onPick: onPickGoal)
+                .scaleEffect(scale)
+                .position(x: CityMap.gateSign.x * unit, y: (CityMap.gateSign.y + 90) * unit)
         }
         .frame(width: CityMap.size.width * unit, height: CityMap.size.height * unit)
     }

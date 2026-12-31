@@ -23,9 +23,12 @@ struct QuestGoal: Identifiable, Equatable {
     var id: String { Self.id(of: place) }
 
     /// "The Arena 1/3": how far the first job is, when it is more than one step.
-    var caption: String {
-        guard let job = jobs.first, job.need > 1 else { return name }
-        return "\(name) \(min(job.have, job.need))/\(job.need)"
+    var caption: String { progress.map { "\(name) \($0)" } ?? name }
+
+    /// "1/3"; nil when there is nothing to count.
+    var progress: String? {
+        guard let job = jobs.first, job.need > 1 else { return nil }
+        return "\(min(job.have, job.need))/\(job.need)"
     }
 
     /// How wide the caption is drawn: the bubbles keep clear of each other's words.
@@ -143,8 +146,6 @@ struct BeaconTarget: Equatable {
     let id: String
     /// Units of the map the camera is over.
     let point: CGPoint
-    /// Through the gate, on the other map: its bubble stays even while the gate is in sight.
-    let isBeyond: Bool
     /// Of the words under its bubble.
     let captionWidth: CGFloat
 }
@@ -164,14 +165,14 @@ enum BeaconLayout {
 
     /// Puts a bubble on the edge of `area` for every target out of sight. The first ones have
     /// the best places, the rest slide along the edge until they are clear. `targets` in the
-    /// screen's points. `sight`: where a place is seen well enough to need no bubble.
-    static func place(_ targets: [BeaconTarget], in area: CGRect, sight: CGRect? = nil) -> [Beacon] {
+    /// screen's points. `sight`: where a place is seen, and
+    /// wears its own bubble (`QuestMarks`).
+    static func place(_ targets: [BeaconTarget], in area: CGRect, sight: CGRect) -> [Beacon] {
         guard area.width > 0, area.height > 0 else { return [] }
-        let sight = sight ?? area.insetBy(dx: -20, dy: -20)
         var placed: [Beacon] = []
         var taken: [CGRect] = []
         for target in targets where placed.count < limit {
-            if !target.isBeyond, sight.contains(target.point) { continue }
+            if sight.contains(target.point) { continue }
             guard let spot = free(near: mark(of: target.point, on: area), on: area, width: target.captionWidth, taken: taken) else { continue }
             let turn = atan2(Double(target.point.x - spot.x), Double(spot.y - target.point.y))
             placed.append(Beacon(id: target.id, position: CGPoint(x: spot.x.rounded(), y: spot.y.rounded()),
@@ -233,7 +234,53 @@ enum BeaconLayout {
 
 // MARK: - The bubble
 
-/// Who or what waits there, which way it is, and its name.
+/// The round window with its gold tip: at the screen's edge and on the place itself alike.
+private struct BeaconFace: View {
+    let goal: QuestGoal
+    var boss: BossInfo?
+    /// Which way the tip looks, clockwise from the top.
+    let angle: Double
+    /// The side the wax sits on: 1 right, -1 left.
+    let waxSide: CGFloat
+
+    var body: some View {
+        ZStack {
+            BeaconTip()
+                .fill(DarkFantasyTheme.gold)
+                .overlay(BeaconTip().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
+                .frame(width: 20, height: 13)
+                .offset(y: -25)
+                .rotationEffect(.radians(angle))
+            BeaconPicture(goal: goal, boss: boss)
+                .frame(width: 34, height: 34)
+                .clipShape(Circle())
+            Circle()
+                .strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5)
+                .frame(width: 38, height: 38)
+        }
+        .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 36, height: 36))
+        .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
+        .overlay {
+            if goal.isStory { QuestSeal(side: 22).offset(x: 17 * waxSide, y: -15) }
+        }
+        .frame(width: 60, height: 60)
+    }
+}
+
+private struct BeaconWords: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(DarkFantasyTheme.worldPinLine)
+            .foregroundStyle(DarkFantasyTheme.worldInk)
+            .lineLimit(1)
+            .fixedSize()
+            // Read over snow, lava and water alike.
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
+            .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
+    }
+}
+
+/// At the edge of the screen: who or what waits there, which way it is, and its name.
 struct BeaconBubble: View {
     let goal: QuestGoal
     let beacon: Beacon
@@ -245,44 +292,65 @@ struct BeaconBubble: View {
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                BeaconTip()
-                    .fill(DarkFantasyTheme.gold)
-                    .overlay(BeaconTip().stroke(DarkFantasyTheme.bgAbyss, lineWidth: 1.5))
-                    .frame(width: 20, height: 13)
-                    .offset(y: -25)
-                    .rotationEffect(.radians(beacon.angle))
-                BeaconPicture(goal: goal, boss: boss)
-                    .frame(width: 34, height: 34)
-                    .clipShape(Circle())
-                Circle()
-                    .strokeBorder(DarkFantasyTheme.gold, lineWidth: 2.5)
-                    .frame(width: 38, height: 38)
-            }
-            .background(Circle().fill(DarkFantasyTheme.worldDock).frame(width: 36, height: 36))
-            .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 4, y: 2)
-            .overlay {
-                if goal.isStory { QuestSeal(side: 22).offset(x: isOnLeft ? 17 : -17, y: -15) }
-            }
-            .frame(width: 60, height: 60)
-            .overlay(alignment: isOnLeft ? .bottomLeading : .bottomTrailing) {
-                Text(goal.caption)
-                    .font(DarkFantasyTheme.worldPinLine)
-                    .foregroundStyle(DarkFantasyTheme.worldInk)
-                    .lineLimit(1)
-                    .fixedSize()
-                    // Read over snow, lava and water alike.
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 1, y: 1)
-                    .shadow(color: DarkFantasyTheme.bgAbyss, radius: 5)
-                    .offset(x: isOnLeft ? 6 : -6, y: 14)
-            }
-            .contentShape(Rectangle())
+            BeaconFace(goal: goal, boss: boss, angle: beacon.angle, waxSide: isOnLeft ? 1 : -1)
+                .overlay(alignment: isOnLeft ? .bottomLeading : .bottomTrailing) {
+                    Text(goal.caption)
+                        .modifier(BeaconWords())
+                        .offset(x: isOnLeft ? 6 : -6, y: 14)
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel((["Show " + goal.caption] + goal.jobs.map(\.task)).joined(separator: ". "))
         .position(beacon.position)
     }
+}
 
+/// The same bubbles on the place itself, once it is in sight (Art, 2026-12-31: "the mark must
+/// stay on the quest's object when it comes into view; it vanishes and there is nothing to tap").
+/// They stand on the ground of the map and move with it. The place has its name already: only
+/// the progress is written. Two and more: lands seen through one gate.
+struct QuestMarks: View {
+    let goals: [QuestGoal]
+    /// Those whose bubble stands at the screen's edge now.
+    let away: Set<String>
+    var boss: (QuestGoal) -> BossInfo? = { _ in nil }
+    /// Under the thing it marks, the tip up; otherwise over it.
+    var isUnder = false
+    let onPick: (QuestGoal) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDown = false
+
+    /// From the middle of a bubble to the end of its tip.
+    static let reach: CGFloat = 34
+
+    var body: some View {
+        // Room for the numbers beside each.
+        HStack(spacing: goals.count > 1 && goals.contains { $0.progress != nil } ? 32 : 0) {
+            ForEach(goals.filter { !away.contains($0.id) }) { goal in
+                Button { onPick(goal) } label: {
+                    BeaconFace(goal: goal, boss: boss(goal), angle: isUnder ? 0 : .pi, waxSide: -1)
+                        .overlay {
+                            if let progress = goal.progress {
+                                Text(progress)
+                                    .modifier(BeaconWords())
+                                    .frame(width: 60, alignment: .leading)
+                                    .offset(x: 54)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(([goal.caption] + goal.jobs.map(\.task)).joined(separator: ". "))
+            }
+        }
+        .fixedSize()
+        .offset(y: isDown ? 3 : -3)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.75).repeatForever(autoreverses: true), value: isDown)
+        .onAppear { isDown = true }
+    }
 }
 
 /// Who or what waits there, for a round window.

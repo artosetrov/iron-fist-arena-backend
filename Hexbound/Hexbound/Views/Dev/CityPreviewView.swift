@@ -85,6 +85,15 @@ struct CityPreviewView: View {
             Self.ask?(.spot(spot.id))
             await stop(spot.name)
         }
+        // Who walks there, from close by: their painted steps and the side they show.
+        let closeUps: [(String, CGFloat, CGFloat)] = [
+            ("walkers of the square", 620, 520), ("walkers of the square, a moment later", 620, 520),
+            ("the knight", 1232, 530), ("the gravedigger", 1715, 540), ("the night feeder", 1390, 285),
+        ]
+        for (name, x, y) in closeUps {
+            stage.fly(.init(center: CGPoint(x: x, y: y), zoom: 2, duration: 0))
+            await stop(name)
+        }
         // The butcher keeps to his stall by the fountain; the others are met where they are.
         look(at: 647)
         for id in ["butcher", "rat", "knight", "thief"] {

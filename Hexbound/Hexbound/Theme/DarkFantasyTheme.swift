@@ -1388,6 +1388,36 @@ extension DarkFantasyTheme {
     static let bossSealGlow = Color(hex: 0x781010)
 }
 
+// MARK: - The defeat emblem (2026-12-31)
+//
+// A lost fight's coat of arms and the coffin it ends in (`DefeatEmblem`): the
+// victory's arms in a cold night, ash for its embers, and what is seen from
+// inside the box.
+
+extension DarkFantasyTheme {
+    /// Night laid over the victory's spears, swords and He Who Remembers.
+    static let defeatNight = Color(hex: 0x0A0E1C)
+    /// The cold light behind the arms, and the red at their heart.
+    static let defeatCorpseLight = Color(hex: 0x5C7AB0)
+    static let defeatBlood = Color(hex: 0x961818)
+    /// The banner's fall and the swords' ring: where the victory flashes warm.
+    static let defeatFlash = Color(hex: 0xAABEE6)
+    /// Ash in the air; every fifth flake, and a chip of a split die, is bone.
+    static let defeatAsh = Color(hex: 0xA0A0AC)
+    static let defeatBoneAsh = Color(hex: 0xD6CEBE)
+    /// The numbers: what he dealt has gone pale, what he took burns.
+    static let defeatDealt = Color(hex: 0xB9B3A4)
+    static let defeatTaken = Color(hex: 0xFF5A47)
+    /// A tomato on the eyes: what runs down from it, and the dark laid over its splat.
+    static let defeatPulp = Color(hex: 0x96160E)
+    static let defeatPulpDark = Color(hex: 0x3C0000)
+    /// The dark inside the coffin, the light through its lid's seams, and the dust
+    /// a nail knocks out of the wood.
+    static let defeatBoards = Color(hex: 0x030202)
+    static let defeatSeamLight = Color(hex: 0xFFC480)
+    static let defeatNailDust = Color(hex: 0xBEAA8C)
+}
+
 // MARK: - The Hoard (2026-12-23)
 //
 // The goblin's shop (`CurrencyPurchaseView`, `Views/Shop/Hoard/`): ink on the

@@ -61,6 +61,13 @@ struct VictoryEmblemArt: @unchecked Sendable {
 
     /// `beaten`: the portrait of the rival the townsfolk carry, if they carry one.
     static func load(dice look: DiceLook, beaten: UIImage? = nil) async -> VictoryEmblemArt? {
+        let dice = await faces(of: look)
+        return await Task.detached(priority: .userInitiated) { unpack(dice: dice, beaten: beaten) }.value
+    }
+
+    /// The player's two dice, attack and guard, each: head, chest, legs. Empty when a
+    /// face is missing. The emblem of a lost fight shows the same two (`DefeatEmblem`).
+    static func faces(of look: DiceLook) async -> [[CGImage]] {
         let kinds: [DiceKind] = [.attack, .guardDie]
         var dice: [[CGImage]] = []
         for kind in kinds {
@@ -69,8 +76,7 @@ struct VictoryEmblemArt: @unchecked Sendable {
                 DiceFaceArt.Face(kind: kind, serverFace: $0, runeAsset: nil, look: look)
             }))
         }
-        let faces = dice.allSatisfy { $0.count == 3 } ? dice : []
-        return await Task.detached(priority: .userInitiated) { unpack(dice: faces, beaten: beaten) }.value
+        return dice.allSatisfy { $0.count == 3 } ? dice : []
     }
 
     private nonisolated static func unpack(dice: [[CGImage]], beaten: UIImage?) -> VictoryEmblemArt? {
@@ -91,7 +97,7 @@ struct VictoryEmblemArt: @unchecked Sendable {
         )
     }
 
-    private nonisolated static func bitmap(_ name: String) -> CGImage? {
+    nonisolated static func bitmap(_ name: String) -> CGImage? {
         guard let image = UIImage(named: name) else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
@@ -99,13 +105,13 @@ struct VictoryEmblemArt: @unchecked Sendable {
         return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }.cgImage
     }
 
-    private nonisolated static func slice(_ image: CGImage, from: CGFloat, to: CGFloat) -> CGImage? {
+    nonisolated static func slice(_ image: CGImage, from: CGFloat, to: CGFloat) -> CGImage? {
         let h = CGFloat(image.height)
         let top = (from * h).rounded(), bottom = (to * h).rounded()
         return image.cropping(to: CGRect(x: 0, y: top, width: CGFloat(image.width), height: bottom - top))
     }
 
-    private nonisolated static func strips(_ image: CGImage, from: CGFloat, count: Int) -> [CGImage] {
+    nonisolated static func strips(_ image: CGImage, from: CGFloat, count: Int) -> [CGImage] {
         (0..<count).compactMap { i in
             slice(image, from: from + (1 - from) * CGFloat(i) / CGFloat(count),
                   to: from + (1 - from) * CGFloat(i + 1) / CGFloat(count))
@@ -116,8 +122,9 @@ struct VictoryEmblemArt: @unchecked Sendable {
 // MARK: - The townsfolk
 
 /// Who cheers along the lower edge: the people of the stands beside the duel table
-/// (`DuelStands/stands-<race>`), three rows deep.
-private enum VictoryCrowd {
+/// (`DuelStands/stands-<race>`), three rows deep. After a lost fight the same seats hold
+/// their heads (`DefeatEmblem`).
+enum VictoryCrowd {
     struct Seat {
         let row: Int
         /// Share of the screen's width.
@@ -132,7 +139,7 @@ private enum VictoryCrowd {
 
     /// Size, how high the waist is over the screen's edge, how dark: back to front.
     static let rows: [(size: CGFloat, lift: CGFloat, dark: CGFloat)] = [(0.95, 76, 0.5), (1.15, 32, 0.26), (1.42, -32, 0.04)]
-    private static let races: [CharacterOrigin] = [.human, .orc, .skeleton, .demon, .dogfolk]
+    static let races: [CharacterOrigin] = [.human, .orc, .skeleton, .demon, .dogfolk]
 
     static let seats: [Seat] = {
         var list: [Seat] = []
@@ -150,24 +157,30 @@ private enum VictoryCrowd {
     }()
 
     /// Dark is painted into the pictures: a filter per head per frame is dear.
-    static func cut() -> [CGImage] {
+    /// `mood` is their row of the stands' atlas; `darker` lays so much more night on every row.
+    static func cut(_ mood: DuelStands.Mood = .roar, darker: CGFloat = 0) -> [CGImage] {
+        var atlases: [CharacterOrigin: UIImage] = [:]
+        for race in races { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
+        return seats.compactMap { seat in
+            face(atlases[seat.race], column: seat.column, mood: mood, dark: rows[seat.row].dark + darker)
+        }
+    }
+
+    /// One of them out of his race's atlas, with so much night over him.
+    static func face(_ atlas: UIImage?, column: Int, mood: DuelStands.Mood, dark: CGFloat) -> CGImage? {
         let size = DuelStands.cell
         let night = UIColor(DarkFantasyTheme.bgAbyss)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         format.opaque = false
         format.preferredRange = .standard
-        var atlases: [CharacterOrigin: UIImage] = [:]
-        for race in races { atlases[race] = UIImage(named: "stands-\(race.rawValue)") }
-        let roar = CGFloat(DuelStands.Mood.roar.rawValue)
-        return seats.compactMap { seat in
-            UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-                atlases[seat.race]?.draw(at: CGPoint(x: -CGFloat(seat.column) * size.width, y: -roar * size.height))
-                ctx.cgContext.setBlendMode(.sourceAtop)
-                ctx.cgContext.setFillColor(night.withAlphaComponent(rows[seat.row].dark).cgColor)
-                ctx.cgContext.fill(CGRect(origin: .zero, size: size))
-            }.cgImage
-        }
+        let row = CGFloat(mood.rawValue)
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            atlas?.draw(at: CGPoint(x: -CGFloat(column) * size.width, y: -row * size.height))
+            ctx.cgContext.setBlendMode(.sourceAtop)
+            ctx.cgContext.setFillColor(night.withAlphaComponent(dark).cgColor)
+            ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+        }.cgImage
     }
 }
 
@@ -669,7 +682,7 @@ struct VictoryEmblem: View {
         let u = f.u, d = t - Self.hit
         let side = f.h * 0.713
         let rows: [(value: Int, label: String, color: Color, x: CGFloat, y: CGFloat, size: CGFloat, room: CGFloat, at: Double)] = [
-            (tally.rounds, tally.rounds == 1 ? tr("ROUND", "РАУНД") : tr("ROUNDS", "РАУНДЫ"), DarkFantasyTheme.textPrimary, 0, f.h * Self.roundsY, Self.roundsSize, 0.27, Self.roundsAt),
+            (tally.rounds, tr(tally.rounds == 1 ? "ROUND" : "ROUNDS", ruPlural(tally.rounds, "РАУНД", "РАУНДА", "РАУНДОВ")), DarkFantasyTheme.textPrimary, 0, f.h * Self.roundsY, Self.roundsSize, 0.27, Self.roundsAt),
             (tally.dealt, tr("DEALT", "НАНЕСЕНО"), DarkFantasyTheme.goldBright, -0.292, side, 0.105, 0.215, 0.94),
             (tally.taken, tr("TAKEN", "ПОЛУЧЕНО"), DarkFantasyTheme.diceSheetHitText, 0.292, side, 0.105, 0.215, 1.06),
         ]
@@ -738,6 +751,17 @@ struct VictoryEmblem: View {
         }
     }
 
+    private func die(_ ctx: GraphicsContext, _ at: CGPoint, _ side: CGFloat, _ turn: SIMD3<Double>,
+                     faces: [CGImage], front: Int) {
+        EmblemDie.draw(ctx, at: at, side: side, turn: turn, faces: faces, front: front)
+    }
+}
+
+// MARK: - A die of the fight
+
+/// The player's die as the emblems of a won and of a lost fight show it (`VictoryEmblem`,
+/// `DefeatEmblem`): a real cube seen straight on, up to three faces, each a sheared picture.
+enum EmblemDie {
     /// Outward normal, the face's own right and down, and the zone on it: head,
     /// chest and legs twice each, as on the table.
     private static let sides: [(n: SIMD3<Double>, u: SIMD3<Double>, v: SIMD3<Double>, zone: Int)] = [
@@ -757,23 +781,23 @@ struct VictoryEmblem: View {
         return SIMD3(x * cos(r.z) - y * sin(r.z), x * sin(r.z) + y * cos(r.z), z)
     }
 
-    /// A real cube seen straight on: up to three faces, each a sheared picture.
-    private func die(_ ctx: GraphicsContext, _ at: CGPoint, _ side: CGFloat, _ turn: SIMD3<Double>,
+    /// `faces`: head, chest, legs; `front` is the one that looks at the viewer.
+    static func draw(_ ctx: GraphicsContext, at: CGPoint, side: CGFloat, turn: SIMD3<Double>,
                      faces: [CGImage], front: Int) {
         let half = side / 2
         let square = CGRect(x: -half, y: -half, width: side, height: side)
         let edge = Path(square.insetBy(dx: -0.6, dy: -0.6))
-        for (index, face) in Self.sides.enumerated() {
-            let n = Self.turned(face.n, turn)
+        for (index, face) in sides.enumerated() {
+            let n = turned(face.n, turn)
             guard n.z > 0.02 else { continue }
-            let u = Self.turned(face.u, turn), v = Self.turned(face.v, turn)
+            let u = turned(face.u, turn), v = turned(face.v, turn)
             var c = ctx
             c.concatenate(CGAffineTransform(a: u.x, b: u.y, c: v.x, d: v.y,
                                             tx: at.x + n.x * half, ty: at.y + n.y * half))
             c.fill(edge, with: .color(DarkFantasyTheme.bgAbyss))
-            c.draw(picture(faces[index == 0 ? front : face.zone]), in: square)
+            c.draw(Image(decorative: faces[index == 0 ? front : face.zone], scale: 1), in: square)
             // Lit from the upper left, like all the art.
-            let lit = Self.clamp(0.42 + 0.52 * n.z - 0.40 * n.y - 0.22 * n.x)
+            let lit = min(1, max(0, 0.42 + 0.52 * n.z - 0.40 * n.y - 0.22 * n.x))
             c.fill(Path(square), with: .color(DarkFantasyTheme.bgAbyss.opacity(0.62 * (1 - lit))))
         }
     }
