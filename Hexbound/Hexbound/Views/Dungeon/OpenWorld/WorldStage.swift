@@ -21,6 +21,8 @@ final class WorldStage {
     private(set) var walk: Walk?
     /// Point the way to the next dungeon and to the quests' places while they are off screen.
     fileprivate(set) var signposts: [Beacon] = []
+    /// Whose signpost is up: changes far less often than where it stands.
+    fileprivate(set) var signposted: Set<String> = []
 
     struct Walk: Equatable {
         let start: Date
@@ -442,15 +444,17 @@ final class WorldStageController: UIViewController, UIScrollViewDelegate {
                 BeaconTarget(id: target.id,
                              point: CGPoint(x: (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2,
                                             y: (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2),
-                             isBeyond: target.isBeyond, captionWidth: target.captionWidth)
+                             captionWidth: target.captionWidth)
             }
-            // From afar everything between the header and the circles is in sight.
+            // Between the header and the circles, with room for the whole bubble.
             let area = stage.clearArea
-            let top = area.minY - 146
-            let wide = CGRect(x: 0, y: top, width: area.maxX + 24, height: scroll.bounds.height - top)
-            next = BeaconLayout.place(seen, in: area, sight: stage.isFar ? wide : nil)
+            let top = area.minY - 146 + QuestMarks.reach
+            let sight = CGRect(x: 30, y: top, width: area.maxX - 20, height: scroll.bounds.height - top - 40)
+            next = BeaconLayout.place(seen, in: area, sight: sight)
         }
         if stage.signposts != next { stage.signposts = next }
+        let ids = Set(next.map(\.id))
+        if stage.signposted != ids { stage.signposted = ids }
     }
 
     /// A thing opens its marker once it is well on the screen.
