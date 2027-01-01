@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getUpgradeStatBonus } from '@/lib/game/item-balance'
-import { TWO_HANDED_CATALOG_IDS } from '@/lib/game/item-constants'
-import { buildEffectiveItemStats } from '@/lib/game/item-stats'
+import { BAG_FLAG } from '@/lib/game/bag'
+import { isFeatureOpen } from '@/lib/game/feature-flags'
+import { buildInventoryResponse } from '@/lib/game/inventory-response'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 
     const character = await prisma.character.findUnique({
       where: { id: characterId },
-      select: { userId: true, inventorySlots: true },
+      select: { userId: true },
     })
 
     if (!character) {
@@ -32,46 +32,19 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    // Fetch equipment and consumables in parallel
-    const [equipment, consumables] = await Promise.all([
-      prisma.equipmentInventory.findMany({
-        where: { characterId },
-        include: {
-          item: {
-            select: {
-              id: true, itemName: true, itemType: true, rarity: true, itemLevel: true,
-              baseStats: true, setName: true, specialEffect: true, uniquePassive: true,
-              imageUrl: true, imageKey: true, classRestriction: true, description: true,
-              catalogId: true, buyPrice: true, sellPrice: true,
-            },
-          },
-        },
-        orderBy: { acquiredAt: 'desc' },
-      }),
-      prisma.consumableInventory.findMany({
-        where: { characterId },
-        orderBy: { consumableType: 'asc' },
-      }),
-    ])
-
-    // Calculate effective stats for each equipment item (base + rolled + upgrade bonus)
-    const upgradeStatBonus = await getUpgradeStatBonus()
-    const equipmentWithEffectiveStats = equipment.map((eq) => {
-      const effectiveStats = buildEffectiveItemStats(
-        eq.item.baseStats,
-        eq.rolledStats,
-        eq.upgradeLevel,
-        upgradeStatBonus,
-      )
-      const isTwoHanded = eq.item.itemType === 'weapon' && TWO_HANDED_CATALOG_IDS.has(eq.item.catalogId)
-      return { ...eq, effectiveStats, isTwoHanded }
+    // The bag as a grid. The flag opened for this user and an app that says it
+    // draws one (`grid=1`): the hero comes onto the grid. The flag shut: he is
+    // taken off it. The flag open but an app that did not ask (an older build
+    // on a second phone): he stays where he is and gets the list it always got.
+    // A flag that could not be read moves nobody: the bag is answered as it stands.
+    const open = await isFeatureOpen(BAG_FLAG, user.id).catch((error) => {
+      console.error('bag flag read:', error)
+      return null
     })
+    const asked = req.nextUrl.searchParams.get('grid') === '1'
+    const wantGrid = open === null ? undefined : !open ? false : asked ? true : undefined
 
-    return NextResponse.json({
-      equipment: equipmentWithEffectiveStats,
-      consumables,
-      inventorySlots: character.inventorySlots,
-    })
+    return NextResponse.json(await buildInventoryResponse(characterId, wantGrid))
   } catch (error) {
     console.error('get inventory error:', error)
     return NextResponse.json(

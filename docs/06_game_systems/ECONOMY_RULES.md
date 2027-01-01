@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.7 (2026-12-29) — R6.9: a boss pays by his level and his depth, R14.5: a drop fits the hero and what he beat. 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.8 (2026-12-31) — R7.5: rows of the bag (flag `bag_grid`, off). 1.7 (2026-12-29) — R6.9: a boss pays by his level and his depth, R14.5: a drop fits the hero and what he beat. 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -277,6 +277,13 @@ with code defaults in `consumable-pricing.ts` — stamina 100 / 250 / **2,000**
 target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`, live key `stamina_potion_dr.daily_cap`).
 
 **Shipped (2026-12-28, Art):** the large stamina potion costs 2,000 for the first one a hero buys in a UTC day and **4,000** for each one after it the same day (`consumable.price.stamina_potion_large_again`). At level 11 potions had taken 6,400 of the 14,000 gold a hero had spent: two full bars a day for gold left no reason to look at the gem refill (50 for the first). The count is the wallet ledger's own reason, `shop_potion_large`. The app sends `expected_cost`, what its button showed; the server takes nothing and answers 409 `PRICE_CHANGED` if its price is another. An app that sends none is from before the rule: it shows the flat price and pays it.
+
+### R7.5 — Rows of the bag (2026-12-31, flag `bag_grid`, off)
+Where the bag is a grid (`docs/02_product_and_features/BAG_GRID.md`) a hero starts with 5 rows of 6 cells and buys rows 6 to 12 for **gold only**: 2,000 / 3,000 / 4,500 / 6,500 / 9,000 / 12,000 / 16,000 (`BAG.ROW_PRICES_GOLD`, 53,000 in all). It is a convenience (R17): room, never power.
+- **Each row dearer than the last**, and the first within a week's free gold: by the simulation of 2026-12-31 an active player's free gold pays for row 6 by day 5 and for all seven by day 48; a casual one for row 6 by day 9.
+- **Nothing won is lost to a full bag unasked.** A thing with no room waits at the hero's feet (six at most) until he buys a row, sells junk, sends it to the chest or leaves it; a shard is made of it only past the sixth or when he says so. This is kinder than R6.8's "a full bag turns it into a shard", which still holds for a hero off the grid.
+- **A sink, not a wall**: while gear lies at his feet nothing new is bought, claimed or taken from the chest; fights, and their gold and XP, go on.
+- A hero who had bought "+10 slots" (5,000 gold) is given 2 rows for each (worth 5,000 at the least), and everything he owns is given cells on the day he comes onto the grid.
 
 ---
 

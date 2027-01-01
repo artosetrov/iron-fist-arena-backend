@@ -441,6 +441,12 @@ model Character {
   goldMineSlots     Int       @default(1) @map("gold_mine_slots")
   activeSlotCount   Int       @default(3) @map("active_slot_count")
   inventorySlots    Int       @default(28) @map("inventory_slots")
+  // The bag as a grid (flag `bag_grid`, 2026-12-31). `bagGrid`: this hero's room
+  // is counted in cells, not in things; the inventory read turns it on and off
+  // with the flag. `bagRows`: rows of six cells he owns, 0 until he first comes
+  // onto the grid. `inventorySlots` stays what it was for a hero off the grid.
+  bagGrid           Boolean   @default(false) @map("bag_grid")
+  bagRows           Int       @default(0) @map("bag_rows")
   dailyBonusDate    DateTime? @map("daily_bonus_date")
   lastFreeRespecAt  DateTime? @map("last_free_respec_at")
 
@@ -566,6 +572,10 @@ model EquipmentInventory {
   isEquipped    Boolean      @default(false) @map("is_equipped")
   equippedSlot  EquippedSlot? @map("equipped_slot")
   rolledStats   Json?        @map("rolled_stats")
+  // Top-left cell in the bag's grid. Both null: worn, or not yet given a place
+  // (it lies at the hero's feet until there is room).
+  bagX          Int?         @map("bag_x")
+  bagY          Int?         @map("bag_y")
   acquiredAt    DateTime     @default(now()) @map("acquired_at")
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at")
@@ -584,6 +594,9 @@ model ConsumableInventory {
   characterId     String         @map("character_id")
   consumableType  ConsumableType @map("consumable_type")
   quantity        Int            @default(0)
+  // The stack's cell in the bag's grid (one cell). Null: no place yet.
+  bagX            Int?           @map("bag_x")
+  bagY            Int?           @map("bag_y")
   acquiredAt      DateTime       @default(now()) @map("acquired_at")
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at")

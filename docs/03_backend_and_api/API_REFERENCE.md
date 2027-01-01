@@ -267,7 +267,14 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /inventory/unequip | Yes | Remove item |
 | POST | /inventory/use | Yes | Use consumable |
 | POST | /inventory/sell | Yes | Sell item |
-| POST | /inventory/expand | Yes | Unlock slots |
+| POST | /inventory/expand | Yes | Unlock slots (409 for a hero on the grid: he buys rows) |
+| POST | /inventory/bag/move | Yes | The grid: put a thing on a cell (`id`, `kind` gear / stack, `x`, `y`); 409 `NO_FIT` |
+| POST | /inventory/bag/sort | Yes | The grid: pack the bag anew, free |
+| POST | /inventory/bag/row | Yes | The grid: one more row for gold (`BAG.ROW_PRICES_GOLD`) |
+| POST | /inventory/bag/sell-junk | Yes | The grid: sell every plain common that stands in the bag |
+| POST | /inventory/bag/leave | Yes | The grid: give up a thing at the hero's feet for a shard (`inventory_id`) |
+
+**The bag as a grid** (flag `bag_grid`, off; `docs/02_product_and_features/BAG_GRID.md`). `GET /inventory?grid=1` says the app can draw one; where the flag is open for the user the answer gains `bag` (`cols`, `rows`, `maxRows`, `nextRowPrice`, `looseMax`, `loose[]` with `id`, `repack`, `junk`), every gear row gains `bagX`, `bagY` (null: worn or at the feet) and `bagW`, `bagH`, every stack `bagX`, `bagY`. The five routes answer 403 `BAG_CLOSED` while the flag is shut and 409 `BAG_OFF` for a hero off the grid; each answers with `bag`, `gear[]` and `stacks[]` (`id`, `x`, `y`), plus what it did (`gold`, `paid`; `sold`, `soldFor`; `shard`). A drop that found no cells carries `no_room: true` in its loot row.
 
 ## Shop
 

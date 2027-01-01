@@ -173,6 +173,8 @@ final class AppState {
 
     // MARK: - Cache
     var cachedInventory: [Item]?
+    /// The bag as a grid, as the last inventory answer had it. Nil: a plain list.
+    var cachedBag: BagGrid?
     var cachedTypedQuests: [Quest]?
     var cachedDailyLogin: DailyLoginData?
     var cachedBonusClaimedToday = false
@@ -885,6 +887,7 @@ final class AppState {
         heldLevelUp = nil
         // Per-hero caches: the next hero must not flash these.
         cachedInventory = nil
+        cachedBag = nil
         cachedTypedQuests = nil
         cachedDailyLogin = nil
         cachedBonusClaimedToday = false
@@ -923,6 +926,7 @@ final class AppState {
         pendingDescentResult = nil
         resolveResult = nil
         cachedInventory = nil
+        cachedBag = nil
         cachedTypedQuests = nil
         cachedDailyLogin = nil
         cachedBonusClaimedToday = false

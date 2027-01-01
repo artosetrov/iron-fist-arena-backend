@@ -190,7 +190,17 @@ extension HeroDetailView {
             switch shelf {
             case .bag:
                 if pickedSlot == nil { SetBagStrip(vm: vm) { openSet = $0 } }
-                bagGrid(vm)
+                if vm.bag != nil, pickedSlot == nil {
+                    // The bag as a grid, where the server sends one. One slot's
+                    // things (a tap on the doll) are still the plain shelf below.
+                    BagGridView(
+                        vm: vm,
+                        equipped: vm.equippedBySlot,
+                        wearer: appState.currentCharacter?.characterClass
+                    )
+                } else {
+                    bagGrid(vm)
+                }
             case .chest:
                 if let chestVM { ChestSection(vm: chestVM) }
             case .sets:

@@ -394,6 +394,29 @@ struct ItemCardView: View {
         .accessibilityLabel(Text(accessibilityText))
     }
 
+    // MARK: - For the bag's grid
+
+    /// What a tile bigger than one cell draws on itself (`BagItemTile`). Decided
+    /// here, by the same rules as a square slot, so the two never disagree.
+    struct TileState {
+        let cornerMark: ItemSlotMark.Kind?
+        let level: Int?
+        let isBroken: Bool
+        let looksLocked: Bool
+        /// 0…1 while worn down but not broken; nil hides the bar.
+        let durability: Double?
+    }
+
+    var tileState: TileState {
+        TileState(
+            cornerMark: cornerMark,
+            level: shownLevel,
+            isBroken: isBroken && !isEmptySlot,
+            looksLocked: looksLocked,
+            durability: shownDurability
+        )
+    }
+
     /// The caller knows this item beats what the hero wears: draw the green stud.
     func betterMark(_ shows: Bool) -> ItemCardView {
         var copy = self

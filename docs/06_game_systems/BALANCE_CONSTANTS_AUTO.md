@@ -478,6 +478,20 @@ Valid zones: `head`, `chest`, `legs`
 
 **Derived:** max slots a character can ever reach = 28 + 3 × 10 = 58.
 
+
+### BAG
+
+| Key | Value |
+|-----|-------|
+| `COLS` | `6` |
+| `START_ROWS` | `5` |
+| `MAX_ROWS` | `12` |
+| `ROW_PRICES_GOLD` | `[2000, 3000, 4500, 6500, 9000, 12000, 16000]` |
+| `ROWS_PER_OLD_EXPANSION` | `2` |
+| `LOOSE_MAX` | `6` |
+
+The bag as a grid (flag `bag_grid`). A hero off the grid keeps `INVENTORY`.
+
 The shared chest (`STASH_CHESTS`), one per account. A bigger one costs the difference.
 
 | Tier | Chest | Places | Gold |

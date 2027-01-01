@@ -17,6 +17,20 @@ final class InventoryViewModel {
     var totalSlots: Int = 28
     var errorMessage: String? = nil
 
+    // The bag as a grid (server flag `bag_grid`). Its rules and what it does are
+    // in the extension at the end of this file.
+    /// A request that rearranges the bag is on its way: sort, a row, junk.
+    var isBagBusy = false
+    /// A finger holds a thing of the bag: the screen under it does not scroll.
+    var isBagLifting = false
+    /// Goes up when the server rearranged the bag (sort, a new row, junk sold):
+    /// the board slides its things to their new cells on it, and on nothing else.
+    var bagShuffles = 0
+    /// The thing the "No Room" window is open for.
+    var noRoomItemID: String?
+    /// Things whose window the player closed: it is not opened again unasked.
+    private var noRoomPutOff: Set<String> = []
+
     /// True only when the last refresh failed AND there is nothing to show.
     ///
     /// A failed background refresh over warm cache must not replace a readable
@@ -211,6 +225,7 @@ final class InventoryViewModel {
         )
         totalSlots = appState.currentCharacter?.inventorySlots ?? 28
         isLoading = false
+        offerNoRoom()
     }
 
     // MARK: - Actions
@@ -845,5 +860,260 @@ enum InventorySortMode: String, CaseIterable {
         case .type: "square.grid.2x2"
         case .newest: "clock"
         }
+    }
+}
+
+// MARK: - The bag as a grid
+
+/// A thing with a place on the board.
+struct BagTile: Identifiable {
+    let item: Item
+    let x: Int
+    let y: Int
+    let w: Int
+    let h: Int
+    var id: String { item.id }
+}
+
+/// Which cells of the board are taken. Only for drawing and for the light
+/// under a dragged thing: whether a thing may stand somewhere is the server's
+/// word (`/api/inventory/bag/move`).
+struct BagBoard {
+    let cols: Int
+    let rows: Int
+    private var taken: [Bool]
+
+    init(cols: Int, rows: Int) {
+        self.cols = max(0, cols)
+        self.rows = max(0, rows)
+        taken = Array(repeating: false, count: self.cols * self.rows)
+    }
+
+    func isFree(x: Int, y: Int, w: Int, h: Int) -> Bool {
+        guard x >= 0, y >= 0, w > 0, h > 0, x + w <= cols, y + h <= rows else { return false }
+        for row in y..<(y + h) {
+            for col in x..<(x + w) where taken[row * cols + col] { return false }
+        }
+        return true
+    }
+
+    mutating func fill(x: Int, y: Int, w: Int, h: Int) {
+        guard isFree(x: x, y: y, w: w, h: h) else { return }
+        for row in y..<(y + h) {
+            for col in x..<(x + w) { taken[row * cols + col] = true }
+        }
+    }
+
+    /// The first free place, row by row from the top: the server's own order.
+    func firstFit(w: Int, h: Int) -> (x: Int, y: Int)? {
+        guard w > 0, h > 0, w <= cols, h <= rows else { return nil }
+        for y in 0...(rows - h) {
+            for x in 0...(cols - w) where isFree(x: x, y: y, w: w, h: h) { return (x, y) }
+        }
+        return nil
+    }
+
+    var takenCount: Int { taken.filter { $0 }.count }
+}
+
+extension InventoryViewModel {
+    /// The grid the server sent; nil while the bag is the plain list.
+    var bag: BagGrid? { appState.cachedBag }
+
+    /// What stands on the board, and what lies at the hero's feet.
+    ///
+    /// A thing just taken off the hero has no cell until the server answers: it
+    /// is shown in the first free one, where the server will put it, so nothing
+    /// blinks. A thing the server named as having no room is at the feet.
+    var bagLayout: (tiles: [BagTile], feet: [Item], board: BagBoard) {
+        guard let bag else { return ([], [], BagBoard(cols: 0, rows: 0)) }
+        var board = BagBoard(cols: bag.cols, rows: bag.rows)
+        let noRoom = Set(bag.loose.map(\.id))
+        let mine = items.filter { $0.isEquipped != true }.sorted { $0.id < $1.id }
+        var tiles: [BagTile] = []
+        var arriving: [Item] = []
+        var feet: [Item] = []
+        for item in mine {
+            let spot = item.bagSpot ?? BagSpot(x: nil, y: nil, w: 1, h: 1)
+            if let x = spot.x, let y = spot.y, board.isFree(x: x, y: y, w: spot.w, h: spot.h) {
+                board.fill(x: x, y: y, w: spot.w, h: spot.h)
+                tiles.append(BagTile(item: item, x: x, y: y, w: spot.w, h: spot.h))
+            } else if noRoom.contains(item.id) {
+                feet.append(item)
+            } else {
+                arriving.append(item)
+            }
+        }
+        for item in arriving {
+            let spot = item.bagSpot ?? BagSpot(x: nil, y: nil, w: 1, h: 1)
+            if let place = board.firstFit(w: spot.w, h: spot.h) {
+                board.fill(x: place.x, y: place.y, w: spot.w, h: spot.h)
+                tiles.append(BagTile(item: item, x: place.x, y: place.y, w: spot.w, h: spot.h))
+            } else {
+                feet.append(item)
+            }
+        }
+        return (tiles, feet, board)
+    }
+
+    /// May the thing stand here, as far as the app can see? For the light under a dragged thing.
+    func bagFits(_ tile: BagTile, x: Int, y: Int, among tiles: [BagTile]) -> Bool {
+        guard let bag else { return false }
+        var board = BagBoard(cols: bag.cols, rows: bag.rows)
+        for other in tiles where other.id != tile.id {
+            board.fill(x: other.x, y: other.y, w: other.w, h: other.h)
+        }
+        return board.isFree(x: x, y: y, w: tile.w, h: tile.h)
+    }
+
+    var noRoomItem: Item? {
+        guard let noRoomItemID else { return nil }
+        return items.first { $0.id == noRoomItemID && $0.isEquipped != true }
+    }
+
+    /// What the server said would let this thing in.
+    func noRoomWays(for item: Item) -> BagGrid.Loose? {
+        bag?.loose.first { $0.id == item.id }
+    }
+
+    /// After a load: the first thing that found no room asks what to do with it,
+    /// once. Closed with the cross, it waits at the feet without asking again.
+    func offerNoRoom() {
+        guard let bag else {
+            noRoomItemID = nil
+            return
+        }
+        let waiting = Set(bag.loose.map(\.id))
+        if let open = noRoomItemID, !waiting.contains(open) { noRoomItemID = nil }
+        noRoomPutOff.formIntersection(waiting)
+        guard noRoomItemID == nil, !showItemDetail, chestErrand == nil else { return }
+        noRoomItemID = bag.loose.first { !noRoomPutOff.contains($0.id) }?.id
+    }
+
+    func openNoRoom(_ item: Item) {
+        noRoomPutOff.remove(item.id)
+        noRoomItemID = item.id
+    }
+
+    func closeNoRoom() {
+        if let noRoomItemID { noRoomPutOff.insert(noRoomItemID) }
+        noRoomItemID = nil
+    }
+
+    /// Writes the server's places over the list. Sizes do not change.
+    private func applyBagLayout(_ answer: BagLayoutResponse) {
+        var places: [String: BagLayoutResponse.Place] = [:]
+        for place in answer.gear { places[place.id] = place }
+        for place in answer.stacks { places[place.id] = place }
+        for index in items.indices {
+            guard let place = places[items[index].id] else { continue }
+            var spot = items[index].bagSpot ?? BagSpot(x: nil, y: nil, w: 1, h: 1)
+            spot.x = place.x
+            spot.y = place.y
+            items[index].bagSpot = spot
+        }
+        appState.cachedInventory = items
+        // The thing the window was open for has found a place: the window goes.
+        if let open = noRoomItemID, !answer.bag.loose.contains(where: { $0.id == open }) {
+            noRoomItemID = nil
+        }
+    }
+
+    private func setBagSpot(of id: String, x: Int?, y: Int?) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        var spot = items[index].bagSpot ?? BagSpot(x: nil, y: nil, w: 1, h: 1)
+        spot.x = x
+        spot.y = y
+        items[index].bagSpot = spot
+        appState.cachedInventory = items
+    }
+
+    /// The thing was dropped on a cell. It stands there in the same turn, so
+    /// the finger never sees it go back; the server may still put it back.
+    func dropInBag(_ tile: BagTile, x: Int, y: Int) {
+        guard x != tile.x || y != tile.y || tile.item.bagSpot?.isPlaced != true else { return }
+        let before = tile.item.bagSpot
+        setBagSpot(of: tile.id, x: x, y: y)
+        HapticManager.light()
+        Task { [weak self] in
+            guard let self else { return }
+            if let answer = await service.moveInBag(tile.item, x: x, y: y) {
+                applyBagLayout(answer)
+            } else {
+                setBagSpot(of: tile.id, x: before?.x, y: before?.y)
+            }
+        }
+    }
+
+    func sortBag() async {
+        guard !isBagBusy else { return }
+        isBagBusy = true
+        defer { isBagBusy = false }
+        guard let answer = await service.sortBag() else { return }
+        HapticManager.light()
+        bagShuffles += 1
+        applyBagLayout(answer)
+    }
+
+    /// One more row for gold. The price flies out of the wallet at once and
+    /// comes back if the server says no. Returns whether it was bought.
+    @discardableResult
+    func buyBagRow() async -> Bool {
+        guard !isBagBusy, let price = bag?.nextRowPrice else { return false }
+        let purse = appState.currentCharacter?.gold ?? 0
+        guard purse >= price else {
+            appState.showToast("Not enough gold", subtitle: "A new row costs \(price.formatted())", type: .error)
+            return false
+        }
+        isBagBusy = true
+        defer { isBagBusy = false }
+        appState.currentCharacter?.gold = purse - price
+        let flew = appState.currencyFlights.spend(.gold, amount: price, to: FlightAnchors.inventoryExpand)
+        guard let answer = await service.buyBagRow() else {
+            appState.currencyFlights.settle(.gold)
+            appState.currentCharacter?.gold = purse
+            return false
+        }
+        HapticManager.success()
+        if !flew {
+            appState.showToast("A new row in your bag", subtitle: "\(answer.bag.cols) more cells", type: .reward)
+        }
+        bagShuffles += 1
+        applyBagLayout(answer)
+        return true
+    }
+
+    /// Every plain common in the bag, sold at once. The list is read again: the sold ones are gone from it.
+    func sellBagJunk() async {
+        guard !isBagBusy else { return }
+        isBagBusy = true
+        defer { isBagBusy = false }
+        guard let answer = await service.sellBagJunk() else { return }
+        SFXManager.shared.play(.uiSell)
+        HapticManager.success()
+        if let sold = answer.sold, let soldFor = answer.soldFor {
+            appState.showToast("Sold \(sold) \(sold == 1 ? "thing" : "things")", subtitle: "\(soldFor.formatted()) gold", type: .reward)
+        }
+        bagShuffles += 1
+        applyBagLayout(answer)
+        await loadInventory()
+    }
+
+    /// "Leave it": the thing is given up for a shard.
+    func leaveNoRoomItem(_ item: Item) async {
+        guard !isBagBusy else { return }
+        isBagBusy = true
+        defer { isBagBusy = false }
+        guard let answer = await service.leaveInBag(inventoryId: item.id) else { return }
+        items.removeAll { $0.id == item.id }
+        appState.showToast("\(item.itemName) is left behind", subtitle: "A shard is all you kept", type: .info)
+        applyBagLayout(answer)
+        offerNoRoom()
+    }
+
+    /// "Repack and Take" and "To the Chest" end the same way: see whether another thing waits.
+    func repackForNoRoom() async {
+        await sortBag()
+        offerNoRoom()
     }
 }

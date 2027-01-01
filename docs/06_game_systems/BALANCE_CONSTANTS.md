@@ -471,6 +471,19 @@ A full clean round a day: 60 gold at level 1, 450 at 10, 890 at 20, **1,115 at 3
 
 **Actual Max:** 58 slots (derived from base + expansions; there is no separate higher ceiling)
 
+### The bag as a grid (`BAG`, flag `bag_grid`, off)
+
+For a hero the flag is opened for, the table above is replaced by cells (`docs/02_product_and_features/BAG_GRID.md`, ECONOMY_RULES R7.5).
+
+| Property | Value | Details |
+|----------|-------|---------|
+| Columns | 6 | |
+| Starting rows | 5 | 30 cells: about eight pieces of gear |
+| Rows sold | 6 to 12 | A bag that came onto the grid bigger stays bigger |
+| Price of rows 6 … 12 | 2,000 / 3,000 / 4,500 / 6,500 / 9,000 / 12,000 / 16,000 gold | 53,000 for all seven. Gold only |
+| For an old "+10 slots" | 2 rows each | Given when the hero first comes onto the grid |
+| Drops that may wait at the feet | 6 | Past that a drop is a shard |
+
 ---
 
 ## In-App Purchase (IAP) Products

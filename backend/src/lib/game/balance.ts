@@ -973,6 +973,26 @@ export const INVENTORY = {
   MAX_SLOTS: 28 + 3 * 10, // = 58
 } as const;
 
+// --- The bag as a grid (Art, 2026-12-31; flag `bag_grid`, off) ---
+// A thing takes as many cells as it is big (`lib/game/bag-grid.ts`), the hero
+// owns rows of COLS cells and buys the next one for gold. A hero off the grid
+// keeps INVENTORY above, untouched. The start and the prices are the ones the
+// simulation of 2026-12-31 was run with: five rows hold about eight pieces of
+// gear, and an active player's free gold pays for row 6 by day 5 and for all
+// seven rows by day 48.
+export const BAG = {
+  COLS: 6,
+  START_ROWS: 5,
+  /** The last row that is sold. A bag that came onto the grid bigger stays bigger. */
+  MAX_ROWS: 12,
+  /** Gold for row START_ROWS + 1, + 2, … MAX_ROWS: 53,000 for all seven. */
+  ROW_PRICES_GOLD: [2000, 3000, 4500, 6500, 9000, 12000, 16000],
+  /** Rows a hero is given for each old "+10 slots" he had paid 5,000 gold for. */
+  ROWS_PER_OLD_EXPANSION: 2,
+  /** Drops that found no room wait at the hero's feet. Past this many a drop is a shard, as a full bag always made it. */
+  LOOSE_MAX: 6,
+} as const;
+
 // --- The shared chest (Art, 2026-12-27) ---
 // One per account, bought for gold. A bigger one costs the difference: what was
 // paid for the old one counts. Tier = index + 1 (`stash_chests.tier`). The

@@ -8,8 +8,8 @@
   "counts": {
     "routes": 50,
     "tabs": 0,
-    "screens": 849,
-    "viewFiles": 455,
+    "screens": 859,
+    "viewFiles": 459,
     "routesWithDestination": 47
   },
   "tabs": [],
@@ -2566,6 +2566,36 @@
       "category": "Components",
       "routes": []
     },
+    "BeaconFace": {
+      "name": "BeaconFace",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "BeaconBubble": {
+      "name": "BeaconBubble",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "QuestMarks": {
+      "name": "QuestMarks",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "BeaconPicture": {
+      "name": "BeaconPicture",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
+    "AtlasQuests": {
+      "name": "AtlasQuests",
+      "path": "Hexbound/Hexbound/Views/Components/QuestBeacons.swift",
+      "category": "Components",
+      "routes": []
+    },
     "QuestSeal": {
       "name": "QuestSeal",
       "path": "Hexbound/Hexbound/Views/Components/QuestSeal.swift",
@@ -3472,8 +3502,8 @@
         "dungeonMap"
       ]
     },
-    "WorldSignpostView": {
-      "name": "WorldSignpostView",
+    "WorldSignpostsView": {
+      "name": "WorldSignpostsView",
       "path": "Hexbound/Hexbound/Views/Dungeon/OpenWorld/OpenWorldView.swift",
       "category": "Dungeon",
       "routes": []
@@ -3866,6 +3896,12 @@
       "category": "Hub",
       "routes": []
     },
+    "CityBeaconsView": {
+      "name": "CityBeaconsView",
+      "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
+      "category": "Hub",
+      "routes": []
+    },
     "CitySigns": {
       "name": "CitySigns",
       "path": "Hexbound/Hexbound/Views/Hub/City/LivingCityView.swift",
@@ -3996,6 +4032,30 @@
       "name": "InboxRowView",
       "path": "Hexbound/Hexbound/Views/Inbox/InboxRowView.swift",
       "category": "Inbox",
+      "routes": []
+    },
+    "BagGridView": {
+      "name": "BagGridView",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagCells": {
+      "name": "BagCells",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagItemTile": {
+      "name": "BagItemTile",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagGridView.swift",
+      "category": "Inventory",
+      "routes": []
+    },
+    "BagNoRoomWindow": {
+      "name": "BagNoRoomWindow",
+      "path": "Hexbound/Hexbound/Views/Inventory/BagNoRoomWindow.swift",
+      "category": "Inventory",
       "routes": []
     },
     "ItemCardView": {

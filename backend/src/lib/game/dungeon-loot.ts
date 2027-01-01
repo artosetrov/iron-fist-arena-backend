@@ -20,6 +20,7 @@ import { FALLEN_ITEMS, FALLEN_LOOT } from './fallen-hundred'
 import { getDropChancesConfig, getDungeonLapsConfig } from './live-config'
 import { rollItemStats } from './item-stats'
 import type { LootResponseItem } from './loot'
+import { openBag } from './bag'
 
 export interface TrophyItem {
   catalogId: string
@@ -219,12 +220,15 @@ export async function putCatalogItem(
   const rolledStats = rollItemStats(item.baseStats, item.rarity)
 
   // The hero's row is locked so two drops cannot share the last free slot.
-  const [hero] = await tx.$queryRaw<Array<{ inventory_slots: number }>>`
-    SELECT inventory_slots FROM characters WHERE id = ${characterId} FOR UPDATE`
+  const [hero] = await tx.$queryRaw<Array<{ inventory_slots: number; bag_grid?: boolean; bag_rows?: number }>>`
+    SELECT inventory_slots, bag_grid, bag_rows FROM characters WHERE id = ${characterId} FOR UPDATE`
   if (!hero) return null
-  const used = await tx.equipmentInventory.count({ where: { characterId } })
+  const bag = await openBag(tx, characterId, { inventorySlots: hero.inventory_slots, bagGrid: hero.bag_grid, bagRows: hero.bag_rows })
+  // Its cells, or on the grid a place at the hero's feet; neither, and it is a shard.
+  const room = bag.room(item.itemType, item.catalogId)
+  const spot = room ?? bag.atFeet()
 
-  if (used >= hero.inventory_slots) {
+  if (!spot) {
     const tier = item.rarity === 'uncommon' ? 'common' : item.rarity
     const column = {
       common: 'shardsCommon', rare: 'shardsRare', epic: 'shardsEpic', legendary: 'shardsLegendary',
@@ -248,9 +252,11 @@ export async function putCatalogItem(
       maxDurability: 100,
       isEquipped: false,
       rolledStats: Object.keys(rolledStats).length > 0 ? rolledStats : Prisma.JsonNull,
+      ...spot,
     },
   })
   return {
+    ...(room ? {} : { no_room: true }),
     id: row.id,
     name: item.itemName,
     type: item.itemType,

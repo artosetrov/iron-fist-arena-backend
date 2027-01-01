@@ -3,9 +3,9 @@
   "$generatedFrom": "backend/prisma/schema.prisma",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-prisma-models.mjs",
   "counts": {
-    "models": 72,
+    "models": 73,
     "enums": 19,
-    "totalFields": 928
+    "totalFields": 950
   },
   "enums": {
     "CharacterClass": [
@@ -710,6 +710,13 @@
           "modelRef": true
         },
         {
+          "name": "supportTickets",
+          "type": "SupportTicket",
+          "optional": false,
+          "array": true,
+          "modelRef": true
+        },
+        {
           "name": "walletReason",
           "type": "String",
           "optional": true,
@@ -1364,6 +1371,22 @@
           "array": false,
           "dbColumn": "inventory_slots",
           "default": "28"
+        },
+        {
+          "name": "bagGrid",
+          "type": "Boolean",
+          "optional": false,
+          "array": false,
+          "dbColumn": "bag_grid",
+          "default": "false"
+        },
+        {
+          "name": "bagRows",
+          "type": "Int",
+          "optional": false,
+          "array": false,
+          "dbColumn": "bag_rows",
+          "default": "0"
         },
         {
           "name": "dailyBonusDate",
@@ -2068,6 +2091,20 @@
           "dbColumn": "rolled_stats"
         },
         {
+          "name": "bagX",
+          "type": "Int",
+          "optional": true,
+          "array": false,
+          "dbColumn": "bag_x"
+        },
+        {
+          "name": "bagY",
+          "type": "Int",
+          "optional": true,
+          "array": false,
+          "dbColumn": "bag_y"
+        },
+        {
           "name": "acquiredAt",
           "type": "DateTime",
           "optional": false,
@@ -2154,6 +2191,20 @@
           "optional": false,
           "array": false,
           "default": "0"
+        },
+        {
+          "name": "bagX",
+          "type": "Int",
+          "optional": true,
+          "array": false,
+          "dbColumn": "bag_x"
+        },
+        {
+          "name": "bagY",
+          "type": "Int",
+          "optional": true,
+          "array": false,
+          "dbColumn": "bag_y"
         },
         {
           "name": "acquiredAt",
@@ -8024,6 +8075,125 @@
         [
           "reporterUserId",
           "createdAt"
+        ]
+      ],
+      "uniques": []
+    },
+    "SupportTicket": {
+      "name": "SupportTicket",
+      "tableName": "support_tickets",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "isId": true,
+          "default": "uuid("
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "user_id"
+        },
+        {
+          "name": "characterId",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "character_id"
+        },
+        {
+          "name": "message",
+          "type": "String",
+          "optional": false,
+          "array": false
+        },
+        {
+          "name": "replyVia",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "dbColumn": "reply_via"
+        },
+        {
+          "name": "email",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "language",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "default": "\"en\""
+        },
+        {
+          "name": "appVersion",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "app_version"
+        },
+        {
+          "name": "device",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "optional": false,
+          "array": false,
+          "default": "\"open\""
+        },
+        {
+          "name": "reply",
+          "type": "String",
+          "optional": true,
+          "array": false
+        },
+        {
+          "name": "resolvedBy",
+          "type": "String",
+          "optional": true,
+          "array": false,
+          "dbColumn": "resolved_by"
+        },
+        {
+          "name": "resolvedAt",
+          "type": "DateTime",
+          "optional": true,
+          "array": false,
+          "dbColumn": "resolved_at"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "optional": false,
+          "array": false,
+          "dbColumn": "created_at",
+          "default": "now("
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "optional": true,
+          "array": false,
+          "relation": true
+        }
+      ],
+      "indexes": [
+        [
+          "status",
+          "createdAt"
+        ],
+        [
+          "userId"
         ]
       ],
       "uniques": []

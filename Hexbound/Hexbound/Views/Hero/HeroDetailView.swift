@@ -84,6 +84,7 @@ struct HeroDetailView: View {
     /// An item card or the shop of chests is up: no advice over it.
     var isCovered: Bool {
         inventoryVM?.showItemDetail == true || inventoryVM?.chestErrand != nil
+            || inventoryVM?.noRoomItem != nil
             || chestVM?.showItemDetail == true || chestVM?.isShopOpen == true
     }
 
@@ -146,6 +147,11 @@ struct HeroDetailView: View {
                         onBought: { if let item = errand.item { Task { await vm.depositToStash(item) } } },
                         onClose: { vm.chestErrand = nil }
                     )
+                }
+                // The bag as a grid: a thing that found no cells asks what to do with it.
+                if let vm = inventoryVM, let stuck = vm.noRoomItem, !vm.showItemDetail, vm.chestErrand == nil {
+                    BagNoRoomWindow(vm: vm, item: stuck)
+                        .transition(.opacity)
                 }
                 if selectedTab == .dice, let diceVM {
                     RunePickerHost(vm: diceVM) { selectedTab = .talents }
@@ -620,6 +626,8 @@ struct HeroDetailView: View {
                     .padding(.top, LayoutConstants.spaceMD)
                     .padding(.bottom, LayoutConstants.spaceLG)
                 }
+                // A finger holds a thing of the bag's grid: the screen stays put under it.
+                .scrollDisabled(inventoryVM?.isBagLifting == true)
                 .animation(.none, value: selectedTab)
                 .transition(.identity)
                 // The lesson's die may lie under the fold.

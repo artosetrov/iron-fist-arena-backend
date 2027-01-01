@@ -30,6 +30,9 @@ struct Item: Codable, Identifiable {
     var consumableType: String?
     var isTwoHanded: Bool?
     var authoritativeEffectiveStats: [String: Int]? = nil
+    /// The bag as a grid: where it stands and how many cells it takes. Nil for
+    /// a hero whose bag is the plain list.
+    var bagSpot: BagSpot? = nil
 
     // No CodingKeys needed — Prisma sends camelCase which matches
     // Swift property names directly (itemName, itemType, etc.)

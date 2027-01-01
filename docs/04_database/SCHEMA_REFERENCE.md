@@ -106,6 +106,7 @@
 | isEquipped | Boolean | Currently worn (default: false) |
 | equippedSlot | EquippedSlot? | weapon, weapon_offhand, helmet, chest, gloves, legs, boots, accessory, amulet, belt, relic, necklace, ring, ring2 |
 | rolledStats | JSON? | {str: +8, agi: +2} |
+| bagX, bagY | Int? | The bag as a grid: its top-left cell. Both null: worn, or at the hero's feet (no room) |
 | createdAt | DateTime |
 | updatedAt | DateTime |
 
@@ -118,6 +119,7 @@
 | characterId | String (UUID) | Foreign key to Character |
 | consumableType | ConsumableType | stamina_potion_small, stamina_potion_medium, stamina_potion_large, health_potion_small, health_potion_medium, health_potion_large |
 | quantity | Int | Stack count |
+| bagX, bagY | Int? | The bag as a grid: the stack's one cell |
 | createdAt | DateTime |
 
 **Unique constraints:** (characterId, consumableType)

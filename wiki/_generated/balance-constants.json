@@ -3,8 +3,8 @@
   "$generatedFrom": "backend/src/lib/game/balance.ts",
   "$doNotEdit": "Regenerate with scripts/wiki/generate-balance-constants.mjs",
   "counts": {
-    "constants": 48,
-    "functions": 13,
+    "constants": 49,
+    "functions": 15,
     "unevaluated": 2
   },
   "constants": {
@@ -491,6 +491,7 @@
     "GEM_COSTS": {
       "value": {
         "STAMINA_REFILL": 50,
+        "STAMINA_REFILL_FIRST_EVER": 15,
         "EXTRA_PVP_COMBAT": 50,
         "BATTLE_PASS_PREMIUM": 600,
         "GOLD_MINE_BUY_SLOT": 50,
@@ -533,6 +534,25 @@
         "MAX_SLOTS": 58
       },
       "doc": "--- Inventory ---\nNOTE: per-character slot count lives on Character.inventorySlots (default BASE_SLOTS,\ngrows by EXPAND_AMOUNT on each expand, capped at BASE_SLOTS + MAX_EXPANSIONS*EXPAND_AMOUNT).\nThere is NO separate global cap — MAX_SLOTS is derived, not configurable. See CRIT-04."
+    },
+    "BAG": {
+      "value": {
+        "COLS": 6,
+        "START_ROWS": 5,
+        "MAX_ROWS": 12,
+        "ROW_PRICES_GOLD": [
+          2000,
+          3000,
+          4500,
+          6500,
+          9000,
+          12000,
+          16000
+        ],
+        "ROWS_PER_OLD_EXPANSION": 2,
+        "LOOSE_MAX": 6
+      },
+      "doc": "--- The bag as a grid (Art, 2026-12-31; flag `bag_grid`, off) ---\nA thing takes as many cells as it is big (`lib/game/bag-grid.ts`), the hero\nowns rows of COLS cells and buys the next one for gold. A hero off the grid\nkeeps INVENTORY above, untouched. The start and the prices are the ones the\nsimulation of 2026-12-31 was run with: five rows hold about eight pieces of\ngear, and an active player's free gold pays for row 6 by day 5 and for all\nseven rows by day 48."
     },
     "STASH_CHESTS": {
       "value": [
@@ -590,6 +610,15 @@
       "signature": "export function staminaRefillGemCost( baseCost: number, refillsToday: number, cfg:",
       "body": "DAILY_CAP: number; COST_MULTIPLIERS: readonly number[]",
       "doc": "Gem cost for the Nth stamina refill of the day. Returns null if the daily\nrefill cap has been hit.\n@param baseCost       The base gem cost from GEM_COSTS.STAMINA_REFILL.\n@param refillsToday   Number of refills already used today (pre-increment)."
+    },
+    "staminaRefillQuote": {
+      "signature": "export function staminaRefillQuote( baseCost: number, refillsToday: number, cfg:",
+      "body": "DAILY_CAP: number; COST_MULTIPLIERS: readonly number[]"
+    },
+    "firstEverRefillCost": {
+      "signature": "export function firstEverRefillCost( offer: number, dayCost: number | null, refillsToday: number, refilledBefore: boolean, ): number | null",
+      "body": "if (refilledBefore || refillsToday > 0 || dayCost === null) return null;\n  return offer > 0 && offer < dayCost ? offer : null;",
+      "doc": "The account's first refill ever, when it is cheaper than the day's price;\nnull = no offer. It counts as the day's first: the next one costs the second's."
     },
     "xpForLevel": {
       "signature": "export function xpForLevel(level: number): number",

@@ -77,6 +77,12 @@ enum APIEndpoints {
     static let inventoryUse = "/api/inventory/use"
     static let consumablesUse = "/api/consumables/use"
     static let inventoryExpand = "/api/inventory/expand"
+    // The bag as a grid (server flag `bag_grid`)
+    static let inventoryBagMove = "/api/inventory/bag/move"
+    static let inventoryBagSort = "/api/inventory/bag/sort"
+    static let inventoryBagRow = "/api/inventory/bag/row"
+    static let inventoryBagSellJunk = "/api/inventory/bag/sell-junk"
+    static let inventoryBagLeave = "/api/inventory/bag/leave"
 
     // MARK: - Stash
     static let stash = "/api/stash"

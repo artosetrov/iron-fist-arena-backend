@@ -5,6 +5,7 @@ import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { updateWeeklyChallengeProgress } from '@/lib/game/weekly-challenges'
 import { isTrophyItem } from '@/lib/game/dungeon-loot'
 import { isBroodItem } from '@/lib/game/brood-sets'
+import { openBag } from '@/lib/game/bag'
 import { rateLimit, shopRateLimit } from '@/lib/rate-limit'
 import { walletNote } from '@/lib/wallet-ledger'
 
@@ -55,16 +56,17 @@ export async function POST(req: NextRequest) {
       // Verify character ownership and get inventory slots
       const character = await tx.character.findUnique({
         where: { id: character_id },
-        select: { userId: true, inventorySlots: true },
+        select: { userId: true, inventorySlots: true, bagGrid: true, bagRows: true },
       })
 
       if (!character) throw new Error('NOT_FOUND')
       if (character.userId !== user.id) throw new Error('FORBIDDEN')
 
-      const inventoryCount = await tx.equipmentInventory.count({
-        where: { characterId: character_id },
-      })
-      if (inventoryCount >= character.inventorySlots) throw new Error('INVENTORY_FULL')
+      // A free slot off the grid; on it the cells this thing takes, and nothing
+      // is sold while gear lies at the hero's feet.
+      const bag = await openBag(tx, character_id, character)
+      const spot = bag.cluttered ? null : bag.room(item.itemType, item.catalogId)
+      if (!spot) throw new Error('INVENTORY_FULL')
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
           durability: 100,
           maxDurability: 100,
           isEquipped: false,
+          ...spot,
         },
         include: { item: true },
       })

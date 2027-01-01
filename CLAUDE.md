@@ -31,6 +31,7 @@ Use this file for repo-wide invariants only. Domain-specific detail belongs in t
 - API reference: `docs/03_backend_and_api/API_REFERENCE.md`
 - Schema reference: `docs/04_database/SCHEMA_REFERENCE.md`
 - Balance constants: `docs/06_game_systems/BALANCE_CONSTANTS.md`
+- The bag as a grid (flag `bag_grid`): `docs/02_product_and_features/BAG_GRID.md`
 - Design system: `docs/07_ui_ux/DESIGN_SYSTEM.md`
 - Screen inventory: `docs/07_ui_ux/SCREEN_INVENTORY.md`
 - Deploy/runbooks: `docs/10_operations/`
