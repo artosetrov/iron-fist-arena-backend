@@ -151,21 +151,15 @@ Canonical runbooks:
 
 ## Validation Before Ship
 
-Minimum repo-wide sanity checks:
+Every check the repo has, in one run (`--list` names them and what each guards):
 
 ```bash
-python3 scripts/check_schema_drift.py
-python3 scripts/check_a11y.py          # icon-only buttons must carry a VoiceOver label
-python3 scripts/check_building_unlocks.py  # hub unlock levels: iOS table == backend table
-python3 scripts/check_plate_lettering.py   # words fit the fixed-height plates they stand on (real font metrics)
-python3 scripts/check_audio_levels.py  # take spread, true peak, level drift (needs ffmpeg)
+python3 scripts/check_everything.py              # the repo's own checks
+python3 scripts/check_everything.py --group all  # also the server, the admin panel and, on a Mac, the app in Debug and Release
 git diff --check
-grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts' --include='*.prisma' | grep -v node_modules
-python3 scripts/check_painted_icons.py  # no system symbols on a player's screen: every icon has its art
-python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
-python3 scripts/check_admin_guards.py  # every admin page, route and action asks who is calling
-python3 scripts/l10n/world_russian.py --check  # every thing has its Russian name, and WorldRussian.swift is current
 ```
+
+The same list on clean machines, plus a whole fight on a real database and the app compiled **Release**, is the **Everything** workflow (`.github/workflows/everything.yml`): by hand, or on a push to `checks/…`. `ci.yml` builds Debug only, so run Everything before a build goes to TestFlight. A new check goes into `CHECKS` in `scripts/check_everything.py`, once.
 
 Then run the appropriate domain builds/tests for the surfaces you touched.
 
