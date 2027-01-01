@@ -203,6 +203,7 @@ final class DiceTableScene {
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableCameraGrain)
         view.renderOptions.insert(.disablePersonOcclusion)
+        view.followGraphicsLoad(fromStart: true)
         build()
         updateSub = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
             let dt = event.deltaTime
@@ -1323,6 +1324,8 @@ final class DiceTableScene {
     private func tick(_ dt: TimeInterval) {
         let dt = min(dt, 1.0 / 20)
         clock += dt
+        // Also after it has come into a window, which sets the screen's own scale.
+        arView?.followGraphicsLoad()
         fitCameraIfNeeded()
         updateHold(Float(dt))
         if let at = autoThrowAt, clock >= at, hold == nil, pendingRound != nil { autoThrow() }

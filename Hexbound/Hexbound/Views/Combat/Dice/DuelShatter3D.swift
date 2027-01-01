@@ -600,6 +600,7 @@ final class CardShatterScene {
         view.backgroundColor = .clear
         view.renderOptions.formUnion([.disableMotionBlur, .disableDepthOfField, .disableCameraGrain,
                                       .disablePersonOcclusion, .disableAREnvironmentLighting])
+        view.followGraphicsLoad(fromStart: true)
     }
 
     /// Lays the pieces in the scene, a few a frame: the last blows of the fight are still on the screen.
@@ -710,6 +711,7 @@ final class CardShatterScene {
     }
 
     private func tick() {
+        view.followGraphicsLoad()
         let r = Date().timeIntervalSince(burstDate)
         if r < 0 {
             // Cracking: the seams open a hair, the furnace shows through, the card

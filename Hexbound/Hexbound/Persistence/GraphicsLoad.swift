@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKit
 
 /// How hard the pictures work the phone: Settings → Graphics.
 ///
@@ -66,5 +67,15 @@ enum GraphicsLoad {
                 condition = .now
             }
         }
+    }
+}
+
+extension UIView {
+    /// A RealityKit view draws three pixels a point unless told otherwise. It asks Settings → Graphics
+    /// like the other scenes. In the middle of a fight it only gets coarser, when the phone has grown
+    /// hot: every change makes its buffers anew.
+    @MainActor func followGraphicsLoad(fromStart: Bool = false) {
+        let wanted = min(GraphicsLoad.pixelsPerPoint, UIScreen.main.scale)
+        if fromStart ? contentScaleFactor != wanted : contentScaleFactor > wanted { contentScaleFactor = wanted }
     }
 }
