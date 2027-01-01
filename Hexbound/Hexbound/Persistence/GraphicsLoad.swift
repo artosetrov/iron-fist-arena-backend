@@ -40,6 +40,11 @@ enum GraphicsLoad {
     static var shakes: Bool { choice.shake }
     static var seatsCrowd: Bool { choice.crowd }
 
+    #if DEBUG
+    /// The phone's bench compares two finenesses of the duel in one run (`BattleBenchView`).
+    static var benchPixels: CGFloat?
+    #endif
+
     // MARK: Heat and Low Power Mode
 
     private struct Condition {
@@ -75,7 +80,10 @@ extension UIView {
     /// like the other scenes. In the middle of a fight it only gets coarser, when the phone has grown
     /// hot: every change makes its buffers anew.
     @MainActor func followGraphicsLoad(fromStart: Bool = false) {
-        let wanted = min(GraphicsLoad.pixelsPerPoint, UIScreen.main.scale)
+        var wanted = min(GraphicsLoad.pixelsPerPoint, UIScreen.main.scale)
+        #if DEBUG
+        if let asked = GraphicsLoad.benchPixels { wanted = min(asked, UIScreen.main.scale) }
+        #endif
         if fromStart ? contentScaleFactor != wanted : contentScaleFactor > wanted { contentScaleFactor = wanted }
     }
 }
