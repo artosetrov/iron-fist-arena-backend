@@ -68,6 +68,10 @@ struct LiveMatchRequest: Encodable, Sendable {
     let matchId: String
     /// Sitting down: this app has the hall and can say Ready. Nil is left out of the body.
     var hall: Bool? = nil
+    /// Sitting down: this app gives the Ready button to whoever sits down, the sender of a
+    /// challenge too. Without it the server counts a challenge's sender as Ready on arrival,
+    /// for the apps up to 1.0.7 (22) that left him without the button.
+    var saysReady: Bool? = nil
 }
 
 /// The answer to Ready.

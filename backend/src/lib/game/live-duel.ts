@@ -153,9 +153,12 @@ export type JoinOutcome = 'joined' | 'already' | 'gone'
 /**
  * The one called sits down. `hall`: his app can say Ready. When the owner's can
  * too, both are in the hall and its clock starts with him; otherwise the fight
- * begins here and now.
+ * begins here and now. `cameReady`: his Ready is said as he sits down (the
+ * sender of a challenge on an app that gives him no Ready button: see the
+ * join route). The hall is still there, and the fight still waits for the
+ * owner's word.
  */
-export function joinLive(s: DiceState, now: number, hall = false): JoinOutcome {
+export function joinLive(s: DiceState, now: number, hall = false, cameReady = false): JoinOutcome {
   const live = s.live
   if (!live || live.shadow || s.finished) return 'gone'
   if (live.joined) return 'already'
@@ -169,6 +172,7 @@ export function joinLive(s: DiceState, now: number, hall = false): JoinOutcome {
     live.readyBy = now + READY_MS
     // The first round's clock starts when the hall is left (`beginFight`).
     live.deadline = now + READY_MS + FIRST_ROUND_MS
+    live.ready.o = cameReady
   } else {
     beginFight(live, now)
   }
