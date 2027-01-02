@@ -357,6 +357,49 @@ describe('the hall', () => {
     expect((await post(lock, { match_id: MATCH, round: 1 })).body).toMatchObject({ resolved: false })
   })
 
+  it("counts a challenge's sender as Ready when an app without his button sits him down", async () => {
+    // The apps up to 1.0.7 (22): he waited for the answer in the hall and had no Ready button in it.
+    openTable('challenge')
+    as('u2')
+    const seated = await post(join, SIT)
+    expect(seated.body.live).toMatchObject({ joined: true, ready: true, rival_ready: false, ready_ms: READY_MS })
+    as('u1')
+    expect((await get(tableState, { match_id: MATCH })).body.live).toMatchObject({ ready: false, rival_ready: true })
+    // The owner's word alone begins the fight.
+    vi.setSystemTime(T0 + 9_000)
+    expect((await post(ready, { match_id: MATCH })).body).toMatchObject({ ready: true, live: { ready_ms: null, round_ms: FIRST_ROUND_MS } })
+    expect(dice().live).toMatchObject({ readyBy: null, shadow: null, ownerShadow: null, deadline: T0 + 9_000 + FIRST_ROUND_MS })
+    as('u2')
+    expect((await get(tableState, { match_id: MATCH })).body.live).toMatchObject({ gone: null, shadow: null, ready_ms: null })
+    expect((await post(lock, { match_id: MATCH, round: 1 })).body).toMatchObject({ resolved: false })
+  })
+
+  it('is never taken for the silence his app left him in: the owner who keeps silent is', async () => {
+    openTable('challenge')
+    as('u2')
+    await post(join, SIT)
+    vi.setSystemTime(T0 + 1_000 + READY_MS + 1)
+    expect((await get(tableState, { match_id: MATCH })).body.live).toMatchObject({ gone: null, shadow: 'unready', ready_ms: null })
+    expect(dice().live).toMatchObject({ shadow: null, ownerShadow: 'unready' })
+    expect(forfeit).not.toHaveBeenCalled()
+  })
+
+  it("asks a challenge's sender for his word when his app has the button", async () => {
+    openTable('challenge')
+    as('u2')
+    const seated = await post(join, { ...SIT, says_ready: true })
+    expect(seated.body.live).toMatchObject({ joined: true, ready: false, rival_ready: false, ready_ms: READY_MS })
+    as('u1')
+    await post(ready, { match_id: MATCH })
+    as('u2')
+    expect((await post(ready, { match_id: MATCH })).body).toMatchObject({ ready: true, live: { ready_ms: null, round_ms: FIRST_ROUND_MS } })
+  })
+
+  it("asks a friend who followed a link for his word, whatever his app: he always had the button", async () => {
+    as('u2')
+    expect((await post(join, SIT)).body.live).toMatchObject({ joined: true, ready: false, ready_ms: READY_MS })
+  })
+
   it("seats the shadow of a rival who kept silent: the owner is told, and fights it at once", async () => {
     as('u2')
     await post(join, SIT)

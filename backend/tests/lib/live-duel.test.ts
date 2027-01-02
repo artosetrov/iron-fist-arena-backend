@@ -145,6 +145,36 @@ describe('the hall', () => {
     }
   })
 
+  it("takes the word of one who came ready as said: the fight waits for the owner's alone", () => {
+    const s = table()
+    expect(joinLive(s, T0 + 1_000, true, true)).toBe('joined')
+    // The hall is there all the same, with its own time.
+    expect(s.live).toMatchObject({ readyBy: T0 + 1_000 + READY_MS, ready: { p: false, o: true }, shadow: null })
+    expect(liveInfo(s, 'o', T0 + 2_000)).toMatchObject({ ready: true, rival_ready: false, ready_ms: READY_MS - 1_000 })
+    expect(liveInfo(s, 'p', T0 + 2_000)).toMatchObject({ ready: false, rival_ready: true })
+    // His app may say it again (one that has the button): nothing to add.
+    expect(readyLive(s, 'o', T0 + 3_000)).toBe('already')
+    expect(readyLive(s, 'p', T0 + 9_000)).toBe('begun')
+    expect(s.live).toMatchObject({ readyBy: null, deadline: T0 + 9_000 + FIRST_ROUND_MS, shadow: null, ownerShadow: null })
+  })
+
+  it('never takes one who came ready for keeping silent: an owner who does is taken instead', () => {
+    const s = table()
+    expect(joinLive(s, T0 + 1_000, true, true)).toBe('joined')
+    const late = T0 + 1_000 + READY_MS + 1
+    expect(runClock(s, late, MATCH)).toMatchObject({ changed: true, round: null, walkout: false })
+    expect(s.live).toMatchObject({ shadow: null, ownerShadow: 'unready', readyBy: null, deadline: late + FIRST_ROUND_MS })
+    expect(liveInfo(s, 'o', late)).toMatchObject({ gone: null, shadow: 'unready' })
+  })
+
+  it('has nobody come ready to a table without a hall: there the fight begins as he sits down, as before', () => {
+    const s = createDiceState(side('hero'), side('rival'))
+    rollRound(s, createSeededRng(deriveCombatSeed(MATCH, 1, 'roll')))
+    openLive(s, T0, false)
+    expect(joinLive(s, T0 + 4_000, true, true)).toBe('joined')
+    expect(s.live).toMatchObject({ readyBy: null, ready: { p: false, o: false }, deadline: T0 + 4_000 + FIRST_ROUND_MS })
+  })
+
   it('cannot be answered before he has sat down', () => {
     const s = table()
     expect(readyLive(s, 'p', T0 + 1_000)).toBe('early')

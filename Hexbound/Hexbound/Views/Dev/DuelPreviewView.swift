@@ -1170,6 +1170,14 @@ struct DuelPreviewView: View {
             await wait(6)
             await hold(name)
             guard kind == .rival else {
+                // He takes it up, and then I stand in the hall as well: whoever called has
+                // the same Ready button as whoever was called (2027-01-01: he had none).
+                model.previewAnswered()
+                await wait(1)
+                await hold("live call taken up")
+                model.previewHall(.gathered)
+                await wait(1.5)
+                await hold("live hall gathered caller")
                 model.cancel()
                 vm = nil
                 await wait(0.6)

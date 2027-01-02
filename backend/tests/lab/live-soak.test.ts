@@ -70,6 +70,10 @@ function fight(n: number, tally: Tally): void {
   rollRound(s, createSeededRng(deriveCombatSeed(match, 1, 'roll')))
   // Now and then one of the two apps is an older one that knows no hall.
   const ownerKnows = r() < 0.9, guestKnows = r() < 0.9
+  // And every third guest is a challenge's sender on an app with no Ready button for
+  // him: he is counted as Ready when he sits down (the join route). By the duel's
+  // number, not by the dice, so the other duels are fought as they always were.
+  const cameReady = n % 3 === 0
   openLive(s, now, ownerKnows)
   const live = s.live!
   let walkout = false
@@ -119,8 +123,9 @@ function fight(n: number, tally: Tally): void {
   const come = r()
   if (come < 0.78) {
     now += 500 + Math.floor(r() * (JOIN_MS - 1_000))
-    expect(joinLive(s, now, guestKnows)).toBe('joined')
+    expect(joinLive(s, now, guestKnows, cameReady)).toBe('joined')
     expect(hall()).toBe(ownerKnows && guestKnows)
+    expect(live.ready?.o === true).toBe(hall() && cameReady)
     if (hall()) tally.halls++
   } else if (come < 0.86) {
     now += JOIN_MS + 1 + Math.floor(r() * 5_000)

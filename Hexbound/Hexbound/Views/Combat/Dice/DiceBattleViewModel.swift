@@ -282,8 +282,12 @@ final class DiceBattleViewModel {
         case rival
     }
     private(set) var liveWait: LiveWait?
-    /// My call was taken up: I am sitting down at its table.
-    private(set) var callAnswered = false
+    /// My call was taken up and I am sitting down at its table: the hall says so and
+    /// offers no button meanwhile. True only while the wait for his answer is still up
+    /// (`open` takes it down). It was a flag nobody lowered, so whoever had sent the
+    /// challenge stood in the hall with no Ready button and was taken for keeping silent.
+    var callAnswered: Bool { callTaken && liveWait == .answer }
+    private var callTaken = false
     /// When that wait runs out, by this device's clock, and how long it is in all.
     private(set) var liveWaitEnds: Date?
     private(set) var liveWaitSpan: Double = 30
@@ -391,6 +395,8 @@ final class DiceBattleViewModel {
     @ObservationIgnored private var previewArrived = false
     /// Pictures only: the awaited one sits down.
     func previewArrive() { previewArrived = true }
+    /// Pictures only: the one I called has taken it up, and I am on my way to his table.
+    func previewAnswered() { callTaken = true }
     /// Pictures only: the hall as it stands at one moment, held for as long as the picture takes.
     func previewHall(_ stage: HallStage?, ready: Bool = false, rivalReady: Bool = false, count: Int? = nil,
                      shadow: Bool = false) {
@@ -890,6 +896,8 @@ final class DiceBattleViewModel {
             liveWait = nil
             liveWaitEnds = nil
         }
+        // Seated: from here the hall's own stage has the words and the button.
+        callTaken = false
         live = res.live
         giveVoices()
         apply(dice, syncHp: true)
@@ -946,7 +954,7 @@ final class DiceBattleViewModel {
         }
         do {
             let res: DiceMatchStartResponse = try await APIClient.shared.post(
-                APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId, hall: true))
+                APIEndpoints.pvpLiveJoin, body: LiveMatchRequest(matchId: tableId, hall: true, saysReady: true))
             guard res.dice != nil, res.live != nil else {
                 leave(with: ExitNote(title: tr("The Duel Is Over", "Дуэль окончена"), subtitle: tr("Its result is in your mail", "Итог ждёт в почте")))
                 return
@@ -1002,7 +1010,7 @@ final class DiceBattleViewModel {
                 case "accepted", "completed":
                     if let tableId = watch.matchId {
                         // The words stay up while I sit down (`open` takes them away).
-                        callAnswered = true
+                        callTaken = true
                         liveWaitEnds = nil
                         HapticManager.success()
                         return tableId
