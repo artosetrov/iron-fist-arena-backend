@@ -462,7 +462,7 @@ can still be stored, but they do not yet go through a shipped FCM sender.
 
 ## The site (`/api/site/*`)
 
-What skargath.com asks from the browser. CORS opens `/auth/login` and this to the site's own address only (`SITE_PATHS` in `middleware.ts`).
+What skargath.com asks from the browser. CORS opens `/auth/login` and this to the site's own address only (`SITE_PATHS` in `src/lib/cors.ts`).
 
 | Method | Path | Auth | What |
 |--------|------|------|------|

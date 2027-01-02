@@ -1,47 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/rate-limit'
 
-// ── CORS allowed origins ──
-// Set CORS_ORIGINS env var to a comma-separated list of allowed origins.
-// Falls back to '*' for local development.
-const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
-  : null
+// ── A signed-in request does not pass through here ──
+// A middleware is one more function in front of the request. While this one
+// matched all of /api/*, every tap that waits for the server waited for it
+// too, and a fresh copy of it (there is one after a few quiet minutes, and
+// several on every burst of parallel requests) cost 50–150 ms
+// (docs/10_operations/PERFORMANCE.md → "The hop in front of every request").
+//
+// It now stands in front of two things only (`config.matcher` below):
+// - the operator tools, /api/dev/*: the kill switch;
+// - requests that carry no Authorization header: sign-in, guest accounts,
+//   public reads, strangers. They keep the per-IP ceiling they had.
+//
+// A request with a token goes straight to its route, which checks the token
+// and has its own limits. CORS is no longer written here at all: it is routing
+// rules (src/lib/cors.ts → next.config.ts).
+//
+// Do not widen the matcher for a rule that can be a routing rule.
 
 const RATE_LIMIT_WINDOW_MS = 60_000 // 1 minute
 const RATE_LIMIT_MAX = 120 // requests per window
-
-function applyCorsHeaders(res: NextResponse, origin: string | null, pathname: string): NextResponse {
-  // If CORS_ORIGINS is configured, only allow listed origins.
-  // Otherwise fall back to '*' (safe for mobile-only API in dev).
-  if (ALLOWED_ORIGINS && !PUBLIC_READ_PATHS.has(pathname)) {
-    const isSite = SITE_PATHS.has(pathname) && SITE_ORIGINS.has(origin ?? '')
-    if (origin && (isSite || ALLOWED_ORIGINS.includes(origin))) {
-      res.headers.set('Access-Control-Allow-Origin', origin)
-      res.headers.set('Vary', 'Origin')
-    }
-    // If origin doesn't match, don't set the header — browser will block
-  } else {
-    res.headers.set('Access-Control-Allow-Origin', '*')
-  }
-  res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
-  res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-  res.headers.set('Access-Control-Max-Age', '86400')
-  return res
-}
-
-// ── Public reads ──
-// What the landing page (hexboundapp.com/duel/<code>) asks from the browser.
-// No cookies, no token, nothing private: any site may read it, whatever
-// CORS_ORIGINS says.
-const PUBLIC_READ_PATHS = new Set(['/api/social/duel-link'])
-
-// ── The player's page on the site ──
-// skargath.com/hero signs the player in and shows his heroes. Only these two
-// routes, only from the game's own address; the token travels in a header, no
-// cookies are involved.
-const SITE_ORIGINS = new Set(['https://www.skargath.com', 'https://skargath.com'])
-const SITE_PATHS = new Set(['/api/auth/login', '/api/site/heroes'])
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get('x-forwarded-for')
@@ -58,19 +37,11 @@ const DEV_ROUTES_ENABLED =
   process.env.VERCEL_ENV !== 'production' || process.env.DEV_ROUTES_ENABLED === 'true'
 
 export async function middleware(request: NextRequest) {
-  const origin = request.headers.get('origin')
   const { pathname } = request.nextUrl
-
-  // ── Preflight ──
-  if (request.method === 'OPTIONS') {
-    const res = new NextResponse(null, { status: 204 })
-    return applyCorsHeaders(res, origin, pathname)
-  }
 
   // ── Dev routes hidden in production ──
   if (!DEV_ROUTES_ENABLED && pathname.startsWith('/api/dev/') && pathname !== '/api/dev/health') {
-    const res = NextResponse.json({ error: 'Not found' }, { status: 404 })
-    return applyCorsHeaders(res, origin, pathname)
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
   // ── Rate limiting ──
@@ -84,7 +55,7 @@ export async function middleware(request: NextRequest) {
     res.headers.set('X-RateLimit-Limit', String(result.limit))
     res.headers.set('X-RateLimit-Remaining', '0')
     res.headers.set('X-RateLimit-Reset', String(Math.ceil(result.resetAt / 1000)))
-    return applyCorsHeaders(res, origin, pathname)
+    return res
   }
 
   // ── Pass through ──
@@ -92,10 +63,15 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-RateLimit-Limit', String(result.limit))
   response.headers.set('X-RateLimit-Remaining', String(result.remaining))
   response.headers.set('X-RateLimit-Reset', String(Math.ceil(result.resetAt / 1000)))
-
-  return applyCorsHeaders(response, origin, pathname)
+  return response
 }
 
+// The two halves are held by tests/lib/middleware-matcher.test.ts, which
+// walks the real route files: every /api/dev/* address matches whatever the
+// request carries, and no other address matches once a token is on it.
 export const config = {
-  matcher: '/api/:path*',
+  matcher: [
+    '/api/dev/:path*',
+    { source: '/api/:path*', missing: [{ type: 'header', key: 'authorization' }] },
+  ],
 }

@@ -87,6 +87,8 @@ Pattern: `const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || 'unkno
 
 Limits: leaderboard 30/min, search 20/min, profile 60/min. Utility: `src/lib/rate-limit.ts`.
 
+**`src/middleware.ts` is not on the path of a signed-in request.** Its matcher takes `/api/dev/*` and requests with no `Authorization` header; a request with a token goes straight to its route. Do not widen it: a fresh middleware copy cost every tap 50–150 ms (`docs/10_operations/PERFORMANCE.md`). A rule for all of `/api` is a routing rule in `next.config.ts` (CORS: `src/lib/cors.ts`) or the route's own check.
+
 ## Minigame Daily Limits (CRITICAL)
 
 **All minigames MUST have server-enforced daily limits.** Client-only limits are bypassable.

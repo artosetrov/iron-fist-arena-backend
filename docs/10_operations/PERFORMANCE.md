@@ -66,6 +66,35 @@ What it has shown (2026-12-31):
 - A 3D view draws as long as it is in a window, seen or not. `opacity(0)` does not stop it.
 - A mask or a shadow over something that moves is drawn aside in every frame. What does not move belongs in a picture.
 
-## 5. Not covered by anything automatic
+## 5. The hop in front of every request
+
+Measured 2026-12-29 on production from the same Mac: 49 requests without a sign-in (the answer is a 401, no database work), one at a time and six at once, next to Vercel's log of one player's twelve minutes.
+
+How a fresh copy was told from a warm one. The middleware keeps its per-IP count in the copy's memory, so `X-RateLimit-Remaining: 119` on an answer means the copy has just started. A function writes `Shared Redis is not configured` to the log once per copy.
+
+| What | Measured |
+|---|---|
+| One at a time, everything warm | 147–246 ms, median 165 |
+| The first call of a route nobody had called yet | 151–204 ms: there is no cold start per route |
+| One request after 2.5 quiet minutes | 215 ms, on a new middleware copy |
+| Six at once | 155–313 ms; 4–5 of the 6 on new middleware copies; twice one of the six took 501 and 895 ms |
+| One player, 12 minutes | 12 new copies: 7 of the middleware, 5 of the function |
+| A new function copy, from the request's arrival to its first log line (after the sign-in check) | 509–1344 ms |
+
+What follows from it:
+- Vercel answers parallel requests with new copies, of the middleware and of the function. A new middleware copy cost 50–150 ms. A new function copy costs 0.35–0.75 s before any sign-in, and more with one: it asks Supabase about the token again and opens its own database connection.
+- Copies do not live long. While few players are online, nearly every launch and every burst pays this.
+- Do not put the app's bursts in a queue to avoid it: six at once still come back sooner (0.3–0.6 s) than six in a row (about 1 s).
+
+What was done: the middleware no longer stands in front of a request that carries a token (`backend/src/middleware.ts`, `config.matcher`). It keeps the operator tools and the callers without a token. CORS became routing rules (`backend/src/lib/cors.ts`).
+
+To measure the hop on any deployment that has this change, ask the same route with and without an `Authorization` header that is not a Bearer token: both get a 401 from the route without a trip to Supabase, and only the second passes the middleware. From the browser console on `https://api.hexboundapp.com/api/dev/health`:
+
+```js
+const hit = async (auth) => { const t = performance.now(); await (await fetch('/api/battle-pass', { cache: 'no-store', headers: auth ? { Authorization: 'probe' } : {} })).arrayBuffer(); return Math.round(performance.now() - t) }
+for (const auth of [true, false]) console.log(auth ? 'past the middleware' : 'through it', await Promise.all(Array(6).fill(auth).map(hit)))
+```
+
+## 6. Not covered by anything automatic
 
 Frame rate, memory, heat and battery on a phone; Instruments (Time Profiler, Allocations, Leaks, Metal System Trace); sessions of 30 minutes and longer. These need a device and a person.

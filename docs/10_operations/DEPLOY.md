@@ -42,7 +42,7 @@ prisma generate && next build
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_JWT_SECRET`
-- `CORS_ORIGINS`
+- `CORS_ORIGINS` — who may read the API from a browser. Read **when the project is built**: the CORS headers are routing rules (`backend/src/lib/cors.ts` → `next.config.ts`), not code that runs per request. After changing it, redeploy.
 - `NEXT_PUBLIC_APP_URL`
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — shared rate limiting (without them each lambda keeps its own in-memory counters). The Upstash integration from the Vercel Marketplace injects `KV_REST_API_URL` / `KV_REST_API_TOKEN` instead; `shared-kv.ts` reads either pair.
 - `BOT_TICKET_SECRET` — HMAC for bot-match tickets
@@ -55,6 +55,8 @@ prisma generate && next build
 - Optional: `ANALYTICS_BACKEND=noop`, `ANALYTICS_DEBUG=true`, `DEV_ROUTES_ENABLED=true` (re-exposes `/api/dev/*` in prod)
 
 Full list with comments: `backend/.env.example`.
+
+**The per-IP ceiling.** `backend/src/middleware.ts` counts 120 requests a minute per address, but only for the requests it stands in front of: the operator tools (`/api/dev/*`) and requests with no `Authorization` header. A request with a token goes straight to its route (`PERFORMANCE.md` → *The hop in front of every request*). The count lives in each copy's memory unless the Redis variables above are set, so it is looser than the number says. The ceiling for every request, token or not, belongs to the platform: keep a Vercel Firewall rule on the project (Firewall → Custom Rules): *path starts with `/api/` → rate limit by IP, fixed window 60 s, 300 requests, answer 429*. It cannot live in this repo: `vercel.json` rules can only deny or challenge.
 
 ### Preview Deploys
 
