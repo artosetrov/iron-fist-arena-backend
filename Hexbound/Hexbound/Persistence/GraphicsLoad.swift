@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import UIKit
 
 /// How hard the pictures work the phone: Settings → Graphics.
 ///
@@ -39,6 +40,11 @@ enum GraphicsLoad {
     static var shakes: Bool { choice.shake }
     static var seatsCrowd: Bool { choice.crowd }
 
+    #if DEBUG
+    /// The phone's bench compares two finenesses of the duel in one run (`BattleBenchView`).
+    static var benchPixels: CGFloat?
+    #endif
+
     // MARK: Heat and Low Power Mode
 
     private struct Condition {
@@ -66,5 +72,18 @@ enum GraphicsLoad {
                 condition = .now
             }
         }
+    }
+}
+
+extension UIView {
+    /// A RealityKit view draws three pixels a point unless told otherwise. It asks Settings → Graphics
+    /// like the other scenes. In the middle of a fight it only gets coarser, when the phone has grown
+    /// hot: every change makes its buffers anew.
+    @MainActor func followGraphicsLoad(fromStart: Bool = false) {
+        var wanted = min(GraphicsLoad.pixelsPerPoint, UIScreen.main.scale)
+        #if DEBUG
+        if let asked = GraphicsLoad.benchPixels { wanted = min(asked, UIScreen.main.scale) }
+        #endif
+        if fromStart ? contentScaleFactor != wanted : contentScaleFactor > wanted { contentScaleFactor = wanted }
     }
 }

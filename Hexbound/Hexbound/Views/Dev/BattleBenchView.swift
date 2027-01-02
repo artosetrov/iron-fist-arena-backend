@@ -62,6 +62,12 @@ struct BattleBenchView: View {
     @State private var before: (memory: Double, heat: ProcessInfo.ThermalState, battery: Float) = (0, .nominal, 0)
     @State private var meter = BattleMeter()
     @State private var watched: [Watched] = []
+    /// A line a fight for the report.
+    @State private var byFight: [String] = []
+    @State private var wasRecorded = false
+    /// The frames' gaps of the fights drawn as finely as the screen can, and as the settings say.
+    @State private var gapsFull: [Double] = []
+    @State private var gapsSet: [Double] = []
 
     /// Somebody who has to go when his fight is over.
     private struct Watched {
@@ -143,6 +149,11 @@ struct BattleBenchView: View {
             opponentType: fight.isBoss ? .dungeonBoss : .pvp, dungeonRunId: fight.isBoss ? "bench" : nil,
             attackerProfile: hero, defenderProfile: rival
         )
+        // In turns, so that heat and the five recorded fights are shared out evenly.
+        let isFull = number % 2 == 1
+        #if !targetEnvironment(simulator)
+        GraphicsLoad.benchPixels = isFull ? UIScreen.main.scale : nil
+        #endif
         let began = CACurrentMediaTime()
         meter.part = .opening
         vm = model
@@ -197,6 +208,10 @@ struct BattleBenchView: View {
         await pause(1.5)
         meter.close()
         let left = watched.filter { $0.object != nil }
+        let gaps: [Double] = meter.fight.filter { $0.key != BattleMeter.Part.between.rawValue }.values.flatMap(\.gaps)
+        byFight.append("  \(number)\(fight.isBoss ? language(" (boss)", " (босс)") : ""): \(Self.inTime(gaps)), \(Int(gaps.max() ?? 0)) \(language("ms", "мс")), \(heat(ProcessInfo.processInfo.thermalState))")
+        if isFull { gapsFull += gaps } else { gapsSet += gaps }
+        if UIScreen.main.isCaptured { wasRecorded = true }
         Self.say([
             "fight": number, "boss": fight.isBoss, "rounds": clashes.count, "opening": opened.rounded3,
             "clash": (clashes.reduce(0, +) / Double(max(1, clashes.count))).rounded3, "end": ended.rounded3,
@@ -283,6 +298,14 @@ struct BattleBenchView: View {
             let cores = Int((100 * tally.cpu / max(0.001, tally.wall)).rounded()), worst = Int(tally.gaps.max() ?? 0)
             lines.append("  \(name): \(Self.inTime(tally.gaps)), \(worst) \(ms), CPU \(cores)%")
         }
+        #if !targetEnvironment(simulator)
+        func slow(_ gaps: [Double]) -> String { "\(Self.inTime(gaps)), >50: \(gaps.filter { $0 > 50 }.count)" }
+        let full = String(format: "%.1f", UIScreen.main.scale), set = String(format: "%.1f", GraphicsLoad.pixelsPerPoint)
+        lines.append(language("Table at \(full)x, odd fights: \(slow(gapsFull))", "Стол \(full)x, нечётные бои: \(slow(gapsFull))"))
+        lines.append(language("Table at \(set)x, even fights: \(slow(gapsSet))", "Стол \(set)x, чётные бои: \(slow(gapsSet))"))
+        #endif
+        lines.append(language("Fight by fight:", "По боям:"))
+        lines += byFight
         for (name, list) in meter.reactions.sorted(by: { $0.key < $1.key }) {
             let all = Spread(list), usual = Int(all.at(0.5).rounded()), worst = Int(all.at(1).rounded())
             lines.append("  \(name): \(usual) · \(worst) \(ms)")
@@ -293,6 +316,7 @@ struct BattleBenchView: View {
         lines.append(language("Heat: \(warmth)", "Нагрев: \(warmth)"))
         let battery = "\(Int((before.battery * 100).rounded())) → \(Int((UIDevice.current.batteryLevel * 100).rounded()))%"
         lines.append(language("Battery: \(battery)", "Батарея: \(battery)"))
+        if wasRecorded { lines.append(language("The screen was being recorded: the numbers are worse than the game", "Шла запись экрана: цифры хуже, чем игра")) }
         let stayed = watched.filter { $0.object != nil }.count
         lines.append(language("Stayed after their fight: \(stayed)", "Не ушли после боя: \(stayed)"))
         return lines
