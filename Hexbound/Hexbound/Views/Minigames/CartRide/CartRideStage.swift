@@ -117,7 +117,7 @@ final class CartRideStage {
         }
     }
 
-    static let names = ["Amethyst Cavern", "Bone Gallery", "Ember Deep"]
+    static let names = [tr("Amethyst Cavern", "Аметистовая пещера"), tr("Bone Gallery", "Костяная галерея"), tr("Ember Deep", "Угольная глубь")]
 
     var report: CartRideReport {
         CartRideReport(depth: engine.depth + 1, goldCarried: Int(engine.gold), tipped: wasTipped,
@@ -239,7 +239,7 @@ final class CartRideStage {
             let spot = spot(place)
             if kind == .gem {
                 sfx.play(.magicShimmer)
-                say("+1 Gem", at: spot, DarkFantasyTheme.cyan, 26)
+                say(tr("+1 Gem", "+1 камень"), at: spot, DarkFantasyTheme.cyan, 26)
                 burst(spot, 24, SIMD3(0.78, 0.6, 1))
             } else {
                 sfx.play(filename: "cart_coin_\(min(max(run, 1), 6)).caf")
@@ -257,7 +257,7 @@ final class CartRideStage {
             blink(SIMD3(1, 0.81, 0.29), 0.6)
             shake = 0.5
             for keg in kegs { burst(spot(keg), 10, Self.coinGold) }
-            call("Golden Vein!", DarkFantasyTheme.goldBright)
+            call(tr("Golden Vein!", "Золотая жила!"), DarkFantasyTheme.goldBright)
         case .kegBurst(let place, let lost):
             sfx.play(.finaleBurst)
             sfx.play(.woodSplinter)
@@ -267,7 +267,7 @@ final class CartRideStage {
             burst(spot(place), 60, Self.fire, speed: 620)
             burst(spot(place), 24, SIMD3(0.36, 0.29, 0.27), speed: 380, radius: 3)
             spill(lost)
-            call("Never Tap a Keg", DarkFantasyTheme.textDanger)
+            call(tr("Never Tap a Keg", "Бочки не трогай"), DarkFantasyTheme.textDanger)
         case .rockHit(let place, _), .wallHit(let place, _):
             sfx.play(.pickaxeHit)
             HapticManager.medium()
@@ -293,13 +293,13 @@ final class CartRideStage {
             blink(SIMD3(1, 0.91, 0.63), 0.7)
             shake = 0.8
             burst(spot(place), 50, Self.stone, speed: 520, radius: 3)
-            call("Secret Chest!", DarkFantasyTheme.goldBright)
+            call(tr("Secret Chest!", "Тайный сундук!"), DarkFantasyTheme.goldBright)
         case .batSwatted(let place):
             sfx.play(.creatureGrowl, level: 0.5)
             burst(spot(place), 20, SIMD3(0.54, 0.48, 0.56), speed: 360)
         case .batStole:
             sfx.play(.creatureGrowl, level: 0.7)
-            call("Thief!", DarkFantasyTheme.textDanger)
+            call(tr("Thief!", "Вор!"), DarkFantasyTheme.textDanger)
         case .threwOut(let kind, let side, let gold):
             sfx.play(.pouchDrop, level: 0.7)
             let from = spot(SIMD3(side * 0.6, CartRideScene.cartHeight, CartTuning.cartZ))
@@ -321,7 +321,7 @@ final class CartRideStage {
             shake = 1.5
             coins(cartSpot, 60)
             if lost >= 1 { say("−\(Int(lost.rounded(.up)))", at: cartSpot, DarkFantasyTheme.textDanger, 34) }
-            call("She Tipped!", DarkFantasyTheme.textDanger)
+            call(tr("She Tipped!", "Перевернулась!"), DarkFantasyTheme.textDanger)
         case .lift:
             phase = .lift
             sfx.play(.chainRattle)

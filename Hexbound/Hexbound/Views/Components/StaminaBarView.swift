@@ -123,7 +123,7 @@ struct StaminaBarView: View {
             // Label + Value centered with dark pill for readability
             HStack {
                 Spacer()
-                Text("Stamina  \(currentStamina)")
+                Text(tr("Stamina  \(currentStamina)", "Выносливость  \(currentStamina)"))
                     .font(DarkFantasyTheme.body.bold())
                     .foregroundStyle(isLow ? DarkFantasyTheme.textWarning : DarkFantasyTheme.textPrimary)
                     .monospacedDigit()

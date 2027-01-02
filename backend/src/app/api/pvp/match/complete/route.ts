@@ -38,6 +38,7 @@ import { cacheDeletePrefix } from '@/lib/cache'
 import { afterResponse } from '@/lib/after-response'
 import { applyLevelUp } from '@/lib/game/progression'
 import { track as trackAnalytics } from '@/lib/analytics'
+import { fightEndFigures } from '@/lib/game/dice-record'
 import { updateDailyQuestProgress } from '@/lib/game/daily-quests'
 import { tutorialQuestForWin, updateTutorialQuestProgress } from '@/lib/game/tutorial'
 import { awardBattlePassXp } from '@/lib/game/battle-pass'
@@ -177,7 +178,43 @@ export async function POST(req: NextRequest) {
 
   for (let tries = 0; tries < 3; tries++) {
     const settled = await settleMatch(user, match_id)
-    if (settled) return settled
+    if (!settled) continue
+    // Not his match: unless it is a live duel and he sat in its far seat.
+    if (settled.status === 403) {
+      const owner = await liveDuelOwner(user.id, match_id)
+      if (owner) return settleForGuest(owner, match_id)
+    }
+    return settled
+  }
+  return NextResponse.json({ error: 'Another fight is being settled. Try again.' }, { status: 409 })
+}
+
+/** The owner of a live duel (lib/game/live-duel.ts) whose far seat is this user's; null otherwise. */
+async function liveDuelOwner(userId: string, matchId: string): Promise<{ id: string } | null> {
+  const match = await prisma.pvpMatch.findUnique({
+    where: { id: matchId },
+    select: {
+      interactiveActives: true,
+      player1: { select: { userId: true } },
+      player2: { select: { userId: true } },
+    },
+  })
+  const live = (match?.interactiveActives as unknown as { dice?: { live?: unknown } } | null)?.dice?.live
+  return match && live && match.player2?.userId === userId ? { id: match.player1.userId } : null
+}
+
+/**
+ * A live duel is over for both fighters at once, and either may be the one whose
+ * app is still there. The far seat settles it in the owner's name, by the same
+ * rules and for the same pay, and reads his own side at /pvp/live/result.
+ */
+async function settleForGuest(owner: { id: string }, matchId: string): Promise<NextResponse> {
+  for (let tries = 0; tries < 3; tries++) {
+    const settled = await settleMatch(owner, matchId)
+    if (!settled) continue
+    // The owner's own result is not the guest's to read.
+    if (settled.ok) return NextResponse.json({ settled: true })
+    return settled
   }
   return NextResponse.json({ error: 'Another fight is being settled. Try again.' }, { status: 409 })
 }
@@ -1184,6 +1221,20 @@ async function settleMatch(user: { id: string }, match_id: string): Promise<Next
     if (chest) loot.push(...chest)
 
     const ratingChange = attackerNewRating - attacker.pvpRating
+
+    trackAnalytics({
+      name: 'fight_end',
+      userId: attacker.userId,
+      characterId: attacker.id,
+      matchId: match.id,
+      opponentType,
+      won: attackerWon,
+      heroLevel: attacker.level,
+      foeLevel: typeof defenderProxy.level === 'number' ? defenderProxy.level : null,
+      foeName: defenderProxy.characterName ?? null,
+      seconds: Math.max(0, Math.round((Date.now() - new Date(match.playedAt).getTime()) / 1000)),
+      ...fightEndFigures(match.interactiveActives, match.interactiveChoices),
+    })
 
     if (isAttackerFirstMatch && !isPve) {
       trackAnalytics({

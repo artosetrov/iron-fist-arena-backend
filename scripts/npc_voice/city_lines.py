@@ -3,8 +3,8 @@ and Russian.
 
 `python3 scripts/npc_voice/city_lines.py` checks that every line has its Russian
 (`CityTalkRussian.swift`; the tavern's stands beside it, in `TavernTalk.t`) and a recording in
-both languages, and exits 1 if not. The tavern has words without a voice, on purpose: what its
-people mutter to themselves, the Book's paragraphs after the first line, the receipt, a line
+both languages, and exits 1 if not. The tavern has words without a voice, on purpose: the Book's
+paragraphs after the first line, the receipt, a line
 with a number in it.
 """
 import json, os, re, sys
@@ -20,6 +20,9 @@ KEEPERS = {"arena": "arena", "shop": "merchant", "market": "scavenger", "tavern"
 # Whose words the functions of `TavernTalk` hold. In all the others the narrator speaks.
 HOSTS = {"mort": "digger", "thief": "thief", "findTopic": "thief", "groth": "tavern", "vialTopic": "tavern",
          "gretta": "dungeon", "thorgul": "mine", "osric": "knight"}
+# Who mutters in the hall (`remarks`, `aboutSober`): the hosts, and those who drink upstairs.
+MUTTER = {"mort": "digger", "thief": "thief", "groth": "tavern", "gretta": "dungeon", "thorgul": "mine", "osric": "knight",
+          "skeleton": "skeleton", "orc": "orc", "wolf": "wolf", "smoker": "smoker"}
 # A line of the tavern: English, then Russian.
 PAIR = r"\bt\(\s*" + STRING + r"\s*,\s*" + STRING + r"\s*\)"
 
@@ -39,13 +42,26 @@ def tavern():
     out = []
     for name, body in re.findall(r"static func (\w+)\((.*?)\n    \}\n", read("TavernTalk.swift", TAVERN), re.S):
         for part in re.split(r'\n        case "', body):
-            who = "rat" if part.startswith("rat") else HOSTS.get(name, "narrator")
-            for english, _, bare, page in re.findall(r"greeting:\s*(?:" + PAIR + "|" + STRING + r'|lead\("([\w-]+)"\))', part):
+            if name in ("remarks", "aboutSober"):
+                continue
+            who = HOSTS.get(name, "narrator")
+            for english, _, bare, page in re.findall(r"greeting:\s*(?:hero\.\w+ \? [\w.]+ : |FaceDoorTalk\.greeting\(.*?\)\s*\?\? )?(?:" + PAIR + "|" + STRING + r'|lead\("([\w-]+)"\))', part):
                 out.append((who, plain(english or bare) or leads[page]))
             for block in re.findall(r"(?:answers|tale):\s*\[(.*?)\](?=\s*[,)])", part, re.S):
                 out += [(who, plain(english or bare)) for english, _, bare in re.findall(PAIR + "|" + STRING, block)]
             # A page of the Book: its first line has a voice, the paragraphs after it have none.
             out += [("narrator", leads[page]) for page, more in re.findall(r'\bpage\("([\w-]+)"(.*)', part) if "fromLead: false" not in more]
+    # What they mutter to themselves, the toast, the narrator at the room's door.
+    talk = read("TavernTalk.swift", TAVERN)
+    for name in ("remarks", "aboutSober"):
+        body = re.search(r"static func " + name + r"\((.*?)\n    \}\n", talk, re.S)[1]
+        for part in re.split(r'\n        case "', body)[1:]:
+            out += [(MUTTER[part[:part.index('"')]], plain(english)) for english, _ in re.findall(PAIR, part)]
+    out += [(who, plain(re.search("static let " + name + " = " + PAIR, talk)[1])) for name, who in (("toast", "orc"), ("yourRoom", "narrator"))]
+    # Grotmund behind the counter (`TavernBar.swift`): a word with every drink, his greeting, enough.
+    bar = read("TavernBar.swift", TAVERN)
+    poured = bar[bar.index("var said: String"):bar.index("\n}\n", bar.index("var said: String"))]
+    out += [("tavern", plain(english)) for english, _ in re.findall(r"TavernTalk\." + PAIR[2:], poured)]
     # What the mannequin wears, the keepers' trophies and the keepers themselves.
     scene = read("TavernSceneLife.swift", TAVERN)
     out += [("narrator", plain(english)) for english, _ in re.findall(r"\bline:\s*TavernTalk\." + PAIR[2:], scene)]
@@ -55,7 +71,7 @@ def tavern():
 
 
 def tavern_russian():
-    pairs = [pair for name in ("TavernTalk.swift", "TavernSceneLife.swift") for pair in re.findall(PAIR, read(name, TAVERN))]
+    pairs = [pair for name in ("TavernTalk.swift", "TavernSceneLife.swift", "TavernBar.swift") for pair in re.findall(PAIR, read(name, TAVERN))]
     book = read("TavernLore.swift", TAVERN)
     pairs += re.findall(r"^\s*" + STRING + r":\s*" + STRING + r",$", book[book.index("static let russian"):], re.M)
     return {plain(english): plain(russian) for english, russian in pairs}
@@ -76,6 +92,7 @@ def spoken():
             block = re.search(field + r":\s*\[(.*?)\](?=[,)])", topic, re.S)
             if block:
                 out += [(KEEPERS.get(who, who), line) for line in re.findall(STRING, block[1])]
+    out += [("thief", line) for line in re.findall(r'static let thiefAfter = ' + STRING, source)]
     out += re.findall(r'CityWalker\("(\w+)".*?line: ' + STRING, source, re.S)
     # The painted things and the skies: the narrator too.
     out += [("narrator", line) for line in re.findall(r"\bline: " + STRING, read("CityMap.swift"))]
@@ -85,11 +102,20 @@ def spoken():
     return list(dict.fromkeys(out))
 
 
+def folk():
+    """{English: Russian} of what is said about whoever walks and lies beyond the wall: the narrator's."""
+    source = read("WorldFolkKinds.swift", os.path.join(ROOT, "Views/Dungeon/OpenWorld"))
+    pair = r"FolkWords\(\s*" + STRING + r"\s*,\s*" + STRING + r"\s*\)"
+    said = [p for block in re.findall(r"\blines: \[\n(.*?)\n        \],", source, re.S) for p in re.findall(pair, block)]
+    said += re.findall(r"\bline: " + pair, source)
+    return {plain(english): plain(russian) for english, russian in said}
+
+
 def shown():
     """Every line and name of the city's talk that has to have its Russian."""
     source = read("CityLife.swift")
     out = [line for _, line in spoken()]
-    out += re.findall(r"\bquestion: " + STRING, source) + re.findall(r"\bname: " + STRING, source)
+    out += re.findall(r"\bdeedTitle: " + STRING, source) + re.findall(r"\bquestion: " + STRING, source) + re.findall(r"\bname: " + STRING, source)
     spots = read("CityMap.swift")
     out += re.findall(r"\bname: " + STRING, spots) + re.findall(r"\bline: " + STRING, spots)
     weather = read("CityWeather.swift")
@@ -118,11 +144,12 @@ if __name__ == "__main__":
     spoken_here = tavern()
     in_tavern = tavern_russian()
     problems += [f"no Russian: {line}" for _, line in spoken_here if line not in said and line not in in_tavern]
-    voiced = list(dict.fromkeys(line for _, line in spoken() + spoken_here))
+    beyond = folk()
+    voiced = list(dict.fromkeys([line for _, line in spoken() + spoken_here] + list(beyond)))
     for line in voiced:
         for language in ("en", "ru"):
             file = manifest.get(key(line, language))
             if not file or not os.path.exists(os.path.join(ROOT, "Resources/Audio/NPC", file)):
                 problems.append(f"no {language} recording: {line}")
-    print("\n".join(problems) or f"{len(lines)} lines of the city and {len(spoken_here)} of the tavern in both languages, {len(voiced)} voiced")
+    print("\n".join(problems) or f"{len(lines)} lines of the city and {len(spoken_here)} of the tavern and {len(beyond)} of the open world in both languages, {len(voiced)} voiced")
     sys.exit(bool(problems))

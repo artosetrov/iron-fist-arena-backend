@@ -7,6 +7,7 @@ import SwiftUI
 struct HoardStage<Goods: View>: View {
     let layout: HoardLayout
     let line: String
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     let onPoke: () -> Void
     @ViewBuilder let goods: () -> Goods
 
@@ -59,7 +60,7 @@ struct HoardStage<Goods: View>: View {
                 .frame(height: 80 * u)
                 .allowsHitTesting(false)
 
-            NPCRemark(name: NPCSpeaker.merchant.name, line: NPCLine(line), tail: .bottom(LayoutConstants.spaceLG), nameEdge: .trailing)
+            NPCRemark(name: language.city(NPCSpeaker.merchant.name), line: NPCLine.said(line, in: language), tail: .bottom(LayoutConstants.spaceLG), nameEdge: .trailing)
                 .frame(width: 190 * u, alignment: .leading)
                 .frame(width: max(0, layout.size.width - LayoutConstants.spaceMS), height: layout.stageHeight, alignment: .topTrailing)
                 .padding(.top, layout.headerBottom + LayoutConstants.spaceSM)
@@ -291,9 +292,9 @@ struct HoardPriceTag: View {
                 switch tag.main {
                 case .price(let price): Text(price)
                 case .loading: Text("$0.00").redacted(reason: .placeholder)
-                case .unknown: Text("No price")
+                case .unknown: Text(tr("No price", "Нет цены"))
                 case .word(let word): Text(word)
-                case .sold: Text("Sold").foregroundStyle(DarkFantasyTheme.hoardSoldInk)
+                case .sold: Text(tr("Sold", "Продано")).foregroundStyle(DarkFantasyTheme.hoardSoldInk)
                 }
             }
             .font(DarkFantasyTheme.hoardPrice)

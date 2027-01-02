@@ -44,7 +44,7 @@ final class TutorialFightViewModel {
         state = .loading
 
         guard let charId = appState.currentCharacter?.id else {
-            state = .error("No character loaded")
+            state = .error(tr("No character loaded", "Герой не загружен"))
             return
         }
 
@@ -52,7 +52,7 @@ final class TutorialFightViewModel {
             // Preload failed — could be network or 409 ALREADY_COMPLETED.
             // In the 409 case the cleanest UX is to just skip to hub (tutorial is done).
             // We fall through to error so the player can retry or skip.
-            state = .error("Could not load tutorial fight. Tap retry or skip.")
+            state = .error(tr("Could not load tutorial fight. Tap retry or skip.", "Учебный бой не загрузился. Жми «Ещё раз» или пропусти."))
             return
         }
 
@@ -73,11 +73,11 @@ final class TutorialFightViewModel {
     func resolve(heroName: String) async {
         guard state == .ready else { return }
         guard let charId = appState.currentCharacter?.id else {
-            state = .error("No character loaded")
+            state = .error(tr("No character loaded", "Герой не загружен"))
             return
         }
         guard let stance = forcedStance else {
-            state = .error("Missing stance data. Tap retry.")
+            state = .error(tr("Missing stance data. Tap retry.", "Нет данных стойки. Жми «Ещё раз»."))
             return
         }
 
@@ -85,7 +85,7 @@ final class TutorialFightViewModel {
         HapticManager.heavy()
 
         guard let result = await service.resolveScriptedFight(characterId: charId, stance: stance) else {
-            state = .error("Server could not resolve the fight. Tap retry.")
+            state = .error(tr("Server could not resolve the fight. Tap retry.", "Сервер не смог посчитать бой. Жми «Ещё раз»."))
             return
         }
 

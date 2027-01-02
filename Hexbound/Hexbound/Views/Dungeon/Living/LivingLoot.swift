@@ -91,7 +91,7 @@ struct LivingLoot: View {
                 )
             }
             if hidden > 0 {
-                Text("Hidden here: \(hidden)")
+                Text(tr("Hidden here: \(hidden)", "Здесь спрятано: \(hidden)"))
                     .font(DarkFantasyTheme.body.italic())
                     .foregroundStyle(DarkFantasyTheme.worldInk)
                     .monospacedDigit()
@@ -150,9 +150,9 @@ struct LivingLoot: View {
             VStack(spacing: LayoutConstants.spaceSM) {
                 LivingName(text: name)
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Slain").foregroundStyle(DarkFantasyTheme.worldLine)
+                    Text(tr("Slain", "Убит")).foregroundStyle(DarkFantasyTheme.worldLine)
                     if vm.victoryXP > 0, vm.preFightLevel < Character.maxLevel {
-                        Text("+\(vm.victoryXP) XP").foregroundStyle(DarkFantasyTheme.xpRing).monospacedDigit()
+                        Text(tr("+\(vm.victoryXP) XP", "+\(vm.victoryXP) опыта")).foregroundStyle(DarkFantasyTheme.xpRing).monospacedDigit()
                     }
                 }
                 .font(DarkFantasyTheme.numeral)
@@ -186,14 +186,14 @@ struct LivingLoot: View {
     private var hint: String {
         let names = waiting.map { thing in
             switch thing {
-            case .grave: "the grave"
-            case .chest: "the chest"
-            case .sack: "the gold"
-            case .gem: "the crystal"
+            case .grave: tr("the grave", "могилу")
+            case .chest: tr("the chest", "сундук")
+            case .sack: tr("the gold", "золото")
+            case .gem: tr("the crystal", "кристалл")
             }
         }
         guard let last = names.last else { return "" }
-        return "Tap " + (names.count > 1 ? names.dropLast().joined(separator: ", ") + " or " : "") + last
+        return tr("Tap ", "Нажми на ") + (names.count > 1 ? names.dropLast().joined(separator: ", ") + " or " : "") + last
     }
 
     /// The picture is hidden from VoiceOver: the same things as words.
@@ -287,7 +287,7 @@ struct LivingLoot: View {
                             .transition(.opacity)
                     }
                 }
-                Text(items.count > 1 ? "Tap each one to take it" : "Tap it to take it")
+                Text(items.count > 1 ? tr("Tap each one to take it", "Нажми на каждое и забери") : tr("Tap it to take it", "Нажми и забери"))
                     .font(DarkFantasyTheme.body.italic())
                     .foregroundStyle(DarkFantasyTheme.worldInk)
             }
@@ -363,7 +363,7 @@ private struct LivingFind: View {
                     .lineLimit(2, reservesSpace: !isAlone)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
-                Text(item.map { "\(rarity.rawValue.capitalized) \($0.itemType.displayName.lowercased())" } ?? "Added to your shards")
+                Text(item.map { "\(rarity.rawValue.capitalized) \($0.itemType.displayName.lowercased())" } ?? tr("Added to your shards", "Добавлено к осколкам"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.worldInkClosed)
                     .lineLimit(1)
@@ -372,7 +372,7 @@ private struct LivingFind: View {
             }
             .shadow(color: DarkFantasyTheme.livingDark, radius: 4, y: 1)
             if let item, isBetter, let bag, bag.canEquip(item) {
-                Button("Equip") {
+                Button(tr("Equip", "Надеть")) {
                     SFXManager.shared.play(.armorClink)
                     Task { await bag.equip(item) }
                     onTake()

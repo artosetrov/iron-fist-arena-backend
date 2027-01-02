@@ -25,7 +25,7 @@ extension GuildHallDetailView {
         } else if vm.conversations.isEmpty, case .error = vm.scrollsLoadState {
             VStack(spacing: LayoutConstants.spaceMD) {
                 ErrorStateView(
-                    message: "Failed to load scrolls",
+                    message: tr("Failed to load scrolls", "Свитки не загрузились"),
                     retryAction: { Task { await vm.loadConversations() } }
                 )
             }
@@ -35,16 +35,16 @@ extension GuildHallDetailView {
             // pairs (api/social/messages). The profile button is "Message".
             EmptyStateScene(
                 art: "empty-scrolls",
-                title: "No scrolls yet",
-                message: "Scrolls are private letters between warriors. Open anyone's profile and tap Message — they don't have to be your ally.",
-                actionLabel: "Find a Warrior",
+                title: tr("No scrolls yet", "Свитков пока нет"),
+                message: tr("Scrolls are private letters between warriors. Open anyone's profile and tap Message — they don't have to be your ally.", "Свитки это личные письма между бойцами. Открой чей-нибудь профиль и нажми «Написать»: быть союзниками не обязательно."),
+                actionLabel: tr("Find a Warrior", "Найти бойца"),
                 action: { appState.mainPath.append(AppRoute.leaderboard) }
             )
         } else {
             VStack(spacing: LayoutConstants.spaceMS) {
                 GuildSectionLabel(
-                    title: "Letters",
-                    trailing: vm.scrollsBadgeCount > 0 ? "\(vm.scrollsBadgeCount) unopened" : nil
+                    title: tr("Letters", "Письма"),
+                    trailing: vm.scrollsBadgeCount > 0 ? tr("\(vm.scrollsBadgeCount) unopened", "непрочитанных: \(vm.scrollsBadgeCount)") : nil
                 )
                 ForEach(Array(vm.conversations.enumerated()), id: \.element.id) { index, convo in
                     conversationRow(convo, vm: vm, tilt: Self.letterTilts[index % Self.letterTilts.count])
@@ -92,7 +92,7 @@ extension GuildHallDetailView {
             EmptyStateArt(asset: "empty-scrolls", size: 96)
                 .opacity(0.85)
 
-            Text("A scroll reaches any warrior — an ally or a rival.")
+            Text(tr("A scroll reaches any warrior — an ally or a rival.", "Свиток дойдёт до любого бойца: и союзника, и соперника."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                 .multilineTextAlignment(.center)
@@ -101,12 +101,12 @@ extension GuildHallDetailView {
                 Button {
                     appState.mainPath.append(AppRoute.leaderboard)
                 } label: {
-                    Text("Write a Scroll")
+                    Text(tr("Write a Scroll", "Написать свиток"))
                 }
                 .buttonStyle(.secondary)
             } else {
                 Menu {
-                    Section("Your allies") {
+                    Section(tr("Your allies", "Твои союзники")) {
                         ForEach(vm.friends) { friend in
                             Button(friend.characterName) {
                                 Task {
@@ -120,11 +120,11 @@ extension GuildHallDetailView {
                             }
                         }
                     }
-                    Button("Find a warrior on the Leaderboard") {
+                    Button(tr("Find a warrior on the Leaderboard", "Найди бойца на доске имён")) {
                         appState.mainPath.append(AppRoute.leaderboard)
                     }
                 } label: {
-                    Text("Write a Scroll")
+                    Text(tr("Write a Scroll", "Написать свиток"))
                 }
                 .menuStyle(.button)
                 .buttonStyle(.secondary)
@@ -141,6 +141,8 @@ extension GuildHallDetailView {
     // beside a DUEL plate, their letters on iron, yours on parchment sealed
     // with red wax once delivered, a duel they sent you as a card in the
     // thread, quick replies and the field on smoke plates, send on gold.
+    // The fights the two had lie between the letters, each on its day
+    // (2026-12-31, `GuildHallThreadFights.swift`).
 
     @ViewBuilder
     func threadView(_ vm: GuildHallViewModel) -> some View {
@@ -151,13 +153,13 @@ extension GuildHallDetailView {
             if case .error = vm.threadLoadState {
                 Spacer()
                 VStack(spacing: LayoutConstants.spaceMS) {
-                    Text("The raven came back empty")
+                    Text(tr("The raven came back empty", "Ворон вернулся пустым"))
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
-                    Text("Failed to load messages")
+                    Text(tr("Failed to load messages", "Письма не загрузились"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
-                    Button("Retry") {
+                    Button(tr("Retry", "Ещё раз")) {
                         if let targetId = vm.activeThreadCharacterId,
                            let name = vm.activeThreadCharacterName {
                             Task { await vm.openThread(characterId: targetId, characterName: name, avatar: vm.activeThreadCharacterAvatar, characterClass: vm.activeThreadCharacterClass) }
@@ -167,7 +169,7 @@ extension GuildHallDetailView {
                     .fixedSize()
                 }
                 Spacer()
-            } else if vm.activeThread.isEmpty && !vm.isLoadingThreadMessages {
+            } else if vm.activeThread.isEmpty && vm.threadFights.isEmpty && !vm.isLoadingThreadMessages {
                 Spacer()
                 threadEmptyState
                 if let duel = incomingDuel(vm) {
@@ -176,30 +178,39 @@ extension GuildHallDetailView {
                         .padding(.top, LayoutConstants.sectionGap)
                 }
                 Spacer()
-            } else if vm.activeThread.isEmpty && vm.isLoadingThreadMessages {
+            } else if vm.activeThread.isEmpty && vm.threadFights.isEmpty && vm.isLoadingThreadMessages {
                 Spacer()
                 VStack(spacing: LayoutConstants.spaceSM) {
                     HexPulseLoader(.compact)
                         .tint(DarkFantasyTheme.gold)
-                    Text("Loading messages...")
+                    Text(tr("Loading messages...", "Загружаем письма..."))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                 }
                 Spacer()
             } else {
+                // Letters (the backend sends them oldest first) and the fights the
+                // two had, in one line of time, a tag before each new day.
+                let entries = threadEntries(vm)
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: LayoutConstants.spaceMS) {
-                            dateDivider("Today")
-
-                            // Backend returns ASC order (oldest→newest) — no reverse needed
-                            ForEach(vm.activeThread) { msg in
-                                messageBubble(msg, vm: vm)
-                                    .id(msg.id)
-                                    .transition(.asymmetric(
-                                        insertion: .move(edge: .bottom).combined(with: .opacity),
-                                        removal: .opacity
-                                    ))
+                            ForEach(entries) { entry in
+                                Group {
+                                    switch entry {
+                                    case .day(let name):
+                                        dateDivider(name)
+                                    case .letter(let msg):
+                                        messageBubble(msg, vm: vm)
+                                    case .fight(let fight):
+                                        fightNote(fight)
+                                    }
+                                }
+                                .id(entry.id)
+                                .transition(.asymmetric(
+                                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                                    removal: .opacity
+                                ))
                             }
 
                             if let duel = incomingDuel(vm) {
@@ -213,9 +224,9 @@ extension GuildHallDetailView {
                         .padding(.bottom, LayoutConstants.spaceSM)
                     }
                     .defaultScrollAnchor(.bottom)
-                    .onChange(of: vm.activeThread.count) { _, _ in
-                        // Auto-scroll to newest message
-                        if let lastId = vm.activeThread.last?.id {
+                    .onChange(of: vm.activeThread.count + vm.threadFights.count) { _, _ in
+                        // Auto-scroll to the newest letter or fight
+                        if let lastId = threadEntries(vm).last?.id {
                             withAnimation(MotionConstants.snappy) {
                                 proxy.scrollTo(lastId, anchor: .bottom)
                             }
@@ -239,6 +250,7 @@ extension GuildHallDetailView {
             contextId: reportedMessage?.id
         )
         .onAppear {
+            guard !isStill else { return }
             // Auto-focus compose field with short delay for keyboard animation
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 isComposeFieldFocused = true
@@ -260,7 +272,7 @@ extension GuildHallDetailView {
 
     func threadHeader(_ vm: GuildHallViewModel) -> some View {
         let cls = CharacterClass(rawValue: vm.activeThreadCharacterClass ?? "")
-        let name = vm.activeThreadCharacterName ?? "Unknown"
+        let name = vm.activeThreadCharacterName ?? tr("Unknown", "Неизвестно")
 
         return HStack(spacing: LayoutConstants.spaceMS) {
             // Back — unified HubLogoButton with custom action
@@ -344,7 +356,7 @@ extension GuildHallDetailView {
                                 .interpolation(.high)
                                 .scaledToFit()
                                 .frame(width: 20, height: 20)
-                            Text(sent ? "SENT" : "DUEL")
+                            Text(sent ? tr("SENT", "ОТПРАВЛЕН") : tr("DUEL", "ДУЭЛЬ"))
                         }
                     }
                     .buttonStyle(.compactFight)
@@ -361,15 +373,15 @@ extension GuildHallDetailView {
     func friendshipTag(_ status: String) -> (text: String, icon: String?, ink: Color) {
         switch status {
         case "accepted":
-            return ("ALLIES", "icon-guild", DarkFantasyTheme.success)
+            return (tr("ALLIES", "СОЮЗНИКИ"), "icon-guild", DarkFantasyTheme.success)
         case "pending_sent":
-            return ("REQUEST SENT", "icon-hourglass", DarkFantasyTheme.ladderYouFill)
+            return (tr("REQUEST SENT", "ЗАПРОС ОТПРАВЛЕН"), "icon-hourglass", DarkFantasyTheme.ladderYouFill)
         case "pending_received":
-            return ("WANTS TO BE ALLIES", "icon-guild", DarkFantasyTheme.ladderYouFill)
+            return (tr("WANTS TO BE ALLIES", "ХОЧЕТ В СОЮЗНИКИ"), "icon-guild", DarkFantasyTheme.ladderYouFill)
         case "blocked":
-            return ("BLOCKED", "icon-padlock", DarkFantasyTheme.danger)
+            return (tr("BLOCKED", "БЛОК"), "icon-padlock", DarkFantasyTheme.danger)
         default:
-            return ("STRANGER", nil, DarkFantasyTheme.ladderSub)
+            return (tr("STRANGER", "ЧУЖАК"), nil, DarkFantasyTheme.ladderSub)
         }
     }
 
@@ -379,11 +391,11 @@ extension GuildHallDetailView {
         VStack(spacing: LayoutConstants.spaceMS) {
             EmptyStateArt(asset: "empty-scrolls", size: 180)
 
-            Text("Start the conversation")
+            Text(tr("Start the conversation", "Начни разговор"))
                 .font(DarkFantasyTheme.scrollThreadName)
                 .foregroundStyle(DarkFantasyTheme.ladderName)
 
-            Text("Send a quick message or write your own scroll.")
+            Text(tr("Send a quick message or write your own scroll.", "Отправь быстрое сообщение или напиши свой свиток."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.ladderSub)
                 .multilineTextAlignment(.center)
@@ -444,7 +456,7 @@ extension GuildHallDetailView {
                         Button(role: .destructive) {
                             reportedMessage = msg
                         } label: {
-                            Label { Text("Report message") } icon: { GameIcon.menuIcon("mark-flag") }
+                            Label { Text(tr("Report message", "Пожаловаться на сообщение")) } icon: { GameIcon.menuIcon("mark-flag") }
                         }
                     }
                 }
@@ -465,9 +477,9 @@ extension GuildHallDetailView {
 
     /// "12:40", "12:40 · Read", or "Sending…" while the raven waits.
     func timeLine(_ msg: DirectMessageItem, isMine: Bool, sending: Bool) -> String {
-        if sending { return "Sending…" }
+        if sending { return tr("Sending…", "Отправляем…") }
         let when = formatMessageTime(msg.createdAt)
-        return isMine && msg.isRead ? "\(when) · Read" : when
+        return isMine && msg.isRead ? tr("\(when) · Read", "\(when) · Прочитано") : when
     }
 
     // MARK: - Date
@@ -503,7 +515,7 @@ extension GuildHallDetailView {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 30, height: 30)
-                Text("\(duel.challenger.characterName) calls you to a duel")
+                Text(tr("\(duel.challenger.characterName) calls you to a duel", "\(duel.challenger.characterName) зовёт тебя на дуэль"))
                     .font(DarkFantasyTheme.scrollDuelTitle)
                     .foregroundStyle(DarkFantasyTheme.scrollDuelInk)
                     .multilineTextAlignment(.leading)
@@ -511,7 +523,7 @@ extension GuildHallDetailView {
 
             if duel.goldWager > 0 {
                 HStack(spacing: 6) {
-                    Text("Wager")
+                    Text(tr("Wager", "Ставка"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                     CurrencyDisplay(gold: duel.goldWager, size: .compact, currencyType: .gold, animated: false)
@@ -523,21 +535,21 @@ extension GuildHallDetailView {
                     Task {
                         if let error = await vm.acceptChallenge(duel) {
                             appState.showToast(
-                                "Duel failed",
+                                tr("Duel failed", "Дуэль сорвалась"),
                                 subtitle: error,
                                 type: .error,
-                                actionLabel: "Retry"
+                                actionLabel: tr("Retry", "Ещё раз")
                             ) {
                                 Task { [weak vm] in
                                     if let error = await vm?.acceptChallenge(duel) {
-                                        appState.showToast("Duel failed", subtitle: error, type: .error)
+                                        appState.showToast(tr("Duel failed", "Дуэль сорвалась"), subtitle: error, type: .error)
                                     }
                                 }
                             }
                         }
                     }
                 } label: {
-                    Text("Accept")
+                    Text(tr("Accept", "Принять"))
                 }
                 .buttonStyle(.compactPrimary)
                 .buttonLoading(busy)
@@ -546,7 +558,7 @@ extension GuildHallDetailView {
                 Button {
                     _ = vm.declineChallenge(duel)
                 } label: {
-                    Text("Decline")
+                    Text(tr("Decline", "Отказать"))
                 }
                 .buttonStyle(.compactOutline(color: DarkFantasyTheme.ladderPlace))
                 .disabled(busy)
@@ -582,7 +594,7 @@ extension GuildHallDetailView {
                 TextField("", text: Binding(
                     get: { vm.composedMessage },
                     set: { vm.composedMessage = $0 }
-                ), prompt: Text("Write a scroll…")
+                ), prompt: Text(tr("Write a scroll…", "Напиши свиток…"))
                     .foregroundStyle(DarkFantasyTheme.ladderSub))
                 .focused($isComposeFieldFocused)
                 .font(DarkFantasyTheme.body)
@@ -627,10 +639,10 @@ extension GuildHallDetailView {
     func formatMessageTime(_ isoString: String) -> String {
         guard let date = ISODates.parse(isoString) else { return "" }
         let elapsed = Date().timeIntervalSince(date)
-        if elapsed < 60 { return "Just now" }
-        if elapsed < 3600 { return "\(Int(elapsed / 60))m ago" }
-        if elapsed < 86400 { return "\(Int(elapsed / 3600))h ago" }
-        return "\(Int(elapsed / 86400))d ago"
+        if elapsed < 60 { return tr("Just now", "Только что") }
+        if elapsed < 3600 { return tr("\(Int(elapsed / 60))m ago", "\(Int(elapsed / 60)) мин назад") }
+        if elapsed < 86400 { return tr("\(Int(elapsed / 3600))h ago", "\(Int(elapsed / 3600)) ч назад") }
+        return tr("\(Int(elapsed / 86400))d ago", "\(Int(elapsed / 86400)) дн назад")
     }
 
 }

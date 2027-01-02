@@ -58,7 +58,7 @@ struct InteractiveBattleView: View {
             // when /match/start is in flight. Replaces the old full-screen
             // HexPulseLoader. Fades out the moment we transition to .predict.
             if case .intro = vm.phase {
-                ConnectingPillStrip(label: "Connecting · round 1 incoming")
+                ConnectingPillStrip(label: tr("Connecting · round 1 incoming", "Соединяемся · скоро первый раунд"))
                     .padding(.top, LayoutConstants.spaceMD)
                     .transition(.opacity)
                     .allowsHitTesting(false)
@@ -115,7 +115,7 @@ struct InteractiveBattleView: View {
     private var roundStrip: some View {
         if shouldShowRoundStrip {
             HStack {
-                Text("Round \(vm.currentRoundNumber)")
+                Text(tr("Round \(vm.currentRoundNumber)", "Раунд \(vm.currentRoundNumber)"))
                     .font(DarkFantasyTheme.badge)
                     .tracking(2)
                     .foregroundStyle(DarkFantasyTheme.gold)
@@ -151,7 +151,7 @@ struct InteractiveBattleView: View {
         if vm.phase.isPredicting, let likely = vm.likelyOpponentAttack {
             HStack(spacing: LayoutConstants.spaceXS) {
                 Spacer(minLength: 0)
-                Text("Enemy may aim · \(likely.rawValue.capitalized)".uppercased())
+                Text(tr("Enemy may aim · \(likely.rawValue.capitalized)", "Враг может бить · \(likely.rawValue.capitalized.tr)").uppercased())
                     .font(DarkFantasyTheme.badge)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.danger)
@@ -173,9 +173,9 @@ struct InteractiveBattleView: View {
 
     private var phaseTagLabel: String {
         switch vm.phase {
-        case .predict:   return "CHOOSE YOUR STRIKE"
-        case .resolving: return "STRIKING…"
-        case .reveal:    return "REVEAL"
+        case .predict:   return tr("CHOOSE YOUR STRIKE", "ВЫБЕРИ УДАР")
+        case .resolving: return tr("STRIKING…", "УДАР…")
+        case .reveal:    return tr("REVEAL", "РАСКРЫТИЕ")
         default:         return ""
         }
     }
@@ -326,7 +326,7 @@ struct InteractiveBattleView: View {
         case .finished(let winnerId):
             finishedBanner(winnerId: winnerId)
         case .completing:
-            HexPulseLoader(.standard, message: "FINALIZING")
+            HexPulseLoader(.standard, message: tr("FINALIZING", "ЗАВЕРШАЕМ"))
                 .frame(maxWidth: .infinity, minHeight: 180)
         case .summary:
             // Finishing blow landed — replace the predict panel with the
@@ -349,10 +349,10 @@ struct InteractiveBattleView: View {
     private func finishedBanner(winnerId: String) -> some View {
         let won = (winnerId == vm.state.attackerId)
         return VStack(spacing: LayoutConstants.spaceSM) {
-            Text(won ? "Victory" : "Defeat")
+            Text(won ? tr("Victory", "Победа") : tr("Defeat", "Поражение"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(won ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
-            Text("\(vm.state.strikes.count) strike\(vm.state.strikes.count == 1 ? "" : "s")")
+            Text(tr("\(vm.state.strikes.count) strike\(vm.state.strikes.count == 1 ? "" : "s")", "\(vm.state.strikes.count) \(ruPlural(vm.state.strikes.count, "удар", "удара", "ударов"))"))
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
@@ -361,10 +361,10 @@ struct InteractiveBattleView: View {
 
     private var unavailableBanner: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Interactive mode unavailable")
+            Text(tr("Interactive mode unavailable", "Интерактивный режим недоступен"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-            Text("Falling back to classic battle")
+            Text(tr("Falling back to classic battle", "Переходим на классический бой"))
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
         }
@@ -373,7 +373,7 @@ struct InteractiveBattleView: View {
 
     private func errorBanner(message: String) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Strike failed")
+            Text(tr("Strike failed", "Удар не прошёл"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.danger)
             Text(message)
@@ -470,7 +470,7 @@ struct DuelFighterCard: View {
     }
 
     private var sideLabel: String {
-        side == .player ? "YOU" : "ENEMY"
+        side == .player ? tr("YOU", "ТЫ") : tr("ENEMY", "ВРАГ")
     }
 
     /// Explicit square dimension. Replaces the previous
@@ -503,6 +503,9 @@ struct DuelFighterCard: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("portrait")
+        #endif
         // Compact duel header (combat v3.1 — 2026-05-03 Variant B):
         //   • YOU/ENEMY moved from a dedicated row above the avatar into a
         //     small corner ribbon on the avatar itself (top-leading).
@@ -665,7 +668,7 @@ struct DuelFighterCard: View {
     private var profileSubtitle: String {
         if let subtitleOverride { return subtitleOverride }
         guard let profile else { return "—" }
-        return "Lv.\(profile.level) \(profile.characterClass.displayName)"
+        return tr("Lv.\(profile.level) \(profile.characterClass.displayName)", "Ур.\(profile.level) \(profile.characterClass.displayName)")
     }
 
     @ViewBuilder
@@ -889,7 +892,7 @@ struct InteractivePredictView: View {
     private var anatomyMatrix: some View {
         HStack(alignment: .top, spacing: LayoutConstants.spaceSM) {
             zoneColumn(
-                title: "Attack",
+                title: tr("Attack", "Атака"),
                 titleColor: DarkFantasyTheme.danger,
                 selectedZone: vm.selectedAttackZone,
                 isAttack: true,
@@ -901,7 +904,7 @@ struct InteractivePredictView: View {
             )
             .frame(width: 110)
             zoneColumn(
-                title: "Defend",
+                title: tr("Defend", "Защита"),
                 titleColor: DarkFantasyTheme.info,
                 selectedZone: vm.selectedDefendZone,
                 isAttack: false,
@@ -940,10 +943,10 @@ struct InteractivePredictView: View {
     private var activesSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                Text("Active Skills")
+                Text(tr("Active Skills", "Активные приёмы"))
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
-                Text("· \(equippedActivesCount) / 3 equipped")
+                Text(tr("· \(equippedActivesCount) / 3 equipped", "· выбрано \(equippedActivesCount) / 3"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Spacer(minLength: 0)
@@ -1032,7 +1035,7 @@ private struct SkipButtonWithTooltip: View {
 
     var body: some View {
         Button(action: action) {
-            Text("Skip")
+            Text(tr("Skip", "Пропустить"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
         }
@@ -1046,8 +1049,8 @@ private struct SkipButtonWithTooltip: View {
         }
         .popover(isPresented: $showTooltip, arrowEdge: .top) {
             CombatInfoTooltipContent(
-                title: "Skip",
-                message: "Picks random attack and defense zones, then submits. No penalty — safe pick if you can't decide in time."
+                title: tr("Skip", "Пропустить"),
+                message: tr("Picks random attack and defense zones, then submits. No penalty — safe pick if you can't decide in time.", "Выберет случайные зоны атаки и защиты и отправит. Без штрафа: безопасный вариант, если не успеваешь решить.")
             )
             .presentationCompactAdaptation(.popover)
         }
@@ -1142,7 +1145,7 @@ private struct ZoneTileButton: View {
     }
 
     private var tooltipTitle: String {
-        let channel = isAttack ? "ATTACK" : "DEFENSE"
+        let channel = isAttack ? tr("ATTACK", "АТАКА") : tr("DEFENSE", "ЗАЩИТА")
         return "\(channel) · \(zone.rawValue.uppercased())"
     }
 
@@ -1184,6 +1187,7 @@ struct InteractiveBattleRouteView: View {
     var rival: DuelRivalHint? = nil
     var attackerHp: Int? = nil
     var defenderHp: Int? = nil
+    var live: LiveDuelEntry? = nil
 
     @State private var vm: DiceBattleViewModel?
 
@@ -1217,6 +1221,7 @@ struct InteractiveBattleRouteView: View {
                     friendCode: friendCode,
                     deedSessionId: deedSessionId,
                     rematchOf: rematchOf,
+                    liveEntry: live,
                     attackerProfile: optimisticAttackerProfile(),
                     defenderProfile: optimisticDefenderProfile()
                 )
@@ -1229,6 +1234,12 @@ struct InteractiveBattleRouteView: View {
         }
         .onDisappear {
             vm?.cancel()
+        }
+        // While a duel is on the screen nobody calls the hero to another table.
+        .task {
+            LiveDuelCenter.shared.fightOpened()
+            defer { LiveDuelCenter.shared.fightClosed() }
+            while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
         }
         .navigationBarBackButtonHidden(true)
     }
@@ -1287,7 +1298,7 @@ struct InteractiveBattleRouteView: View {
             if let data = vm.finalCombatData {
                 appState.pendingDungeonBossResult = data
             } else {
-                appState.showToast("Match ended", type: .info)
+                appState.showToast(tr("Match ended", "Бой окончен"), type: .info)
             }
             // Into a living world there is no slide: his room comes out of the dark.
             var back = Transaction()
@@ -1316,7 +1327,7 @@ struct InteractiveBattleRouteView: View {
                 if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
                 appState.mainPath.append(AppRoute.combatResult)
             } else {
-                appState.showToast("Match ended", type: .info)
+                appState.showToast(tr("Match ended", "Бой окончен"), type: .info)
                 if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
             }
         case .unavailable:
@@ -1332,7 +1343,7 @@ struct InteractiveBattleRouteView: View {
             // A revenge, a challenge, a free rematch or a place's fight must not fall back to a
             // plain ranked fight against the same player: say so, the next tap goes classic.
             if revengeId != nil || challengeId != nil || friendCode != nil || deedSessionId != nil || rematchOf != nil {
-                appState.showToast("Couldn't start the duel", subtitle: "Tap it again", type: .info)
+                appState.showToast(tr("Couldn't start the duel", "Дуэль не началась"), subtitle: tr("Tap it again", "Нажми ещё раз"), type: .info)
                 return
             }
             // Set pending id AFTER pop so ArenaDetailView's onChange fires
@@ -1341,7 +1352,12 @@ struct InteractiveBattleRouteView: View {
                 appState.pendingClassicFightOpponentId = oppId
             }
         case .error(let message):
-            appState.showToast("Match failed", subtitle: message, type: .error)
+            if let note = vm.exitNote {
+                // A live duel that did not come to a fight: nothing failed.
+                appState.showToast(note.title, subtitle: note.subtitle, type: .info)
+            } else {
+                appState.showToast(tr("Match failed", "Бой сорвался"), subtitle: message, type: .error)
+            }
             if !appState.mainPath.isEmpty { appState.mainPath.removeLast() }
         default:
             break
@@ -1667,7 +1683,7 @@ private struct MicroLogRow: View {
     }
 
     private var sideTag: String {
-        entry.side == .you ? "YOU" : "ENEMY"
+        entry.side == .you ? tr("YOU", "ТЫ") : tr("ENEMY", "ВРАГ")
     }
 
     private var sideColor: Color {
@@ -1685,11 +1701,11 @@ private struct MicroLogRow: View {
 
     private var resultLabel: String {
         switch entry.kind {
-        case .hit:   return "\(entry.damage) DMG"
-        case .crit:  return "\(entry.damage) CRIT!"
-        case .block: return "BLOCKED"
-        case .dodge: return "DODGED"
-        case .miss:  return "MISS"
+        case .hit:   return tr("\(entry.damage) DMG", "\(entry.damage) УРОН")
+        case .crit:  return tr("\(entry.damage) CRIT!", "\(entry.damage) КРИТ!")
+        case .block: return tr("BLOCKED", "БЛОК")
+        case .dodge: return tr("DODGED", "УКЛОН")
+        case .miss:  return tr("MISS", "ПРОМАХ")
         }
     }
 
@@ -1707,8 +1723,8 @@ private struct MicroLogRow: View {
 /// The rim of a portrait tile. Arched duel tiles always get a painted frame (the
 /// standard one at least); other tiles keep the side-coloured ring with a gold
 /// edge (green you, red enemy). With a painted frame: the portrait is cut to the
-/// frame's window and the arch is drawn over it; a thin side-coloured line stays
-/// inside the window so YOU / ENEMY still reads at a glance.
+/// frame's window and the arch is drawn over it, and no coloured line inside (Art,
+/// 2026-12-29): you stand at the bottom, the enemy at the top with a red name.
 private struct DuelPortraitRim: ViewModifier {
     let shape: AnyShape
     let arched: Bool
@@ -1723,7 +1739,6 @@ private struct DuelPortraitRim: ViewModifier {
             content
                 // The frame's own window mask cuts the portrait (the arch shape is a
                 // little tighter than some windows and would leave a gap).
-                .overlay(shape.stroke(sideColor, lineWidth: 2.5).padding(2))
                 .clipped()
                 .portraitFrame(frameArt, tile: tile)
         } else {

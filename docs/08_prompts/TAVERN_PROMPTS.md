@@ -20,6 +20,17 @@ The tavern of the prototype "Таверна" v3 (Art, 2026-12-27), in the game s
   - Grotmund's arm `5b2d0f90`
   - Osric's mug `af81c1f9`
 
+## The living hall (3840 × 2880, 2026-12-30)
+Prototype "Живая таверна", approved by Art the same day. Inpaints of the hall above, set back into it: `python3 scripts/tavern_assets.py --alive <dir>` with `hall_v4.png` and `drink_1…5.png` writes the hall, `tavern-glow`, the repainted close-ups and `tavern-drink-1…5`.
+- The balcony's drinkers and the Smoker: `7319b2e8`.
+- The mugs of blue on the slab: `a59066ee`.
+- Mort, larger, in the foreground: `ea8418e4`. He blinks by the warp, so his painted lids are gone.
+- The sign and the lamp on the hero's door: `918bbb04`.
+- The leaking barrels: `63e43a61`. The top one is clean on purpose: the king's water.
+- The five drinks: `6b4b4ab3`.
+
+Nothing that moves is painted twice: heads, chests, the chandelier are zones of the one painting bent by `TavernWarp.metal` (`TavernHall.patches` in `TavernHallLife.swift`, scene units 1600 × 1200). A zone fades to nothing at its edge, so a patch has no seam; a zone behind the balcony's rail has a negative share, which keeps the rail straight. After a repaint of the hall look at every zone again. Pictures without a phone: `.github/workflows/tavern-pictures.yml`.
+
 ## The rented rooms (1530 × 2720)
 - Rooms:
   - the garret `c811874b` (on `9d34c1d7`)

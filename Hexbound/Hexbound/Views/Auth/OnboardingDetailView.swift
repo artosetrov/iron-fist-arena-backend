@@ -4,17 +4,24 @@ import SwiftUI
 /// scenes and hero card).
 ///
 /// One shared stage: the hero's card stays centre-screen and reacts to every
-/// choice (race / gender / look → portrait, class → crest, colour and bonuses,
+/// choice (race / gender / look → portrait, class → room, crest and colour,
 /// name → the name plate). Behind it the origin's place (`ForgeBackdropView`),
 /// with the class's layer once a class is chosen. Below it a single panel per
 /// step: Origin → Class → Name, where the Chronicler checks the name
-/// (`ForgeChroniclerDesk`). Pressing FORGE runs the Deck of Fate
+/// (`ForgeChroniclerDesk`). On the first two steps what the choice gives hangs
+/// on the card as medals (`ForgeMedalRow`) and the card turns over to the
+/// hero's sheet (`ForgeHeroSheet`), 2026-12-29. Pressing FORGE runs the Deck of Fate
 /// (`ForgeCeremonyView`) and reveals the hero with the stats the server actually
 /// granted.
 struct OnboardingDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(GameDataCache.self) private var cache
-    @State private var vm = OnboardingViewModel()
+    @State private var vm: OnboardingViewModel
+    /// The card lies back up, on the hero's sheet. The screen's, not the
+    /// card's: a new race deals a new card and the sheet stays up.
+    @State private var sheetUp: Bool
+    /// A forge handed in already has its looks and its numbers: nothing is asked.
+    private let isStaged: Bool
     @FocusState private var nameFocused: Bool
     /// The step panel's height: the card takes what is left.
     @State private var panelHeight: CGFloat = 320
@@ -27,6 +34,16 @@ struct OnboardingDetailView: View {
     /// The opening film runs over the forge before the first hero, so the
     /// forge is loaded and ready when it ends.
     private var showsFilm: Bool { !filmOver && appState.userCharacters.isEmpty }
+
+    /// - Parameters:
+    ///   - vm: a forge already under way, for the walk that takes pictures (`DuelPreviewView`).
+    ///   - sheetUp: the card opens on its back.
+    @MainActor
+    init(vm: OnboardingViewModel? = nil, sheetUp: Bool = false) {
+        _vm = State(initialValue: vm ?? OnboardingViewModel())
+        _sheetUp = State(initialValue: sheetUp)
+        isStaged = vm != nil
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -67,6 +84,10 @@ struct OnboardingDetailView: View {
             AudioManager.shared.playBGM("main-theme.mp3")
             PerfTrace.shared.arrive(.openForge)
         }
+        // The name is typed on the card's face.
+        .onChange(of: vm.step) { _, step in
+            if step >= 2 { sheetUp = false }
+        }
         .onChange(of: vm.phase) { _, phase in
             switch phase {
             case .revealed: PerfTrace.shared.arrive(.forge)
@@ -78,6 +99,7 @@ struct OnboardingDetailView: View {
         // has appeared, so it silenced the city's track for every new hero
         // (Art, 2026-12-24). The next screen's `playBGM` swaps the track.
         .task {
+            guard !isStaged else { return }
             if vm.allSkins.isEmpty { vm.fetchSkins() }
             vm.fetchCreationOptions()
         }
@@ -87,12 +109,21 @@ struct OnboardingDetailView: View {
 
     private func editingLayout(size: CGSize) -> some View {
         // The card takes the height the step panel leaves (the panel measures
-        // itself); with the keyboard up the card shrinks and folds its stats.
+        // itself); with the keyboard up the card shrinks to the hero and his name.
         let topBarHeight = LayoutConstants.touchMin + LayoutConstants.spaceSM
         let lookRow: CGFloat = showsLookPicker ? 40 : 0
-        let spare = size.height - topBarHeight - panelHeight - lookRow - LayoutConstants.spaceMD * 3
-        let widthCap = (size.width - 2 * LayoutConstants.screenPadding) * (showsLookPicker ? 0.7 : 0.78)
-        let cardWidth = max(120, min(292, widthCap, spare / ForgeHeroCard.aspect))
+        // The medals of the first two steps hang on the card (`ForgeMedalRow.hang`,
+        // already out of the panel's measured height): nothing stands between
+        // them. The name step keeps a gap under the card.
+        let underCard: CGFloat = hangsMedals ? 0 : LayoutConstants.spaceSM
+        // Under the panel, over the card (the step's name stands a little below
+        // the bar's buttons), and the gap that never closes.
+        let spare = size.height - topBarHeight - panelHeight - lookRow - underCard
+            - 2 * LayoutConstants.spaceMD - LayoutConstants.spaceSM
+        // The card is the hero (Art, 2026-12-29: the picture in it was "очень
+        // маленькая"): as wide as the gate deck's on an iPhone Pro, wider on a Max.
+        let widthCap = (size.width - 2 * LayoutConstants.screenPadding) * (showsLookPicker ? 0.7 : 0.81)
+        let cardWidth = max(120, min(340, widthCap, spare / ForgeHeroCard.aspect))
         // With the keyboard up on a short screen the Chronicler and the field win.
         let cardFits = spare / ForgeHeroCard.aspect >= 110
 
@@ -108,7 +139,9 @@ struct OnboardingDetailView: View {
                     .transition(.opacity)
             }
 
-            Spacer(minLength: LayoutConstants.spaceSM)
+            // What is left over goes above the card: the medals stay on its rail.
+            Spacer(minLength: 0)
+                .frame(maxHeight: underCard)
 
             // A stable container: while one panel replaces another both sit in it,
             // so its height (what the card sizes against) never doubles.
@@ -202,7 +235,7 @@ struct OnboardingDetailView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: LayoutConstants.iconMD, height: LayoutConstants.iconMD)
-                    Text("Random")
+                    Text(tr("Random", "Случайно"))
                 }
             }
             .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
@@ -213,6 +246,9 @@ struct OnboardingDetailView: View {
     private var showsLookPicker: Bool {
         vm.step == 0 && vm.availableSkins.count > 1 && !nameFocused
     }
+
+    /// Origin and class: what the choice gives hangs on the card as medals.
+    private var hangsMedals: Bool { vm.step < 2 }
 
     /// With a single free look there is nothing to leaf through on the card, so a
     /// swipe changes the race.
@@ -277,7 +313,7 @@ struct OnboardingDetailView: View {
 
     // MARK: - Hero stage
 
-    static let stepNames = ["ORIGIN", "CLASS", "NAME"]
+    static let stepNames = [tr("ORIGIN", "РАСА"), tr("CLASS", "КЛАСС"), tr("NAME", "ИМЯ")]
 
     private func heroStage(cardWidth: CGFloat) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
@@ -324,7 +360,7 @@ struct OnboardingDetailView: View {
             }
 
             if showsLookPicker {
-                Text("Look \(vm.lookCounter)")
+                Text(tr("Look \(vm.lookCounter)", "Облик \(vm.lookCounter)"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textOnGold)
@@ -346,67 +382,14 @@ struct OnboardingDetailView: View {
             gender: vm.selectedGender,
             heroClass: vm.step >= 1 ? vm.selectedClass : nil,
             name: vm.characterName,
-            tiles: cardTiles,
-            status: cardStatus.text,
-            statusColor: cardStatus.color
+            // The name is typed on the face: the card does not turn there.
+            sheet: hangsMedals ? vm.sheet : nil,
+            isTurned: $sheetUp
         )
-    }
-
-    /// Origin step: what the origin adds. Class and name steps: what the class adds.
-    private var cardTiles: [ForgeCardTile] {
-        let bonuses = vm.step == 0 ? vm.originBonuses : vm.classBonuses
-        return bonuses.prefix(3).map { bonus in
-            ForgeCardTile(
-                id: bonus.key,
-                value: bonus.value > 0 ? "+\(bonus.value)" : "−\(abs(bonus.value))",
-                label: ForgeStat.short(bonus.key),
-                color: bonus.value > 0 ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger
-            )
-        }
-    }
-
-    private var cardStatus: (text: String, color: Color) {
-        switch vm.step {
-        case 0:
-            return ("Origin bonus", DarkFantasyTheme.gold)
-        case 1:
-            let difficulty = ForgeClassPanel.difficulty(vm.selectedClass ?? .warrior)
-            return (["Easy to play", "Takes practice", "Hard to master"][difficulty - 1], DarkFantasyTheme.gold)
-        default:
-            return vm.nameAvailability == .available
-                ? ("Name sealed", DarkFantasyTheme.success)
-                : ("Awaiting a name", DarkFantasyTheme.gold)
-        }
     }
 }
 
 // MARK: - Shared pieces
-
-/// "Strength +3" chip. Negative values read red.
-struct ForgeBonusChip: View {
-    let bonus: StatBonus
-
-    var body: some View {
-        let positive = bonus.value > 0
-        HStack(spacing: LayoutConstants.spaceXS) {
-            Text(bonus.label)
-                .foregroundStyle(positive ? DarkFantasyTheme.textPrimary : DarkFantasyTheme.textDanger)
-            Text(positive ? "+\(bonus.value)" : "−\(abs(bonus.value))")
-                .fontWeight(.bold)
-                .foregroundStyle(positive ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
-        }
-        .font(DarkFantasyTheme.uiLabel)
-        .padding(.horizontal, LayoutConstants.spaceMS)
-        .padding(.vertical, LayoutConstants.spaceXS + 2)
-        .background(
-            Capsule().fill((positive ? DarkFantasyTheme.gold : DarkFantasyTheme.danger).opacity(0.12))
-        )
-        .overlay(
-            Capsule().stroke((positive ? DarkFantasyTheme.gold : DarkFantasyTheme.danger).opacity(0.45), lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
-    }
-}
 
 /// Selectable tile used for races and classes.
 struct ForgeChoiceTile: View {

@@ -15,6 +15,7 @@ struct HubView: View {
     /// so the floating icons start below this line.
     @State private var hudHeight: CGFloat = 0
     @State private var hubHint: NPCHint?
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     // Onboarding flow state
     @State private var currentOnboardingStep = 0
@@ -26,9 +27,9 @@ struct HubView: View {
     /// Grotmund's talk opened from the right-rail medallion.
     @State private var isQuestTalkOpen = false
     private let onboardingSteps = [
-        (title: "Welcome, Adventurer!", message: "This is your Hub — the center of your journey."),
-        (title: "Explore the City", message: "Visit the SHOP to gear up, the ARENA to fight other players, or the DUNGEON to explore."),
-        (title: "Earn & Reward", message: "Check the GOLD MINE to earn gold, and don't forget your DAILY LOGIN rewards!")
+        (title: "Dregmar", message: "This is Dregmar, the last city. The dragon drank the others."),
+        (title: "Where to go", message: "Gear is in the shop. Fights are in the arena. Trouble is in the dungeon."),
+        (title: "Free gold", message: "The mine digs gold without you. And the daily reward is free, so take it.")
     ]
 
     private var shouldShowOnboarding: Bool {
@@ -79,7 +80,7 @@ struct HubView: View {
                 title: title,
                 goal: questGoal(for: activeQuest.questId, target: activeQuest.target) ?? title,
                 npcMessage: npcMessage,
-                destination: questDestination(for: activeQuest.questId) ?? "Go",
+                destination: questDestination(for: activeQuest.questId) ?? tr("Go", "Идти"),
                 rewardGold: activeQuest.rewards?.gold ?? 0,
                 rewardConsumable: activeQuest.rewards?.consumableType,
                 rewardConsumableAmount: activeQuest.rewards?.consumableAmount ?? 0,
@@ -107,13 +108,13 @@ struct HubView: View {
     /// The quest's goal in a few words, for the compact banner.
     private func questGoal(for questId: String, target: Int) -> String? {
         switch questId {
-        case "equip_gear": return "Put on a piece of armor"
-        case "win_3_pvp": return "Win \(target) Arena fights"
-        case "first_dungeon": return "Clear floor 1 of a dungeon"
-        case "start_mining": return "Start a dig in the Gold Mine"
-        case "try_tavern": return "Play a game in the Tavern"
-        case "explore_endgame": return "Open the Battle Pass"
-        case "join_guild": return "Join a guild"
+        case "equip_gear": return tr("Put on a piece of armor", "Надень любую броню")
+        case "win_3_pvp": return tr("Win \(target) Arena fights", "Выиграй боёв на арене: \(target)")
+        case "first_dungeon": return tr("Clear floor 1 of a dungeon", "Пройди первый этаж подземелья")
+        case "start_mining": return tr("Start a dig in the Gold Mine", "Начни копать в Золотой шахте")
+        case "try_tavern": return tr("Play a game in the Tavern", "Сыграй в таверне")
+        case "explore_endgame": return tr("Open the Battle Pass", "Открой Сезон")
+        case "join_guild": return tr("Join a guild", "Вступи в гильдию")
         default: return nil
         }
     }
@@ -123,11 +124,11 @@ struct HubView: View {
         switch questId {
         case "equip_gear": return "Shop"
         case "win_3_pvp": return "Arena"
-        case "first_dungeon": return "Dungeon"
-        case "start_mining": return "Mine"
+        case "first_dungeon": return tr("Dungeon", "Подземелье")
+        case "start_mining": return tr("Mine", "Шахта")
         case "try_tavern": return "Tavern"
-        case "explore_endgame": return "Pass"
-        case "join_guild": return "Guild"
+        case "explore_endgame": return tr("Pass", "Сезон")
+        case "join_guild": return tr("Guild", "Гильдия")
         default: return nil
         }
     }
@@ -144,7 +145,7 @@ struct HubView: View {
             "join_guild": .guildHall,
         ]
         if let route = routeMap[questId] {
-            // Warrior's Gear wants armor: open the Shop on Equipment, not on
+            // Suit Up wants armor: open the Shop on Equipment, not on
             // "All" where weapons and potions come first.
             if questId == "equip_gear" { appState.shopInitialTab = 2 }
             appState.mainPath.append(route)
@@ -165,9 +166,9 @@ struct HubView: View {
             if let result, let rewardConfig = buildTutorialQuestRewardConfig(from: result, questId: questId) {
                 appState.claimRewardConfig = rewardConfig
             } else if result != nil {
-                appState.showToast("Quest updated", type: .info)
+                appState.showToast(tr("Quest updated", "Задание обновлено"), type: .info)
             } else {
-                appState.showToast("Claim failed", subtitle: "Try again", type: .error)
+                appState.showToast(tr("Claim failed", "Забрать не удалось"), subtitle: tr("Try again", "Ещё раз"), type: .error)
             }
             // Refresh character data to update currency
             await appState.reloadCharacter()
@@ -178,19 +179,19 @@ struct HubView: View {
         from result: TutorialQuestClaimResponse,
         questId: String
     ) -> ClaimRewardConfig? {
-        TutorialManager.rewardConfig(from: result, title: questTitle(for: questId) ?? "Tutorial Quest")
+        TutorialManager.rewardConfig(from: result, title: questTitle(for: questId) ?? tr("Tutorial Quest", "Учебное задание"))
     }
 
     /// Fallback quest titles (matches backend TUTORIAL_QUESTS)
     private func questTitle(for questId: String) -> String? {
         let titles: [String: String] = [
-            "equip_gear": "Warrior's Gear",
-            "win_3_pvp": "Battle Hardened",
-            "first_dungeon": "Into the Depths",
-            "start_mining": "Gold Vein",
-            "try_tavern": "Try Your Luck",
-            "explore_endgame": "Path of Glory",
-            "join_guild": "Brotherhood",
+            "equip_gear": tr("Suit Up", "Оденься"),
+            "win_3_pvp": tr("Battle Hardened", "Закалён в бою"),
+            "first_dungeon": tr("Into the Depths", "В глубину"),
+            "start_mining": tr("Gold Vein", "Золотая жила"),
+            "try_tavern": tr("Try Your Luck", "Испытай удачу"),
+            "explore_endgame": tr("Path of Glory", "Путь славы"),
+            "join_guild": tr("Brotherhood", "Братство"),
         ]
         return titles[questId]
     }
@@ -201,13 +202,13 @@ struct HubView: View {
     /// quest ids the client doesn't know yet.
     private func questNpcMessage(for questId: String) -> String? {
         let messages: [String: String] = [
-            "equip_gear": "You have a weapon, but no armor. Buy a piece in the Shop and put it on.",
-            "win_3_pvp": "Win 3 more arena fights to gain experience.",
-            "first_dungeon": "Dungeons lurk beneath the city. Defeat the first floor boss.",
-            "start_mining": "The mine earns gold while you sleep. Start mining.",
-            "try_tavern": "They gamble for gold at the tavern. Give it a try.",
-            "explore_endgame": "The battle pass holds treasures. The leaderboard shows what you're made of.",
-            "join_guild": "A lone wolf won't make it far. Join a guild.",
+            "equip_gear": "You have a weapon but no armour. Buy a piece in the shop and put it on.",
+            "win_3_pvp": "Win three fights in the arena. Then we will talk about bets.",
+            "first_dungeon": "Go down into a dungeon and beat the boss of the first floor. He is the polite one.",
+            "start_mining": "The mine digs gold while you sleep. Start a dig.",
+            "try_tavern": "They play for gold in my tavern. Have a go.",
+            "explore_endgame": "The king has declared a season, with rewards. And the board shows how you compare.",
+            "join_guild": "The dragon takes four. Join a guild.",
         ]
         return messages[questId]
     }
@@ -221,7 +222,8 @@ struct HubView: View {
     var body: some View {
         // The city fills the screen from edge to edge; the HUD floats over it.
         ZStack(alignment: .top) {
-            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady, onOpen: { building in
+            LivingCityView(stage: city, isActive: appState.mainPath.isEmpty && !atlas.isReady,
+                           rail: atlas.layout.rail, goals: questGoals, onQuest: follow, onOpen: { building in
                 guard let route = building.route, let sign = CityMap.sign(of: building.id) else { return }
                 enter(route, through: CGPoint(x: sign.x, y: sign.y - 60))
             }, onGate: leaveCity)
@@ -237,7 +239,7 @@ struct HubView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
-            WorldAtlasView(atlas: atlas, here: .city) {
+            WorldAtlasView(atlas: atlas, here: .city, goals: questGoals, onQuest: follow) {
                 var cut = Transaction()
                 cut.disablesAnimations = true
                 withTransaction(cut) { appState.mainPath.append(AppRoute.dungeonMap) }
@@ -260,9 +262,12 @@ struct HubView: View {
 
                 // One banner at a time: two of them hid the moon and the roofs
                 // (QA 2026-12-24). A rival waiting for an answer goes first, then
-                // a reward ready to take, then the day's bonus.
+                // a reward ready to take, then the day's bonus. Before all of them:
+                // a call to a live duel, which rings only while its fuse burns.
                 Group {
-                    if !cache.incomingChallenges.isEmpty {
+                    if let call = LiveDuelCenter.shared.call {
+                        LiveCallBanner(call: call)
+                    } else if !cache.incomingChallenges.isEmpty {
                         BattleInviteBanner()
                     } else if appState.cachedTypedQuests?.contains(where: \.canClaim) == true {
                         QuestRewardWidget()
@@ -294,7 +299,7 @@ struct HubView: View {
                     ) { setQuestTalk(true) }
                 }
 
-                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? "Close the world map" : "World map",
+                HudCircle(icon: "hud-circle-map", label: atlas.isOpen ? tr("Close the world map", "Закрыть карту мира") : tr("World map", "Карта мира"),
                           isOpen: atlas.isOpen, action: toggleAtlas)
                 VStack(spacing: LayoutConstants.spaceSM) { HudCommonCircles(isTourStop: true) }
                     .modifier(StepsAway(isAway: atlas.land != nil && atlas.layout.cardMeetsRail))
@@ -314,7 +319,7 @@ struct HubView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
-                    Text("Adventures")
+                    Text(tr("Adventures", "Приключения"))
                         .font(DarkFantasyTheme.section)
                 }
                 .frame(width: 200)
@@ -521,6 +526,31 @@ struct HubView: View {
         atlas.open(from: .city)
     }
 
+    // MARK: - The quests' places
+
+    private var questGoals: [QuestGoal] {
+        let hero = appState.currentCharacter
+        let day = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
+        return QuestGoal.all(hero: hero, day: day, nextDungeon: nextAvailableDungeonId(from: cache, characterLevel: hero?.level ?? 1),
+                             language: language)
+    }
+
+    /// A tap on a quest's bubble, over the city or on the map of the whole world: the city slides
+    /// to the house, or the open world rides to the place.
+    private func follow(_ goal: QuestGoal) {
+        guard !isEntering else { return }
+        HapticManager.selection()
+        SFXManager.shared.play(.uiTap)
+        atlas.shut()
+        appState.tellJobs(of: goal)
+        if let id = goal.building, let sign = CityMap.sign(of: id) {
+            city.fly(.init(center: CGPoint(x: sign.x, y: CityMap.size.height / 2), duration: MotionConstants.reward))
+        } else {
+            appState.worldGoal = goal.place
+            leaveCity()
+        }
+    }
+
     private func leaveCity() {
         guard !isEntering else { return }
         HapticManager.medium()
@@ -554,8 +584,7 @@ struct HubView: View {
     private func updateHubHint() {
         guard let char = appState.currentCharacter else { return }
         let totalPvpFights = char.pvpWins + char.pvpLosses
-        let dungeonProgress = cache.cachedDungeonProgress() ?? [:]
-        let totalDungeonClears = dungeonProgress.values.reduce(0, +)
+        let totalDungeonClears = cache.lastKnownDungeonProgress()?.values.reduce(0, +)
         let mineCache = cache.cachedGoldMine()
         let hasVisitedMine = mineCache != nil
         // Derive actionable mine state from cached slots. A slot is "ready"
@@ -765,14 +794,14 @@ struct HubView: View {
     private func useHealthPotion() async {
         // Find the first available health potion from cached inventory
         guard var items = appState.cachedInventory else {
-            appState.showToast("Open inventory first", type: .info)
+            appState.showToast(tr("Open inventory first", "Сначала открой сумку"), type: .info)
             return
         }
 
         guard let potion = items.first(where: {
             $0.consumableType?.contains("health_potion") == true && ($0.quantity ?? 0) > 0
         }) else {
-            appState.showToast("No health potions", subtitle: "Buy potions at the shop", type: .error)
+            appState.showToast(tr("No health potions", "Нет зелий здоровья"), subtitle: tr("Buy potions at the shop", "Зелья продаются в лавке"), type: .error)
             return
         }
 
@@ -798,7 +827,7 @@ struct HubView: View {
         appState.currentCharacter?.currentHp = newHp
 
         HapticManager.success()
-        appState.showToast("Healed! HP: \(newHp)/\(maxHp)", type: .reward)
+        appState.showToast(tr("Healed! HP: \(newHp)/\(maxHp)", "Здоровье восстановлено: \(newHp)/\(maxHp)"), type: .reward)
 
         // Fire API in background
         let potionId = potion.id
@@ -810,7 +839,7 @@ struct HubView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentHp = previousHp
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }
@@ -818,14 +847,14 @@ struct HubView: View {
 
     private func useStaminaPotion() async {
         guard var items = appState.cachedInventory else {
-            appState.showToast("Open inventory first", type: .info)
+            appState.showToast(tr("Open inventory first", "Сначала открой сумку"), type: .info)
             return
         }
 
         guard let potion = items.first(where: {
             $0.consumableType?.contains("stamina_potion") == true && ($0.quantity ?? 0) > 0
         }) else {
-            appState.showToast("No stamina potions", subtitle: "Buy potions at the shop", type: .error)
+            appState.showToast(tr("No stamina potions", "Зелий выносливости нет"), subtitle: tr("Buy potions at the shop", "Зелья продаются в лавке"), type: .error)
             return
         }
 
@@ -862,7 +891,7 @@ struct HubView: View {
         appState.currentCharacter?.currentStamina = newStamina
 
         HapticManager.success()
-        appState.showToast("+\(newStamina - previousStamina) Stamina restored!", type: .reward)
+        appState.showToast(tr("+\(newStamina - previousStamina) Stamina restored!", "Выносливость +\(newStamina - previousStamina)!"), type: .reward)
 
         // Fire API in background
         let potionId = potion.id
@@ -874,7 +903,7 @@ struct HubView: View {
                 await MainActor.run {
                     appState.cachedInventory = previousItems
                     appState.currentCharacter?.currentStamina = previousStamina
-                    appState.showToast("Failed to use potion", type: .error)
+                    appState.showToast(tr("Failed to use potion", "Зелье не сработало"), type: .error)
                 }
             }
         }

@@ -3,7 +3,8 @@ import SwiftUI
 // MARK: - Worlds that come later
 
 /// A world's paintings, music and sounds are about 25 MB. Training Camp is in
-/// the app; the others are On-Demand Resources, like the art of the late bosses
+/// the app, and so is every world's theme (the map plays it with the dungeon's
+/// card); the others are On-Demand Resources, like the art of the late bosses
 /// (`BossArtPacks`). A pack is fetched ahead of time, for the dungeon the hero
 /// is in and near its end for the next one, so the door is open when he comes.
 /// If it is not, `LivingDoorView` shows how far it is; without a network the
@@ -167,7 +168,7 @@ struct LivingDoorView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text("The way down opens")
+            Text(tr("The way down opens", "Путь вниз открыт"))
                 .font(DarkFantasyTheme.body.italic())
                 .foregroundStyle(DarkFantasyTheme.worldInkClosed)
             ForgedProgressBar(fraction: part)
@@ -177,7 +178,7 @@ struct LivingDoorView: View {
                 .accessibilityElement()
                 .accessibilityLabel("The way down opens")
                 .accessibilityValue("\(Int(part * 100)) percent")
-            Button("Take the old road", action: onOldWay)
+            Button(tr("Take the old road", "Идти старой дорогой"), action: onOldWay)
                 .buttonStyle(.secondary)
                 .frame(maxWidth: 300)
                 .padding(.top, LayoutConstants.spaceMD)

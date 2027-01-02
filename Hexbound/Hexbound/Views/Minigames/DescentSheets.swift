@@ -20,7 +20,7 @@ struct DescentMapSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("Depth \(snapshot.depthRoman) · \(snapshot.depthName)")
+                    Text(tr("Depth \(snapshot.depthRoman) · \(snapshot.depthName)", "Глубина \(snapshot.depthRoman) · \(snapshot.depthName.tr)"))
                         .font(DarkFantasyTheme.cardTitle)
                         .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -47,7 +47,7 @@ struct DescentMapSheet: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                 }
 
-                Text("Campfires and merchants show from afar. Everything else you learn by walking, or by torchlight.")
+                Text(tr("Campfires and merchants show from afar. Everything else you learn by walking, or by torchlight.", "Костры и торговцев видно издалека. Всё остальное узнаёшь ногами или при свете факела."))
                     .font(DarkFantasyTheme.tale)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -271,7 +271,7 @@ struct DescentWalkOverlay: View {
                 .ignoresSafeArea()
 
             VStack(spacing: LayoutConstants.spaceMS) {
-                Text("Depth \(snapshot.depthRoman) · \(snapshot.depthName)")
+                Text(tr("Depth \(snapshot.depthRoman) · \(snapshot.depthName)", "Глубина \(snapshot.depthRoman) · \(snapshot.depthName.tr)"))
                     .font(DarkFantasyTheme.cardTitle)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -328,7 +328,7 @@ struct DescentWalkOverlay: View {
         if walk.arrived, let type = snapshot.map.rows.joined().first(where: { $0.id == walk.to })?.roomType {
             return type.displayName
         }
-        return walk.destination ?? "Into the dark"
+        return walk.destination ?? tr("Into the dark", "В темноту")
     }
 }
 
@@ -380,10 +380,10 @@ private struct DescentMapToken: View {
     }
 
     private var label: String {
-        let what = node.roomType?.displayName ?? "Unknown room"
-        if node.current { return "\(what), you are here" }
-        if node.cleared { return "\(what), cleared" }
-        if node.reachable { return "\(what), reachable" }
+        let what = node.roomType?.displayName ?? tr("Unknown room", "Неизвестная комната")
+        if node.current { return tr("\(what), you are here", "\(what), ты здесь") }
+        if node.cleared { return tr("\(what), cleared", "\(what), пройдено") }
+        if node.reachable { return tr("\(what), reachable", "\(what), можно дойти") }
         return what
     }
 }
@@ -404,7 +404,7 @@ struct DescentBagSheet: View {
 
             VStack(spacing: LayoutConstants.spaceMS) {
                 HStack {
-                    Text("Your Bag")
+                    Text(tr("Your Bag", "Твоя сумка"))
                         .font(DarkFantasyTheme.section)
                         .tracking(0.5)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -418,24 +418,24 @@ struct DescentBagSheet: View {
 
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: LayoutConstants.spaceMS) {
-                        DescentSummaryBox(title: "At risk", note: "Half lost if you fall", danger: true) {
-                            DescentValueLine(label: "Gold", value: "\(snapshot.bag.gold)", color: DarkFantasyTheme.textGold)
+                        DescentSummaryBox(title: tr("At risk", "Под риском"), note: tr("Half lost if you fall", "Упадёшь, и половина пропала"), danger: true) {
+                            DescentValueLine(label: tr("Gold", "Золото"), value: "\(snapshot.bag.gold)", color: DarkFantasyTheme.textGold)
                             DescentItemsList(items: snapshot.bag.items)
                         }
-                        DescentSummaryBox(title: "Safe", note: "Stashed at campfires") {
-                            DescentValueLine(label: "Gold", value: "\(snapshot.safe.gold)")
+                        DescentSummaryBox(title: tr("Safe", "В безопасности"), note: tr("Stashed at campfires", "Спрятано у костров")) {
+                            DescentValueLine(label: tr("Gold", "Золото"), value: "\(snapshot.safe.gold)")
                             DescentItemsList(items: snapshot.safe.items)
                         }
-                        DescentSummaryBox(title: "Belt") {
-                            DescentValueLine(label: "Health potions",
-                                             value: "\(snapshot.hero.potions) / \(snapshot.hero.maxPotions) · heal \(snapshot.hero.potionHeal)")
-                            DescentValueLine(label: "Torches", value: "\(snapshot.hero.torches) / \(snapshot.hero.maxTorches)")
-                            DescentValueLine(label: "Damage bonus", value: "+\(snapshot.hero.dmgBonusPct)%")
-                            DescentValueLine(label: "Experience", value: "\(snapshot.xpEarned) XP · never lost")
+                        DescentSummaryBox(title: tr("Belt", "Пояс")) {
+                            DescentValueLine(label: tr("Health potions", "Зелья здоровья"),
+                                             value: tr("\(snapshot.hero.potions) / \(snapshot.hero.maxPotions) · heal \(snapshot.hero.potionHeal)", "\(snapshot.hero.potions) / \(snapshot.hero.maxPotions) · лечит \(snapshot.hero.potionHeal)"))
+                            DescentValueLine(label: tr("Torches", "Факелы"), value: "\(snapshot.hero.torches) / \(snapshot.hero.maxTorches)")
+                            DescentValueLine(label: tr("Damage bonus", "Бонус урона"), value: "+\(snapshot.hero.dmgBonusPct)%")
+                            DescentValueLine(label: tr("Experience", "Опыт"), value: tr("\(snapshot.xpEarned) XP · never lost", "\(snapshot.xpEarned) опыта · не теряется"))
                         }
-                        DescentSummaryBox(title: "Relics") {
+                        DescentSummaryBox(title: tr("Relics", "Реликвии")) {
                             if snapshot.relics.isEmpty {
-                                Text("Guardians drop relics. So do lucky chests.")
+                                Text(tr("Guardians drop relics. So do lucky chests.", "Реликвии падают со стражей. И из удачных сундуков."))
                                     .font(DarkFantasyTheme.tale)
                                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                             } else {
@@ -446,10 +446,10 @@ struct DescentBagSheet: View {
                                             .scaledToFit()
                                             .frame(width: 36, height: 36)
                                         VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                                            Text(relic.name)
+                                            Text(relic.name.tr)
                                                 .font(DarkFantasyTheme.cardTitle)
                                                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-                                            Text(relic.desc)
+                                            Text(relic.desc.tr)
                                                 .font(DarkFantasyTheme.tale)
                                                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                                         }
@@ -460,7 +460,7 @@ struct DescentBagSheet: View {
                             }
                         }
                         if !snapshot.isOver {
-                            Button("Abandon the descent", action: onAbandon)
+                            Button(tr("Abandon the descent", "Бросить спуск"), action: onAbandon)
                                 .buttonStyle(.dangerOutline)
                                 .padding(.top, LayoutConstants.spaceSM)
                         }

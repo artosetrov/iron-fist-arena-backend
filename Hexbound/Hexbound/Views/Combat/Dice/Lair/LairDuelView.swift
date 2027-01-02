@@ -186,9 +186,9 @@ struct LairDuelView: View {
                 .position(x: layout.strikeX, y: layout.verdictY)
             DiceVerdictPlate(chip: incomingChip, lane: .defense, order: order(mine: false))
                 .position(x: layout.guardX, y: layout.verdictY)
-            DiceLaneLabel(text: "Attack")
+            DiceLaneLabel(text: tr("Attack", "Атака"))
                 .position(x: layout.strikeX, y: layout.labelY)
-            DiceLaneLabel(text: "Guard")
+            DiceLaneLabel(text: tr("Guard", "Защита"))
                 .position(x: layout.guardX, y: layout.labelY)
             if let changing {
                 DiceTapReticle(size: layout.die, strong: true)
@@ -236,12 +236,12 @@ struct LairDuelView: View {
     private var tags: [Tag] {
         guard let m = vm.match else { return [] }
         var out: [Tag] = []
-        if m.p.frozen { out.append(Tag(slot: .pa, text: "Frozen", ink: DarkFantasyTheme.cyan)) }
-        else if m.p.stunned { out.append(Tag(slot: .pa, text: "Stunned", ink: DarkFantasyTheme.gold)) }
-        if m.o.frozen { out.append(Tag(slot: .oa, text: "Frozen", ink: DarkFantasyTheme.cyan)) }
-        else if m.o.stunned { out.append(Tag(slot: .oa, text: "Stunned", ink: DarkFantasyTheme.gold)) }
-        if m.p.opened { out.append(Tag(slot: .pd, text: "Open", ink: DarkFantasyTheme.danger)) }
-        if m.o.opened { out.append(Tag(slot: .od, text: "Open", ink: DarkFantasyTheme.danger)) }
+        if m.p.frozen { out.append(Tag(slot: .pa, text: tr("Frozen", "Заморожен"), ink: DarkFantasyTheme.cyan)) }
+        else if m.p.stunned { out.append(Tag(slot: .pa, text: tr("Stunned", "Оглушён"), ink: DarkFantasyTheme.gold)) }
+        if m.o.frozen { out.append(Tag(slot: .oa, text: tr("Frozen", "Заморожен"), ink: DarkFantasyTheme.cyan)) }
+        else if m.o.stunned { out.append(Tag(slot: .oa, text: tr("Stunned", "Оглушён"), ink: DarkFantasyTheme.gold)) }
+        if m.p.opened { out.append(Tag(slot: .pd, text: tr("Open", "Открыта"), ink: DarkFantasyTheme.danger)) }
+        if m.o.opened { out.append(Tag(slot: .od, text: tr("Open", "Открыта"), ink: DarkFantasyTheme.danger)) }
         return out
     }
 
@@ -331,7 +331,7 @@ struct LairDuelView: View {
     }
 
     private var roundLine: String {
-        let round = "Round \(min(vm.round, vm.maxRounds))"
+        let round = tr("Round \(min(vm.round, vm.maxRounds))", "Раунд \(min(vm.round, vm.maxRounds))")
         guard let fatigue = vm.fatigueLabel else { return round }
         return "\(round) · \(fatigue)"
     }
@@ -367,7 +367,8 @@ struct LairDuelView: View {
                 )
                 FocusPipsView(focus: vm.playerFocus, max: vm.focusMax,
                               spending: vm.pick == nil ? 0 : vm.setFaceCost,
-                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals)
+                              refusedCost: vm.focusRefusal?.cost ?? 0, refusals: vm.focusRefusals,
+                              brims: vm.focusBrims[.player] ?? 0)
             }
             .frame(height: Self.healthRow)
             .allowsHitTesting(false)
@@ -388,7 +389,7 @@ struct LairDuelView: View {
     private var controls: some View {
         if let changing, vm.choosing {
             HStack(spacing: LayoutConstants.spaceXS + 2) {
-                choice("Reroll", cost: vm.rerollCost, dim: vm.playerFocus < vm.rerollCost) {
+                choice(tr("Reroll", "Перебросить"), cost: vm.rerollCost, dim: vm.playerFocus < vm.rerollCost) {
                     vm.reroll(changing)
                     if vm.focusRefusal == nil { self.changing = nil }
                 }
@@ -426,7 +427,7 @@ struct LairDuelView: View {
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                Text(cost.map { "\($0) Focus" } ?? "Rolled")
+                Text(cost.map { tr("\($0) Focus", "Фокус: \($0)") } ?? tr("Rolled", "Выпало"))
                     .font(DarkFantasyTheme.diceRibbon)
                     .foregroundStyle(dim ? DarkFantasyTheme.danger : DarkFantasyTheme.goldBright)
                     .lineLimit(1)
@@ -439,33 +440,34 @@ struct LairDuelView: View {
 
     /// One line: what just happened, else what can be done.
     private var line: String {
-        if vm.awaitingThrow { return "Grab your dice and fling them at her." }
+        if vm.awaitingThrow { return tr("Grab your dice and fling them at her.", "Хватай кости и швыряй в неё.") }
         if let note = vm.choiceNote { return note }
         if !vm.hint.isEmpty { return vm.hint }
         guard vm.phase.isDeciding, vm.choosing else { return "" }
-        if let changing { return changing == .attack ? "Where do you strike?" : "What do you guard?" }
-        if vm.pick != nil { return "Changed. Fight pays \(vm.setFaceCost) Focus." }
-        if vm.hasActed { return "Your roll is set." }
-        return vm.canAct ? "Tap one of your dice to change it." : ""
+        if let changing { return changing == .attack ? tr("Where do you strike?", "Куда бьёшь?") : tr("What do you guard?", "Что закрываешь?") }
+        if vm.pick != nil { return tr("Changed. Fight pays \(vm.setFaceCost) Focus.", "Заменено. Удар будет стоить \(vm.setFaceCost) фокуса.") }
+        if vm.hasActed { return tr("Your roll is set.", "Бросок сделан.") }
+        return vm.canAct ? tr("Tap one of your dice to change it.", "Нажми на свою кость, чтобы её сменить.") : ""
     }
 
     private func lockLine(_ kind: DiceKind) -> String? {
         switch vm.choiceLock(kind) {
-        case .frozen: "Frost holds your attack die."
-        case .stunned: "You are stunned. No strike this round."
-        case .guardBroken: "Your guard is broken. Nothing blocks this round."
-        case .noStrike: "She is stunned. Nothing to guard against."
-        case .acted: "One change a round, and it is made."
+        case .frozen: tr("Frost holds your attack die.", "Мороз держит твою кость атаки.")
+        case .flooded: tr("The blood throws your attack die: only the head.", "Твою кость атаки бросает кровь: только в голову.")
+        case .stunned: tr("You are stunned. No strike this round.", "Ты в оглушении. В этом раунде без удара.")
+        case .guardBroken: tr("Your guard is broken. Nothing blocks this round.", "Твоя защита сломана. В этом раунде ничто не блокирует.")
+        case .noStrike: tr("She is stunned. Nothing to guard against.", "Она оглушена. Закрываться не от чего.")
+        case .acted: tr("One change a round, and it is made.", "Одна замена за раунд, и она сделана.")
         case nil: nil
         }
     }
 
     private func summary(_ scene: LairScene) -> String {
         guard let s = vm.shown, scene.labelsVisible else {
-            return scene.awaitingThrow ? "Your dice are ready to throw." : vm.enemyName
+            return scene.awaitingThrow ? tr("Your dice are ready to throw.", "Кости готовы к броску.") : vm.enemyName
         }
-        return "Your strike \(DiceZone.of(face: s.p.a).label) against her guard \(DiceZone.of(face: s.o.d).label). "
-            + "Her strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label)."
+        return tr("Your strike \(DiceZone.of(face: s.p.a).label) against her guard \(DiceZone.of(face: s.o.d).label). ", "Твой удар: \(DiceZone.of(face: s.p.a).label), её защита: \(DiceZone.of(face: s.o.d).label). ")
+            + tr("Her strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label).", "Её удар: \(DiceZone.of(face: s.o.a).label), твоя защита: \(DiceZone.of(face: s.p.d).label).")
     }
 }
 
@@ -511,7 +513,7 @@ private struct LairSwallowed: View {
     init() {}
 
     var body: some View {
-        Text("Swallowed")
+        Text(tr("Swallowed", "Проглочен"))
             .font(DarkFantasyTheme.combatCalloutLarge)
             .foregroundStyle(DarkFantasyTheme.danger)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 8)

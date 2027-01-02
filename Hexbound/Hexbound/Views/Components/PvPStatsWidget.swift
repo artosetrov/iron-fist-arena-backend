@@ -140,7 +140,7 @@ struct PvPStatsWidget: View {
 
             compactDivider
 
-            compactStat(label: "Record") {
+            compactStat(label: tr("Record", "Счёт")) {
                 HStack(spacing: 2) {
                     Text("\(data.pvpWins)").foregroundStyle(DarkFantasyTheme.success)
                     Text("–").foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -150,7 +150,7 @@ struct PvPStatsWidget: View {
                 .monospacedDigit()
             }
 
-            compactStat(label: "Wins") {
+            compactStat(label: tr("Wins", "Победы")) {
                 if data.pvpWins + data.pvpLosses == 0 {
                     Text("—").font(DarkFantasyTheme.numeral).foregroundStyle(DarkFantasyTheme.textTertiary)
                 } else {
@@ -161,12 +161,12 @@ struct PvPStatsWidget: View {
                 }
             }
 
-            compactStat(label: "Streak") {
+            compactStat(label: tr("Streak", "Серия")) {
                 streakBadge
             }
 
             if let rank = leaderboardRank {
-                compactStat(label: "Place") {
+                compactStat(label: tr("Place", "Место")) {
                     Text("#\(rank)")
                         .font(DarkFantasyTheme.numeral)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
@@ -206,7 +206,7 @@ struct PvPStatsWidget: View {
                             .minimumScaleFactor(0.8)
                         if streak != 0 {
                             ForgedTag(
-                                text: streak > 0 ? "↑\(streak) STREAK" : "↓\(-streak) STREAK",
+                                text: streak > 0 ? tr("↑\(streak) STREAK", "↑\(streak) СЕРИЯ") : tr("↓\(-streak) STREAK", "↓\(-streak) СЕРИЯ"),
                                 ink: streak > 0 ? DarkFantasyTheme.statWinInk : DarkFantasyTheme.statLossInk,
                                 height: 24
                             )
@@ -216,7 +216,7 @@ struct PvPStatsWidget: View {
                         .font(DarkFantasyTheme.statArenaRating)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .monospacedDigit()
-                    Text("rating")
+                    Text(tr("rating", "рейтинг"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                 }
@@ -239,7 +239,7 @@ struct PvPStatsWidget: View {
                                 .scaledToFit()
                                 .frame(width: 22, height: 23)
                         }
-                        Text("\(progress.next.label) · \(progress.ratingToNext) to go")
+                        Text(tr("\(progress.next.label) · \(progress.ratingToNext) to go", "\(progress.next.label) · ещё \(progress.ratingToNext)"))
                             .font(DarkFantasyTheme.statPlateEffect)
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                     }
@@ -249,9 +249,9 @@ struct PvPStatsWidget: View {
             }
 
             HStack(spacing: LayoutConstants.spaceSM) {
-                fullPlaque(icon: "icon-wins", value: "\(data.pvpWins)", word: "wins", ink: DarkFantasyTheme.statWinInk)
-                fullPlaque(icon: "icon-losses", value: "\(data.pvpLosses)", word: "losses", ink: DarkFantasyTheme.statLossInk)
-                fullPlaque(icon: "icon-fights", value: "\(data.pvpWinRate)%", word: "win rate", ink: DarkFantasyTheme.goldBright)
+                fullPlaque(icon: "icon-wins", value: "\(data.pvpWins)", word: tr("wins", "побед"), ink: DarkFantasyTheme.statWinInk)
+                fullPlaque(icon: "icon-losses", value: "\(data.pvpLosses)", word: tr("losses", "поражений"), ink: DarkFantasyTheme.statLossInk)
+                fullPlaque(icon: "icon-fights", value: "\(data.pvpWinRate)%", word: tr("win rate", "побед"), ink: DarkFantasyTheme.goldBright)
             }
         }
         .padding(18)

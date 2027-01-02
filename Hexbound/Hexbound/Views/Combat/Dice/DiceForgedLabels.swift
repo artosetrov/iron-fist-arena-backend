@@ -152,7 +152,7 @@ struct DiceForgedRibbon: View {
             .padding(.horizontal, Self.textInset)
             .frame(minWidth: Self.capInset * 2, minHeight: Self.plateHeight, maxHeight: Self.plateHeight)
             .background(alignment: .top) {
-                Image("dice-ribbon-iron")
+                DuelArt.image("dice-ribbon-iron")
                     .resizable(capInsets: EdgeInsets(top: 0, leading: Self.capInset, bottom: 0, trailing: Self.capInset),
                                resizingMode: .stretch)
                     .frame(height: Self.paintedHeight)
@@ -223,7 +223,7 @@ struct DiceVerdictPlate: View {
                 return (pieces[0], separator == " −" ? "−" + pieces[1] : pieces[1])
             }
         }
-        if lane == .defense, chip.style == .blocked { return ("YOU BLOCK", nil) }
+        if lane == .defense, chip.style == .blocked { return (tr("YOU BLOCK", "ТВОЙ БЛОК"), nil) }
         return (chip.text, nil)
     }
 
@@ -326,9 +326,9 @@ struct DiceVerdictPlate: View {
 
     private var spoken: String {
         let p = parts
-        var line = (lane == .attack ? "Your strike: " : "Their strike: ")
+        var line = (lane == .attack ? tr("Your strike: ", "Твой удар: ") : tr("Their strike: ", "Его удар: "))
             + ([p.keyword, p.value].compactMap { $0 }.joined(separator: " ")).lowercased()
-        if let order { line += order == 1 ? ", lands first" : ", lands second" }
+        if let order { line += order == 1 ? tr(", lands first", ", бьёт первым") : tr(", lands second", ", бьёт вторым") }
         if let detail = chip.detail { line += ", \(detail.lowercased())" }
         return line
     }
@@ -491,7 +491,7 @@ struct DiceChipView: View {
 
     private var shield: some View {
         let p = parts
-        let word = p.keyword == "BLOCKED" ? "BLOCK" : p.keyword
+        let word = p.keyword == "BLOCKED" ? tr("BLOCK", "БЛОК") : p.keyword
         return Text(word)
             .font(DarkFantasyTheme.section)
             .tracking(0.5)

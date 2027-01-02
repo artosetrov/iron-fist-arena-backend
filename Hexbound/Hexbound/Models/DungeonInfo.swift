@@ -32,45 +32,10 @@ struct BossInfo: Identifiable, Hashable {
     /// him (`DungeonInfo.withDoors`). Nil until the server's list has come.
     var door: BossDoor? = nil
 
-    /// Extended lore text for boss detail sheet.
-    /// Uses server description if long enough, otherwise generates client-side lore.
+    /// The boss's tale is the server's. The app used to add stories of its own to a short one,
+    /// and they told of another world (a volcano's child, an elven druid, "Stray City").
     var extendedLore: String {
-        // If server already sends a meaty description (2+ sentences), use it
-        if description.count > 80 { return description }
-        // Client-side extended lore keyed by boss name (fallback for short server descriptions)
-        let tagline = description.isEmpty ? "A fearsome dungeon guardian." : description
-        return tagline + "\n\n" + Self.clientLore(for: name)
-    }
-
-    private static func clientLore(for name: String) -> String {
-        let loreLookup: [String: String] = [
-            // Training Camp (Bug #15) — short, flavorful blurbs for the
-            // practice enemies on floors 1–9 plus the Bragg Bonebreaker finale.
-            // Tone: wry, grounded, a little tongue-in-cheek — these are
-            // sparring targets, not legends.
-            "Straw Dummy": "Built by the first Arena fighters from whatever they could nail together: burlap, straw, a prayer. Every trainee has left bruises on it, and it still stands. Some swear they've heard it sigh when the evening wind rolls off the Stray City walls.",
-            "Rusty Golem": "An old quarry automaton that kept working for a decade after its masters died. The trainers dragged it here to teach recruits that slow doesn't mean harmless. One of its gears is a cart wheel. Another is reportedly a dinner plate.",
-            "Cave Spider": "Hatched in the cellar of the training grounds and never left. It's learned every rafter, every blind spot, every place a rookie forgets to look up. The keepers feed it table scraps so it stays just hungry enough to be interesting.",
-            "Bone Warrior": "Reassembled by a traveling necromancer as a favor — or a prank — nobody's quite sure. It holds a rusted gladius in one hand and a shield patched with burlap in the other. Its skull still wears the helm of whoever it used to be.",
-            "Fire Imp": "A minor hellion bound to a brass bell by a drunk warlock on a lost bet. It can't leave the courtyard, but inside the ring it flickers and giggles and sets the straw bales alight with cheerful enthusiasm.",
-            "Scarecrow Mage": "A straw dummy with ambitions. A passing apprentice crammed a cracked mana crystal into its chest as a joke, and now it throws sparks when struck. Nobody has the heart — or the clearance — to decommission it.",
-            "Shadow Stalker": "Not a real shadow beast — just a trainer in a cloak with a knack for stepping on the creaky boards on purpose. The illusion is charmed to move on its own when the trainer's off duty. Trainees rarely guess the trick before graduation.",
-            "Iron Guardian": "The Arena's original gate-keeper automaton, retired after it mistook a dignitary for an intruder. Still in working order, still grumpy, still refuses to fall. Fighting it is considered the first real test before the upper tiers.",
-            "Plague Bearer": "A practice effigy steeped in bog water and wrapped in herb-soaked rags to teach trainees how to hold their breath and keep their stance. Smells exactly as bad as you'd expect. The trainers find this hilarious.",
-            "Bragg Bonebreaker": "The last obstacle before the Stray City's true Arena. Once a champion, now a teacher — Bragg wears the mask of every rival they've ever beaten. Defeating them isn't graduation. It's an invitation.",
-
-            "Tomb Rat King": "Once a common sewer rat, it gorged on cursed alchemical runoff until it grew to monstrous size. Now it commands legions of diseased vermin from its throne of bones, spreading plague through the tunnels. Adventurers who underestimate its swarm tactics rarely return.",
-            "Iron Sentinel": "Forged in the dying embers of a forgotten war, this construct still follows its last order: destroy all intruders. Its rusted joints creak with every swing, but each blow carries the weight of enchanted steel. Some say a trapped soul still screams inside its hollow chest.",
-            "Broodmother Arachne": "Deep in the silk-choked caverns, she tends her thousand eggs. Her venom dissolves armor and flesh alike, and her web traps have ensnared even seasoned knights. The clicking of her mandibles echoes through the dark — a sound that haunts survivors forever.",
-            "Bone Colossus": "Assembled from the remains of a hundred fallen warriors by a mad necromancer, this skeletal giant towers above the crypt halls. Each bone remembers its former life, and the colossus fights with the combined fury of all the souls bound within it.",
-            "Pyrox the Eternal": "Born from the heart of a volcanic eruption, Pyrox has burned for millennia. Its molten core radiates heat that melts stone, and its breath turns sand to glass. Only weapons quenched in dragon blood can pierce its obsidian hide.",
-            "The Fungal Sovereign": "What was once an elven druid became one with the mycelium network spanning miles underground. It speaks through spores and controls every mushroom, vine, and root in its domain. Those who breathe its pollen become extensions of its will.",
-            "Serpent Pharaoh": "An ancient king who traded his humanity for immortality through serpent magic. His cobra crown grants dominion over all reptiles, and his gaze can paralyze the bravest warriors. His tomb holds treasures from a civilization lost to time.",
-            "Gorefang the Butcher": "A demon summoned during a failed ritual, Gorefang broke free of its binding circle and slaughtered the cultists who called it forth. Now it guards its lair with savage glee, decorating the walls with the remains of challengers.",
-            "The Lich Sovereign": "Once the greatest archmage of the eastern kingdoms, she chose undeath over mortality. Her phylactery is hidden somewhere in the deepest vault, making her nearly impossible to destroy permanently. Her spells can shatter minds and rend reality itself.",
-            "Abyssal Overlord": "The final guardian of the darkest dungeon, the Overlord commands all the horrors that lurk in the deep. It was ancient when the world was young, and its power grows with every soul that perishes in its domain. Few have seen its true form and lived to describe it.",
-        ]
-        return loreLookup[name] ?? "Legends speak of this creature in hushed tones. Its power is matched only by the treasures it guards. Many have sought to defeat it — few have succeeded."
+        description.isEmpty ? tr("A fearsome dungeon guardian.", "Грозный страж подземелья.") : description
     }
 
     var emoji: String {
@@ -268,68 +233,68 @@ struct DungeonInfo: Identifiable {
         id: "training_camp",
         name: "Training Camp",
         icon: GameIcon.battle,
-        description: "On the outskirts of the Stray City lies an old training ground, built by the first Arena fighters.",
+        description: tr("On the outskirts of the Stray City lies an old training ground, built by the first Arena fighters.", "За стеной Дрегмара лежит старый двор, где учились первые бойцы арены."),
         minLevel: 1, maxLevel: 10, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             // BUG-44/45/46 (QA 2026-04-10): HP lowered 250 → 120 and description
             // now says "won't fight back" to match the new server-side passive
             // behaviour. Straw Dummy is a tutorial target, not a boss fight.
             BossInfo(id: 1, name: "Straw Dummy", level: 1, hp: 120,
-                     description: "A lifeless training target. It barely swings back — a safe place to learn the dice.",  // B36 (QA 2026-12-20): the dice duel does show its strikes
+                     description: tr("A lifeless training target. It barely swings back — a safe place to learn the dice.", "Мёртвая мишень. Сдачи почти не даёт: на ней спокойно учатся бросать кости."),  // B36 (QA 2026-12-20): the dice duel does show its strikes
                      portraitImage: "boss-straw-dummy-portrait",
                      fullImage: "boss-straw-dummy-full",
                      loot: LootPreview.pay(floor: 1),
                      isRealBoss: false),
             BossInfo(id: 2, name: "Rusty Golem", level: 2, hp: 187,
-                     description: "Gears grind. Rust crumbles. It still hits hard.",
+                     description: tr("Gears grind. Rust crumbles. It still hits hard.", "Шестерни скрипят. Ржавчина сыплется. Бьёт всё равно больно."),
                      portraitImage: "boss-rusty-golem-portrait",
                      fullImage: "boss-rusty-golem-full",
                      loot: LootPreview.pay(floor: 2),
                      isRealBoss: false),
             BossInfo(id: 3, name: "Cave Spider", level: 3, hp: 222,
-                     description: "Eight legs, venomous fangs, zero mercy.",
+                     description: tr("Eight legs, venomous fangs, zero mercy.", "Восемь ног, ядовитые клыки, жалости ноль."),
                      portraitImage: "boss-cave-spider-portrait",
                      fullImage: "boss-cave-spider-full",
                      loot: LootPreview.pay(floor: 3),
                      isRealBoss: false),
             BossInfo(id: 4, name: "Bone Warrior", level: 4, hp: 262,
-                     description: "Reassembled from fallen fighters. Sworn to guard.",
+                     description: tr("Reassembled from fallen fighters. Sworn to guard.", "Собран из павших бойцов. Поклялся сторожить."),
                      portraitImage: "boss-bone-warrior-portrait",
                      fullImage: "boss-bone-warrior-full",
                      loot: LootPreview.pay(floor: 4),
                      isRealBoss: false),
             BossInfo(id: 5, name: "Fire Imp", level: 5, hp: 292,
-                     description: "Small, fast, and loves setting things on fire.",
+                     description: tr("Small, fast, and loves setting things on fire.", "Мелкий, быстрый и обожает всё поджигать."),
                      portraitImage: "boss-fire-imp-portrait",
                      fullImage: "boss-fire-imp-full",
                      loot: LootPreview.pay(floor: 5),
                      isRealBoss: false),
             BossInfo(id: 6, name: "Scarecrow Mage", level: 6, hp: 338,
-                     description: "Waves a stick. Sparks occasionally fly.",
+                     description: tr("Waves a stick. Sparks occasionally fly.", "Машет палкой. Иногда летят искры."),
                      portraitImage: "boss-scarecrow-mage-portrait",
                      fullImage: "boss-scarecrow-mage-full",
                      loot: LootPreview.pay(floor: 6),
                      isRealBoss: false),
             BossInfo(id: 7, name: "Shadow Stalker", level: 7, hp: 379,
-                     description: "You won't see it coming. Literally.",
+                     description: tr("You won't see it coming. Literally.", "Ты его не увидишь. Буквально."),
                      portraitImage: "boss-shadow-stalker-portrait",
                      fullImage: "boss-shadow-stalker-full",
                      loot: LootPreview.pay(floor: 7),
                      isRealBoss: false),
             BossInfo(id: 8, name: "Iron Guardian", level: 8, hp: 438,
-                     description: "Built to protect. Refuses to fall.",
+                     description: tr("Built to protect. Refuses to fall.", "Создан защищать. Падать отказывается."),
                      portraitImage: "boss-iron-guardian-portrait",
                      fullImage: "boss-iron-guardian-full",
                      loot: LootPreview.pay(floor: 8),
                      isRealBoss: false),
             BossInfo(id: 9, name: "Plague Bearer", level: 9, hp: 496,
-                     description: "Its breath alone can fell a kingdom.",
+                     description: tr("Its breath alone can fell a kingdom.", "Одним выдохом кладёт королевство."),
                      portraitImage: "boss-plague-bearer-portrait",
                      fullImage: "boss-plague-bearer-full",
                      loot: LootPreview.pay(floor: 9),
                      isRealBoss: false),
             BossInfo(id: 10, name: "Bragg Bonebreaker", level: 10, hp: 583,
-                     description: "The final test. Only the worthy may pass.",
+                     description: tr("The final test. Only the worthy may pass.", "Последняя проверка. Пройдёт только достойный."),
                      portraitImage: "boss-arena-warden-portrait",
                      fullImage: "boss-arena-warden-full",
                      loot: LootPreview.pay(floor: 10)),
@@ -344,56 +309,56 @@ struct DungeonInfo: Identifiable {
         id: "desecrated_catacombs",
         name: "Desecrated Catacombs",
         icon: "skull.fill",
-        description: "Beneath the old cemetery lies a labyrinth of crumbling tombs and forgotten kings.",
+        description: tr("Beneath the old cemetery lies a labyrinth of crumbling tombs and forgotten kings.", "Под старым кладбищем тянется лабиринт осыпающихся гробниц и забытых королей."),
         minLevel: 10, maxLevel: 20, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             BossInfo(id: 1, name: "Tomb Rat King", level: 10, hp: 670,
-                     description: "Leads a swarm of diseased vermin.",
+                     description: tr("Leads a swarm of diseased vermin.", "Ведёт за собой стаю заразных крыс."),
                      portraitImage: "boss-tomb-rat-king-portrait",
                      fullImage: "boss-tomb-rat-king-full",
                      loot: LootPreview.pay(floor: 1)),
             BossInfo(id: 2, name: "Crypt Walker", level: 11, hp: 770,
-                     description: "Shambles endlessly through the dark corridors.",
+                     description: tr("Shambles endlessly through the dark corridors.", "Вечно шаркает по тёмным коридорам."),
                      portraitImage: "boss-crypt-walker-portrait",
                      fullImage: "boss-crypt-walker-full",
                      loot: LootPreview.pay(floor: 2)),
             BossInfo(id: 3, name: "Ghoul Brute", level: 12, hp: 855,
-                     description: "Feeds on the fallen. Grows stronger each bite.",
+                     description: tr("Feeds on the fallen. Grows stronger each bite.", "Жрёт павших. С каждым куском сильнее."),
                      portraitImage: "boss-ghoul-brute-portrait",
                      fullImage: "boss-ghoul-brute-full",
                      loot: LootPreview.pay(floor: 3)),
             BossInfo(id: 4, name: "Banshee", level: 13, hp: 915,
-                     description: "Her wail pierces flesh and soul alike.",
+                     description: tr("Her wail pierces flesh and soul alike.", "Её вой режет и плоть, и душу."),
                      portraitImage: "boss-banshee-portrait",
                      fullImage: "boss-banshee-full",
                      loot: LootPreview.pay(floor: 4)),
             BossInfo(id: 5, name: "Skeleton Knight", level: 14, hp: 955,
-                     description: "Once a king's champion. Now a hollow guard.",
+                     description: tr("Once a king's champion. Now a hollow guard.", "Когда-то первый боец короля. Теперь пустой страж."),
                      portraitImage: "boss-skeleton-knight-portrait",
                      fullImage: "boss-skeleton-knight-full",
                      loot: LootPreview.pay(floor: 5)),
             BossInfo(id: 6, name: "Corpse Weaver", level: 15, hp: 1045,
-                     description: "Stitches the dead into abominations.",
+                     description: tr("Stitches the dead into abominations.", "Сшивает мертвецов в уродов."),
                      portraitImage: "boss-corpse-weaver-portrait",
                      fullImage: "boss-corpse-weaver-full",
                      loot: LootPreview.pay(floor: 6)),
             BossInfo(id: 7, name: "Wraith Assassin", level: 16, hp: 1135,
-                     description: "Phases through walls. Strikes from nowhere.",
+                     description: tr("Phases through walls. Strikes from nowhere.", "Ходит сквозь стены. Бьёт из ниоткуда."),
                      portraitImage: "boss-wraith-assassin-portrait",
                      fullImage: "boss-wraith-assassin-full",
                      loot: LootPreview.pay(floor: 7)),
             BossInfo(id: 8, name: "Bone Colossus", level: 17, hp: 1270,
-                     description: "A tower of fused skeletons. Unstoppable.",
+                     description: tr("A tower of fused skeletons. Unstoppable.", "Башня из сросшихся скелетов. Не остановить."),
                      portraitImage: "boss-bone-colossus-portrait",
                      fullImage: "boss-bone-colossus-full",
                      loot: LootPreview.pay(floor: 8)),
             BossInfo(id: 9, name: "Necro Priest", level: 18, hp: 1400,
-                     description: "Commands the dead with whispered curses.",
+                     description: tr("Commands the dead with whispered curses.", "Командует мёртвыми шёпотом проклятий."),
                      portraitImage: "boss-necro-priest-portrait",
                      fullImage: "boss-necro-priest-full",
                      loot: LootPreview.pay(floor: 9)),
             BossInfo(id: 10, name: "Lich King Verath", level: 20, hp: 1720,
-                     description: "Death incarnate. The catacombs are his domain.",
+                     description: tr("Death incarnate. The catacombs are his domain.", "Сама смерть. Катакомбы его владения."),
                      portraitImage: "boss-lich-king-portrait",
                      fullImage: "boss-lich-king-full",
                      loot: LootPreview.pay(floor: 10)),
@@ -408,56 +373,56 @@ struct DungeonInfo: Identifiable {
         id: "volcanic_forge",
         name: "Volcanic Forge",
         icon: "flame.fill",
-        description: "Deep inside the molten mountain, ancient forges still burn with primal fire.",
+        description: tr("Deep inside the molten mountain, ancient forges still burn with primal fire.", "В глубине расплавленной горы до сих пор горят древние горны."),
         minLevel: 20, maxLevel: 30, energyCost: DungeonInfo.defaultRunCost,
         bosses: [
             BossInfo(id: 1, name: "Lava Crawler", level: 20, hp: 1030,
-                     description: "Slithers through magma like water.",
+                     description: tr("Slithers through magma like water.", "Скользит по магме как по воде."),
                      portraitImage: "boss-lava-crawler-portrait",
                      fullImage: "boss-lava-crawler-full",
                      loot: LootPreview.pay(floor: 1)),
             BossInfo(id: 2, name: "Ember Sprite", level: 21, hp: 1185,
-                     description: "A dancing flame with a violent temper.",
+                     description: tr("A dancing flame with a violent temper.", "Пляшущее пламя со скверным нравом."),
                      portraitImage: "boss-ember-sprite-portrait",
                      fullImage: "boss-ember-sprite-full",
                      loot: LootPreview.pay(floor: 2)),
             BossInfo(id: 3, name: "Slag Brute", level: 22, hp: 1415,
-                     description: "Forged from cooling lava. Nearly indestructible.",
+                     description: tr("Forged from cooling lava. Nearly indestructible.", "Отлит из остывшей лавы. Почти не ломается."),
                      portraitImage: "boss-slag-brute-portrait",
                      fullImage: "boss-slag-brute-full",
                      loot: LootPreview.pay(floor: 3)),
             BossInfo(id: 4, name: "Flame Hound", level: 23, hp: 1600,
-                     description: "Hunts by heat signature. Never loses prey.",
+                     description: tr("Hunts by heat signature. Never loses prey.", "Охотится по теплу. Добычу не теряет."),
                      portraitImage: "boss-flame-hound-portrait",
                      fullImage: "boss-flame-hound-full",
                      loot: LootPreview.pay(floor: 4)),
             BossInfo(id: 5, name: "Molten Shaman", level: 24, hp: 1850,
-                     description: "Channels the mountain's fury into deadly spells.",
+                     description: tr("Channels the mountain's fury into deadly spells.", "Направляет ярость горы в смертельные чары."),
                      portraitImage: "boss-molten-shaman-portrait",
                      fullImage: "boss-molten-shaman-full",
                      loot: LootPreview.pay(floor: 5)),
             BossInfo(id: 6, name: "Obsidian Knight", level: 25, hp: 2035,
-                     description: "Glass-like armor that shatters and reforms.",
+                     description: tr("Glass-like armor that shatters and reforms.", "Стеклянная броня: бьётся и срастается снова."),
                      portraitImage: "boss-obsidian-knight-portrait",
                      fullImage: "boss-obsidian-knight-full",
                      loot: LootPreview.pay(floor: 6)),
             BossInfo(id: 7, name: "Furnace Worm", level: 26, hp: 2215,
-                     description: "Burrows through solid rock. Leaves trails of fire.",
+                     description: tr("Burrows through solid rock. Leaves trails of fire.", "Роет сплошной камень. За ним остаётся огонь."),
                      portraitImage: "boss-furnace-worm-portrait",
                      fullImage: "boss-furnace-worm-full",
                      loot: LootPreview.pay(floor: 7)),
             BossInfo(id: 8, name: "Cinderlord", level: 27, hp: 2450,
-                     description: "A walking inferno. Turns air to ash.",
+                     description: tr("A walking inferno. Turns air to ash.", "Ходячее пекло. Превращает воздух в пепел."),
                      portraitImage: "boss-cinderlord-portrait",
                      fullImage: "boss-cinderlord-full",
                      loot: LootPreview.pay(floor: 8)),
             BossInfo(id: 9, name: "Magma Titan", level: 28, hp: 2520,
-                     description: "The forge's greatest creation. Or its greatest mistake.",
+                     description: tr("The forge's greatest creation. Or its greatest mistake.", "Лучшее творение кузни. Или худшая её ошибка."),
                      portraitImage: "boss-magma-titan-portrait",
                      fullImage: "boss-magma-titan-full",
                      loot: LootPreview.pay(floor: 9)),
             BossInfo(id: 10, name: "Pyrox the Eternal", level: 30, hp: 2620,
-                     description: "Born when the world was fire. Will burn until it ends.",
+                     description: tr("Born when the world was fire. Will burn until it ends.", "Родился, когда мир был огнём. Будет гореть, пока мир не кончится."),
                      portraitImage: "boss-pyrox-portrait",
                      fullImage: "boss-pyrox-full",
                      loot: LootPreview.pay(floor: 10)),
@@ -577,14 +542,14 @@ struct LevelGapLine: Decodable, Hashable {
     /// The hero level at which the gap costs nothing; nil on an older server.
     var evenLevel: Int? = nil
 
-    var headline: String { "\(levels) level\(levels == 1 ? "" : "s") above you" }
-    var blows: String { "Your blows \u{2212}\(abs(heroBlow))% \u{00B7} his +\(bossBlow)%" }
+    var headline: String { tr("\(levels) level\(levels == 1 ? "" : "s") above you", "На \(levels) \(ruPlural(levels, "уровень", "уровня", "уровней")) выше тебя") }
+    var blows: String { tr("Your blows \u{2212}\(abs(heroBlow))% \u{00B7} his +\(bossBlow)%", "Твои удары \u{2212}\(abs(heroBlow))% \u{00B7} его +\(bossBlow)%") }
     /// "4 levels above you · your blows −15%, his +15%"
     var line: String {
-        "\(levels) level\(levels == 1 ? "" : "s") above you · your blows \u{2212}\(abs(heroBlow))%, his +\(bossBlow)%"
+        tr("\(levels) level\(levels == 1 ? "" : "s") above you · your blows \u{2212}\(abs(heroBlow))%, his +\(bossBlow)%", "На \(levels) \(ruPlural(levels, "уровень", "уровня", "уровней")) выше тебя · твои удары \u{2212}\(abs(heroBlow))%, его +\(bossBlow)%")
     }
     var spoken: String {
-        "\(levels) level\(levels == 1 ? "" : "s") above you. Your blows land \(abs(heroBlow)) percent weaker, his \(bossBlow) percent harder."
+        tr("\(levels) level\(levels == 1 ? "" : "s") above you. Your blows land \(abs(heroBlow)) percent weaker, his \(bossBlow) percent harder.", "На \(levels) \(ruPlural(levels, "уровень", "уровня", "уровней")) выше тебя. Твои удары слабее на \(abs(heroBlow)) процентов, его сильнее на \(bossBlow).")
     }
 }
 

@@ -83,13 +83,13 @@ enum StoreKitError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .productNotFound: "Product not found in the App Store."
-        case .purchaseFailed: "Purchase failed. Please try again."
-        case .purchaseCancelled: "Purchase was cancelled."
-        case .verificationFailed: "Purchase verification failed."
-        case .pending: "Purchase is pending approval."
-        case .unknownProduct: "This purchase could not be delivered. Your receipt is saved — please contact support."
-        case .deliveryDeferred: "Payment received, but delivery is delayed. It will be credited automatically, or use Restore Purchases."
+        case .productNotFound: tr("Product not found in the App Store.", "Товар не найден в App Store.")
+        case .purchaseFailed: tr("Purchase failed. Please try again.", "Покупка не прошла. Попробуй ещё раз.")
+        case .purchaseCancelled: tr("Purchase was cancelled.", "Покупка отменена.")
+        case .verificationFailed: tr("Purchase verification failed.", "Покупку не удалось проверить.")
+        case .pending: tr("Purchase is pending approval.", "Покупка ждёт одобрения.")
+        case .unknownProduct: tr("This purchase could not be delivered. Your receipt is saved — please contact support.", "Покупку не удалось выдать. Чек сохранён: напиши в поддержку.")
+        case .deliveryDeferred: tr("Payment received, but delivery is delayed. It will be credited automatically, or use Restore Purchases.", "Оплата прошла, но выдача задерживается. Зачислится само, или нажми «Восстановить покупки».")
         }
     }
 }

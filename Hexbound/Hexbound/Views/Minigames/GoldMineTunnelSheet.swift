@@ -42,11 +42,11 @@ struct MineTunnelSheet: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .forgedDialog(
-            "Secret Chest Odds",
+            tr("Secret Chest Odds", "Шансы тайного сундука"),
             isPresented: $showsOdds,
             medal: .key,
             message: vm.economy?.ride?.oddsText,
-            actions: [.cancel("Close")]
+            actions: [.cancel(tr("Close", "Закрыть"))]
         )
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -78,9 +78,9 @@ struct MineTunnelSheet: View {
 
     private func subtitle(_ phase: GoldMineViewModel.TunnelPhase) -> String {
         switch phase {
-        case .idle: return "The rails are empty."
-        case .mining: return "The cart is on its way up."
-        case .ready: return "The cart is full. Haul it up!"
+        case .idle: return tr("The rails are empty.", "Рельсы пусты.")
+        case .mining: return tr("The cart is on its way up.", "Вагонетка поднимается.")
+        case .ready: return tr("The cart is full. Haul it up!", "Вагонетка полна. Поднимай!")
         }
     }
 
@@ -106,7 +106,7 @@ struct MineTunnelSheet: View {
                             .monospacedDigit()
                     }
                     if let run = vm.runLengthLabel {
-                        Text("of \(run)")
+                        Text(tr("of \(run)", "из \(run)"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                     }
@@ -143,7 +143,7 @@ struct MineTunnelSheet: View {
     @ViewBuilder
     private func haulRow(phase: GoldMineViewModel.TunnelPhase, slot: GoldMineSlotResponse) -> some View {
         if phase == .ready, let reward = slot.reward {
-            infoRow(label: "In the cart") {
+            infoRow(label: tr("In the cart", "В вагонетке")) {
                 MineIcon(name: "icon-gold", size: 20)
                 Text("\(reward)")
                     .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -156,7 +156,7 @@ struct MineTunnelSheet: View {
             }
         } else if let economy = vm.economy {
             let times = slot.isBoosted && phase != .idle ? (vm.boostMultiplier ?? 1) : 1
-            infoRow(label: "This cart brings") {
+            infoRow(label: tr("This cart brings", "Эта вагонетка привезёт")) {
                 MineIcon(name: "icon-gold", size: 20)
                 Text("\(economy.rewardMin * times)–\(economy.rewardMax * times)")
                     .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -212,20 +212,20 @@ struct MineTunnelSheet: View {
         let left = vm.economy?.ride?.ridesLeft(now: now)
         optionRow(
             icon: "icon-mine-bonus",
-            title: "Runaway Cart",
-            tag: left.map { "\($0) left today" },
+            title: tr("Runaway Cart", "Беглая вагонетка"),
+            tag: left.map { tr("\($0) left today", "Осталось сегодня: \($0)") },
             text: rideText(now: now),
             accent: DarkFantasyTheme.gold
         ) {
             if slot.hasPlayedMinigame {
-                doneLabel("Done", color: DarkFantasyTheme.success)
+                doneLabel(tr("Done", "Готово"), color: DarkFantasyTheme.success)
             } else if left == 0 {
-                doneLabel("Tomorrow", color: DarkFantasyTheme.textSecondary)
+                doneLabel(tr("Tomorrow", "Завтра"), color: DarkFantasyTheme.textSecondary)
             } else {
                 Button {
                     onRide()
                 } label: {
-                    Text("Ride")
+                    Text(tr("Ride", "Прокатиться"))
                 }
                 .buttonStyle(.compactPrimary)
                 .disabled(vm.isStartingRide)
@@ -235,14 +235,14 @@ struct MineTunnelSheet: View {
         if let terms = vm.economy?.ride {
             optionRow(
                 icon: "mine-chest-closed",
-                title: "Secret chests",
-                tag: terms.chestsFound > 0 ? "\(terms.chestsFound) found" : nil,
+                title: tr("Secret chests", "Тайные сундуки"),
+                tag: terms.chestsFound > 0 ? tr("\(terms.chestsFound) found", "Найдено: \(terms.chestsFound)") : nil,
                 text: terms.chestsToGear == 1
-                    ? "The next one holds rare gear or better."
-                    : "Rare gear or better within \(terms.chestsToGear) chests.",
+                    ? tr("The next one holds rare gear or better.", "В следующем редкая вещь или лучше.")
+                    : tr("Rare gear or better within \(terms.chestsToGear) chests.", "Редкая вещь или лучше через сундуков: \(terms.chestsToGear)."),
                 accent: DarkFantasyTheme.gold
             ) {
-                Button("Odds") { showsOdds = true }
+                Button(tr("Odds", "Шансы")) { showsOdds = true }
                     .buttonStyle(.compactOutline(color: DarkFantasyTheme.gold))
                     .accessibilityLabel("Secret chest odds")
             }
@@ -250,12 +250,12 @@ struct MineTunnelSheet: View {
     }
 
     private func rideText(now: Date) -> String {
-        guard let terms = vm.economy?.ride else { return "Load gold on both sides and keep the cart level." }
+        guard let terms = vm.economy?.ride else { return tr("Load gold on both sides and keep the cart level.", "Грузи золото с обеих сторон и держи вагонетку ровно.") }
         if terms.ridesLeft(now: now) == 0, let reset = terms.resetDate {
-            return "Today's rides are done. New ones in \(GoldMineViewModel.clock(reset.timeIntervalSince(now)))."
+            return tr("Today's rides are done. New ones in \(GoldMineViewModel.clock(reset.timeIntervalSince(now))).", "Заезды на сегодня кончились. Новые через \(GoldMineViewModel.clock(reset.timeIntervalSince(now))).")
         }
-        let best = terms.bestGold > 0 ? " Your best: \(terms.bestGold)." : ""
-        return "Load gold on both sides and keep her level: up to \(terms.maxGold) gold on top." + best
+        let best = terms.bestGold > 0 ? tr(" Your best: \(terms.bestGold).", " Твой рекорд: \(terms.bestGold).") : ""
+        return tr("Load gold on both sides and keep her level: up to \(terms.maxGold) gold on top.", "Грузи золото с обеих сторон и держи её ровно: до \(terms.maxGold) золота сверху.") + best
     }
 
     // MARK: Double haul
@@ -263,13 +263,13 @@ struct MineTunnelSheet: View {
     private func boostRow(slot: GoldMineSlotResponse) -> some View {
         optionRow(
             icon: "icon-mine-boost",
-            title: "Double haul",
+            title: tr("Double haul", "Двойной груз"),
             tag: nil,
             text: boostText,
             accent: DarkFantasyTheme.cyan
         ) {
             if slot.isBoosted {
-                doneLabel("Active", color: DarkFantasyTheme.cyan)
+                doneLabel(tr("Active", "Работает"), color: DarkFantasyTheme.cyan)
             } else {
                 Button {
                     Task { await vm.boost(slotIndex: index) }
@@ -288,16 +288,16 @@ struct MineTunnelSheet: View {
 
     private var boostText: String {
         switch vm.boostMultiplier {
-        case 2?: return "This cart comes back with twice the gold and gems."
-        case let times?: return "This cart comes back with \(times)× the gold and gems."
-        case nil: return "This cart comes back with more gold and gems."
+        case 2?: return tr("This cart comes back with twice the gold and gems.", "Эта вагонетка вернётся с двойным золотом и камнями.")
+        case let times?: return tr("This cart comes back with \(times)× the gold and gems.", "Эта вагонетка вернётся с золотом и камнями ×\(times).")
+        case nil: return tr("This cart comes back with more gold and gems.", "Эта вагонетка вернётся с прибавкой золота и камней.")
         }
     }
 
     // MARK: History
 
     private func statsLine(_ stats: GoldMineSlotStatsResponse) -> some View {
-        Text("From this tunnel so far: \(compact(stats.totalGoldMined)) gold in \(stats.sessionsCompleted) \(stats.sessionsCompleted == 1 ? "cart" : "carts"), best cart \(stats.bestHaul).")
+        Text(tr("From this tunnel so far: \(compact(stats.totalGoldMined)) gold in \(stats.sessionsCompleted) \(stats.sessionsCompleted == 1 ? "cart" : "carts"), best cart \(stats.bestHaul).", "Из этого туннеля всего: \(compact(stats.totalGoldMined)) золота, вагонеток: \(stats.sessionsCompleted), лучшая привезла \(stats.bestHaul)."))
             .font(DarkFantasyTheme.body)
             .foregroundStyle(DarkFantasyTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)

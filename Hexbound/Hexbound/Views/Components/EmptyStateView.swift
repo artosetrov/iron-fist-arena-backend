@@ -246,9 +246,9 @@ extension EmptyStateView {
     static func inventory(shopAction: @escaping () -> Void) -> EmptyStateView {
         EmptyStateView(
             icon: "backpack",
-            title: "No Items Yet",
-            message: "Win battles or visit the shop to collect gear.",
-            actionLabel: "Visit Shop",
+            title: tr("No Items Yet", "Вещей пока нет"),
+            message: tr("Win battles or visit the shop to collect gear.", "Побеждай в боях или загляни в лавку, чтобы собрать вещи."),
+            actionLabel: tr("Visit Shop", "В лавку"),
             action: shopAction
         )
     }
@@ -257,8 +257,8 @@ extension EmptyStateView {
     static var questsComplete: EmptyStateView {
         EmptyStateView(
             icon: "checkmark.seal",
-            title: "All Done!",
-            message: "You've completed all available quests. Check back tomorrow for new ones."
+            title: tr("All Done!", "Всё сделано!"),
+            message: tr("You've completed all available quests. Check back tomorrow for new ones.", "Все задания выполнены. Новые будут завтра.")
         )
     }
 
@@ -266,8 +266,8 @@ extension EmptyStateView {
     static var leaderboard: EmptyStateView {
         EmptyStateView(
             icon: "trophy",
-            title: "No Rankings Yet",
-            message: "Fight in the arena to appear on the leaderboard."
+            title: tr("No Rankings Yet", "Рейтинга пока нет"),
+            message: tr("Fight in the arena to appear on the leaderboard.", "Дерись на арене, чтобы попасть на доску имён.")
         )
     }
 
@@ -275,8 +275,8 @@ extension EmptyStateView {
     static var inbox: EmptyStateView {
         EmptyStateView(
             icon: "envelope",
-            title: "Inbox Empty",
-            message: "No messages yet. Rewards and notifications will appear here."
+            title: tr("Inbox Empty", "Почта пуста"),
+            message: tr("No messages yet. Rewards and notifications will appear here.", "Писем пока нет. Награды и вести появятся здесь.")
         )
     }
 
@@ -284,9 +284,9 @@ extension EmptyStateView {
     static func arena(refreshAction: @escaping () -> Void) -> EmptyStateView {
         EmptyStateView(
             icon: "person.2.slash",
-            title: "No Opponents Found",
-            message: "No worthy challengers right now. Try refreshing.",
-            actionLabel: "Refresh",
+            title: tr("No Opponents Found", "Соперников нет"),
+            message: tr("No worthy challengers right now. Try refreshing.", "Достойных сейчас нет. Попробуй обновить."),
+            actionLabel: tr("Refresh", "Обновить"),
             action: refreshAction
         )
     }
@@ -295,8 +295,8 @@ extension EmptyStateView {
     static var dungeonLocked: EmptyStateView {
         EmptyStateView(
             icon: "lock.shield",
-            title: "Dungeons Locked",
-            message: "Reach a higher level to unlock dungeon expeditions."
+            title: tr("Dungeons Locked", "Подземелья закрыты"),
+            message: tr("Reach a higher level to unlock dungeon expeditions.", "Подними уровень, чтобы открыть спуск в подземелья.")
         )
     }
 
@@ -304,8 +304,8 @@ extension EmptyStateView {
     static var noAchievements: EmptyStateView {
         EmptyStateView(
             icon: "star",
-            title: "No Achievements",
-            message: "Nothing in this category yet. Keep playing!"
+            title: tr("No Achievements", "Записей нет"),
+            message: tr("Nothing in this category yet. Keep playing!", "В этом разделе пока пусто. Играй дальше!")
         )
     }
 
@@ -313,13 +313,13 @@ extension EmptyStateView {
     static var noHistory: EmptyStateView {
         EmptyStateView(
             icon: "clock.arrow.circlepath",
-            title: "No Battle History",
-            message: "Your combat record will appear here after your first fight."
+            title: tr("No Battle History", "Истории боёв нет"),
+            message: tr("Your combat record will appear here after your first fight.", "Записи о боях появятся здесь после первого боя.")
         )
     }
 
     /// Generic empty for any screen
-    static func generic(title: String = "Nothing Here", message: String = "There's nothing to show right now.") -> EmptyStateView {
+    static func generic(title: String = tr("Nothing Here", "Здесь пусто"), message: String = tr("There's nothing to show right now.", "Сейчас показать нечего.")) -> EmptyStateView {
         EmptyStateView(
             icon: "tray",
             title: title,

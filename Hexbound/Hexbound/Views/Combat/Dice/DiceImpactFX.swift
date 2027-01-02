@@ -25,9 +25,10 @@ import SwiftUI
 // MARK: - Element
 
 /// What a blow is made of. Follows the duel's own states: a plain hit and a bleed
-/// draw blood, a burn is fire, a freeze ice, poison poison, a stun lightning.
+/// draw blood, a burn is fire, a freeze ice, poison poison, a stun lightning. A rune
+/// gives the blow its own power, so it knows four more (Art, 2026-12-30).
 enum DiceStrikeElement: String, Sendable, CaseIterable {
-    case blood, fire, ice, poison, bolt
+    case blood, fire, ice, poison, bolt, shadow, arcane, stone, life
 
     /// The element of a rune effect or of a damage-over-time kind
     /// (`bleed`, `burn`, `freeze`, `poison`, `stun`); anything else draws blood.
@@ -38,6 +39,20 @@ enum DiceStrikeElement: String, Sendable, CaseIterable {
         case "poison": self = .poison
         case "stun": self = .bolt
         default: self = .blood
+        }
+    }
+
+    init(power: DiceRunePower) {
+        switch power {
+        case .ember: self = .fire
+        case .blood: self = .blood
+        case .venom: self = .poison
+        case .shadow: self = .shadow
+        case .arcane: self = .arcane
+        case .frost: self = .ice
+        case .stone: self = .stone
+        case .life: self = .life
+        case .storm: self = .bolt
         }
     }
 
@@ -66,6 +81,11 @@ enum DiceStrikeElement: String, Sendable, CaseIterable {
 
 /// Everything that plays over a portrait when something lands on it.
 struct DiceImpactView: View {
+    /// A rune's spirit stands in the middle of it: the ring, the dust and the burst are
+    /// behind it, the sparks, the shards and the number in front.
+    enum Layer { case behind, front }
+
+    let layer: Layer
     let splat: DiceBattleViewModel.Splat
     /// The portrait's width: every size here is a share of it.
     let width: CGFloat
@@ -84,14 +104,15 @@ struct DiceImpactView: View {
         switch splat.kind {
         case .hit: return splat.crit ? MotionConstants.strikeHitStopCrit : MotionConstants.strikeHitStop
         case .blocked: return MotionConstants.strikeHitStop
-        case .status, .tick: return 0
+        case .status, .tick, .answer, .mend: return 0
         }
     }
 
     /// A status taking hold and a tick of damage are smaller than a blow.
     private var reach: CGFloat {
         switch splat.kind {
-        case .hit, .blocked: return 1
+        case .hit, .blocked, .mend: return 1
+        case .answer: return 0.8
         case .status: return 0.72
         case .tick: return 0.5
         }
@@ -101,21 +122,28 @@ struct DiceImpactView: View {
         TimelineView(.animation) { context in
             let time = context.date.timeIntervalSince(splat.started)
             ZStack {
-                if isHeavy {
-                    ring(at: time)
-                    dust(at: time, side: -1)
-                    dust(at: time, side: 1)
-                }
-                if !isBlocked {
-                    burst(at: time)
-                }
-                if isHit || isBlocked {
-                    sparks(at: time)
-                    slash(at: time)
-                }
-                shards(at: time)
-                if isHit, splat.damage > 0 {
-                    number(at: time)
+                switch layer {
+                case .behind:
+                    if isHeavy {
+                        ring(at: time)
+                        dust(at: time, side: -1)
+                        dust(at: time, side: 1)
+                    }
+                    if !isBlocked, splat.kind != .mend {
+                        burst(at: time)
+                    }
+                case .front:
+                    if isHit || isBlocked {
+                        // The white star would hide a spirit, and a spirit is its own swing.
+                        if !splat.hasSpirit { sparks(at: time) }
+                        if !splat.isSpiritsBlow { slash(at: time) }
+                    }
+                    if splat.kind != .mend {
+                        shards(at: time)
+                    }
+                    if splat.damage > 0 {
+                        number(at: time)
+                    }
                 }
             }
         }
@@ -135,7 +163,7 @@ struct DiceImpactView: View {
         // it starts a little short of the centre and runs through it
         let shift: CGFloat = width * (0.16 * slide - 0.04)
         let alpha: Double = time < hold + MotionConstants.strikeSlashFade ? 1 - fade : 0
-        return Image(decorative: "fx-slash")
+        return DuelArt.image("fx-slash")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -156,7 +184,7 @@ struct DiceImpactView: View {
         let scale: CGFloat = 0.3 + 0.76 * open - 0.06 * settle + 0.12 * thin
         let turn: Double = Double(12 * open + 4 * thin) - 12
         let alpha: Double = time < hold ? 0 : Double(1 - thin)
-        return Image(decorative: great ? splat.element.greatAsset : splat.element.burstAsset)
+        return DuelArt.image(great ? splat.element.greatAsset : splat.element.burstAsset)
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -173,7 +201,7 @@ struct DiceImpactView: View {
         let thin = CGFloat(Self.ramp(time, start + 0.035, start + MotionConstants.strikeSparksLife))
         let scale: CGFloat = 0.4 + 0.6 * pop + 0.35 * thin
         let alpha: Double = time < start ? 0 : Double(1 - thin)
-        return Image(decorative: "fx-sparks")
+        return DuelArt.image("fx-sparks")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -188,7 +216,7 @@ struct DiceImpactView: View {
         let side = width * 1.7
         let scale: CGFloat = 0.3 + 1.2 * grow
         let alpha: Double = time < hold ? 0 : Double(0.9 * (1 - grow))
-        return Image(decorative: "fx-ring")
+        return DuelArt.image("fx-ring")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -206,7 +234,7 @@ struct DiceImpactView: View {
         let alpha: Double = time < hold ? 0 : Double(0.8 * (1 - drift))
         // three painted puffs: the left one changes from blow to blow
         let leftPuff: String = splat.seed.isMultiple(of: 2) ? "fx-dust-1" : "fx-dust-3"
-        return Image(decorative: side < 0 ? leftPuff : "fx-dust-2")
+        return DuelArt.image(side < 0 ? leftPuff : "fx-dust-2")
             .resizable()
             .interpolation(.high)
             .scaledToFit()
@@ -219,16 +247,17 @@ struct DiceImpactView: View {
     // MARK: 5 · the shards
 
     /// Six shards of the element (ten with stone chips on a crit, stone only on a
-    /// block), each on its own course. The courses come from the blow's seed, so a
+    /// block, unless a rune held it), each on its own course. The courses come from the blow's seed, so a
     /// redraw never reshuffles them.
     private func shards(at time: Double) -> some View {
         var random = ForgeRandom(seed: splat.seed)
         let count: Int
         switch splat.kind {
         case .hit: count = splat.crit ? 10 : 6
-        case .blocked: count = 6
+        case .blocked, .answer: count = 6
         case .status: count = 4
         case .tick: count = 3
+        case .mend: count = 0
         }
         let start = hold + 0.01
         let out = CGFloat(Self.easeOut(Self.ramp(time, start, start + MotionConstants.strikeShardOut)))
@@ -238,7 +267,7 @@ struct DiceImpactView: View {
         let far: Double = isHit && splat.crit ? 1.25 : 1
         let span: CGFloat = width * reach
         let pieces: [Shard] = (0..<count).map { index in
-            let stone: Bool = isBlocked || index >= 6
+            let stone: Bool = (isBlocked && splat.element == .blood) || index >= 6
             // two of three go up and out, the third down
             let angle: Double = index % 3 == 0 ? random.range(0.2, 2.9) : random.range(-2.9, -0.2)
             let radius: Double = random.range(0.54, 0.96) * far
@@ -263,7 +292,7 @@ struct DiceImpactView: View {
         let alpha: Double = time < start ? 0 : Double(1 - fall)
         return ZStack {
             ForEach(pieces) { piece in
-                Image(decorative: piece.asset)
+                DuelArt.image(piece.asset)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -292,8 +321,11 @@ struct DiceImpactView: View {
     /// with CRIT over it. It arrives after the burst has opened and outlives it.
     /// Centred on the portrait; wider than it, it spills past the leading edge only
     /// as far as `leadingRoom` and grows the other way.
+    /// HP given back is green and comes at once.
     private func number(at time: Double) -> some View {
-        let start = hold + MotionConstants.strikeBurstIn * 0.75
+        let isMend = splat.kind == .mend
+        let start = isMend ? 0 : hold + MotionConstants.strikeBurstIn * 0.75
+            + (splat.hasSpirit ? MotionConstants.runeNumberLag : 0)
         let arrive = CGFloat(Self.easeOut(Self.ramp(time, start, start + MotionConstants.strikeNumberIn)))
         let leave = CGFloat(Self.ramp(time, MotionConstants.strikeNumberHold,
                                       MotionConstants.strikeNumberHold + MotionConstants.strikeNumberOut))
@@ -305,14 +337,15 @@ struct DiceImpactView: View {
         let side = width
         return VStack(spacing: -6) {
             if crit {
-                DiceStrikeNumberLabel(text: "Crit", font: DarkFantasyTheme.diceStrikeCrit,
+                DiceStrikeNumberLabel(text: tr("Crit", "Крит"), font: DarkFantasyTheme.diceStrikeCrit,
                                       fill: DarkFantasyTheme.diceForgeGoldLight,
                                       drop: DarkFantasyTheme.diceCritEmber, edge: 2.5, tracking: 3)
             }
-            DiceStrikeNumberLabel(text: "−\(splat.damage)",
+            DiceStrikeNumberLabel(text: "\(isMend ? "+" : "−")\(splat.damage)",
                                   font: crit ? DarkFantasyTheme.diceStrikeNumberCrit : DarkFantasyTheme.diceStrikeNumber,
-                                  fill: crit ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary,
-                                  drop: crit ? DarkFantasyTheme.diceCritEmber : DarkFantasyTheme.diceStrikeBottom,
+                                  fill: isMend ? DarkFantasyTheme.success : crit ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textPrimary,
+                                  drop: isMend ? DarkFantasyTheme.bgAbyss
+                                      : crit ? DarkFantasyTheme.diceCritEmber : DarkFantasyTheme.diceStrikeBottom,
                                   edge: crit ? 4 : 3.5)
         }
         .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.7), radius: 8)
@@ -391,7 +424,7 @@ struct DiceStrikeMarksView: View {
         ZStack {
             ForEach(marks) { mark in
                 if mark.cracked {
-                    Image(decorative: "fx-crack-great")
+                    DuelArt.image("fx-crack-great")
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
@@ -399,7 +432,7 @@ struct DiceStrikeMarksView: View {
                         .rotationEffect(.degrees(mark.turn))
                         .opacity(0.5)
                 }
-                Image(decorative: mark.element.markAsset(mark.variant))
+                DuelArt.image(mark.element.markAsset(mark.variant))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -491,7 +524,8 @@ struct DiceStatusTintView: View {
                 colors: [DarkFantasyTheme.fxTintBolt.opacity(0.6), DarkFantasyTheme.fxTintBoltDeep.opacity(0)],
                 center: .center, startRadius: 0, endRadius: 110
             ))
-        case .blood:
+        // Runes only strike with the last four; no status lasts in them.
+        case .blood, .shadow, .arcane, .stone, .life:
             return AnyShapeStyle(RadialGradient(
                 colors: [DarkFantasyTheme.fxTintBlood.opacity(0.35), DarkFantasyTheme.fxTintBlood.opacity(0)],
                 center: UnitPoint(x: 0.5, y: 0.75), startRadius: 0, endRadius: 100

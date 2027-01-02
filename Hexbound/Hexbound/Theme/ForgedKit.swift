@@ -87,7 +87,7 @@ struct ForgedPlate: View {
         let square = squareName
         Canvas { context, size in
             if let square, size.width < size.height * 1.45 {
-                context.draw(context.resolve(Image(square)), in: CGRect(origin: .zero, size: size))
+                context.draw(context.resolve(DuelArt.image(square)), in: CGRect(origin: .zero, size: size))
                 return
             }
             ForgedThreePart.draw(
@@ -110,6 +110,9 @@ enum ForgedThreePart {
     ///   - cap: width of a cap's sprite ÷ height (its inner part is an alpha fade).
     ///   - solid: the solid part of a cap ÷ height — the tile runs between the two.
     ///   - tile: width of one tile ÷ height.
+    ///
+    /// A fight keeps its plates unpacked; everywhere else `DuelArt` hands out the catalog's own.
+    @MainActor
     static func draw(stem: String, cap: CGFloat, solid: CGFloat, tile: CGFloat,
                      in context: inout GraphicsContext, size: CGSize) {
         let width = size.width
@@ -123,7 +126,7 @@ enum ForgedThreePart {
 
         let run = width - 2 * solidWidth
         if run > 0 {
-            let middle = context.resolve(Image("\(stem)-m"))
+            let middle = context.resolve(DuelArt.image("\(stem)-m"))
             var layer = context
             layer.clip(to: Path(CGRect(x: solidWidth, y: 0, width: run, height: height)))
             var x = solidWidth
@@ -134,8 +137,8 @@ enum ForgedThreePart {
                 x += tileWidth
             }
         }
-        context.draw(context.resolve(Image("\(stem)-l")), in: CGRect(x: 0, y: 0, width: capWidth, height: height))
-        context.draw(context.resolve(Image("\(stem)-r")), in: CGRect(x: width - capWidth, y: 0, width: capWidth, height: height))
+        context.draw(context.resolve(DuelArt.image("\(stem)-l")), in: CGRect(x: 0, y: 0, width: capWidth, height: height))
+        context.draw(context.resolve(DuelArt.image("\(stem)-r")), in: CGRect(x: width - capWidth, y: 0, width: capWidth, height: height))
     }
 
     /// A strip that repeats along its length, scaled to the rect's height.
@@ -193,7 +196,8 @@ struct ForgedPanel: View {
 
     var body: some View {
         let corner = small ? ForgedKitMetrics.panelCornerSmall : ForgedKitMetrics.panelCorner
-        Image(decorative: small ? "fk-panel-sm" : "fk-panel")
+        // Its rails repeat, so it is painted like a canvas: a fight keeps it unpacked.
+        DuelArt.image(small ? "fk-panel-sm" : "fk-panel")
             .resizable(
                 capInsets: EdgeInsets(top: corner, leading: corner, bottom: corner, trailing: corner),
                 resizingMode: .tile
@@ -230,6 +234,9 @@ struct ForgedTag: View {
     var iconSide: CGFloat = 18
     /// A gem set before the word, in this colour (a look's rarity).
     var dot: Color? = nil
+    /// The tag may be no wider than this: a name that can be long shrinks, then is cut,
+    /// where it would run off its place. Nil: as wide as its word.
+    var widest: CGFloat? = nil
 
     var body: some View {
         HStack(spacing: 5) {
@@ -270,32 +277,73 @@ struct ForgedTag: View {
                 .interpolation(.high)
                 .shadow(color: DarkFantasyTheme.bgAbyss.opacity(0.65), radius: 1.5, y: 1)
         }
-        .fixedSize()
+        .fixedSize(horizontal: widest == nil, vertical: true)
+        .frame(maxWidth: widest)
     }
 }
 
 // MARK: - Who stands behind a hero
 
-/// The sign of a bot: an eye drowned in blue blood, He Who Remembers plays for him
-/// (Art, 2026-12-29; it replaced the words BOT and PLAYER). A living player wears
-/// no sign, and nothing is drawn when the server did not say. The sign is not
-/// self-evident: `meaning` stands beside it on the profile and in the arena's STATS.
-struct BotEye: View {
-    let isBot: Bool?
-    var size: CGFloat = 30
+/// Whose eye it is and what it does. Nil when the server did not say, for monsters
+/// and for the player himself.
+enum RivalEye {
+    /// A bot: drowned in blue blood, He Who Remembers plays for him.
+    case drowned
+    /// A living player, in the game now.
+    case open
+    /// A living player who is away: his hero fights, he sleeps.
+    case shut
 
-    static let meaning = "The blood does the fighting. Not a living player."
-    /// Its page in the Book (`book-full.json` on the site).
-    static let page = "the-drowned-eye"
-
-    /// For VoiceOver, after the name.
-    static func spoken(_ isBot: Bool?) -> String {
-        isBot == true ? ", bot" : ""
+    init?(isBot: Bool?, isOnline: Bool?) {
+        guard let isBot else { return nil }
+        // A server that does not know who is here leaves the eye open.
+        self = isBot ? .drowned : isOnline == false ? .shut : .open
     }
 
+    /// The page of all three in the Book (`book-full.json` on the site): it opens
+    /// with "if there is no white left in the eye".
+    static let page = "the-drowned-eye"
+
+    var asset: String {
+        switch self {
+        case .drowned: "icon-bot-eye"
+        case .open: "icon-living-eye"
+        case .shut: "icon-shut-eye"
+        }
+    }
+
+    var meaning: String {
+        switch self {
+        case .drowned: tr("The blood does the fighting. Not a living player.", "Дерётся кровь. Не живой игрок.")
+        case .open: tr("There is white in the eye. A living player, here now.", "В глазу виден белок. Живой игрок, сейчас здесь.")
+        case .shut: tr("The eye is shut. A living player, away for now.", "Глаз закрыт. Живой игрок, сейчас не в игре.")
+        }
+    }
+
+    var spokenName: String {
+        switch self {
+        case .drowned: tr("Bot", "Бот")
+        case .open: tr("Living player, online", "Живой игрок, в игре")
+        case .shut: tr("Living player, offline", "Живой игрок, не в игре")
+        }
+    }
+
+    /// For VoiceOver, after the name.
+    static func spoken(_ eye: RivalEye?) -> String {
+        eye.map { ", \($0.spokenName)" } ?? ""
+    }
+}
+
+/// The eye over a rival (Art, 2026-12-29; it replaced the words BOT and PLAYER).
+/// The sign is not self-evident: `meaning` stands beside it on the profile and in
+/// the arena's STATS.
+struct RivalEyeIcon: View {
+    let eye: RivalEye?
+    var size: CGFloat = 30
+
     var body: some View {
-        if isBot == true {
-            Image(decorative: "icon-bot-eye")
+        if let eye {
+            Image(decorative: eye.asset)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
@@ -307,46 +355,47 @@ struct BotEye: View {
 
 extension AppState {
     /// The Book opens at the page of the eye (`MainRouterView` shows it).
-    func openBotEyePage() {
+    func openEyePage() {
         HapticManager.light()
-        bookPage = LoreLink(id: BotEye.page)
+        bookPage = LoreLink(id: RivalEye.page)
     }
 }
 
 /// The eye under the finger: opens its page in the Book (Art, 2026-12-29).
-struct BotEyeButton: View {
-    let isBot: Bool?
+struct RivalEyeButton: View {
+    let eye: RivalEye?
     var size: CGFloat = 30
 
     @Environment(AppState.self) private var appState
 
     var body: some View {
-        if isBot == true {
+        if let eye {
             let reach = max(size, LayoutConstants.touchMin)
-            Button { appState.openBotEyePage() } label: {
-                BotEye(isBot: true, size: size)
+            Button { appState.openEyePage() } label: {
+                RivalEyeIcon(eye: eye, size: size)
                     .frame(width: reach, height: reach)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             // The finger's room is wider than the eye; the layout knows only the eye.
             .padding(-(reach - size) / 2)
-            .accessibilityLabel("Bot. What the eye means")
+            .accessibilityLabel("\(eye.spokenName). What the eye means")
         }
     }
 }
 
 /// The eye with what it means, in words. The whole line opens the Book.
-struct BotEyeNote: View {
+struct RivalEyeNote: View {
+    let eye: RivalEye
     var size: CGFloat = 30
 
     @Environment(AppState.self) private var appState
 
     var body: some View {
-        Button { appState.openBotEyePage() } label: {
+        Button { appState.openEyePage() } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                BotEye(isBot: true, size: size)
-                Text(BotEye.meaning)
+                RivalEyeIcon(eye: eye, size: size)
+                Text(eye.meaning)
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.leading)
@@ -359,34 +408,34 @@ struct BotEyeNote: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Bot. \(BotEye.meaning)")
+        .accessibilityLabel("\(eye.spokenName). \(eye.meaning)")
         .accessibilityHint("Opens the Book")
     }
 }
 
 /// Where the eye stands inside a row that is itself a button.
-private struct BotEyeSpot: PreferenceKey {
+private struct RivalEyeSpot: PreferenceKey {
     static let defaultValue: Anchor<CGRect>? = nil
     static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
         value = value ?? nextValue()
     }
 }
 
-private struct BotEyeOverRow: ViewModifier {
-    let isBot: Bool
+private struct RivalEyeOverRow: ViewModifier {
+    let hasEye: Bool
     let reach: CGFloat
     @Environment(AppState.self) private var appState
 
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
-                if isBot { Button("What the eye means") { appState.openBotEyePage() } }
+                if hasEye { Button(tr("What the eye means", "Что значит глаз")) { appState.openEyePage() } }
             }
-            .overlayPreferenceValue(BotEyeSpot.self) { spot in
+            .overlayPreferenceValue(RivalEyeSpot.self) { spot in
                 GeometryReader { geo in
-                    if isBot, let spot {
+                    if hasEye, let spot {
                         let eye = geo[spot]
-                        Button { appState.openBotEyePage() } label: {
+                        Button { appState.openEyePage() } label: {
                             Color.clear
                                 .frame(width: reach, height: reach)
                                 .contentShape(Rectangle())
@@ -401,15 +450,21 @@ private struct BotEyeOverRow: ViewModifier {
 }
 
 extension View {
-    /// Marks the eye for `opensBotEye`.
-    func botEyeSpot() -> some View {
-        anchorPreference(key: BotEyeSpot.self, value: .bounds) { $0 }
+    /// A player who is away stands grey, so who is here is seen at a glance (Art,
+    /// 2026-12-29). Not in the duel: there grey is the dead.
+    func greyWhenAway(_ eye: RivalEye?) -> some View {
+        grayscale(eye == .shut ? 1 : 0)
+    }
+
+    /// Marks the eye for `opensEyePage`.
+    func eyeSpot() -> some View {
+        anchorPreference(key: RivalEyeSpot.self, value: .bounds) { $0 }
     }
 
     /// On a button with an eye in its label: a button inside a button's label is not
-    /// heard, so the eye's own touch lies over the row, where `botEyeSpot` says.
-    func opensBotEye(_ isBot: Bool?, reach: CGFloat = LayoutConstants.touchMin) -> some View {
-        modifier(BotEyeOverRow(isBot: isBot == true, reach: reach))
+    /// heard, so the eye's own touch lies over the row, where `eyeSpot` says.
+    func opensEyePage(_ eye: RivalEye?, reach: CGFloat = LayoutConstants.touchMin) -> some View {
+        modifier(RivalEyeOverRow(hasEye: eye != nil, reach: reach))
     }
 }
 

@@ -220,7 +220,7 @@ final class PushNotificationService {
         if wishes.remindsOfStamina, let delay = staminaFullIn, delay >= Self.minimumReminderDelay {
             await addReminder(
                 id: Self.staminaReminderId,
-                body: "Your stamina is full. The arena is waiting.",
+                body: tr("Your stamina is full. The arena is waiting.", "Выносливость восстановилась. Арена ждёт."),
                 after: delay
             )
         }
@@ -229,7 +229,7 @@ final class PushNotificationService {
             if delay >= Self.minimumReminderDelay {
                 await addReminder(
                     id: Self.mineReminderId,
-                    body: "Your mine cart is full. Come collect the gold.",
+                    body: tr("Your mine cart is full. Come collect the gold.", "Вагонетка полна. Приходи за золотом."),
                     after: delay
                 )
             }
@@ -243,7 +243,7 @@ final class PushNotificationService {
 
     private func addReminder(id: String, body: String, after delay: TimeInterval) async {
         let content = UNMutableNotificationContent()
-        content.title = "Skargath"
+        content.title = tr("Skargath", "Скаргат")
         content.body = body
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)

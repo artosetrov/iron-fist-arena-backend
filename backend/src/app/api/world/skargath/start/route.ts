@@ -13,6 +13,7 @@
 import { NextRequest } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { openBag } from '@/lib/game/bag'
 import { raidPost } from '@/lib/game/skargath/http'
 import { RAID_GAME_TYPE, RAID_TTL_MS, lockHero, recordedDice, type RaidRow } from '@/lib/game/skargath/raid'
 import { newRaid, playOn } from '@/lib/game/skargath/rules'
@@ -20,10 +21,13 @@ import { newRaid, playOn } from '@/lib/game/skargath/rules'
 export function POST(req: NextRequest) {
   return raidPost(req, 'start', 20, (userId, characterId) =>
     prisma.$transaction(async (tx) => {
-      const { seat, slots } = await lockHero(tx, characterId, userId)
+      const { seat, slots, bagGrid, bagRows } = await lockHero(tx, characterId, userId)
       const hand = await tx.skargathHand.findUnique({ where: { characterId } })
       if (!hand || hand.winsLeft < 1) throw new Error('NO_HAND')
-      if ((await tx.equipmentInventory.count({ where: { characterId } })) >= slots) throw new Error('BAG_FULL')
+      // Off the grid: a free slot. On it the piece always finds the hero, so
+      // only gear already lying at his feet keeps the raid shut.
+      const bag = await openBag(tx, characterId, { inventorySlots: slots, bagGrid, bagRows })
+      if (bag.full || bag.cluttered) throw new Error('BAG_FULL')
 
       await tx.minigameSession.updateMany({
         where: { characterId, gameType: RAID_GAME_TYPE, status: 'pending' },

@@ -28,6 +28,7 @@ struct ShopkeeperHeader: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lineIndex = 0
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var isOnScreen = false
     /// Bumped on each tap: the keeper leans in to say his line.
     @State private var nod = 0
@@ -57,7 +58,7 @@ struct ShopkeeperHeader: View {
             lineIndex = lines.isEmpty ? 0 : (startIndex.map { min(max($0, 0), lines.count - 1) } ?? Int.random(in: 0..<lines.count))
             isOnScreen = true
             // Greets once per launch; tapping the keeper always speaks.
-            if lines.indices.contains(lineIndex) { NPCVoice.shared.speakOnce(lines[lineIndex]) }
+            if lines.indices.contains(lineIndex) { NPCVoice.shared.speakOnce(lines[lineIndex], in: language) }
         }
         .onDisappear {
             isOnScreen = false
@@ -104,7 +105,7 @@ struct ShopkeeperHeader: View {
     @ViewBuilder
     private var bubble: some View {
         if lines.indices.contains(lineIndex) {
-            NPCRemark(name: NPCSpeaker(assetName: keeperImage)?.name ?? keeperName, line: NPCLine(lines[lineIndex]),
+            NPCRemark(name: language.city(NPCSpeaker(assetName: keeperImage)?.name ?? keeperName), line: NPCLine.said(lines[lineIndex], in: language),
                       tail: .trailing(36)) { sayNext() }
         }
     }
@@ -113,7 +114,7 @@ struct ShopkeeperHeader: View {
         guard lines.count > 1 else { return }
         SFXManager.shared.play(.uiTap)
         lineIndex = (lineIndex + 1) % lines.count
-        NPCVoice.shared.speak(lines[lineIndex])
+        NPCVoice.shared.speak(lines[lineIndex], in: language)
         nod += 1
     }
 }

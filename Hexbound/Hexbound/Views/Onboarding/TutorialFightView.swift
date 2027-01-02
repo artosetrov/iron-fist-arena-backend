@@ -67,7 +67,7 @@ struct TutorialFightView: View {
             VStack(spacing: LayoutConstants.spaceMD) {
                 Spacer()
                 HexPulseLoader(.compact)
-                Text("Resolving...")
+                Text(tr("Resolving...", "Считаем..."))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.gold)
                 Spacer()
@@ -82,7 +82,7 @@ struct TutorialFightView: View {
 
     private func preFightPanel(vm: TutorialFightViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceLG) {
-            OrnamentalTitle("First Blood", accentColor: DarkFantasyTheme.danger)
+            OrnamentalTitle(tr("First Blood", "Первая кровь"), accentColor: DarkFantasyTheme.danger)
                 .padding(.top, LayoutConstants.spaceMD)
 
             Spacer(minLength: 0)
@@ -101,8 +101,8 @@ struct TutorialFightView: View {
                     .foregroundStyle(DarkFantasyTheme.danger)
 
                 fighterCard(
-                    name: vm.opponentName ?? "Grunt",
-                    subtitle: "Orc",
+                    name: vm.opponentName ?? tr("Grunt", "Рубака"),
+                    subtitle: tr("Orc", "Орк"),
                     hp: vm.opponentMaxHp,
                     accent: DarkFantasyTheme.danger,
                 )
@@ -110,7 +110,7 @@ struct TutorialFightView: View {
             .padding(.horizontal, LayoutConstants.screenPadding)
 
             // Hint copy — single line, no lore
-            Text("Tap FIGHT to end him.")
+            Text(tr("Tap FIGHT to end him.", "Жми «В БОЙ» и кончай его."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .padding(.top, LayoutConstants.spaceSM)
@@ -121,7 +121,7 @@ struct TutorialFightView: View {
             Button {
                 Task { await vm.resolve(heroName: heroName) }
             } label: {
-                Text("Fight")
+                Text(tr("Fight", "В бой"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
@@ -131,25 +131,25 @@ struct TutorialFightView: View {
             Button {
                 vm.requestSkipConfirmation()
             } label: {
-                Text("Skip tutorial")
+                Text(tr("Skip tutorial", "Пропустить обучение"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }
             .padding(.bottom, LayoutConstants.spaceMD)
         }
         .forgedDialog(
-            "Skip the Tutorial?",
+            tr("Skip the Tutorial?", "Пропустить обучение?"),
             isPresented: Binding(
                 get: { vm.showSkipConfirmation },
                 set: { vm.showSkipConfirmation = $0 }
             ),
             medal: .flag,
-            message: "You'll miss 150 gold, 50 XP, and a starter weapon.",
+            message: tr("You'll miss 150 gold, 50 XP, and a starter weapon.", "Потеряешь 150 золота, 50 опыта и стартовое оружие."),
             actions: [
-                ForgedDialogAction(title: "Skip to the Castle", role: .destructive) {
+                ForgedDialogAction(title: tr("Skip to the Castle", "Сразу в замок"), role: .destructive) {
                     Task { await vm.skipToHub() }
                 },
-                .cancel("Keep Training"),
+                .cancel(tr("Keep Training", "Учиться дальше")),
             ]
         )
     }
@@ -184,7 +184,7 @@ struct TutorialFightView: View {
                 .font(DarkFantasyTheme.caption)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
 
-            Text("\(hp) HP")
+            Text(tr("\(hp) HP", "\(hp) ХП"))
                 .font(DarkFantasyTheme.badge)
                 .foregroundStyle(accent)
         }
@@ -208,14 +208,14 @@ struct TutorialFightView: View {
             Button {
                 Task { await vm.preload() }
             } label: {
-                Text("Retry")
+                Text(tr("Retry", "Ещё раз"))
             }
             .buttonStyle(.secondary)
 
             Button {
                 Task { await vm.skipToHub() }
             } label: {
-                Text("Skip to Hub")
+                Text(tr("Skip to Hub", "Сразу в город"))
                     .font(DarkFantasyTheme.caption)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
             }

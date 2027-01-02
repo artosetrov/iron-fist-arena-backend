@@ -172,7 +172,7 @@ struct RivalCoffin: View {
     private var boardHeight: CGFloat { max(Plan.board.height * unit, Plan.boardLeast.height) }
 
     private var spoken: String {
-        "Victory. You beat \(info.rivalName), level \(info.rivalLevel) \(info.rivalClass.displayName)"
+        tr("Victory. You beat \(info.rivalName), level \(info.rivalLevel) \(info.rivalClass.displayName)", "Победа над \(info.rivalName): уровень \(info.rivalLevel), \(info.rivalClass.displayName)")
     }
 
     var body: some View {
@@ -293,7 +293,7 @@ struct RivalCoffin: View {
                     .minimumScaleFactor(0.65)
                     .inkLine(25 * DarkFantasyTheme.displayCapHeight)
                 if height >= ArenaSpoilsLayout.roomForLine {
-                    Text("Lv \(info.rivalLevel) · \(info.rivalClass.displayName)")
+                    Text(tr("Lv \(info.rivalLevel) · \(info.rivalClass.displayName)", "Ур \(info.rivalLevel) · \(info.rivalClass.displayName)"))
                         .font(DarkFantasyTheme.bountyLine)
                         .foregroundStyle(DarkFantasyTheme.parchmentInkSoft)
                         .lineLimit(1)

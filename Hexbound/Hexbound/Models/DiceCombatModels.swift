@@ -37,9 +37,9 @@ enum DiceZone: String, Codable, Sendable, CaseIterable {
 
     var label: String {
         switch self {
-        case .head: return "Head"
-        case .chest: return "Body"
-        case .legs: return "Legs"
+        case .head: return tr("Head", "Голова")
+        case .chest: return tr("Body", "Грудь")
+        case .legs: return tr("Legs", "Ноги")
         }
     }
 }
@@ -51,7 +51,7 @@ enum DiceKind: String, Sendable {
     var tileAsset: String { self == .attack ? "dice-face-attack" : "dice-face-guard" }
     var combatKey: String { self == .attack ? "a" : "d" }
     var profileKey: String { self == .attack ? "atk" : "grd" }
-    var title: String { self == .attack ? "Attack die" : "Guard die" }
+    var title: String { self == .attack ? tr("Attack die", "Кость атаки") : tr("Guard die", "Кость защиты") }
 }
 
 // MARK: - Combat public view (`dice` in start / act / resolve)
@@ -128,6 +128,11 @@ struct DiceRules: Decodable, Sendable, Equatable {
     /// with `action`): one trip for a picked face and FIGHT. Nil on older servers,
     /// which would drop the action unread, so it is only sent when this is true.
     let actWithResolve: Bool?
+    /// Gems for the rest of the fight at once, on AUTO (`/pvp/dice/skip`). Nil:
+    /// not sold in this fight, or the server does not sell it at all.
+    let skipGems: Int?
+    /// How often AUTO won this fight from its first throw, 0–100: said before he pays.
+    let skipChance: Int?
 }
 
 struct DiceActionDTO: Codable, Sendable, Equatable {
@@ -159,7 +164,21 @@ struct DiceMatchView: Decodable, Sendable, Equatable {
     let focusPotion: DiceFocusPotion?
     /// The player called out a stronger hero; his blow already has it.
     var courage: CourageLine? = nil
+    /// What Grotmund poured before this fight (server since 2026-12-30); nil without a drink.
+    var drink: DiceDrink? = nil
     let rules: DiceRules
+}
+
+/// Grotmund's drink in a fight with a boss or a beast (ECONOMY_RULES R22.1).
+struct DiceDrink: Decodable, Sendable, Equatable {
+    /// beer_1 | beer_2 | beer_3 | water | blood
+    let id: String
+    /// His blood throws the attack die this round: always the head, and he may not touch it.
+    let bloodThrows: Bool
+    /// How many first rounds it does so.
+    let headRounds: Int
+    /// Where the foe wounded him first: it hits half as hard there now.
+    let scar: DiceZone?
 }
 
 /// The Focus potion: fills Focus to the max, once a fight, for gold.
@@ -235,6 +254,8 @@ struct DiceMatchStartResponse: Decodable, Sendable {
     let runeInfo: [DiceRuneInfo]?
     /// The defender's table for the 3D dice (`DiceTableMat` raw value); nil on older servers.
     let diceTable: String?
+    /// The duel is fought live (`LiveDuelModels.swift`); nil = against the server's hand.
+    let live: LiveStatus?
 }
 
 struct DiceActRequest: Encodable, Sendable {
@@ -246,6 +267,8 @@ struct DiceActRequest: Encodable, Sendable {
 struct DiceActResponse: Decodable, Sendable {
     let face: Int
     let dice: DiceMatchView
+    /// A live duel's chairs and clocks; nil in a duel fought alone.
+    let live: LiveStatus?
 }
 
 struct DicePotionRequest: Encodable, Sendable {
@@ -256,6 +279,17 @@ struct DicePotionRequest: Encodable, Sendable {
 struct DicePotionResponse: Decodable, Sendable {
     let gold: Int
     let dice: DiceMatchView
+}
+
+struct DiceSkipRequest: Encodable, Sendable {
+    let matchId: String
+    /// The price on the button: another one by now is refused, nothing is taken.
+    let expectedGems: Int
+}
+
+struct DiceSkipResponse: Decodable, Sendable {
+    let dice: DiceMatchView
+    let winnerId: String?
 }
 
 struct DiceResolveRequest: Encodable, Sendable {
@@ -312,9 +346,9 @@ struct DiceRuneEntry: Decodable, Sendable, Equatable, Identifiable {
 
     var tierLabel: String {
         switch tier {
-        case "great": return "Great rune"
-        case "path": return "Path rune"
-        default: return "Lesser rune"
+        case "great": return tr("Great rune", "Великая руна")
+        case "path": return tr("Path rune", "Руна Пути")
+        default: return tr("Lesser rune", "Малая руна")
         }
     }
 }

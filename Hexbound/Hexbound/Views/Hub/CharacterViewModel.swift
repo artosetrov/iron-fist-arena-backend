@@ -62,21 +62,21 @@ final class CharacterViewModel {
 
         switch stat {
         case .strength:
-            return [.warrior, .tank].contains(char.characterClass) ? "Damage \(math.damage)" : "Armor \(armor)"
+            return [.warrior, .tank].contains(char.characterClass) ? tr("Damage \(math.damage)", "Урон \(math.damage)") : tr("Armor \(armor)", "Броня \(armor)")
         case .agility:
-            return char.characterClass == .rogue ? "Damage \(math.damage)" : String(format: "Dodge %.1f%%", math.dodge)
+            return char.characterClass == .rogue ? tr("Damage \(math.damage)", "Урон \(math.damage)") : String(format: tr("Dodge %.1f%%", "Уклон %.1f%%"), math.dodge)
         case .vitality:
-            return "HP \(char.maxHp + added(.vitality) * 5 + added(.endurance) * 3)"
+            return tr("HP \(char.maxHp + added(.vitality) * 5 + added(.endurance) * 3)", "Здоровье \(char.maxHp + added(.vitality) * 5 + added(.endurance) * 3)")
         case .endurance:
-            return "Armor \(armor)"
+            return tr("Armor \(armor)", "Броня \(armor)")
         case .intelligence:
-            return char.characterClass == .mage ? "M.Dmg \(math.damage)" : "M.Resist \(resist)"
+            return char.characterClass == .mage ? tr("M.Dmg \(math.damage)", "Маг. урон \(math.damage)") : tr("M.Resist \(resist)", "Маг. защита \(resist)")
         case .wisdom:
-            return "M.Resist \(resist)"
+            return tr("M.Resist \(resist)", "Маг. защита \(resist)")
         case .luck:
-            return String(format: "Crit %.1f%%", math.crit)
+            return String(format: tr("Crit %.1f%%", "Крит %.1f%%"), math.crit)
         case .charisma:
-            return "Gold +\(currentValue(for: .charisma))%"
+            return tr("Gold +\(currentValue(for: .charisma))%", "Золото +\(currentValue(for: .charisma))%")
         }
     }
 
@@ -96,32 +96,32 @@ final class CharacterViewModel {
         case .strength:
             var r: [String] = []
             switch char.characterClass {
-            case .warrior: r.append("+\(fmt(HeroMath.warriorDamage * n)) Dmg")
-            case .tank:    r.append("+\(fmt(HeroMath.tankDamage * n)) Dmg")
+            case .warrior: r.append(tr("+\(fmt(HeroMath.warriorDamage * n)) Dmg", "+\(fmt(HeroMath.warriorDamage * n)) урон"))
+            case .tank:    r.append(tr("+\(fmt(HeroMath.tankDamage * n)) Dmg", "+\(fmt(HeroMath.tankDamage * n)) урон"))
             default: break
             }
-            r.append("+\(fmt(0.5 * n)) Armor")
+            r.append(tr("+\(fmt(0.5 * n)) Armor", "+\(fmt(0.5 * n)) броня"))
             return r
         case .agility:
             var r: [String] = []
-            if char.characterClass == .rogue { r.append("+\(fmt(HeroMath.rogueDamage * n)) Dmg") }
-            r.append("+\(fmt(HeroMath.dodgePerAgility * n))% Dodge")
+            if char.characterClass == .rogue { r.append(tr("+\(fmt(HeroMath.rogueDamage * n)) Dmg", "+\(fmt(HeroMath.rogueDamage * n)) урон")) }
+            r.append(tr("+\(fmt(HeroMath.dodgePerAgility * n))% Dodge", "+\(fmt(HeroMath.dodgePerAgility * n))% уклон"))
             return r
         case .vitality:
-            return ["+\(fmt(5 * n)) HP"]
+            return [tr("+\(fmt(5 * n)) HP", "+\(fmt(5 * n)) здоровье")]
         case .endurance:
-            return ["+\(fmt(3 * n)) HP", "+\(fmt(2 * n)) Armor"]
+            return [tr("+\(fmt(3 * n)) HP", "+\(fmt(3 * n)) здоровье"), tr("+\(fmt(2 * n)) Armor", "+\(fmt(2 * n)) броня")]
         case .intelligence:
             var r: [String] = []
-            if char.characterClass == .mage { r.append("+\(fmt(HeroMath.mageDamage * n)) Dmg") }
-            r.append("+\(fmt(0.5 * n)) M.Resist")
+            if char.characterClass == .mage { r.append(tr("+\(fmt(HeroMath.mageDamage * n)) Dmg", "+\(fmt(HeroMath.mageDamage * n)) урон")) }
+            r.append(tr("+\(fmt(0.5 * n)) M.Resist", "+\(fmt(0.5 * n)) маг. защита"))
             return r
         case .wisdom:
-            return ["+\(fmt(2 * n)) M.Resist"]
+            return [tr("+\(fmt(2 * n)) M.Resist", "+\(fmt(2 * n)) маг. защита")]
         case .luck:
-            return ["+\(fmt(HeroMath.critPerLuck * n))% Crit"]
+            return [tr("+\(fmt(HeroMath.critPerLuck * n))% Crit", "+\(fmt(HeroMath.critPerLuck * n))% крит")]
         case .charisma:
-            return ["+\(fmt(n))% Gold"]
+            return [tr("+\(fmt(n))% Gold", "+\(fmt(n))% золото")]
         }
     }
 
@@ -136,8 +136,8 @@ final class CharacterViewModel {
         HapticManager.rankUp()
         SFXManager.shared.play(.uiLevelUp)
         appState.showToast(
-            "Prestige \(result.prestigeLevel)!",
-            subtitle: "+\(Int(result.statBonusPercent.rounded()))% all stats · level reset to 1, gear kept",
+            tr("Prestige \(result.prestigeLevel)!", "Престиж \(result.prestigeLevel)!"),
+            subtitle: tr("+\(Int(result.statBonusPercent.rounded()))% all stats · level reset to 1, gear kept", "+\(Int(result.statBonusPercent.rounded()))% ко всем характеристикам · уровень снова 1, вещи остались"),
             type: .rankUp
         )
     }
@@ -174,7 +174,7 @@ final class CharacterViewModel {
             isRespeccing = false
             if !success {
                 appState.currentCharacter = savedCharacter
-                appState.showToast("Respec failed", subtitle: "Try again", type: .error)
+                appState.showToast(tr("Respec failed", "Сброс не удался"), subtitle: tr("Try again", "Ещё раз"), type: .error)
             }
         }
     }
@@ -216,7 +216,7 @@ final class CharacterViewModel {
         isSaving = false
         // Confirmation on the tap (it used to arrive a round trip later,
         // from the service).
-        appState.showToast("Stats saved!", type: .info)
+        appState.showToast(tr("Stats saved!", "Характеристики сохранены!"), type: .info)
 
         // Fire API in background — server response will overwrite with authoritative values
         Task { [weak self] in

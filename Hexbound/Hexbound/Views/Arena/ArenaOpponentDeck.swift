@@ -30,6 +30,11 @@ protocol ArenaRival {
     var pvpLosses: Int { get }
     var odds: RivalOdds? { get }
     var isBot: Bool? { get }
+    var isOnline: Bool? { get }
+}
+
+extension ArenaRival {
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
 }
 
 extension Opponent: ArenaRival {}
@@ -77,9 +82,9 @@ enum OpponentDifficulty {
     /// is for VoiceOver.
     var label: String {
         switch self {
-        case .easy: "Favored"
-        case .medium: "Even"
-        case .hard: "Risky"
+        case .easy: tr("Favored", "Лёгкий")
+        case .medium: tr("Even", "Равный")
+        case .hard: tr("Risky", "Опасный")
         }
     }
 
@@ -135,7 +140,7 @@ struct ArenaOpponentDeck: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(isCurrent ? "Compare stats" : "Show this opponent")
                         .accessibilityActions {
-                            if opponent.isBot == true { Button("What the eye means") { appState.openBotEyePage() } }
+                            if opponent.eye != nil { Button(tr("What the eye means", "Что значит глаз")) { appState.openEyePage() } }
                         }
                         .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                             content
@@ -203,7 +208,7 @@ struct ArenaDeckPager: View {
 
     var body: some View {
         HStack(spacing: LayoutConstants.spaceMD) {
-            arrow("chevron.left", label: "Previous opponent", step: -1)
+            arrow("chevron.left", label: tr("Previous opponent", "Предыдущий соперник"), step: -1)
                 .disabled(index == 0)
 
             HStack(spacing: LayoutConstants.spaceXS) {
@@ -217,7 +222,7 @@ struct ArenaDeckPager: View {
             .accessibilityElement()
             .accessibilityLabel("Opponent \(index + 1) of \(opponents.count)")
 
-            arrow("chevron.right", label: "Next opponent", step: 1)
+            arrow("chevron.right", label: tr("Next opponent", "Следующий соперник"), step: 1)
                 .disabled(index >= opponents.count - 1)
         }
     }
@@ -283,7 +288,8 @@ struct ArenaDeckCard: View {
                     mirrored: true,
                     window: win.size,
                     bleed: bleed,
-                    hall: HeroHall.worn(opponent.heroHall, level: opponent.level)
+                    hall: HeroHall.worn(opponent.heroHall, level: opponent.level),
+                    eye: opponent.eye
                 )
                 .overlay {
                     if isCurrent && !reduceMotion {
@@ -323,8 +329,8 @@ struct ArenaDeckCard: View {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: ring)
                     .offset(x: (1 - g.socketX) * w - ring / 2, y: g.socketY * h - ring / 2)
 
-                // 6. A bot's eye, on the frame's lower rail.
-                BotEyeButton(isBot: opponent.isBot, size: 34)
+                // 6. The eye, a bot's or a living player's, on the frame's lower rail.
+                RivalEyeButton(eye: opponent.eye, size: 34)
                     // On a card at the side a tap brings the card to the middle.
                     .allowsHitTesting(isCurrent)
                     .position(x: w / 2, y: (g.windowB * h + h) / 2)
@@ -336,7 +342,7 @@ struct ArenaDeckCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(opponent.characterName)\(BotEye.spoken(opponent.isBot)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating)."
+            tr("\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), level \(opponent.level) \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label), \(winChance) percent win chance. Rating \(opponent.pvpRating).", "\(opponent.characterName)\(RivalEye.spoken(opponent.eye)), уровень \(opponent.level), \(opponent.origin.displayName) \(opponent.characterClass.displayName). \(difficulty.label) бой, шанс победы \(winChance) процентов. Рейтинг \(opponent.pvpRating).")
         )
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .onAppear {
@@ -370,11 +376,11 @@ struct ArenaVersusPanel: View {
 
     private var rows: [VersusRow] {
         [
-            VersusRow(label: "Attack", icon: "icon-sword",
+            VersusRow(label: tr("Attack", "Атака"), icon: "icon-sword",
                       mine: opponent.odds?.yourAttack ?? character.attackPower,
                       theirs: opponent.odds?.attack ?? opponent.attackPower),
-            VersusRow(label: "Defense", icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
-            VersusRow(label: "HP", icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
+            VersusRow(label: tr("Defense", "Защита"), icon: "icon-shield", mine: character.armor ?? 0, theirs: opponent.armor ?? 0),
+            VersusRow(label: tr("HP", "Здоровье"), icon: "icon-vitality", mine: character.maxHp, theirs: opponent.maxHp)
         ]
     }
 
@@ -398,7 +404,7 @@ struct ArenaVersusPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // The deck's card has only the eye; a profile says it on its own line.
-            if onClose != nil, opponent.isBot == true { BotEyeNote() }
+            if onClose != nil, let eye = opponent.eye { RivalEyeNote(eye: eye) }
             if !details.isEmpty {
                 ForgedDivider()
                 bars(details)
@@ -429,9 +435,9 @@ struct ArenaVersusPanel: View {
     private var verdict: String {
         let ahead = rows.filter { $0.mine > $0.theirs }.count
         switch ahead {
-        case 3: return "You lead in all three. \(difficulty.label) fight."
-        case 0: return "\(opponent.characterName) leads in all three. \(difficulty.label) fight."
-        default: return "You lead in \(ahead) of 3. \(difficulty.label) fight."
+        case 3: return tr("You lead in all three. \(difficulty.label) fight.", "Ты сильнее по всем трём. \(difficulty.label) бой.")
+        case 0: return tr("\(opponent.characterName) leads in all three. \(difficulty.label) fight.", "\(opponent.characterName) сильнее по всем трём. \(difficulty.label) бой.")
+        default: return tr("You lead in \(ahead) of 3. \(difficulty.label) fight.", "Ты сильнее в \(ahead) из 3. \(difficulty.label) бой.")
         }
     }
 
@@ -445,7 +451,7 @@ struct ArenaVersusPanel: View {
                  alignment: .leading)
             VStack(spacing: LayoutConstants.space2XS) {
                 HeroCardOddsRing(chance: winChance, color: difficulty.color, diameter: 64)
-                Text("To Win")
+                Text(tr("To Win", "Шанс победы"))
                     .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(0.5)
                     .foregroundStyle(difficulty.color)
@@ -468,16 +474,17 @@ struct ArenaVersusPanel: View {
         side(name: opponent.characterName, skin: opponent.avatar, cls: opponent.characterClass, seed: opponent.id,
              mirrored: true, level: opponent.level, rating: opponent.pvpRating,
              winRate: ArenaOdds.winRate(wins: opponent.pvpWins, losses: opponent.pvpLosses),
-             alignment: .trailing)
+             alignment: .trailing, eye: opponent.eye)
     }
 
     private func side(name: String, skin: String?, cls: CharacterClass, seed: String?, mirrored: Bool,
-                      level: Int, rating: Int, winRate: Int, alignment: HorizontalAlignment) -> some View {
+                      level: Int, rating: Int, winRate: Int, alignment: HorizontalAlignment, eye: RivalEye? = nil) -> some View {
         VStack(alignment: alignment, spacing: LayoutConstants.space2XS) {
             AvatarImageView(skinKey: skin, characterClass: cls, size: 48, deterministicSeed: seed)
                 .scaleEffect(x: mirrored ? -1 : 1, y: 1)
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())
+                .greyWhenAway(eye)
                 .padding(5)
                 .background(ForgedIconPlate(kind: mirrored ? .iron : .gold))
                 .accessibilityHidden(true)
@@ -486,7 +493,7 @@ struct ArenaVersusPanel: View {
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text("Lv \(level) · \(rating.formatted()) · \(winRate)%")
+            Text(tr("Lv \(level) · \(rating.formatted()) · \(winRate)%", "Ур \(level) · \(rating.formatted()) · \(winRate)%"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                 .lineLimit(1)

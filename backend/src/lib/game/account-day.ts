@@ -28,6 +28,9 @@ export const ACCOUNT_DAY = {
   weekGem: -10_004,
   /** A guest joined to this account (account-transfer.ts). */
   guestJoined: -10_005,
+  /** Grotmund's clean water and the blood of the Remembering (tavern-drinks.ts). */
+  tavernWater: -10_006,
+  tavernBlood: -10_007,
 } as const
 
 /** What an account does a few times a day: the first mark of each; the day's next ones lie below it. */

@@ -12,24 +12,24 @@ enum HandFinger: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .pinky: "Little Finger"
-        case .ring: "Ring Finger"
-        case .middle: "Middle Finger"
-        case .forefinger: "Forefinger"
-        case .thumb: "Thumb"
+        case .pinky: tr("Little Finger", "Мизинец")
+        case .ring: tr("Ring Finger", "Безымянный")
+        case .middle: tr("Middle Finger", "Средний")
+        case .forefinger: tr("Forefinger", "Указательный")
+        case .thumb: tr("Thumb", "Большой")
         }
     }
 
     /// How it came to whoever held it.
     func tale(heldByNyxul: Bool) -> String {
         switch self {
-        case .pinky: "He took it off Edric's ship and carried it ashore. He thought it might remember his name."
-        case .ring: "The night shift sent it up with the quota. Magroth counted it as one more hand at work."
-        case .middle: "The last man to rent it from Rix walked into the grotto. She knew whose it was. It had dripped on her first."
-        case .forefinger: "It swallowed the hunter, and the finger with him. The hunter was easier to digest."
+        case .pinky: tr("He took it off Edric's ship and carried it ashore. He thought it might remember his name.", "Он снял его с корабля Эдрика и вынес на берег. Думал, палец вспомнит его имя.")
+        case .ring: tr("The night shift sent it up with the quota. Magroth counted it as one more hand at work.", "Ночная смена подняла его наверх вместе с нормой. Магрот записал: ещё одна рабочая рука.")
+        case .middle: tr("The last man to rent it from Rix walked into the grotto. She knew whose it was. It had dripped on her first.", "Последний, кто взял его у Рикса напрокат, зашёл в грот. Она знала, чей он. На неё с него капнуло первой.")
+        case .forefinger: tr("It swallowed the hunter, and the finger with him. The hunter was easier to digest.", "Оно проглотило охотника, и палец с ним. Охотник переварился легче.")
         case .thumb: heldByNyxul
-            ? "Malachar paid the dark with it, to keep one name to itself."
-            : "He held his goblet with it. He would only give it up with his hand."
+            ? tr("Malachar paid the dark with it, to keep one name to itself.", "Малахар расплатился им с тьмой, чтобы она придержала при себе одно имя.")
+            : tr("He held his goblet with it. He would only give it up with his hand.", "Им он держал кубок. Отдаст только вместе с рукой.")
         }
     }
 
@@ -78,7 +78,7 @@ struct FingerHolder: Decodable, Hashable {
     /// Percent, once the first has been taken.
     let chance: Int
 
-    var terms: String { "Sure on your first win, then \(chance)%" }
+    var terms: String { tr("Sure on your first win, then \(chance)%", "С первой победы наверняка, потом \(chance)%") }
 }
 
 /// The finger that fell out of a won fight (`bone_won` of `/pvp/match/complete`).
@@ -192,7 +192,7 @@ struct FingerDropView: View {
 
                 if beat.rawValue >= Beat.hand.rawValue {
                     VStack(spacing: LayoutConstants.spaceLG) {
-                        DiceForgedRibbon(text: won.isWhole ? "THE HAND IS WHOLE" : "A BONE OF THE HAND")
+                        DiceForgedRibbon(text: won.isWhole ? tr("THE HAND IS WHOLE", "РУКА ЦЕЛА") : tr("A BONE OF THE HAND", "КОСТЬ РУКИ"))
                         GatheredHand(lit: Set(won.gathered), isWhole: won.isWhole, height: min(geo.size.height * 0.32, 270))
                             .accessibilityElement()
                             .accessibilityLabel("The hand: \(won.gathered.count) of 5 fingers")
@@ -216,7 +216,7 @@ struct FingerDropView: View {
 
     private var story: some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            ForgedTag(text: "TAKEN FROM \(won.boss.uppercased())", ink: DarkFantasyTheme.info, dot: DarkFantasyTheme.info)
+            ForgedTag(text: tr("TAKEN FROM \(won.boss.uppercased())", "ВЗЯТО У: \(won.boss.uppercased())"), ink: DarkFantasyTheme.info, dot: DarkFantasyTheme.info)
             Text(won.finger.title)
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
@@ -226,7 +226,7 @@ struct FingerDropView: View {
             Text(tally)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
-            Button("Take It") {
+            Button(tr("Take It", "Забрать")) {
                 guard !isAnswered else { return }
                 isAnswered = true
                 onDone()
@@ -241,10 +241,10 @@ struct FingerDropView: View {
     }
 
     private var tally: String {
-        let held = won.count > 1 ? "You hold \(won.count) of these. " : ""
+        let held = won.count > 1 ? tr("You hold \(won.count) of these. ", "Таких у тебя: \(won.count). ") : ""
         return held + (won.isWhole
-            ? "All five. Take them to the Dragon's Lair."
-            : "\(won.gathered.count) of 5. The whole hand opens the Dragon's Lair.")
+            ? tr("All five. Take them to the Dragon's Lair.", "Все пять. Неси их в Логово дракона.")
+            : tr("\(won.gathered.count) of 5. The whole hand opens the Dragon's Lair.", "\(won.gathered.count) из 5. Целая рука открывает Логово дракона."))
     }
 
     private func play() async {

@@ -13,20 +13,20 @@ struct StanceSelectorDetailView: View {
                     VStack(spacing: LayoutConstants.spaceMS) {
                         // Attack Zone — buttons + inline bonuses
                         zoneSectionCompact(
-                            title: "Attack Zone",
+                            title: tr("Attack Zone", "Зона атаки"),
                             roleIcon: "bolt.fill",
                             roleColor: DarkFantasyTheme.danger,
                             selectedZone: vm.attackZone,
                             bonusLeft: (
                                 icon: "flame.fill",
-                                label: "Off",
+                                label: tr("Off", "Атк"),
                                 value: StanceSelectorViewModel.attackBonuses(for: vm.attackZone).offense,
                                 color: StanceSelectorViewModel.attackBonuses(for: vm.attackZone).offense > 0
                                     ? DarkFantasyTheme.danger : DarkFantasyTheme.textTertiary
                             ),
                             bonusRight: (
                                 icon: "bolt.fill",
-                                label: "Crit",
+                                label: tr("Crit", "Крит"),
                                 value: StanceSelectorViewModel.attackBonuses(for: vm.attackZone).crit,
                                 color: StanceSelectorViewModel.attackBonuses(for: vm.attackZone).crit > 0
                                     ? DarkFantasyTheme.goldBright
@@ -43,20 +43,20 @@ struct StanceSelectorDetailView: View {
 
                         // Defense Zone — buttons + inline bonuses
                         zoneSectionCompact(
-                            title: "Defense Zone",
+                            title: tr("Defense Zone", "Зона защиты"),
                             roleIcon: "shield.fill",
                             roleColor: DarkFantasyTheme.info,
                             selectedZone: vm.defenseZone,
                             bonusLeft: (
                                 icon: "shield.fill",
-                                label: "Def",
+                                label: tr("Def", "Защ"),
                                 value: StanceSelectorViewModel.defenseBonuses(for: vm.defenseZone).defense,
                                 color: StanceSelectorViewModel.defenseBonuses(for: vm.defenseZone).defense > 0
                                     ? DarkFantasyTheme.info : DarkFantasyTheme.textTertiary
                             ),
                             bonusRight: (
                                 icon: "figure.walk",
-                                label: "Dodge",
+                                label: tr("Dodge", "Уклон"),
                                 value: StanceSelectorViewModel.defenseBonuses(for: vm.defenseZone).dodge,
                                 color: StanceSelectorViewModel.defenseBonuses(for: vm.defenseZone).dodge > 0
                                     ? DarkFantasyTheme.success : DarkFantasyTheme.textTertiary
@@ -96,7 +96,7 @@ struct StanceSelectorDetailView: View {
                             Button {
                                 vm.saveStance()
                             } label: {
-                                Text("Save Stance")
+                                Text(tr("Save Stance", "Сохранить стойку"))
                             }
                             .buttonStyle(.primary)
                             .disabled(vm.isSaving)
@@ -118,7 +118,7 @@ struct StanceSelectorDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Combat Stance")
+                Text(tr("Combat Stance", "Боевая стойка"))
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
             }
@@ -236,7 +236,7 @@ struct StanceSelectorDetailView: View {
                 GameGlyph("target")
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.gold)
-                Text("Zone Matching")
+                Text(tr("Zone Matching", "Совпадение зон"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.gold)
             }
@@ -248,10 +248,10 @@ struct StanceSelectorDetailView: View {
                     GameGlyph("checkmark.circle.fill")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.success)
-                    Text("Match:")
+                    Text(tr("Match:", "Совпало:"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Text("+15% Def")
+                    Text(tr("+15% Def", "+15% защ"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.success)
                 }
@@ -261,10 +261,10 @@ struct StanceSelectorDetailView: View {
                     GameGlyph("xmark.circle.fill")
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.danger)
-                    Text("Miss:")
+                    Text(tr("Miss:", "Мимо:"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
-                    Text("+5% Off")
+                    Text(tr("+5% Off", "+5% атк"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.danger)
                 }

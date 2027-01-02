@@ -42,7 +42,7 @@ extension GuildHallDetailView {
 
         // Incoming challenges (urgent — shown first)
         if !vm.incomingChallenges.isEmpty {
-            duelsSectionLabel("INCOMING CHALLENGES", count: vm.incomingChallenges.count)
+            duelsSectionLabel(tr("INCOMING CHALLENGES", "ВХОДЯЩИЕ ВЫЗОВЫ"), count: vm.incomingChallenges.count)
                 .padding(.horizontal, LayoutConstants.screenPadding)
 
             ForEach(vm.incomingChallenges) { challenge in
@@ -53,12 +53,12 @@ extension GuildHallDetailView {
 
         // Outgoing challenges
         if !vm.outgoingChallenges.isEmpty {
-            duelsSectionLabel("SENT CHALLENGES", count: vm.outgoingChallenges.count)
+            duelsSectionLabel(tr("SENT CHALLENGES", "ОТПРАВЛЕННЫЕ ВЫЗОВЫ"), count: vm.outgoingChallenges.count)
                 .padding(.horizontal, LayoutConstants.screenPadding)
 
             // Daily limit counter
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text("Pending:")
+                Text(tr("Pending:", "Ждёт:"))
                     .font(DarkFantasyTheme.body.weight(.semibold))
                     .foregroundStyle(DarkFantasyTheme.textTertiary)
                 Text("\(vm.pendingOutgoingCount) / 5")
@@ -80,7 +80,7 @@ extension GuildHallDetailView {
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.vertical, LayoutConstants.spaceSM)
 
-            duelsSectionLabel("RECENT DUELS", count: vm.completedChallenges.count)
+            duelsSectionLabel(tr("RECENT DUELS", "НЕДАВНИЕ ДУЭЛИ"), count: vm.completedChallenges.count)
                 .padding(.horizontal, LayoutConstants.screenPadding)
 
             ForEach(vm.completedChallenges) { challenge in
@@ -125,7 +125,7 @@ extension GuildHallDetailView {
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
 
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        Text("Lv.\(challenge.challenger.level)")
+                        Text(tr("Lv.\(challenge.challenger.level)", "Ур.\(challenge.challenger.level)"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
 
@@ -169,14 +169,14 @@ extension GuildHallDetailView {
                     Task {
                         if let error = await vm.acceptChallenge(challenge) {
                             appState.showToast(
-                                "Duel failed",
+                                tr("Duel failed", "Дуэль сорвалась"),
                                 subtitle: error,
                                 type: .error,
-                                actionLabel: "Retry"
+                                actionLabel: tr("Retry", "Ещё раз")
                             ) {
                                 Task { [weak vm] in
                                     if let error = await vm?.acceptChallenge(challenge) {
-                                        appState.showToast("Duel failed", subtitle: error, type: .error)
+                                        appState.showToast(tr("Duel failed", "Дуэль сорвалась"), subtitle: error, type: .error)
                                     }
                                 }
                             }
@@ -190,7 +190,7 @@ extension GuildHallDetailView {
                                 .scaleEffect(0.7)
                         } else {
                             GameGlyph(GameIcon.battle)
-                            Text("Fight")
+                            Text(tr("Fight", "В бой"))
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -202,7 +202,7 @@ extension GuildHallDetailView {
                 Button {
                     _ = vm.declineChallenge(challenge)
                 } label: {
-                    Text("Decline")
+                    Text(tr("Decline", "Отказать"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .tracking(1)
@@ -249,7 +249,7 @@ extension GuildHallDetailView {
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(isDimmed ? DarkFantasyTheme.textSecondary : DarkFantasyTheme.textPrimary)
 
-                    Text("Lv.\(challenge.defender.level)")
+                    Text(tr("Lv.\(challenge.defender.level)", "Ур.\(challenge.defender.level)"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                 }
@@ -270,7 +270,7 @@ extension GuildHallDetailView {
                             GameGlyph("clock")
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
-                            Text("Expires in \(expiryText)")
+                            Text(tr("Expires in \(expiryText)", "Истекает через \(expiryText)"))
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.textTertiary)
                         }
@@ -290,7 +290,7 @@ extension GuildHallDetailView {
                             } else {
                                 GameGlyph("xmark")
                                     .font(DarkFantasyTheme.body.weight(.semibold))
-                                Text("Cancel")
+                                Text(tr("Cancel", "Отмена"))
                                     .font(DarkFantasyTheme.body.weight(.semibold))
                                     .tracking(0.5)
                             }
@@ -370,7 +370,7 @@ extension GuildHallDetailView {
             }
 
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(didWin ? "Victory vs \(opponentName)" : "Defeat vs \(opponentName)")
+                Text(didWin ? tr("Victory vs \(opponentName)", "Победа: \(opponentName)") : tr("Defeat vs \(opponentName)", "Поражение: \(opponentName)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
@@ -386,7 +386,7 @@ extension GuildHallDetailView {
                             .foregroundStyle(DarkFantasyTheme.gold)
                     }
                     HStack(spacing: LayoutConstants.space2XS) {
-                        Text("+\(challenge.xpReward) XP")
+                        Text(tr("+\(challenge.xpReward) XP", "+\(challenge.xpReward) опыта"))
                             .font(DarkFantasyTheme.body.weight(.semibold))
                             .foregroundStyle(DarkFantasyTheme.cyan)
                     }
@@ -432,8 +432,8 @@ extension GuildHallDetailView {
         return VStack(spacing: LayoutConstants.spaceMD) {
             EmptyStateHeader(
                 art: "empty-duels",
-                title: "No duels yet",
-                message: "Challenge any warrior to a one-on-one fight — it counts for rating."
+                title: tr("No duels yet", "Дуэлей пока нет"),
+                message: tr("Challenge any warrior to a one-on-one fight — it counts for rating.", "Вызови любого бойца один на один: идёт в рейтинг.")
             )
 
             DuelFriendCard { vm.isEnteringDuelCode = true }
@@ -443,20 +443,20 @@ extension GuildHallDetailView {
             // rating moves by Elo.
             EmptyStateSteps(steps: [
                 rivals.isEmpty
-                    ? "Open a warrior's profile and tap Challenge"
-                    : "Tap Challenge below or on a warrior's profile",
-                "They have 24 hours to accept",
-                "Both earn gold and XP — the winner takes rating"
+                    ? tr("Open a warrior's profile and tap Challenge", "Открой профиль бойца и нажми «Вызвать»")
+                    : tr("Tap Challenge below or on a warrior's profile", "Нажми «Вызвать» внизу или в профиле бойца"),
+                tr("They have 24 hours to accept", "У него 24 часа, чтобы принять"),
+                tr("Both earn gold and XP — the winner takes rating", "Оба получают золото и опыт, рейтинг забирает победитель")
             ])
 
             if !rivals.isEmpty {
-                OrnamentalSectionHeader(title: "Warriors You've Met", accentColor: DarkFantasyTheme.gold)
+                OrnamentalSectionHeader(title: tr("Warriors You've Met", "Кого ты встречал"), accentColor: DarkFantasyTheme.gold)
                     .padding(.top, LayoutConstants.spaceXS)
 
                 ForEach(rivals) { warrior in
                     metWarriorRow(
                         warrior,
-                        actionLabel: "Challenge",
+                        actionLabel: tr("Challenge", "Вызвать"),
                         isSent: vm.challengeSentIds.contains(warrior.id),
                         action: { vm.challenge(warrior) }
                     )
@@ -465,10 +465,10 @@ extension GuildHallDetailView {
 
             Group {
                 if rivals.isEmpty {
-                    Button { appState.mainPath.append(AppRoute.arena) } label: { Text("Go to Arena") }
+                    Button { appState.mainPath.append(AppRoute.arena) } label: { Text(tr("Go to Arena", "На арену")) }
                         .buttonStyle(.primary)
                 } else {
-                    Button { appState.mainPath.append(AppRoute.arena) } label: { Text("Go to Arena") }
+                    Button { appState.mainPath.append(AppRoute.arena) } label: { Text(tr("Go to Arena", "На арену")) }
                         .buttonStyle(.secondary)
                 }
             }
@@ -518,10 +518,10 @@ extension GuildHallDetailView {
     private static func duelTimeAgo(from isoString: String) -> String {
         guard let date = ISODates.parse(isoString) else { return "" }
         let seconds = Int(-date.timeIntervalSinceNow)
-        if seconds < 60 { return "just now" }
-        if seconds < 3600 { return "\(seconds / 60)m ago" }
-        if seconds < 86400 { return "\(seconds / 3600)h ago" }
-        return "\(seconds / 86400)d ago"
+        if seconds < 60 { return tr("just now", "только что") }
+        if seconds < 3600 { return tr("\(seconds / 60)m ago", "\(seconds / 60) мин назад") }
+        if seconds < 86400 { return tr("\(seconds / 3600)h ago", "\(seconds / 3600) ч назад") }
+        return tr("\(seconds / 86400)d ago", "\(seconds / 86400) дн назад")
     }
 
     // Duel result sheet removed — challenge fights now use CombatDetailView → CombatResultDetailView flow.

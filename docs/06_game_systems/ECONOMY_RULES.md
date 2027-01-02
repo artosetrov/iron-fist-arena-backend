@@ -1,6 +1,6 @@
 # Hexbound — Economy Rules (Constitution)
 
-**Version:** 1.7 (2026-12-29) — R6.9: a boss pays by his level and his depth, R14.5: a drop fits the hero and what he beat. 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
+**Version:** 1.8 (2026-12-31) — R7.5: rows of the bag (flag `bag_grid`, off). 1.7 (2026-12-29) — R6.9: a boss pays by his level and his depth, R14.5: a drop fits the hero and what he beat. 1.6 (2026-12-28) — R6.2: the streak is shown, R6.5: a fight quest for newcomers, R6.8: the second day's gift. 1.5 (2026-12-28) — R8: rated fights a day with one rival, R10.5: test purchases. 1.4 (2026-12-28) — R8: paid challenge duels a day, R15.2: what a friend is worth. 1.3 (2026-12-28) — R6.7: a day's reward is the account's. 1.2 (2026-12-27) — R20: the ten notches of a deed. 1.1 (2026-12-26) added R20: the deeds beyond the wall. 1.0 was 2026-04-13.
 **Status:** Active. Supersedes ad-hoc tuning notes scattered through `balance.ts` comments and W3.D* changelogs.
 **Owner:** Game Director + CDO.
 **Companion docs:** [`ECONOMY_AUDIT_2026-04-13.md`](./ECONOMY_AUDIT_2026-04-13.md) (diagnosis), [`BALANCE_CONSTANTS.md`](./BALANCE_CONSTANTS.md) (current numbers), [`PREMIUM_PASS_MIGRATION.md`](./PREMIUM_PASS_MIGRATION.md) (one-time → subscription plan).
@@ -194,7 +194,7 @@ Until 2026-12-29 every boss of every dungeon paid `30 + 10 × floor` gold and `2
 Gold and gems live on the account, so whatever pays them once or a few times a UTC day is counted on the account and remembered by it, never by the hero who took it (`lib/game/account-day.ts`, 2026-12-28):
 
 - the daily tribute: one a day whichever hero opens the chest, one ladder of seven days and one streak for all of them (it used to be one for each hero);
-- the tavern's vial and find (R22);
+- the tavern's vial and find (R22), its clean water and blood (R22.1);
 - a deed's pay and its notches (R20);
 - the rides of the Runaway Cart (R13);
 - what lies about beyond the wall, and its gem of the week (R23).
@@ -252,6 +252,13 @@ A sale gives back +10% of the price per upgrade level, but at most **half of the
 
 This is a clean monetization surface: scroll cost is small enough to feel buyable, but spending 40 gems × 5 attempts = 200 gems per +10 push is real money pressure.
 
+### R7.3a — The upgrade outlives the item (2026-12-31)
+`POST /shop/upgrade/move`: two pieces worn in the same place swap their upgrade levels for gold. Price = `item_balance.upgrade_move_share` (0.25) of what the levels that change hands cost at the anvil, luck not counted: a whole +5 moves for 929, a whole +10 for 4,406.
+
+**Why:** gear changes every few hero levels, and an upgrade that died with the piece was an upgrade nobody bought. Four days of the wallet ledger (2026-12-27…31, own accounts): 1,694 gold of about 75,000 earned went into upgrades. A swap, never a copy: a sale pays for upgrade levels (`salePrice`).
+
+**What the simulator says** (`npm run sim:upgrades`, PvP only, assumed habits): moving makes the levels to +5 a smaller sink (they are bought once), and makes the push to +8 / +10 worth starting, which is where the gold and the Protection Scrolls go.
+
 ### R7.4 — Consumable cost
 Consumable prices live on a **multiple-of-PvP-win** scale, level-scaled:
 - Stamina Potion Small ≈ **0.85× one PvP win** at the player's level.
@@ -267,9 +274,16 @@ If a consumable falls outside ±20% of its target ratio after a balance change, 
 with code defaults in `consumable-pricing.ts` — stamina 100 / 250 / **2,000**
 (large was 500: a full bar is ~4,800 gold of fights at L40), HP 150 / 350 / 700.
 `levelScaledConsumableCost` was never built; the ratio scale above stays the
-target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
+target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`, live key `stamina_potion_dr.daily_cap`).
 
 **Shipped (2026-12-28, Art):** the large stamina potion costs 2,000 for the first one a hero buys in a UTC day and **4,000** for each one after it the same day (`consumable.price.stamina_potion_large_again`). At level 11 potions had taken 6,400 of the 14,000 gold a hero had spent: two full bars a day for gold left no reason to look at the gem refill (50 for the first). The count is the wallet ledger's own reason, `shop_potion_large`. The app sends `expected_cost`, what its button showed; the server takes nothing and answers 409 `PRICE_CHANGED` if its price is another. An app that sends none is from before the rule: it shows the flat price and pays it.
+
+### R7.5 — Rows of the bag (2026-12-31, flag `bag_grid`, off)
+Where the bag is a grid (`docs/02_product_and_features/BAG_GRID.md`) a hero starts with 5 rows of 6 cells and buys rows 6 to 12 for **gold only**: 2,000 / 3,000 / 4,500 / 6,500 / 9,000 / 12,000 / 16,000 (`BAG.ROW_PRICES_GOLD`, 53,000 in all). It is a convenience (R17): room, never power.
+- **Each row dearer than the last**, and the first within a week's free gold: by the simulation of 2026-12-31 an active player's free gold pays for row 6 by day 5 and for all seven by day 48; a casual one for row 6 by day 9.
+- **Nothing won is lost to a full bag unasked.** A thing with no room waits at the hero's feet (six at most) until he buys a row, sells junk, sends it to the chest or leaves it; a shard is made of it only past the sixth or when he says so. This is kinder than R6.8's "a full bag turns it into a shard", which still holds for a hero off the grid.
+- **A sink, not a wall**: while gear lies at his feet nothing new is bought, claimed or taken from the chest; fights, and their gold and XP, go on.
+- A hero who had bought "+10 slots" (5,000 gold) is given 2 rows for each (worth 5,000 at the least), and everything he owns is given cells on the day he comes onto the grid.
 
 ---
 
@@ -280,8 +294,23 @@ target for when it is. Potions are capped at 2 a day (`STAMINA_POTION_DR`).
 - **The clock keeps its minutes (2026-12-28).** `last_stamina_update` is the moment the next point counts from, not the moment of the last write: `calculateCurrentStamina` hands it back as `since`, and every route that stores stamina stores it too (guard: `tests/lib/stamina.test.ts`). Before, each fight stored "now", the free ones as well, and burned up to 8 minutes: a hero with a fight every 5 minutes regenerated nothing while he played. Only a full bar starts the clock anew.
 - Free PvP per day: **3** (unchanged). Plus the free rematch of a close loss, once a day (R6.3).
 - Refill curve: **50 / 80 / 140 / 240 gems** (W4 — was 30/45/75/120). Hard cap 4 refills/day. First refill is no longer the habitual button — it's the deliberate one.
-- First refill in the player's lifetime: **15 gems** (one-time, served via offer). This is Wave 1's hook.
+- First refill in the player's lifetime: **15 gems** (one-time per account, whichever hero; live key `gem_costs.stamina_refill_first_ever`, 0 = off). This is Wave 1's hook. Built 2026-12-31: the refill card names it and the usual price. It counts as the day's first refill, so the next one costs the second's price. "First" is read from the wallet ledger, which starts 2026-12-27. It stays at 15 when the dear prices (R8.2) are on.
 - Offline stamina regen bonus (M7 backlog): when the player has been offline 4+ hours, regen rate doubles to 1 per 4 minutes. Compensates for sleep without rewarding active grinders.
+
+### R8.2 — What speeds the game up is dear
+
+**Art, 2026-12-31:** "everything that speeds up the game and the levelling must be insanely expensive." The prices, kept in `backend/scripts/dear-speedups-on.sql` and **not on yet**:
+
+| What | Now | Dear |
+|---|---|---|
+| Stamina refill, 1st to 4th of the day | 50 / 80 / 140 / 240 gems | 200 / 400 / 800 / 1,600 |
+| Waking a cleared dungeon (R6.6) | 40 gems | 150 |
+| Stamina potion, small / medium / large | 100 / 250 / 2,000 gold (4,000 again) | 1,500 / 3,000 / 8,000 |
+| Stamina potions drunk a day (`stamina_potion_dr.daily_cap`) | 2 | 1 |
+
+Why the potions move with the gems: two large ones a day (6,000 gold) gave three bars a day, and a level 50 in about 11 days without a gem (arena only, 75% wins, `xpToNextLevel` against `levelScaledReward`). Four refills a day without potions take about 7 days: some 3,500 gems now, some 20,500 dear.
+
+**On only when players have the app that asks first.** The app before it named the day's first price and the server took the second, third or fourth one's. Now `GET /stamina/refill` gives the price, the card shows it, and the POST carries `expected_cost`: another price takes nothing (409 `PRICE_CHANGED`). An app that sends none pays the day's first price every time, the one it shows.
 
 ### R8.1 — Health between fights
 
@@ -500,7 +529,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 | Level | Quest | Counted when | Reward |
 |---|---|---|---|
-| 1 | Warrior's Gear | a non-weapon item is equipped | 200 gold |
+| 1 | Suit Up | a non-weapon item is equipped | 200 gold |
 | 1 | Battle Hardened | an arena win, bot or player, ×3 | 300 gold + 1 medium HP potion |
 | 3 | Into the Depths | a boss win | 200 gold |
 | 5 | Gold Vein | a dig is started | 250 gold |
@@ -508,7 +537,7 @@ A 5-piece set bonus must always feel **decision-worthy**, i.e. better than equip
 
 Until this date only the first two existed for players: nothing created the later rows, and the second one was not counted in dice combat. "Gold Vein" and "Path of Glory" were designed with an instant mine and a battle-pass level as rewards; the claim never could grant either, so they pay gold until it can. "Brotherhood" (join a guild, level 15) stays off: there is no guild to join. A quest is shown only if the server counts it and the claim can pay it.
 
-**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Warrior's Gear and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
+**Gate of Trials (2026-12-27):** the three seals pay nothing of their own. The gate used to promise 150 gold, 25 XP and 3 gems that nothing granted (QA 2026-12-27). It now shows what the server pays for the same deed: Suit Up and Into the Depths, read from the quests themselves (`FTUEObjective.questId`), and no number for the first fight, which pays as any arena fight does.
 
 ### R15.1. The gift for binding a guest's hero, and the wall (Art, 2026-12-27)
 
@@ -621,7 +650,26 @@ Art, 2026-12-27: "Grotmund gives a healing elixir once a day." Two gifts, each o
 - **Grotmund's vial:** one Small Health Potion (`health_potion_small`, 150 gold in the shop) into the stock of the hero who asks.
 - **The Thief's find**, one of three, equally likely: 150 gold to the account (wallet reason `tavern_find`), one Small Health Potion, or one Small Stamina Potion.
 
-Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. The tavern sells nothing, and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+Worth about 150 + 117 gold a day at shop prices, of which 50 a day comes as gold on average: under 2% of an Active player's day. The account's mark of the day is the guard (R6.7); what was given, and to whom, is a `minigame_sessions` row with the id `tavern_<gift>:<user>:<day>`. Beyond the gifts the tavern sells only Grotmund's drinks (R22.1), and the bone lock in Mort's box pays nothing (it is a tale kept on the device).
+
+**The glove** (Art, 2026-12-30: "let him give me my glove back, as if we caught him"): the Thief in the city, caught, gives the hero's glove back once per **account** (`ACCOUNT_ONCE.thiefGlove`), from level 4, when the tavern opens. It is a pair of Iron Gauntlets (uncommon, level 3, 250 gold in the shop); a full bag turns it into a shard. The talk then leads to the room above the tavern.
+
+### R22.1. Grotmund's drinks
+
+Art, 2026-12-30: the barkeep sells swill, clean water and the blood of the Remembering. A drink works in the hero's **next fight with a dungeon boss or a beast of the world**, one fight, and never in the Arena (R17). Gold only. Prices follow the hero's level (`levelScaledReward(PVP_WIN_BASE)` × wins, `tavern-drinks.ts`):
+
+| Drink | Arena wins | What it does |
+|---|---|---|
+| Blue beer, first mug | 2 | he starts with 3 Focus |
+| second mug | +3 | with 4 |
+| third mug, Flooded | +5 | with 5; for the first 3 rounds his blood throws the attack die: always the head, and he cannot touch it. The foe's blows are 10 % harder for the whole fight |
+| Clean water | 10, once a day per account | the foe does not smell him and misses the first round |
+| Blood of the Remembering | 8, once a day per account | only against a foe that has already killed this hero: the place it wounds first takes half damage from then on |
+
+- Mugs go in order, 1, 2, 3; nothing else mixes. The hero carries one drink, spent when the fight starts. Blood is not spent on a foe that never killed him.
+- Three mugs cost the ten wins of the Focus potion (R7.4) and are worth about the same.
+- **Measured** (12,000 fights a cell, 4 classes × 3 paths × 5 bosses, boss 3 levels above the hero, base 55 %): +3 / +7 / +12 points for the mugs, +13 water, +12 blood. At his own level, base 92 %: +1 to +5. `docs` of the run: project note `TAVERN_DRINKS_SIM_2026-12-30`.
+- Wallet reason `tavern_drink`; marks `ACCOUNT_DAY.tavernWater`, `tavernBlood`; the drink held is the row `tavern_drink:<hero>` in `minigame_sessions`.
 
 ### R23. What lies about beyond the wall
 
@@ -679,7 +727,8 @@ Quick reference for code reviewers:
 | R13 | `GEM_COSTS.GOLD_MINE_*` |
 | R20 | `world-deeds.ts` (`WORLD_DEEDS`, `DEED_XP_PART`, `DEED_MIN_SHARE`) |
 | R21 | `STASH_CHESTS`, `chestCost()` (`stash-chest.ts`) |
-| R22 | `TAVERN_VIAL`, `TAVERN_FINDS` (`tavern.ts`) |
+| R22 | `TAVERN_VIAL`, `TAVERN_FINDS`, `THIEF_GLOVE` (`tavern.ts`) |
+| R22.1 | `DRINK_WINS`, `DRINK_EFFECTS` (`tavern-drinks.ts`) |
 | R25 | `KNOT`, `purseGold()` (`face-door.ts`) |
 | R24 | `HAND_WINS`, `RAID_LEVEL` (`skargath/raid.ts`), `FINGER_CHANCE`, `FINGER_PITY` (`skargath/fingers.ts`) |
 | R14.1 | `RARITY_DISTRIBUTION` |

@@ -74,7 +74,7 @@ enum WorldMap {
         place("infernal_throne", "Infernal Throne", (718, 1888), (718, 1790, 205), "throne"),
     ]
 
-    static let dragon = place(dragonId, "The Dragon's Lair", (1232, 1900), (1232, 1800, 0), "dragon")
+    static let dragon = place(dragonId, tr("The Dragon's Lair", "Логово дракона"), (1232, 1900), (1232, 1800, 0), "dragon")
 
     /// Painted on the map whether or not the server has them open.
     static let landmarks: Set<String> = ["clockwork_citadel", "infernal_throne"]
@@ -93,46 +93,46 @@ enum WorldMap {
 
     /// What the land remembers. Two short sentences at most, like all lore here.
     static let lore: [String: String] = [
-        "training_camp": "The first Arena fighters built it. The Hex moved in after they left.",
-        "desecrated_catacombs": "Kings were buried here with their dice. The Hex woke them, and they want another throw.",
-        "volcanic_forge": "The five peoples hammered the first runes here. The fire has not gone out since.",
-        "fungal_grotto": "Something fell asleep under the swamp. What grows on it breathes in its place.",
-        "scorched_mines": "The miners dug for the god's bones and struck fire. The carts still run. Nobody pushes them.",
-        "frozen_abyss": "An army marched in to hide from the Hex. The ice kept every one of them.",
-        "realm_of_light": "The last temple where the dead god still shines. The light does not care who it burns.",
-        "shadow_realm": "The gate stood here before the city did. It opens from the other side.",
-        "clockwork_citadel": "It was built to outlast the Hex. The gears still turn. The builders are inside them.",
-        "abyssal_depths": "The sea took the temple in one night. Its bells still ring below.",
-        "infernal_throne": "Whoever sat here last ruled the dead. The seat is still warm.",
+        "training_camp": tr("Here they hit you so that you understand how it is done.", "Здесь тебя бьют, чтобы ты понял, как это делается."),
+        "desecrated_catacombs": tr("A whole people lies here whose death was taken. It is damp and very crowded.", "Здесь лежит целый народ, у которого отняли смерть. Сыро и очень тесно."),
+        "volcanic_forge": tr("The first bones were cut here, from the forearm of the Remembering. The fire has not gone out since.", "Здесь нарезали первые кости, из предплечья Помнящего. С тех пор огонь не гас."),
+        "fungal_grotto": tr("The torn-off hand lay here for a week, and it dripped. What grew from it breathes.", "Оторванная рука пролежала здесь неделю, и с неё капало. То, что из этого выросло, дышит."),
+        "scorched_mines": tr("The orcs dug for clean water and struck fire. The carts still run. Nobody pushes them.", "Орки копали чистую воду и докопались до огня. Вагонетки ходят до сих пор. Их никто не толкает."),
+        "frozen_abyss": tr("The king sent here those who refused to fight. The ice kept every one of them.", "Король ссылал сюда тех, кто отказался драться. Лёд сохранил всех до одного."),
+        "realm_of_light": tr("The temple of the Remembering. The priests are gone, the lamp still burns. It does not care whom.", "Храм Помнящего. Жрецов нет, лампа горит. Ей всё равно, кому."),
+        "shadow_realm": tr("His scream stopped here, because there is nothing further. It has learned to whisper.", "Здесь его крик остановился, потому что дальше ничего нет. Он научился шептать."),
+        "clockwork_citadel": tr("It was built to add up every blow of the Remembering. The gears still turn. Nobody asked them to.", "Её строили, чтобы сосчитать каждый удар Помнящего. Шестерни крутятся до сих пор. Их никто не просил."),
+        "abyssal_depths": tr("The sea here is one of the First. The Remembering did not finish her off.", "Здешнее море это одна из Первых. Помнящий её не добил."),
+        "infernal_throne": tr("Here sits the one who showed them where his joint was. The seat is still warm.", "Здесь сидит тот, кто показал им, где у него сустав. Сиденье ещё тёплое."),
     ]
 
     static let spots: [WorldSpot] = [
-        WorldSpot("Standing Stones", "stones", 525, 325, "Five stones, one for each people, and a sixth, fallen. He came here for the best."),
-        WorldSpot("The Giant's Sword", "sword", 918, 312, "Nobody has pulled it out. Nobody has found the hand it fell from."),
-        WorldSpot("The Fallen Colossus", "colossus", 742, 486, "It walked for nine days to reach the wall. It fell on the tenth."),
-        WorldSpot("Beast Bones", "bones", 1000, 662, "Hunters camp inside the ribs. Nothing that is still alive comes near them."),
-        WorldSpot("The Wreck", "chest", 522, 1246, "She carried dice to the far shore. The captain threw against the tide."),
-        WorldSpot("The Old Mill", "mill", 1452, 912, "It grinds bones now. The grain ran out long ago."),
-        WorldSpot("The Bridge Camp", "camp", 868, 1590, "The guards let you cross for one throw. Most people walk back."),
-        WorldSpot("The Watchtower", "tower", 1392, 1470, "One watchman, one bell, one way to look: at the cave."),
+        WorldSpot("Standing Stones", "stones", 525, 325, tr("Five stones, one for each people, and a sixth, fallen. He came here for the best.", "Пять камней, по одному на каждый народ, и шестой, упавший. Он приходил сюда за лучшими.")),
+        WorldSpot("The Giant's Sword", "sword", 918, 312, tr("Nobody has pulled it out. Nobody has found the hand it fell from.", "Его никто не вытащил. Руку, из которой он выпал, никто не нашёл.")),
+        WorldSpot("The Fallen Colossus", "colossus", 742, 486, tr("It walked for nine days to reach the wall. It fell on the tenth.", "Он шёл к стене девять дней. На десятый упал.")),
+        WorldSpot("Beast Bones", "bones", 1000, 662, tr("Hunters camp inside the ribs. Nothing that is still alive comes near them.", "В рёбрах стоят лагерем охотники. Всё, что ещё живо, обходит их стороной.")),
+        WorldSpot("The Wreck", "chest", 522, 1246, tr("She carried dice to the far shore. The captain threw against the tide.", "Она везла кости на дальний берег. Капитан бросил против прилива.")),
+        WorldSpot("The Old Mill", "mill", 1452, 912, tr("It grinds bones now. The grain ran out long ago.", "Теперь она мелет кости. Зерно давно кончилось.")),
+        WorldSpot("The Bridge Camp", "camp", 868, 1590, tr("The guards let you cross for one throw. Most people walk back.", "Стража пускает через мост за один бросок. Большинство идёт обратно.")),
+        WorldSpot("The Watchtower", "tower", 1392, 1470, tr("One watchman, one bell, one way to look: at the cave.", "Один дозорный, один колокол, смотреть в одну сторону: на пещеру.")),
         // By the lower pines: at 392 the whole-world view held it under Back
         // on every iPhone, and the land does not pull down past its edge.
-        WorldSpot("Pine Trail", "pines", 92, 570, "The trees were planted to hide the road. The road moved."),
-        WorldSpot("The Lost Cart", "cart", 1172, 880, "It comes back up full every morning. Nobody is left down there to load it."),
-        WorldSpot("Horned Skull", "skull", 905, 948, "Too small for a dragon. Too big for anything else."),
-        WorldSpot("The Lone Rock", "rock", 570, 1382, "Sailors swear it stood on the other bank last winter."),
-        WorldSpot("Buried Bell", "bell", 66, 1492, "It fell from the temple and still rings when the light goes out."),
-        WorldSpot("The Great Wheel", "wheel", 96, 1836, "It turns the wrong way when the Hex is strong."),
-        WorldSpot("Glacier Edge", "ice", 716, 640, "There are faces in the ice. Each spring there are more."),
-        WorldSpot("The Drowned Yard", "graves", 1372, 440, "The graves flooded first. The dead moved uphill."),
+        WorldSpot("Pine Trail", "pines", 92, 570, tr("The trees were planted to hide the road. The road moved.", "Деревья сажали, чтобы спрятать дорогу. Дорога ушла.")),
+        WorldSpot("The Lost Cart", "cart", 1172, 880, tr("It comes back up full every morning. Nobody is left down there to load it.", "Каждое утро она поднимается полной. Грузить её там внизу давно некому.")),
+        WorldSpot("Horned Skull", "skull", 905, 948, tr("Too small for a dragon. Too big for anything else.", "Для дракона мала. Для всех остальных велика.")),
+        WorldSpot("The Lone Rock", "rock", 570, 1382, tr("Sailors swear it stood on the other bank last winter.", "Моряки клянутся, что прошлой зимой она стояла на другом берегу.")),
+        WorldSpot("Buried Bell", "bell", 66, 1492, tr("It rings by itself in a storm. The name of whoever lied lights up on it.", "В бурю он звонит сам. И на нём загорается имя того, кто соврал.")),
+        WorldSpot("The Great Wheel", "wheel", 96, 1836, tr("It turns the wrong way while the dragon sleeps.", "Пока дракон спит, оно крутится не в ту сторону.")),
+        WorldSpot("Glacier Edge", "ice", 716, 640, tr("There are faces in the ice. Each spring there are more.", "Во льду лица. Каждую весну их больше.")),
+        WorldSpot("The Drowned Yard", "graves", 1372, 440, tr("The graves flooded first. The dead moved uphill.", "Первыми затопило могилы. Мёртвые перебрались повыше.")),
         // On the beach: out at sea the plate of the Infernal Throne lay over it.
-        WorldSpot("The Shallows", "shallows", 915, 1770, "You can walk out to the skull at low tide. Mind the tide."),
-        WorldSpot("Glow Pool", "pool", 398, 1034, "Drink, and you will see in the dark. You will not want to."),
-        WorldSpot("The Hanged Lantern", "lantern", 72, 846, "Whoever lit it never came back for it."),
-        WorldSpot("The Crossroads", "dice", 1062, 1128, "Debts are settled here. Look at the ground before you sit down."),
-        WorldSpot("Cracked Shore", "shore", 1172, 1420, "The land broke off here when he screamed."),
-        WorldSpot("The Old Gallery", "gallery", 1152, 778, "The first miners sealed it from the inside."),
-        WorldSpot("Root Burrow", "burrow", 292, 1112, "The roots grow toward footsteps."),
+        WorldSpot("The Shallows", "shallows", 915, 1770, tr("You can walk out to the skull at low tide. Mind the tide.", "В отлив до черепа можно дойти пешком. Следи за приливом.")),
+        WorldSpot("Glow Pool", "pool", 398, 1034, tr("Drink, and you will see in the dark. You will not want to.", "Выпей, и будешь видеть в темноте. Не захочешь.")),
+        WorldSpot("The Hanged Lantern", "lantern", 72, 846, tr("Whoever lit it never came back for it.", "Кто его зажёг, за ним так и не вернулся.")),
+        WorldSpot("The Crossroads", "dice", 1062, 1128, tr("Debts are settled here. Look at the ground before you sit down.", "Здесь закрывают долги. Посмотри под ноги, прежде чем сесть.")),
+        WorldSpot("Cracked Shore", "shore", 1172, 1420, tr("The land broke off here when he screamed.", "Здесь земля откололась, когда он закричал.")),
+        WorldSpot("The Old Gallery", "gallery", 1152, 778, tr("The first miners sealed it from the inside.", "Первые шахтёры запечатали её изнутри.")),
+        WorldSpot("Root Burrow", "burrow", 292, 1112, tr("The roots grow toward footsteps.", "Корни растут на звук шагов.")),
     ]
 
     private static func place(_ id: String, _ name: String, _ foot: (CGFloat, CGFloat),
@@ -160,7 +160,7 @@ enum WorldMap {
     /// Where each dungeon of the list stands. One the painting has no building
     /// for takes a free landmark instead of vanishing.
     static func places(for list: [DungeonInfo]) -> [String: WorldPlace] {
-        var spare = ["The Watchtower", "The Fallen Colossus", "Standing Stones", "The Lone Rock"]
+        var spare = [tr("The Watchtower", "Сторожевая башня"), tr("The Fallen Colossus", "Павший колосс"), "Standing Stones", tr("The Lone Rock", "Одинокая скала")]
             .compactMap { name in spots.first { $0.name == name } }
         var result: [String: WorldPlace] = [:]
         for dungeon in list {

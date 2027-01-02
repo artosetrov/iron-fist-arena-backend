@@ -110,8 +110,22 @@ struct TavernGiftState: Decodable {
         let nextAt: String
     }
 
+    /// The glove the Thief took off the hero's chest: once per account.
+    struct Glove: Decodable {
+        let ready: Bool
+    }
+
     var vial: Gift
     var find: Gift
+    /// nil from a server that knows nothing of it.
+    var glove: Glove?
+    /// Grotmund's drinks, when asked for a hero; nil from an older server.
+    var bar: TavernBarState?
+}
+
+/// What the caught Thief gave back (`POST /api/tavern/glove`).
+struct ThiefGloveAnswer: Decodable {
+    let glove: TributeGift
 }
 
 struct TavernGiftAnswer: Decodable {
@@ -127,14 +141,22 @@ private struct TavernGiftRequest: Encodable {
 
 @MainActor
 enum TavernGifts {
-    static func load() async -> TavernGiftState? {
-        try? await APIClient.shared.get(APIEndpoints.tavern)
+    /// `characterId`: whose drinks to show too.
+    static func load(characterId: String? = nil) async -> TavernGiftState? {
+        try? await APIClient.shared.get(APIEndpoints.tavern, params: characterId.map { ["character_id": $0] } ?? [:])
     }
 
     /// nil when the gift could not be taken (already taken today, no connection).
     static func take(_ gift: TavernTalk.Deed, characterId: String) async -> TavernGiftAnswer? {
         let path = gift == .vial ? APIEndpoints.tavernVial : APIEndpoints.tavernFind
         return try? await APIClient.shared.post(path, body: TavernGiftRequest(characterId: characterId))
+    }
+
+    /// The hero's glove out of the Thief's bag; nil when he gave nothing.
+    static func takeGlove(characterId: String) async -> TributeGift? {
+        let answer: ThiefGloveAnswer? = try? await APIClient.shared.post(
+            APIEndpoints.tavernGlove, body: TavernGiftRequest(characterId: characterId))
+        return answer?.glove
     }
 
     /// "5h 12m" / "5 ч 12 мин" until the next gift.
@@ -151,10 +173,18 @@ enum TavernGifts {
 
 /// A card over the tavern: nothing behind it can be touched while it is up, the cross is the
 /// way out (as an item's card, Art 2026-12-27).
-private struct TavernCard<Content: View>: View {
+struct TavernCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder let content: Content
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+    /// How tall its words are, and how much room the screen leaves them.
+    @State private var wanted: CGFloat = 0
+    @State private var room: CGFloat = 0
+
+    /// The room above and below for the title and the thumb.
+    private var air: CGFloat { LayoutConstants.spaceLG }
+    /// The panel's rim: what scrolls is cut before it, not on it.
+    private var rim: CGFloat { LayoutConstants.spaceSM }
 
     var body: some View {
         ZStack {
@@ -168,10 +198,14 @@ private struct TavernCard<Content: View>: View {
                     content
                 }
                 .padding(.horizontal, LayoutConstants.spaceLG)
-                .padding(.vertical, LayoutConstants.spaceLG)
+                .padding(.vertical, LayoutConstants.spaceMD)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { wanted = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // As tall as its words, but never taller than the screen: then it scrolls.
+            .frame(height: wanted > 0 && room > 0 ? min(wanted, room) : nil)
+            .padding(.vertical, rim)
             .background { ForgedPanel() }
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) {
@@ -184,9 +218,10 @@ private struct TavernCard<Content: View>: View {
                 .accessibilityLabel(language("Close", "Закрыть"))
             }
             .padding(.horizontal, LayoutConstants.screenPadding)
-            .padding(.vertical, 90)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, air)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 - (air + rim) * 2 }
         .transition(.opacity)
     }
 }

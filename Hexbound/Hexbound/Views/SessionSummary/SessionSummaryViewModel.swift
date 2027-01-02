@@ -19,12 +19,12 @@ struct SessionSummaryData: Codable {
 
     /// Headline for the session, from the score alone.
     var verdict: String {
-        if matchesPlayed == 0 { return "NO BATTLES YET" }
-        if losses == 0 { return "UNDEFEATED" }
-        if wins == 0 { return "BLOODIED" }
-        if wins > losses { return "VICTORIOUS" }
-        if wins == losses { return "EVEN BLADES" }
-        return "HARD-FOUGHT"
+        if matchesPlayed == 0 { return tr("NO BATTLES YET", "БОЁВ ЕЩЁ НЕ БЫЛО") }
+        if losses == 0 { return tr("UNDEFEATED", "БЕЗ ПОРАЖЕНИЙ") }
+        if wins == 0 { return tr("BLOODIED", "В КРОВИ") }
+        if wins > losses { return tr("VICTORIOUS", "С ПОБЕДОЙ") }
+        if wins == losses { return tr("EVEN BLADES", "ПОРОВНУ") }
+        return tr("HARD-FOUGHT", "ТЯЖЁЛЫЙ ДЕНЬ")
     }
 }
 
@@ -94,7 +94,7 @@ final class SessionSummaryViewModel {
             summary = response.session
         } catch {
             errorMessage = (error as? APIError)?.userMessage
-                ?? "Couldn't load your session. Check your connection and try again."
+                ?? tr("Couldn't load your session. Check your connection and try again.", "Сессия не загрузилась. Проверь связь и попробуй ещё раз.")
         }
         isLoading = false
     }

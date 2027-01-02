@@ -48,7 +48,7 @@ struct IncomingChallenge: Codable, Identifiable {
     var timeRemaining: String {
         guard let date = challengeDateFormatter.date(from: expiresAt) else { return "—" }
         let remaining = date.timeIntervalSinceNow
-        if remaining <= 0 { return "Expired" }
+        if remaining <= 0 { return tr("Expired", "Истекло") }
         let hours = Int(remaining) / 3600
         let minutes = (Int(remaining) % 3600) / 60
         if hours > 0 { return "\(hours)h" }
@@ -81,7 +81,7 @@ struct OutgoingChallenge: Codable, Identifiable {
         guard let expires = expiresAt,
               let date = challengeDateFormatter.date(from: expires) else { return "—" }
         let remaining = date.timeIntervalSinceNow
-        if remaining <= 0 { return "Expired" }
+        if remaining <= 0 { return tr("Expired", "Истекло") }
         let hours = Int(remaining) / 3600
         let minutes = (Int(remaining) % 3600) / 60
         if hours > 0 { return "\(hours)h" }
@@ -123,6 +123,9 @@ struct SentChallengeInfo: Codable {
     let status: String
     let message: String?
     let expiresAt: String
+    /// The one called is in the game right now: the call rings on his screen.
+    /// Nil from an older server.
+    let defenderOnline: Bool?
     // No CodingKeys — all keys are camelCase from backend.
 }
 

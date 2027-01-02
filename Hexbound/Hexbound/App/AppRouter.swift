@@ -66,7 +66,10 @@ enum AppRoute: Hashable, Codable {
         /// HP a fight starts with when it isn't full (The Descent): the bars
         /// are right before the server answers.
         attackerHp: Int? = nil,
-        defenderHp: Int? = nil
+        defenderHp: Int? = nil,
+        /// A live duel this screen did not open itself: a table that keeps my
+        /// chair, or a challenge I sent and wait on (`LiveDuelModels.swift`).
+        live: LiveDuelEntry? = nil
     )
 
     // Arena
@@ -241,7 +244,7 @@ struct MainRouterView: View {
         case .combat: CombatDetailView()
         case .combatResult: CombatResultDetailView()
         case .loot: LootDetailView()
-        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let friendCode, let deedSessionId, let rematchOf, let rival, let attackerHp, let defenderHp):
+        case .interactiveBattle(let characterId, let opponentId, let attackerMaxHp, let defenderMaxHp, let opponentType, let dungeonRunId, let revengeId, let challengeId, let friendCode, let deedSessionId, let rematchOf, let rival, let attackerHp, let defenderHp, let live):
             InteractiveBattleRouteView(
                 characterId: characterId,
                 opponentId: opponentId,
@@ -256,7 +259,8 @@ struct MainRouterView: View {
                 rematchOf: rematchOf,
                 rival: rival,
                 attackerHp: attackerHp,
-                defenderHp: defenderHp
+                defenderHp: defenderHp,
+                live: live
             )
         
         // Arena
@@ -382,11 +386,11 @@ struct UnavailableRouteView: View {
                     .foregroundStyle(DarkFantasyTheme.gold)
                     .modifier(BounceEffectModifier())
                 
-                Text("Unavailable")
+                Text(tr("Unavailable", "Недоступно"))
                     .font(DarkFantasyTheme.title)
                     .foregroundStyle(DarkFantasyTheme.gold)
 
-                Text("This screen isn't available right now.")
+                Text(tr("This screen isn't available right now.", "Этот экран сейчас недоступен."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)

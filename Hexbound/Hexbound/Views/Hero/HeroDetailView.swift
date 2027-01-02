@@ -10,10 +10,10 @@ enum HeroTab: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .equipment: "Hero"
-        case .stats: "Status"
-        case .talents: "Talents"
-        case .dice: "Dice"
+        case .equipment: tr("Hero", "Герой")
+        case .stats: tr("Status", "Статус")
+        case .talents: tr("Talents", "Таланты")
+        case .dice: tr("Dice", "Кости")
         }
     }
 }
@@ -24,9 +24,9 @@ enum HeroShelf: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .bag: "Bag"
-        case .chest: "Chest"
-        case .sets: "Sets"
+        case .bag: tr("Bag", "Сумка")
+        case .chest: tr("Chest", "Сундук")
+        case .sets: tr("Sets", "Сеты")
         }
     }
 }
@@ -64,6 +64,8 @@ struct HeroDetailView: View {
     @State var chestVM: StashViewModel?
     @State var openSet: BroodSet?
     @State var showsHunts = false
+    /// Talents were just learnt: a rune among them starts its lesson.
+    @State var hasForged = false
 
     /// He came to place his points: no advice about the bag over them.
     private var isSpending: Bool {
@@ -82,6 +84,7 @@ struct HeroDetailView: View {
     /// An item card or the shop of chests is up: no advice over it.
     var isCovered: Bool {
         inventoryVM?.showItemDetail == true || inventoryVM?.chestErrand != nil
+            || inventoryVM?.noRoomItem != nil
             || chestVM?.showItemDetail == true || chestVM?.isShopOpen == true
     }
 
@@ -114,6 +117,7 @@ struct HeroDetailView: View {
                         onClose: {
                             vm.showItemDetail = false
                             vm.upgradeOutcome = nil
+                            GuideManager.shared.leaveUpgradeLesson()
                         },
                         // BUG-63: pass player level + class so the sheet can
                         // paint the required-level / class-restriction red and
@@ -129,7 +133,11 @@ struct HeroDetailView: View {
                         heroHealth: (current: char.currentHp, max: char.maxHp),
                         upgradeOutcome: vm.upgradeOutcome,
                         isUpgrading: vm.isUpgrading,
-                        onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil }
+                        onUpgradeOutcomeSeen: { vm.upgradeOutcome = nil },
+                        onMoveUpgrade: {
+                            guard let worn = vm.equippedItemInSlot(for: item) else { return }
+                            let _ = Task { await vm.moveUpgrade(from: worn, to: item) }
+                        }
                     )
                     .transition(.opacity)
                 }
@@ -139,6 +147,11 @@ struct HeroDetailView: View {
                         onBought: { if let item = errand.item { Task { await vm.depositToStash(item) } } },
                         onClose: { vm.chestErrand = nil }
                     )
+                }
+                // The bag as a grid: a thing that found no cells asks what to do with it.
+                if let vm = inventoryVM, let stuck = vm.noRoomItem, !vm.showItemDetail, vm.chestErrand == nil {
+                    BagNoRoomWindow(vm: vm, item: stuck)
+                        .transition(.opacity)
                 }
                 if selectedTab == .dice, let diceVM {
                     RunePickerHost(vm: diceVM) { selectedTab = .talents }
@@ -164,23 +177,23 @@ struct HeroDetailView: View {
         .fullScreenCover(item: $openSet) { SetPageView(set: $0).environment(appState) }
         .fullScreenCover(isPresented: $showsHunts) { SetHuntsView() }
         .forgedDialog(
-            "Save Your Stat Points?",
+            tr("Save Your Stat Points?", "Сохранить очки характеристик?"),
             isPresented: $showUnsavedPoints,
             medal: .scroll,
             message: {
                 let n = characterVM?.pointsSpent ?? 0
-                return "You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool."
+                return tr("You placed \(n) point\(n == 1 ? "" : "s") but didn't save. If you discard, they go back to your pool.", "Вложено очков: \(n), но не сохранено. Если сбросить, они вернутся в запас.")
             }(),
             actions: [
-                ForgedDialogAction(title: "Save") {
+                ForgedDialogAction(title: tr("Save", "Сохранить")) {
                     characterVM?.saveStats()
                     finishUnsavedExit()
                 },
-                ForgedDialogAction(title: "Discard", role: .destructive) {
+                ForgedDialogAction(title: tr("Discard", "Сбросить"), role: .destructive) {
                     characterVM?.resetChanges()
                     finishUnsavedExit()
                 },
-                .cancel("Keep Editing") {
+                .cancel(tr("Keep Editing", "Править дальше")) {
                     pendingTab = nil
                     pendingLeave = false
                 },
@@ -201,6 +214,7 @@ struct HeroDetailView: View {
         }
         .onDisappear {
             AmbientManager.shared.setZone(.hub)
+            GuideManager.shared.leaveRuneLesson()
         }
         .task(id: inventoryVM != nil) {
             guard let vm = inventoryVM else { return }
@@ -225,9 +239,14 @@ struct HeroDetailView: View {
             // A potion drunk from the widget leaves the bag too.
             if let bag = appState.cachedInventory { inventoryVM?.items = bag }
         }
-        .onChange(of: selectedTab) { _, _ in pickedSlot = nil }
+        .onChange(of: selectedTab) { _, tab in
+            pickedSlot = nil
+            if tab != .dice { GuideManager.shared.leftDiceTab() }
+        }
+        .task(id: diceVM?.data) { await offerRuneLesson() }
+        .task(id: inventoryVM?.items.count) { await offerAnvilLesson() }
         .onChange(of: appState.currentCharacter?.currentHp) { _, _ in updateHeroHint() }
-        .contextualHint(isCovered || isPhotographed || isSpending ? nil : heroHint, onCTA: {
+        .contextualHint(isCovered || isPhotographed || isSpending || GuideManager.shared.isRunning ? nil : heroHint, onCTA: {
             // Route CTA based on hint type
             if let hint = heroHint {
                 switch hint.id {
@@ -242,6 +261,44 @@ struct HeroDetailView: View {
         })
     }
 
+    // MARK: - The first rune
+
+    /// The lesson of the first rune, right after it is learnt; one he walked out of
+    /// comes back when he opens his dice or talents again.
+    private func offerRuneLesson() async {
+        guard let dice = diceVM?.data, let hero = appState.currentCharacter?.id else { return }
+        if hasForged {
+            hasForged = false
+            GuideManager.shared.runeLearnt(heroId: hero, dice: dice)
+            // "Talents Forged" names the rune first.
+            try? await Task.sleep(for: .seconds(1.4))
+            guard !Task.isCancelled else { return }
+        }
+        GuideManager.shared.offerRuneLesson(heroId: hero, dice: dice)
+    }
+
+    // MARK: - The first upgrade
+
+    /// The smith's lesson on the weapon the hero wears: a heavy purse, or a lost
+    /// fight, and steel nobody has worked on. It opens the weapon's own card.
+    private func offerAnvilLesson() async {
+        guard selectedTab == .equipment, let vm = inventoryVM, !vm.showItemDetail,
+              let hero = appState.currentCharacter else { return }
+        // The screen settles first: the card would open over its own arrival.
+        try? await Task.sleep(for: .seconds(0.6))
+        guard !Task.isCancelled, !isCovered, !vm.showItemDetail else { return }
+        let worn = vm.items.filter { $0.isEquipped == true }
+        let weapon = worn.first { $0.equippedSlot == "weapon" }
+        guard GuideManager.shared.offerUpgradeLesson(
+            heroId: hero.id, weapon: weapon,
+            anyUpgraded: worn.contains { ($0.upgradeLevel ?? 0) > 0 },
+            gold: hero.gold, level: hero.level
+        ), let weapon else { return }
+        vm.upgradeOutcome = nil
+        vm.selectedItem = weapon
+        vm.showItemDetail = true
+    }
+
     // MARK: - Contextual Hint
 
     func updateHeroHint() {
@@ -249,9 +306,10 @@ struct HeroDetailView: View {
         let items = inventoryVM?.items ?? []
         let equippedCount = items.filter { $0.isEquipped == true }.count
         let potionCount = items.filter { $0.consumableType?.contains("health_potion") == true }.count
+        // A fight takes 1–3 points, so "any wear" cried ruin after two fights.
         let hasDamagedGear = items.contains { item in
             guard let dur = item.durability, let maxDur = item.maxDurability else { return false }
-            return dur < maxDur && (item.isEquipped ?? false)
+            return dur * 2 < maxDur && (item.isEquipped ?? false)
         }
         let quests = appState.cachedTypedQuests ?? cache.cachedDailyQuests()?.quests ?? []
         let inventoryCount = items.count
@@ -292,7 +350,7 @@ struct HeroDetailView: View {
         let previousGold = appState.currentCharacter?.gold ?? 0
         appState.currentCharacter?.gold = max(0, previousGold - totalCost)
         if !appState.currencyFlights.repair(bills) {
-            appState.showToast("All gear repaired!", type: .reward)
+            appState.showToast(tr("All gear repaired!", "Все вещи починены!"), type: .reward)
         }
 
         // Fire repair calls in background; the server's balance is set once, after
@@ -435,7 +493,8 @@ struct HeroDetailView: View {
                     }
                 }
             ),
-            badges: badges
+            badges: badges,
+            guideTab: (HeroTab.dice.rawValue, GuideAnchorID.heroDiceTab)
         )
     }
 
@@ -567,8 +626,17 @@ struct HeroDetailView: View {
                     .padding(.top, LayoutConstants.spaceMD)
                     .padding(.bottom, LayoutConstants.spaceLG)
                 }
+                // A finger holds a thing of the bag's grid: the screen stays put under it.
+                .scrollDisabled(inventoryVM?.isBagLifting == true)
                 .animation(.none, value: selectedTab)
                 .transition(.identity)
+                // The lesson's die may lie under the fold.
+                .onChange(of: GuideManager.shared.current?.id) { _, step in
+                    guard step == GuideScript.runeFace, let die = GuideManager.shared.runeTarget?.kind else { return }
+                    withAnimation(.easeInOut(duration: MotionConstants.normal)) {
+                        proxy.scrollTo(DiceTabView.panelID(die), anchor: die == .attack ? nil : .top)
+                    }
+                }
                 // On a small phone the bag starts under the lower edge: a slot was
                 // picked and nothing seemed to happen (QA 2026-12-28). No anchor:
                 // it moves only as far as the bag needs, the hero stays in view.
@@ -592,7 +660,10 @@ struct HeroDetailView: View {
                 vm: vm,
                 diceRunes: diceVM?.data?.runes ?? [],
                 onOpenDice: { selectedTab = .dice },
-                onForged: { Task { await diceVM?.load() } }
+                onForged: {
+                    hasForged = true
+                    Task { await diceVM?.load() }
+                }
             )
             .task(id: char.id) {
                 // The tree shows where each learned rune sits on the dice.

@@ -31,10 +31,42 @@ Settings (`GameLanguage`). After any change to the city's lines run `python3 scr
 every line without its Russian or without a recording. These were made with `elevenlabs_v4`, stability 0.35, one take
 per speaker and language, cut at the pauses.
 
+The tutorial, the hints, the shop tips and the keepers' remarks in their own shops do the same since 2026-12-29: the
+Russian is in `TutorialTalk` (`Tutorial/TutorialRussian.swift`), the shop tips carry both languages themselves
+(`MerchantTip`), and `build_catalog.py` lists both. Buttons are named as they stand on the screen, in English. Lines with
+a number in them are written in both languages where they are made (guide verdicts, mine, guild, gem shop). Fortuna and
+Finch in their old games still speak English only. These takes are `text2speech_v2`, variant `elevenlabs`, one take per line.
+
 The tavern (`TavernTalk`, `TavernSceneLife`, `TavernLore`) speaks the same way, and the same check reads it. Its Russian
 stands beside the English in `t("…", "…")`. People say their first line themselves, in the first person (Art, 2026-12-28). The narrator says the first line about every thing,
-the hero's trophies and the first line of a page of the Book. Left without a voice on purpose: what people mutter to
-themselves, the Book's paragraphs after the first line, the receipt, a line with a number in it.
+the hero's trophies and the first line of a page of the Book. **What people mutter to themselves has a voice too** (Art,
+2026-12-30: "voice the talk in the tavern"), and so has Grotmund at his counter (`TavernBar.swift`). Left without one on
+purpose: the Book's paragraphs after the first line, the receipt, a line with a number in it.
+
+## What heroes shout
+A duel has voices of its own since 2026-12-30: ten throats, a man and a woman of each race, 28 to 31 lines each, in both
+languages. The words are in `HeroShouts.swift`; everything about the recordings is one script, `hero_shouts.py`: it writes the
+requests, cuts the takes at their words, measures them, gives a race its throat and lists the files in
+`hero_shouts_manifest.json`, beside the NPCs' manifest. The key is the voice's name before the English line ("orcf In half! And
+in half again!"). Run without arguments it names every line that has no recording, is too long, or shows in Russian who is a
+man and who a woman, and every recording nobody says; CI runs it so.
+
+**The first set was thrown away** (Art, the same day: "boring, too positive, too soft"). It was as loud as this one and every
+word was clear, and it sounded glad. So the hate is measured now: a model of emotion says how pleasant a voice is, 0…1
+(`moods`). The old set had 0.37 on the average. What brought it down, one thing after another:
+- the direction names a feeling and a throat, not a trade: "furious, hoarse, spitting the words";
+- the words in CAPITALS, a turn of `dialogue` for each line, stability 0 (0.3 smooths the rage away);
+- every line said two ways, a weak one up to four, and the least pleasant one kept whose words a speech model understands;
+- the throats: everybody overdriven, with a growl under the voice. A woman keeps her pitch and has less of the growl: lowered
+  like the men she was heard as one of them. The she-demon is the exception, she has somebody else's voice under her own.
+Seed Audio refused such words as violent; `elevenlabs_v4` says them.
+
+This set: 146 lines, 584 recordings (12 MB), -16 LUFS, peaks under -1 dBFS, 1.3 to 3.8 seconds; 405 credits. 32 of them are
+the very recordings of the trial Art said yes to. The other 552 have 0.17 on the average (Russian 0.18, English 0.15), and the
+speech model gets back 85 % of the letters and more of all but two: «Рёбра в труху!» of both orcs. A line whose words
+themselves are glad ("Scream louder! I like it!") stays near 0.4 however it is said: the model hears words too. Where the
+throat drowns the words, half of it is used (`throat`, `much`): six recordings. The gender model hears a woman in about nine
+of ten lines of the women; in two of three Russian lines of the orc woman it hears a man, and in the she-demon nearly always.
 
 ## Cast (Higgsfield preset voices)
 **Check who is speaking.** Names mislead: before giving anybody a new voice, listen to it or run a gender model over a
@@ -53,7 +85,7 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | healer | Healer | Imogen |
 | medic | Field Medic | Tamsin |
 | smith | Blacksmith | Reid |
-| dungeon | Gretta, the gate guard | Opal in the tavern (2026-12-28, picked by Claude: old, low, even; the gender model hears a woman). Her six old hints from when she was the Dungeon Guide are still Grady, Art's pick of 2026-12-21 |
+| dungeon | Gretta, the gate guard | Opal in the tavern (2026-12-28, picked by Claude: old, low, even; the gender model hears a woman). Since 2026-12-29 the old Dungeon Guide hints are hers too |
 | mine | Mine Foreman | Barrett |
 | herald | Herald | Harrison |
 | chronicler | Chronicler | Fraser |
@@ -67,7 +99,18 @@ Each speaker also has a face: `Assets.xcassets/NPC/npc-<speaker>` (waist-up, 256
 | cultist | the Night Feeder | Cillian, two semitones down |
 | butcher | the Butcher | Bob, five semitones down (Onyx is a woman: Art heard it, 2026-12-26) |
 | thief | the Thief | Benji (Remy is a woman too) |
-| rat | the Rat | Pixie, two and a half semitones up |
+| rat | the Rat | nobody: it squeaks (Art, 2026-12-30). Its lines are the takes of `scripts/sfx/rat_squeak.py` |
+| skeleton | Leaky, on the tavern's balcony | Emmett, with an echo of an empty chest |
+| orc | Sleepless, beside him | Ken, three semitones down |
+| wolf | Mangy, beside them | Jake, four semitones down |
+| smoker | the Smoker by the far room, who does not drink | Alexey |
+
+The four on the balcony have no portraits: they speak only in the bubble over the hall (`NPCRemark`), never in a talk.
+
+The heroes' shouts (2026-12-30, picked by Claude on measurements: the sex a listener hears after the throat, how much hate
+there is in the voice, how clear the Russian is; Ginger, Onyx and Raina sound like men when they shout, Roxie could not be made
+to hate): human Callan and Marisol, orc Orion and Zelda, skeleton Arthur and Mabel, demon Alexey and Sloane, beastfolk Bram and
+Skye.
 
 Taken as well, by those who so far speak only in the Book (`scripts/lore_voice/cast.json`): King Rothgar = Sterling.
 The keepers of the trials (2026-12-26, the same way): Bragg = Brooks, Verath = Julian, Pyrox = Marcus, Mycora = Soraya,

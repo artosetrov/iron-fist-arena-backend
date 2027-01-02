@@ -1,6 +1,6 @@
 # Hexbound — Root Project Rules
 
-**The game is called Skargath (Art, 2026-12-28; until then Hexbound). The city in it is Dregmar.** What a player reads or hears says so. Kept on purpose, never "fix" them: the bundle id and product ids `com.hexbound.*`, the scheme `hexbound://`, hexboundapp.com and its addresses, config keys, Xcode project and type names, and *hexbound* in the Book ("bound by his blood").
+**The game is called Skargath (Art, 2026-12-28; until then Hexbound). The city in it is Dregmar.** What a player reads or hears says so. Kept on purpose, never "fix" them: the bundle id and product ids `com.hexbound.*`, the scheme `hexbound://`, hexboundapp.com for the API, the admin, the Book's files and duel links (pages for people are on www.skargath.com), config keys, Xcode project and type names, and *hexbound* in the Book ("bound by his blood").
 
 This file is the cross-domain bootstrap for the monorepo.
 
@@ -31,6 +31,7 @@ Use this file for repo-wide invariants only. Domain-specific detail belongs in t
 - API reference: `docs/03_backend_and_api/API_REFERENCE.md`
 - Schema reference: `docs/04_database/SCHEMA_REFERENCE.md`
 - Balance constants: `docs/06_game_systems/BALANCE_CONSTANTS.md`
+- The bag as a grid (flag `bag_grid`): `docs/02_product_and_features/BAG_GRID.md`
 - Design system: `docs/07_ui_ux/DESIGN_SYSTEM.md`
 - Screen inventory: `docs/07_ui_ux/SCREEN_INVENTORY.md`
 - Deploy/runbooks: `docs/10_operations/`
@@ -66,11 +67,15 @@ Repo-wide summary:
 - Confirm token names in source before use; do not guess
 - **New or changed interface keeps the spacing rule** (Art, 2026-12-28; prototypes too): words stand at least 12 pt inside a small forged panel, 16 inside a big one, two-line buttons are `PlateTwoLines`, a one-line text shrinks before it is cut. Table: `Hexbound/CLAUDE.md` → *Spacing in new interface*; gate: `scripts/check_plate_lettering.py`
 
+## Two Languages
+
+The game is whole in English and in Russian (Art, 2026-12-31). A word a player reads is written twice where it stands, `tr("Shop", "Лавка")`; a name that is also a key (boss, place, thing) stays English in the data and is shown through `.tr` (`WorldRussian`). Rules: `Hexbound/CLAUDE.md` → *Two languages*.
+
 ## Art Assets (AI-generated)
 
 Canonical rules: `docs/08_prompts/ART_STYLE_GUIDE.md` (Visual DNA + *Generation Rules*). Repo-wide invariants:
 
-- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`) and the victory emblem's `victory-banner` carry their word — see ART_STYLE_GUIDE §1.
+- **AI paints, code rules.** Never bake into a PNG: glow, cast shadows, **text**, particles, motion blur. Those are SwiftUI/VFX code. Approved exceptions: the Descent's painted stamps (`rush2-stamp-slain`, `rush2-stamp-guardian-slain`, `rush2-stamp-depth-cleared`), the victory emblem's `victory-banner` and the defeat emblem's `defeat-banner` carry their word — see ART_STYLE_GUIDE §1.
 - The style bible (prompt template + the fixed light sentence) goes on every generation call **verbatim**; an approved asset of the same class rides along as the golden anchor.
 - Generate at ≥ 3× display size in points, fill `@1x/@2x/@3x`; no 1x-only imagesets.
 - Key out a magenta background, not white. Approve only in the assembled screen at display size (`canvas` agent, Step 6).
@@ -146,20 +151,15 @@ Canonical runbooks:
 
 ## Validation Before Ship
 
-Minimum repo-wide sanity checks:
+Every check the repo has, in one run (`--list` names them and what each guards):
 
 ```bash
-python3 scripts/check_schema_drift.py
-python3 scripts/check_a11y.py          # icon-only buttons must carry a VoiceOver label
-python3 scripts/check_building_unlocks.py  # hub unlock levels: iOS table == backend table
-python3 scripts/check_plate_lettering.py   # words fit the fixed-height plates they stand on (real font metrics)
-python3 scripts/check_audio_levels.py  # take spread, true peak, level drift (needs ffmpeg)
+python3 scripts/check_everything.py              # the repo's own checks
+python3 scripts/check_everything.py --group all  # also the server, the admin panel and, on a Mac, the app in Debug and Release
 git diff --check
-grep -rn '^<<<<<<<\\|^=======$\\|^>>>>>>>' . --include='*.swift' --include='*.ts' --include='*.prisma' | grep -v node_modules
-python3 scripts/check_painted_icons.py  # no system symbols on a player's screen: every icon has its art
-python3 scripts/check_fanfare.py       # the victory trumpets only where something was won
-python3 scripts/check_admin_guards.py  # every admin page, route and action asks who is calling
 ```
+
+The same list on clean machines, plus a whole fight on a real database and the app compiled **Release**, is the **Everything** workflow (`.github/workflows/everything.yml`): by hand, or on a push to `checks/…`. `ci.yml` builds Debug only, so run Everything before a build goes to TestFlight. A new check goes into `CHECKS` in `scripts/check_everything.py`, once.
 
 Then run the appropriate domain builds/tests for the surfaces you touched.
 

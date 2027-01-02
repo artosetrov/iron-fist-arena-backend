@@ -236,8 +236,8 @@ struct ReferralSectionView: View {
 
     private func buildReferralRewardConfig(bonusGold: Int) -> ClaimRewardConfig {
         ClaimRewardConfig(
-            title: "Claimed!",
-            subtitle: "Referral bonus",
+            title: tr("Claimed!", "Забрано!"),
+            subtitle: tr("Referral bonus", "Бонус за приглашение"),
             goldReward: bonusGold,
             gemsReward: 0,
             xpReward: 0,
@@ -246,7 +246,7 @@ struct ReferralSectionView: View {
     }
 
     private func shareReferralCode(_ code: String) {
-        let message = "Join me in Skargath! Use my invite code \(code) for bonus gold. Download: https://hexboundapp.com"
+        let message = tr("Join me in Skargath! Use my invite code \(code) for bonus gold. Download: https://www.skargath.com", "Заходи ко мне в Skargath! Введи мой код \(code) и получи золото сверху. Скачать: https://www.skargath.com")
         let activityVC = UIActivityViewController(
             activityItems: [message],
             applicationActivities: nil

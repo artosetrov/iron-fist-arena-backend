@@ -25,15 +25,15 @@ enum SetRank: String, Decodable, CaseIterable {
 
     var title: String {
         switch self {
-        case .rot: "Rot"
-        case .frost: "Frost"
-        case .eclipse: "Eclipse"
-        case .skargath: "The Last Set"
+        case .rot: tr("Rot", "Гниль")
+        case .frost: tr("Frost", "Стужа")
+        case .eclipse: tr("Eclipse", "Затмение")
+        case .skargath: tr("The Last Set", "Последний сет")
         }
     }
 
     /// "Rot set", after the thing's kind.
-    var setWord: String { self == .skargath ? "Skargath" : "\(title) set" }
+    var setWord: String { self == .skargath ? tr("Skargath", "Скаргат") : tr("\(title) set", "Сет «\(title)»") }
 
     var sign: String {
         switch self {
@@ -149,29 +149,29 @@ struct SetProgress: Equatable {
     }
 
     var count: String {
-        if isFull { return hasWeapon ? "All 6" : "Complete" }
-        if armour == 0, hasWeapon { return "Weapon only" }
-        return "\(armour) of 5" + (hasWeapon ? " + weapon" : "")
+        if isFull { return hasWeapon ? tr("All 6", "Все 6") : tr("Complete", "Собран") }
+        if armour == 0, hasWeapon { return tr("Weapon only", "Только оружие") }
+        return tr("\(armour) of 5", "\(armour) из 5") + (hasWeapon ? tr(" + weapon", " + оружие") : "")
     }
 
     /// What a step gives, in a few words.
     static func gift(_ step: Int, _ set: BroodSet) -> String {
         switch step {
-        case 1: "you hit \(set.strike)% harder"
-        case 2: "you take \(set.guardPercent)% less damage"
-        case 3: "the set's full power"
-        default: "the set's power grows"
+        case 1: tr("you hit \(set.strike)% harder", "бьёшь на \(set.strike)% сильнее")
+        case 2: tr("you take \(set.guardPercent)% less damage", "получаешь на \(set.guardPercent)% меньше урона")
+        case 3: tr("the set's full power", "полная сила сета")
+        default: tr("the set's power grows", "сила сета растёт")
         }
     }
 
     /// "1 more: you hit 3% harder".
     func next(_ set: BroodSet) -> String {
         switch step {
-        case 0: "\(2 - total) more: \(Self.gift(1, set))"
-        case 1: "\(4 - total) more: \(Self.gift(2, set))"
-        case 2: "\(5 - armour) more: \(Self.gift(3, set))"
-        case 3: "Its own weapon makes it stronger"
-        default: "The set at its full strength"
+        case 0: tr("\(2 - total) more: \(Self.gift(1, set))", "ещё \(2 - total): \(Self.gift(1, set))")
+        case 1: tr("\(4 - total) more: \(Self.gift(2, set))", "ещё \(4 - total): \(Self.gift(2, set))")
+        case 2: tr("\(5 - armour) more: \(Self.gift(3, set))", "ещё \(5 - armour): \(Self.gift(3, set))")
+        case 3: tr("Its own weapon makes it stronger", "Своё оружие делает сет сильнее")
+        default: tr("The set at its full strength", "Сет в полной силе")
         }
     }
 }

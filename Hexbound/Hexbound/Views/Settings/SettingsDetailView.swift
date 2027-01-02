@@ -10,15 +10,21 @@ struct SettingsDetailView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var vm = SettingsViewModel()
-    @State private var page = SettingsPage.tab(.profile)
+    @State private var page: SettingsPage
     @State private var question: SettingsQuestion.Kind?
     #if DEBUG
     /// The Developer page: every strike of a storm shows him (`Omen`), until the app is closed.
     @State private var showsOmenAlways = Omen.test != nil
+    /// The same page: the next launch fights by itself and weighs the fights (`BattleBenchView`).
+    @State private var benchIsAsked = BattleBenchView.wish > 0
     #endif
 
     /// Where the iron plate begins on the 402-point board.
     private static let plateTop: CGFloat = 309
+
+    init(opening page: SettingsPage = .tab(.profile)) {
+        _page = State(initialValue: page)
+    }
 
     private var hero: Character? { appState.currentCharacter ?? appState.userCharacters.first }
 
@@ -84,7 +90,7 @@ struct SettingsDetailView: View {
                 .shadow(color: DarkFantasyTheme.loreNight, radius: 0, y: 2)
                 .shadow(color: DarkFantasyTheme.loreNight, radius: 8)
                 .accessibilityAddTraits(.isHeader)
-            HubLogoButton(action: page.isInner ? { page = .tab(page.root) } : nil)
+            HubLogoButton(action: page.isInner ? { page = page.parent } : nil)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, LayoutConstants.spaceSM)
         }
@@ -92,7 +98,7 @@ struct SettingsDetailView: View {
     }
 
     private var namePlate: some View {
-        Text(hero?.characterName ?? "Skargath")
+        Text(hero?.characterName ?? tr("Skargath", "Скаргат"))
             .font(DarkFantasyTheme.section)
             .foregroundStyle(DarkFantasyTheme.machineInk)
             .lineLimit(1)
@@ -121,7 +127,7 @@ struct SettingsDetailView: View {
             ScrollView {
                 VStack(spacing: LayoutConstants.spaceSM) {
                     if page.isInner {
-                        SettingsInnerHeading(title: page.title(language)) { page = .tab(page.root) }
+                        SettingsInnerHeading(title: page.title(language)) { page = page.parent }
                     }
                     content
                 }
@@ -167,7 +173,9 @@ struct SettingsDetailView: View {
         case .friends:
             ReferralSectionView()
         case .help:
-            SettingsHelpPage()
+            SettingsHelpPage(open: { page = $0 })
+        case .support:
+            SupportLetterForm { page = page.parent }
         case .developer:
             SettingsLinkRow(icon: "icon-design-system", title: language("Screen catalog", "Каталог экранов"),
                             note: language("All screens, Living dungeons switch", "Все экраны и Living dungeons")) {
@@ -179,6 +187,13 @@ struct SettingsDetailView: View {
                              isOn: Binding(get: { showsOmenAlways }, set: {
                                  showsOmenAlways = $0
                                  Omen.test = $0 ? .every : nil
+                             }))
+            SettingsLeverRow(icon: "icon-fights", title: language("Battle bench at the next launch", "Замер боя при запуске"),
+                             note: language("Close the game and open it again: ten fights by themselves, then the numbers",
+                                            "Закрой игру и открой снова: десять боёв сами, потом цифры"),
+                             isOn: Binding(get: { benchIsAsked }, set: {
+                                 benchIsAsked = $0
+                                 BattleBenchView.wish = $0 ? 10 : 0
                              }))
             #endif
         }

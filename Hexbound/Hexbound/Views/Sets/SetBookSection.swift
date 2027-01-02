@@ -21,7 +21,7 @@ struct SetBookSection: View {
                     Button { onOpen(set) } label: { SetShelf(set: set, owned: appState.ownedPieces(of: set)) }
                         .buttonStyle(.scalePress)
                 }
-                Button("Who Holds the Sets", action: onHunts)
+                Button(tr("Who Holds the Sets", "У кого сеты"), action: onHunts)
                     .buttonStyle(.secondary)
             }
         }
@@ -50,7 +50,7 @@ private struct SetShelf: View {
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(set.unlocked || !isShut ? have.count : "Opens at Level \(set.level)")
+                Text(set.unlocked || !isShut ? have.count : tr("Opens at Level \(set.level)", "Откроется на уровне \(set.level)"))
                     .font(DarkFantasyTheme.itemCardDelta)
                     .foregroundStyle(have.isFull ? DarkFantasyTheme.textSuccess
                                      : set.unlocked ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textDanger)
@@ -90,8 +90,8 @@ private struct SetShelf: View {
     }
 
     private func line(_ have: SetProgress) -> String {
-        if set.beasts.isEmpty && have.total == 0 { return "Nobody has cut it yet" }
-        if have.isFull && !have.hasWeapon { return "Its weapon is still out there" }
+        if set.beasts.isEmpty && have.total == 0 { return tr("Nobody has cut it yet", "Его ещё никто не срезал") }
+        if have.isFull && !have.hasWeapon { return tr("Its weapon is still out there", "Его оружие всё ещё где-то там") }
         return have.next(set)
     }
 }
@@ -107,7 +107,7 @@ struct SetHuntsView: View {
             VStack(spacing: LayoutConstants.spaceSM) {
                 HStack {
                     Color.clear.frame(width: LayoutConstants.itemCardSeal, height: 1)
-                    Text("Who Holds the Sets")
+                    Text(tr("Who Holds the Sets", "У кого сеты"))
                         .font(DarkFantasyTheme.title)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
@@ -115,7 +115,7 @@ struct SetHuntsView: View {
                         .frame(maxWidth: .infinity)
                     ItemCardClose { dismiss() }
                 }
-                Text("The first win of the day over each beast can drop a piece. The ones you miss come first.")
+                Text(tr("The first win of the day over each beast can drop a piece. The ones you miss come first.", "Первая победа дня над каждой тварью может дать часть сета. Те, которых у тебя нет, падают первыми."))
                     .font(DarkFantasyTheme.itemCardLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -192,7 +192,7 @@ struct SetBagStrip: View {
                 .buttonStyle(.scalePress)
                 .accessibilityLabel("Set \(best.set.name), \(best.have.count)")
                 if !best.ready.isEmpty {
-                    Button("Wear All") { Task { await vm.wearAll(best.ready, of: best.set.name) } }
+                    Button(tr("Wear All", "Надеть всё")) { Task { await vm.wearAll(best.ready, of: best.set.name) } }
                         .buttonStyle(.compactPrimary)
                 }
             }

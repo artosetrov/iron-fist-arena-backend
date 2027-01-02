@@ -68,6 +68,7 @@ async function main() {
   await itemBalance.getUpgradeProtectionCost()
   await itemBalance.getUpgradeDowngradeThreshold()
   await itemBalance.getUpgradeStatBonus()
+  await itemBalance.getUpgradeMoveShare()
   await itemBalance.getClassDamageFormula('warrior')
   await itemBalance.getDropTuningConfig()
   await itemBalance.calculateDerivedStatsFromConfig({

@@ -20,7 +20,7 @@ struct TalentBuildSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TalentSheetHeader(title: "Your Build", subtitle: headline, onClose: onClose)
+            TalentSheetHeader(title: tr("Your Build", "Твой билд"), subtitle: headline, onClose: onClose)
             ViewThatFits(in: .vertical) {
                 content
                 TalentPanelScroll { content }
@@ -32,7 +32,7 @@ struct TalentBuildSheet: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            sectionTitle("PATHS")
+            sectionTitle(tr("PATHS", "ПУТИ"))
             ForEach(layout.lanes) { lane in laneRow(lane) }
             statSections
             runeSection
@@ -47,7 +47,7 @@ struct TalentBuildSheet: View {
     private var headline: String {
         let spent = vm.spentPoints
         let earned = spent + vm.passivePointsAvailable
-        return "\(spent) of \(earned) points spent · \(vm.passivePointsAvailable) left"
+        return tr("\(spent) of \(earned) points spent · \(vm.passivePointsAvailable) left", "Потрачено \(spent) из \(earned) · осталось \(vm.passivePointsAvailable)")
     }
 
     private func sectionTitle(_ text: String) -> some View {
@@ -83,7 +83,7 @@ struct TalentBuildSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             ForgedProgressBar(fraction: fraction, height: 20, tint: lane.style.color)
-            Text("\(spent) / \(total) SP")
+            Text(tr("\(spent) / \(total) SP", "\(spent) / \(total) оч."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.talentMuted)
                 .monospacedDigit()
@@ -97,11 +97,11 @@ struct TalentBuildSheet: View {
 
     private var statSections: some View {
         let totals = vm.totals(ranks: vm.committedRanks)
-        let groups = ["DEFENSE", "OFFENSE", "SUSTAIN", "NO EFFECT IN DICE FIGHTS", "OTHER"]
+        let groups = [tr("DEFENSE", "ЗАЩИТА"), tr("OFFENSE", "АТАКА"), tr("SUSTAIN", "ЖИВУЧЕСТЬ"), tr("NO EFFECT IN DICE FIGHTS", "В БОЮ НА КОСТЯХ НЕ РАБОТАЕТ"), tr("OTHER", "ПРОЧЕЕ")]
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
             if totals.isEmpty {
-                sectionTitle("WHAT IT GIVES")
-                Text("Nothing learned yet. Tap a glowing node on the tree.")
+                sectionTitle(tr("WHAT IT GIVES", "ЧТО ДАЁТ"))
+                Text(tr("Nothing learned yet. Tap a glowing node on the tree.", "Пока ничего не выучено. Нажми на светящийся узел дерева."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.talentMuted)
             }
@@ -142,7 +142,7 @@ struct TalentBuildSheet: View {
     private var runeSection: some View {
         let runes = runeNodes
         if !runes.isEmpty {
-            sectionTitle("RUNES")
+            sectionTitle(tr("RUNES", "РУНЫ"))
             ForEach(runes) { node in
                 if let rune = node.rune {
                     let placed = diceRunes.first(where: { $0.nodeKey == node.nodeKey })?.socketed
@@ -157,16 +157,16 @@ struct TalentBuildSheet: View {
                                 .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(rune.name)
+                            Text(rune.name.tr)
                                 .font(DarkFantasyTheme.itemCardValue)
                                 .foregroundStyle(DarkFantasyTheme.talentLabelLit)
-                            Text(rune.die == "grd" ? "Guard Die" : "Attack Die")
+                            Text(rune.die == "grd" ? tr("Guard Die", "Кость защиты") : tr("Attack Die", "Кость атаки"))
                                 .font(DarkFantasyTheme.body)
                                 .foregroundStyle(DarkFantasyTheme.talentHint)
                         }
                         Spacer()
                         ForgedTag(
-                            text: placed.map { "\(DiceZone.of(face: $0.face).label.capitalized) Face" } ?? "Not Socketed",
+                            text: placed.map { tr("\(DiceZone.of(face: $0.face).label.capitalized) Face", "Грань: \(DiceZone.of(face: $0.face).label.capitalized)") } ?? tr("Not Socketed", "Не вставлена"),
                             ink: placed == nil ? DarkFantasyTheme.talentStaged : DarkFantasyTheme.talentGood
                         )
                     }
@@ -180,18 +180,18 @@ struct TalentBuildSheet: View {
     // MARK: Reset
 
     private var resetNote: String {
-        if vm.respecIsFree { return "Free now · after that, free once a week" }
+        if vm.respecIsFree { return tr("Free now · after that, free once a week", "Сейчас бесплатно · потом бесплатно раз в неделю") }
         if let next = vm.nextFreeRespecAt, next > Date() {
             let days = max(1, Int(ceil(next.timeIntervalSinceNow / 86_400)))
-            return "Free again in \(days) \(days == 1 ? "day" : "days") · now \(vm.respecGemCost) gems"
+            return tr("Free again in \(days) \(days == 1 ? "day" : "days") · now \(vm.respecGemCost) gems", "Бесплатно через \(days) \(ruPlural(days, "день", "дня", "дней")) · сейчас \(vm.respecGemCost) камней")
         }
-        return "Free once a week · then \(vm.respecGemCost) gems"
+        return tr("Free once a week · then \(vm.respecGemCost) gems", "Бесплатно раз в неделю · потом \(vm.respecGemCost) камней")
     }
 
     private var resetBlock: some View {
         HStack(spacing: LayoutConstants.spaceMS) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Reset Talents")
+                Text(tr("Reset Talents", "Сбросить таланты"))
                     .font(DarkFantasyTheme.cardTitle)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.talentBad)
@@ -203,7 +203,7 @@ struct TalentBuildSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button(vm.respecIsFree ? "Free Reset" : "Reset · \(vm.respecGemCost) Gems") {
+            Button(vm.respecIsFree ? tr("Free Reset", "Бесплатный сброс") : tr("Reset · \(vm.respecGemCost) Gems", "Сброс · \(vm.respecGemCost) камней")) {
                 vm.requestRespec()
             }
             .buttonStyle(.dangerCompact)
@@ -225,12 +225,12 @@ struct TalentHelpSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TalentSheetHeader(title: "How Talents Work", subtitle: "+1 skill point every level", onClose: onClose)
+            TalentSheetHeader(title: tr("How Talents Work", "Как работают таланты"), subtitle: tr("+1 skill point every level", "+1 очко талантов за каждый уровень"), onClose: onClose)
             ViewThatFits(in: .vertical) {
                 content
                 TalentPanelScroll { content }
             }
-            Button("Got It", action: onClose)
+            Button(tr("Got It", "Понятно"), action: onClose)
                 .buttonStyle(.primary)
                 .padding(.horizontal, TalentPanelMetrics.inset)
                 .padding(.top, LayoutConstants.spaceSM)
@@ -241,29 +241,29 @@ struct TalentHelpSheet: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            step(1, "Tap a glowing node to read what it gives.")
-            step(2, "Learn stages it. Nothing is spent yet, so try ideas freely.")
-            step(3, "Apply at the bottom forges everything at once.")
+            step(1, tr("Tap a glowing node to read what it gives.", "Нажми на светящийся узел и прочитай, что он даёт."))
+            step(2, tr("Learn stages it. Nothing is spent yet, so try ideas freely.", "Кнопка «Выучить» кладёт его в набросок. Ничего ещё не потрачено, пробуй смело."))
+            step(3, tr("Apply at the bottom forges everything at once.", "Кнопка «Применить» внизу куёт всё разом."))
 
-            title("NODES")
+            title(tr("NODES", "УЗЛЫ"))
             HStack(alignment: .top, spacing: LayoutConstants.spaceXS) {
-                kindCell(.stat, "STAT", "3 ranks")
-                kindCell(.talent, "TALENT", "3 ranks")
-                kindCell(.rune, "RUNE", "for a die")
-                kindCell(.keystone, "KEYSTONE", "bonus + rune")
-                kindCell(.ultimate, "ULTIMATE", "big + rune")
+                kindCell(.stat, tr("STAT", "СТАТ"), tr("3 ranks", "3 ранга"))
+                kindCell(.talent, tr("TALENT", "ТАЛАНТ"), tr("3 ranks", "3 ранга"))
+                kindCell(.rune, tr("RUNE", "РУНА"), tr("for a die", "для кости"))
+                kindCell(.keystone, tr("KEYSTONE", "КЛЮЧЕВОЙ"), tr("bonus + rune", "бонус + руна"))
+                kindCell(.ultimate, tr("ULTIMATE", "УЛЬТА"), tr("big + rune", "сильный + руна"))
             }
 
-            title("STATES")
+            title(tr("STATES", "СОСТОЯНИЯ"))
             HStack(alignment: .top, spacing: LayoutConstants.spaceXS) {
-                stateCell("Locked", lit: false, staged: false, locked: true, ring: nil)
-                stateCell("Can learn", lit: false, staged: false, locked: false, ring: DarkFantasyTheme.talentVein)
-                stateCell("Staged", lit: true, staged: true, locked: false, ring: DarkFantasyTheme.talentStaged)
-                stateCell("Learned", lit: true, staged: false, locked: false, ring: nil)
+                stateCell(tr("Locked", "Закрыто"), lit: false, staged: false, locked: true, ring: nil)
+                stateCell(tr("Can learn", "Можно выучить"), lit: false, staged: false, locked: false, ring: DarkFantasyTheme.talentVein)
+                stateCell(tr("Staged", "В наброске"), lit: true, staged: true, locked: false, ring: DarkFantasyTheme.talentStaged)
+                stateCell(tr("Learned", "Выучен"), lit: true, staged: false, locked: false, ring: nil)
             }
 
-            title("PATHS")
-            Text("Every banner is a way to fight. Talents run down under their banner; a keystone crowns a path and opens an ultimate. Runes go on your dice in the Dice tab.")
+            title(tr("PATHS", "ПУТИ"))
+            Text(tr("Every banner is a way to fight. Talents run down under their banner; a keystone crowns a path and opens an ultimate. Runes go on your dice in the Dice tab.", "Каждое знамя это способ драться. Таланты идут вниз под своим знаменем; ключевой венчает путь и открывает ульту. Руны ставят в кости на вкладке «Кости»."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.talentMuted)
                 .fixedSize(horizontal: false, vertical: true)

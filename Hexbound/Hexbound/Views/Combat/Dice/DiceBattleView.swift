@@ -39,6 +39,8 @@ struct DiceBattleView: View {
     /// tapped and nothing moved (tech audit 2026-12-22). Now the curtain answers
     /// the tap, and the table is built behind it.
     @State private var tableMounted: Bool
+    /// Makes the end of the fight ready while there is time for it.
+    @State private var forge = DuelFinaleForge()
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, onFinished: ((DiceBattleViewModel.Phase) -> Void)? = nil) {
@@ -82,7 +84,40 @@ struct DiceBattleView: View {
         )
     }
 
+    private func finaleCard(of side: DuelSide) -> DuelFinaleCard? {
+        guard let loser = side == .player ? vm.attackerProfile : vm.defenderProfile else { return nil }
+        let isBoss = side == .enemy && vm.opponentType.isBoss && boss != nil
+        return DuelFinaleCard(loser: loser, side: side, boss: isBoss ? boss : nil, dungeonId: isBoss ? bossDungeonId : nil)
+    }
+
+    /// Behind the shut curtain: what the end needs whoever falls (`DuelFinaleForge`), one thing at a time.
+    /// The curtain waits for it: parted, it would show every one of these stops.
+    private func readyEnd(on screen: CGSize) async {
+        guard vm.match != nil, screen.width > 0 else { return }
+        for side in [DuelSide.enemy, .player] {
+            await PerfTrace.waitForCalmMainThread(maxWait: 0.1)
+            guard !Task.isCancelled, vm.finale == nil else { return }
+            if let card = finaleCard(of: side) { forge.image(of: card, on: screen, cache: cache) }
+        }
+        await PerfTrace.waitForCalmMainThread(maxWait: 0.1)
+        guard !Task.isCancelled else { return }
+        forge.prepareScene(on: screen)
+        await DiceMaterials.ready()
+        forge.isReady = true
+        await DuelBlastFire.warmUp()
+    }
+
+    private func cutCard(on screen: CGSize) {
+        guard let side = vm.falling, let card = finaleCard(of: side) else { return }
+        let winner = side == .player ? vm.defenderProfile : vm.attackerProfile
+        forge.pieces(of: card, at: DuelFinaleOverlay.cardCenter(on: screen), on: screen,
+                     element: DuelElement(winner: winner?.characterClass), cache: cache)
+    }
+
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("fight")
+        #endif
         // No VICTORY/DEFEAT card inside the fight: the result screen comes
         // right after and says it again — "first I lost, then a modal says I
         // lost" (Art, 2026-12-16).
@@ -105,6 +140,9 @@ struct DiceBattleView: View {
                             bossHeader(boss, stageHeight: stageHeight)
                         } else {
                             duelHeader(compact: compact)
+                                .overlay(alignment: .bottomLeading) { laneCry(.player) }
+                                .overlay(alignment: .bottomTrailing) { laneCry(.enemy) }
+                                .zIndex(1)
                         }
                         if vm.choosing {
                             // The same choice as over the 3D table, in the lanes' place.
@@ -120,6 +158,7 @@ struct DiceBattleView: View {
                             )
                             if boss != nil {
                                 playerStrip
+                                    .overlay(alignment: .topLeading) { laneCry(.player) }
                             }
                             hintLine
                         }
@@ -127,15 +166,18 @@ struct DiceBattleView: View {
                     }
                     .padding(.horizontal, LayoutConstants.screenPadding)
                     .padding(.vertical, LayoutConstants.spaceSM)
+                    .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
                 }
 
                 // Only while the first answer is overdue: the fight opens on the
                 // VS slam and dice the player can already pick up.
-                if vm.showsConnecting {
-                    ConnectingPillStrip(label: "Connecting · rolling the dice")
-                        .padding(.top, LayoutConstants.spaceMD)
-                        .transition(.opacity)
-                        .allowsHitTesting(false)
+                DuelPart {
+                    if vm.showsConnecting {
+                        ConnectingPillStrip(label: tr("Connecting · rolling the dice", "Соединяемся · кости катятся"))
+                            .padding(.top, LayoutConstants.spaceMD)
+                            .transition(.opacity)
+                            .allowsHitTesting(false)
+                    }
                 }
 
                 // The opening on stage (Art, 2026-12-20): the curtain with both
@@ -148,7 +190,9 @@ struct DiceBattleView: View {
                             enemy: vm.defenderProfile,
                             race: vm.curtainRace,
                             isShut: vm.shutCurtain != nil,
-                            stageReady: { vm.table?.isStaged == true },
+                            stageReady: { vm.table?.isStaged == true && (forge.isReady || vm.match == nil || vm.lairDuel) },
+                            holds: { vm.curtainHolds },
+                            arrived: { vm.defenderProfile },
                             portraitFrame: { vm.portraitFrames[$0] },
                             onLand: { vm.portraitsLanded = true },
                             onDone: { vm.curtainOpened() }
@@ -161,19 +205,61 @@ struct DiceBattleView: View {
                     }
                 }
 
-                // The rotten greens fly over the cards; a tomato stays until the next throw.
-                if let stands = vm.stands, !stands.shots.isEmpty {
-                    DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
-                        .ignoresSafeArea()
-                        .opacity(vm.choosing ? 0 : 1)
-                        .zIndex(13)
+                // A live duel waits for the rival in the hall, over the shut curtain: the
+                // cellar, He Who Remembers behind its wall, Ready from both (`LiveDuelHall`).
+                // When the hall goes the curtain is there, and parts.
+                if vm.showsHall {
+                    LiveDuelHall(vm: vm)
+                        .transition(.opacity)
+                        .zIndex(16)
                 }
 
-                if let impact = vm.impact, !vm.lairDuel {
-                    DuelImpactLayer(impact: impact)
-                        .id(impact.id)
-                        .zIndex(12)
+                if vm.prefers3DTable, !vm.lairDuel {
+                    GeometryReader { screen in
+                        DuelPart {
+                            Color.clear
+                                .task(id: vm.match != nil) { await readyEnd(on: screen.size) }
+                                .task(id: vm.falling) { cutCard(on: screen.size) }
+                        }
+                    }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
+
+                // The rotten greens fly over the cards; a tomato stays until the next throw.
+                DuelPart {
+                    if let stands = vm.stands, !stands.shots.isEmpty {
+                        DuelStandsShots(stands: stands, frame: { vm.portraitFrames[$0] })
+                            .ignoresSafeArea()
+                            .modifier(HiddenByChoice(vm: vm))
+                    }
+                }
+                .zIndex(13)
+
+                DuelPart {
+                    if let bolt = vm.strikeBolt, !vm.lairDuel {
+                        StrikeBoltLayer(bolt: bolt)
+                            .id(bolt.id)
+                    }
+                }
+                .zIndex(11)
+
+                DuelPart {
+                    let striking = vm.runeMoments.last { $0.isInAir }
+                    if striking != nil || vm.runeSwarm != nil {
+                        RuneFlightLayer(strike: striking, swarm: vm.runeSwarm, width: vm.portraitFrames[.enemy]?.width ?? 0)
+                    }
+                }
+                .zIndex(11)
+
+                DuelPart {
+                    if let impact = vm.impact, !vm.lairDuel {
+                        DuelImpactLayer(impact: impact)
+                            .id(impact.id)
+                    }
+                }
+                .zIndex(12)
 
                 // A lair bleeds by itself.
                 if !vm.lairDuel {
@@ -190,9 +276,10 @@ struct DiceBattleView: View {
                         .allowsHitTesting(false)
                 }
 
-                // The end on stage: the loser's card shatters, the banner drops,
-                // then the result screen (Art, 2026-12-20). A boss goes the same
-                // way, in his pit. A win ends under the emblem (Art, 2026-12-26).
+                // The end on stage: the loser's card shatters, then the result
+                // screen (Art, 2026-12-20). A boss goes the same way, in his pit.
+                // A win ends under the emblem (Art, 2026-12-26), a loss under its
+                // own and in the coffin (Art, 2026-12-31).
                 if let finale = vm.finale, !vm.lairDuel {
                     DuelFinaleOverlay(
                         finale: finale,
@@ -203,7 +290,9 @@ struct DiceBattleView: View {
                         dice: vm.diceLook(.pa),
                         boss: bossFinale(finale),
                         stands: vm.stands,
-                        carriesRival: !vm.fightsMonster
+                        carriesRival: !vm.fightsMonster,
+                        lastWords: finale.lastWords,
+                        forge: forge
                     )
                     .transition(.opacity)
                     .zIndex(25)
@@ -223,7 +312,8 @@ struct DiceBattleView: View {
 
                 if confirmLeave {
                     DuelLeaveConfirm(
-                        isUnrated: vm.friendCode != nil || vm.deedSessionId != nil,
+                        isUnrated: vm.isUnrated,
+                        leavesShadow: vm.sitsAtFarSeat,
                         onLeave: { confirmLeave = false; vm.forfeit() },
                         onStay: { confirmLeave = false }
                     )
@@ -231,11 +321,12 @@ struct DiceBattleView: View {
                     .zIndex(30)
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: vm.choosing)
             // The whole screen kicks with a blow that goes through.
-            .modifier(DuelScreenShake(impact: vm.impact))
+            .modifier(DuelScreenShake(vm: vm))
             .animation(.easeOut(duration: MotionConstants.fast), value: confirmLeave)
-            .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking }
+            .animation(.easeOut(duration: MotionConstants.normal), value: vm.showsHall)
+            // In a live duel somebody is waiting, and the server's clock runs on.
+            .onChange(of: confirmLeave) { _, asking in vm.clockPaused = asking && !vm.isLive }
         }
         .overlayPreferenceValue(FighterAnchorKey.self) { entries in
             GeometryReader { proxy in
@@ -245,10 +336,16 @@ struct DiceBattleView: View {
             }
             .allowsHitTesting(false)
         }
-        .forgedDialog("Focus Potion", isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
-            ForgedDialogAction(title: "Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold") { vm.drinkPotion() },
-            .cancel("Not Now"),
+        .forgedDialog(tr("Focus Potion", "Зелье фокуса"), isPresented: $vm.confirmsPotion, message: vm.potionMessage, actions: [
+            ForgedDialogAction(title: tr("Drink for \((vm.focusPotion?.price ?? 0).formatted()) Gold", "Выпить за \((vm.focusPotion?.price ?? 0).formatted()) золота")) { vm.drinkPotion() },
+            .cancel(tr("Not Now", "Не сейчас")),
         ])
+        .forgedDialog(tr("Skip the Fight", "Пропустить бой"), isPresented: $vm.confirmsSkip, message: vm.skipMessage, actions:
+            (vm.canPaySkip ? [ForgedDialogAction(title: tr("Skip for \(vm.skipPrice ?? 0) Gems", "Пропустить, камней: \(vm.skipPrice ?? 0)")) { vm.skipFight() }] : [])
+            + [.cancel(tr("Fight On", "Драться дальше"))]
+        )
+        // The round's clock waits while he decides whether to pay.
+        .onChange(of: vm.confirmsSkip) { _, asking in vm.clockPaused = asking }
         .onAppear {
             // The fight has its own music, not the hub's (Art, 2026-12-21):
             // only the old auto-fight screen ever set it. Back to where we
@@ -268,11 +365,17 @@ struct DiceBattleView: View {
         }
         .onDisappear {
             AmbientManager.shared.setZone(zoneBeforeFight ?? .hub)
+            RuneSpiritArt.release(by: vm)
+            DuelArt.release(by: vm)
         }
-        .onChange(of: phaseKey(vm.phase)) { _, _ in
-            switch vm.phase {
-            case .finished, .unavailable, .error: onFinished?(vm.phase)
-            default: break
+        .background {
+            DuelPart {
+                Color.clear.onChange(of: phaseKey(vm.phase)) { _, _ in
+                    switch vm.phase {
+                    case .finished, .unavailable, .error: onFinished?(vm.phase)
+                    default: break
+                    }
+                }
             }
         }
     }
@@ -329,6 +432,10 @@ struct DiceBattleView: View {
     private static let ribbonHeight: CGFloat = 30
     /// How far the painted frame hangs under a portrait's tile.
     private static let frameOverhang: CGFloat = 14
+    /// A shout's bubble starts this far before the column, by the portrait's frame, and its tail
+    /// this far from the bubble's end next to the portrait: the middle of two rows.
+    private static let cryReach: CGFloat = 4
+    private static let cryTail: CGFloat = 14
     /// AUTO / FIGHT run the width of the screen under your portrait (Art, 2026-12-19).
     /// The painted frame hangs ~13 pt under the tile: this keeps your portrait's
     /// nameplate clear of the buttons (Art, 2026-12-20: "it sticks to the buttons").
@@ -384,15 +491,17 @@ struct DiceBattleView: View {
         // top of the background").
         Color.clear
             .overlay(alignment: .topLeading) {
-                DuelHallsView(
-                    halls: halls,
-                    standIns: standInHalls,
-                    layout: hallLayout(screen, safe: safe, columnX: Self.duelEdge + edge + Self.sideGap),
-                    seam: (insets.top + screen.height - insets.bottom) / 2,
-                    winner: vm.finale.map { $0.loser == .player ? .enemy : .player },
-                    foeHit: vm.enemyFlash,
-                    mineHit: vm.playerFlash
-                )
+                DuelPart {
+                    DuelHallsView(
+                        halls: halls,
+                        standIns: standInHalls,
+                        layout: hallLayout(screen, safe: safe, columnX: Self.duelEdge + edge + Self.sideGap),
+                        seam: (insets.top + screen.height - insets.bottom) / 2,
+                        winner: vm.finale.map { $0.loser == .player ? .enemy : .player },
+                        foeHit: vm.enemyFlash,
+                        mineHit: vm.playerFlash
+                    )
+                }
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
@@ -401,7 +510,7 @@ struct DiceBattleView: View {
             DiceTable3DView(vm: vm, hideEndCard: true, frameInsets: insets, fullBleed: true, nests: duelNests)
                 // The board goes with the last blow: the winner's hall is what is left.
                 .opacity(vm.finale == nil ? 1 : 0)
-                .animation(.easeInOut(duration: 0.6).delay(0.3), value: vm.finale == nil)
+                .animation(.easeInOut(duration: MotionConstants.duelTableFade).delay(MotionConstants.duelTableStays), value: vm.finale == nil)
                 .ignoresSafeArea()
         }
 
@@ -414,7 +523,7 @@ struct DiceBattleView: View {
                   Self.columnHeight(boss != nil ? .boss : .foe) + LayoutConstants.spaceSM,
                   // The round's ribbon stays in sight, but not at the window's cost on the smallest phone.
                   geo.size.height < 700 ? 0 : Self.theirColumnHeight(boss: boss != nil) + LayoutConstants.spaceSM)
-        if vm.choosing {
+        DuelWindow(vm: vm) {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, DarkFantasyTheme.bgAbyss.opacity(0.94)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 24)
@@ -424,35 +533,33 @@ struct DiceBattleView: View {
             .contentShape(Rectangle())
             .onTapGesture {}
             .ignoresSafeArea()
-            .transition(.opacity)
             .accessibilityHidden(true)
         }
 
         VStack(spacing: 0) {
             enemyRow(edge: edge, barWidth: barWidth)
+                .overlay(alignment: .topLeading) { DuelPart { cry(.enemy, edge: edge, column: column, zone: lowerZone) } }
                 .padding(.top, LayoutConstants.spaceSM)
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
             Spacer(minLength: 0)
             playerRow(edge: edge, zone: lowerZone, barWidth: barWidth)
+                .overlay(alignment: .topLeading) { DuelPart { cry(.player, edge: edge, column: column, zone: lowerZone) } }
                 .padding(.leading, Self.duelEdge)
                 .padding(.trailing, LayoutConstants.spaceMS)
                 // Laid out all the same: the dice need to know where to fly.
-                .opacity(vm.choosing ? 0 : 1)
-                .accessibilityHidden(vm.choosing)
-            duelControls
+                .modifier(HiddenByChoice(vm: vm))
+            DuelPart { duelControls }
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.top, Self.controlsGap)
                 .padding(.bottom, LayoutConstants.spaceSM)
         }
 
-        if vm.choosing {
+        DuelWindow(vm: vm) {
             DiceChoiceModal(vm: vm)
                 .padding(.top, choiceTop)
                 .padding(.horizontal, LayoutConstants.spaceMS)
                 .padding(.bottom, LayoutConstants.buttonHeightLG + 2 * LayoutConstants.spaceSM)
-                // Stays put while it fades in: the dice fly to where it is.
-                .transition(.opacity)
         }
     }
 
@@ -493,13 +600,15 @@ struct DiceBattleView: View {
     private func standsLayer(_ stands: DuelStands, insets: EdgeInsets) -> some View {
         GeometryReader { full in
             let top = insets.top - 4, bottom = full.size.height - insets.bottom + 12
-            ZStack {
-                // The finale draws them itself, over its own dark.
-                if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
-                Color.clear
-                    .contentShape(StandsStrips())
-                    .gesture(SpatialTapGesture().onEnded { stands.poke(at: $0.location, width: full.size.width) })
-                    .allowsHitTesting(!vm.awaitingThrow && !vm.choosing)
+            DuelPart {
+                ZStack {
+                    // The finale draws them itself, over its own dark.
+                    if vm.finale == nil { DuelStandsView(stands: stands, paused: vm.choosing) }
+                    Color.clear
+                        .contentShape(StandsStrips())
+                        .gesture(SpatialTapGesture().onEnded { stands.poke(at: $0.location, width: full.size.width) })
+                        .allowsHitTesting(!vm.awaitingThrow && !vm.choosing)
+                }
             }
             .onAppear { stands.lay(top: top, bottom: bottom) }
             .onChange(of: [top, bottom]) { _, now in stands.lay(top: now[0], bottom: now[1]) }
@@ -513,19 +622,20 @@ struct DiceBattleView: View {
     /// bottom right, everything else over it"), then the round's ribbon.
     private func enemyRow(edge: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
-            duelPortrait(.enemy, edge: edge)
+            DuelPart { duelPortrait(.enemy, edge: edge) }
+                .zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-                nameAndFocus(.enemy)
+                DuelPart { nameAndFocus(.enemy) }
                 if boss != nil {
-                    bossStatuses
+                    DuelPart { bossStatuses }
                         .padding(.top, LayoutConstants.spaceXS)
                 }
-                Group {
+                DuelPart {
                     if boss != nil { bossHPBar } else { sideHPBar(.enemy) }
                 }
                 .frame(width: barWidth)
                 .padding(.top, Self.barGap)
-                duelRoundRibbon
+                DuelPart { duelRoundRibbon }
                     .padding(.top, LayoutConstants.spaceSM)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -559,10 +669,11 @@ struct DiceBattleView: View {
     /// middle of the table (`DuelNewsRibbon`).
     private func playerRow(edge: CGFloat, zone: CGFloat, barWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: Self.sideGap) {
-            duelPortrait(.player, edge: edge)
+            DuelPart { duelPortrait(.player, edge: edge) }
+                .zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-                nameAndFocus(.player)
-                sideHPBar(.player)
+                DuelPart { nameAndFocus(.player) }
+                DuelPart { sideHPBar(.player) }
                     .frame(width: barWidth)
                     .padding(.top, Self.barGap)
             }
@@ -571,12 +682,53 @@ struct DiceBattleView: View {
         .frame(height: zone)
     }
 
+    /// What a hero shouts (`HeroShouter`), beside his portrait: the rival's under his bar, over the
+    /// round's ribbon; yours over your name, on the bare end of the mat. Nothing there is read during
+    /// a blow, and the bubble goes with the voice.
+    private func cry(_ side: DuelSide, edge: CGFloat, column: CGFloat, zone: CGFloat) -> some View {
+        let theirs = side == .enemy
+        // The tail reaches back to the portrait's frame.
+        let width = column + Self.cryReach
+        return ZStack(alignment: .leading) {
+            if let cry = vm.cries[side], !vm.choosing {
+                HeroCryBubble(cry: cry, tail: theirs ? .upperLeading(Self.cryTail) : .leading(Self.cryTail), width: width)
+                    .id(cry.id)
+                    .transition(.opacity.combined(with: .offset(y: theirs ? -8 : 8)))
+            }
+        }
+        .frame(width: width, alignment: .leading)
+        .alignmentGuide(.top) { theirs ? $0[.top] : $0[.bottom] }
+        .offset(x: edge + Self.sideGap - Self.cryReach,
+                y: theirs ? Self.columnHeight(.foe) + LayoutConstants.spaceXS
+                    : zone - Self.columnHeight(.hero) - LayoutConstants.space2XS)
+        .animation(.easeOut(duration: MotionConstants.cryFade), value: vm.cries[side]?.id)
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The same in the flat lanes: hung under its side of the header, or over your strip in a boss's
+    /// fight. No tail: the side says whose it is.
+    @ViewBuilder
+    private func laneCry(_ side: DuelSide) -> some View {
+        if let cry = vm.cries[side], !vm.choosing {
+            HeroCryBubble(cry: cry, tail: .none, width: 240)
+                .id(cry.id)
+                .alignmentGuide(.bottom) { _ in 0 }
+                .alignmentGuide(.top) { $0.height }
+                .transition(.opacity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// AUTO and FIGHT across the screen under your portrait (Art, 2026-12-19: "the
     /// fight controls the full width of the screen").
     private var duelControls: some View {
         HStack(spacing: LayoutConstants.spaceSM + 2) {
             if vm.settlesInBackground { leaveButton }
             autoIconButton
+            if vm.skipPrice != nil { skipButton }
             DiceFightButton(
                 enabled: vm.phase.isDeciding,
                 action: { vm.fight() }
@@ -585,6 +737,7 @@ struct DiceBattleView: View {
             .shadow(color: DarkFantasyTheme.goldBright.opacity(vm.choosing && vm.hasActed && vm.phase.isDeciding ? 0.8 : 0), radius: 10)
             .animation(.easeOut(duration: MotionConstants.fast), value: vm.hasActed)
         }
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
     }
 
     /// An arched duel portrait with the strike effects over it; publishes its frame
@@ -607,8 +760,11 @@ struct DiceBattleView: View {
             tileAspect: Self.portraitAspect,
             showsHPBar: false,
             shakeTrigger: vm.portraitShakes[side] ?? 0,
-            subtitleOverride: bossHere.map { "BOSS · LV \($0.level)" }
+            subtitleOverride: bossHere.map { tr("BOSS · LV \($0.level)", "БОСС · УР \($0.level)") }
         )
+        // He throws himself at the other with every word.
+        .modifier(CryShake(cry: vm.cries[side], reach: LayoutConstants.cryShakeFace,
+                           lunge: player ? -LayoutConstants.cryLunge : LayoutConstants.cryLunge))
         .inShadow(!player && vm.defenderProfile?.isOutline == true)
         // An enraged boss burns red around its arch.
         .shadow(color: DarkFantasyTheme.danger.opacity(bossHere != nil && bossEnraged ? 0.75 : 0), radius: 14)
@@ -627,7 +783,6 @@ struct DiceBattleView: View {
             [FighterAnchorKey.Entry(side: side, bounds: $0)]
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.portraitFrames[side] = $0 }
-        .zIndex(1)
     }
 
     private func hpFraction(_ side: DuelSide) -> Double {
@@ -641,11 +796,11 @@ struct DiceBattleView: View {
     private func nameAndFocus(_ side: DuelSide) -> some View {
         let player = side == .player
         let profile = player ? vm.attackerProfile : vm.defenderProfile
-        let subtitle = (player ? nil : boss).map { _ in "Boss" }
+        let subtitle = (player ? nil : boss).map { _ in tr("Boss", "Босс") }
             ?? profile?.characterClass.displayName
         return VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS + 2) {
-                BotEye(isBot: profile?.isBot, size: 20)
+                RivalEyeIcon(eye: profile?.eye, size: 20)
                     .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
                 Text(profile?.name ?? "…")
                     .font(DarkFantasyTheme.cardTitle)
@@ -658,22 +813,53 @@ struct DiceBattleView: View {
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                         .lineLimit(1)
                         .fixedSize()
-                        .accessibilityLabel(profile?.isBot == true ? "Bot, \(subtitle)" : subtitle)
+                        .accessibilityLabel(profile?.eye.map { "\($0.spokenName), \(subtitle)" } ?? subtitle)
                 }
             }
             .frame(height: Self.nameHeight)
             .shadow(color: DarkFantasyTheme.bgAbyss, radius: 3, y: 1)
             HStack(spacing: LayoutConstants.spaceSM) {
-                FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax)
+                FocusPipsView(focus: player ? vm.playerFocus : vm.enemyFocus, max: vm.focusMax,
+                              brims: vm.focusBrims[side] ?? 0)
                 if player || boss == nil {
                     DuelStatusRow(
                         effects: HPBarEffects(dice: player ? vm.match?.p : vm.match?.o),
-                        courage: player ? vm.match?.courage?.heroBlow : nil
+                        courage: player ? vm.match?.courage?.heroBlow : nil,
+                        drink: player ? DuelDrink(vm.match) : nil
                     )
+                }
+                if !player, let sign = rivalSign {
+                    ForgedTag(text: sign.text, ink: sign.ink, dot: sign.dot)
+                        .transition(.opacity)
+                        .accessibilityLabel(sign.spoken)
                 }
             }
             .frame(height: FocusPipsView.height)
+            .animation(.easeOut(duration: MotionConstants.fast), value: rivalSign?.text)
         }
+    }
+
+    /// A live duel: what the rival does with his round, said by his own Focus.
+    /// The round's ribbon has no room for the phase beside ROUND on a phone
+    /// (`duelRoundRibbon` drops it), so RIVAL READY was never seen over the table
+    /// (the pictures of 2026-12-29).
+    private var rivalSign: RivalSign? {
+        if vm.awaitingRival {
+            return RivalSign(text: tr("CHOOSING", "ВЫБИРАЕТ"), ink: DarkFantasyTheme.textSecondary, dot: nil,
+                             spoken: tr("\(vm.enemyName) is still choosing", "\(vm.enemyName) ещё выбирает"))
+        }
+        if vm.rivalReady, vm.phase.isDeciding {
+            return RivalSign(text: tr("READY", "ГОТОВ"), ink: DarkFantasyTheme.goldBright, dot: DarkFantasyTheme.goldBright,
+                             spoken: tr("\(vm.enemyName) is ready", "Соперник \(vm.enemyName) готов"))
+        }
+        return nil
+    }
+
+    private struct RivalSign {
+        let text: String
+        let ink: Color
+        let dot: Color?
+        let spoken: String
     }
 
     /// HP beside a duel portrait: your forged bar (the heart) or theirs (the
@@ -706,7 +892,7 @@ struct DiceBattleView: View {
     }
 
     private var roundRibbon: some View {
-        let round = "ROUND \(min(vm.round, vm.maxRounds))"
+        let round = tr("ROUND \(min(vm.round, vm.maxRounds))", "РАУНД \(min(vm.round, vm.maxRounds))")
         let fatigue = vm.fatigueLabel
         return DiceForgedRibbon(text: fatigue.map { "\(round) · \($0)" } ?? round,
                                 textColor: fatigue == nil ? DarkFantasyTheme.gold : DarkFantasyTheme.danger)
@@ -727,6 +913,22 @@ struct DiceBattleView: View {
         .opacity(vm.canForfeit ? 1 : 0.45)
         .accessibilityLabel("Leave the fight")
         .accessibilityHint("Counts as a defeat")
+    }
+
+    /// The rest of the fight at once, for gems: an hourglass, square beside AUTO. It asks first.
+    private var skipButton: some View {
+        Button { vm.askSkip() } label: {
+            Image("icon-hourglass")
+                .resizable()
+                .scaledToFit()
+                .frame(width: LayoutConstants.iconLG + 4, height: LayoutConstants.iconLG + 4)
+        }
+        .buttonStyle(.combatToggle(isActive: false, height: LayoutConstants.buttonHeightLG))
+        .frame(width: LayoutConstants.buttonHeightLG)
+        .disabled(!vm.phase.isDeciding)
+        .opacity(vm.phase.isDeciding ? 1 : 0.45)
+        .accessibilityLabel("Skip the fight")
+        .accessibilityHint("Costs \(vm.skipPrice ?? 0) gems. The fight ends at once, on auto")
     }
 
     /// AUTO as an icon: a die in a turning arrow, square beside FIGHT.
@@ -839,13 +1041,13 @@ struct DiceBattleView: View {
     private func bossNameplate(_ boss: BossInfo) -> some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceSM) {
-                Text(boss.name)
+                Text(boss.name.tr)
                     .font(DarkFantasyTheme.cardTitle)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text("LV \(boss.level)")
+                Text(tr("LV \(boss.level)", "УР \(boss.level)"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Spacer(minLength: LayoutConstants.spaceXS)
@@ -919,13 +1121,13 @@ struct DiceBattleView: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(profile?.name ?? "You")
+                    Text(profile?.name ?? tr("You", "Ты"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     if let level = profile?.level {
-                        Text("· Lv \(level)")
+                        Text(tr("· Lv \(level)", "· Ур \(level)"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiary)
                     }
@@ -955,9 +1157,9 @@ struct DiceBattleView: View {
 
     private var roundStrip: some View {
         HStack(spacing: LayoutConstants.spaceXS) {
-            DiceForgedRibbon(text: "ROUND \(min(vm.round, vm.maxRounds))", textColor: DarkFantasyTheme.gold)
+            DiceForgedRibbon(text: tr("ROUND \(min(vm.round, vm.maxRounds))", "РАУНД \(min(vm.round, vm.maxRounds))"), textColor: DarkFantasyTheme.gold)
             if let fatigue = vm.fatigueLabel {
-                DiceForgedRibbon(text: "FATIGUE \(fatigue)", textColor: DarkFantasyTheme.danger)
+                DiceForgedRibbon(text: tr("FATIGUE \(fatigue)", "УСТАЛОСТЬ \(fatigue)"), textColor: DarkFantasyTheme.danger)
             }
             Spacer(minLength: LayoutConstants.spaceSM)
             if !phaseLabel.isEmpty {
@@ -969,12 +1171,15 @@ struct DiceBattleView: View {
     }
 
     private var phaseLabel: String {
-        if vm.awaitingThrow { return "YOUR THROW" }
+        if vm.awaitingThrow { return tr("YOUR THROW", "ТВОЙ БРОСОК") }
+        // A live duel: who waits for whom.
+        if vm.awaitingRival { return tr("RIVAL CHOOSES", "СОПЕРНИК ВЫБИРАЕТ") }
+        if vm.rivalReady, vm.phase.isDeciding { return tr("RIVAL READY", "СОПЕРНИК ГОТОВ") }
         switch vm.phase {
-        case .intro: return "ROLLING…"
-        case .decide: return vm.hasActed ? "LOCKED IN" : "YOUR MOVE"
-        case .busy: return "CLASH"
-        case .ending, .completing, .finished: return vm.endWon == true ? "Victory" : "Defeat"
+        case .intro: return tr("ROLLING…", "БРОСОК…")
+        case .decide: return vm.hasActed ? tr("LOCKED IN", "ХОД СДЕЛАН") : tr("YOUR MOVE", "ТВОЙ ХОД")
+        case .busy: return tr("CLASH", "СШИБКА")
+        case .ending, .completing, .finished: return vm.endWon == true ? tr("Victory", "Победа") : tr("Defeat", "Поражение")
         default: return ""
         }
     }
@@ -993,12 +1198,14 @@ struct DiceBattleView: View {
     private var bottomBar: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             Button { vm.toggleAuto() } label: {
-                Text("Auto")
+                Text(tr("Auto", "Авто"))
                     .frame(minWidth: 72)
             }
             .buttonStyle(.combatToggle(isActive: vm.autoMode))
             .accessibilityLabel("Auto battle")
             .accessibilityValue(vm.autoMode ? "On" : "Off")
+
+            if vm.skipPrice != nil { skipButton }
 
             DiceFightButton(
                 enabled: vm.phase.isDeciding,
@@ -1067,14 +1274,14 @@ struct DiceTableView: View {
         let active = vm.activeLane == (mine ? .player : .enemy)
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceXS) {
-                Text(mine ? "YOUR STRIKE" : "ENEMY STRIKE")
+                Text(mine ? tr("YOUR STRIKE", "ТВОЙ УДАР") : tr("ENEMY STRIKE", "УДАР ВРАГА"))
                     .font(DarkFantasyTheme.badge)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 if vm.match != nil, vm.playerStrikesFirst == mine {
-                    Text("1ST")
+                    Text(tr("1ST", "1-Й"))
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .badgeCapsule(color: DarkFantasyTheme.gold)
@@ -1083,16 +1290,16 @@ struct DiceTableView: View {
             .frame(height: 22)
 
             if mine {
-                caption("THEIR GUARD")
+                caption(tr("THEIR GUARD", "ЕГО ЗАЩИТА"))
                 die(.od, kind: .guardDie, mine: false)
                 chipRow(vm.chipP, arrowUp: true)
                 die(.pa, kind: .attack, mine: true)
-                caption("YOUR ATTACK")
+                caption(tr("YOUR ATTACK", "ТВОЯ АТАКА"))
             } else {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    caption("THEIR ATTACK")
+                    caption(tr("THEIR ATTACK", "ЕГО АТАКА"))
                     if let next = vm.match?.bossNext {
-                        Text("NEXT: \(DiceZone.of(face: next).label.uppercased())")
+                        Text(tr("NEXT: \(DiceZone.of(face: next).label.uppercased())", "ДАЛЬШЕ: \(DiceZone.of(face: next).label.uppercased())"))
                             .font(DarkFantasyTheme.badge)
                             .foregroundStyle(DarkFantasyTheme.danger)
                     }
@@ -1111,7 +1318,7 @@ struct DiceTableView: View {
                 }
                 chipRow(vm.chipO, arrowUp: false)
                 die(.pd, kind: .guardDie, mine: true)
-                caption("YOUR GUARD")
+                caption(tr("YOUR GUARD", "ТВОЯ ЗАЩИТА"))
             }
         }
         .frame(maxWidth: .infinity)
@@ -1203,15 +1410,15 @@ struct DiceEndCard: View {
                         .rotationEffect(.degrees(7))
                         .offset(y: 6)
                 }
-                Text(won ? "Victory" : "Defeat")
+                Text(won ? tr("Victory", "Победа") : tr("Defeat", "Поражение"))
                     .font(DarkFantasyTheme.cinematicTitle)
                     .tracking(0.5)
                     .foregroundStyle(won ? DarkFantasyTheme.goldBright : DarkFantasyTheme.danger)
-                Text("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)")
+                Text(tr("\(min(vm.round, vm.maxRounds)) rounds · dealt \(vm.stats.dealt) · took \(vm.stats.taken)", "Раундов: \(min(vm.round, vm.maxRounds)) · нанесено \(vm.stats.dealt) · получено \(vm.stats.taken)"))
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 if case .completing = vm.phase {
-                    Text("Counting the Spoils…")
+                    Text(tr("Counting the Spoils…", "Считаем добычу…"))
                         .font(DarkFantasyTheme.badge)
                         .tracking(2)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
@@ -1230,7 +1437,7 @@ struct DiceFightButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("Fight")
+            Text(tr("Fight", "В бой"))
                 .font(DarkFantasyTheme.buttonLabel)
                 .foregroundStyle(DarkFantasyTheme.textOnGold)
                 .frame(maxWidth: .infinity, minHeight: LayoutConstants.buttonHeightLG)
@@ -1289,6 +1496,42 @@ extension DiceBattleView {
         case .descent: return .dungeonDeep
         case .dungeonRush: return .dungeon
         }
+    }
+}
+
+/// A piece of the duel's screen worked out by itself: what it reads of the fight wakes it and nothing
+/// around it. A blow changes a dozen things one after another (a flash, a number, the HP, a shake), and
+/// each of them used to have the whole screen worked out anew.
+private struct DuelPart<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View { content() }
+}
+
+/// The choice window and the dark under it. Whether it is open is asked here, not by the screen: opening
+/// it had every piece of the screen worked out anew in the frame that builds the window.
+private struct DuelWindow<Content: View>: View {
+    let vm: DiceBattleViewModel
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ZStack {
+            // Stays put while it fades in: the dice fly to where it is.
+            if vm.choosing { content().transition(.opacity) }
+        }
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
+    }
+}
+
+/// Out of sight while the window is open.
+private struct HiddenByChoice: ViewModifier {
+    let vm: DiceBattleViewModel
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(vm.choosing ? 0 : 1)
+            .accessibilityHidden(vm.choosing)
+            .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
     }
 }
 

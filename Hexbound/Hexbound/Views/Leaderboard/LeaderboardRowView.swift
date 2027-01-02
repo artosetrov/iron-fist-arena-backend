@@ -70,6 +70,8 @@ struct ArchPortrait: View {
     /// pool, not the bare class plate (the ladder's top rows were all plates,
     /// QA 2026-12-21).
     var seed: String? = nil
+    /// A rival who is away goes grey inside the gold arch.
+    var eye: RivalEye? = nil
 
     var body: some View {
         let arch = UnevenRoundedRectangle(
@@ -81,6 +83,7 @@ struct ArchPortrait: View {
         AvatarImageView(skinKey: avatar, characterClass: characterClass, size: size.width,
                         deterministicSeed: seed)
             .frame(width: size.width, height: size.height)
+            .greyWhenAway(eye)
             .background(DarkFantasyTheme.bgTertiary)
             .clipShape(arch)
             .overlay {
@@ -132,7 +135,7 @@ struct LadderPlaceSeal: View {
 /// YOU, on a gold tag.
 struct LadderYouTag: View {
     var body: some View {
-        Text("You")
+        Text(tr("You", "Ты"))
             .font(DarkFantasyTheme.ladderYouTag)
             .foregroundStyle(DarkFantasyTheme.ladderYouInk)
             .padding(.horizontal, 6)
@@ -159,13 +162,13 @@ struct LeaderboardRowView: View {
     let onTap: (() -> Void)?
     /// The hero's id, so a bot without a skin has one face on every screen.
     private var seed: String?
-    var isBot: Bool?
+    private var eye: RivalEye?
 
     init(entry: LeaderboardEntry, isSelf: Bool, valueKind: LadderValueKind, onTap: (() -> Void)?) {
         self.place = entry.rank
         self.name = entry.characterName
         self.seed = entry.characterId
-        self.isBot = entry.isBot
+        self.eye = entry.eye
         self.characterClass = CharacterClass(rawValue: entry.characterClass) ?? .warrior
         self.avatar = entry.avatar
         self.level = entry.level
@@ -177,9 +180,9 @@ struct LeaderboardRowView: View {
     }
 
     init(place: Int?, name: String, characterClass: CharacterClass, avatar: String?, level: Int?,
-         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, isBot: Bool? = nil, onTap: (() -> Void)?) {
+         value: Int, tierKey: String?, valueKind: LadderValueKind, isSelf: Bool, eye: RivalEye? = nil, onTap: (() -> Void)?) {
         self.place = place
-        self.isBot = isBot
+        self.eye = eye
         self.name = name
         self.characterClass = characterClass
         self.avatar = avatar
@@ -207,7 +210,8 @@ struct LeaderboardRowView: View {
                         .frame(width: (place ?? 0) > 999 ? 50 : (place ?? 0) > 99 ? 38 : 28)
                 }
 
-                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name)
+                ArchPortrait(avatar: avatar, characterClass: characterClass, seed: seed ?? name,
+                             eye: isSelf ? nil : eye)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
@@ -220,7 +224,7 @@ struct LeaderboardRowView: View {
                     }
                     // In the lower line: beside the name it takes a small phone's room for it.
                     HStack(spacing: LayoutConstants.spaceXS) {
-                        if !isSelf, isBot == true { BotEye(isBot: true, size: 20).botEyeSpot() }
+                        if !isSelf, let eye { RivalEyeIcon(eye: eye, size: 20).eyeSpot() }
                         Text(subline)
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.ladderSub)
@@ -251,12 +255,12 @@ struct LeaderboardRowView: View {
         .accessibilityLabel(Text(spoken))
         .accessibilityHint(hint)
         // Narrower than a finger's usual room: the name above it opens the profile.
-        .opensBotEye(isSelf ? nil : isBot, reach: 36)
+        .opensEyePage(isSelf ? nil : eye, reach: 36)
     }
 
     private var hint: Text {
-        if onTap == nil { return Text(isSelf ? "This is you" : "") }
-        return isSelf ? Text("Shows your place in the list") : Text("Opens the profile")
+        if onTap == nil { return Text(isSelf ? tr("This is you", "Это ты") : "") }
+        return isSelf ? Text(tr("Shows your place in the list", "Покажет твоё место в списке")) : Text(tr("Opens the profile", "Откроет профиль"))
     }
 
     private var subline: String {
@@ -265,8 +269,8 @@ struct LeaderboardRowView: View {
     }
 
     private var spoken: String {
-        let at = place.map { "Place \($0)" } ?? "Not ranked yet"
-        return "\(at), \(name)\(isSelf ? "" : BotEye.spoken(isBot)), \(subline), \(valueKind.spokenName) \(value)"
+        let at = place.map { tr("Place \($0)", "Место \($0)") } ?? tr("Not ranked yet", "Пока без места")
+        return "\(at), \(name)\(isSelf ? "" : RivalEye.spoken(eye)), \(subline), \(valueKind.spokenName) \(value)"
     }
 }
 
@@ -339,6 +343,7 @@ struct LeaderboardPodium: View {
                         hall: HeroHall.worn(entry.heroHall, level: entry.level ?? 1)
                     ))
                     .clipped()
+                    .greyWhenAway(isMe ? nil : entry.eye)
                     .portraitFrame(frame, tile: tile)
                     .overlay(alignment: .top) {
                         LadderPlaceSeal(place: place, size: seal)
@@ -361,12 +366,12 @@ struct LeaderboardPodium: View {
                             .foregroundStyle(DarkFantasyTheme.goldBright)
                             .monospacedDigit()
                     }
-                    // Its room is kept for all three when one of them is a bot, or
+                    // Its room is kept for all three when one of them has an eye, or
                     // his portrait would stand higher than the others'.
-                    if entries.prefix(3).contains(where: { $0.isBot == true }) {
-                        BotEye(isBot: isMe ? nil : entry.isBot, size: 26)
+                    if entries.prefix(3).contains(where: { $0.eye != nil }) {
+                        RivalEyeIcon(eye: isMe ? nil : entry.eye, size: 26)
                             .frame(width: 26, height: 26)
-                            .botEyeSpot()
+                            .eyeSpot()
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -376,9 +381,9 @@ struct LeaderboardPodium: View {
             .buttonStyle(.plain)
             .disabled(isMe)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(BotEye.spoken(entry.isBot)), \(valueKind.spokenName) \(entry.value)"))
+            .accessibilityLabel(Text("Place \(place), \(entry.characterName)\(RivalEye.spoken(entry.eye)), \(valueKind.spokenName) \(entry.value)"))
             .accessibilityHint(isMe ? Text("This is you") : Text("Opens the profile"))
-            .opensBotEye(isMe ? nil : entry.isBot)
+            .opensEyePage(isMe ? nil : entry.eye)
         } else {
             Color.clear.frame(maxWidth: .infinity)
         }

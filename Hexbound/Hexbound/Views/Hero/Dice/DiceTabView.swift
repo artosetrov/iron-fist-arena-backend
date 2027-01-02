@@ -22,8 +22,8 @@ struct DiceTabView: View {
         VStack(spacing: LayoutConstants.sectionGap) {
             if let data = vm.data {
                 rules
-                diePanel(.attack, data: data)
-                diePanel(.guardDie, data: data)
+                diePanel(.attack, data: data).id(Self.panelID(.attack))
+                diePanel(.guardDie, data: data).id(Self.panelID(.guardDie))
             } else if vm.isLoading {
                 HexPulseLoader(.compact)
                     .frame(maxWidth: .infinity, minHeight: 200)
@@ -32,18 +32,23 @@ struct DiceTabView: View {
             }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
+        // Not while the runes lie open over it.
+        .guideAnchor(vm.data == nil || vm.picking != nil ? nil : GuideAnchorID.diceScreen)
         .task { await vm.load() }
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id, openingRule: LoreHowTo.runesStep).environment(appState)
         }
     }
 
+    /// The first rune's lesson scrolls to its die.
+    static func panelID(_ kind: DiceKind) -> String { "dice-panel-\(kind.profileKey)" }
+
     // MARK: - How it works
 
     /// The rules live in the Library, with pictures (Art, 2026-12-28): the page opens at the
     /// runes. Three steps of text used to push the dice themselves off the screen.
     private var rules: some View {
-        WorldBookLink(volume: Self.cityVolume, title: "How Dice Work") {
+        WorldBookLink(volume: Self.cityVolume, title: tr("How Dice Work", "Как работают кости")) {
             SFXManager.shared.play(.scrollUnfurl)
             HapticManager.light()
             bookLink = LoreLink(id: "arena")
@@ -75,10 +80,10 @@ struct DiceTabView: View {
                     .shadow(color: color.opacity(0.45), radius: 8)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(kind == .attack ? "Attack Die" : "Guard Die")
+                    Text(kind == .attack ? tr("Attack Die", "Кость атаки") : tr("Guard Die", "Кость защиты"))
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(color)
-                    Text(kind == .attack ? "Where you strike" : "What you cover")
+                    Text(kind == .attack ? tr("Where you strike", "Куда бьёшь") : tr("What you cover", "Что закрываешь"))
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -121,7 +126,7 @@ struct DiceTabView: View {
 
             if die.used > 0 {
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Text("Runes fire")
+                    Text(tr("Runes fire", "Руны срабатывают"))
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                     ForgedProgressBar(fraction: die.landChance, height: 18, tint: color)
@@ -140,15 +145,15 @@ struct DiceTabView: View {
 
     private func nextStep(_ die: DiceDieLoadout, needsRune: Bool) -> String {
         if die.sockets == 0 {
-            return "The first rune socket opens at Lv. \(die.nextSocketLevel ?? 2)."
+            return tr("The first rune socket opens at Lv. \(die.nextSocketLevel ?? 2).", "Первое гнездо для руны откроется на ур. \(die.nextSocketLevel ?? 2).")
         }
         if die.used < die.sockets {
-            return needsRune ? "A socket is free. Learn a rune for it in Talents." : "A socket is free. Tap any face to set a rune."
+            return needsRune ? tr("A socket is free. Learn a rune for it in Talents.", "Гнездо свободно. Выучи для него руну в Талантах.") : tr("A socket is free. Tap any face to set a rune.", "Гнездо свободно. Нажми на любую грань и поставь руну.")
         }
         if let next = die.nextSocketLevel {
-            return "All sockets used. Another opens at Lv. \(next)."
+            return tr("All sockets used. Another opens at Lv. \(next).", "Все гнёзда заняты. Ещё одно откроется на ур. \(next).")
         }
-        return "All sockets used. Tap a face to swap its rune."
+        return tr("All sockets used. Tap a face to swap its rune.", "Все гнёзда заняты. Нажми на грань, чтобы сменить руну.")
     }
 
     /// One gem per socket the die can ever have: set (a rune), open, or still locked.
@@ -209,7 +214,7 @@ struct DiceTabView: View {
                 }
                 .opacity(saving ? 0.5 : 1)
                 if let rune {
-                    Text(rune.name)
+                    Text(rune.name.tr)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(DarkFantasyTheme.goldBright)
                         .lineLimit(1)
@@ -221,6 +226,7 @@ struct DiceTabView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
+        .guideAnchor(GuideManager.shared.runeTarget?.isOn(kind, face) == true ? GuideAnchorID.diceFace : nil)
         .accessibilityLabel(Text("\(kind.title), \(DiceZone.of(face: face).label) face\(rune.map { ", rune \($0.name)" } ?? ", empty")"))
         .accessibilityHint(Text("Choose a rune for this face"))
     }
@@ -346,11 +352,11 @@ private struct RunePickerOverlay: View {
 
             VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(kind == .attack ? "Attack Runes" : "Guard Runes")
+                    Text(kind == .attack ? tr("Attack Runes", "Руны атаки") : tr("Guard Runes", "Руны защиты"))
                         .font(DarkFantasyTheme.section)
                         .foregroundStyle(DarkFantasyTheme.textPrimary)
                     Spacer()
-                    Text("\(DiceZone.of(face: face).label) face")
+                    Text(tr("\(DiceZone.of(face: face).label) face", "Грань: \(DiceZone.of(face: face).label)"))
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
                     Button { vm.picking = nil } label: { GameGlyph("xmark") }
@@ -359,7 +365,7 @@ private struct RunePickerOverlay: View {
                 }
 
                 if data.loadout(kind).sockets == 0 {
-                    Text("No socket on this die yet. The first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).")
+                    Text(tr("No socket on this die yet. The first opens at Lv. \(data.loadout(kind).nextSocketLevel ?? 2).", "На этой кости пока нет гнёзд. Первое откроется на ур. \(data.loadout(kind).nextSocketLevel ?? 2)."))
                         .font(DarkFantasyTheme.uiLabel)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -383,21 +389,22 @@ private struct RunePickerOverlay: View {
         VStack(spacing: LayoutConstants.spaceSM) {
             if let current = data.rune(vm.runeKey(kind, face: face)) {
                 Button { vm.socket(nil, kind: kind, face: face) } label: {
-                    row(current, trailing: "Take Off", trailingColor: DarkFantasyTheme.danger, dim: false)
+                    row(current, trailing: tr("Take Off", "Снять"), trailingColor: DarkFantasyTheme.danger, dim: false)
                 }
                 .buttonStyle(.plain)
             }
             ForEach(vm.shelf(for: kind).filter { $0.key != vm.runeKey(kind, face: face) }) { rune in
                 if rune.owned {
                     Button { vm.socket(rune, kind: kind, face: face) } label: {
-                        row(rune, trailing: rune.socketed.map { "Move from \(DiceZone.of(face: $0.face).label.capitalized)" } ?? "Set",
+                        row(rune, trailing: rune.socketed.map { tr("Move from \(DiceZone.of(face: $0.face).label.capitalized)", "Перенести с грани: \(DiceZone.of(face: $0.face).label.capitalized)") } ?? tr("Set", "Поставить"),
                             trailingColor: DarkFantasyTheme.goldBright, dim: false)
                     }
                     .buttonStyle(.plain)
+                    .guideAnchor(GuideManager.shared.runeTarget?.rune == rune.key ? GuideAnchorID.diceRune : nil)
                 } else {
                     Button(action: onOpenTalents) {
-                        row(rune, trailing: "Unlock", trailingColor: DarkFantasyTheme.textTertiary, dim: true,
-                            footnote: "Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP")
+                        row(rune, trailing: tr("Unlock", "Открыть"), trailingColor: DarkFantasyTheme.textTertiary, dim: true,
+                            footnote: tr("Talents · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) SP", "Таланты · \(rune.nodeName ?? rune.name) · \(rune.nodeCost ?? 1) оч."))
                     }
                     .buttonStyle(.plain)
                 }
@@ -414,14 +421,14 @@ private struct RunePickerOverlay: View {
                 .opacity(dim ? 0.5 : 1)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text(rune.name)
+                    Text(rune.name.tr)
                         .font(DarkFantasyTheme.cardTitle)
                         .foregroundStyle(dim ? DarkFantasyTheme.textTertiary : DarkFantasyTheme.textPrimary)
                     Text(rune.tierLabel)
                         .font(DarkFantasyTheme.badge)
                         .foregroundStyle(rune.tier == "great" ? DarkFantasyTheme.goldBright : DarkFantasyTheme.textTertiary)
                 }
-                Text(rune.desc)
+                Text(rune.desc.tr)
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

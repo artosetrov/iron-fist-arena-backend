@@ -40,7 +40,7 @@ struct NestDropView: View {
 
                 VStack(spacing: LayoutConstants.spaceLG) {
                     if beat.rawValue >= Beat.board.rawValue {
-                        DiceForgedRibbon(text: "NEW DICE NEST")
+                        DiceForgedRibbon(text: tr("NEW DICE NEST", "НОВОЕ ГНЕЗДО ДЛЯ КОСТЕЙ"))
                             .transition(.opacity)
                         DiceNestBoard(nest: nest.key, characterClass: characterClass, width: width,
                                       showsNests: beat.rawValue >= Beat.nests.rawValue,
@@ -67,20 +67,20 @@ struct NestDropView: View {
 
     private var story: some View {
         VStack(spacing: LayoutConstants.spaceMD) {
-            ForgedTag(text: "TAKEN FROM \(nest.boss.uppercased())", ink: light, dot: light)
-            Text(nest.name)
+            ForgedTag(text: tr("TAKEN FROM \(nest.boss.uppercased())", "ВЗЯТО У: \(nest.boss.uppercased())"), ink: light, dot: light)
+            Text(nest.name.tr)
                 .font(DarkFantasyTheme.section)
                 .foregroundStyle(DarkFantasyTheme.itemCardTint(for: rarity))
             Text(nest.lore)
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
-            Text(nest.kill == 1 ? "On the first kill, at \(nest.chance)%." : "On kill \(nest.kill), at \(nest.chance)%.")
+            Text(nest.kill == 1 ? tr("On the first kill, at \(nest.chance)%.", "С первого убийства, шанс \(nest.chance)%.") : tr("On kill \(nest.kill), at \(nest.chance)%.", "С убийства №\(nest.kill), шанс \(nest.chance)%."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             HStack(spacing: LayoutConstants.spaceSM) {
-                Button("Later") { answer(false) }
+                Button(tr("Later", "Позже")) { answer(false) }
                     .buttonStyle(.ghost)
-                Button("Lay It Down") { answer(true) }
+                Button(tr("Lay It Down", "Постелить")) { answer(true) }
                     .buttonStyle(.primary)
             }
         }

@@ -300,6 +300,30 @@ def load_baseline() -> set[str]:
     }
 
 
+def accepted_as(message: str) -> tuple[str, str, float]:
+    """What a baseline line accepts: this rule, for this sound, at the level the sound had then.
+
+    Not the whole line. The level rule writes the distance from the category's median into its
+    message, and the median moves with every sound that is added: from 2026-12-23 it went from
+    -20.4 to -20.0, each of the thirteen accepted lines read 0.4 dB differently, and the check
+    called them all new. It is not in CI, so it stood red for a week and nobody saw. The sound's
+    own number (the first one in the line) only changes when the file does; within one dB it is
+    the same sound measured by another ffmpeg (`same_sound`)."""
+    rule = message.split(" ", 1)[0]
+    if rule == "level":
+        subject = message.rsplit("— ", 1)[-1]
+    else:
+        found = re.search(r" in (\S+)", message)
+        subject = found.group(1) if found else message
+    number = re.search(r"[-+]?\d+(?:\.\d+)?", message.split(" ", 1)[-1])
+    return rule, subject.strip(), float(number.group()) if number else 0.0
+
+
+def same_sound(one: tuple[str, str, float], among: list[tuple[str, str, float]]) -> bool:
+    rule, subject, number = one
+    return any(r == rule and s == subject and abs(n - number) <= 1.0 for r, s, n in among)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", action="store_true", help="print every measurement")
@@ -337,8 +361,10 @@ def main() -> int:
         return 0
 
     known = load_baseline()
-    new = [v for v in found if v not in known]
-    stale = [v for v in known if v not in found]
+    accepted = [accepted_as(v) for v in known]
+    now = [accepted_as(v) for v in found]
+    new = [v for v in found if v not in known and not same_sound(accepted_as(v), accepted)]
+    stale = [v for v in known if not same_sound(accepted_as(v), now)]
 
     if new:
         print(f"[audio-levels] FAIL — {len(new)} new")

@@ -441,6 +441,7 @@ Valid zones: `head`, `chest`, `legs`
 | Key | Value |
 |-----|-------|
 | `STAMINA_REFILL` | `50` |
+| `STAMINA_REFILL_FIRST_EVER` | `15` |
 | `EXTRA_PVP_COMBAT` | `50` |
 | `BATTLE_PASS_PREMIUM` | `600` |
 | `GOLD_MINE_BUY_SLOT` | `50` |
@@ -476,6 +477,20 @@ Valid zones: `head`, `chest`, `legs`
 | `MAX_SLOTS` | `58` |
 
 **Derived:** max slots a character can ever reach = 28 + 3 × 10 = 58.
+
+
+### BAG
+
+| Key | Value |
+|-----|-------|
+| `COLS` | `6` |
+| `START_ROWS` | `5` |
+| `MAX_ROWS` | `12` |
+| `ROW_PRICES_GOLD` | `[2000, 3000, 4500, 6500, 9000, 12000, 16000]` |
+| `ROWS_PER_OLD_EXPANSION` | `2` |
+| `LOOSE_MAX` | `6` |
+
+The bag as a grid (flag `bag_grid`). A hero off the grid keeps `INVENTORY`.
 
 The shared chest (`STASH_CHESTS`), one per account. A bigger one costs the difference.
 

@@ -31,7 +31,7 @@ struct HexboundApp: App {
                 switch appState.currentScreen {
                 case .auth:
                     #if DEBUG
-                    if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
+                    if BattleBenchView.isOn { BattleBenchView() } else if LivingPreviewView.dungeonId != nil { LivingPreviewView() } else if !DuelPreviewView.scenes.isEmpty { DuelPreviewView() } else if DescentPreviewView.path != nil { DescentPreviewView() } else if LibraryPreviewView.mode != nil { LibraryPreviewView() } else if ItemTalePreviewView.path != nil { ItemTalePreviewView() } else if MinePreviewView.mode != nil { MinePreviewView() } else if WeatherPreviewView.mode != nil { WeatherPreviewView() } else if WorldPreviewView.mode != nil { WorldPreviewView() } else if CityPreviewView.mode != nil { CityPreviewView() } else if TavernPreviewView.mode != nil { TavernPreviewView() } else if FaceDoorPreviewView.isOn { FaceDoorPreviewView() } else if QuestBoardPreviewView.isOn { QuestBoardPreviewView() } else if PremiumPreviewView.isOn { PremiumPreviewView() } else { AuthRouterView() }
                     #else
                     AuthRouterView()
                     #endif
@@ -126,6 +126,8 @@ struct HexboundApp: App {
             let notified = screens
             // A guest's gift for an account, or the wall. Last of the ceremonies.
             .overlay(alignment: .center) { BindHeroLayer().environment(appState) }
+            // "Refill for so many gems?", over whatever screen ran dry.
+            .overlay(alignment: .center) { StaminaRefillLayer().environment(appState) }
             // Notifications — what flies (coins to and from the wallet, the
             // wallet's answers) and, over it, the ribbon that drops from under
             // the header (a card at the bottom until 2026-12-18). Above every
@@ -158,6 +160,8 @@ struct HexboundApp: App {
             // hub switch happens under its veil. Its own step, like the others.
             let arrived = layered
             .modifier(StaminaClock(appState: appState, cache: cache, isActive: scenePhase == .active))
+            // "I am in the city": whoever calls the hero to a live duel is told here.
+            .modifier(LivePresenceClock(appState: appState, cache: cache, isActive: scenePhase == .active))
             .overlay {
                 if let arrival = appState.gateArrival {
                     GateArrivalOverlay(arrival: arrival)
@@ -186,6 +190,10 @@ struct HexboundApp: App {
             .animation(.easeInOut(duration: 0.3), value: appState.currentScreen)
             .animation(.easeInOut(duration: 0.3), value: appState.isForgingHero)
             .task {
+                #if DEBUG
+                // The bench's server knows nothing but its fights: asked for the session, it would sign the player out.
+                if BattleBenchView.isOn { return }
+                #endif
                 // Crash reporting first, so anything that fails below is
                 // actually reported. No-op when no DSN is configured.
                 ObservabilityService.start()
@@ -214,11 +222,6 @@ struct HexboundApp: App {
                     try? await Task.sleep(for: .seconds(MotionConstants.fast))
                     finishBoot(with: result)
                 }
-
-                // The 3D table's engine is started now, on the title's first, still
-                // dark frame, so the first fight does not start it in mid-curtain
-                // (DiceTableWarmUp). Before the intro's clock: the intro plays whole.
-                DiceTableWarmUp.run()
 
                 // Restore the session while the title screen plays its intro.
                 let bootStart = ContinuousClock.now
@@ -260,19 +263,19 @@ struct HexboundApp: App {
             // A plain alert for now: the wording and the two-step flow are
             // what matters, the painted version can replace it.
             .forgedDialog(
-                "Want a Heads-Up?",
+                tr("Want a Heads-Up?", "Предупредить?"),
                 isPresented: Binding(
                     get: { pushService.isSoftPromptPresented },
                     set: { shown in if !shown { pushService.declineSoftPrompt() } }
                 ),
                 medal: .scroll,
-                message: "We'll tell you when your stamina is full and your mine cart is ready.",
+                message: tr("We'll tell you when your stamina is full and your mine cart is ready.", "Скажем, когда восстановится выносливость и наполнится вагонетка."),
                 actions: [
-                    ForgedDialogAction(title: "Notify Me") {
+                    ForgedDialogAction(title: tr("Notify Me", "Напомнить")) {
                         AnalyticsService.shared.track(.pushPrompt, ["stage": "accepted"])
                         Task { await pushService.acceptSoftPrompt() }
                     },
-                    .cancel("Not Now") {
+                    .cancel(tr("Not Now", "Не сейчас")) {
                         AnalyticsService.shared.track(.pushPrompt, ["stage": "declined"])
                         pushService.declineSoftPrompt()
                     },
@@ -295,12 +298,16 @@ struct HexboundApp: App {
                 }
             }
             .onChange(of: appState.currentCharacter?.pvpWins ?? 0) { oldWins, newWins in
+                #if DEBUG
+                if BattleBenchView.isOn { return }
+                #endif
                 // First Arena win → now it's worth asking for notifications.
                 if oldWins == 0 && newWins > 0 {
                     Task { await pushService.askAfterFirstWinIfNeeded() }
                 }
             }
             .onChange(of: appState.mainPath.count) { _, count in
+                if count == 0 { GuideManager.shared.backInCity() }
                 // Back in the city after finishing a trial: open the Gate of
                 // Trials so the player sees the seal break (2026-12-17).
                 guard count == 0, appState.currentScreen == .game,

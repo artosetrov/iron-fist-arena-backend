@@ -20,7 +20,7 @@ struct GuestBindOffer: Decodable, Equatable {
 
     /// "1,500 gold and 50 gems"
     var giftWords: String {
-        [giftGold > 0 ? "\(giftGold.formatted()) gold" : nil, giftGems > 0 ? "\(giftGems.formatted()) gems" : nil]
+        [giftGold > 0 ? tr("\(giftGold.formatted()) gold", "\(giftGold.formatted()) золота") : nil, giftGems > 0 ? tr("\(giftGems.formatted()) gems", "\(giftGems.formatted()) камней") : nil]
             .compactMap { $0 }
             .joined(separator: " and ")
     }
@@ -119,7 +119,7 @@ struct BindHeroModal: View {
 
     private var isWalled: Bool { appState.isGuestWalled }
     private var offer: GuestBindOffer? { appState.guestGift }
-    private var heroName: String { appState.currentCharacter?.characterName ?? "Your hero" }
+    private var heroName: String { appState.currentCharacter?.characterName ?? tr("Your hero", "Твой герой") }
 
     /// The card without its picture, about: the picture takes what is left above it.
     private static let cardHeight: CGFloat = 450
@@ -151,21 +151,21 @@ struct BindHeroModal: View {
     private func face(rise: CGFloat) -> some View {
         if vm.isBound {
             NoticeCard(
-                art: .figure("npc-chronicler-yes"), rise: rise, title: "\(heroName) is in the book",
-                words: "The road is open again. Sign in the same way on any device, and he will be there."
+                art: .figure("npc-chronicler-yes"), rise: rise, title: tr("\(heroName) is in the book", "\(heroName) теперь в книге"),
+                words: tr("The road is open again. Sign in the same way on any device, and he will be there.", "Дорога снова открыта. Войди так же на любом устройстве, и герой будет там.")
             ) {
-                Button("Go on") { vm.goOn(appState) }.buttonStyle(.primary)
+                Button(tr("Go on", "Дальше")) { vm.goOn(appState) }.buttonStyle(.primary)
             }
         } else if let conflict = vm.conflict {
             BindConflictCard(vm: vm, conflict: conflict, heroName: heroName, rise: rise)
         } else if vm.errorMessage != nil, !vm.isLoading {
             NoticeCard(
-                art: .medal("icon-padlock"), title: "\(heroName) isn't \(isWalled ? "in the book" : "bound") yet",
-                words: "The link didn't go through. He is still on this phone, nothing is lost."
+                art: .medal("icon-padlock"), title: tr("\(heroName) isn't \(isWalled ? "in the book" : "bound") yet", "\(heroName) пока \(isWalled ? "не в книге" : "без привязки")"),
+                words: tr("The link didn't go through. He is still on this phone, nothing is lost.", "Привязка не прошла. Герой по-прежнему в этом телефоне, ничего не пропало.")
             ) {
-                Button("Try again") { vm.tryAgain(appState) }.buttonStyle(.primary)
-                Button("Bind another way") { vm.errorMessage = nil }.buttonStyle(.ghost)
-                if isWalled { SupportLine(question: "Still stuck?") }
+                Button(tr("Try again", "Ещё раз")) { vm.tryAgain(appState) }.buttonStyle(.primary)
+                Button(tr("Bind another way", "Привязать иначе")) { vm.errorMessage = nil }.buttonStyle(.ghost)
+                if isWalled { SupportLine(question: tr("Still stuck?", "Всё ещё никак?")) }
             }
             .opensSiteInside()
         } else {
@@ -203,11 +203,11 @@ struct BindHeroModal: View {
                 }
             )
 
-            Button("Use my email") { leave(to: .upgradeGuest) }
+            Button(tr("Use my email", "Через почту")) { leave(to: .upgradeGuest) }
                 .buttonStyle(.secondary)
 
             if isWalled {
-                Button("Settings") { leave(to: .settings) }
+                Button(tr("Settings", "Настройки")) { leave(to: .settings) }
                     .buttonStyle(.ghost)
             } else if let note {
                 Text(note)
@@ -220,7 +220,7 @@ struct BindHeroModal: View {
         .opacity(vm.isLoading ? 0.6 : 1)
         .overlay(alignment: .topTrailing) {
             if !isWalled {
-                Button("Not now", action: notNow)
+                Button(tr("Not now", "Не сейчас"), action: notNow)
                     .buttonStyle(.closeButton)
                     .frame(width: LayoutConstants.touchMin, height: LayoutConstants.touchMin)
                     .contentShape(Rectangle())
@@ -231,23 +231,23 @@ struct BindHeroModal: View {
     }
 
     private var title: String {
-        if isWalled { return "Sign the book" }
-        return offer == nil ? "Bind your hero" : "A gift for your name"
+        if isWalled { return tr("Sign the book", "Вписаться в книгу") }
+        return offer == nil ? tr("Bind your hero", "Привяжи героя") : tr("A gift for your name", "Подарок за имя")
     }
 
     private var words: String {
         if isWalled {
-            return "\(heroName) has a name now, and the road goes on only for those in the book. Everything he has stays his."
+            return tr("\(heroName) has a name now, and the road goes on only for those in the book. Everything he has stays his.", "У героя \(heroName) теперь есть имя, а дальше дорога только для тех, кто в книге. Всё нажитое останется при нём.")
         }
-        let why = "\(heroName) lives only in this phone. Bind him, and he follows you to any device."
-        return offer == nil ? why : why + " He Who Remembers pays."
+        let why = tr("\(heroName) lives only in this phone. Bind him, and he follows you to any device.", "\(heroName) живёт только в этом телефоне. Привяжи героя, и он будет с тобой на любом устройстве.")
+        return offer == nil ? why : why + tr(" He Who Remembers pays.", " Платит Помнящий.")
     }
 
     private var note: String? {
         guard let offer else { return nil }
-        if let day = offer.giftLastDay { return "Once per player. Until \(day)." }
-        if let wall = offer.wallLevel { return "Once per player. Until level \(wall)." }
-        return "Once per player."
+        if let day = offer.giftLastDay { return tr("Once per player. Until \(day).", "Один раз на игрока. До \(day).") }
+        if let wall = offer.wallLevel { return tr("Once per player. Until level \(wall).", "Один раз на игрока. До уровня \(wall).") }
+        return tr("Once per player.", "Один раз на игрока.")
     }
 
     private func notNow() {
@@ -272,13 +272,13 @@ struct BindConflictCard: View {
 
     var body: some View {
         NoticeCard(
-            art: .figure("npc-chronicler-check"), rise: rise, title: "This \(conflict.way.name) account has a hero",
-            words: "\(conflict.hero), level \(conflict.level). Two rosters can't become one, so choose who you play. \(heroName) stays on this phone."
+            art: .figure("npc-chronicler-check"), rise: rise, title: tr("This \(conflict.way.name) account has a hero", "В этом аккаунте \(conflict.way.name) уже есть герой"),
+            words: tr("\(conflict.hero), level \(conflict.level). Two rosters can't become one, so choose who you play. \(heroName) stays on this phone.", "\(conflict.hero), уровень \(conflict.level). Два списка героев в один не слить, так что выбирай, кем играть. \(heroName) останется в этом телефоне.")
         ) {
-            Button("Play as \(conflict.hero)") { Task { await vm.playTheOther(appState) } }
+            Button(tr("Play as \(conflict.hero)", "Играть за \(conflict.hero)")) { Task { await vm.playTheOther(appState) } }
                 .buttonStyle(.primary)
                 .buttonLoading(vm.isLoading)
-            Button("Bind \(heroName) another way") { vm.conflict = nil }
+            Button(tr("Bind \(heroName) another way", "Привязать \(heroName) иначе")) { vm.conflict = nil }
                 .buttonStyle(.ghost)
         }
         .disabled(vm.isLoading)

@@ -77,8 +77,12 @@ final class GameInitService {
             if let gems = response.config.upgradeProtectionGems {
                 Item.upgradeProtectionGems = gems
             }
+            Item.upgradeMoveShare = response.config.upgradeMoveShare
             if let level = response.config.upgradeDowngradeFrom {
                 Item.upgradeDowngradeFrom = level
+            }
+            if let potions = response.config.staminaPotionsPerDay {
+                AppConstants.staminaPotionsPerDay = potions
             }
             if let perPoint = response.config.repairGoldPerPoint {
                 Item.repairGoldPerPoint = perPoint
@@ -280,7 +284,9 @@ private struct GameInitConfigPayload: Decodable {
     let upgradeCosts: [Int]?
     let upgradeProtectionGems: Int?
     let upgradeDowngradeFrom: Int?
+    let upgradeMoveShare: Double?
     let repairGoldPerPoint: Int?
+    let staminaPotionsPerDay: Int?
     let repairRarityMultipliers: [String: Double]?
     let maxLevel: Int
     let statPointsPerLevel: Int

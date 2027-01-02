@@ -223,7 +223,7 @@ final class ArenaViewModel {
     func refusesFight() -> Bool {
         // Kill switch — mirrors the server-side check in /pvp/match/start.
         if !cache.isKillSwitchOn("pvp_enabled") {
-            appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
+            appState.showToast(tr("Arena closed", "Арена закрыта"), subtitle: tr("Back soon — try a dungeon meanwhile", "Скоро откроется. Сходи пока в подземелье"), type: .info)
             return true
         }
 
@@ -238,7 +238,7 @@ final class ArenaViewModel {
         // given them for free.
         let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
         if !hasFreePvp && (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+            CharacterService.showOutOfStamina(appState: appState)
             return true
         }
         return false
@@ -368,13 +368,13 @@ final class ArenaViewModel {
            let char = appState.currentCharacter,
            let entry = revengeList.first(where: { $0.id == revengeId }) {
             if !cache.isKillSwitchOn("pvp_enabled") {
-                appState.showToast("Arena closed", subtitle: "Back soon — try a dungeon meanwhile", type: .info)
+                appState.showToast(tr("Arena closed", "Арена закрыта"), subtitle: tr("Back soon — try a dungeon meanwhile", "Скоро откроется. Сходи пока в подземелье"), type: .info)
                 return
             }
             // A revenge never uses a free fight: it always costs stamina.
             let staminaCost = cache.gameConfig?.pvpStaminaCost ?? 10
             if char.currentStamina < staminaCost {
-                CharacterService.showOutOfStamina(appState: appState, refillGemCost: cache.gameConfig?.staminaRefillGems)
+                CharacterService.showOutOfStamina(appState: appState)
                 return
             }
             // One duel per tap (same guard as fight()).
@@ -515,7 +515,7 @@ final class ArenaViewModel {
             $0.durabilityAfter == 0 && $0.durabilityBefore > 0
         }
         for item in brokenItems {
-            appState.showToast("\(item.name) broke!", subtitle: "Visit blacksmith to repair", type: .error)
+            appState.showToast(tr("\(item.name) broke!", "\(item.name.tr): сломано!"), subtitle: tr("Visit blacksmith to repair", "Почини у кузнеца"), type: .error)
         }
 
         // Invalidate caches that depend on character state

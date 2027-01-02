@@ -56,11 +56,11 @@ enum AppearanceOffer: Equatable {
         switch self {
         case .worn: "equipped"
         case .owned: "owned"
-        case .gold(let price): "\(price) gold"
-        case .gems(let price): "\(price) gems"
-        case .money(let price): price ?? "for sale"
+        case .gold(let price): tr("\(price) gold", "\(price) золота")
+        case .gems(let price): tr("\(price) gems", "\(price) камней")
+        case .money(let price): price ?? tr("for sale", "в продаже")
         case .locked(let how): how
-        case .hunt(let boss): "drops from \(boss)"
+        case .hunt(let boss): tr("drops from \(boss)", "падает с: \(boss)")
         }
     }
 }
@@ -348,7 +348,7 @@ private struct AppearanceSlot: View {
         case .gems(let price):
             CurrencyDisplay(gold: 0, gems: price, size: .mini, currencyType: .gems, animated: false)
         case .money(let price):
-            Text(price ?? "Buy")
+            Text(price ?? tr("Buy", "Купить"))
                 .font(DarkFantasyTheme.numeral)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)

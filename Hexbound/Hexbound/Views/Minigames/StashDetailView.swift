@@ -33,7 +33,7 @@ struct StashDetailView: View {
             }
             .noGlassPlatter()
             ToolbarItem(placement: .principal) {
-                Text("Your Chest")
+                Text(tr("Your Chest", "Твой сундук"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .steppedAside(isCovered)

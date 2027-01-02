@@ -117,7 +117,7 @@ struct DungeonInfoSheet: View {
             }
             .overlay(alignment: .bottom) {
                 VStack(spacing: LayoutConstants.spaceXS) {
-                    Text(dungeon.name)
+                    Text(dungeon.name.tr)
                         .font(DarkFantasyTheme.worldName)
                         .foregroundStyle(DarkFantasyTheme.worldInk)
                         .lineLimit(1)
@@ -125,8 +125,8 @@ struct DungeonInfoSheet: View {
                         .accessibilityAddTraits(.isHeader)
                     HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
                         DungeonToken(art: "duel-shield", value: "\(dungeon.minLevel)–\(dungeon.maxLevel)",
-                                     caption: "Level", isLong: true)
-                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: "Stamina",
+                                     caption: tr("Level", "Уровень"), isLong: true)
+                        DungeonToken(art: "icon-stamina", value: "\(dungeon.energyCost)", caption: tr("Stamina", "Выносливость"),
                                      valueTint: currentStamina < dungeon.energyCost
                                          ? DarkFantasyTheme.textDanger : DarkFantasyTheme.worldInk)
                         lootToken
@@ -172,7 +172,7 @@ struct DungeonInfoSheet: View {
         }
         let token = DungeonToken(
             art: "rush2-chest-iron-closed", value: better.map { "\($0)" } ?? "",
-            caption: better == 1 ? "Upgrade" : "Upgrades",
+            caption: better == 1 ? tr("Upgrade", "Улучшение") : tr("Upgrades", "Улучшения"),
             captionTint: keeper == nil ? DarkFantasyTheme.worldInkClosed : DarkFantasyTheme.worldCleared,
             mark: keeper == nil ? nil : .better
         )
@@ -180,7 +180,7 @@ struct DungeonInfoSheet: View {
             Button { visit(keeper) } label: { token.contentShape(Rectangle()) }
                 .buttonStyle(ItemSlotPressStyle())
                 .accessibilityLabel(Text(better == 1 ? "1 item here beats what you wear"
-                                                     : "\(better ?? 0) items here beat what you wear"))
+                                                     : tr("\(better ?? 0) items here beat what you wear", "Вещей лучше твоих здесь: \(better ?? 0)")))
                 .accessibilityHint("Opens the lair of \(keeper.name)")
         } else {
             token
@@ -274,7 +274,7 @@ struct DungeonInfoSheet: View {
 
     private func spokenCard(_ boss: BossInfo) -> String {
         let own = boss.trophies.map { [$0.name, $0.chanceText].compactMap { $0 }.joined(separator: " ") }
-        return ([boss.name, "level \(boss.level)"] + (state(of: boss) == .defeated ? ["slain"] : []) + own)
+        return ([boss.name, tr("level \(boss.level)", "уровень \(boss.level)")] + (state(of: boss) == .defeated ? ["slain"] : []) + own)
             .joined(separator: ", ")
     }
 
@@ -342,11 +342,11 @@ struct DungeonInfoSheet: View {
             HStack(spacing: LayoutConstants.spaceSM) {
                 payout(icon: "icon-gold", text: LootPreview.bossGold(boss), spoken: "gold")
                 Spacer(minLength: 0)
-                payout(icon: "icon-xp", text: LootPreview.bossXP(boss) + " XP", spoken: "")
+                payout(icon: "icon-xp", text: LootPreview.bossXP(boss) + tr(" XP", " опыта"), spoken: "")
                 Spacer(minLength: 0)
                 if let gear = boss.randomGear {
                     Button { open(gear) } label: {
-                        payout(icon: "rush2-chest-iron-closed", text: "\(gear.chanceText ?? "") any gear", spoken: "")
+                        payout(icon: "rush2-chest-iron-closed", text: tr("\(gear.chanceText ?? "") any gear", "\(gear.chanceText ?? "") любая вещь"), spoken: "")
                             .frame(minHeight: LayoutConstants.touchMin)
                             .contentShape(Rectangle())
                     }
@@ -392,7 +392,7 @@ struct DungeonInfoSheet: View {
                         }
                     }
                 VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                    Text(loot.name)
+                    Text(loot.name.tr)
                         .font(DarkFantasyTheme.itemCardNameLong)
                         .foregroundStyle(DarkFantasyTheme.itemCardTint(for: loot.rarity))
                         .lineLimit(2)
@@ -422,10 +422,10 @@ struct DungeonInfoSheet: View {
             DiceNestImage(key: nest.key, side: Self.tileSide)
                 .shadow(color: nest.itemRarity.color.opacity(0.45), radius: Self.tileSide / 8)
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text(nest.name)
+                Text(nest.name.tr)
                     .font(DarkFantasyTheme.itemCardNameLong)
                     .foregroundStyle(DarkFantasyTheme.itemCardTint(for: nest.itemRarity))
-                Text("Dice nest, drops once")
+                Text(tr("Dice nest, drops once", "Гнездо для костей, падает один раз"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Text(nest.lore)
@@ -450,7 +450,7 @@ struct DungeonInfoSheet: View {
                 Text(held.finger.title)
                     .font(DarkFantasyTheme.itemCardNameLong)
                     .foregroundStyle(DarkFantasyTheme.itemCardTint(for: .legendary))
-                Text("Five open the Dragon's Lair")
+                Text(tr("Five open the Dragon's Lair", "Пять открывают Логово дракона"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                 Text(held.terms)
@@ -473,7 +473,7 @@ struct DungeonInfoSheet: View {
             onEnter?()
         } label: {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("Enter Dungeon")
+                Text(tr("Enter Dungeon", "Войти в подземелье"))
                 HStack(spacing: LayoutConstants.space2XS) {
                     Image("icon-stamina")
                         .resizable()
@@ -654,8 +654,8 @@ private struct DungeonHeads: View {
     private func spoken(_ boss: BossInfo) -> String {
         switch state(boss) {
         case .defeated: "slain"
-        case .current: isBeaten(boss) ? "beaten before, stands again" : "waits for you"
-        case .locked: "not reached yet"
+        case .current: isBeaten(boss) ? tr("beaten before, stands again", "уже бит, стоит снова") : tr("waits for you", "ждёт тебя")
+        case .locked: tr("not reached yet", "пока не дойти")
         }
     }
 }

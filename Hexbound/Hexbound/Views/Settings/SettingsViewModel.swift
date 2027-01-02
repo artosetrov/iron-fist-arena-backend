@@ -130,6 +130,14 @@ final class SettingsViewModel {
         set { settings.remindsOfMine = newValue }
     }
 
+    /// The guided tutorial from its first step, in the city; skipped trials come back too.
+    func replayTutorial(_ appState: AppState) {
+        guard appState.currentScreen == .game, let hero = appState.currentCharacter else { return }
+        TutorialManager.shared.restoreTrials()
+        GuideManager.shared.replay(heroId: hero.id)
+        appState.mainPath = NavigationPath()
+    }
+
     // MARK: - Graphics
 
     enum Preset: CaseIterable, Identifiable {
@@ -192,7 +200,7 @@ final class SettingsViewModel {
             appState.logout()
             LastHero.forget()
         } catch {
-            appState.showToast("Failed to delete account", subtitle: error.localizedDescription, type: .error)
+            appState.showToast(tr("Failed to delete account", "Аккаунт удалить не удалось"), subtitle: error.localizedDescription, type: .error)
         }
     }
 }

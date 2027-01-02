@@ -66,7 +66,7 @@ struct TutorialQuestBanner: View {
                         SFXManager.shared.play(.uiRewardClaim)
                         onClaim()
                     } label: {
-                        Text("Claim").frame(minWidth: 60)
+                        Text(tr("Claim", "Забрать")).frame(minWidth: 60)
                     }
                     .buttonStyle(.compactPrimary)
                 } else {
@@ -148,7 +148,7 @@ struct TutorialQuestBanner: View {
 
     private var rewardSpoken: String {
         var parts: [String] = []
-        if rewardGold > 0 { parts.append("Reward \(rewardGold) gold.") }
+        if rewardGold > 0 { parts.append(tr("Reward \(rewardGold) gold.", "Награда: \(rewardGold) золота.")) }
         if let consumable = rewardConsumable, rewardConsumableAmount > 0 {
             parts.append("\(rewardConsumableAmount) \(ConsumableCatalog.displayName(forKnownOrRaw: consumable)).")
         }
@@ -251,8 +251,9 @@ struct QuestTalk<Row: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var typing = NPCTyping()
     @State private var isShown = false
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
-    private var line: NPCLine { NPCLine(message) }
+    private var line: NPCLine { NPCLine.said(message, in: language) }
     private var isTyping: Bool { typing.isBusy(with: line) }
 
     var body: some View {
@@ -275,7 +276,7 @@ struct QuestTalk<Row: View>: View {
                     NPCSpokenLine(line: line, typing: typing)
                         // Two lines and three stand equally tall.
                         .frame(minHeight: 84, alignment: .topLeading)
-                        .npcBubble(name: NPCSpeaker.tavern.name, tail: .top(62))
+                        .npcBubble(name: language.city(NPCSpeaker.tavern.name), tail: .top(62))
                         .contentShape(Rectangle())
                         .onTapGesture(perform: finish)
                     // Waits for his last letter; a touch on it meanwhile lets him finish.
@@ -306,7 +307,7 @@ struct QuestTalk<Row: View>: View {
         .accessibilityAction(.escape) { close() }
         .onAppear {
             // With VoiceOver on, VoiceOver alone reads the bubble.
-            if !UIAccessibility.isVoiceOverRunning { NPCVoice.shared.speakOnce(message) }
+            if !UIAccessibility.isVoiceOverRunning { NPCVoice.shared.speakOnce(message, in: language) }
             withAnimation(.easeOut(duration: MotionConstants.fast)) { isShown = true }
         }
         .onDisappear { NPCVoice.shared.stop(message) }

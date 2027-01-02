@@ -35,6 +35,7 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `POST /revenge`               — `backend/src/app/api/pvp/revenge/route.ts` — rematch against recent opponent (`GET` lists open revenges with the rating the victim really lost; it was a hard 0)
 - Revenge and guild-hall challenges are dice duels since 2026-12-20: `/pvp/match/start` with `revenge_id` / `challenge_id`, settled by `/pvp/match/complete`; rules in `backend/src/lib/game/pvp-match-kind.ts`. The old auto-combat paths (`/pvp/prepare` + `/pvp/resolve` with `revenge_id`, the challenge accept) stay for older app builds and as the fallback when dice combat is off.
 - `POST /strike`                — `backend/src/app/api/pvp/strike/route.ts` — single round in interactive combat
+- `/live/*` (eleven routes, 2026-12-29) — `backend/src/app/api/pvp/live/` — a challenge or a friend's duel fought by both players when the rival is in the game: `presence` (who calls me), `join` / `decline` / `solo` (the chair), `ready` (the hall: both say it before the fight; whoever keeps silent is replaced by his shadow, the owner too), `state`, `act`, `lock`, `round` (the duel), `leave`, `result`. Rules `backend/src/lib/game/live-duel.ts`, who is in the game `live-presence.ts`, the request's frame `live-table.ts`. Shut until the `live_duel` feature flag opens it for both players (`live-flag.ts`, opt-in). The match, its stakes and its pay are those of `/match/start`; "live" only says who throws for the far seat. `docs/06_game_systems/LIVE_DUELS.md`
 
 ### Business logic
 
@@ -79,6 +80,7 @@ Async PvP where players queue against like-rated opponents, resolve a multi-roun
 - `Hexbound/Hexbound/Views/Combat/CombatLogRow.swift` — row in combat log
 - `Hexbound/Hexbound/Views/Combat/LogDivider.swift` — visual separator
 - `Hexbound/Hexbound/Views/Combat/YourChoiceButton.swift` — player action button
+- Live duels (2026-12-29): `Hexbound/Hexbound/Models/LiveDuelModels.swift` (contract), `Hexbound/Hexbound/Services/LiveDuelCenter.swift` (presence, the calls that ring), `Hexbound/Hexbound/Views/Hub/LiveCallBanner.swift` (the call under the hero's widget), `Hexbound/Hexbound/Views/Combat/Dice/LiveDuelHall.swift` (the hall: the wait, the wall, Ready from both, the count) with its painting `LiveHallStage.swift` and art `Assets.xcassets/LiveHall`, `Hexbound/Hexbound/Views/Combat/Dice/LiveDuelWait.swift` (the fuse); the duel itself is `Views/Combat/Dice/DiceBattleViewModel.swift`, *Live duel* sections
 
 #### VFX
 - `Hexbound/Hexbound/Views/Combat/VFX/CombatVFXOverlay.swift`

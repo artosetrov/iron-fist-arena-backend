@@ -59,6 +59,8 @@ final class AppState {
     var isGuest = false
     /// The gift for binding this guest's hero, or the wall (`BindHeroModal.swift`).
     var guestBind: GuestBindOffer?
+    /// The refill the player is being asked about (`StaminaRefillLayer`).
+    var staminaRefill: StaminaRefillQuote?
     var pendingConfirmationEmail: String?
     /// What the title screen has to say when it comes up (`WelcomeView`).
     var signInNotice: SignInNotice?
@@ -171,6 +173,8 @@ final class AppState {
 
     // MARK: - Cache
     var cachedInventory: [Item]?
+    /// The bag as a grid, as the last inventory answer had it. Nil: a plain list.
+    var cachedBag: BagGrid?
     var cachedTypedQuests: [Quest]?
     var cachedDailyLogin: DailyLoginData?
     var cachedBonusClaimedToday = false
@@ -883,6 +887,7 @@ final class AppState {
         heldLevelUp = nil
         // Per-hero caches: the next hero must not flash these.
         cachedInventory = nil
+        cachedBag = nil
         cachedTypedQuests = nil
         cachedDailyLogin = nil
         cachedBonusClaimedToday = false
@@ -921,6 +926,7 @@ final class AppState {
         pendingDescentResult = nil
         resolveResult = nil
         cachedInventory = nil
+        cachedBag = nil
         cachedTypedQuests = nil
         cachedDailyLogin = nil
         cachedBonusClaimedToday = false

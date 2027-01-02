@@ -20,7 +20,7 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
     /// boars, owls and other beasts, not only dogs.
     var displayName: String {
         switch self {
-        case .dogfolk: "Beastfolk"
+        case .dogfolk: tr("Beastfolk", "Зверолюд")
         default: rawValue.capitalized
         }
     }
@@ -39,21 +39,21 @@ enum CharacterOrigin: String, Codable, CaseIterable, Identifiable {
 
     var bonuses: String {
         switch self {
-        case .human: "+2 Charisma  +1 Wisdom"
-        case .orc: "+3 Strength  -1 Charisma"
-        case .skeleton: "+2 Endurance  +1 Agility"
-        case .demon: "+2 Intelligence  +2 Wisdom  -1 Charisma"
-        case .dogfolk: "+2 Agility  +1 Luck"
+        case .human: tr("+2 Charisma  +1 Wisdom", "+2 Харизма  +1 Мудрость")
+        case .orc: tr("+3 Strength  -1 Charisma", "+3 Сила  -1 Харизма")
+        case .skeleton: tr("+2 Endurance  +1 Agility", "+2 Стойкость  +1 Ловкость")
+        case .demon: tr("+2 Intelligence  +2 Wisdom  -1 Charisma", "+2 Интеллект  +2 Мудрость  -1 Харизма")
+        case .dogfolk: tr("+2 Agility  +1 Luck", "+2 Ловкость  +1 Удача")
         }
     }
 
     var description: String {
         switch self {
-        case .human: "Adaptable and charismatic. Bonus to gold and diplomacy."
-        case .orc: "Brutal and powerful. Born warriors with primal strength."
-        case .skeleton: "Undying resilience. Immune to poison, resistant to bleed."
-        case .demon: "Infernal power. Dark magic runs through their veins."
-        case .dogfolk: "Beasts of every kind, from wolves to crocodiles. Keen senses and swift reflexes."
+        case .human: tr("Adaptable and charismatic. Bonus to gold and diplomacy.", "Гибкие и обаятельные. Бонус к золоту и умению договориться.")
+        case .orc: tr("Brutal and powerful. Born warriors with primal strength.", "Грубые и мощные. Прирождённые бойцы с первобытной силой.")
+        case .skeleton: tr("Undying resilience. Immune to poison, resistant to bleed.", "Живучесть мертвеца. Яд не берёт, кровотечение почти тоже.")
+        case .demon: tr("Infernal power. Dark magic runs through their veins.", "Адская сила. Тёмная магия у них в крови.")
+        case .dogfolk: tr("Beasts of every kind, from wolves to crocodiles. Keen senses and swift reflexes.", "Звери всех мастей, от волков до крокодилов. Острое чутьё и быстрая реакция.")
         }
     }
 }

@@ -21,6 +21,7 @@ import { TRAITS, TRAIT_ROUNDS, type TraitKey, type WeaponTrait } from './weapon-
 import type { GearPower, GearSlot } from './gear-effects'
 import { broodSet, NOBODY_DAMAGE, ROT_ROUNDS, type BroodEffect, type SetPower } from './brood-sets'
 import type { SeededRng } from './combat'
+import type { LiveDuel } from './live-duel'
 import { RUNE_PARAMS as RP, runeSlug } from './runes'
 
 export type Zone = 'head' | 'chest' | 'legs'
@@ -48,6 +49,8 @@ export interface DiceConfig {
   BOSS_PHASE2_HP: number
   BOSS_SECOND_DIE_MULT: number
   FOCUS_POTION_WINS: number
+  /** Absent in a fight begun before 2026-12-31. */
+  SKIP_GEMS?: number
 }
 export const DEFAULT_DICE_CONFIG: DiceConfig = { ...DICE }
 
@@ -93,6 +96,8 @@ export interface DiceSide {
 
 /** What the fight log calls the shield of a mage or a rogue. */
 export const WARD_NAME = 'Ward'
+/** And a blow the hero has met before (the blood of the Remembering). */
+export const REMEMBERED = 'Remembered'
 
 /** What a set effect remembers between strikes. */
 export interface SetState {
@@ -118,6 +123,25 @@ export type DiceAction =
   | { type: 'reroll'; die: DieId }
   | { type: 'set'; die: DieId; face: number }
 
+/**
+ * What the player drank at Grotmund's before this fight (tavern-drinks.ts). Only
+ * against dungeon bosses and beasts of the world. Focus and the foe's harder
+ * blows are folded in by `pourDrink`; the rest is read round by round.
+ */
+export interface FightDrink {
+  id: string
+  /** Focus he starts with. */
+  focusStart?: number
+  /** For these first rounds his blood throws the attack die: always the head, and he may not touch it. */
+  headRounds?: number
+  /** What the foe's blows are multiplied by. */
+  foeHit?: number
+  /** The foe does not smell him: it misses the first round. */
+  foeSleeps?: boolean
+  /** The place the foe wounds first takes this much of its later blows. */
+  scarTakes?: number
+}
+
 export interface DiceState {
   v: 1
   round: number
@@ -133,8 +157,17 @@ export interface DiceState {
   cfg: DiceConfig
   /** Dungeon boss fights only: one potion a fight, the price fixed at the start. */
   focusPotion?: { price: number; used: boolean } | null
+  /** The rest of the fight may be thrown at once for this many gems (fight-skip.ts); the price is fixed at the start. */
+  skip?: { gems: number; chance?: number }
   /** The player called out a stronger hero (courage.ts): percent on both blows, already in `hit`. */
   courage?: { hero_blow: number; foe_blow: number }
+  /** Grotmund's drink; `scar`: where the foe wounded first, once it has. */
+  drink?: FightDrink & { scar?: Zone }
+  /**
+   * Both fighters sit at this table and throw for themselves (live-duel.ts).
+   * Absent in every other fight: there `o` is thrown by the server.
+   */
+  live?: LiveDuel
 }
 
 export interface SideInit {
@@ -231,6 +264,17 @@ export function createDiceState(p: SideInit, o: SideInit, cfg: DiceConfig = DEFA
   }
 }
 
+/** The hero has drunk before the fight: call it on a new state, before the first roll. */
+export function pourDrink(s: DiceState, drink: FightDrink): void {
+  s.drink = { ...drink }
+  if (drink.focusStart) s.p.focus = Math.min(s.cfg.FOCUS_MAX, Math.max(s.p.focus, drink.focusStart))
+  if (drink.foeHit) s.o.hit = Math.max(1, Math.round(s.o.hit * drink.foeHit))
+  if (drink.foeSleeps) s.o.stunned = true
+}
+
+/** The hero's attack die is thrown by his blood this round. */
+export const bloodThrows = (s: DiceState): boolean => s.round <= (s.drink?.headRounds ?? 0)
+
 /** The side's set effect strength, or 0 when it does not wear that set. */
 const setFx = (side: DiceSide, key: BroodEffect): number => (side.set?.effect === key ? side.set.power : 0)
 /** The weapon trait's strength, or 0 when the weapon has another one. */
@@ -260,6 +304,8 @@ export function rollRound(s: DiceState, rng: SeededRng): void {
     return r
   }
   s.roll = { p: roll(s.p, null), o: roll(s.o, s.o.boss ? s.bossNext : null) }
+  // Faces 0 and 1 are the two heads. No extra throw: the rest of the round's dice stay as seeded.
+  if (bloodThrows(s)) s.roll.p.a %= 2
   // Boss telegraph: next round's attack face is decided now and shown to the player.
   s.bossNext = s.o.boss ? d6(rng) : null
   s.acted = { p: null, o: null }
@@ -270,7 +316,7 @@ export function rollRound(s: DiceState, rng: SeededRng): void {
 
 // --- actions ------------------------------------------------------------------
 
-export type ActionError = 'finished' | 'already_acted' | 'not_enough_focus' | 'frozen' | 'bad_face' | 'same_face'
+export type ActionError = 'finished' | 'already_acted' | 'not_enough_focus' | 'frozen' | 'bad_face' | 'same_face' | 'blood_throws'
 
 export function actionCost(s: DiceState, a: DiceAction): number {
   return a.type === 'reroll' ? s.cfg.REROLL_COST : s.cfg.SET_FACE_COST
@@ -282,6 +328,7 @@ export function validateAction(s: DiceState, side: SideId, a: DiceAction): Actio
   if (side === 'p' && s.acted.p) return 'already_acted'
   if (me.focus < actionCost(s, a)) return 'not_enough_focus'
   if (a.die === 'a' && me.frozen) return 'frozen'
+  if (a.die === 'a' && side === 'p' && bloodThrows(s)) return 'blood_throws'
   if (a.type === 'set') {
     if (!Number.isInteger(a.face) || a.face < 0 || a.face > 5) return 'bad_face'
     if (s.roll[side][a.die] === a.face) return 'same_face'
@@ -478,6 +525,7 @@ function setStrike(s: DiceState, from: SideId, atkFace: number): { mult: number;
   if (me.setState?.chilled) mult *= 1 - me.setState.chilled
   const keen = traitFx(me, 'keen')
   if (keen > 0 && zoneOf(atkFace) === 'head') { mult *= 1 + keen; fired.push(TRAITS.keen.name) }
+  if (from === 'o' && s.drink?.scarTakes !== undefined && s.drink.scar === zoneOf(atkFace)) { mult *= s.drink.scarTakes; fired.push(REMEMBERED) }
   // Armour and jewels are always on, so they shape the number and stay out of the log.
   const zone = zoneOf(atkFace)
   mult *= (1 + gearFx(me, ZONE_EDGE[zone])) * (1 - gearFx(foe, ZONE_ARMOUR[zone]))
@@ -551,15 +599,18 @@ const FACES = [0, 1, 2, 3, 4, 5]
  * player's guard die showed face f. Same math as `previewStrike` on the
  * visible roll with one face swapped (Omen re-checked), so the client never
  * re-derives the rules. The AI's hidden action is not in `s.roll`, so this
- * shows nothing the plain preview doesn't.
+ * shows nothing the plain preview doesn't. `seat` is whose dice are "the
+ * player's": the second fighter of a live duel reads the same grid from the
+ * far side of the table.
  */
-export function previewFaces(s: DiceState) {
-  const withP = (die: 'a' | 'd', face: number): DiceState => ({ ...s, roll: { ...s.roll, p: { ...s.roll.p, [die]: face } } })
+export function previewFaces(s: DiceState, seat: SideId = 'p') {
+  const withMine = (die: 'a' | 'd', face: number): DiceState =>
+    ({ ...s, roll: { ...s.roll, [seat]: { ...s.roll[seat], [die]: face } } })
   return {
-    a: FACES.map((f) => previewStrike(withP('a', f), 'p')),
-    d: FACES.map((f) => previewStrike(withP('d', f), 'o')),
+    a: FACES.map((f) => previewStrike(withMine('a', f), seat)),
+    d: FACES.map((f) => previewStrike(withMine('d', f), other(seat))),
     /** The boss's second strike per guard face; null without a second die. */
-    d2: s.roll.o.a2 == null ? null : FACES.map((f) => previewSecondStrike(withP('d', f))),
+    d2: seat === 'o' || s.roll.o.a2 == null ? null : FACES.map((f) => previewSecondStrike(withMine('d', f))),
   }
 }
 
@@ -573,6 +624,7 @@ export function aiDecide(s: DiceState, side: SideId): DiceAction | null {
   const foe = s[other(side)]
   if (me.stunned) return null
   const omen = isOmen(s)
+  const held = me.frozen || (side === 'p' && bloodThrows(s))
   const outV = (face: number) => {
     const c = strikeCalc(ctxFor(s, side, face, omen), s.cfg)
     return c.mult * (1 - c.missChance)
@@ -591,11 +643,11 @@ export function aiDecide(s: DiceState, side: SideId): DiceAction | null {
   let bestGain = 0.15
   const consider = (a: DiceAction, gain: number) => { if (gain > bestGain) { best = a; bestGain = gain } }
   if (me.focus >= s.cfg.REROLL_COST) {
-    if (!me.frozen) consider({ type: 'reroll', die: 'a' }, (mean(faces.map(outV)) - out0) * me.hit / s.cfg.REROLL_COST)
+    if (!held) consider({ type: 'reroll', die: 'a' }, (mean(faces.map(outV)) - out0) * me.hit / s.cfg.REROLL_COST)
     consider({ type: 'reroll', die: 'd' }, (in0 - mean(faces.map(inV))) * foe.hit / s.cfg.REROLL_COST)
   }
   if (me.focus >= s.cfg.SET_FACE_COST) {
-    if (!me.frozen) {
+    if (!held) {
       const bA = faces.reduce((b, f) => (outV(f) > outV(b) ? f : b), 0)
       if (bA !== s.roll[side].a) consider({ type: 'set', die: 'a', face: bA }, (outV(bA) - out0) * me.hit / s.cfg.SET_FACE_COST)
     }
@@ -616,8 +668,14 @@ function finish(s: DiceState, winner: SideId) {
  * Resolve the current round. `rng` drives the AI's reroll, misses and variance;
  * `nextRng` rolls the next round (pass separate seeded streams so a reroll in
  * this round can't shift next round's dice).
+ *
+ * `table.oActLanded`: the far side's change of the round is on the dice already
+ * (a live duel lays both fighters' changes itself, live-duel.ts). `s.acted.o`
+ * still names it, for the runes that ask what was changed.
  */
-export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): DiceEvent[] {
+export function resolveRound(
+  s: DiceState, rng: SeededRng, nextRng: SeededRng, table: { oActLanded?: boolean } = {},
+): DiceEvent[] {
   if (s.finished) return []
   const ev: DiceEvent[] = []
   const hp = (): HpSnap => ({ p: s.p.hp, o: s.o.hp })
@@ -625,7 +683,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
 
   // 0. the opponent's simultaneous action lands
   const oAct = s.acted.o
-  if (oAct && !validateAction(s, 'o', oAct)) {
+  if (oAct && !table.oActLanded && !validateAction(s, 'o', oAct)) {
     const face = applyAction(s, 'o', oAct, rng)
     ev.push({ t: 'act', side: 'o', action: oAct, face, focus: s.o.focus, hp: hp() })
   }
@@ -804,6 +862,7 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
       if (rng() < charm) { dmg = D.hp - 1; runes.push('Amulet') }
     }
     D.hp = Math.max(0, D.hp - dmg)
+    if (to === 'p' && dmg > 0 && s.drink?.scarTakes !== undefined) s.drink.scar ??= zoneOf(atkFace)
     if (setFx(D, 'seven_scars') > 0) memo(D).scarred = true
     let healed = 0
     const steal = A.lifesteal + (setFx(A, 'skargaths_hide') + traitFx(A, 'leech') + gearFx(A, 'necklace')) * 100
@@ -927,8 +986,15 @@ export function resolveRound(s: DiceState, rng: SeededRng, nextRng: SeededRng): 
 
 // --- client view ----------------------------------------------------------------
 
-/** What the client may see: everything except the AI's hidden pending action. */
-export function publicView(s: DiceState) {
+/**
+ * What the client may see: everything except the AI's hidden pending action.
+ *
+ * `seat` is who is looking. The fight is stored once, with the one who opened
+ * it as `p`; the second fighter of a live duel (live-duel.ts) gets the same
+ * table turned round, so in every answer `p` is the reader and `o` his rival.
+ */
+export function publicView(s: DiceState, seat: SideId = 'p') {
+  const rival = other(seat)
   const side = (x: DiceSide) => ({
     id: x.id,
     hp: x.hp,
@@ -945,30 +1011,35 @@ export function publicView(s: DiceState) {
     trait: x.trait ? { key: x.trait.key, name: TRAITS[x.trait.key].name } : null,
     set: x.set?.effect ? { key: x.set.effect, name: broodSet(x.set.effect).name } : null,
   })
-  const pPrev = s.finished ? null : previewStrike(s, 'p')
-  const oPrev = s.finished ? null : previewStrike(s, 'o')
+  const pPrev = s.finished ? null : previewStrike(s, seat)
+  const oPrev = s.finished ? null : previewStrike(s, rival)
   const chip = (c: ReturnType<typeof previewStrike> | null) =>
     c ? { out: c.out, expected: c.expected, miss_chance: c.missChance, opens: c.opens > 0, halved: c.halved } : null
-  const faces = s.finished ? null : previewFaces(s)
+  const faces = s.finished ? null : previewFaces(s, seat)
+  const winner: SideId | null = s.winner === null ? null : s.winner === seat ? 'p' : 'o'
   return {
     round: s.round,
     max_rounds: s.cfg.MAX_ROUNDS,
     finished: s.finished,
-    winner: s.winner,
-    player_first: playerStrikesFirst(s),
+    winner,
+    player_first: playerStrikesFirst(s) === (seat === 'p'),
     omen: !s.finished && isOmen(s),
     roll: {
-      p: { a: s.roll.p.a, d: s.roll.p.d },
-      o: { a: s.roll.o.a, d: s.roll.o.d, a2: s.roll.o.a2 ?? null },
+      p: { a: s.roll[seat].a, d: s.roll[seat].d },
+      // Only a boss rolls a second die, and a boss never sits at `p`.
+      o: { a: s.roll[rival].a, d: s.roll[rival].d, a2: seat === 'p' ? s.roll.o.a2 ?? null : null },
     },
-    acted: s.acted.p,
+    // The far seat's own change of the round is kept by the live duel, not here.
+    acted: seat === 'p' ? s.acted.p : null,
     boss_next: s.bossNext,
     courage: s.courage ?? null,
+    // Rounds left in which the blood throws; where the foe's blows are remembered.
+    drink: s.drink ? { id: s.drink.id, blood_throws: bloodThrows(s), head_rounds: s.drink.headRounds ?? 0, scar: s.drink.scar ?? null } : null,
     focus_potion: s.focusPotion ? { price: s.focusPotion.price, used: s.focusPotion.used } : null,
-    p: side(s.p),
-    o: side(s.o),
+    p: side(s[seat]),
+    o: side(s[rival]),
     // o2: the enraged boss's second strike (null while it has one die).
-    preview: { p: chip(pPrev), o: chip(oPrev), o2: chip(s.finished ? null : previewSecondStrike(s)) },
+    preview: { p: chip(pPrev), o: chip(oPrev), o2: chip(s.finished || seat === 'o' ? null : previewSecondStrike(s)) },
     // The round choice modal: what each face of the player's attack / guard die would do.
     face_preview: faces ? { a: faces.a.map(chip), d: faces.d.map(chip), d2: faces.d2?.map(chip) ?? null } : null,
     rules: {
@@ -978,6 +1049,10 @@ export function publicView(s: DiceState) {
       window_ms: s.cfg.WINDOW_MS,
       // /pvp/dice/resolve takes the round's action with it (one trip, not two).
       act_with_resolve: true,
+      // /pvp/dice/skip: gems for the rest of the fight at once; null = not offered here.
+      skip_gems: s.skip && !s.live && !s.finished ? s.skip.gems : null,
+      // How often AUTO won this fight from its first throw, 0–100: the buyer is told before he pays.
+      skip_chance: s.skip && !s.live && !s.finished ? s.skip.chance ?? null : null,
       // HP fraction at which a boss starts rolling a second attack die — the
       // client marks it on the boss HP bar (display only).
       boss_phase2_hp: s.cfg.BOSS_PHASE2_HP,

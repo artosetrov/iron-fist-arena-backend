@@ -45,7 +45,7 @@ extension HeroDetailView {
 
                 ForEach(StatGroup.allCases, id: \.self) { group in
                     VStack(spacing: LayoutConstants.spaceSM) {
-                        StatGroupHeader(group.rawValue)
+                        StatGroupHeader(group.rawValue.tr)
                             .padding(.horizontal, LayoutConstants.spaceXS)
 
                         ForEach(group.stats, id: \.self) { stat in
@@ -68,17 +68,17 @@ extension HeroDetailView {
                 PvPStatsWidget(.full, data: char)
             }
 
-            statusSection("Derived") {
+            statusSection(tr("Derived", "Производные")) {
                 ForgedLedger(rows: [
-                    ("Attack power", "\(math.damage) \(char.damageTypeName)"),
-                    ("Armor", "\(char.armor ?? 0)"),
-                    ("Magic resist", "\(char.magicResist ?? 0)"),
-                    ("Crit chance", String(format: "%.1f%%", math.crit)),
-                    ("Dodge", String(format: "%.1f%%", math.dodge)),
+                    (tr("Attack power", "Сила атаки"), "\(math.damage) \(char.damageTypeName)"),
+                    (tr("Armor", "Броня"), "\(char.armor ?? 0)"),
+                    (tr("Magic resist", "Защита от магии"), "\(char.magicResist ?? 0)"),
+                    (tr("Crit chance", "Шанс крита"), String(format: "%.1f%%", math.crit)),
+                    (tr("Dodge", "Уклон"), String(format: "%.1f%%", math.dodge)),
                 ])
             }
 
-            statusSection("Gear bonuses") {
+            statusSection(tr("Gear bonuses", "Бонусы вещей")) {
                 gearBonusTags(gear)
             }
 
@@ -87,7 +87,7 @@ extension HeroDetailView {
                 HapticManager.light()
                 appState.mainPath.append(AppRoute.sessionSummary(characterId: char.id))
             } label: {
-                Text("Session Stats  ›")
+                Text(tr("Session Stats  ›", "Итоги сессии  ›"))
             }
             .buttonStyle(.secondary)
             .padding(.horizontal, LayoutConstants.spaceMS)
@@ -153,7 +153,7 @@ extension HeroDetailView {
                     .accessibilityHint("Shows what \(stat.fullName) does")
 
                     if isClassPrimary {
-                        ForgedTag(text: "\(char.characterClass.displayName.uppercased()) MAIN", ink: DarkFantasyTheme.goldBright, height: 24)
+                        ForgedTag(text: tr("\(char.characterClass.displayName.uppercased()) MAIN", "ГЛАВНАЯ: \(char.characterClass.displayName.uppercased())"), ink: DarkFantasyTheme.goldBright, height: 24)
                     }
 
                     Spacer(minLength: 2)
@@ -253,9 +253,9 @@ extension HeroDetailView {
 
     /// "13 base + 3 gear + 2 new" — only the parts that aren't zero.
     static func breakdown(base: Int, gear: Int, new: Int) -> String {
-        var parts = ["\(base) base"]
-        if gear != 0 { parts.append("\(gear > 0 ? "+" : "−") \(abs(gear)) gear") }
-        if new > 0 { parts.append("+ \(new) new") }
+        var parts = [tr("\(base) base", "\(base) база")]
+        if gear != 0 { parts.append(tr("\(gear > 0 ? "+" : "−") \(abs(gear)) gear", "\(gear > 0 ? "+" : "−") \(abs(gear)) вещи")) }
+        if new > 0 { parts.append(tr("+ \(new) new", "+ \(new) новых")) }
         return parts.joined(separator: " ")
     }
 
@@ -265,7 +265,7 @@ extension HeroDetailView {
     @ViewBuilder
     func gearBonusTags(_ bonuses: [String: Int]) -> some View {
         if bonuses.isEmpty {
-            Text("No equipment bonuses")
+            Text(tr("No equipment bonuses", "Бонусов от вещей нет"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.ladderSub)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -305,14 +305,14 @@ extension HeroDetailView {
                     .frame(height: LayoutConstants.iconMD)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Reset") { vm.resetChanges() }
+                    Button(tr("Reset", "Сброс")) { vm.resetChanges() }
                         .buttonStyle(.ghost)
                         .frame(maxWidth: .infinity)
 
                     Button {
                         vm.saveStats()
                     } label: {
-                        Text("Save Stats")
+                        Text(tr("Save Stats", "Сохранить"))
                     }
                     .buttonStyle(.primary)
                     .disabled(vm.isSaving)
@@ -345,13 +345,13 @@ extension HeroDetailView {
         if level >= maxLevel {
             VStack(spacing: LayoutConstants.spaceSM) {
                 if showPrestigeConfirm {
-                    Text("Reach Prestige \(currentPrestige + 1)? Level resets to 1 and talents are cleared. You keep gear, gold and gems, and gain a permanent all-stats bonus.")
+                    Text(tr("Reach Prestige \(currentPrestige + 1)? Level resets to 1 and talents are cleared. You keep gear, gold and gems, and gain a permanent all-stats bonus.", "Взять Престиж \(currentPrestige + 1)? Уровень вернётся к 1, таланты сбросятся. Вещи, золото и камни останутся, и ты получишь вечный бонус ко всем характеристикам."))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderName)
                         .multilineTextAlignment(.center)
 
                     HStack(spacing: LayoutConstants.spaceSM) {
-                        Button("Cancel") {
+                        Button(tr("Cancel", "Отмена")) {
                             showPrestigeConfirm = false
                         }
                         .buttonStyle(.ghost)
@@ -360,14 +360,14 @@ extension HeroDetailView {
                             showPrestigeConfirm = false
                             Task { await vm.prestige() }
                         } label: {
-                            Text("Ascend")
+                            Text(tr("Ascend", "Вознестись"))
                         }
                         .buttonStyle(.primary)
                         .buttonLoading(vm.isPrestiging)
                         .disabled(vm.isPrestiging)
                     }
                 } else {
-                    Text("Max level reached — ascend for a permanent stat bonus")
+                    Text(tr("Max level reached — ascend for a permanent stat bonus", "Достигнут макс. уровень: вознесись за вечный бонус к характеристикам"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.ladderSub)
                         .multilineTextAlignment(.center)
@@ -375,7 +375,7 @@ extension HeroDetailView {
                         HapticManager.light()
                         showPrestigeConfirm = true
                     } label: {
-                        Text(currentPrestige > 0 ? "PRESTIGE \(currentPrestige + 1)" : "PRESTIGE")
+                        Text(currentPrestige > 0 ? tr("PRESTIGE \(currentPrestige + 1)", "ПРЕСТИЖ \(currentPrestige + 1)") : tr("PRESTIGE", "ПРЕСТИЖ"))
                     }
                     .buttonStyle(.premium)
                 }
@@ -395,13 +395,13 @@ extension HeroDetailView {
 
         VStack(spacing: LayoutConstants.spaceSM) {
             if showRespecConfirm {
-                Text("Reset all stat points to base values? You will get all spent points back.")
+                Text(tr("Reset all stat points to base values? You will get all spent points back.", "Сбросить все очки характеристик до базы? Все потраченные очки вернутся."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.ladderName)
                     .multilineTextAlignment(.center)
 
                 HStack(spacing: LayoutConstants.spaceSM) {
-                    Button("Cancel") {
+                    Button(tr("Cancel", "Отмена")) {
                         showRespecConfirm = false
                     }
                     .buttonStyle(.ghost)
@@ -411,7 +411,7 @@ extension HeroDetailView {
                         showRespecConfirm = false
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("CONFIRM · \(gemCost)")
+                            Text(tr("CONFIRM · \(gemCost)", "ПОДТВЕРДИТЬ · \(gemCost)"))
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .frame(width: 18, height: 18)
@@ -430,13 +430,13 @@ extension HeroDetailView {
                             showRespecConfirm = true
                         } else {
                             HapticManager.light()
-                            appState.showToast("Not enough gems", subtitle: "Respec costs \(gemCost) gems. Buy gems in the shop!", type: .error, actionLabel: "Shop") {
+                            appState.showToast(tr("Not enough gems", "Не хватает камней"), subtitle: tr("Respec costs \(gemCost) gems. Buy gems in the shop!", "Сброс стоит \(gemCost) камней. Камни продаются в лавке!"), type: .error, actionLabel: "Shop") {
                                 appState.mainPath.append(AppRoute.currencyPurchase())
                             }
                         }
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("Respec · \(gemCost)")
+                            Text(tr("Respec · \(gemCost)", "Сброс · \(gemCost)"))
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .frame(width: 18, height: 18)
@@ -450,7 +450,7 @@ extension HeroDetailView {
                         appState.mainPath.append(AppRoute.buyStatPoints)
                     } label: {
                         HStack(spacing: LayoutConstants.spaceXS) {
-                            Text("Buy Points")
+                            Text(tr("Buy Points", "Купить очки"))
                             Image(decorative: "icon-gems")
                                 .resizable()
                                 .frame(width: 18, height: 18)

@@ -98,7 +98,7 @@ struct BossDetailSheet: View {
                         .ignoresSafeArea()
 
                     VStack(spacing: LayoutConstants.spaceMD) {
-                        HexPulseLoader(.standard, message: "PREPARING FOR BATTLE")
+                        HexPulseLoader(.standard, message: tr("PREPARING FOR BATTLE", "ГОТОВИМ БОЙ"))
                     }
                     .padding(LayoutConstants.spaceLG)
                     .forgedPanel(glow: DarkFantasyTheme.gold.opacity(0.18))
@@ -140,7 +140,7 @@ struct BossDetailSheet: View {
                 .padding(.top, LayoutConstants.spaceSM)
 
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text(boss.isRealBoss ? "BOSS" : "SPARRING")
+                Text(boss.isRealBoss ? tr("BOSS", "БОСС") : tr("SPARRING", "СПАРРИНГ"))
                     .font(DarkFantasyTheme.diceRibbon)
                     .tracking(2)
                     .foregroundStyle(ForgedPlateFamily.crimson.ink)
@@ -149,7 +149,7 @@ struct BossDetailSheet: View {
                     .frame(height: 30)
                     .background(ForgedPlate(family: .crimson))
                     .fixedSize()
-                ForgedTag(text: "STAGE \(bossIndex + 1) OF \(totalStages)", ink: DarkFantasyTheme.gold, height: 30)
+                ForgedTag(text: tr("STAGE \(bossIndex + 1) OF \(totalStages)", "ЭТАП \(bossIndex + 1) ИЗ \(totalStages)"), ink: DarkFantasyTheme.gold, height: 30)
             }
             .padding(.top, LayoutConstants.spaceXS)
 
@@ -207,11 +207,11 @@ struct BossDetailSheet: View {
     private var statusPill: some View {
         switch state {
         case .defeated:
-            ForgedTag(text: "Defeated", icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
+            ForgedTag(text: tr("Defeated", "Побеждён"), icon: "slot-seal-claimed", ink: DarkFantasyTheme.textStatusGood, height: 30)
         case .current:
-            ForgedTag(text: "Ready to Fight", ink: DarkFantasyTheme.textStatusGood, height: 30, dot: DarkFantasyTheme.success)
+            ForgedTag(text: tr("Ready to Fight", "Готов к бою"), ink: DarkFantasyTheme.textStatusGood, height: 30, dot: DarkFantasyTheme.success)
         case .locked:
-            ForgedTag(text: "Locked", icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
+            ForgedTag(text: tr("Locked", "Закрыто"), icon: "icon-padlock", ink: DarkFantasyTheme.textSecondary, height: 30)
         }
     }
 
@@ -219,10 +219,10 @@ struct BossDetailSheet: View {
 
     private var statTiles: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            statTile(value: "\(boss.hp)", label: "HP", color: DarkFantasyTheme.diceSheetHitText)
-            statTile(value: "\(boss.level)", label: "Level", color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
+            statTile(value: "\(boss.hp)", label: tr("HP", "Здоровье"), color: DarkFantasyTheme.diceSheetHitText)
+            statTile(value: "\(boss.level)", label: tr("Level", "Уровень"), color: DarkFantasyTheme.goldBright, icon: "hero-level-seal")
             // A run already paid for costs nothing more: "20" stood here on the eighth boss too.
-            statTile(value: runActive ? "Paid" : "\(energyCost)", label: "Stamina", color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
+            statTile(value: runActive ? tr("Paid", "Оплачено") : "\(energyCost)", label: tr("Stamina", "Выносливость"), color: DarkFantasyTheme.xpRing, icon: "icon-stamina")
         }
     }
 
@@ -294,7 +294,7 @@ struct BossDetailSheet: View {
                                 loreExpanded.toggle()
                             }
                         } label: {
-                            Text(loreExpanded ? "Show less" : "Read more")
+                            Text(loreExpanded ? tr("Show less", "Свернуть") : tr("Read more", "Читать дальше"))
                                 .underline()
                                 .font(DarkFantasyTheme.body.weight(.semibold))
                                 .foregroundStyle(DarkFantasyTheme.bossSealInk)
@@ -324,7 +324,7 @@ struct BossDetailSheet: View {
 
     private var powersSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("His powers")
+            StatGroupHeader(tr("His powers", "Что он умеет"))
 
             ForEach(BossPower.all) { power in
                 HStack(alignment: .top, spacing: LayoutConstants.spaceMS) {
@@ -355,7 +355,7 @@ struct BossDetailSheet: View {
 
     private var lootSection: some View {
         VStack(alignment: .leading, spacing: LayoutConstants.spaceSM) {
-            StatGroupHeader("Possible loot")
+            StatGroupHeader(tr("Possible loot", "Возможная добыча"))
 
             LazyVGrid(
                 columns: [
@@ -371,13 +371,13 @@ struct BossDetailSheet: View {
             // Long names on plates of their own: half a row cut "Ruud's Hundred…".
             Group {
                 if let nest = boss.nest {
-                    tile(nest.name, detail: "Dice nest · \(nest.chance)%", rarity: nest.itemRarity) {
+                    tile(nest.name, detail: tr("Dice nest · \(nest.chance)%", "Гнездо для костей · \(nest.chance)%"), rarity: nest.itemRarity) {
                         DiceNestImage(key: nest.key, side: 36)
                     }
                     .accessibilityElement(children: .combine)
                 }
                 if let held = boss.finger {
-                    tile(held.finger.title, detail: "Bone of the hand", rarity: .legendary) {
+                    tile(held.finger.title, detail: tr("Bone of the hand", "Кость руки"), rarity: .legendary) {
                         HandFingerImage(finger: held.finger, side: 36)
                     }
                     .accessibilityElement(children: .combine)
@@ -457,10 +457,7 @@ struct BossDetailSheet: View {
                     guard hasEnergy else {
                         // No dead end: the toast carries the refill.
                         HapticManager.error()
-                        CharacterService.showOutOfStamina(
-                            appState: appState,
-                            refillGemCost: cache.gameConfig?.staminaRefillGems
-                        )
+                        CharacterService.showOutOfStamina(appState: appState)
                         return
                     }
                     HapticManager.heavy()
@@ -472,7 +469,7 @@ struct BossDetailSheet: View {
                         // BUG-42: Training Camp practice enemies are not
                         // "bosses" — only real bosses get "FIGHT BOSS".
                         HStack(spacing: LayoutConstants.spaceSM) {
-                            Text(boss.isRealBoss ? "FIGHT BOSS" : "FIGHT")
+                            Text(boss.isRealBoss ? tr("FIGHT BOSS", "БИТЬ БОССА") : tr("FIGHT", "В БОЙ"))
                             if !runActive {
                                 HStack(spacing: LayoutConstants.space2XS) {
                                     Image("icon-stamina")
@@ -489,11 +486,11 @@ struct BossDetailSheet: View {
                 .buttonStyle(.primary)
                 .disabled(isFighting)
                 .accessibilityLabel(Text(runActive
-                                         ? "Fight \(boss.name)"
-                                         : "Fight \(boss.name), costs \(energyCost) stamina"))
+                                         ? tr("Fight \(boss.name)", "В бой: \(boss.name.tr)")
+                                         : tr("Fight \(boss.name), costs \(energyCost) stamina", "В бой: \(boss.name.tr), стоит \(energyCost) выносливости")))
 
                 if !hasEnergy {
-                    Text("Not enough stamina: \(stamina) of \(energyCost)")
+                    Text(tr("Not enough stamina: \(stamina) of \(energyCost)", "Не хватает выносливости: \(stamina) из \(energyCost)"))
                         .font(DarkFantasyTheme.body.weight(.semibold))
                         .foregroundStyle(DarkFantasyTheme.danger)
                 }

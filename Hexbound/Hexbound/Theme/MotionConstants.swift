@@ -248,6 +248,8 @@ extension MotionConstants {
     static let choiceBeat: Double = 0.35
     /// …and this much longer when a guard is broken: the goblin drops onto the die.
     static let choiceGoblinBeat: Double = 0.7
+    /// The round's choice window and the dark under it come and go.
+    static let choiceFade: Double = 0.2
     /// The dice fly from the table into the window, the lower lane's a little later.
     static let choiceFlight: Double = 0.52
     static let choiceFlightStagger: Double = 0.18
@@ -258,9 +260,22 @@ extension MotionConstants {
     static let choiceCountdown = 3
     /// Not enough Focus: the price hangs on the zone, the empty sockets burn.
     static let focusRefusalHold: Double = 2.4
+    /// A Focus crystal won: it drops from over the row into its socket, hops, and
+    /// its light dies out. The next one of the same gain follows a beat later.
+    static let focusDrop: Double = 0.30
+    static let focusSettle: Double = 0.18
+    static let focusGlow: Double = 0.55
+    static let focusDropStagger: Double = 0.14
+    /// The fight is over: the board stays a moment under the finale, then fades.
+    static let duelTableStays: Double = 0.3
+    static let duelTableFade: Double = 0.6
     /// The blow lands and everything holds: this is where its weight comes from.
     static let strikeHitStop: Double = 0.06
     static let strikeHitStopCrit: Double = 0.09
+    /// The strike die's way to the portrait (`DiceTableScene.throwStrike`): its lift, then
+    /// its flight. The weapon swings and the mage's bolt flies in the same time.
+    static let strikeWindup: Double = 0.15
+    static let strikeFlight: Double = 0.43
     /// The streak of the swing fades this fast once the hold is over.
     static let strikeSlashFade: Double = 0.10
     /// The element's burst springs open, settles, then thins out.
@@ -287,4 +302,29 @@ extension MotionConstants {
     static let strikeKickBlocked: Float = 0.16
     /// One breath of the light a lasting status throws on a portrait.
     static let statusTintPulse: Double = 1.6
+    /// A rune's spirit (`RuneSpiritFX.swift`). A protecting one comes out this long before
+    /// the blow; one that struck sticks this long, then goes in this time.
+    static let runeRise: Double = 0.22
+    static let runeHold: Double = 0.34
+    static let runeLeave: Double = 0.22
+    /// One that fires as its face lands: from coming to gone.
+    static let runeWake: Double = 0.84
+    /// Longer than any of them stays, its name included.
+    static let runeLife: Double = 1.0
+    /// The spirit is seen first, the number comes this much later than after a bare blow.
+    static let runeNumberLag: Double = 0.14
+    /// Shards thrown back: the first of them reaches the one who struck.
+    static let runeSwarm: Double = 0.34
+    /// A hero's shout (`HeroCryBubble.swift`): its bubble comes and goes in this time and stays this
+    /// long after the last word.
+    static let cryFade: Double = 0.12
+    static let cryStays: Double = 0.45
+    /// The words come one by one in this share of the voice's time, each in a moment.
+    static let cryWords: Double = 0.82
+    static let cryWordFade: Double = 0.05
+    /// How fast a word comes to rest: after a tenth of a second hardly any way is left.
+    static let cryWordFall: Double = 26
+    /// Reading it takes at least this, with or without a voice: a moment, and so much a letter.
+    static let cryRead: Double = 0.4
+    static let cryLetter: Double = 0.045
 }

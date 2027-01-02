@@ -21,12 +21,13 @@ struct TutorialView: View {
     @State private var stampText: String?
     @State private var stampDown = false
     @State private var appeared = false
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     private var objectives: [FTUEObjective] { FTUEObjective.allCases }
     private var keeperText: String {
-        finale ? "Three seals, three scars. Dregmar is yours now, Gatebreaker." : shownObjective.gateLine
+        finale ? "Three seals, three scars. Now you live here. Congratulations, or my condolences." : shownObjective.gateLine
     }
-    private var keeperWords: NPCLine { NPCLine(keeperText) }
+    private var keeperWords: NPCLine { NPCLine.said(keeperText, in: language) }
     @State private var keeperTyping = NPCTyping()
     private var finale: Bool { brokenShown >= objectives.count }
     /// The trial on the card: the first seal not drawn as broken.
@@ -96,7 +97,7 @@ struct TutorialView: View {
         // Grotmund speaks his line (QA 2026-12-21: the gate was the one
         // NPC panel with no voice). The line changes as a seal breaks.
         .onChange(of: keeperText, initial: true) { _, line in
-            NPCVoice.shared.speak(line)
+            NPCVoice.shared.speak(line, in: language)
         }
         .onDisappear { NPCVoice.shared.stop(keeperText) }
     }
@@ -109,7 +110,7 @@ struct TutorialView: View {
             HubLogoButton()
                 .accessibilityLabel("Back to the city")
             Spacer()
-            Text("Gate of Dregmar")
+            Text(tr("Gate of Dregmar", "Ворота Дрегмара"))
                 .font(DarkFantasyTheme.section)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
@@ -142,8 +143,8 @@ struct TutorialView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(finale
-            ? "All three seals broken. The gate is open."
-            : "Seal \(shownObjective.numeral) of three: \(shownObjective.trialName)")
+            ? tr("All three seals broken. The gate is open.", "Все три печати сломаны. Ворота открыты.")
+            : tr("Seal \(shownObjective.numeral) of three: \(shownObjective.trialName)", "Печать \(shownObjective.numeral) из трёх: \(shownObjective.trialName)"))
     }
 
     private func face(for index: Int) -> GateSeal.Face {
@@ -164,7 +165,7 @@ struct TutorialView: View {
             NPCSpokenLine(line: keeperWords, typing: keeperTyping, size: .note)
                 .padding(.leading, Self.keeperSize - LayoutConstants.spaceMS)
                 .frame(maxWidth: .infinity, minHeight: Self.keeperSize - LayoutConstants.space2XL - LayoutConstants.spaceMD, alignment: .topLeading)
-                .npcBubble(name: NPCSpeaker.tavern.name)
+                .npcBubble(name: language.city(NPCSpeaker.tavern.name))
                 .contentShape(Rectangle())
                 .onTapGesture { keeperTyping.finish(keeperWords) }
 
@@ -188,14 +189,14 @@ struct TutorialView: View {
         let objective = shownObjective
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
             HStack {
-                Text("Trial \(objective.numeral) of III")
+                Text(tr("Trial \(objective.numeral) of III", "Испытание \(objective.numeral) из III"))
                     .font(DarkFantasyTheme.heroRibbonName)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.gateLabel)
                 Spacer()
                 if objective == .firstBattle {
                     // A small iron plate of the kit.
-                    Text("A Loss Counts Too")
+                    Text(tr("A Loss Counts Too", "Поражение тоже считается"))
                         .font(DarkFantasyTheme.heroRibbonName)
                         .foregroundStyle(DarkFantasyTheme.textSuccess)
                         .lineLimit(1)
@@ -210,7 +211,7 @@ struct TutorialView: View {
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(objective.gateGoal)
+            Text(language.city(objective.gateGoal))
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -234,14 +235,14 @@ struct TutorialView: View {
     private var finaleCard: some View {
         let gold = tutorial.ftueGoldToClaim
         return VStack(alignment: .leading, spacing: LayoutConstants.spaceXS) {
-            Text("All Trials Complete")
+            Text(tr("All Trials Complete", "Все испытания пройдены"))
                 .font(DarkFantasyTheme.heroRibbonName)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.gateLabel)
-            Text("Gatebreaker")
+            Text(tr("Gatebreaker", "Сломавший ворота"))
                 .font(DarkFantasyTheme.gateTrialTitle)
                 .foregroundStyle(DarkFantasyTheme.gateTitleGold)
-            Text("Arena, armor, dungeon — you’ve seen it all. The city is yours.")
+            Text(language.city("Arena, armour, dungeon: you have seen it all. The city is open."))
                 .font(DarkFantasyTheme.uiLabel)
                 .foregroundStyle(DarkFantasyTheme.gateBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -269,7 +270,7 @@ struct TutorialView: View {
     /// A third of the row (Art, 2026-12-24: one size on every card).
     private func rewardTile(gold: Int) -> some View {
         HStack(spacing: LayoutConstants.spaceSM) {
-            RewardTile(icon: "icon-gold", value: gold, label: "Gold", tint: DarkFantasyTheme.goldBright)
+            RewardTile(icon: "icon-gold", value: gold, label: tr("Gold", "Золото"), tint: DarkFantasyTheme.goldBright)
             ForEach(0..<2, id: \.self) { _ in
                 Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
@@ -278,7 +279,7 @@ struct TutorialView: View {
     }
 
     private func rewardNote(_ text: String) -> some View {
-        Text(text)
+        Text(language.city(text))
             .font(DarkFantasyTheme.uiLabel)
             .foregroundStyle(DarkFantasyTheme.gateLabel)
             .fixedSize(horizontal: false, vertical: true)
@@ -302,7 +303,7 @@ struct TutorialView: View {
                     GameGlyph(shownObjective.fallbackIcon)
                         .font(DarkFantasyTheme.body.bold())
                 }
-                Text(finale ? "TO THE CITY" : shownObjective.gateCTA)
+                Text(finale ? tr("TO THE CITY", "В ГОРОД") : shownObjective.gateCTA)
             }
         }
         .buttonStyle(.primary(enabled: cracking == nil))
@@ -317,7 +318,7 @@ struct TutorialView: View {
             tutorial.dismissFTUE()
             appState.mainPath = NavigationPath()
         } label: {
-            Text("Skip the Trials")
+            Text(tr("Skip the Trials", "Пропустить испытания"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .tracking(0.5)
                 .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
@@ -358,14 +359,14 @@ struct TutorialView: View {
 
         brokenShown = (pending && !reduceMotion) ? from : done
         if !pending && done == total {
-            stampText = "The Gate Is Open"
+            stampText = tr("The Gate Is Open", "Ворота открыты")
             stampDown = true
         }
         withAnimation(MotionConstants.smooth.delay(MotionConstants.instant)) { appeared = true }
 
         guard pending else { return }
         if reduceMotion {
-            stampText = done == total ? "The Gate Is Open" : "Seal \(objectives[done - 1].numeral) Broken"
+            stampText = done == total ? tr("The Gate Is Open", "Ворота открыты") : tr("Seal \(objectives[done - 1].numeral) Broken", "Печать \(objectives[done - 1].numeral) сломана")
             stampDown = true
             tutorial.markSealsSeen()
             return
@@ -391,7 +392,7 @@ struct TutorialView: View {
         SFXManager.shared.play(.dungeonUnlock)
         withAnimation(MotionConstants.dramatic) { crackOpen = true }
         withAnimation(.easeOut(duration: MotionConstants.reward)) { burst = true }
-        stampText = last ? "The Gate Is Open" : "Seal \(objectives[index].numeral) Broken"
+        stampText = last ? tr("The Gate Is Open", "Ворота открыты") : tr("Seal \(objectives[index].numeral) Broken", "Печать \(objectives[index].numeral) сломана")
         stampDown = false
         withAnimation(MotionConstants.springBouncy.delay(MotionConstants.instant)) { stampDown = true }
 

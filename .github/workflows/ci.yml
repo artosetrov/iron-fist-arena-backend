@@ -105,6 +105,16 @@ jobs:
       - name: Every place the fanfare plays is on the list
         run: python3 scripts/check_fanfare.py
 
+  hero-shouts:
+    name: Every Shout Of The Heroes Is Recorded
+    # A changed line loses its recording without a word: the bubble stands there and nobody is heard.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Both languages, both sexes, short enough, no sex shown in Russian, two lines of each kind for a skeleton
+        run: python3 scripts/npc_voice/hero_shouts.py
+
   book-rules:
     name: Every Game Is Explained In The Book
     runs-on: ubuntu-latest
@@ -141,6 +151,8 @@ jobs:
         run: python3 scripts/check_plate_lettering.py
       - name: Every icon is painted, no system symbols
         run: python3 scripts/check_painted_icons.py
+      - name: Every thing has its Russian name
+        run: python3 scripts/l10n/world_russian.py --check
 
   ios-release-config:
     name: iOS Release Config Preflight

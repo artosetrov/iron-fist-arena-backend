@@ -55,14 +55,14 @@ enum AtlasLand: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .city: "The City"
-        case .wild: "Adventures"
-        case .sky: "Fallen Sky"
-        case .spine: "The Spine"
-        case .dry: "Dry Cities"
-        case .wood: "Listening Wood"
-        case .scream: "The Scream"
-        case .hand: "Someone Else"
+        case .city: tr("The City", "Город")
+        case .wild: tr("Adventures", "Приключения")
+        case .sky: tr("Fallen Sky", "Павшее небо")
+        case .spine: tr("The Spine", "Хребет")
+        case .dry: tr("Dry Cities", "Сухие города")
+        case .wood: tr("Listening Wood", "Слушающий лес")
+        case .scream: tr("The Scream", "Крик")
+        case .hand: tr("Someone Else", "Кто-то ещё")
         }
     }
 
@@ -240,6 +240,16 @@ struct AtlasLayout: Equatable {
         if rail.width > 0, at.y + reach > rail.minY, at.y - reach < rail.maxY { right = rail.minX - LayoutConstants.spaceXS }
         at.x = max(min(at.x, right - width / 2), LayoutConstants.spaceSM + width / 2)
         return at
+    }
+
+    /// The middle of the land's quests (`AtlasQuests`): the city's stand on its plate, the rest hang under it.
+    func quests(_ land: AtlasLand, count: Int) -> CGPoint {
+        if land == .city {
+            let at = plate(land, width: 0)
+            return CGPoint(x: at.x, y: at.y - 20 * plateScale - AtlasQuests.cityHeight(count) / 2)
+        }
+        let at = plate(land, width: CGFloat(min(count, AtlasQuests.limit)) * AtlasQuests.side)
+        return CGPoint(x: at.x, y: at.y + 42 * plateScale)
     }
 
     /// The common circles would stand on the card: they step away.

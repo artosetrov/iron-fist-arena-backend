@@ -15,6 +15,8 @@ struct OpponentProfile: Codable, Identifiable {
     var portraitFrame: String? = nil
     /// No player stands behind him; nil from old servers.
     var isBot: Bool? = nil
+    /// Whether the living player is in the game now; nil for bots and old servers.
+    var isOnline: Bool? = nil
     /// Against the hero who opened the page.
     var odds: RivalOdds? = nil
     /// The nest he laid round his dice, by name; nil = his hall's.
@@ -60,7 +62,7 @@ struct OpponentProfile: Codable, Identifiable {
         case gender
         case avatar
         case heroHall
-        case portraitFrame, isBot, odds
+        case portraitFrame, isBot, isOnline, odds
         case diceNestName
         case level
         case prestigeLevel
@@ -128,9 +130,9 @@ struct OpponentProfile: Codable, Identifiable {
 
     var damageTypeName: String {
         switch characterClass {
-        case .mage: "Magical"
-        case .rogue: "Poison"
-        default: "Physical"
+        case .mage: tr("Magical", "Магический")
+        case .rogue: tr("Poison", "Яд")
+        default: tr("Physical", "Физический")
         }
     }
 

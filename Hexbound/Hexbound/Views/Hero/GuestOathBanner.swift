@@ -13,10 +13,10 @@ struct GuestOathBanner: View {
     var gift: String? = nil
     let onSignUp: () -> Void
 
-    private var title: String { hasProgress ? "Save Your Hero" : "Playing as Guest" }
+    private var title: String { hasProgress ? tr("Save Your Hero", "Сохрани героя") : tr("Playing as Guest", "Ты играешь гостем") }
     private var subtitle: String {
         if let gift { return gift }
-        return hasProgress ? "Guest heroes can be lost" : "Sign up to keep your hero"
+        return hasProgress ? tr("Guest heroes can be lost", "Гостевых героев можно потерять") : tr("Sign up to keep your hero", "Зарегистрируйся, чтобы сохранить героя")
     }
 
     var body: some View {
@@ -61,7 +61,7 @@ private struct GuestOathStripStyle: ButtonStyle {
 
             configuration.label
 
-            Text("Sign Up")
+            Text(tr("Sign Up", "Регистрация"))
                 .font(DarkFantasyTheme.buttonLabelCompact)
                 .foregroundStyle(ForgedPlateFamily.gold.ink)
                 .shadow(color: ForgedPlateFamily.gold.inkShadow, radius: 0, y: 1)

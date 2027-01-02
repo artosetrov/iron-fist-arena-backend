@@ -497,7 +497,7 @@ final class InteractiveBattleViewModel {
                 phase = .unavailable
                 return
             }
-            let msg = (error as? APIError)?.errorDescription ?? "Failed to complete match"
+            let msg = (error as? APIError)?.errorDescription ?? tr("Failed to complete match", "Бой не завершился")
             phase = .error(message: msg)
         }
     }
@@ -579,7 +579,7 @@ final class InteractiveBattleViewModel {
         } catch let APIError.clientError(status, _, _) where status == 404 {
             phase = .unavailable
         } catch {
-            let msg = (error as? APIError)?.errorDescription ?? "Failed to start match"
+            let msg = (error as? APIError)?.errorDescription ?? tr("Failed to start match", "Бой не начался")
             phase = .error(message: msg)
         }
     }
@@ -637,7 +637,7 @@ final class InteractiveBattleViewModel {
 
     private func resolveStrike() async {
         guard !state.matchId.isEmpty else {
-            phase = .error(message: "Match not started")
+            phase = .error(message: tr("Match not started", "Бой не начат"))
             return
         }
         let request = InteractiveStrikeRequest(
@@ -660,12 +660,12 @@ final class InteractiveBattleViewModel {
             case .clientError(let status, _, _) where status == 404:
                 phase = .unavailable
             case .clientError(let status, _, _) where status == 410:
-                phase = .error(message: "Match timed out")
+                phase = .error(message: tr("Match timed out", "Время боя вышло"))
             default:
                 phase = .error(message: apiError.userMessage)
             }
         } catch {
-            phase = .error(message: "Strike failed")
+            phase = .error(message: tr("Strike failed", "Удар не прошёл"))
         }
     }
 
@@ -692,10 +692,10 @@ final class InteractiveBattleViewModel {
         startPredictTimer()
 
         let removedConsumableType = payload.removedConsumableType
-        let consumableName = removedConsumableType.flatMap { ConsumableCatalog.displayName(for: $0) } ?? "Potion"
+        let consumableName = removedConsumableType.flatMap { ConsumableCatalog.displayName(for: $0) } ?? tr("Potion", "Зелье")
         appState.showToast(
-            "\(consumableName) unavailable",
-            subtitle: "That slot was removed from this match.",
+            tr("\(consumableName) unavailable", "\(consumableName): недоступно"),
+            subtitle: tr("That slot was removed from this match.", "Этот слот убран из боя."),
             type: .info
         )
         return true
@@ -763,8 +763,8 @@ final class InteractiveBattleViewModel {
 
         // v3 — build the Round Exchange log so the view can swap the
         // picker for the log card the moment phase flips to `.reveal`.
-        let playerName  = attackerProfile?.name ?? "You"
-        let enemyName   = defenderProfile?.name ?? "Enemy"
+        let playerName  = attackerProfile?.name ?? tr("You", "Ты")
+        let enemyName   = defenderProfile?.name ?? tr("Enemy", "Враг")
         let roundNumber = response.strikeIndex + 1
         let exchange = RoundExchange.build(
             from: response,
@@ -1007,9 +1007,9 @@ final class InteractiveBattleViewModel {
     private func spawnDamagePopup(log: CombatLog, isPlayerAttacking: Bool) {
         let popup: DamagePopup
         if log.isMiss {
-            popup = DamagePopup(text: "Missed!", color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
+            popup = DamagePopup(text: tr("Missed!", "Мимо!"), color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
         } else if log.isDodge {
-            popup = DamagePopup(text: "Dodged!", color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
+            popup = DamagePopup(text: tr("Dodged!", "Уклон!"), color: DarkFantasyTheme.textTertiary, isCrit: false, onDefender: !isPlayerAttacking)
         } else {
             let text = log.isCrit ? "\(log.damage)!" : "\(log.damage)"
             let dmgStyle = DamageTypeStyle(from: log.damageType)
@@ -1078,7 +1078,7 @@ final class InteractiveBattleViewModel {
         } catch let APIError.clientError(status, _, _) where status == 404 {
             phase = .unavailable
         } catch {
-            let msg = (error as? APIError)?.errorDescription ?? "Failed to complete match"
+            let msg = (error as? APIError)?.errorDescription ?? tr("Failed to complete match", "Бой не завершился")
             phase = .error(message: msg)
         }
     }
@@ -1187,8 +1187,13 @@ struct FighterProfile: Equatable, Sendable {
     var isOutline: Bool { id == "npc_outline" }
     /// No player stands behind him; nil = not a rival of the arena, or an old server.
     var isBot: Bool? = nil
+    var isOnline: Bool? = nil
+    var eye: RivalEye? { RivalEye(isBot: isBot, isOnline: isOnline) }
     /// His race; nil for bots and monsters.
     var origin: CharacterOrigin? = nil
+    /// The weapon in his hand and the armour over each zone; nil = nobody knows (monsters).
+    var worn: FighterWorn? = nil
+    var isFemale = false
     /// His race, read off his skin when nobody sent it; a stranger counts as human.
     var race: CharacterOrigin { origin ?? CharacterOrigin(inSkin: avatar) ?? .human }
 
@@ -1211,7 +1216,7 @@ struct FighterProfile: Equatable, Sendable {
         self.id = snapshot.id
         self.name = snapshot.characterName?.trimmingCharacters(in: .whitespaces).isEmpty == false
             ? (snapshot.origin == nil ? BossNames.current(snapshot.characterName!) : snapshot.characterName!)
-            : "Unknown"
+            : tr("Unknown", "Неизвестно")
         self.level = snapshot.level ?? 1
         self.characterClass = snapshot.characterClass
             .flatMap { CharacterClass(rawValue: $0.lowercased()) } ?? .warrior
@@ -1220,7 +1225,10 @@ struct FighterProfile: Equatable, Sendable {
         self.hall = HeroHall.worn(snapshot.heroHall, level: self.level)
         self.nest = DiceNest.worn(snapshot.diceNest)
         self.isBot = snapshot.isBot
+        self.isOnline = snapshot.isOnline
         self.origin = snapshot.origin.flatMap { CharacterOrigin(rawValue: $0.lowercased()) }
+        self.worn = snapshot.worn
+        self.isFemale = snapshot.gender == "female"
     }
 
     /// Optimistic factory — build from the player's cached `Character` so the
@@ -1248,6 +1256,7 @@ struct FighterProfile: Equatable, Sendable {
         self.frame = opponent.portraitFrame
         self.hall = HeroHall.worn(opponent.heroHall, level: opponent.level)
         self.isBot = opponent.isBot
+        self.isOnline = opponent.isOnline
         self.origin = opponent.origin
     }
 }
@@ -1277,15 +1286,15 @@ extension InteractiveBattleViewModel {
         return state.strikes.enumerated().map { idx, turn in
             let isPlayerStrike = (turn.attackerId ?? "") == attackerId
             let attackerName = isPlayerStrike
-                ? (attackerProfile?.name ?? "You")
-                : (defenderProfile?.name ?? "Enemy")
+                ? (attackerProfile?.name ?? tr("You", "Ты"))
+                : (defenderProfile?.name ?? tr("Enemy", "Враг"))
             let zone = (turn.targetZone ?? "").capitalized
             let zoneLabel = zone.isEmpty ? "—" : zone
             let heal = turn.healAmount ?? 0
             let outcome: String? = {
-                if turn.isMiss == true { return "MISS" }
-                if turn.isDodge == true { return "DODGE" }
-                if turn.isCrit == true { return "CRIT" }
+                if turn.isMiss == true { return tr("MISS", "ПРОМАХ") }
+                if turn.isDodge == true { return tr("DODGE", "УКЛОН") }
+                if turn.isCrit == true { return tr("CRIT", "КРИТ") }
                 return nil
             }()
             let type = turn.damageType?.lowercased()
@@ -1305,10 +1314,10 @@ extension InteractiveBattleViewModel {
 
     private static func damageTypeLabel(_ type: String?) -> String? {
         switch type {
-        case "physical": return "Physical"
-        case "magical": return "Magical"
-        case "true_damage", "true": return "True"
-        case "poison": return "Poison"
+        case "physical": return tr("Physical", "Физический")
+        case "magical": return tr("Magical", "Магический")
+        case "true_damage", "true": return tr("True", "Чистый")
+        case "poison": return tr("Poison", "Яд")
         default: return nil
         }
     }

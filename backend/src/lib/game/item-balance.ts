@@ -6,7 +6,9 @@
 import { STAT_ROLL_MAX } from './item-stats'
 import { getGameConfig, getGameConfigs } from './config'
 import { getUpgradeChancesConfig } from './live-config'
-import { GEM_COSTS } from './balance'
+import { GEM_COSTS, UPGRADE_MOVE_SHARE, upgradeMoveCost } from './balance'
+
+export { UPGRADE_MOVE_SHARE, upgradeMoveCost }
 import { prisma } from '@/lib/prisma'
 
 // --- Types ---
@@ -549,6 +551,18 @@ export async function getUpgradeDowngradeThreshold(): Promise<number> {
   return getGameConfig<number>('item_balance.upgrade_failure_downgrade_threshold', 8)
 }
 
+export async function getUpgradeMoveShare(): Promise<number> {
+  return getGameConfig<number>('item_balance.upgrade_move_share', UPGRADE_MOVE_SHARE)
+}
+
+export async function getUpgradeMoveCost(levels: number): Promise<number> {
+  const [share, costs] = await Promise.all([
+    getUpgradeMoveShare(),
+    Promise.all(Array.from({ length: Math.max(0, levels) }, (_, level) => getUpgradeCost(level))),
+  ])
+  return upgradeMoveCost(costs, levels, share)
+}
+
 /**
  * Get the stat bonus added per upgrade level per stat.
  */
@@ -558,13 +572,19 @@ export async function getUpgradeStatBonus(): Promise<number> {
 
 // --- Derived Stats ---
 
-/**
- * Calculate derived stats (maxHp, armor, magicResist) from total stats.
- * Reads formula coefficients from GameConfig.
- */
-export async function calculateDerivedStatsFromConfig(
-  stats: StatBlock,
-): Promise<{ maxHp: number; armor: number; magicResist: number }> {
+/** The coefficients of maxHp, armor and magicResist, as GameConfig has them. */
+export interface DerivedStatsConfig {
+  hpBase: number
+  hpPerVit: number
+  hpPerEnd: number
+  armorPerEnd: number
+  armorPerStr: number
+  mrPerWis: number
+  mrPerInt: number
+}
+
+/** One config read for any number of `derivedStatsWith` calls (never read config in a loop). */
+export async function loadDerivedStatsConfig(): Promise<DerivedStatsConfig> {
   const cfg = await getGameConfigs({
     'item_balance.hp_base': 80,
     'item_balance.hp_per_vit': 5,
@@ -575,19 +595,37 @@ export async function calculateDerivedStatsFromConfig(
     'item_balance.mr_per_int': 0.5,
   })
 
-  const hpBase = cfg['item_balance.hp_base'] as number
-  const hpPerVit = cfg['item_balance.hp_per_vit'] as number
-  const hpPerEnd = cfg['item_balance.hp_per_end'] as number
-  const armorPerEnd = cfg['item_balance.armor_per_end'] as number
-  const armorPerStr = cfg['item_balance.armor_per_str'] as number
-  const mrPerWis = cfg['item_balance.mr_per_wis'] as number
-  const mrPerInt = cfg['item_balance.mr_per_int'] as number
-
   return {
-    maxHp: Math.round(hpBase + stats.vit * hpPerVit + stats.end * hpPerEnd),
-    armor: Math.floor(stats.end * armorPerEnd + stats.str * armorPerStr),
-    magicResist: Math.floor(stats.wis * mrPerWis + stats.int * mrPerInt),
+    hpBase: cfg['item_balance.hp_base'] as number,
+    hpPerVit: cfg['item_balance.hp_per_vit'] as number,
+    hpPerEnd: cfg['item_balance.hp_per_end'] as number,
+    armorPerEnd: cfg['item_balance.armor_per_end'] as number,
+    armorPerStr: cfg['item_balance.armor_per_str'] as number,
+    mrPerWis: cfg['item_balance.mr_per_wis'] as number,
+    mrPerInt: cfg['item_balance.mr_per_int'] as number,
   }
+}
+
+/** maxHp, armor and magicResist of total stats, with coefficients already loaded. */
+export function derivedStatsWith(
+  cfg: DerivedStatsConfig,
+  stats: StatBlock,
+): { maxHp: number; armor: number; magicResist: number } {
+  return {
+    maxHp: Math.round(cfg.hpBase + stats.vit * cfg.hpPerVit + stats.end * cfg.hpPerEnd),
+    armor: Math.floor(stats.end * cfg.armorPerEnd + stats.str * cfg.armorPerStr),
+    magicResist: Math.floor(stats.wis * cfg.mrPerWis + stats.int * cfg.mrPerInt),
+  }
+}
+
+/**
+ * Calculate derived stats (maxHp, armor, magicResist) from total stats.
+ * Reads formula coefficients from GameConfig.
+ */
+export async function calculateDerivedStatsFromConfig(
+  stats: StatBlock,
+): Promise<{ maxHp: number; armor: number; magicResist: number }> {
+  return derivedStatsWith(await loadDerivedStatsConfig(), stats)
 }
 
 // --- Combat ---

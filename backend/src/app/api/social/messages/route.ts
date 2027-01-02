@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/auth'
-import { BOT_TAKES_NO_LETTERS, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
+import { BOT_TAKES_NO_LETTERS, guildHero, isBotAccount, OWNER_KIND } from '@/lib/game/arena-bots'
 import { prisma } from '@/lib/prisma'
 import { containsBlockedWords } from '@/lib/moderation'
 import { isBlockedPair } from '@/lib/game/blocks'
+import { threadFights } from '@/lib/game/thread-fights'
 import type { DirectMessage } from '@prisma/client'
 
 const MAX_MESSAGES_PER_DAY = 50
@@ -103,6 +104,10 @@ async function createDirectMessageWithGuards(args: {
  * Returns conversations list grouped by the other character.
  * Each conversation includes: other character info, last message, unread count
  * Sorted by unread first, then by most recent message.
+ *
+ * GET /api/social/messages?character_id=xxx&with=yyy
+ * One thread: the last 50 letters, oldest first, and `fights`, the finished
+ * fights between the two as the reader sees them (lib/game/thread-fights.ts).
  */
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
@@ -132,26 +137,30 @@ export async function GET(req: NextRequest) {
       })
       if (!otherChar) return NextResponse.json({ error: 'Other character not found' }, { status: 404 })
 
-      // Fetch last 50 messages in thread, ordered DESC
-      const messages = await prisma.directMessage.findMany({
-        where: {
-          OR: [
-            { senderId: characterId, receiverId: withCharacterId },
-            { senderId: withCharacterId, receiverId: characterId },
-          ],
-        },
-        select: {
-          id: true,
-          senderId: true,
-          content: true,
-          isQuick: true,
-          quickId: true,
-          isRead: true,
-          createdAt: true,
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-      })
+      // Fetch last 50 messages in thread, ordered DESC, and the fights the
+      // two had: the app lays them between the letters by their time.
+      const [messages, fights] = await Promise.all([
+        prisma.directMessage.findMany({
+          where: {
+            OR: [
+              { senderId: characterId, receiverId: withCharacterId },
+              { senderId: withCharacterId, receiverId: characterId },
+            ],
+          },
+          select: {
+            id: true,
+            senderId: true,
+            content: true,
+            isQuick: true,
+            quickId: true,
+            isRead: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        threadFights(prisma, characterId, withCharacterId),
+      ])
 
       // Mark all unread messages FROM withCharacterId as read
       await prisma.directMessage.updateMany({
@@ -166,6 +175,7 @@ export async function GET(req: NextRequest) {
       // Reverse to ascending order for response
       return NextResponse.json({
         messages: messages.reverse(),
+        fights,
       })
     }
 
@@ -216,15 +226,18 @@ export async function GET(req: NextRequest) {
             level: true,
             pvpRating: true,
             avatar: true,
+            ...OWNER_KIND,
           },
         })
       : []
-    const charMap = new Map(otherChars.map((c) => [c.id, c]))
+    const charMap = new Map(otherChars.map((c) => [c.id, guildHero(c)]))
 
-    const conversationDetails = conversations.map((conv) => ({
-      ...conv,
-      otherCharacter: charMap.get(conv.otherCharacterId) ?? null,
-    }))
+    const conversationDetails = conversations
+      .filter((conv) => charMap.get(conv.otherCharacterId) !== null)
+      .map((conv) => ({
+        ...conv,
+        otherCharacter: charMap.get(conv.otherCharacterId) ?? null,
+      }))
 
     // Sort: unread first, then by most recent message
     conversationDetails.sort((a, b) => {

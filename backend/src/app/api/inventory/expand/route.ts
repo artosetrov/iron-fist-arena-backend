@@ -37,11 +37,13 @@ export async function POST(req: NextRequest) {
       // Verify character ownership and inventory slots
       const character = await tx.character.findUnique({
         where: { id: character_id },
-        select: { userId: true, inventorySlots: true },
+        select: { userId: true, inventorySlots: true, bagGrid: true },
       })
 
       if (!character) throw new Error('NOT_FOUND')
       if (character.userId !== user.id) throw new Error('FORBIDDEN')
+      // A hero on the grid buys rows (/api/inventory/bag/row), not slots.
+      if (character.bagGrid) throw new Error('ON_GRID')
       if (character.inventorySlots >= maxSlots) throw new Error('MAX_SLOTS')
 
       const updatedUser = await tx.user.update({
@@ -67,6 +69,7 @@ export async function POST(req: NextRequest) {
       if (error.message === 'FORBIDDEN') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       if (error.message === 'NOT_ENOUGH_GOLD') return NextResponse.json({ error: 'Not enough gold' }, { status: 400 })
       if (error.message === 'MAX_SLOTS') return NextResponse.json({ error: 'Maximum inventory slots reached' }, { status: 400 })
+      if (error.message === 'ON_GRID') return NextResponse.json({ error: 'The bag grows by rows now' }, { status: 409 })
     }
     console.error('inventory expand error:', error)
     return NextResponse.json({ error: 'Failed to expand inventory' }, { status: 500 })

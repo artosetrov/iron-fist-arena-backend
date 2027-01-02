@@ -26,6 +26,7 @@
 | GET | /characters/[id] | Yes | Get character |
 | PUT | /characters/[id] | Yes | Update character |
 | POST | /characters/check-name | Yes | Check name availability |
+| GET | /characters/creation-options | No | The stat tables creation applies (`baseStat`, `origins`, `classes`) and `preview`: origin → class or `none` → `{ maxHp, armor, magicResist, strike }` at level 1 before gear, counted by the game's own formulas (`creation-preview.ts`; `strike` is null with no class). The app shows them on the back of the Forge card and keeps no formula of its own |
 | PUT | /characters/[id]/appearance | Yes | Update appearance |
 | PUT | /characters/[id]/origin | Yes | Change origin |
 | PUT | /characters/[id]/profile | Yes | Update profile |
@@ -50,6 +51,17 @@
 | POST | /pvp/strike | Yes | Interactive Combat v1 — resolve ONE round (player + opponent turn) |
 | POST | /pvp/match/complete | Yes | Interactive Combat v1 — finalize match, award rewards, return summary |
 | POST | /pvp/match/forfeit | Yes | Leave an arena duel: settled as a loss now (rating down, no rewards) |
+| POST | /pvp/live/presence | Yes | Live duels: "I am in the game"; who calls me now, and what became of a challenge I wait on |
+| POST | /pvp/live/join | Yes | Live duels: sit down at a table that keeps my chair |
+| POST | /pvp/live/decline | Yes | Live duels: not now; the caller fights my shadow at once |
+| POST | /pvp/live/solo | Yes | Live duels: the owner stops waiting; the shadow takes the chair |
+| GET | /pvp/live/state?match_id= | Yes | Live duels: the table from my seat (shape of `/pvp/match/start`) |
+| POST | /pvp/live/act | Yes | Live duels: the round's one die change, hidden until the clash |
+| POST | /pvp/live/lock | Yes | Live duels: FIGHT; the round is fought when both have said it |
+| GET | /pvp/live/round?match_id=&round= | Yes | Live duels: what became of a round |
+| POST | /pvp/live/leave | Yes | Live duels: the far seat gets up; its shadow fights on |
+| POST | /pvp/live/ready | Yes | Live duels: Ready, in the hall; the fight begins when both have said it |
+| POST | /pvp/live/result | Yes | Live duels: how it ended, from my seat |
 
 ### Interactive Combat v1 (feature-flagged: `INTERACTIVE_COMBAT_V1=true`)
 
@@ -75,7 +87,8 @@ Creates a new live match row (`pvp_matches` with `status = in_progress`) and ret
 - **The chance** (2026-12-28): every hero of `/pvp/opponents` carries `odds: { win, attack, yourAttack }`, counted from both fighters whole (`arena-odds.ts`); `/characters/:id/profile?versus=<my hero>` adds the same, and `yours` / `his`: all eight attributes with gear, talents and prestige. Left out when a hero could not be read.
 - **A monster above the hero** (2026-12-29): against a dungeon boss or a world beast whose level is above the hero's, his blows land weaker and the monster's harder by the same share: 5% for every level past the first, 50% at most; a monster of level 10 or less (the Training Camp) is fought as before (`lib/game/level-gap.ts`, `LEVEL_GAP`, live as `level_gap.*`). The dice state already carries it; the response adds `level_gap: { levels, hero_blow, boss_blow, even_level } | null`, the blows in percent (`{ levels: 7, hero_blow: -30, boss_blow: 30, even_level: 19 }`), null for every other fight; `even_level` is the hero level at which the gap costs nothing, sent because the numbers are live. `/dungeons/list` (`doors`) and `/world/beasts` say the same before the fight. The app shows it on a plate on the dungeon's card, before a living dungeon's boss and on the defeat card (`LevelGapPlate`).
 - **Courage** (2026-12-29, shut behind the `courage` flag): a hero who opens a ranked duel or a revenge against a stronger one takes half of his lead off (`lib/game/courage.ts`, `COURAGE`, live as `courage.*`). The dice state already carries it. `/pvp/match/start` and every later `dice` view say `courage: { hero_blow, foe_blow } | null` in percent (`{ hero_blow: 28, foe_blow: -22 }`); `odds.courage` of `/pvp/opponents` and of a profile says it before the fight, and `odds.win` counts it; `/pvp/history` adds `courage: { hero_blow, foe_blow, mine } | null` for both fighters, `mine` = this hero was the one who called.
-- **Bot or player** (2026-12-28): `isBot` comes with every hero of `/pvp/opponents`, `/leaderboard`, `/leaderboard/search` and `/characters/:id/profile`, and `defender.is_bot` with `/pvp/match/start` (null for monsters and the outline). True when the account's provider is `bot` or the rival is a generated `npc_` one (`lib/game/arena-bots.ts`). The app marks a bot with `BotEye`, a living player with nothing. `/pvp/history` sends `opponent.isBot`, `/pvp/match/complete` `enemy.is_bot`, the battle letter `opponentIsBot`. Nobody can write to such a hero, ask him to be an ally or challenge him: `/social/messages` (`send`, `send_quick`), `/social/friends` (`request`) and `/social/challenges` (`send`, before the stamina is taken) answer 403, and the app shows no buttons for it.
+- **Bot or player** (2026-12-28): `isBot` comes with every hero of `/pvp/opponents`, `/leaderboard`, `/leaderboard/search` and `/characters/:id/profile`, and `defender.is_bot` with `/pvp/match/start` (null for monsters and the outline). True when the account's provider is `bot` or the rival is a generated `npc_` one (`lib/game/arena-bots.ts`). Beside it goes `isOnline` (`is_online` in `/pvp/match/start`): true when the living player asked the server for something of his hero's within 15 minutes (`ONLINE_MS`), null for bots and monsters. The hub, the arena's list and the start of any fight stamp `lastActiveAt` (`markActive`). The app draws `RivalEye`: drowned for a bot, open for a player who is here, shut for one who is away, none for null. `/pvp/history` sends `opponent.isBot`, `/pvp/match/complete` `enemy.is_bot`, the battle letter `opponentIsBot`. Nobody can write to such a hero, ask him to be an ally or challenge him: `/social/messages` (`send`, `send_quick`), `/social/friends` (`request`) and `/social/challenges` (`send`, before the stamina is taken) answer 403, and the app shows no buttons for it.
+- **`attacker.worn` / `defender.worn`** (2026-12-29, `lib/game/worn-look.ts`): `{ weapon, head, chest, legs }`, each `{ name, rarity, image_key, image_url }` or null when nothing unbroken is worn there. With two weapons the better one; legs = leg armour, else boots. The whole field is null for bots without a hero and for monsters. `gender` (`male` / `female`, null for them too) picks the bare part drawn where nothing is worn. Pictures only.
 - **Dice nests** (2026-12-28): `GET /characters/:id/nest` lists the nests on sale, the bosses' and those of the halls that are his (`rarity`, `lore`, `source.kind` `shop | boss | hall`). `PATCH { nest: key | null }` lays one down, buying it on the way if it is sold; null = his hall's. `/pvp/match/start` sends `dice_nest` for both fighters, `/pvp/match/complete` answers `nest_won` when one falls out of a dungeon boss. `/dungeons/list` sends `nests` (which boss leaves which, with the chance) for the boss's card, `/characters/:id/profile` sends `diceNestName`.
 - **Focus potion** (dungeon boss fights): `dice.focus_potion: { price, used } | null`; `POST /api/pvp/dice/focus-potion` `{ match_id, round }` → `{ gold, dice }`, 409 `potion_unavailable | potion_used | focus_full | not_enough_gold`.
 - **Dice combat fields**: `dice` (public match view, round 1 rolled; includes `preview` — each side's strike on the current faces — and `face_preview: { a: chip[6], d: chip[6], d2: chip[6] | null }` for the round's choice modal: the player's strike per attack face, the opponent's strike per player guard face, the enraged boss's second strike per player guard face (`preview.o2` is that strike on the current faces, `null` with one die); `null` once finished), `rune_info`, and `dice_table` — the defender's table key for the 3D dice (`tavern | warrior | rogue | mage | tank | arena | dungeon | dragon | frost | royal`, see `docs/06_game_systems/DICE_3D_THROW.md` §7).
@@ -106,6 +119,31 @@ Resolves ONE round: the player's attack against the opponent, then (if opponent 
 - **Contract note**: `/pvp/strike` now returns `409 Player-vs-player opponent missing` if the row does not actually have a `player2Id`, instead of falling through a null-opponent path.
 - **Rate limit**: IP-based via `rateLimit('pvp:strike:' + ip, ...)`.
 - **Round cap**: `MAX_ROUNDS = 15` — match auto-finishes at round cap if neither player has fallen.
+
+#### Live duels (`/pvp/live/*`)
+
+A challenge or a friend's duel fought by both players. What it is and why: `docs/06_game_systems/LIVE_DUELS.md`. Rules: `lib/game/live-duel.ts`. Every answer is read from the caller's own seat: he is `attacker` and `dice.p`, whoever opened the duel.
+
+- **Opening one**: `/pvp/match/start` with `live: true` beside `challenge_id` or `friend_code`. If the rival was seen in the last 15 s **and the `live_duel` feature flag is open for both players** a chair is kept and the answer carries `live`; otherwise the duel is the plain one and `live` is absent. Any other fight ignores `live`.
+- **`live`** in every answer: `{ seat: "p" | "o", joined, shadow: null | "absent" | "declined" | "left", locked, rival_locked, round_ms, join_ms, over: null | "finished" | "walkout" | "expired" }`. `p` opened the duel, `o` was called to it. `shadow`: the server throws for the far seat.
+- **`POST /pvp/live/presence`** `{ character_id, watch_challenge? }` → `{ calls, watch, every_ms }`. Marks the hero in the game (written at most once in 4 s). `calls[]`: `{ id, type: "table" | "challenge", kind: "friendly" | "challenge", match_id, challenge_id, from: { id, character_name, class, origin, level, avatar, pvp_rating }, ms_left }`. `table`: a duel keeps his chair, join it. `challenge`: sent in the last 45 s by somebody still in the game; accept it with `/pvp/match/start { challenge_id, live: true }`. `watch`: `{ status, match_id, rival_online }` for a challenge the caller sent, null for anybody else's. 90/min. While `live_duel` is shut for the caller: `{ calls: [], watch: null, every_ms: 60000 }`, nothing read or written; a challenge does not ring when the flag is shut for its sender.
+- **`POST /pvp/live/join`** `{ match_id }` → the table (shape of `/pvp/match/start` plus `live`). With `worn` for both, as there. Far seat only. `409 LIVE_GONE`: the shadow has the chair.
+- **`POST /pvp/live/decline`** `{ match_id }` → `{ declined: true }`. Far seat, before sitting down.
+- **`POST /pvp/live/solo`** `{ match_id }` → the table. Owner only, while the chair is kept.
+- **`GET /pvp/live/state?match_id=`** → the table. Without `worn`: it is asked every second while the owner waits, and he has it from `/pvp/match/start`. Also moves the clock: a chair kept too long goes to the shadow.
+- **`POST /pvp/live/act`** `{ match_id, round, action }` → `{ face, dice, live }`. As `/pvp/dice/act`, but the change is the caller's alone until the clash. `409` with `dice`: refused, or the round has moved on. `error: "not_seated"`: the far seat has not joined yet (`/pvp/live/join` first; the same from `/pvp/live/lock`).
+- **`POST /pvp/live/lock`** `{ match_id, round, action? }` → `{ resolved: false, round, live }` while the other one chooses, else `{ resolved: true, round, events, dice, match_finished, winner_id, resync, live }` (shape of `/pvp/dice/resolve`). The rival's change comes first among `events`, as `{ t: "act", side: "o" }`. `resync: true`: the table has gone further than this round, show `dice` and replay nothing. Repeating it for a fought round answers that round.
+- **`GET /pvp/live/round?match_id=&round=`** → the same two answers. Moves the clock: a round out of time is fought for whoever asks.
+- **`POST /pvp/live/leave`** `{ match_id }` → `{ left: true }`. Far seat only; the owner leaves with `/pvp/match/forfeit`.
+- **`POST /pvp/live/ready`** `{ match_id }` → `{ ready: true, live }`. The hall: once the one called has sat down, both say it; when both have, `live.ready_ms` turns null and the first round's clock starts. Said twice, or once the fight is on: the same answer, nothing written. `409 LIVE_EARLY`: nobody has sat down yet. `409 LIVE_GONE` (with `live`): the caller's seat is his shadow's, or the duel is over. Whoever has not said it when the hall's 28 s are up is taken and his shadow fights in his place, the owner's too; if neither has, the table is lost as a walkout.
+- **The hall is there only when both apps know it**: `hall: true` in `/pvp/match/start` (beside `live: true`) and in `/pvp/live/join`. Without it on either side the fight begins as the far seat sits down.
+- **`live`, in every answer, is read from the caller's seat**: `{ seat, joined, shadow, gone, locked, rival_locked, round_ms, join_ms, ready_ms, ready, rival_ready, over }`. `shadow`: why the **rival's** shadow fights (`absent`, `declined`, `left`, `unready`), null while he is there himself. `gone`: why the caller's **own** seat is his shadow's, null while it is his; with it set, `act`, `lock` and `ready` answer `LIVE_GONE`, and so does `/pvp/match/forfeit` for an owner. `ready_ms`: the hall's time left, null outside the hall; `round_ms` is null in it. `act` and `lock` in the hall answer `409` with `error: "not_ready"`.
+- **`POST /pvp/live/result`** `{ match_id }` → `{ pending: true }` until the duel is settled and the caller's letter written, then the `CombatData` of `/pvp/match/complete` with the caller as `player`. Pays nothing: it reads.
+- **Settling**: `/pvp/match/complete` as always. Called from the far seat it settles in the owner's name and answers `{ settled: true }`.
+- **`/pvp/dice/act`, `/pvp/dice/resolve`, `/pvp/dice/focus-potion`** refuse a live duel: `409 LIVE_MATCH`.
+- **`409 LIVE_BUSY`**: both fighters wrote at once four times over; ask again.
+- **Also**: `POST /social/challenges` (send) answers `challenge.defenderOnline`; `GET /social/duel-link` answers `hero.online`. Both are false while `live_duel` is shut for either player.
+- **The flag**: `live_duel` in `feature_flags`, opt-in (`lib/game/live-flag.ts`, `docs/06_game_systems/LIVE_DUELS.md` → *The flag*).
 
 #### `POST /pvp/match/forfeit`
 The player left an arena duel (pvp / bot): it is closed as a loss at once — same Elo as `/complete` (bot loss 10 %), losses and loss streak up, win streak reset, no gold or XP (`lib/game/pvp-forfeit.ts`, `forfeitMatchNow`).
@@ -229,7 +267,14 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /inventory/unequip | Yes | Remove item |
 | POST | /inventory/use | Yes | Use consumable |
 | POST | /inventory/sell | Yes | Sell item |
-| POST | /inventory/expand | Yes | Unlock slots |
+| POST | /inventory/expand | Yes | Unlock slots (409 for a hero on the grid: he buys rows) |
+| POST | /inventory/bag/move | Yes | The grid: put a thing on a cell (`id`, `kind` gear / stack, `x`, `y`); 409 `NO_FIT` |
+| POST | /inventory/bag/sort | Yes | The grid: pack the bag anew, free |
+| POST | /inventory/bag/row | Yes | The grid: one more row for gold (`BAG.ROW_PRICES_GOLD`) |
+| POST | /inventory/bag/sell-junk | Yes | The grid: sell every plain common that stands in the bag |
+| POST | /inventory/bag/leave | Yes | The grid: give up a thing at the hero's feet for a shard (`inventory_id`) |
+
+**The bag as a grid** (flag `bag_grid`, off; `docs/02_product_and_features/BAG_GRID.md`). `GET /inventory?grid=1` says the app can draw one; where the flag is open for the user the answer gains `bag` (`cols`, `rows`, `maxRows`, `nextRowPrice`, `looseMax`, `loose[]` with `id`, `repack`, `junk`), every gear row gains `bagX`, `bagY` (null: worn or at the feet) and `bagW`, `bagH`, every stack `bagX`, `bagY`. The five routes answer 403 `BAG_CLOSED` while the flag is shut and 409 `BAG_OFF` for a hero off the grid; each answers with `bag`, `gear[]` and `stacks[]` (`id`, `x`, `y`), plus what it did (`gold`, `paid`; `sold`, `soldFor`; `shard`). A drop that found no cells carries `no_room: true` in its loot row.
 
 ## Shop
 
@@ -242,6 +287,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /shop/buy-gold | Yes | Exchange gems for gold |
 | POST | /shop/buy-consumable | Yes | Buy potion. `expected_cost` = the total the app showed; 409 `PRICE_CHANGED` and nothing taken if the server's is another. Without it the flat price is charged |
 | POST | /shop/upgrade | Yes | Upgrade equipment one level. 409 when the item has another level by now, 404 when it is no longer his |
+| POST | /shop/upgrade/move | Yes | `{character_id, from_inventory_id, to_inventory_id, expected_cost?}`: the two pieces swap upgrade levels for gold. 400 different slot / nothing to move / no gold, 409 when the price is not the one shown |
+| POST | /pvp/dice/skip | Yes | `{match_id, expected_gems?}`: the rest of the fight thrown at once with AUTO, for `dice.rules.skip_gems` gems. 400 not sold here / no gems, 409 live duel, moved meanwhile or another price. Then `/pvp/match/complete` as always |
 | POST | /shop/repair | Yes | Restore durability |
 
 ## Skills
@@ -316,9 +363,11 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}}`, once per account per UTC day (ECONOMY_RULES R22) |
+| GET | /tavern | Yes | Today's gifts: `{vial: {ready, next_at}, find: {ready, next_at}, glove: {ready}}`; the first two once per account per UTC day, the glove once per account (ECONOMY_RULES R22). With `?character_id=` also `bar: {held, killers, drinks: [{id, price, refusal}], next_at}`: Grotmund's counter for that hero; `refusal` is null or `drunk`, `no_mixing`, `too_early`, `tomorrow`, `nobody_killed_you` |
+| POST | /tavern/drink | Yes | `{character_id, drink}`, drink = `beer_1`, `beer_2`, `beer_3`, `water`, `blood` (R22.1): works in the next fight with a dungeon boss or a beast. Answers `{gold, bar}`; 409 with `code` = a refusal above or `not_enough_gold`. In that fight `dice.drink` is `{id, blood_throws, head_rounds, scar}`, and `/pvp/dice/act` refuses the attack die with `blood_throws` |
 | POST | /tavern/vial | Yes | `{character_id}` — Grotmund's vial: +1 `health_potion_small`. Answers `{gift, consumable_type, quantity, next_at}`; 409 `ALREADY_TAKEN` |
 | POST | /tavern/find | Yes | `{character_id}` — the Thief's find: 150 gold (`tavern_find`) or one small health or stamina potion. Answers `{gift, gold?, consumable_type?, quantity?, next_at}`; 409 `ALREADY_TAKEN` |
+| POST | /tavern/glove | Yes | `{character_id}` — the Thief gives the hero's glove back: Iron Gauntlets, once per account, from level 4. Answers `{glove: {name, rarity, image_key, is_shard}}`; 409 `ALREADY_TAKEN`, 403 `LEVEL_TOO_LOW` |
 
 ## Daily Systems
 
@@ -363,7 +412,8 @@ Actions: `begin_depth`, `torch{node_id}`, `move{node_id}`, `strike`, `brace`, `p
 | POST | /user/email | Yes | Update email |
 | POST | /user/password | Yes | Change password |
 | GET | /stamina | Yes | Current stamina |
-| POST | /stamina/refill | Yes | Restore stamina |
+| GET | /stamina/refill | Yes | What today's next refill costs, the one after it, how many are left; `regular_cost` beside the account's first refill ever |
+| POST | /stamina/refill | Yes | Restore stamina for gems; `expected_cost` = the price shown, else 409 `PRICE_CHANGED` |
 
 ## Cosmetics & Systems
 
@@ -422,12 +472,13 @@ What skargath.com asks from the browser. CORS opens `/auth/login` and this to th
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | /social/friends | Yes | Friend list with status |
+| GET | /social/friends | Yes | Friend list with status. The arena's bots are left out, old requests to them too (`guildHero`) |
 | POST | /social/friends | Yes | Send/accept/decline/remove/block friend. `remove` also takes back one's own unanswered request. A block holds between the two players, whichever hero, and only the one who set it lifts it (`lib/game/blocks.ts`) |
 | GET | /social/challenges | Yes | Incoming/outgoing/completed challenges |
 | POST | /social/challenges | Yes | Send/accept/decline duel challenge. 403 between players one of whom has blocked the other; its `message` passes the filter of messages. The app accepts with `/pvp/match/start { challenge_id }` |
 | GET | /social/duel-link?code= | No | Hero behind a friend's duel link; signed in, also the hero's id and `is_own` |
-| GET | /social/messages | Yes | Conversation list |
+| GET | /social/messages | Yes | Conversation list, without letters once sent to the arena's bots |
+| GET | /social/messages?with=:id | Yes | One conversation: the last 50 letters, oldest first, and `fights`, the last 20 finished fights between the two as the reader sees them (`outcome` won / lost / draw, `kind` ranked / revenge / challenge / friendly, `mine` = the reader opened it, `ratingChange`, `gold` = the reader's own pay or null, `playedAt`). The Crossroads' fights are not told. `lib/game/thread-fights.ts` |
 | POST | /social/messages | Yes | Send direct message (403 when one of the two has blocked the other) |
 | GET | /social/status | Yes | Social badge counts (pending, challenges, messages, revenges) |
 | POST | /social/status | Yes | Get friendship status between two characters |

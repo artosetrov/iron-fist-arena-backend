@@ -28,6 +28,8 @@ struct DiceTable3DView: View {
     @State private var touching = false
     /// The round whose goblin has already dropped in; back from the choice window he just hangs.
     @State private var goblinRound = 0
+    /// The finale has covered the table for good.
+    @State private var isOver = false
 
     // Explicit init — the `@State private` vars would make the memberwise one private.
     init(vm: DiceBattleViewModel, hideEndCard: Bool = false,
@@ -42,11 +44,14 @@ struct DiceTable3DView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = BodyCount.add("table")
+        #endif
         let overlay = scene.overlay
         ZStack {
             // Out of sight while the camera frames the table, but never at 0: it has to
             // keep rendering for that. The hall shows meanwhile.
-            DiceARViewContainer(scene: scene)
+            DiceARViewContainer(scene: scene, isSeen: !isOver)
                 .opacity(overlay.ready ? 1 : 0.02)
                 .animation(.easeOut(duration: 0.35), value: overlay.ready)
                 .accessibilityHidden(true)
@@ -91,6 +96,7 @@ struct DiceTable3DView: View {
         .animation(.easeOut(duration: 0.2), value: overlay.awaitingThrow)
         .animation(.easeOut(duration: 0.2), value: overlay.holding)
         .animation(.easeInOut(duration: 0.2), value: vm.hint)
+        .animation(.easeOut(duration: MotionConstants.choiceFade), value: vm.choosing)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAction(named: Text("Throw the dice")) { scene.throwNow() }
@@ -118,6 +124,12 @@ struct DiceTable3DView: View {
         .onDisappear {
             vm.detachTable(scene)
             scene.teardown()
+        }
+        .task(id: vm.finale == nil) {
+            // Its own fading out first (`DiceBattleView`).
+            guard vm.finale != nil else { return }
+            try? await Task.sleep(for: .seconds(MotionConstants.duelTableStays + MotionConstants.duelTableFade + 0.1))
+            if !Task.isCancelled { isOver = true }
         }
         .onChange(of: vm.tableMat) { _, mat in scene.setMat(mat, nests: nests) }
         .onChange(of: nests) { _, laid in scene.setMat(vm.tableMat, nests: laid) }
@@ -190,10 +202,10 @@ struct DiceTable3DView: View {
         let scale = max(1, min(1.1, overlay.dieSize / 72))
         ZStack {
             if let p = overlay.labelPoints[.yourStrike] {
-                DiceLaneLabel(text: "Attack").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: tr("Attack", "Атака")).scaleEffect(scale).position(p)
             }
             if let p = overlay.labelPoints[.yourGuard] {
-                DiceLaneLabel(text: "Guard").scaleEffect(scale).position(p)
+                DiceLaneLabel(text: tr("Guard", "Защита")).scaleEffect(scale).position(p)
             }
 
             laneArrow(up: true, verdict: overlay.labelPoints[.chipMine], scale: scale, overlay: overlay)
@@ -305,31 +317,44 @@ struct DiceTable3DView: View {
     private func statusTags(_ m: DiceMatchView?) -> [StatusTag] {
         guard let m else { return [] }
         var tags: [StatusTag] = []
-        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
-        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: "Stunned", color: DarkFantasyTheme.gold)) }
-        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: "Frozen", color: DarkFantasyTheme.cyan)) }
-        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: "Stunned", color: DarkFantasyTheme.gold)) }
+        if m.p.frozen { tags.append(StatusTag(slot: .pa, text: tr("Frozen", "Заморожен"), color: DarkFantasyTheme.cyan)) }
+        else if m.p.stunned { tags.append(StatusTag(slot: .pa, text: tr("Stunned", "Оглушён"), color: DarkFantasyTheme.gold)) }
+        if m.o.frozen { tags.append(StatusTag(slot: .oa, text: tr("Frozen", "Заморожен"), color: DarkFantasyTheme.cyan)) }
+        else if m.o.stunned { tags.append(StatusTag(slot: .oa, text: tr("Stunned", "Оглушён"), color: DarkFantasyTheme.gold)) }
         // A broken guard needs no tag: the goblin hangs on that die.
         return tags
     }
 
     private var accessibilitySummary: String {
         guard let s = vm.shown, scene.overlay.labelsVisible else {
-            return scene.overlay.awaitingThrow ? "Dice table. Your dice are ready to throw." : "Dice table."
+            return scene.overlay.awaitingThrow ? tr("Dice table. Your dice are ready to throw.", "Стол для костей. Кости готовы к броску.") : tr("Dice table.", "Стол для костей.")
         }
-        return "Your strike \(DiceZone.of(face: s.p.a).label) against their guard \(DiceZone.of(face: s.o.d).label). "
-            + "Their strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label)."
+        return tr("Your strike \(DiceZone.of(face: s.p.a).label) against their guard \(DiceZone.of(face: s.o.d).label). ", "Твой удар: \(DiceZone.of(face: s.p.a).label), его защита: \(DiceZone.of(face: s.o.d).label). ")
+            + tr("Their strike \(DiceZone.of(face: s.o.a).label) against your guard \(DiceZone.of(face: s.p.d).label).", "Его удар: \(DiceZone.of(face: s.o.a).label), твоя защита: \(DiceZone.of(face: s.p.d).label).")
     }
 }
 
-/// Hosts the scene's ARView.
+/// Hosts the scene's ARView, in a frame it can be taken out of. A 3D view draws as long as it is in a
+/// window: seen by nobody, the whole board went on being drawn sixty times a second under the finale.
 private struct DiceARViewContainer: UIViewRepresentable {
     let scene: DiceTableScene
+    let isSeen: Bool
 
-    func makeUIView(context: Context) -> ARView { scene.makeView() }
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func makeUIView(context: Context) -> UIView {
+        let frame = UIView()
+        frame.backgroundColor = .clear
+        return frame
+    }
+
+    func updateUIView(_ frame: UIView, context: Context) {
+        let view = scene.makeView()
+        guard isSeen else { return view.removeFromSuperview() }
+        guard view.superview !== frame else { return }
+        view.frame = frame.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        frame.addSubview(view)
+    }
 }
-
 
 // MARK: - Die frame
 

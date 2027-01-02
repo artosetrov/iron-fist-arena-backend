@@ -52,9 +52,9 @@ struct ShopItem: Codable, Identifiable {
 
     var displayPrice: String {
         if gemPrice > 0 {
-            return "\(gemPrice) gems"
+            return tr("\(gemPrice) gems", "\(gemPrice) \(ruPlural(gemPrice, "камень", "камня", "камней"))")
         }
-        return "\(goldPrice) gold"
+        return tr("\(goldPrice) gold", "\(goldPrice) золота")
     }
 
     var isGemPurchase: Bool {

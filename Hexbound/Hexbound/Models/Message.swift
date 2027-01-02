@@ -100,14 +100,14 @@ enum QuickMessage: String, CaseIterable {
 
     var displayText: String {
         switch self {
-        case .gg: "Good game!"
-        case .rematch: "Rematch?"
-        case .thanks: "Thanks!"
-        case .niceFight: "Nice fight!"
-        case .wellPlayed: "Well played!"
-        case .haha: "Haha!"
-        case .wow: "Wow!"
-        case .oops: "Oops!"
+        case .gg: tr("Good game!", "Хороший бой!")
+        case .rematch: tr("Rematch?", "Реванш?")
+        case .thanks: tr("Thanks!", "Спасибо!")
+        case .niceFight: tr("Nice fight!", "Славно подрались!")
+        case .wellPlayed: tr("Well played!", "Достойно!")
+        case .haha: tr("Haha!", "Ха-ха!")
+        case .wow: tr("Wow!", "Ого!")
+        case .oops: tr("Oops!", "Упс!")
         }
     }
 
@@ -133,6 +133,30 @@ struct ConversationsResponse: Codable {
 
 struct MessagesResponse: Codable {
     let messages: [DirectMessageItem]
+    /// The fights the two had, oldest first; nil from a server that does not tell them yet.
+    var fights: [ThreadFight]? = nil
+}
+
+// MARK: - A fight in the thread
+
+/// One finished fight between the two of the conversation, as its reader sees it
+/// (the server's `lib/game/thread-fights.ts`). Shown between the letters by its time.
+struct ThreadFight: Codable, Identifiable, Equatable {
+    let id: String
+    /// "won", "lost" or "draw".
+    let outcome: String
+    /// "ranked", "revenge", "challenge" or "friendly".
+    let kind: String
+    /// The reader opened the fight: attacked, took the revenge, opened the friend's link.
+    let mine: Bool
+    /// The reader's own rating, after minus before.
+    let ratingChange: Int
+    /// What the reader was paid; nil where the server cannot say.
+    let gold: Int?
+    let playedAt: String  // ISO date
+
+    var isWin: Bool { outcome == "won" }
+    var isLoss: Bool { outcome == "lost" }
 }
 
 struct SendMessageResponse: Codable {

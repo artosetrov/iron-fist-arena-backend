@@ -79,11 +79,11 @@ enum TalentNodeKind: Equatable {
 
     var cardTag: String {
         switch self {
-        case .rune: return "RUNE"
-        case .stat: return "STAT"
-        case .talent: return "TALENT"
-        case .keystone: return "KEYSTONE"
-        case .ultimate: return "ULTIMATE"
+        case .rune: return tr("RUNE", "РУНА")
+        case .stat: return tr("STAT", "СТАТ")
+        case .talent: return tr("TALENT", "ТАЛАНТ")
+        case .keystone: return tr("KEYSTONE", "КЛЮЧЕВОЙ")
+        case .ultimate: return tr("ULTIMATE", "УЛЬТА")
         }
     }
 }
@@ -109,38 +109,38 @@ struct TalentLane: Identifiable, Equatable {
 enum TalentLaneCatalog {
     /// Lane by its top node — the warrior's Crusader group is two columns, Resilience and Faith.
     static let byTopNode: [String: TalentLaneStyle] = [
-        "warrior.crus.fortitude": .init(name: "RESILIENCE", banner: "talent-banner-warrior-resilience", color: DarkFantasyTheme.talentLaneResilience),
-        "warrior.crus.iron_will": .init(name: "FAITH", banner: "talent-banner-warrior-faith", color: DarkFantasyTheme.talentLaneFaith),
-        "warrior.exec.ruthless": .init(name: "EXECUTIONER", banner: "talent-banner-warrior-exec", color: DarkFantasyTheme.talentLaneExecutioner),
-        "warrior.berserk.rage": .init(name: "BERSERKER", banner: "talent-banner-warrior-berserk", color: DarkFantasyTheme.talentLaneBerserker),
-        "rogue.asn.backstab": .init(name: "ASSASSIN", banner: "talent-banner-rogue-asn", color: DarkFantasyTheme.talentLaneAssassin),
-        "rogue.duel.parry": .init(name: "DUELIST", banner: "talent-banner-rogue-duel", color: DarkFantasyTheme.talentLaneDuelist),
-        "rogue.sab.toxin": .init(name: "SABOTEUR", banner: "talent-banner-rogue-sab", color: DarkFantasyTheme.talentLaneSaboteur),
-        "mage.pyro.kindle": .init(name: "PYROMANCER", banner: "talent-banner-mage-pyro", color: DarkFantasyTheme.talentLanePyromancer),
-        "mage.arc.focus_flow": .init(name: "ARCANIST", banner: "talent-banner-mage-arc", color: DarkFantasyTheme.talentLaneArcanist),
-        "mage.cryo.frost": .init(name: "CRYOMANCER", banner: "talent-banner-mage-cryo", color: DarkFantasyTheme.talentLaneCryomancer),
-        "tank.prot.cleave": .init(name: "PROTECTOR", banner: "talent-banner-tank-prot", color: DarkFantasyTheme.talentLaneProtector),
-        "tank.ward.shield": .init(name: "WARDEN", banner: "talent-banner-tank-ward", color: DarkFantasyTheme.talentLaneWarden),
-        "tank.jug.fortify": .init(name: "JUGGERNAUT", banner: "talent-banner-tank-jug", color: DarkFantasyTheme.talentLaneJuggernaut),
+        "warrior.crus.fortitude": .init(name: tr("RESILIENCE", "СТОЙКОСТЬ"), banner: "talent-banner-warrior-resilience", color: DarkFantasyTheme.talentLaneResilience),
+        "warrior.crus.iron_will": .init(name: tr("FAITH", "ВЕРА"), banner: "talent-banner-warrior-faith", color: DarkFantasyTheme.talentLaneFaith),
+        "warrior.exec.ruthless": .init(name: tr("EXECUTIONER", "ПАЛАЧ"), banner: "talent-banner-warrior-exec", color: DarkFantasyTheme.talentLaneExecutioner),
+        "warrior.berserk.rage": .init(name: tr("BERSERKER", "БЕРСЕРК"), banner: "talent-banner-warrior-berserk", color: DarkFantasyTheme.talentLaneBerserker),
+        "rogue.asn.backstab": .init(name: tr("ASSASSIN", "АССАСИН"), banner: "talent-banner-rogue-asn", color: DarkFantasyTheme.talentLaneAssassin),
+        "rogue.duel.parry": .init(name: tr("DUELIST", "ДУЭЛЯНТ"), banner: "talent-banner-rogue-duel", color: DarkFantasyTheme.talentLaneDuelist),
+        "rogue.sab.toxin": .init(name: tr("SABOTEUR", "ДИВЕРСАНТ"), banner: "talent-banner-rogue-sab", color: DarkFantasyTheme.talentLaneSaboteur),
+        "mage.pyro.kindle": .init(name: tr("PYROMANCER", "ПИРОМАНТ"), banner: "talent-banner-mage-pyro", color: DarkFantasyTheme.talentLanePyromancer),
+        "mage.arc.focus_flow": .init(name: tr("ARCANIST", "АРКАНИСТ"), banner: "talent-banner-mage-arc", color: DarkFantasyTheme.talentLaneArcanist),
+        "mage.cryo.frost": .init(name: tr("CRYOMANCER", "КРИОМАНТ"), banner: "talent-banner-mage-cryo", color: DarkFantasyTheme.talentLaneCryomancer),
+        "tank.prot.cleave": .init(name: tr("PROTECTOR", "ЗАЩИТНИК"), banner: "talent-banner-tank-prot", color: DarkFantasyTheme.talentLaneProtector),
+        "tank.ward.shield": .init(name: tr("WARDEN", "СМОТРИТЕЛЬ"), banner: "talent-banner-tank-ward", color: DarkFantasyTheme.talentLaneWarden),
+        "tank.jug.fortify": .init(name: tr("JUGGERNAUT", "ДЖАГГЕРНАУТ"), banner: "talent-banner-tank-jug", color: DarkFantasyTheme.talentLaneJuggernaut),
     ]
 
     /// Path names by key group (SKILL_TREE_DESIGN_V2.md) — keystones, ultimates and unknown lanes.
     static let groupStyle: [String: TalentLaneStyle] = [
-        "berserk": .init(name: "BERSERKER", banner: nil, color: DarkFantasyTheme.talentLaneBerserker),
-        "crus": .init(name: "CRUSADER", banner: nil, color: DarkFantasyTheme.talentLaneCrusader),
-        "exec": .init(name: "EXECUTIONER", banner: nil, color: DarkFantasyTheme.talentLaneExecutioner),
-        "asn": .init(name: "ASSASSIN", banner: nil, color: DarkFantasyTheme.talentLaneAssassin),
-        "duel": .init(name: "DUELIST", banner: nil, color: DarkFantasyTheme.talentLaneDuelist),
-        "sab": .init(name: "SABOTEUR", banner: nil, color: DarkFantasyTheme.talentLaneSaboteur),
-        "pyro": .init(name: "PYROMANCER", banner: nil, color: DarkFantasyTheme.talentLanePyromancer),
-        "arc": .init(name: "ARCANIST", banner: nil, color: DarkFantasyTheme.talentLaneArcanist),
-        "cryo": .init(name: "CRYOMANCER", banner: nil, color: DarkFantasyTheme.talentLaneCryomancer),
-        "prot": .init(name: "PROTECTOR", banner: nil, color: DarkFantasyTheme.talentLaneProtector),
-        "ward": .init(name: "WARDEN", banner: nil, color: DarkFantasyTheme.talentLaneWarden),
-        "jug": .init(name: "JUGGERNAUT", banner: nil, color: DarkFantasyTheme.talentLaneJuggernaut),
+        "berserk": .init(name: tr("BERSERKER", "БЕРСЕРК"), banner: nil, color: DarkFantasyTheme.talentLaneBerserker),
+        "crus": .init(name: tr("CRUSADER", "ПОБОРНИК"), banner: nil, color: DarkFantasyTheme.talentLaneCrusader),
+        "exec": .init(name: tr("EXECUTIONER", "ПАЛАЧ"), banner: nil, color: DarkFantasyTheme.talentLaneExecutioner),
+        "asn": .init(name: tr("ASSASSIN", "АССАСИН"), banner: nil, color: DarkFantasyTheme.talentLaneAssassin),
+        "duel": .init(name: tr("DUELIST", "ДУЭЛЯНТ"), banner: nil, color: DarkFantasyTheme.talentLaneDuelist),
+        "sab": .init(name: tr("SABOTEUR", "ДИВЕРСАНТ"), banner: nil, color: DarkFantasyTheme.talentLaneSaboteur),
+        "pyro": .init(name: tr("PYROMANCER", "ПИРОМАНТ"), banner: nil, color: DarkFantasyTheme.talentLanePyromancer),
+        "arc": .init(name: tr("ARCANIST", "АРКАНИСТ"), banner: nil, color: DarkFantasyTheme.talentLaneArcanist),
+        "cryo": .init(name: tr("CRYOMANCER", "КРИОМАНТ"), banner: nil, color: DarkFantasyTheme.talentLaneCryomancer),
+        "prot": .init(name: tr("PROTECTOR", "ЗАЩИТНИК"), banner: nil, color: DarkFantasyTheme.talentLaneProtector),
+        "ward": .init(name: tr("WARDEN", "СМОТРИТЕЛЬ"), banner: nil, color: DarkFantasyTheme.talentLaneWarden),
+        "jug": .init(name: tr("JUGGERNAUT", "ДЖАГГЕРНАУТ"), banner: nil, color: DarkFantasyTheme.talentLaneJuggernaut),
     ]
 
-    static let foundation = TalentLaneStyle(name: "FOUNDATION", banner: nil, color: DarkFantasyTheme.talentLaneNeutral)
+    static let foundation = TalentLaneStyle(name: tr("FOUNDATION", "ОСНОВА"), banner: nil, color: DarkFantasyTheme.talentLaneNeutral)
 
     static func group(of nodeKey: String) -> String {
         let parts = nodeKey.split(separator: ".")
@@ -394,25 +394,25 @@ enum TalentStat: Hashable {
 
     var name: String {
         switch self {
-        case .maxHp: return "Max HP"
-        case .armor, .armorPct: return "Armor"
-        case .resist, .resistPct: return "Magic resist"
-        case .crit: return "Crit chance"
-        case .dodge: return "Dodge chance"
-        case .damage, .flatDamage: return "Damage"
-        case .damageReduction: return "Damage reduction"
-        case .lifesteal: return "Life steal"
-        case .cooldowns: return "Cooldowns"
-        case .other: return "Bonus"
+        case .maxHp: return tr("Max HP", "Макс. здоровье")
+        case .armor, .armorPct: return tr("Armor", "Броня")
+        case .resist, .resistPct: return tr("Magic resist", "Защита от магии")
+        case .crit: return tr("Crit chance", "Шанс крита")
+        case .dodge: return tr("Dodge chance", "Шанс уклонения")
+        case .damage, .flatDamage: return tr("Damage", "Урон")
+        case .damageReduction: return tr("Damage reduction", "Снижение урона")
+        case .lifesteal: return tr("Life steal", "Вампиризм")
+        case .cooldowns: return tr("Cooldowns", "Перезарядка")
+        case .other: return tr("Bonus", "Бонус")
         }
     }
 
     /// Word in the "what changed" line: "+10% Max HP · +5% DR".
     var summaryName: String {
         switch self {
-        case .damageReduction: return "DR"
-        case .crit: return "Crit"
-        case .dodge: return "Dodge"
+        case .damageReduction: return tr("DR", "Сниж.")
+        case .crit: return tr("Crit", "Крит")
+        case .dodge: return tr("Dodge", "Уклон")
         default: return name
         }
     }
@@ -420,15 +420,15 @@ enum TalentStat: Hashable {
     /// Short word for the label under a node.
     var short: String {
         switch self {
-        case .maxHp: return "HP"
-        case .armor, .armorPct: return "Armor"
-        case .resist, .resistPct: return "Resist"
-        case .crit: return "Crit"
-        case .dodge: return "Dodge"
-        case .damage, .flatDamage: return "Dmg"
-        case .damageReduction: return "DR"
-        case .lifesteal: return "Leech"
-        case .cooldowns: return "CDR"
+        case .maxHp: return tr("HP", "Здоровье")
+        case .armor, .armorPct: return tr("Armor", "Броня")
+        case .resist, .resistPct: return tr("Resist", "Сопрот.")
+        case .crit: return tr("Crit", "Крит")
+        case .dodge: return tr("Dodge", "Уклон")
+        case .damage, .flatDamage: return tr("Dmg", "Урон")
+        case .damageReduction: return tr("DR", "Сниж.")
+        case .lifesteal: return tr("Leech", "Вамп.")
+        case .cooldowns: return tr("CDR", "КД")
         case .other: return ""
         }
     }
@@ -447,11 +447,11 @@ enum TalentStat: Hashable {
     /// Grouping on the BUILD sheet.
     var group: String {
         switch self {
-        case .maxHp, .armor, .armorPct, .resist, .resistPct, .damageReduction, .dodge: return "DEFENSE"
-        case .damage, .flatDamage, .crit: return "OFFENSE"
-        case .lifesteal: return "SUSTAIN"
-        case .cooldowns: return "NO EFFECT IN DICE FIGHTS"
-        case .other: return "OTHER"
+        case .maxHp, .armor, .armorPct, .resist, .resistPct, .damageReduction, .dodge: return tr("DEFENSE", "ЗАЩИТА")
+        case .damage, .flatDamage, .crit: return tr("OFFENSE", "АТАКА")
+        case .lifesteal: return tr("SUSTAIN", "ЖИВУЧЕСТЬ")
+        case .cooldowns: return tr("NO EFFECT IN DICE FIGHTS", "В БОЮ НА КОСТЯХ НЕ РАБОТАЕТ")
+        case .other: return tr("OTHER", "ПРОЧЕЕ")
         }
     }
 
@@ -466,15 +466,15 @@ enum TalentStat: Hashable {
     func meaning(_ value: Double) -> String {
         let v = format(value).dropFirst()
         switch self {
-        case .maxHp: return "More health in every fight."
-        case .armor, .armorPct: return "Physical hits you take land softer."
-        case .resist, .resistPct: return "Spells and magic hits hurt less."
-        case .crit: return "Your strikes crit more often: \(v) chance."
-        case .dodge: return "Strikes at you miss more often: \(v) dodge."
-        case .damage, .flatDamage: return "Every strike you land hits \(v) harder."
-        case .damageReduction: return "Every hit you take is \(v) weaker."
-        case .lifesteal: return "You heal for \(v) of the damage you deal."
-        case .cooldowns: return "Dice fights have no cooldowns: today this does nothing."
+        case .maxHp: return tr("More health in every fight.", "Больше здоровья в каждом бою.")
+        case .armor, .armorPct: return tr("Physical hits you take land softer.", "Физические удары по тебе слабее.")
+        case .resist, .resistPct: return tr("Spells and magic hits hurt less.", "Заклинания и магические удары бьют слабее.")
+        case .crit: return tr("Your strikes crit more often: \(v) chance.", "Твои удары чаще критуют: шанс \(v).")
+        case .dodge: return tr("Strikes at you miss more often: \(v) dodge.", "По тебе чаще мажут: уклон \(v).")
+        case .damage, .flatDamage: return tr("Every strike you land hits \(v) harder.", "Каждый твой удар сильнее на \(v).")
+        case .damageReduction: return tr("Every hit you take is \(v) weaker.", "Каждый удар по тебе слабее на \(v).")
+        case .lifesteal: return tr("You heal for \(v) of the damage you deal.", "Лечишься на \(v) от нанесённого урона.")
+        case .cooldowns: return tr("Dice fights have no cooldowns: today this does nothing.", "В бою на костях перезарядок нет: сейчас это ничего не даёт.")
         case .other: return ""
         }
     }

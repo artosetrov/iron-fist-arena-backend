@@ -7,13 +7,13 @@ struct StorePricesNotice: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("The App Store isn’t answering, so prices can’t be shown. Check your connection and try again.")
+            Text(tr("The App Store isn’t answering, so prices can’t be shown. Check your connection and try again.", "App Store не отвечает, поэтому цены показать нельзя. Проверь связь и попробуй ещё раз."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: onRetry) {
-                Text("Try Again")
+                Text(tr("Try Again", "Ещё раз"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)

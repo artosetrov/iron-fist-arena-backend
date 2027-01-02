@@ -34,6 +34,7 @@ struct HoardAltar: View {
     static let anchor = "hoard-altar"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var isLit = false
     @State private var hasArrived = false
     @State private var slide: CGFloat = 0
@@ -105,7 +106,7 @@ struct HoardAltar: View {
 
     private var title: some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text(isWon ? "It's yours!" : offer.name)
+            Text(isWon ? tr("It's yours!", "Твоё!") : offer.name)
                 .font(DarkFantasyTheme.hoardName)
                 .foregroundStyle(DarkFantasyTheme.hoardInk)
                 .lineLimit(1)
@@ -149,9 +150,9 @@ struct HoardAltar: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { artFrame = $0 }
         .overlay {
             HStack {
-                arrow(-1, label: "Previous")
+                arrow(-1, label: tr("Previous", "Назад"))
                 Spacer()
-                arrow(1, label: "Next")
+                arrow(1, label: tr("Next", "Дальше"))
             }
             .padding(.horizontal, -LayoutConstants.spaceMS)
             .opacity(isWon || isPurchasing || !hasArrived ? 0 : 1)
@@ -243,7 +244,7 @@ struct HoardAltar: View {
                 .frame(width: 56, height: 56)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(DarkFantasyTheme.gold.opacity(0.5), lineWidth: 1.5))
-            NPCRemark(name: NPCSpeaker.merchant.name, line: NPCLine(pitch, spoken: [pitchVoice]),
+            NPCRemark(name: language.city(NPCSpeaker.merchant.name), line: NPCLine(pitch, spoken: [pitchVoice], language: language),
                       tail: .leading(LayoutConstants.spaceMD), nameEdge: .trailing)
         }
         .padding(.vertical, LayoutConstants.spaceMS)
@@ -267,12 +268,12 @@ struct HoardAltar: View {
     private var button: some View {
         Group {
             if isWon {
-                Button("Back to the Shelves") { close() }
+                Button(tr("Back to the Shelves", "Назад к полкам")) { close() }
                     .buttonStyle(.primary)
             } else if case .premium = offer.kind {
                 // The Premium screen carries the subscription's terms and links.
                 Button(action: onBuy) {
-                    Text(price.map { "See Premium · \($0) / mo" } ?? "See Premium")
+                    Text(price.map { tr("See Premium · \($0) / mo", "Смотреть Премиум · \($0) / мес") } ?? tr("See Premium", "Смотреть Премиум"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
@@ -287,21 +288,21 @@ struct HoardAltar: View {
                 .buttonLoading(isPurchasing)
                 .disabled(isPaused || price == nil)
                 .accessibilityLabel(isPurchasing ? "Purchasing \(offer.name)"
-                                    : price.map { "\(verb), \(offer.name), \($0)" } ?? "\(offer.name), price unavailable")
+                                    : price.map { "\(verb), \(offer.name), \($0)" } ?? tr("\(offer.name), price unavailable", "\(offer.name.tr), цена недоступна"))
             }
         }
         .opacity(hasArrived ? 1 : 0)
     }
 
     private var verb: String {
-        if case .gemCard = offer.kind, terms.active { return "Add \(terms.days) Days" }
-        return "Take It"
+        if case .gemCard = offer.kind, terms.active { return tr("Add \(terms.days) Days", "Добавить дней: \(terms.days)") }
+        return tr("Take It", "Забрать")
     }
 
     @ViewBuilder
     private var footnote: some View {
         if case .premium = offer.kind {
-            Text("Monthly subscription · cancel anytime")
+            Text(tr("Monthly subscription · cancel anytime", "Подписка на месяц · отмена в любой момент"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.hoardInkDim)
                 .padding(.top, LayoutConstants.spaceXS)
@@ -452,7 +453,7 @@ private struct HoardBuyLabel: View {
                 // StoreKit has no price for this SKU right now: nothing to sell
                 // (the button is off). A bare verb hid what it costs and failed
                 // on the tap (audit 2026-12-23, M7).
-                Text("Unavailable")
+                Text(tr("Unavailable", "Недоступно"))
             }
         }
         .lineLimit(1)
@@ -537,7 +538,7 @@ private struct HoardGemDays: View {
                     .font(DarkFantasyTheme.hoardLoot)
                     .foregroundStyle(DarkFantasyTheme.cyan)
                     .monospacedDigit()
-                Text(isWon ? "Gems today" : "Gems")
+                Text(isWon ? tr("Gems today", "Камни сегодня") : tr("Gems", "Камни"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.hoardInkDim)
             }
@@ -545,8 +546,8 @@ private struct HoardGemDays: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isWon
-            ? "\(terms.instantGems) gems now"
-            : "\(terms.instantGems) gems now, then \(terms.dailyGems) each day you log in for \(terms.days) days")
+            ? tr("\(terms.instantGems) gems now", "\(terms.instantGems) камней сразу")
+            : tr("\(terms.instantGems) gems now, then \(terms.dailyGems) each day you log in for \(terms.days) days", "\(terms.instantGems) камней сразу, потом по \(terms.dailyGems) за каждый день входа, дней: \(terms.days)"))
         .task {
             guard !reduceMotion else {
                 lit = terms.days
@@ -566,11 +567,11 @@ private struct HoardGemDays: View {
 /// Only what the server grants: keep in step with `PremiumPurchaseView`.
 private struct HoardPerks: View {
     private static let perks: [(icon: String, value: String, text: String)] = [
-        ("icon-xp", "+20%", "XP from arena fights"),
-        ("icon-gold", "+10%", "gold from battles"),
-        ("icon-fights", "5", "free PvP fights a day"),
-        ("icon-gems", "300", "gems every month"),
-        ("hud-gift", "+25", "gems with each daily login"),
+        ("icon-xp", "+20%", tr("XP from arena fights", "опыта за бои на арене")),
+        ("icon-gold", "+10%", tr("gold from battles", "золота за бои")),
+        ("icon-fights", "5", tr("free PvP fights a day", "бесплатных боёв в день")),
+        ("icon-gems", "300", tr("gems every month", "камней каждый месяц")),
+        ("hud-gift", "+25", tr("gems with each daily login", "камней за каждый ежедневный вход")),
     ]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

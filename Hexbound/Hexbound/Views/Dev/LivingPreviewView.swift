@@ -435,7 +435,6 @@ private extension LivingPreviewView {
         )
     }
 }
-#endif
 
 // MARK: - A hero under the bosses' level
 
@@ -453,3 +452,4 @@ extension LivingPreviewView {
         }
     }
 }
+#endif

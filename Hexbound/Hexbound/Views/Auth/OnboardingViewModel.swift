@@ -67,9 +67,26 @@ struct CreationOptions: Decodable {
         let mainStat: String
     }
 
+    /// What a hero stands at on level 1, before any gear: the numbers on the
+    /// back of the Forge card. Counted by the server (`creation-preview.ts`);
+    /// the client keeps no formula of them.
+    struct Vitals: Decodable, Equatable {
+        let maxHp: Int
+        let armor: Int
+        let magicResist: Int
+        /// A blow before dice, armor and talents. `nil` until a class is chosen.
+        let strike: Int?
+    }
+
+    /// The key of an origin's row in `preview` while no class is chosen.
+    static let noClass = "none"
+
     let baseStat: Int
     let origins: [String: [String: Int]]
     let classes: [String: ClassOption]
+    /// origin → class (or `noClass`) → vitals. `nil` from a server that does
+    /// not send them yet, and in the bundled fallback.
+    let preview: [String: [String: Vitals]]?
 
     /// Mirror of backend/src/lib/game/creation-stats.ts — used until (or if)
     /// the request fails. Keep in sync with the server file.
@@ -87,7 +104,8 @@ struct CreationOptions: Decodable {
             "rogue": .init(bonus: ["agi": 3, "luk": 2], mainStat: "agi"),
             "mage": .init(bonus: ["int": 3, "wis": 2], mainStat: "int"),
             "tank": .init(bonus: ["vit": 3, "end": 2], mainStat: "vit"),
-        ]
+        ],
+        preview: nil
     )
 }
 
@@ -105,24 +123,21 @@ enum ForgeStat {
 
     static func name(_ key: String) -> String {
         switch key {
-        case "str": "Strength"
-        case "agi": "Agility"
-        case "vit": "Vitality"
-        case "end": "Endurance"
-        case "int": "Intellect"
-        case "wis": "Wisdom"
-        case "luk": "Luck"
-        case "cha": "Charisma"
+        case "str": tr("Strength", "Сила")
+        case "agi": tr("Agility", "Ловкость")
+        case "vit": tr("Vitality", "Живучесть")
+        case "end": tr("Endurance", "Стойкость")
+        case "int": tr("Intellect", "Интеллект")
+        case "wis": tr("Wisdom", "Мудрость")
+        case "luk": tr("Luck", "Удача")
+        case "cha": tr("Charisma", "Харизма")
         default: key.uppercased()
         }
     }
 
-    /// Three letters for a card tile: "STR", "LCK".
-    static func short(_ key: String) -> String {
-        switch key {
-        case "luk": "LCK"
-        default: key.uppercased()
-        }
+    /// The stat behind a server key: its painted sign and what a point of it buys.
+    static func type(_ key: String) -> StatType? {
+        StatType.allCases.first { $0.apiKey == key }
     }
 
     static func value(_ key: String, of character: Character) -> Int? {
@@ -230,7 +245,7 @@ final class OnboardingViewModel {
     var lookLabel: String {
         let count = availableSkins.count
         guard count > 1 else { return "" }
-        return "Look \(avatarIndex + 1) of \(count)"
+        return tr("Look \(avatarIndex + 1) of \(count)", "Облик \(avatarIndex + 1) из \(count)")
     }
 
     func fetchSkins() {
@@ -285,9 +300,32 @@ final class OnboardingViewModel {
         return bonusList(options.classes[cls.rawValue]?.bonus ?? [:])
     }
 
-    var mainStatKey: String {
-        guard let cls = selectedClass else { return "str" }
-        return options.classes[cls.rawValue]?.mainStat ?? "str"
+    /// The class counts from its own step on: on the Origin step the hero is
+    /// his blood alone.
+    private var countedClass: CharacterClass? {
+        step >= 1 || phase != .editing ? selectedClass : nil
+    }
+
+    /// The card's back: base + origin + class for every stat, and the server's
+    /// own numbers over them.
+    var sheet: ForgeSheet {
+        let origin = selectedOrigin ?? .human
+        let fromOrigin = options.origins[origin.rawValue] ?? [:]
+        let fromClass = countedClass.flatMap { options.classes[$0.rawValue]?.bonus } ?? [:]
+        let stats = ForgeStat.order.map { key in
+            ForgeSheet.Stat(key: key,
+                            total: options.baseStat + (fromOrigin[key] ?? 0) + (fromClass[key] ?? 0),
+                            base: options.baseStat)
+        }
+        let row = options.preview?[origin.rawValue]
+        if let heroClass = countedClass {
+            return ForgeSheet(title: "\(origin.displayName) \(heroClass.displayName)",
+                              note: tr("Level 1, before any gear", "Уровень 1, без вещей"),
+                              vitals: row?[heroClass.rawValue], stats: stats)
+        }
+        return ForgeSheet(title: "\(selectedGender.displayName) \(origin.displayName)",
+                          note: tr("Strike comes with the class", "Удар даёт класс"),
+                          vitals: row?[CreationOptions.noClass], stats: stats)
     }
 
     private func bonusList(_ map: [String: Int]) -> [StatBonus] {
@@ -321,17 +359,17 @@ final class OnboardingViewModel {
 
     var stageTitle: String {
         switch step {
-        case 0: return (selectedOrigin?.displayName ?? "Hero").uppercased()
-        case 1: return (selectedClass?.displayName ?? "Hero").uppercased()
+        case 0: return (selectedOrigin?.displayName ?? tr("Hero", "Герой")).uppercased()
+        case 1: return (selectedClass?.displayName ?? tr("Hero", "Герой")).uppercased()
         default:
             let trimmed = characterName.trimmingCharacters(in: .whitespaces)
-            return trimmed.isEmpty ? (selectedClass?.displayName ?? "Hero").uppercased() : trimmed.uppercased()
+            return trimmed.isEmpty ? (selectedClass?.displayName ?? tr("Hero", "Герой")).uppercased() : trimmed.uppercased()
         }
     }
 
     var displayName: String {
         let trimmed = characterName.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? "HERO" : trimmed.uppercased()
+        return trimmed.isEmpty ? tr("HERO", "ГЕРОЙ") : trimmed.uppercased()
     }
 
     // MARK: - Validation
@@ -510,7 +548,7 @@ final class OnboardingViewModel {
     }
 
     func generateRandomName() {
-        let prefix = namePrefixes.randomElement() ?? "Iron"
+        let prefix = namePrefixes.randomElement() ?? tr("Iron", "Железо")
         let suffix = nameSuffixes.randomElement() ?? "fist"
         characterName = prefix + suffix
     }
@@ -523,7 +561,7 @@ final class OnboardingViewModel {
         guard let charClass = selectedClass,
               let origin = selectedOrigin,
               let skinKey = selectedSkinKey else {
-            errorMessage = "Please complete all steps"
+            errorMessage = tr("Please complete all steps", "Пройди все шаги")
             return
         }
 
@@ -553,7 +591,7 @@ final class OnboardingViewModel {
             if let apiError = error as? APIError {
                 errorMessage = apiError.localizedDescription
             } else {
-                errorMessage = "Failed to create character"
+                errorMessage = tr("Failed to create character", "Героя создать не удалось")
             }
             SFXManager.shared.play(.uiError)
             withAnimation(MotionConstants.smooth) { phase = .editing }

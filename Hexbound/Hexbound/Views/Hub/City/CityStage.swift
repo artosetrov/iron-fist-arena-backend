@@ -12,8 +12,12 @@ final class CityStage {
     /// Pt per city unit at zoom 1: the painting is as tall as the screen.
     fileprivate(set) var unit: CGFloat = 0
     fileprivate(set) var zoom: CGFloat = 1
-    /// The arena on screen while the tutorial points at it.
-    fileprivate(set) var arenaFrame: CGRect?
+    /// The building the tutorial points at, on screen.
+    fileprivate(set) var guideFrame: CGRect?
+    /// Point the way to the quests' places that are off screen.
+    fileprivate(set) var beacons: [Beacon] = []
+    /// Whose bubble is up at the edge.
+    fileprivate(set) var signposted: Set<String> = []
     /// A resident is being talked to: the hub's HUD steps aside.
     var isTalking = false
 
@@ -22,7 +26,12 @@ final class CityStage {
     @ObservationIgnored var isStill = false
     /// A screen lies over the hub: nothing moves under it.
     @ObservationIgnored var isPaused = false { didSet { if isPaused != oldValue { driver?.pauseChanged() } } }
-    @ObservationIgnored var marksArena = false
+    /// The same building in city units; nil = the tutorial points at none.
+    @ObservationIgnored var guideBox: CGRect?
+    /// The quests' places, city units, the most important first.
+    @ObservationIgnored var beaconTargets: [BeaconTarget] = []
+    /// The column of round buttons: the bubbles stand below its top and left of it.
+    @ObservationIgnored var rail = CGRect.zero
     @ObservationIgnored var onTouch: () -> Void = {}
     @ObservationIgnored var onStrike: () -> Void = {}
     /// The strike that has just hit showed him awake (`Omen`).
@@ -324,7 +333,8 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
             frameStep += step
         }
         advanceTrip(now: now)
-        markArena()
+        markGuide()
+        markBeacons()
         // Fires and rain run well at 30; the finger and the flight get 60.
         let isBusy = trip != nil || scroll.isTracking || scroll.isDecelerating || scroll.isZooming || now - lastTouch < 1
         let rate: Float = isBusy ? GraphicsLoad.frameRate : 30
@@ -426,16 +436,41 @@ final class CityStageController: UIViewController, UIScrollViewDelegate {
         if k >= 1 { self.trip = nil }
     }
 
-    private func markArena() {
+    private func markGuide() {
         var next: CGRect?
-        if stage.marksArena, trip == nil {
+        if let box = stage.guideBox, trip == nil {
             let camera = camera
-            let box = CityMap.arena
             next = CGRect(x: ((box.minX - camera.center.x) * camera.zoom + scroll.bounds.width / 2).rounded(),
                           y: ((box.minY - camera.center.y) * camera.zoom + scroll.bounds.height / 2).rounded(),
                           width: (box.width * camera.zoom).rounded(), height: (box.height * camera.zoom).rounded())
         }
-        if stage.arenaFrame != next { stage.arenaFrame = next }
+        if stage.guideFrame != next { stage.guideFrame = next }
+    }
+
+    /// The city only slides sideways: a place is out of sight by its x alone.
+    private func markBeacons() {
+        var next: [Beacon] = []
+        let rail = stage.rail
+        if !stage.beaconTargets.isEmpty, trip == nil, !rail.isEmpty {
+            let camera = camera
+            let left: CGFloat = 40
+            // Above the Adventures button, the words under a bubble too.
+            let foot = scroll.bounds.height - LayoutConstants.safeAreaBottom - 134
+            let area = CGRect(x: left, y: rail.minY + 30, width: max(0, rail.minX - left - 36), height: max(0, foot - rail.minY - 30))
+            let seen = stage.beaconTargets.map { target in
+                let x = (target.point.x - camera.center.x) * camera.zoom + scroll.bounds.width / 2
+                // Well over the sign: at home the words of the mine stay off the Battle Pass sign.
+                let y = (target.point.y - camera.center.y) * camera.zoom + scroll.bounds.height / 2 - 118
+                return BeaconTarget(id: target.id, point: CGPoint(x: x, y: min(max(y, area.minY), area.maxY)),
+                                    captionWidth: target.captionWidth)
+            }
+            // Clear of the circles, the whole bubble with it.
+            let sight = CGRect(x: 30, y: area.minY - 1, width: max(0, rail.minX - 64), height: area.height + 2)
+            next = BeaconLayout.place(seen, in: area, sight: sight)
+        }
+        if stage.beacons != next { stage.beacons = next }
+        let ids = Set(next.map(\.id))
+        if stage.signposted != ids { stage.signposted = ids }
     }
 
     // MARK: Touch

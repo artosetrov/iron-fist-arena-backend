@@ -164,6 +164,17 @@ final class WorldFolk {
     private static let turnedSize: [String: Double] = [
         "dog": 1.12, "stump": 1.05, "beetle": 0.95, "shaving": 1.15, "crow": 0.8,
     ]
+    /// So do the three-quarter ones. `scripts/world_folk_add_strips.py` cuts them to these: change the two together.
+    private static let slantSize: [String: Double] = [
+        "cart": 1.05, "dog": 1.06, "leg": 1.08, "stump": 1.03, "beetle": 0.97, "shaving": 1.07, "crow": 0.9,
+    ]
+    /// Whoever has three-quarter strips, `-df` and `-db`: between his profile and his front or
+    /// back he shows those, so he turns in three steps and not in one.
+    private static let slanted: Set<String> = Set(WorldFolkArt.strips.keys.compactMap { strip -> String? in
+        guard strip.hasSuffix(Side.downhill.rawValue) else { return nil }
+        let id = String(strip.dropLast(Side.downhill.rawValue.count))
+        return WorldFolkArt.strips[id + Side.uphill.rawValue] == nil ? nil : id
+    })
     /// The lamps on the painting: which of `WorldLife.fires` they are, and where.
     private static let lamps: [(fire: Int, x: Double, y: Double)] = [
         (2, 656, 320), (3, 862, 356), (4, 452, 446), (5, 908, 787), (6, 948, 1000), (7, 1032, 1192), (8, 943, 1548), (9, 1008, 1562),
@@ -402,7 +413,7 @@ final class WorldFolk {
         let isDown = heading.y > 0
         let angle: Double = atan2(abs(heading.y), abs(heading.x)) * 180 / .pi
         let side: Side
-        if id == "cart" {
+        if Self.slanted.contains(id) {
             if angle > (was.isStraight ? 60 : 68) {
                 side = isDown ? .front : .back
             } else if angle > (was.isSlant ? 14 : 20) {
@@ -748,6 +759,8 @@ final class WorldFolk {
 
     /// Tricks are painted from the side only.
     private func shownSide(_ walker: Walker) -> Side {
+        // A pilgrim bows in his profile, front or back: the three-quarter strips are a plain walk.
+        if walker.side.isSlant, walker.kind.id == "pilgrim", walker.bowed > 6 { return .profile }
         guard walker.side != .profile, Self.plainStep[walker.kind.id] != nil else { return walker.side }
         if walker.act?.frame != nil { return .profile }
         return walker.kind.id == "stump" && !walker.isMoving ? .profile : walker.side
@@ -787,7 +800,7 @@ final class WorldFolk {
     private func draw(_ walker: Walker, strength: Double, into list: inout [FolkSprite]) {
         let id = walker.kind.id, side = shownSide(walker)
         let pose = frame(of: walker, side)
-        let scale: Double = side == .profile ? 1 : side.isSlant ? 1.05 : Self.turnedSize[id] ?? 1
+        let scale: Double = side == .profile ? 1 : side.isSlant ? Self.slantSize[id] ?? 1 : Self.turnedSize[id] ?? 1
         let height: Double = walker.size * scale
         let x = walker.x
         var y = walker.y, angle: Double = 0, stretch: Double = 1
@@ -830,7 +843,7 @@ final class WorldFolk {
     /// The flame in a pilgrim's hand.
     private func candle(_ walker: Walker, _ side: Side, _ frame: Int, x: Double, y: Double, height: Double, width: Double,
                         _ strength: Double) -> FolkSprite {
-        let isBowed = frame == 3
+        let isBowed = frame == 3 && !side.isSlant
         var across: Double, up: Double
         switch side {
         case .front: (across, up) = isBowed ? (0.17, 0.6) : (0.21, 0.8)

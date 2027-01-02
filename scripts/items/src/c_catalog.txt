@@ -15,9 +15,9 @@ E: Hargrim's own, from the crater. He took them off the day he walked out and wi
 Р: Собственные перчатки Харгрима, ещё из кратера. Он снял их в день, когда ушёл, и не говорит, чего они коснулись последним. Руны вбивает голыми руками и отвернувшись. Если ты в них, просит подождать снаружи.
 @glove_plaguegrip|city|forty|butcher|the-night-feeders,the-night-feeder|chest_bloodweave,trophy_plague_elixir
 L: The left one is worn through. From being held.
-E: A Night Feeder went down with the lantern every evening for nine years. In the ninth the hand in the cellar closed one finger, gently, around his. He stayed until morning. He says it was not a threat. He says it was counting.
+E: A Night Feeder climbed up to the hand with his lantern every evening for nine years. In the ninth it closed one finger, gently, around his. He stayed until morning. He says it was not a threat. He says it was counting.
 Л: Левая протёрта насквозь. Её держали.
-Р: Ночной кормилец девять лет каждый вечер спускался с фонарём. На девятый рука в подвале осторожно согнула палец вокруг его пальца. Он просидел до утра. Говорит, это была не угроза. Говорит, она считала.
+Р: Ночной кормилец девять лет каждый вечер лазил к руке с фонарём. На девятый она осторожно согнула палец вокруг его пальца. Он просидел до утра. Говорит, это была не угроза. Говорит, она считала.
 @glove_irongrip|orcs|night|hold|orcs,the-old-gallery|glove_berserker,glv_trollgrip
 L: Gormag held. These are what he held with.
 E: Five tore. One held, and the one who holds sees nothing but the elbow. The palms have the print of his skin in them: pores as big as coins. Afterwards Gormag went into the Gallery to watch a finger, and took the gloves off at the door, so as not to touch anything again.

@@ -173,7 +173,7 @@ final class PassiveTreeViewModel {
             nextFreeRespecAt = Self.parseDate(c.nextFreeRespecAt)
             if let cost = c.respecGemCost { respecGemCost = cost }
         } else if nodes.isEmpty {
-            errorMessage = "Couldn't load your talents"
+            errorMessage = tr("Couldn't load your talents", "Таланты не загрузились")
         }
         recomputeDerived()
         isLoading = false
@@ -495,10 +495,10 @@ final class PassiveTreeViewModel {
                 appState.currentCharacter?.passivePointsAvailable = prevPoints
                 recomputeDerived()
                 appState.showToast(
-                    "Failed to forge talents",
-                    subtitle: "Your choices are still staged",
+                    tr("Failed to forge talents", "Таланты не выковались"),
+                    subtitle: tr("Your choices are still staged", "Твой выбор всё ещё в наброске"),
                     type: .error,
-                    actionLabel: "Retry",
+                    actionLabel: tr("Retry", "Ещё раз"),
                     action: { [weak self] in self?.commitPending() }
                 )
             }
@@ -596,7 +596,7 @@ final class PassiveTreeViewModel {
             if committed == 0, let rune = node.rune { runes.append(rune.name) }
         }
         for s in order { parts.append("\(s.format(deltas[s] ?? 0)) \(s.summaryName)") }
-        for r in runes { parts.append("Rune: \(r)") }
+        for r in runes { parts.append(tr("Rune: \(r)", "Руна: \(r)")) }
         return parts.joined(separator: " · ")
     }
 
@@ -623,8 +623,8 @@ final class PassiveTreeViewModel {
         guard !unlockedNodes.isEmpty, !isMutating else { return }
         if !respecIsFree, (appState.currentCharacter?.gems ?? 0) < respecGemCost {
             appState.showToast(
-                "Not enough gems",
-                subtitle: "A reset costs \(respecGemCost) gems",
+                tr("Not enough gems", "Не хватает камней"),
+                subtitle: tr("A reset costs \(respecGemCost) gems", "Сброс стоит \(respecGemCost) камней"),
                 type: .info,
                 actionLabel: "Shop",
                 action: { [weak self] in self?.appState.mainPath.append(AppRoute.shop) }
@@ -659,8 +659,8 @@ final class PassiveTreeViewModel {
             appState.currentCharacter?.passivePointsAvailable = passivePointsAvailable
             if let stats = result.stats { applyStats(stats) }
             appState.showToast(
-                "Talents reset",
-                subtitle: "+\(result.pointsRefunded) points back",
+                tr("Talents reset", "Таланты сброшены"),
+                subtitle: tr("+\(result.pointsRefunded) points back", "Вернулось очков: \(result.pointsRefunded)"),
                 type: .success
             )
             SFXManager.shared.play(.uiConfirm)

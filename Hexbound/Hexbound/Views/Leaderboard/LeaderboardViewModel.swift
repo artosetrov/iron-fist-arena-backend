@@ -20,7 +20,7 @@ final class LeaderboardViewModel {
     var searchError = false
     private var searchTask: Task<Void, Never>?
 
-    static let tabs = ["Rating", "Level", "Gold"]
+    static let tabs = [tr("Rating", "Рейтинг"), tr("Level", "Уровень"), tr("Gold", "Золото")]
     static let tabKeys = ["rating", "level", "gold"]
 
     init(appState: AppState, cache: GameDataCache) {

@@ -49,7 +49,7 @@ export const STAMINA_REFILL_DR = {
 export const STAMINA_POTION_DR = {
   /** Maximum stamina potions of any size a character may drink per day. */
   // 2 (was 4): four large potions were four free gem refills a day
-  // (2026-10-16 balance audit §6).
+  // (2026-10-16 balance audit §6). Live as `stamina_potion_dr.daily_cap`.
   DAILY_CAP: 2,
 } as const;
 
@@ -105,6 +105,43 @@ export function staminaRefillGemCost(
   const mults = cfg.COST_MULTIPLIERS.length > 0 ? cfg.COST_MULTIPLIERS : STAMINA_REFILL_DR.COST_MULTIPLIERS;
   const mult = mults[refillsToday] ?? mults[mults.length - 1];
   return Math.ceil(baseCost * mult);
+}
+
+/** What the app shows before it takes the gems: today's next refill. */
+export interface StaminaRefillQuote {
+  /** Gems for the next refill; null when the day's are used up. */
+  cost: number | null;
+  /** Gems for the one after it; null when the next one is the day's last. */
+  nextCost: number | null;
+  /** Refills left today, the next one counted. */
+  left: number;
+}
+
+export function staminaRefillQuote(
+  baseCost: number,
+  refillsToday: number,
+  cfg: { DAILY_CAP: number; COST_MULTIPLIERS: readonly number[] } = STAMINA_REFILL_DR,
+): StaminaRefillQuote {
+  const used = Math.max(0, refillsToday);
+  return {
+    cost: staminaRefillGemCost(baseCost, used, cfg),
+    nextCost: staminaRefillGemCost(baseCost, used + 1, cfg),
+    left: Math.max(0, cfg.DAILY_CAP - used),
+  };
+}
+
+/**
+ * The account's first refill ever, when it is cheaper than the day's price;
+ * null = no offer. It counts as the day's first: the next one costs the second's.
+ */
+export function firstEverRefillCost(
+  offer: number,
+  dayCost: number | null,
+  refillsToday: number,
+  refilledBefore: boolean,
+): number | null {
+  if (refilledBefore || refillsToday > 0 || dayCost === null) return null;
+  return offer > 0 && offer < dayCost ? offer : null;
 }
 
 // --- Matchmaking (live-tunable via live-config `matchmaking.*`) ---
@@ -597,6 +634,12 @@ export const DICE = {
   /** …which strikes at this share of a normal hit. */
   BOSS_SECOND_DIE_MULT: 0.6,
   /**
+   * Gems to have the rest of a fight thrown by the server at once (Art,
+   * 2026-12-31: "the price must bite"). About a day of free gems; 0 = not offered.
+   * Offered only where the `fight_skip` flag is open (lib/game/fight-skip.ts).
+   */
+  SKIP_GEMS: 15,
+  /**
    * Focus potion: once per dungeon boss fight, fills Focus to the max, for gold.
    * The price in arena wins at the hero's level (ECONOMY_RULES R7.4); 0 = off.
    * Never in PvP (R17).
@@ -842,6 +885,22 @@ export function upgradeCost(plusLevel: number): number {
   return Math.round(UPGRADE_COSTS.BASE * Math.pow(plusLevel, UPGRADE_COSTS.EXPONENT));
 }
 
+/** The part of the levels' own price that moving them to another item costs. */
+export const UPGRADE_MOVE_SHARE = 0.25;
+
+/**
+ * Gold to carry `levels` upgrade levels over to another item of the same slot:
+ * a share of what those levels cost at the anvil, luck not counted. The levels
+ * swap, so nothing is lost: gear changes every few levels of the hero, and an
+ * upgrade that dies with the item is an upgrade nobody buys (four days of the
+ * wallet ledger, 2026-12-31: 1,694 gold of 75,000 went into upgrades).
+ */
+export function upgradeMoveCost(levelCosts: readonly number[], levels: number, share: number): number {
+  let spent = 0
+  for (let i = 0; i < levels && i < levelCosts.length; i++) spent += levelCosts[i]
+  return Math.max(0, Math.round(spent * share))
+}
+
 // --- Active Skills ---
 export const SKILLS = {
   MAX_EQUIPPED_SLOTS: 4,
@@ -870,6 +929,7 @@ export const PASSIVES = {
 // See ECONOMY_RULES.md R7.3 (protection), R8 (stamina), R11/R12 (BP), R13 (mine).
 export const GEM_COSTS = {
   STAMINA_REFILL: 50,           // v3: 30 → 50 (1st of day). Diminishing curve via STAMINA_REFILL_DR: 50 / 80 / 140 / 240.
+  STAMINA_REFILL_FIRST_EVER: 15, // The account's first refill ever (ECONOMY_RULES R8; Art, 2026-12-31). 0 = no offer.
   EXTRA_PVP_COMBAT: 50,         // kept for backward compat, prefer STAMINA_REFILL
   BATTLE_PASS_PREMIUM: 600,     // 700 → 600 (Art, 2026-12-28): the $4.99 bundle holds 600 gems and left the hero 9 short of the pass it was bought for.
   GOLD_MINE_BUY_SLOT: 50,
@@ -911,6 +971,26 @@ export const INVENTORY = {
   MAX_EXPANSIONS: 3, // 28 + 3*10 = 58 max
   /** Derived hard ceiling — equals the maximum any character can ever reach. */
   MAX_SLOTS: 28 + 3 * 10, // = 58
+} as const;
+
+// --- The bag as a grid (Art, 2026-12-31; flag `bag_grid`, off) ---
+// A thing takes as many cells as it is big (`lib/game/bag-grid.ts`), the hero
+// owns rows of COLS cells and buys the next one for gold. A hero off the grid
+// keeps INVENTORY above, untouched. The start and the prices are the ones the
+// simulation of 2026-12-31 was run with: five rows hold about eight pieces of
+// gear, and an active player's free gold pays for row 6 by day 5 and for all
+// seven rows by day 48.
+export const BAG = {
+  COLS: 6,
+  START_ROWS: 5,
+  /** The last row that is sold. A bag that came onto the grid bigger stays bigger. */
+  MAX_ROWS: 12,
+  /** Gold for row START_ROWS + 1, + 2, … MAX_ROWS: 53,000 for all seven. */
+  ROW_PRICES_GOLD: [2000, 3000, 4500, 6500, 9000, 12000, 16000],
+  /** Rows a hero is given for each old "+10 slots" he had paid 5,000 gold for. */
+  ROWS_PER_OLD_EXPANSION: 2,
+  /** Drops that found no room wait at the hero's feet. Past this many a drop is a shard, as a full bag always made it. */
+  LOOSE_MAX: 6,
 } as const;
 
 // --- The shared chest (Art, 2026-12-27) ---

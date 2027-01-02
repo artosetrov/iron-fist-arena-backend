@@ -126,6 +126,7 @@ enum SFX: String, CaseIterable {
     case countDrum = "count_drum"          // One of a turn's last three seconds
     case turnOver = "turn_over"            // The turn's clock ran out
     case goblinSnort = "goblin_snort"      // The goblin on a broken guard die, tapped
+    case ratSqueak = "rat_squeak"          // The tavern's rat, touched
     case focusEmpty = "focus_empty"        // Not enough Focus: two dull crystal knocks
 
     // The Deck of Fate (hero creation) — the scene fires its own haptics
@@ -135,6 +136,15 @@ enum SFX: String, CaseIterable {
 
     // The title: He Who Remembers, touched (`TitleStage.roar`, scripts/sfx/titan_roar.py)
     case titanRoar = "titan_roar"
+
+    // The hall of a live duel: He Who Remembers behind the wall (`LiveDuelHall`).
+    // The prototype's own takes, levelled by scripts/live_hall/level_audio.py.
+    case wallKnock = "wall_knock"          // Something pounds on the wall from the other side
+    case wallSmash = "wall_smash"          // The wall bursts into the cellar
+    case wallRoar = "wall_roar"            // He leans into the hole and roars
+    case gateChaseRight = "gate_chase_right" // Hero select: the lamplighter and the beast run past
+    case gateChaseLeft = "gate_chase_left"   // the same, its channels swapped (scripts/sfx/gate_chase.py)
+    case wallSpit = "wall_spit"            // He chokes, and spits the rival onto his stone
 
     // Duel table — the blow itself and what it leaves on the board (2026-12-21)
     case swingWhoosh = "swing_whoosh"      // Weapon cutting air as the lunge starts
@@ -152,6 +162,7 @@ enum SFX: String, CaseIterable {
     case finaleCrack = "finale_crack"      // Its seams open, up to the burst
     case finaleBurst = "finale_burst"      // It bursts and the pieces come down
     case victoryHorn = "victory_horn"      // The victory emblem, start to end (`VictoryEmblem`)
+    case defeatKnell = "defeat_knell"      // The defeat emblem, the knell to the last nail (`DefeatEmblem`, scripts/sfx/defeat_knell.py)
     case crowdCheer = "crowd_cheer"        // The stands after a won duel
     case crowdBoo = "crowd_boo"            // …and after a lost one
     case standsCheer = "stands_cheer"      // The stands beside the table: a blow they liked
@@ -210,6 +221,7 @@ enum SFX: String, CaseIterable {
         case .diceHit:          return 4  // dice_hit + _2.._4
         case .diceShake:        return 3  // dice_shake + _2, _3
         case .goblinSnort:      return 2  // goblin_snort + _2
+        case .ratSqueak:        return 3  // rat_squeak + _2, _3
         case .vegSplat:         return 2  // veg_splat + _2
         case .swingWhoosh:      return 2  // swing_whoosh + _2
         case .woodSplinter:     return 2  // wood_splinter + _2
@@ -229,10 +241,12 @@ enum SFX: String, CaseIterable {
             return 2.5
         case .titanRoar:
             return 4
+        case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
+            return 2.5
         case .swingWhoosh:
             return 3
         case .combatMiss, .teethClatter, .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .diceHit, .vegSplat, .vegThud, .vegBone:
+             .diceHit, .vegSplat, .vegThud, .vegBone, .gateChaseRight, .gateChaseLeft:
             return 1.8
         default:
             return 1
@@ -431,10 +445,22 @@ enum SFX: String, CaseIterable {
         case .diceHit, .diceShake, .dragonRoar, .dragonBreath, .dragonWings, .titanRoar:
             return nil
 
+        // The hall of a live duel — `LiveDuelHall` fires its own with each beat
+        case .wallKnock, .wallSmash, .wallRoar, .wallSpit:
+            return nil
+
+        // The tavern's rat squeaks unasked too; a tap has its own haptic
+        case .ratSqueak:
+            return nil
+
+        // Hero select: nobody touched anything
+        case .gateChaseRight, .gateChaseLeft:
+            return nil
+
         // Duel table layers — the hit sound under them already carries the haptic
         case .swingWhoosh, .bodyThud, .woodSplinter, .teethClatter, .boneCrunch,
              .debrisSettle, .scorchSizzle, .boltZap, .frostCrackle, .acidHiss,
-             .finaleCrack, .finaleBurst, .victoryHorn, .crowdCheer, .crowdBoo:
+             .finaleCrack, .finaleBurst, .victoryHorn, .defeatKnell, .crowdCheer, .crowdBoo:
             return nil
 
         // A boss awakens — `BossAwakeningOverlay` fires its own haptics

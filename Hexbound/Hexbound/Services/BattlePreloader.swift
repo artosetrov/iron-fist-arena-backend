@@ -395,9 +395,9 @@ final class BattlePreloader {
                             // Server returned specific error (e.g. "Not enough stamina", "Not enough HP")
                             self?.appState.showToast(message, type: .error)
                         case .serverError(_, let message):
-                            self?.appState.showToast("Server error", subtitle: message, type: .error)
+                            self?.appState.showToast(tr("Server error", "Ошибка сервера"), subtitle: message, type: .error)
                         default:
-                            self?.appState.showToast("Connection error", subtitle: "Check your internet and try again", type: .error)
+                            self?.appState.showToast(tr("Connection error", "Нет связи"), subtitle: tr("Check your internet and try again", "Проверь интернет и попробуй ещё раз"), type: .error)
                         }
                     }
                 }
@@ -406,7 +406,7 @@ final class BattlePreloader {
                 await cacheStore.removeInFlight(cacheKey)
                 if showErrors {
                     await MainActor.run { [weak self] in
-                        self?.appState.showToast("Connection error", subtitle: "Check your internet and try again", type: .error)
+                        self?.appState.showToast(tr("Connection error", "Нет связи"), subtitle: tr("Check your internet and try again", "Проверь интернет и попробуй ещё раз"), type: .error)
                     }
                 }
                 return nil

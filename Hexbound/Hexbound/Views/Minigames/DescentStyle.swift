@@ -170,9 +170,9 @@ enum DescentGeometry {
     static let keyArtTorch = CGPoint(x: 391.0 / 900, y: 145.0 / 1612)
     /// The top of each depth's tier on the key art (normalised height), for its label.
     static let keyArtTiers: [(roman: String, name: String, y: CGFloat)] = [
-        ("I", "The Ossuary", 0.195),
-        ("II", "Shadow Warrens", 0.44),
-        ("III", "Molten Heart", 0.655),
+        ("I", tr("The Ossuary", "Костница"), 0.195),
+        ("II", tr("Shadow Warrens", "Теневые норы"), 0.44),
+        ("III", tr("Molten Heart", "Расплавленное сердце"), 0.655),
     ]
 }
 

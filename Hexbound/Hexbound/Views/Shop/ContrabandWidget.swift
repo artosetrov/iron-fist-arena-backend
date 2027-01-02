@@ -48,11 +48,11 @@ struct ContrabandWidget: View {
             case .error:
                 CrateCard {
                     VStack(spacing: LayoutConstants.spaceSM) {
-                        Text("The Scavenger is lying low tonight.")
+                        Text(tr("The Scavenger is lying low tonight.", "Барыга сегодня залёг на дно."))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.contrabandMuted)
                             .multilineTextAlignment(.center)
-                        Button("Try Again", action: onRefresh)
+                        Button(tr("Try Again", "Ещё раз"), action: onRefresh)
                             .buttonStyle(.secondary)
                             .frame(maxWidth: 200)
                     }
@@ -144,7 +144,7 @@ private struct CooldownCrate: View {
 
             CrateCard {
                 CrateTitle(
-                    title: "Lowering the Crate",
+                    title: tr("Lowering the Crate", "Спускаем ящик"),
                     trailing: Self.format(remaining),
                     trailingColor: DarkFantasyTheme.contrabandBright
                 )
@@ -152,7 +152,7 @@ private struct CooldownCrate: View {
                 ForgedProgressBar(fraction: progress, tint: DarkFantasyTheme.contrabandBright)
                     .animation(.linear(duration: 1), value: progress)
 
-                Text("Crate #\(claimNumber) is coming down. \(claimNumber.isMultiple(of: 2) ? "This one costs gold." : "This one is free.")")
+                Text(tr("Crate #\(claimNumber) is coming down. \(claimNumber.isMultiple(of: 2) ? "This one costs gold." : "This one is free.")", "Ящик №\(claimNumber) едет вниз. \(claimNumber.isMultiple(of: 2) ? "Этот за золото." : "Этот даром.")"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.contrabandMuted)
             }
@@ -173,7 +173,7 @@ private struct CooldownCrate: View {
     static func spoken(_ seconds: TimeInterval) -> String {
         let total = Int(seconds)
         let h = total / 3600, m = (total % 3600) / 60
-        return h > 0 ? "\(h) hours \(m) minutes" : "\(m) minutes"
+        return h > 0 ? tr("\(h) hours \(m) minutes", "\(h) ч \(m) мин") : tr("\(m) minutes", "\(m) мин")
     }
 }
 
@@ -189,14 +189,14 @@ private struct AvailableCrate: View {
     @State private var breathe = false
 
     private var ctaTitle: String {
-        if offer.isFree { return "Pry It Open · Free" }
-        if !canAfford { return "Not Enough Gold" }
-        return "Pry It Open · \(offer.price.formatted()) Gold"
+        if offer.isFree { return tr("Pry It Open · Free", "Вскрыть · Даром") }
+        if !canAfford { return tr("Not Enough Gold", "Не хватает золота") }
+        return tr("Pry It Open · \(offer.price.formatted()) Gold", "Вскрыть · \(offer.price.formatted()) золота")
     }
 
     var body: some View {
         CrateCard {
-            CrateTitle(title: "Tonight's Crate", trailing: "Crate #\(offer.claimNumber)")
+            CrateTitle(title: tr("Tonight's Crate", "Ящик на сегодня"), trailing: tr("Crate #\(offer.claimNumber)", "Ящик №\(offer.claimNumber)"))
 
             if !offer.flavorText.isEmpty {
                 Text("“\(offer.flavorText)”")

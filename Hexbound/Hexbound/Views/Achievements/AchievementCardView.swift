@@ -75,7 +75,7 @@ struct AchievementCardView: View {
                             showClaimBurst = true
                             onClaim()
                         }) {
-                            Text("Claim")
+                            Text(tr("Claim", "Забрать"))
                         }
                         .buttonStyle(.compactPrimary)
                     }
@@ -132,7 +132,7 @@ struct AchievementCardView: View {
     @ViewBuilder
     private var rewardRow: some View {
         if achievement.rewardClaimed {
-            ForgedTag(text: "Claimed", ink: DarkFantasyTheme.success, height: 26)
+            ForgedTag(text: tr("Claimed", "Забрано"), ink: DarkFantasyTheme.success, height: 26)
         } else if let reward = achievement.reward {
             HStack(spacing: LayoutConstants.spaceXS) {
                 if let gold = reward.gold, gold > 0 {
@@ -142,10 +142,10 @@ struct AchievementCardView: View {
                     ForgedTag(text: "\(gems)", icon: "icon-gems", ink: DarkFantasyTheme.cyan, height: 26)
                 }
                 if let title = reward.title {
-                    ForgedTag(text: "Title: \(title)", ink: DarkFantasyTheme.goldBright, height: 26)
+                    ForgedTag(text: tr("Title: \(title)", "Титул: \(title)"), ink: DarkFantasyTheme.goldBright, height: 26)
                 }
                 if let frame = reward.frame {
-                    ForgedTag(text: "Frame: \(frame)", ink: DarkFantasyTheme.goldBright, height: 26)
+                    ForgedTag(text: tr("Frame: \(frame)", "Рамка: \(frame)"), ink: DarkFantasyTheme.goldBright, height: 26)
                 }
             }
         }
@@ -155,9 +155,9 @@ struct AchievementCardView: View {
 
     private var accessibilityDescription: String {
         var parts = [achievement.title, achievement.description]
-        parts.append("Progress: \(achievement.progress) of \(achievement.target)")
-        if achievement.canClaim { parts.append("Ready to claim") }
-        if achievement.rewardClaimed { parts.append("Already claimed") }
+        parts.append(tr("Progress: \(achievement.progress) of \(achievement.target)", "Прогресс: \(achievement.progress) из \(achievement.target)"))
+        if achievement.canClaim { parts.append(tr("Ready to claim", "Можно забрать")) }
+        if achievement.rewardClaimed { parts.append(tr("Already claimed", "Уже забрано")) }
         return parts.joined(separator: ". ")
     }
 }

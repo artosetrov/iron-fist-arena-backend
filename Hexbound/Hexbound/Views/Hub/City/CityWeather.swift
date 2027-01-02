@@ -20,9 +20,9 @@ enum CityWeather: Int, CaseIterable {
 
     var line: String {
         switch self {
-        case .skullMoon: return "He is watching. He has been dead for ages and still he is watching."
+        case .skullMoon: return "The Remembering is watching. The king says he is dead."
         case .storm: return "The city gets its wash. The blood stays."
-        case .bloodMoon: return "The dead god has opened one eye."
+        case .bloodMoon: return "The Remembering has opened one eye."
         case .hexFog: return "Breathe through your nose. Better, don't."
         case .boneAsh: return "Somewhere a graveyard is on fire."
         }
@@ -192,7 +192,7 @@ final class WeatherClock {
 /// in the worst weather, with lightning", then "sew a secret into the omen".
 ///
 /// The secret is in the shadow itself: his right arm ends in a stump, his left hand is
-/// whole. So the left hand the Night Feeders keep under the city is not his. Whoever saw
+/// whole. So the left hand the Night Feeders feed in the city is not his. Whoever saw
 /// the shadow carries the rumour into the city (`CityTalk`: the cultist, then Old Umber).
 enum Omen {
     /// One strike in this many is his. A storm watched to its end has about seventeen.

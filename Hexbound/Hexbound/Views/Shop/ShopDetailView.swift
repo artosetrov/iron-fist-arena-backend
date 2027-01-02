@@ -14,6 +14,7 @@ struct ShopDetailView: View {
     @State private var showMerchant = false
     @State private var showMerchantMini = false
     @State private var tipProvider = MerchantTipProvider()
+    @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
     @State private var shopHint: NPCHint?
 
     var body: some View {
@@ -46,15 +47,15 @@ struct ShopDetailView: View {
             merchantOverlay()
         }
         .forgedDialog(
-            "Confirm Purchase",
+            tr("Confirm Purchase", "Подтверди покупку"),
             isPresented: Binding(
                 get: { (vm?.showPurchaseConfirm ?? false) && vm?.pendingPurchaseItem != nil },
                 set: { if !$0 { vm?.cancelPendingPurchase() } }
             ),
             medal: .key,
-            message: vm?.pendingPurchaseItem.map { "Spend \($0.displayPrice) on \($0.itemName)?" },
+            message: vm?.pendingPurchaseItem.map { tr("Spend \($0.displayPrice) on \($0.itemName)?", "Отдать \($0.displayPrice) за «\($0.itemName.tr)»?") },
             actions: [
-                ForgedDialogAction(title: vm?.pendingPurchaseItem.map { "Buy for \($0.displayPrice)" } ?? "Buy") {
+                ForgedDialogAction(title: vm?.pendingPurchaseItem.map { tr("Buy for \($0.displayPrice)", "Купить за \($0.displayPrice)") } ?? tr("Buy", "Купить")) {
                     vm?.confirmPendingPurchase()
                 },
                 .cancel { vm?.cancelPendingPurchase() },
@@ -62,7 +63,7 @@ struct ShopDetailView: View {
         )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        // One coach at a time: while "Warrior's Gear" is open the merchant
+        // One coach at a time: while "Suit Up" is open the merchant
         // overlay leads with the quest tip, so the generic intro waits.
         .npcHint(.shop, isReady: vm != nil && !gearQuestOpen)
         .contextualHint(vm?.showItemDetail == true ? nil : shopHint)
@@ -105,7 +106,7 @@ struct ShopDetailView: View {
         }
     }
 
-    /// Tutorial quest "Warrior's Gear" is open (QA 2026-12-16 prototype).
+    /// Tutorial quest "Suit Up" is open (QA 2026-12-16 prototype).
     private var gearQuestOpen: Bool {
         TutorialManager.shared.tutorialQuests.contains { $0.questId == "equip_gear" && !$0.isCompleted }
     }
@@ -136,8 +137,8 @@ struct ShopDetailView: View {
                 ShopkeeperHeader(
                     style: .shop,
                     title: "Shop",
-                    tagline: "Goblin trading post",
-                    keeperName: "Snirk the merchant",
+                    tagline: tr("Goblin trading post", "Гоблинская лавка"),
+                    keeperName: tr("Snirk the merchant", "Шнырк, торговец"),
                     keeperImage: NPCSpeaker.merchant.portrait,
                     lines: ShopkeeperLines.merchant
                 )
@@ -158,6 +159,9 @@ struct ShopDetailView: View {
                 withAnimation(.easeInOut(duration: MotionConstants.normal)) {
                     proxy.scrollTo(id, anchor: .center)
                 }
+            }
+            .task(id: guideHasNoPick(vm)) {
+                if guideHasNoPick(vm) { GuideManager.shared.nothingToPick() }
             }
         }
 
@@ -238,7 +242,7 @@ struct ShopDetailView: View {
                 HStack(spacing: LayoutConstants.spaceSM) {
                     GameGlyph("plus")
                         .font(DarkFantasyTheme.body.bold())
-                    Text("Get More")
+                    Text(tr("Get More", "Взять ещё"))
                 }
             }
             .buttonStyle(.getMore)
@@ -275,23 +279,23 @@ struct ShopDetailView: View {
         let nextLevel = vm.nextUnlockLevelInTab
         // Gear is gated by gearLevel — equal to level until prestige, which
         // unlocks every level; then only the class filter can empty a tab.
-        let atLevel = vm.gearLevel == vm.playerLevel ? " at level \(vm.playerLevel)" : ""
+        let atLevel = vm.gearLevel == vm.playerLevel ? tr(" at level \(vm.playerLevel)", " на уровне \(vm.playerLevel)") : ""
         // Potions carry no class restriction — only the level gate applies.
         let fits = isGearTab
-            ? "Nothing here fits your \(vm.playerClassName)\(atLevel)."
-            : "None are sold\(atLevel) yet."
+            ? tr("Nothing here fits your \(vm.playerClassName)\(atLevel).", "Здесь ничего не подходит твоему классу (\(vm.playerClassName))\(atLevel).")
+            : tr("None are sold\(atLevel) yet.", "Такого\(atLevel) пока не продают.")
         let canSeeAll = vm.selectedTab != 0 && vm.hasAnyEquippableItem
         var seeAll: (() -> Void)?
         if canSeeAll { seeAll = { vm.selectedTab = 0 } }
 
         return EmptyStateScene(
             art: "empty-shop",
-            title: nextLevel == nil ? "No \(noun) for you here" : "No \(noun) for you yet",
-            message: nextLevel.map { "\(fits) Level \($0) unlocks new \(noun)." } ?? fits,
-            actionLabel: canSeeAll ? "See All Items" : nil,
+            title: nextLevel == nil ? tr("No \(noun) for you here", "Для тебя здесь ничего нет") : tr("No \(noun) for you yet", "Для тебя пока ничего нет"),
+            message: nextLevel.map { tr("\(fits) Level \($0) unlocks new \(noun).", "\(fits) На уровне \($0) появится новое.") } ?? fits,
+            actionLabel: canSeeAll ? tr("See All Items", "Смотреть все вещи") : nil,
             action: seeAll,
             // Loot rolls a random item type after Arena and dungeon fights (lib/game/loot.ts).
-            hint: isGearTab ? "Gear also drops from Arena fights and dungeons." : nil
+            hint: isGearTab ? tr("Gear also drops from Arena fights and dungeons.", "Вещи падают ещё и в боях на арене и в подземельях.") : nil
         )
     }
 
@@ -312,6 +316,11 @@ struct ShopDetailView: View {
     }
 
     // MARK: - Item Grid
+
+    /// The guide wants to show a piece, and the shop has none for this hero.
+    private func guideHasNoPick(_ vm: ShopViewModel) -> Bool {
+        GuideManager.shared.current?.id == GuideScript.shopPick && !vm.isLoading && vm.guideItemId == nil
+    }
 
     /// The tile the guide's shop part is about; nil outside it.
     private func guideTarget(_ vm: ShopViewModel) -> String? {
@@ -410,7 +419,7 @@ struct ShopDetailView: View {
             // where a purchase's coins fly to
             .flightAnchor(FlightAnchors.shopTile(item.id))
 
-            Text(item.itemName)
+            Text(item.itemName.tr)
                 .font(DarkFantasyTheme.caption.weight(.semibold))
                 .foregroundStyle(DarkFantasyTheme.textPrimary)
                 .lineLimit(1)
@@ -436,14 +445,14 @@ struct ShopDetailView: View {
             .sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
             .prefix(2)
         guard !top.isEmpty else { return nil }
-        return top.map { "\($0.value > 0 ? "+" : "−")\(abs($0.value)) \($0.key.uppercased())" }
+        return top.map { "\($0.value > 0 ? "+" : "−")\(abs($0.value)) \($0.key.uppercased().tr)" }
             .joined(separator: " ")
     }
 
     private static func tileA11y(_ item: ShopItem, upgrade: Bool?) -> String {
         var parts = [item.itemName, item.displayPrice]
         if let line = statLine(item) { parts.append(line) }
-        if upgrade == true { parts.append("better than what you wear") }
+        if upgrade == true { parts.append(tr("better than what you wear", "лучше, чем на тебе")) }
         return parts.joined(separator: ", ")
     }
 
@@ -517,10 +526,11 @@ struct ShopDetailView: View {
                         merchantDismissed = true
                     },
                     npcImageName: NPCSpeaker.merchant.portrait,
-                    attributedMessage: tipProvider.currentTip.attributedText,
+                    attributedMessage: tipProvider.currentTip.attributedText(in: language),
+                    attributedSpoken: tipProvider.currentTip.spoken,
                     onTapCard: { tipProvider.nextTip() },
                     messageId: AnyHashable(tipProvider.currentTip),
-                    steps: tipProvider.tipPosition.map { NPCFrameSteps(index: $0.index, count: $0.count, noun: "Tip") }
+                    steps: tipProvider.tipPosition.map { NPCFrameSteps(index: $0.index, count: $0.count, noun: tr("Tip", "Совет")) }
                 )
             }
             .transition(.opacity)

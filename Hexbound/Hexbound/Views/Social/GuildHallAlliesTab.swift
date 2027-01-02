@@ -33,7 +33,7 @@ extension GuildHallDetailView {
         case .loaded, .idle:
             // Allies as hero cards — online first (the view model sorts).
             VStack(spacing: LayoutConstants.spaceSM) {
-                GuildSectionLabel(title: "Your Allies", trailing: "\(vm.friendCount) / \(vm.maxFriends)")
+                GuildSectionLabel(title: tr("Your Allies", "Твои союзники"), trailing: "\(vm.friendCount) / \(vm.maxFriends)")
                 LazyVGrid(columns: Self.allyColumns, spacing: LayoutConstants.spaceMD) {
                     ForEach(vm.friends) { friend in
                         allyCard(friend, vm: vm)
@@ -45,11 +45,11 @@ extension GuildHallDetailView {
             // Rivals from the Arena, one tap from a banner.
             if !vm.allySuggestions.isEmpty {
                 VStack(spacing: LayoutConstants.spaceSM) {
-                    GuildSectionLabel(title: "Warriors You've Fought", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
+                    GuildSectionLabel(title: tr("Warriors You've Fought", "С кем ты дрался"), trailing: tr("from the arena", "с арены"), trailingColor: DarkFantasyTheme.textTertiaryAA)
                     ForEach(vm.allySuggestions) { warrior in
                         metWarriorRow(
                             warrior,
-                            actionLabel: "Raise banner",
+                            actionLabel: tr("Raise banner", "Поднять знамя"),
                             isSent: vm.allyRequestSentIds.contains(warrior.id),
                             action: { vm.sendAllyRequest(to: warrior) }
                         )
@@ -80,18 +80,20 @@ extension GuildHallDetailView {
                         AppRoute.characterProfile(characterId: friend.id, characterName: friend.characterName)
                     )
                 } label: {
-                    Label { Text("View Profile") } icon: { GameIcon.menuIcon("icon-stranger") }
+                    Label { Text(tr("View Profile", "Смотреть профиль")) } icon: { GameIcon.menuIcon("icon-stranger") }
                 }
 
                 Button {
-                    _ = vm.sendChallenge(targetId: friend.id)
+                    _ = vm.sendChallenge(targetId: friend.id, rival: DuelRivalHint(
+                        name: friend.characterName, level: friend.level,
+                        characterClass: friend.classEnum, avatar: friend.avatar))
                     appState.showToast(
-                        "Challenge Sent",
-                        subtitle: "\(friend.characterName) has 24h to respond",
+                        tr("Challenge Sent", "Вызов отправлен"),
+                        subtitle: tr("\(friend.characterName) has 24h to respond", "У \(friend.characterName) есть 24 ч на ответ"),
                         type: .info
                     )
                 } label: {
-                    Label { Text("Challenge") } icon: { GameIcon.menuIcon("icon-fights") }
+                    Label { Text(tr("Challenge", "Вызвать")) } icon: { GameIcon.menuIcon("icon-fights") }
                 }
 
                 Button {
@@ -104,7 +106,7 @@ extension GuildHallDetailView {
                         )
                     )
                 } label: {
-                    Label { Text("Send Scroll") } icon: { GameIcon.menuIcon("icon-letter") }
+                    Label { Text(tr("Send Scroll", "Отправить свиток")) } icon: { GameIcon.menuIcon("icon-letter") }
                 }
 
                 Divider() // System menu separator — keep native
@@ -112,13 +114,13 @@ extension GuildHallDetailView {
                 Button(role: .destructive) {
                     _ = vm.removeFriend(friend)
                 } label: {
-                    Label { Text("Remove Ally") } icon: { GameIcon.menuIcon("mark-cross") }
+                    Label { Text(tr("Remove Ally", "Убрать союзника")) } icon: { GameIcon.menuIcon("mark-cross") }
                 }
 
                 Button(role: .destructive) {
                     _ = vm.blockUser(friend.id)
                 } label: {
-                    Label { Text("Block") } icon: { GameIcon.menuIcon("icon-gauntlet-stop") }
+                    Label { Text(tr("Block", "Заблокировать")) } icon: { GameIcon.menuIcon("icon-gauntlet-stop") }
                 }
             } label: {
                 AllyHeroCard(friend: friend)
@@ -134,7 +136,7 @@ extension GuildHallDetailView {
 
     func requestsSection(_ vm: GuildHallViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            OrnamentalSectionHeader(title: "Friend Requests", accentColor: DarkFantasyTheme.gold)
+            OrnamentalSectionHeader(title: tr("Friend Requests", "Запросы в союзники"), accentColor: DarkFantasyTheme.gold)
 
             ForEach(vm.incomingRequests) { request in
                 requestRow(request, vm: vm)
@@ -158,14 +160,14 @@ extension GuildHallDetailView {
                     .minimumScaleFactor(0.8)
 
                 HStack(spacing: LayoutConstants.spaceXS) {
-                    Text("Lv.\(request.level)")
+                    Text(tr("Lv.\(request.level)", "Ур.\(request.level)"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
 
                     Text("·")
                         .foregroundStyle(DarkFantasyTheme.textTertiary)
 
-                    Text(request.classEnum.rawValue.capitalized)
+                    Text(request.classEnum.displayName)
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -215,7 +217,7 @@ extension GuildHallDetailView {
 
     func outgoingSection(_ vm: GuildHallViewModel) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            OrnamentalSectionHeader(title: "Sent Requests", accentColor: DarkFantasyTheme.textTertiary)
+            OrnamentalSectionHeader(title: tr("Sent Requests", "Отправленные запросы"), accentColor: DarkFantasyTheme.textTertiary)
 
             ForEach(vm.outgoingRequests) { request in
                 HStack(spacing: LayoutConstants.spaceSM) {
@@ -228,7 +230,7 @@ extension GuildHallDetailView {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
 
-                        Text("No answer yet")
+                        Text(tr("No answer yet", "Ответа пока нет"))
                             .font(DarkFantasyTheme.body)
                             .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     }
@@ -270,25 +272,25 @@ extension GuildHallDetailView {
         } else if suggestions.isEmpty {
             EmptyStateScene(
                 art: "empty-allies",
-                title: "No allies yet",
-                message: "Allies show up here with their online status — write to them or call them to a duel right from this list.",
-                actionLabel: "Find Warriors",
+                title: tr("No allies yet", "Союзников пока нет"),
+                message: tr("Allies show up here with their online status — write to them or call them to a duel right from this list.", "Здесь появятся союзники и будет видно, кто в игре: пиши им или зови на дуэль прямо из списка."),
+                actionLabel: tr("Find Warriors", "Найти бойцов"),
                 action: { appState.mainPath.append(AppRoute.leaderboard) }
             )
         } else {
             VStack(spacing: LayoutConstants.spaceMD) {
                 EmptyStateHeader(
                     art: "empty-allies",
-                    title: "No allies yet",
-                    message: "Raise a banner with warriors you've fought — you'll see when they're online."
+                    title: tr("No allies yet", "Союзников пока нет"),
+                    message: tr("Raise a banner with warriors you've fought — you'll see when they're online.", "Подними знамя с теми, с кем дрался: увидишь, когда они в игре.")
                 )
 
-                GuildSectionLabel(title: "Warriors You've Fought", trailing: "from the arena", trailingColor: DarkFantasyTheme.textTertiaryAA)
+                GuildSectionLabel(title: tr("Warriors You've Fought", "С кем ты дрался"), trailing: tr("from the arena", "с арены"), trailingColor: DarkFantasyTheme.textTertiaryAA)
 
                 ForEach(suggestions) { warrior in
                     metWarriorRow(
                         warrior,
-                        actionLabel: "Raise banner",
+                        actionLabel: tr("Raise banner", "Поднять знамя"),
                         isSent: vm.allyRequestSentIds.contains(warrior.id),
                         action: { vm.sendAllyRequest(to: warrior) }
                     )
@@ -297,7 +299,7 @@ extension GuildHallDetailView {
                 Button {
                     appState.mainPath.append(AppRoute.leaderboard)
                 } label: {
-                    Text("Find More on the Leaderboard")
+                    Text(tr("Find More on the Leaderboard", "Найти ещё на доске имён"))
                 }
                 .buttonStyle(.secondary)
                 .padding(.top, LayoutConstants.spaceSM)
@@ -339,7 +341,7 @@ extension GuildHallDetailView {
                             .minimumScaleFactor(0.8)
 
                         // "Lv.11 · you won 2m a…": the button leaves half the row.
-                        Text("Lv.\(warrior.level) · \(warrior.lastFight)")
+                        Text(tr("Lv.\(warrior.level) · \(warrior.lastFight)", "Ур.\(warrior.level) · \(warrior.lastFight)"))
                             .font(DarkFantasyTheme.caption)
                             .foregroundStyle(DarkFantasyTheme.textSecondary)
                             .lineLimit(1)
@@ -355,7 +357,7 @@ extension GuildHallDetailView {
             .accessibilityHint("Opens their profile")
 
             Button(action: action) {
-                Text(isSent ? "Sent" : actionLabel)
+                Text(isSent ? tr("Sent", "Отправлено") : actionLabel)
                     .textCase(.uppercase)
                     .tracking(1.5)
                     .frame(minWidth: 64, minHeight: LayoutConstants.touchMin - LayoutConstants.spaceSM * 2)
@@ -368,7 +370,7 @@ extension GuildHallDetailView {
         .forgedWell()
     }
 
-    func errorPanel(_ vm: GuildHallViewModel, message: String = "Failed to load allies") -> some View {
+    func errorPanel(_ vm: GuildHallViewModel, message: String = tr("Failed to load allies", "Союзники не загрузились")) -> some View {
         VStack(spacing: LayoutConstants.spaceMD) {
             EmptyStateArt(asset: "empty-allies", size: 96)
                 .opacity(0.7)
@@ -381,7 +383,7 @@ extension GuildHallDetailView {
             Button {
                 Task { await vm.loadFriends() }
             } label: {
-                Text("Retry")
+                Text(tr("Retry", "Ещё раз"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)

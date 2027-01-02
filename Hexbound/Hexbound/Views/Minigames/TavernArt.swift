@@ -20,7 +20,6 @@ enum TavernArt {
         "thorgul": CGRect(x: 3231, y: 1951, width: 149, height: 71),
         "osric": CGRect(x: 4111, y: 2063, width: 159, height: 73),
         "thief": CGRect(x: 1116, y: 2202, width: 100, height: 59),
-        "mort": CGRect(x: 313, y: 2298, width: 103, height: 61),
     ]
 
     /// Where the mannequin stands in each room (the tap), and the patch that paints it.

@@ -103,7 +103,7 @@ struct DescentHUD: View {
                 value: snapshot.hero.hp,
                 maxValue: snapshot.hero.maxHp,
                 fill: DarkFantasyTheme.canonicalHpGradient(percentage: snapshot.hero.hpFraction),
-                label: "HP \(snapshot.hero.hp) / \(snapshot.hero.maxHp)",
+                label: tr("HP \(snapshot.hero.hp) / \(snapshot.hero.maxHp)", "Здоровье \(snapshot.hero.hp) / \(snapshot.hero.maxHp)"),
                 isLow: snapshot.hero.isLow,
                 labelAlignment: .center
             )
@@ -159,7 +159,7 @@ struct DescentDuelStrip: View {
     var body: some View {
         VStack(spacing: 5) {
             HStack(spacing: LayoutConstants.spaceSM) {
-                Text("You")
+                Text(tr("You", "Ты"))
                     .font(DarkFantasyTheme.buttonLabelCompact)
                     .tracking(0.5)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -220,7 +220,7 @@ struct DescentDuelStrip: View {
     }
 
     private var kindLabel: String {
-        combat.isBoss ? "GUARDIAN" : combat.isElite ? "ELITE" : "LV \(combat.level)"
+        combat.isBoss ? tr("GUARDIAN", "СТРАЖ") : combat.isElite ? tr("ELITE", "ЭЛИТА") : tr("LV \(combat.level)", "УР \(combat.level)")
     }
 
     /// The kind and the name when both fit, else the name alone.
@@ -230,11 +230,11 @@ struct DescentDuelStrip: View {
                 Text(kindLabel)
                     .tracking(1.5)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
-                Text(combat.name.uppercased())
+                Text(combat.name.tr.uppercased())
                     .tracking(1)
                     .foregroundStyle(nameColor)
             }
-            Text(combat.name.uppercased())
+            Text(combat.name.tr.uppercased())
                 .tracking(1)
                 .foregroundStyle(nameColor)
                 .minimumScaleFactor(0.7)
@@ -253,15 +253,15 @@ struct DescentDuelStrip: View {
         let muted = DarkFantasyTheme.textTertiaryAA
         var parts: [Text] = combat.traits.map { trait in
             if trait.key == "enrage", combat.enraged {
-                return Text("Frenzied").foregroundStyle(DarkFantasyTheme.btnOrangeBright)
+                return Text(tr("Frenzied", "В бешенстве")).foregroundStyle(DarkFantasyTheme.btnOrangeBright)
             }
             return Text(trait.shortLabel).foregroundStyle(muted)
         }
         if combat.enraged, !combat.traits.contains(where: { $0.key == "enrage" }) {
-            parts.append(Text("Frenzied").foregroundStyle(DarkFantasyTheme.btnOrangeBright))
+            parts.append(Text(tr("Frenzied", "В бешенстве")).foregroundStyle(DarkFantasyTheme.btnOrangeBright))
         }
         if !combat.canFlee {
-            parts.append(Text("No escape").foregroundStyle(muted))
+            parts.append(Text(tr("No escape", "Не сбежать")).foregroundStyle(muted))
         }
         guard let first = parts.first else { return Text(verbatim: "") }
         return parts.dropFirst().reduce(first) { line, part in
@@ -272,10 +272,10 @@ struct DescentDuelStrip: View {
     private var spokenSummary: String {
         var traits = combat.traits.map(\.shortLabel)
         if combat.enraged { traits.append("frenzied") }
-        if !combat.canFlee { traits.append("no escape") }
-        let kind = combat.isBoss ? "guardian" : combat.isElite ? "elite" : "level \(combat.level)"
+        if !combat.canFlee { traits.append(tr("no escape", "не сбежать")) }
+        let kind = combat.isBoss ? "guardian" : combat.isElite ? "elite" : tr("level \(combat.level)", "уровень \(combat.level)")
         let what = traits.isEmpty ? "" : " " + traits.joined(separator: ", ") + "."
-        return "You: \(hero.hp) of \(hero.maxHp) health. \(combat.name), \(kind): \(combat.hp) of \(combat.maxHp) health.\(what)"
+        return tr("You: \(hero.hp) of \(hero.maxHp) health. \(combat.name), \(kind): \(combat.hp) of \(combat.maxHp) health.\(what)", "Ты: здоровье \(hero.hp) из \(hero.maxHp). \(combat.name.tr), \(kind): здоровье \(combat.hp) из \(combat.maxHp).\(what)")
     }
 }
 
@@ -300,7 +300,7 @@ struct DescentHeroStatus: View {
             }
             if hero.cursedFights > 0 {
                 pill(DarkFantasyTheme.textDanger) {
-                    Text("Cursed \(hero.cursedFights)")
+                    Text(tr("Cursed \(hero.cursedFights)", "Проклят \(hero.cursedFights)"))
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Cursed for \(hero.cursedFights) more fights")

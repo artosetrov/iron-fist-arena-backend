@@ -49,7 +49,20 @@ enum APIEndpoints {
     // Dice combat (DICE_RUNES_DESIGN.md)
     static let pvpDiceAct = "/api/pvp/dice/act"
     static let pvpDiceFocusPotion = "/api/pvp/dice/focus-potion"
+    static let pvpDiceSkip = "/api/pvp/dice/skip"
     static let pvpDiceResolve = "/api/pvp/dice/resolve"
+    // Live duels: both players throw for themselves (docs/06_game_systems/LIVE_DUELS.md)
+    static let pvpLivePresence = "/api/pvp/live/presence"
+    static let pvpLiveJoin = "/api/pvp/live/join"
+    static let pvpLiveDecline = "/api/pvp/live/decline"
+    static let pvpLiveSolo = "/api/pvp/live/solo"
+    static let pvpLiveReady = "/api/pvp/live/ready"
+    static let pvpLiveState = "/api/pvp/live/state"
+    static let pvpLiveAct = "/api/pvp/live/act"
+    static let pvpLiveLock = "/api/pvp/live/lock"
+    static let pvpLiveRound = "/api/pvp/live/round"
+    static let pvpLiveLeave = "/api/pvp/live/leave"
+    static let pvpLiveResult = "/api/pvp/live/result"
     static let dice = "/api/dice"
     static let diceSocket = "/api/dice/socket"
 
@@ -64,6 +77,12 @@ enum APIEndpoints {
     static let inventoryUse = "/api/inventory/use"
     static let consumablesUse = "/api/consumables/use"
     static let inventoryExpand = "/api/inventory/expand"
+    // The bag as a grid (server flag `bag_grid`)
+    static let inventoryBagMove = "/api/inventory/bag/move"
+    static let inventoryBagSort = "/api/inventory/bag/sort"
+    static let inventoryBagRow = "/api/inventory/bag/row"
+    static let inventoryBagSellJunk = "/api/inventory/bag/sell-junk"
+    static let inventoryBagLeave = "/api/inventory/bag/leave"
 
     // MARK: - Stash
     static let stash = "/api/stash"
@@ -74,6 +93,9 @@ enum APIEndpoints {
     static let tavern = "/api/tavern"
     static let tavernVial = "/api/tavern/vial"
     static let tavernFind = "/api/tavern/find"
+    static let tavernGlove = "/api/tavern/glove"
+    /// Grotmund's drinks for the next boss or beast (ECONOMY_RULES R22.1).
+    static let tavernDrink = "/api/tavern/drink"
     /// The door with a face: GET where the quest stands, POST its next step.
     static let faceDoor = "/api/quests/face-door"
     /// The quest book: where the hero stands in the story.
@@ -91,6 +113,7 @@ enum APIEndpoints {
     static let shopContraband = "/api/shop/contraband"
     static let shopRepair = "/api/shop/repair"
     static let shopUpgrade = "/api/shop/upgrade"
+    static let shopUpgradeMove = "/api/shop/upgrade/move"
 
     // MARK: - Quests
     static let questsDaily = "/api/quests/daily"
@@ -211,6 +234,9 @@ enum APIEndpoints {
     static let socialDuelLink = "/api/social/duel-link"
     static let socialRelationship = "/api/social/relationship"
     static let socialReport = "/api/social/report"
+
+    // MARK: - Support
+    static let support = "/api/support"
 
     // MARK: - Session
     static let sessionSummary = "/api/session-summary"

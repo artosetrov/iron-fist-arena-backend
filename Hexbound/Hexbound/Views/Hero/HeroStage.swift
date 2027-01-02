@@ -213,14 +213,14 @@ struct HeroGain: Identifiable, Equatable {
 
         let strikes: (key: String, name: String)
         switch characterClass {
-        case .warrior, .tank: strikes = ("str", "Strength")
-        case .rogue: strikes = ("agi", "Agility")
-        case .mage: strikes = ("int", "Intelligence")
+        case .warrior, .tank: strikes = ("str", tr("Strength", "Сила"))
+        case .rogue: strikes = ("agi", tr("Agility", "Ловкость"))
+        case .mage: strikes = ("int", tr("Intelligence", "Интеллект"))
         }
         return [
-            HeroGain(name: "Max HP", amount: 5 * change("vit") + 3 * change("end")),
+            HeroGain(name: tr("Max HP", "Макс. здоровье"), amount: 5 * change("vit") + 3 * change("end")),
             HeroGain(name: strikes.name, amount: change(strikes.key)),
-            HeroGain(name: "Armor", amount: Int((2 * Double(change("end")) + 0.5 * Double(change("str"))).rounded())),
+            HeroGain(name: tr("Armor", "Броня"), amount: Int((2 * Double(change("end")) + 0.5 * Double(change("str"))).rounded())),
         ]
         .filter { $0.amount != 0 }
     }

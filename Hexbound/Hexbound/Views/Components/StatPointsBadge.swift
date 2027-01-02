@@ -28,7 +28,7 @@ struct StatPointsBadge: View {
         case .pill:
             WidgetPill(
                 icon: "star.fill",
-                text: "+\(points) Stats",
+                text: tr("+\(points) Stats", "+\(points) очков"),
                 style: .stat,
                 isInteractive: onTap != nil,
                 action: onTap
@@ -49,7 +49,7 @@ struct StatPointsBadge: View {
                 .scaledToFit()
                 .frame(width: LayoutConstants.iconLG, height: LayoutConstants.iconLG)
                 .accessibilityHidden(true)
-            Text("Stat Points: \(points)")
+            Text(tr("Stat Points: \(points)", "Очки характеристик: \(points)"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
         }
@@ -67,7 +67,7 @@ struct StatPointsBadge: View {
             GameGlyph("star.fill")
                 .font(.system(size: LayoutConstants.textCard))
                 .foregroundStyle(DarkFantasyTheme.goldBright)
-            Text("Stat Points")
+            Text(tr("Stat Points", "Очки характеристик"))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
             Spacer()

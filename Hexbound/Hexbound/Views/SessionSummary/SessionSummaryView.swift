@@ -100,7 +100,7 @@ struct SessionSummaryView: View {
     /// "ARENA SESSION" over "Undefeated · 4 – 0".
     private func cardHeader(_ summary: SessionSummaryData) -> some View {
         VStack(spacing: LayoutConstants.space2XS) {
-            Text("ARENA SESSION")
+            Text(tr("ARENA SESSION", "СЕССИЯ НА АРЕНЕ"))
                 .font(DarkFantasyTheme.diceRibbon)
                 .tracking(2)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
@@ -150,7 +150,7 @@ struct SessionSummaryView: View {
                 }
                 ForgedProgressBar(fraction: max(0.02, min(1, rating.progress)), height: 16)
                 if let next = rating.nextLabel, let pts = rating.pointsToNext {
-                    Text("\(pts) to \(next)")
+                    Text(tr("\(pts) to \(next)", "ещё \(pts) до: \(next)"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.textSecondary)
                 }
@@ -160,7 +160,7 @@ struct SessionSummaryView: View {
                 earned(icon: "icon-gold", value: summary.goldEarned, suffix: nil, color: DarkFantasyTheme.goldBright)
                 // At the top level XP goes nowhere; no other card promises it
                 if appState.currentCharacter?.earnsXp ?? true {
-                    earned(icon: "icon-xp", value: summary.xpEarned, suffix: "XP", color: DarkFantasyTheme.textPrimary)
+                    earned(icon: "icon-xp", value: summary.xpEarned, suffix: tr("XP", "Опыт"), color: DarkFantasyTheme.textPrimary)
                 }
                 if let loot = summary.loot, !loot.isEmpty {
                     Spacer(minLength: 0)
@@ -168,7 +168,7 @@ struct SessionSummaryView: View {
                         HapticManager.light()
                         showLoot = true
                     } label: {
-                        ForgedTag(text: "\(loot.count) loot", ink: DarkFantasyTheme.gold, height: 30)
+                        ForgedTag(text: tr("\(loot.count) loot", "добыча: \(loot.count)"), ink: DarkFantasyTheme.gold, height: 30)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Shows the items")
@@ -239,10 +239,10 @@ struct SessionSummaryView: View {
             } label: {
                 // On the button itself: in the panel over it the line was scrolled away.
                 if let streak {
-                    PlateTwoLines(title: "Fight Again", caption: "\(streak.run) in a row. \(streak.text)")
+                    PlateTwoLines(title: tr("Fight Again", "Драться ещё"), caption: tr("\(streak.run) in a row. \(streak.text)", "\(streak.run) подряд. \(streak.text)"))
                         .frame(maxWidth: .infinity)
                 } else {
-                    Text("Fight Again")
+                    Text(tr("Fight Again", "Драться ещё"))
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -251,7 +251,7 @@ struct SessionSummaryView: View {
             Button {
                 onDismiss()
             } label: {
-                Text("Return to City")
+                Text(tr("Return to City", "В город"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
@@ -267,7 +267,7 @@ struct SessionSummaryView: View {
     /// forged row for each thing (it was a flat system sheet, QA 2026-12-28).
     private func lootSheet(_ loot: [SessionLoot]) -> some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Loot This Session")
+            Text(tr("Loot This Session", "Добыча за сессию"))
                 .font(DarkFantasyTheme.title)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .shadow(color: DarkFantasyTheme.bgAbyss, radius: 0, y: 2)
@@ -312,7 +312,7 @@ struct SessionSummaryView: View {
                 .shadow(color: item.rarityColor.opacity(0.6), radius: 4)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.name)
+                Text(item.name.tr)
                     .font(DarkFantasyTheme.cardTitle)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)

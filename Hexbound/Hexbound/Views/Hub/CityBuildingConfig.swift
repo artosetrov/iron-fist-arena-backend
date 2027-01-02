@@ -25,13 +25,13 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "battlepass",
         imageName: "building-battlepass",
-        label: "Battle Pass",
+        label: tr("Battle Pass", "Сезон"),
         route: .battlePass
     ),
     CityBuilding(
         id: "achievements",
         imageName: "building-achievements",
-        label: "Achievements",
+        label: tr("Achievements", "Летопись"),
         route: .achievements
     ),
     CityBuilding(
@@ -55,19 +55,19 @@ let defaultCityBuildings: [CityBuilding] = [
     CityBuilding(
         id: "dungeon",
         imageName: "building-dungeon",
-        label: "Dungeon Rush",
+        label: tr("Dungeon Rush", "Спуск"),
         route: .dungeonRush
     ),
     CityBuilding(
         id: "ranks",
         imageName: "building-ranks",
-        label: "Ranks",
+        label: tr("Ranks", "Ранги"),
         route: .leaderboard
     ),
     CityBuilding(
         id: "guild-hall",
         imageName: "building-guild-hall",
-        label: "Guild Hall",
+        label: tr("Guild Hall", "Зал гильдии"),
         route: .guildHall
     ),
     CityBuilding(

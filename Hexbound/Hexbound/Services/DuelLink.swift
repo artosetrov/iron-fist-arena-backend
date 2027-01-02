@@ -46,12 +46,14 @@ struct DuelLinkHero: Decodable, Equatable, Sendable {
     let avatar: String?
     let maxHp: Int?
     let isOwn: Bool?
+    /// He is in the game right now: the duel can be fought live. Nil from an older server.
+    let online: Bool?
 
     // `class` is a Swift keyword; the other names follow convertFromSnakeCase.
     enum CodingKeys: String, CodingKey {
         case id, characterName
         case characterClass = "class"
-        case level, avatar, maxHp, isOwn
+        case level, avatar, maxHp, isOwn, online
     }
 
     var classEnum: CharacterClass { CharacterClass(rawValue: characterClass) ?? .warrior }
@@ -79,7 +81,7 @@ enum DuelLinkService {
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
               var top = scene.keyWindow?.rootViewController else { return }
         while let next = top.presentedViewController { top = next }
-        let text = "I challenge you to a duel in Skargath! Duel code: \(code)"
+        let text = tr("I challenge you to a duel in Skargath! Duel code: \(code)", "Вызываю тебя на дуэль в Skargath! Код дуэли: \(code)")
         let sheet = UIActivityViewController(activityItems: [text, url], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = top.view
         sheet.popoverPresentationController?.sourceRect = CGRect(
@@ -113,13 +115,14 @@ private struct DuelLinkPrompt: ViewModifier {
                 await load(code)
             }
             .forgedDialog(
-                "\(rival?.characterName ?? "A Rival") Calls You Out",
+                tr("\(rival?.characterName ?? "A Rival") Calls You Out", "\(rival?.characterName ?? "Соперник") вызывает тебя"),
                 isPresented: Binding(get: { rival != nil }, set: { if !$0 { rival = nil } }),
                 medal: .flag,
-                message: "Lv.\(rival?.level ?? 1) \(rival?.classEnum.displayName ?? ""). You both fight on even stats. No rating or gold at stake.",
+                message: tr("Lv.\(rival?.level ?? 1) \(rival?.classEnum.displayName ?? ""). You both fight on even stats. No rating or gold at stake.", "Ур. \(rival?.level ?? 1), \(rival?.classEnum.displayName ?? ""). Силы уравнены. Рейтинг и золото не на кону.")
+                    + (rival?.online == true ? tr(" They are in the city right now: you will call them to the table and fight live.", " Соперник сейчас в городе: позовёшь к столу и сразитесь вживую.") : ""),
                 actions: [
-                    ForgedDialogAction(title: "Fight") { fight() },
-                    .cancel("Not Now"),
+                    ForgedDialogAction(title: tr("Fight", "В бой")) { fight() },
+                    .cancel(tr("Not Now", "Не сейчас")),
                 ]
             )
     }
@@ -131,7 +134,7 @@ private struct DuelLinkPrompt: ViewModifier {
             guard !Task.isCancelled else { return }
             appState.pendingDuelCode = nil
             if hero.isOwn == true {
-                appState.showToast("That's your own link", subtitle: "Send it to a friend", type: .info)
+                appState.showToast(tr("That's your own link", "Это твоя же ссылка"), subtitle: tr("Send it to a friend", "Отправь её другу"), type: .info)
                 return
             }
             guard hero.id != nil else { return }
@@ -140,9 +143,9 @@ private struct DuelLinkPrompt: ViewModifier {
         } catch {
             guard !Task.isCancelled else { return }
             appState.pendingDuelCode = nil
-            appState.showToast("Couldn't open the duel",
-                               subtitle: (error as? APIError)?.userMessage ?? "Check your connection",
-                               type: .error, actionLabel: "Retry") {
+            appState.showToast(tr("Couldn't open the duel", "Дуэль не открылась"),
+                               subtitle: (error as? APIError)?.userMessage ?? tr("Check your connection", "Проверь связь"),
+                               type: .error, actionLabel: tr("Retry", "Ещё раз")) {
                 appState.pendingDuelCode = code
             }
         }
@@ -151,7 +154,7 @@ private struct DuelLinkPrompt: ViewModifier {
     private func fight() {
         guard let rival, let rivalId = rival.id, let hero = appState.currentCharacter else { return }
         guard cache.interactiveCombatEnabled, !appState.interactiveCombatLocallyDisabled else {
-            appState.showToast("Duels are closed right now", subtitle: "Try again later", type: .info)
+            appState.showToast(tr("Duels are closed right now", "Дуэли сейчас закрыты"), subtitle: tr("Try again later", "Попробуй позже"), type: .info)
             return
         }
         HapticManager.heavy()
@@ -193,11 +196,11 @@ struct DuelFriendCard: View {
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
-            Text("Duel a Friend")
+            Text(tr("Duel a Friend", "Дуэль с другом"))
                 .font(DarkFantasyTheme.cardTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .accessibilityAddTraits(.isHeader)
-            Text("Send a link and they fight your hero on even stats. No rating or gold at stake.")
+            Text(tr("Send a link and they fight your hero on even stats. No rating or gold at stake.", "Отправь ссылку, и друг сразится с твоим героем на равных. Рейтинг и золото не на кону."))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -205,10 +208,10 @@ struct DuelFriendCard: View {
 
             codeRow
 
-            Button { shareLink() } label: { Text("Send Duel Link") }
+            Button { shareLink() } label: { Text(tr("Send Duel Link", "Отправить ссылку")) }
                 .buttonStyle(.primary)
                 .disabled(isLoadingCode)
-            Button { onEnterCode() } label: { Text("Enter a Duel Code") }
+            Button { onEnterCode() } label: { Text(tr("Enter a Duel Code", "Ввести код дуэли")) }
                 .buttonStyle(.secondary)
         }
         .padding(LayoutConstants.spaceMD)
@@ -220,7 +223,7 @@ struct DuelFriendCard: View {
     private var codeRow: some View {
         HStack(spacing: LayoutConstants.spaceSM) {
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
-                Text("Your duel code")
+                Text(tr("Your duel code", "Твой код дуэли"))
                     .font(DarkFantasyTheme.uiLabel)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                 Text(shownCode ?? "········")
@@ -236,7 +239,7 @@ struct DuelFriendCard: View {
 
             Spacer(minLength: LayoutConstants.spaceXS)
 
-            Button { copyCode() } label: { Text("Copy") }
+            Button { copyCode() } label: { Text(tr("Copy", "Скопировать")) }
                 .buttonStyle(.compactPrimary)
                 .disabled(shownCode == nil)
                 .accessibilityLabel("Copy duel code")
@@ -257,7 +260,7 @@ struct DuelFriendCard: View {
         guard let code = shownCode else { return }
         UIPasteboard.general.string = code
         HapticManager.success()
-        appState.showToast("Code copied", subtitle: "Send it to your friend", type: .success)
+        appState.showToast(tr("Code copied", "Код скопирован"), subtitle: tr("Send it to your friend", "Отправь его другу"), type: .success)
     }
 
     private func shareLink() {
@@ -276,7 +279,7 @@ struct DuelFriendCard: View {
                 myCode = (hero.id, code)
                 DuelLinkService.share(code: code)
             } catch {
-                appState.showToast("Couldn't make the link", subtitle: "Check your connection", type: .error)
+                appState.showToast(tr("Couldn't make the link", "Ссылка не получилась"), subtitle: tr("Check your connection", "Проверь связь"), type: .error)
             }
         }
     }
@@ -293,17 +296,17 @@ private struct DuelCodeEntry: ViewModifier {
 
     func body(content: Content) -> some View {
         content.forgedDialog(
-            "Duel Code",
+            tr("Duel Code", "Код дуэли"),
             isPresented: $isPresented,
             medal: .key,
-            message: "The 8-character code from your friend's message.",
+            message: tr("The 8-character code from your friend's message.", "Код из 8 знаков из сообщения друга."),
             field: ForgedDialogField(
-                placeholder: "Duel code",
+                placeholder: tr("Duel code", "Код дуэли"),
                 text: $typedCode,
                 autocapitalization: .characters
             ),
             actions: [
-                ForgedDialogAction(title: "Find Rival") { open() },
+                ForgedDialogAction(title: tr("Find Rival", "Найти соперника")) { open() },
                 .cancel { typedCode = "" },
             ]
         )
@@ -313,7 +316,7 @@ private struct DuelCodeEntry: ViewModifier {
         let code = DuelLink.normalize(typedCode)
         typedCode = ""
         guard let code else {
-            appState.showToast("That's not a duel code", subtitle: "It has 8 letters and numbers", type: .error)
+            appState.showToast(tr("That's not a duel code", "Это не код дуэли"), subtitle: tr("It has 8 letters and numbers", "В нём 8 букв и цифр"), type: .error)
             return
         }
         appState.pendingDuelCode = code

@@ -22,58 +22,58 @@ enum BuildingUnlockCatalog {
     /// "endgame is yours". One entry per unlock building.
     static let entries: [String: Entry] = [
         "shop": Entry(
-            headline: "The Shop Opens",
-            barkline: "The merchant sharpens his prices. Spend or perish.",
+            headline: tr("The Shop Opens", "Лавка открыта"),
+            barkline: tr("The merchant sharpens his prices. Spend or perish.", "Торговец точит цены. Плати или погибай."),
             icon: "bag.fill",
             accent: DarkFantasyTheme.gold
         ),
         "achievements": Entry(
-            headline: "Hall of Deeds",
-            barkline: "The scribes have noticed you. Try not to disappoint them.",
+            headline: tr("Hall of Deeds", "Зал летописи"),
+            barkline: tr("The scribes have noticed you. Try not to disappoint them.", "Писцы тебя заметили. Постарайся их не разочаровать."),
             icon: "medal.fill",
             accent: DarkFantasyTheme.toastAchievement
         ),
         "dungeon": Entry(
-            headline: "The Depths Call",
-            barkline: "Something below just heard your name. It laughed.",
+            headline: tr("The Depths Call", "Глубины зовут"),
+            barkline: tr("Something below just heard your name. It laughed.", "Там внизу кто-то услышал твоё имя. И засмеялся."),
             icon: "door.left.hand.open",
             accent: DarkFantasyTheme.danger
         ),
         "gold-mine": Entry(
-            headline: "The Mine Is Yours",
-            barkline: "Gold for the patient. Rocks for everyone else.",
+            headline: tr("The Mine Is Yours", "Шахта твоя"),
+            barkline: tr("Gold for the patient. Rocks for everyone else.", "Терпеливым золото. Остальным камни."),
             icon: "hammer.fill",
             accent: DarkFantasyTheme.gold
         ),
         "tavern": Entry(
-            headline: "The Tavern Opens",
-            barkline: "Drinks, rumors, questionable decisions. Come in.",
+            headline: tr("The Tavern Opens", "Таверна открыта"),
+            barkline: tr("Drinks, rumors, questionable decisions. Come in.", "Выпивка, слухи, сомнительные решения. Заходи."),
             icon: "mug.fill",
             accent: DarkFantasyTheme.toastReward
         ),
         "battlepass": Entry(
-            headline: "The Long Road",
-            barkline: "A pass for the devoted. Tiers stack higher than corpses.",
+            headline: tr("The Long Road", "Долгая дорога"),
+            barkline: tr("A pass for the devoted. Tiers stack higher than corpses.", "Сезон для упорных. Ступеней там больше, чем трупов."),
             icon: "star.circle.fill",
             accent: DarkFantasyTheme.toastLevelUp
         ),
         "ranks": Entry(
-            headline: "The Ladder Awakens",
-            barkline: "Climb, fall, climb again. The crown is patient.",
+            headline: tr("The Ladder Awakens", "Доска имён проснулась"),
+            barkline: tr("Climb, fall, climb again. The crown is patient.", "Лезь, падай, лезь снова. Корона подождёт."),
             icon: "trophy.fill",
             accent: DarkFantasyTheme.toastRankUp
         ),
         // Both of these unlock at Lv 12 and both used to fall through to the
         // generic "A new door creaks open" line.
         "guild-hall": Entry(
-            headline: "The Guild Hall",
-            barkline: "Allies, duels, gossip. Pick your company carefully.",
+            headline: tr("The Guild Hall", "Зал гильдии"),
+            barkline: tr("Allies, duels, gossip. Pick your company carefully.", "Союзники, дуэли, сплетни. Выбирай компанию с умом."),
             icon: "person.3.fill",
             accent: DarkFantasyTheme.toastReward
         ),
         "black-market": Entry(
-            headline: "The Back Alley",
-            barkline: "The Scavenger deals one crate a day. Don't ask where from.",
+            headline: tr("The Back Alley", "Подворотня"),
+            barkline: tr("The Scavenger deals one crate a day. Don't ask where from.", "Барыга отдаёт один ящик в день. Откуда, не спрашивай."),
             icon: "eye.slash",
             accent: DarkFantasyTheme.contrabandAccent
         ),
@@ -83,8 +83,8 @@ enum BuildingUnlockCatalog {
     static func entry(for buildingId: String, fallbackLabel: String) -> Entry {
         if let found = entries[buildingId] { return found }
         return Entry(
-            headline: "\(fallbackLabel.uppercased()) OPENS",
-            barkline: "A new door creaks open in the city.",
+            headline: tr("\(fallbackLabel.uppercased()) OPENS", "ОТКРЫТО: \(fallbackLabel.uppercased())"),
+            barkline: tr("A new door creaks open in the city.", "В городе скрипнула новая дверь."),
             icon: "building.columns.fill",
             accent: DarkFantasyTheme.gold
         )

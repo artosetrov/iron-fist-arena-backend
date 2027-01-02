@@ -30,8 +30,9 @@ struct PvPRank: Equatable, Hashable {
 
     /// `"Silver II"`, `"Master"`, `"Challenger"`.
     var label: String {
-        guard let division, !division.isEmpty else { return displayName }
-        return "\(displayName) \(division)"
+        // The ladder comes from the server with English names.
+        guard let division, !division.isEmpty else { return displayName.tr }
+        return "\(displayName.tr) \(division)"
     }
 
     var icon: String { Self.icon(forTierKey: key) }
@@ -40,7 +41,7 @@ struct PvPRank: Equatable, Hashable {
 
     /// Placeholder for the impossible case of an empty ladder. Renders as a
     /// neutral badge instead of crashing or showing a wrong tier.
-    static let unknown = PvPRank(key: "", displayName: "Unranked", division: nil, index: 0)
+    static let unknown = PvPRank(key: "", displayName: tr("Unranked", "Без ранга"), division: nil, index: 0)
 }
 
 // MARK: - Styling

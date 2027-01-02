@@ -11,9 +11,9 @@ enum HeroPlace: Equatable, Sendable {
     /// On the plate under the medallion.
     var name: String {
         switch self {
-        case .city: "City"
-        case .map: "Map"
-        case .fight: "Fight"
+        case .city: tr("City", "Город")
+        case .map: tr("Map", "Карта")
+        case .fight: tr("Fight", "В бой")
         }
     }
 

@@ -147,11 +147,11 @@ export const RAID_ERRORS: Record<string, [status: number, message: string]> = {
 
 /** The hero, locked for the length of the transaction, and checked to be the caller's and grown enough. */
 export async function lockHero(tx: Tx, characterId: string, userId: string) {
-  const [hero] = await tx.$queryRaw<Array<{ user_id: string; level: number; class: string; inventory_slots: number }>>`
-    SELECT user_id, level, class::text AS class, inventory_slots FROM characters WHERE id = ${characterId} FOR UPDATE`
+  const [hero] = await tx.$queryRaw<Array<{ user_id: string; level: number; class: string; inventory_slots: number; bag_grid?: boolean; bag_rows?: number }>>`
+    SELECT user_id, level, class::text AS class, inventory_slots, bag_grid, bag_rows FROM characters WHERE id = ${characterId} FOR UPDATE`
   if (!hero) throw new Error('NOT_FOUND')
   if (hero.user_id !== userId) throw new Error('FORBIDDEN')
   const seat = seatOf(hero.class)
   if (hero.level < RAID_LEVEL || !seat) throw new Error('LOCKED')
-  return { seat, slots: hero.inventory_slots }
+  return { seat, slots: hero.inventory_slots, bagGrid: hero.bag_grid ?? false, bagRows: hero.bag_rows ?? 0 }
 }

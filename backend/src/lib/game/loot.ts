@@ -30,6 +30,7 @@
 
 import { getDropChancesConfig, getRarityDistributionConfig } from './live-config';
 import { PrismaClient, CharacterClass, Prisma } from '@prisma/client';
+import { openBag, type OpenBag } from './bag';
 
 /**
  * Accepts either a full PrismaClient or a transaction client (the arg of
@@ -89,6 +90,8 @@ export interface LootResponseItem {
   sell_price: number;
   /** Shard fallback marker — when set, client should show shard UI instead of an item card. */
   shard?: { tier: LootShardTier; amount: number } | null;
+  /** The bag as a grid: the thing is the hero's but found no cells, it waits at his feet. */
+  no_room?: boolean;
 }
 
 // Ordered rarities for the distribution roll (low → high)
@@ -312,6 +315,7 @@ async function pickRelevantCatalogItem(
   // try the gear-aware filter against each candidate pool.
   type LootCandidate = {
     id: string;
+    catalogId: string;
     itemName: string;
     itemType: string;
     rarity: string;
@@ -347,6 +351,7 @@ async function pickRelevantCatalogItem(
       },
       select: {
         id: true,
+        catalogId: true,
         itemName: true,
         itemType: true,
         rarity: true,
@@ -526,6 +531,7 @@ export async function persistLoot(
   playerLevel: number,
   powerCtx: ItemPowerContext,
   sourceLevel?: number | null,
+  openedBag?: OpenBag,
 ): Promise<LootResponseItem | null> {
   // Fetch character with class + trashLootStreak + equipped items so we can
   // apply the relevance filters. One query with includes vs N queries later.
@@ -536,16 +542,18 @@ export async function persistLoot(
       class: true,
       prestigeLevel: true,
       inventorySlots: true,
+      bagGrid: true,
+      bagRows: true,
       trashLootStreak: true,
       equipment: WORN_SELECT,
     },
   });
   if (!character) return null;
 
-  const inventoryCount = await prisma.equipmentInventory.count({
-    where: { characterId },
-  });
-  if (inventoryCount >= character.inventorySlots) {
+  // Off the grid a full bag ends it here, as always. On the grid the size of
+  // the thing decides, so the question waits until the thing is picked.
+  const bag = openedBag ?? await openBag(prisma, characterId, character);
+  if (bag.full) {
     return null; // Inventory full
   }
 
@@ -586,6 +594,12 @@ export async function persistLoot(
 
   const rolledStats = rollItemStats(catalogItem.baseStats, catalogItem.rarity);
 
+  // On the grid: its cells, or a place at the hero's feet; neither, and the
+  // caller makes it a shard, as a full bag always did.
+  const room = bag.room(catalogItem.itemType, catalogItem.catalogId);
+  const spot = room ?? bag.atFeet();
+  if (!spot) return null;
+
   const equipment = await prisma.equipmentInventory.create({
     data: {
       characterId,
@@ -595,6 +609,7 @@ export async function persistLoot(
       maxDurability: 100,
       isEquipped: false,
       rolledStats: Object.keys(rolledStats).length > 0 ? rolledStats : Prisma.JsonNull,
+      ...spot,
     },
   });
 
@@ -612,6 +627,7 @@ export async function persistLoot(
     image_url: resolvedImage.imageUrl,
     sell_price: catalogItem.sellPrice,
     shard: null,
+    ...(room ? {} : { no_room: true }),
   };
 }
 
@@ -679,18 +695,16 @@ async function persistDrop(
     // the character row (implicit via the update below).
     const character = await tx.character.findUnique({
       where: { id: characterId },
-      select: { inventorySlots: true, trashLootStreak: true },
+      select: { inventorySlots: true, bagGrid: true, bagRows: true, trashLootStreak: true },
     });
     if (!character) return null;
 
-    const inventoryCount = await tx.equipmentInventory.count({
-      where: { characterId },
-    });
-    const inventoryFull = inventoryCount >= character.inventorySlots;
+    const bag = await openBag(tx, characterId, character);
+    const inventoryFull = bag.full;
 
     // --- Try to grant an actual item first ---
     if (!inventoryFull) {
-      const item = await persistLoot(tx, characterId, drop, playerLevel, powerCtx, sourceLevel);
+      const item = await persistLoot(tx, characterId, drop, playerLevel, powerCtx, sourceLevel, bag);
       if (item) {
         // Accepted drop → reset streak (only write if we actually need to,
         // to avoid unnecessary row-version bumps on the hot path)
@@ -870,10 +884,10 @@ export async function claimPreviewedLoot(
   if (entries.length === 0) return [];
   const character = await tx.character.findUnique({
     where: { id: characterId },
-    select: { inventorySlots: true, level: true },
+    select: { inventorySlots: true, bagGrid: true, bagRows: true, level: true },
   });
   if (!character) return [];
-  let inventoryCount = await tx.equipmentInventory.count({ where: { characterId } });
+  const bag = await openBag(tx, characterId, character);
 
   const granted: LootResponseItem[] = [];
   const shardTicks: Record<string, number> = {};
@@ -902,8 +916,11 @@ export async function claimPreviewedLoot(
       addShard(entry.tier, entry.amount);
       continue;
     }
-    const exists = await tx.item.findUnique({ where: { id: entry.catalogItemId }, select: { id: true } });
-    if (!exists || inventoryCount >= character.inventorySlots) {
+    const exists = await tx.item.findUnique({ where: { id: entry.catalogItemId }, select: { id: true, catalogId: true } });
+    // Its cells, or on the grid a place at the hero's feet; neither, and it is a shard.
+    const room = exists ? bag.room(entry.itemType, exists.catalogId) : null;
+    const spot = room ?? (exists ? bag.atFeet() : null);
+    if (!exists || !spot) {
       addShard(rarityToShardTier(entry.rarity as Rarity), 1);
       continue;
     }
@@ -916,9 +933,9 @@ export async function claimPreviewedLoot(
         maxDurability: 100,
         isEquipped: false,
         rolledStats: Object.keys(entry.rolledStats).length > 0 ? entry.rolledStats : Prisma.JsonNull,
+        ...spot,
       },
     });
-    inventoryCount++;
     granted.push({
       id: row.id,
       name: entry.name,
@@ -933,6 +950,7 @@ export async function claimPreviewedLoot(
       image_url: entry.imageUrl,
       sell_price: entry.sellPrice,
       shard: null,
+      ...(room ? {} : { no_room: true }),
     });
   }
 

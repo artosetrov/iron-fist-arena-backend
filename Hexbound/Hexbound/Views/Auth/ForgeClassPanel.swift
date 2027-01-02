@@ -1,20 +1,32 @@
 import SwiftUI
 
 /// Forge Stage, step 2 — class. The stage aura takes the class colour; the
-/// bonus chips are the server's class bonuses (real since 2026-10-16).
+/// medals are the server's class bonuses (real since 2026-10-16) and how hard
+/// the class is to play.
+///
+/// 2026-12-29: the table (Playstyle / Scales with / To play) and the chips
+/// under it are gone. What the class gives hangs on the card as medals
+/// (`ForgeMedalRow`), how it fights is one line, every number is on the card's
+/// back (`ForgeHeroSheet`).
 struct ForgeClassPanel: View {
     @Bindable var vm: OnboardingViewModel
 
     var body: some View {
         let cls = vm.selectedClass ?? .warrior
-        let accent = DarkFantasyTheme.classColor(for: cls)
 
-        VStack(spacing: LayoutConstants.spaceMS) {
-            Text(cls.mainAttributeDescription)
+        VStack(spacing: LayoutConstants.spaceSM) {
+            ForgeMedalRow(medals: Self.medals(for: cls, bonuses: vm.classBonuses))
+
+            Text(Self.playstyle(cls))
                 .font(DarkFantasyTheme.body)
                 .foregroundStyle(DarkFantasyTheme.textSecondary)
                 .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .shadow(color: DarkFantasyTheme.bgAbyss, radius: 2, y: 1)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 22)
+                .contentTransition(.opacity)
 
             HStack(spacing: LayoutConstants.spaceSM) {
                 ForEach(CharacterClass.allCases) { option in
@@ -31,79 +43,40 @@ struct ForgeClassPanel: View {
                 }
             }
 
-            VStack(spacing: LayoutConstants.spaceSM) {
-                infoRow("Playstyle") {
-                    Text(Self.playstyle(cls))
-                        .foregroundStyle(DarkFantasyTheme.textPrimary)
-                }
-                infoRow("Scales with") {
-                    Text(ForgeStat.name(vm.mainStatKey))
-                        .foregroundStyle(accent)
-                }
-                // How hard the class is to play well — said in words, with
-                // skulls for weight ("Easy / Medium / Hard" alone read as a
-                // game difficulty setting, Art 2026-12-21).
-                infoRow("To play") {
-                    HStack(spacing: LayoutConstants.spaceXS) {
-                        Text(Self.difficultyWords(cls))
-                            .foregroundStyle(DarkFantasyTheme.textPrimary)
-                        HStack(spacing: 2) {
-                            ForEach(1...3, id: \.self) { i in
-                                Image("rush-ui-combat-skull")
-                                    .resizable().scaledToFit()
-                                    .frame(width: 16, height: 16)
-                                    .opacity(i <= Self.difficulty(cls) ? 1 : 0.25)
-                                    .saturation(i <= Self.difficulty(cls) ? 1 : 0)
-                            }
-                        }
-                    }
-                    .accessibilityElement()
-                    .accessibilityLabel(Self.difficultyWords(cls))
-                }
-                HStack(spacing: LayoutConstants.spaceSM) {
-                    ForEach(vm.classBonuses) { bonus in
-                        ForgeBonusChip(bonus: bonus)
-                    }
-                }
-                .animation(MotionConstants.snappy, value: vm.classBonuses)
-            }
-            .padding(.horizontal, LayoutConstants.spaceMD)
-            .padding(.vertical, LayoutConstants.spaceMS)
-            .forgedPanel(small: true, glow: accent.opacity(0.25))
-
             Button {
                 SFXManager.shared.play(.uiTap)
                 vm.nextStep()
             } label: {
-                Text("Choose \(cls.displayName)")
+                Text(tr("Choose \(cls.displayName)", "Выбрать: \(cls.displayName)"))
             }
             .buttonStyle(.primary(enabled: vm.canProceed))
             .disabled(!vm.canProceed)
         }
+        // The medals hang on the card's lower rail.
+        .padding(.top, -ForgeMedalRow.hang)
     }
 
-    private func infoRow<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(DarkFantasyTheme.textTertiary)
-            Spacer()
-            value()
-        }
-        .font(DarkFantasyTheme.uiLabel)
-        .accessibilityElement(children: .combine)
+    /// What the class gives, then how hard it is to play well: said in words,
+    /// with studs for weight ("Easy / Medium / Hard" alone read as a game
+    /// difficulty setting, Art 2026-12-21).
+    static func medals(for cls: CharacterClass, bonuses: [StatBonus]) -> [ForgeMedal] {
+        ForgeMedal.gifts(bonuses) + [
+            ForgeMedal(id: "effort", icon: "rush-ui-combat-skull", name: difficultyWords(cls),
+                       effect: nil, kind: .effort(difficulty(cls))),
+        ]
     }
 
     static func playstyle(_ cls: CharacterClass) -> String {
         switch cls {
-        case .warrior: "Up close · hits hardest"
-        case .rogue: "Fast · dodges and crits"
-        case .mage: "Spells · burst damage"
-        case .tank: "Outlasts everyone"
+        case .warrior: tr("Up close · hits hardest", "Вблизи · бьёт сильнее всех")
+        case .rogue: tr("Fast · dodges and crits", "Быстрый · уклоны и криты")
+        case .mage: tr("Spells · burst damage", "Заклинания · взрывной урон")
+        case .tank: tr("Outlasts everyone", "Переживёт всех")
         }
     }
 
     static func difficultyWords(_ cls: CharacterClass) -> String {
-        ["Easy to play", "Takes practice", "Hard to master"][difficulty(cls) - 1]
+        [tr("Easy to play", "Играть легко"), tr("Takes practice", "Нужна практика"), tr("Hard to master", "Трудно освоить")][difficulty(cls) - 1]
     }
 
     static func difficulty(_ cls: CharacterClass) -> Int {

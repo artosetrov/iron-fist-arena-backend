@@ -18,6 +18,11 @@ struct LivingCityView: View {
     let stage: CityStage
     /// Off while another screen lies over the hub.
     let isActive: Bool
+    /// The hub's round buttons, on screen: the quests' bubbles keep clear of them.
+    let rail: CGRect
+    /// Where the quest book sends the hero.
+    let goals: [QuestGoal]
+    let onQuest: (QuestGoal) -> Void
     let onOpen: (CityBuilding) -> Void
     /// Out through the painted gate.
     let onGate: () -> Void
@@ -38,6 +43,10 @@ struct LivingCityView: View {
         /// Two talks with the same resident are two talks.
         let turn: Int
     }
+
+    /// The hero's glove is still in the Thief's bag; nil until the server has said.
+    @State private var thiefHasGlove: Bool?
+    @State private var isTakingGlove = false
 
     /// The Book, opened at the entry a resident spoke of.
     @State private var bookLink: LoreLink?
@@ -78,23 +87,31 @@ struct LivingCityView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             CityStageView(stage: stage, signs: CitySigns(
-                stage: stage, signs: signs, pressed: pressed,
+                stage: stage, signs: signs, goals: showsMarks ? goals : [], pressed: pressed,
                 onTap: { tapped(at: $0) },
-                onOpen: { $0 == CityMap.gateID ? leave() : open($0) }
+                onOpen: { $0 == CityMap.gateID ? leave() : open($0) },
+                onPickGoal: enter
             ))
-            // The guided tutorial lights the arena: this reports its frame.
-            if let frame = stage.arenaFrame {
+            // The guided tutorial lights a building: this reports its frame.
+            if let frame = stage.guideFrame, let focus = GuideManager.shared.hubFocus {
                 Color.clear
                     .frame(width: frame.width, height: frame.height)
-                    .guideAnchor(GuideAnchorID.hubArena)
+                    .guideAnchor(focus == "shop" ? GuideAnchorID.hubShop : GuideAnchorID.hubArena)
+                    .id(focus)
                     .position(x: frame.midX, y: frame.midY)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+            CityBeaconsView(stage: stage, goals: goals, onPick: onQuest)
+                .opacity(showsBeacons ? 1 : 0)
+                .allowsHitTesting(showsBeacons)
+                .accessibilityHidden(!showsBeacons)
             noteView
             if let talk { talkView(talk) }
         }
         .onAppear { appeared() }
+        .onChange(of: beaconTargets, initial: true) { _, targets in stage.beaconTargets = targets }
+        .onChange(of: rail, initial: true) { _, rail in stage.rail = rail }
         .onDisappear {
             noteTimer?.cancel()
             if talk != nil || note != nil { NPCVoice.shared.stop() }
@@ -103,6 +120,7 @@ struct LivingCityView: View {
         .fullScreenCover(item: $bookLink) { link in
             LoreLibraryView(opening: link.id).environment(appState)
         }
+        .task(id: gloveAsker) { await askAboutGlove() }
         .onChange(of: isActive) { _, active in
             stage.isPaused = !active
             if !active { hideNote(); endTalk() }
@@ -120,6 +138,29 @@ struct LivingCityView: View {
         }
     }
 
+    // MARK: - The quests' places
+
+    /// Not over a talk, a note or the guided tutorial, which lights one place alone.
+    private var showsBeacons: Bool { isActive && showsMarks }
+
+    private var showsMarks: Bool {
+        talk == nil && note == nil && !GuideManager.shared.isRunning && GuideManager.shared.hubFocus == nil
+    }
+
+    /// A tap on a bubble that stands on its house: in, and the ribbon says what to do there.
+    private func enter(_ goal: QuestGoal) {
+        guard let id = goal.building else { return onQuest(goal) }
+        appState.tellJobs(of: goal)
+        open(id)
+    }
+
+    private var beaconTargets: [BeaconTarget] {
+        goals.compactMap { goal in
+            guard let point = goal.building == nil ? CityMap.gate : goal.building.flatMap(CityMap.sign(of:)) else { return nil }
+            return BeaconTarget(id: goal.id, point: point, captionWidth: goal.captionWidth)
+        }
+    }
+
     // MARK: - Arriving
 
     private func appeared() {
@@ -131,6 +172,7 @@ struct LivingCityView: View {
         stage.onOmen = { HapticManager.heavy() }
         #if DEBUG
         CityPreviewView.ask = { show($0) }
+        CityPreviewView.fly = { stage.fly(.init(center: CGPoint(x: $0, y: CityMap.size.height / 2), duration: 0)) }
         #endif
         // Half a sign: letters of about 10 pt, the iron straps.
         stage.signs = signs.map { ($0.hook.x, CGFloat($0.label.count) * 5 + 26) }
@@ -150,12 +192,12 @@ struct LivingCityView: View {
         }
     }
 
-    /// The guide's "go to the Arena" step brings the arena to the middle.
+    /// The guide's "go to the Arena" (or the Shop) step brings it to the middle.
     private func followGuide(seconds: Double) {
-        let isWanted = GuideManager.shared.hubFocus != nil
-        stage.marksArena = isWanted
-        if isWanted {
-            stage.fly(.init(center: CGPoint(x: CityMap.arena.midX, y: CityMap.size.height / 2), duration: seconds))
+        let box = GuideManager.shared.hubFocus.flatMap { CityMap.guideBox(of: $0) }
+        stage.guideBox = box
+        if let box {
+            stage.fly(.init(center: CGPoint(x: box.midX, y: CityMap.size.height / 2), duration: seconds))
         }
     }
 
@@ -240,7 +282,7 @@ struct LivingCityView: View {
                 name: building.label.capitalized,
                 art: SealedArt.name(for: building.imageName) ?? building.imageName,
                 requiredLevel: level,
-                condition: level == nil ? "Not available yet" : nil,
+                condition: level == nil ? tr("Not available yet", "Пока недоступно") : nil,
                 description: PlaceLore.building(id)
             )
             return
@@ -354,7 +396,8 @@ struct LivingCityView: View {
         noteTurn += 1
         stage.isTalking = true
         withAnimation(.easeOut(duration: MotionConstants.fast)) {
-            talk = Talk(walker: walker.id, name: walker.name, line: walker.line, turn: noteTurn)
+            let line = walker.id == "thief" && thiefHasGlove == false ? CityTalk.thiefAfter : walker.line
+            talk = Talk(walker: walker.id, name: walker.name, line: line, turn: noteTurn)
         }
     }
 
@@ -378,11 +421,58 @@ struct LivingCityView: View {
     /// A resident over the wall; the hub's own things step aside meanwhile (`CityStage.isTalking`).
     private func talkView(_ talk: Talk) -> some View {
         NPCTalkPanel(portrait: CityTalk.portrait(ofWalker: talk.walker), name: talk.name, greeting: talk.line,
-                     topics: { CityTalk.topics(for: talk.walker) },
+                     topics: { talk.walker == "thief" ? CityTalk.thiefTopics(hasGlove: thiefHasGlove) : CityTalk.topics(for: talk.walker) },
                      bottomInset: LayoutConstants.safeAreaBottom,
-                     onBook: { bookLink = LoreLink(id: $0) })
+                     onBook: { bookLink = LoreLink(id: $0) },
+                     isQuest: talk.walker == "thief" && thiefHasGlove == true && talk.line != CityTalk.thiefAfter,
+                     onDeed: perform)
             .id(talk.turn)
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+    }
+
+    // MARK: - The Thief's bag
+
+    /// Who may ask for the glove: a hero the tavern is open to, on the city's own screen.
+    private var gloveAsker: String? {
+        guard isActive, let hero = appState.currentCharacter,
+              BuildingUnlockConfig.isUnlocked("tavern", characterLevel: hero.level) else { return nil }
+        return hero.id
+    }
+
+    private func askAboutGlove() async {
+        // Given back is given back: it is not asked again.
+        guard gloveAsker != nil, thiefHasGlove != false else { return }
+        guard let said = await TavernGifts.load(), !Task.isCancelled else { return }
+        thiefHasGlove = said.glove?.ready
+    }
+
+    private func perform(_ deed: String) {
+        switch CityTalk.ThiefDeed(rawValue: deed) {
+        case .glove: takeGlove()
+        case .tavern: open("tavern")
+        case nil: break
+        }
+    }
+
+    /// He has said "take it"; the server puts it in the bag, the ribbon says what it was.
+    private func takeGlove() {
+        guard !isTakingGlove, let characterId = appState.currentCharacter?.id else { return }
+        isTakingGlove = true
+        Task { @MainActor in
+            defer { isTakingGlove = false }
+            guard let glove = await TavernGifts.takeGlove(characterId: characterId) else {
+                appState.showToast(language("He would not let go of it", "Не отпускает"),
+                                   subtitle: language("Try again", "Попробуй ещё раз"), type: .error)
+                await askAboutGlove()
+                return
+            }
+            thiefHasGlove = false
+            HapticManager.success()
+            SFXManager.shared.play(.uiRewardClaim)
+            appState.showToast(glove.name, subtitle: glove.isShard ? language("Your bag is full: a shard", "Сумка полна: осколок")
+                                                                    : language("In your bag", "В сумке"), type: .reward)
+            _ = await InventoryService(appState: appState).loadInventory()
+        }
     }
 
     // MARK: - Signs
@@ -390,7 +480,9 @@ struct LivingCityView: View {
     private var signs: [CitySign] {
         let buildings = cityBuildings
         let badges = filteredBadges(for: buildings)
-        let questTarget = questTargetBuildingId
+        // The hub's own chain; the book's quests have their bubbles.
+        let marked = Set(goals.compactMap(\.building))
+        let questTarget = questTargetBuildingId.flatMap { marked.contains($0) ? nil : $0 }
         let places: [CitySign] = buildings.compactMap { building in
             guard let hook = CityMap.sign(of: building.id), let body = CityMap.body(of: building.id) else { return nil }
             let locked = isLocked(building)
@@ -398,12 +490,12 @@ struct LivingCityView: View {
             return CitySign(
                 id: building.id, label: building.label, hook: hook, body: body,
                 badge: locked ? .none : (badges[building.id] ?? .none),
-                lockedLine: locked ? (level.map { "LV \($0)" } ?? "Soon") : nil,
+                lockedLine: locked ? (level.map { tr("LV \($0)", "УР \($0)") } ?? tr("Soon", "Скоро")) : nil,
                 hasQuest: !locked && building.id == questTarget
             )
         }
         // The way out is never closed and nothing waits there.
-        let gate = CitySign(id: CityMap.gateID, label: "Adventures", hook: CityMap.gateSign, body: CityMap.gateBody,
+        let gate = CitySign(id: CityMap.gateID, label: tr("Adventures", "Приключения"), hook: CityMap.gateSign, body: CityMap.gateBody,
                             badge: .none, lockedLine: nil, hasQuest: false)
         return places + [gate]
     }
@@ -537,6 +629,26 @@ struct LivingCityView: View {
     }
 }
 
+// MARK: - Bubbles
+
+/// A view of its own: the bubbles move with every frame of a drag.
+private struct CityBeaconsView: View {
+    let stage: CityStage
+    let goals: [QuestGoal]
+    let onPick: (QuestGoal) -> Void
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.allowsHitTesting(false)
+            ForEach(stage.beacons) { beacon in
+                if let goal = goals.first(where: { $0.id == beacon.id }) {
+                    BeaconBubble(goal: goal, beacon: beacon) { onPick(goal) }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Signs over the city
 
 /// One place's sign, as the city shows it.
@@ -558,9 +670,12 @@ struct CitySign: Identifiable, Equatable {
 private struct CitySigns: View {
     let stage: CityStage
     let signs: [CitySign]
+    /// A bubble stands on every place a quest leads to; the lands' ones in the gate.
+    let goals: [QuestGoal]
     let pressed: String?
     let onTap: (CGPoint) -> Void
     let onOpen: (String) -> Void
+    let onPickGoal: (QuestGoal) -> Void
 
     /// Room for a sign with everything that can hang off it.
     private static let box = CGSize(width: 220, height: 130)
@@ -593,6 +708,20 @@ private struct CitySigns: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+
+            // On the sign's plank, over it.
+            ForEach(goals.filter { $0.building != nil }) { goal in
+                if let hook = goal.building.flatMap(CityMap.sign(of:)) {
+                    QuestMarks(goals: [goal], away: stage.signposted, onPick: onPickGoal)
+                        .offset(y: -QuestMarks.reach)
+                        .scaleEffect(scale)
+                        .position(x: hook.x * unit, y: (hook.y - 16) * unit)
+                }
+            }
+            // Under the gate's own sign, in the arch.
+            QuestMarks(goals: goals.filter { $0.building == nil }, away: stage.signposted, isUnder: true, onPick: onPickGoal)
+                .scaleEffect(scale)
+                .position(x: CityMap.gateSign.x * unit, y: (CityMap.gateSign.y + 90) * unit)
         }
         .frame(width: CityMap.size.width * unit, height: CityMap.size.height * unit)
     }
@@ -606,14 +735,14 @@ private struct CitySigns: View {
     private func label(of sign: CitySign) -> String {
         var parts = [sign.label]
         if let line = sign.lockedLine {
-            parts.append(line == "Soon" ? "not open yet" : "opens at level \(line.dropFirst(3))")
+            parts.append(line == tr("Soon", "Скоро") ? tr("not open yet", "пока закрыто") : tr("opens at level \(line.dropFirst(3))", "откроется на уровне \(line.dropFirst(3))"))
         }
-        if sign.hasQuest { parts.append("quest here") }
+        if sign.hasQuest { parts.append(tr("quest here", "здесь задание")) }
         if sign.badge.shouldShow {
             if let free = HubSignTag.freeCount(sign.badge.text) {
-                parts.append("\(free) free \(free == 1 ? "fight" : "fights")")
+                parts.append(tr("\(free) free \(free == 1 ? "fight" : "fights")", "бесплатных боёв: \(free)"))
             } else {
-                parts.append(sign.badge.text == "READY" ? "ready to collect" : "\(sign.badge.text) waiting")
+                parts.append(sign.badge.text == "READY" ? tr("ready to collect", "можно забрать") : tr("\(sign.badge.text) waiting", "ждёт: \(sign.badge.text)"))
             }
         }
         return parts.joined(separator: ", ")

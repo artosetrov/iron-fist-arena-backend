@@ -284,7 +284,7 @@ final class InboxViewModel {
                     messages[revertIdx] = savedMessage
                 }
                 rebuildUnifiedFeed()
-                appState.showToast("Failed to claim rewards", subtitle: "Please try again", type: .error)
+                appState.showToast(tr("Failed to claim rewards", "Награды забрать не удалось"), subtitle: tr("Please try again", "Попробуй ещё раз"), type: .error)
             }
         }
     }
@@ -298,7 +298,7 @@ final class InboxViewModel {
         attachments: [MailAttachment]
     ) -> ClaimRewardConfig {
         ClaimRewardConfig(
-            title: "Claimed!",
+            title: tr("Claimed!", "Забрано!"),
             subtitle: message.subject,
             goldReward: Self.sum(attachments, type: "gold"),
             gemsReward: Self.sum(attachments, type: "gems"),
@@ -323,7 +323,7 @@ final class InboxViewModel {
         case "item":
             return ClaimLootItem(
                 id: attachment.itemId ?? UUID().uuidString,
-                name: attachment.itemId ?? "Item",
+                name: attachment.itemId ?? tr("Item", "Вещь"),
                 quantity: attachment.amount,
                 imageKey: attachment.itemId,
                 fallbackIcon: "shippingbox",
@@ -336,7 +336,7 @@ final class InboxViewModel {
     }
 
     private func consumableName(_ id: String?) -> String {
-        guard let id else { return "Potion" }
+        guard let id else { return tr("Potion", "Зелье") }
         return id
             .replacingOccurrences(of: "_", with: " ")
             .capitalized
@@ -368,7 +368,7 @@ final class InboxViewModel {
                 messages.insert(savedMessage, at: insertAt)
                 totalMessages += 1
                 rebuildUnifiedFeed()
-                appState.showToast("Failed to delete mail", subtitle: "Please try again", type: .error)
+                appState.showToast(tr("Failed to delete mail", "Письмо удалить не удалось"), subtitle: tr("Please try again", "Попробуй ещё раз"), type: .error)
             }
         }
     }

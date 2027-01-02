@@ -60,13 +60,13 @@ struct PremiumPurchaseView: View {
     // The gems have a panel of their own (`gemsPanel`): 300 with every payment
     // and 25 with each daily login, so 1,050 at most in a 30-day month.
     private static let features: [PremiumFeature] = [
-        .init(icon: "icon-xp", value: "+20%", label: "arena XP",
-              spoken: "20 percent more XP from arena fights, won or lost", light: DarkFantasyTheme.cyan),
-        .init(icon: "icon-gold", value: "+10%", label: "gold from battles",
-              spoken: "10 percent more gold from arena fights, dungeons, Dungeon Rush and duels",
+        .init(icon: "icon-xp", value: "+20%", label: tr("arena XP", "опыт арены"),
+              spoken: tr("20 percent more XP from arena fights, won or lost", "На 20 процентов больше опыта за бои на арене, и за победы, и за поражения"), light: DarkFantasyTheme.cyan),
+        .init(icon: "icon-gold", value: "+10%", label: tr("gold from battles", "золота за бои"),
+              spoken: tr("10 percent more gold from arena fights, dungeons, Dungeon Rush and duels", "На 10 процентов больше золота за бои на арене, подземелья, Спуск и дуэли"),
               light: DarkFantasyTheme.goldBright),
-        .init(icon: "icon-fights", value: "+2", label: "free fights a\u{00A0}day",
-              spoken: "5 free arena fights a day instead of 3", light: DarkFantasyTheme.hoardFire),
+        .init(icon: "icon-fights", value: "+2", label: tr("free fights a\u{00A0}day", "бесплатных боя в\u{00A0}день"),
+              spoken: tr("5 free arena fights a day instead of 3", "5 бесплатных боёв на арене в день вместо 3"), light: DarkFantasyTheme.hoardFire),
     ]
 
     private var isPurchasing: Bool {
@@ -174,7 +174,7 @@ struct PremiumPurchaseView: View {
                         .accessibilityHidden(true)
                 }
                 .scaleEffect(hasArrived ? 1 : 0.7, anchor: .bottom)
-            Text("Premium Pass")
+            Text(tr("Premium Pass", "Премиум"))
                 .font(DarkFantasyTheme.cinematicTitle)
                 .foregroundStyle(DarkFantasyTheme.goldBright)
                 .lineLimit(1)
@@ -199,7 +199,7 @@ struct PremiumPurchaseView: View {
                 .background { light(DarkFantasyTheme.hoardAmethyst, radius: chest * 0.75) }
             VStack(alignment: .leading, spacing: LayoutConstants.space2XS) {
                 HStack(alignment: .firstTextBaseline, spacing: LayoutConstants.spaceXS) {
-                    Text("Up to")
+                    Text(tr("Up to", "До"))
                         .font(DarkFantasyTheme.body)
                         .foregroundStyle(DarkFantasyTheme.hoardInk)
                     Text(1050.formatted())
@@ -212,13 +212,13 @@ struct PremiumPurchaseView: View {
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                 }
                 .lineLimit(1)
-                Text("gems a month")
+                Text(tr("gems a month", "камней в месяц"))
                     .font(DarkFantasyTheme.section)
                     .foregroundStyle(DarkFantasyTheme.hoardInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                gemLine("300", "with every payment")
-                gemLine("+25", "each day you log in")
+                gemLine("300", tr("with every payment", "с каждым платежом"))
+                gemLine("+25", tr("each day you log in", "за каждый день входа"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -281,7 +281,7 @@ struct PremiumPurchaseView: View {
                 Button {
                     buyPremium()
                 } label: {
-                    Text(storePrice.map { "Go Premium · \($0) / month" } ?? "Go Premium")
+                    Text(storePrice.map { tr("Go Premium · \($0) / month", "Взять Премиум · \($0) / месяц") } ?? tr("Go Premium", "Взять Премиум"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
@@ -290,7 +290,7 @@ struct PremiumPurchaseView: View {
                 .buttonLoading(isPurchasing)
                 .disabled(isPurchasing || storePrice == nil)
 
-                Text("Renews every month. Cancel anytime.")
+                Text(tr("Renews every month. Cancel anytime.", "Продлевается каждый месяц. Отмена в любой момент."))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.hoardInk)
                     .lineLimit(1)
@@ -323,13 +323,13 @@ struct PremiumPurchaseView: View {
     private var terms: some View {
         VStack(spacing: LayoutConstants.spaceXS) {
             HStack(spacing: LayoutConstants.spaceLG) {
-                Button(action: restore) { termsWord("Restore") }
+                Button(action: restore) { termsWord(tr("Restore", "Восстановить")) }
                     .buttonStyle(.plain)
                 if let eulaURL = URL(string: AppConstants.eulaURL) {
-                    Link(destination: eulaURL) { termsWord("Terms of Use") }
+                    Link(destination: eulaURL) { termsWord(tr("Terms of Use", "Условия использования")) }
                 }
                 if let privacyURL = URL(string: AppConstants.privacyURL) {
-                    Link(destination: privacyURL) { termsWord("Privacy Policy") }
+                    Link(destination: privacyURL) { termsWord(tr("Privacy Policy", "Политика конфиденциальности")) }
                 }
             }
             Text(renewalTerms)
@@ -356,19 +356,19 @@ struct PremiumPurchaseView: View {
             let result = await store.restorePurchases()
             if result.hasUnresolved {
                 appState.showToast(
-                    "Some purchases could not be restored. Check your connection and try again.",
+                    tr("Some purchases could not be restored. Check your connection and try again.", "Часть покупок восстановить не удалось. Проверь связь и попробуй ещё раз."),
                     type: .error
                 )
             } else if result.hasUndeliverable {
                 appState.showToast(
-                    "A purchase could not be delivered. Please contact support with your receipt.",
+                    tr("A purchase could not be delivered. Please contact support with your receipt.", "Покупку не удалось выдать. Напиши в поддержку и приложи чек."),
                     type: .error
                 )
             } else if store.isPremium {
-                appState.showToast("Premium restored.", type: .reward)
+                appState.showToast(tr("Premium restored.", "Премиум восстановлен."), type: .reward)
                 appState.invalidateCache("character")
             } else {
-                appState.showToast("No Premium purchase found.", type: .info)
+                appState.showToast(tr("No Premium purchase found.", "Покупка Премиума не найдена."), type: .info)
             }
         }
     }
@@ -377,11 +377,11 @@ struct PremiumPurchaseView: View {
     /// it, and stays price-free until then rather than quoting a US figure to
     /// a player in another market.
     private var renewalTerms: String {
-        let opening = storePrice.map { "\($0) per month." }
-            ?? "Billed monthly at the price shown on the purchase sheet."
-        return opening + " Payment is charged to your Apple Account at confirmation of purchase. "
-            + "The subscription renews automatically unless cancelled at least 24 hours before the "
-            + "end of the current period. Manage or cancel it any time in your Apple Account settings."
+        let opening = storePrice.map { tr("\($0) per month.", "\($0) в месяц.") }
+            ?? tr("Billed monthly at the price shown on the purchase sheet.", "Списывается ежемесячно по цене, указанной в окне покупки.")
+        return opening + tr(" Payment is charged to your Apple Account at confirmation of purchase. ", " Оплата списывается с вашего аккаунта Apple при подтверждении покупки. ")
+            + tr("The subscription renews automatically unless cancelled at least 24 hours before the ", "Подписка продлевается автоматически, если не отменить её минимум за 24 часа до ")
+            + tr("end of the current period. Manage or cancel it any time in your Apple Account settings.", "конца текущего периода. Управлять подпиской и отменить её можно в любой момент в настройках аккаунта Apple.")
     }
 
     // MARK: - Success Overlay
@@ -399,17 +399,17 @@ struct PremiumPurchaseView: View {
                     .frame(height: 180)
                     .background { light(DarkFantasyTheme.goldBright, radius: 170) }
 
-                Text("Welcome to Premium!")
+                Text(tr("Welcome to Premium!", "Добро пожаловать в Премиум!"))
                     .font(DarkFantasyTheme.cinematicTitle)
                     .foregroundStyle(DarkFantasyTheme.goldBright)
                     .multilineTextAlignment(.center)
 
-                Text("All Premium benefits are now active.\nEnjoy your enhanced adventure!")
+                Text(tr("All Premium benefits are now active.\nEnjoy your enhanced adventure!", "Все бонусы Премиума уже работают.\nУдачной охоты!"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textSecondary)
                     .multilineTextAlignment(.center)
 
-                Button("Continue") {
+                Button(tr("Continue", "Дальше")) {
                     withAnimation { showSuccessOverlay = false }
                     purchaseState = .idle
                     // Navigate back to hub
@@ -456,10 +456,10 @@ struct PremiumPurchaseView: View {
                 await MainActor.run {
                     withAnimation { purchaseState = .idle }
                     appState.showToast(
-                        "Payment received — delivery delayed",
-                        subtitle: "It will arrive automatically. Retry to deliver it now.",
+                        tr("Payment received — delivery delayed", "Оплата прошла, выдача задерживается"),
+                        subtitle: tr("It will arrive automatically. Retry to deliver it now.", "Придёт само. Нажми «Ещё раз», чтобы выдать сейчас."),
                         type: .error,
-                        actionLabel: "Retry",
+                        actionLabel: tr("Retry", "Ещё раз"),
                         action: { retryDelivery() }
                     )
                 }
@@ -482,17 +482,17 @@ struct PremiumPurchaseView: View {
                 if result.hasUnresolved {
                     withAnimation { purchaseState = .idle }
                     appState.showToast(
-                        "Still couldn't deliver it",
-                        subtitle: "Check your connection. It will also arrive automatically.",
+                        tr("Still couldn't deliver it", "Всё ещё не удалось выдать"),
+                        subtitle: tr("Check your connection. It will also arrive automatically.", "Проверь связь. Она придёт и сама."),
                         type: .error,
-                        actionLabel: "Retry",
+                        actionLabel: tr("Retry", "Ещё раз"),
                         action: { retryDelivery() }
                     )
                 } else if result.hasUndeliverable {
                     withAnimation { purchaseState = .idle }
                     appState.showToast(
-                        "Purchase couldn't be delivered",
-                        subtitle: "Your receipt is saved. Please contact support.",
+                        tr("Purchase couldn't be delivered", "Покупку не удалось выдать"),
+                        subtitle: tr("Your receipt is saved. Please contact support.", "Чек сохранён. Напиши в поддержку."),
                         type: .error
                     )
                 } else {

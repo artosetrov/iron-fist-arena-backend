@@ -99,12 +99,12 @@ enum HeroHallStatus: Equatable {
 
     var spokenText: String {
         switch self {
-        case .worn: "In use"
-        case .owned: "Owned"
-        case .gold(let p): "\(p) gold"
-        case .gems(let p): "\(p) gems"
-        case .money(let p): p ?? "For sale"
-        case .level(let l): "Opens at level \(l)"
+        case .worn: tr("In use", "Сейчас")
+        case .owned: tr("Owned", "Есть")
+        case .gold(let p): tr("\(p) gold", "\(p) золота")
+        case .gems(let p): tr("\(p) gems", "\(p) камней")
+        case .money(let p): p ?? tr("For sale", "В продаже")
+        case .level(let l): tr("Opens at level \(l)", "Откроется на уровне \(l)")
         case .earned(let how): how
         }
     }
@@ -145,7 +145,7 @@ extension AppState {
     /// "New hall" for each one won.
     func announceHalls(_ halls: [HallWon]?) {
         for hall in halls ?? [] {
-            showToast("New hall: \(hall.name)", subtitle: "Hang it in Appearance, Halls", type: .reward)
+            showToast(tr("New hall: \(hall.name)", "Новый зал: \(hall.name.tr)"), subtitle: tr("Hang it in Appearance, Halls", "Повесь его в «Облик», «Залы»"), type: .reward)
         }
     }
 }
@@ -206,7 +206,7 @@ final class HeroHallsViewModel {
         if entry.owned { return .owned }
         switch entry.source.kind {
         case "iap": return .money(!hasPrices ? nil : Self.product(of: entry).flatMap { StoreKitService.shared.product(for: $0)?.displayPrice })
-        case "dungeon", "feat": return .earned(entry.source.how ?? "Not found yet")
+        case "dungeon", "feat": return .earned(entry.source.how ?? tr("Not found yet", "Пока не найден"))
         default: break
         }
         let price = entry.source.price ?? 0
@@ -238,10 +238,10 @@ final class HeroHallsViewModel {
     /// The class's own room (`HeroClassScene`).
     private var classRoomName: String {
         switch character?.characterClass ?? .warrior {
-        case .warrior: "War Forge"
-        case .rogue: "Night Alley"
-        case .mage: "Arcane Study"
-        case .tank: "Gatehouse"
+        case .warrior: tr("War Forge", "Боевая кузня")
+        case .rogue: tr("Night Alley", "Ночной переулок")
+        case .mage: tr("Arcane Study", "Тайный кабинет")
+        case .tank: tr("Gatehouse", "Надвратная башня")
         }
     }
 
@@ -249,7 +249,7 @@ final class HeroHallsViewModel {
     var items: [AppearanceItem] {
         let classRoom = AppearanceItem(
             id: Self.classRoomID, name: classRoomName, art: .hall(nil), rarity: .common,
-            tag: "YOUR CLASS", offer: autoStatus == .worn ? .worn : .owned
+            tag: tr("YOUR CLASS", "ТВОЙ КЛАСС"), offer: autoStatus == .worn ? .worn : .owned
         )
         let rest: [AppearanceItem] = visibleHalls.map { entry in
             let price = entry.source.price ?? 0
@@ -259,7 +259,7 @@ final class HeroHallsViewModel {
             case .gold(let p): .gold(p)
             case .gems(let p): .gems(p)
             case .money(let p): .money(p)
-            case .level(let l): .locked("Opens at Level \(l)")
+            case .level(let l): .locked(tr("Opens at Level \(l)", "Откроется на уровне \(l)"))
             case .earned(let how): .locked(how)
             }
             let rarity: ItemRarity = switch entry.source.kind {
@@ -270,10 +270,10 @@ final class HeroHallsViewModel {
             default: .forPrice(price, gems: entry.source.currency == "gems")
             }
             let tag: String = switch entry.source.kind {
-            case "level": "LEVEL \(entry.source.level ?? 1)"
-            case "dungeon": "DUNGEON"
-            case "feat": "TROPHY"
-            default: "SHOP"
+            case "level": tr("LEVEL \(entry.source.level ?? 1)", "УРОВЕНЬ \(entry.source.level ?? 1)")
+            case "dungeon": tr("DUNGEON", "ПОДЗЕМЕЛЬЕ")
+            case "feat": tr("TROPHY", "ТРОФЕЙ")
+            default: tr("SHOP", "ЛАВКА")
             }
             return AppearanceItem(id: entry.key, name: entry.name, art: .hall(entry.key), rarity: rarity, tag: tag, offer: offer)
         }
@@ -311,8 +311,8 @@ final class HeroHallsViewModel {
             let balance = currency == .gems ? (character?.gems ?? 0) : (character?.gold ?? 0)
             guard balance >= p else {
                 if !appState.currencyFlights.refuse(currency, missing: p - balance) {
-                    appState.showToast("Not enough \(currency == .gems ? "gems" : "gold")",
-                                       subtitle: "\((p - balance).formatted()) more to buy \(previewName)",
+                    appState.showToast(tr("Not enough \(currency == .gems ? "gems" : "gold")", "Не хватает \(currency == .gems ? "камней" : "золота")"),
+                                       subtitle: tr("\((p - balance).formatted()) more to buy \(previewName)", "Ещё \((p - balance).formatted()), чтобы купить: \(previewName)"),
                                        type: .error, actionLabel: "Shop") { [weak self] in
                         self?.appState.mainPath.append(AppRoute.shop)
                     }
@@ -357,7 +357,7 @@ final class HeroHallsViewModel {
         markOwned(entry.key, true)
         SFXManager.shared.play(.uiPurchase)
         HapticManager.success()
-        appState.showToast("\(entry.name) unlocked", subtitle: "Your hero stands and fights in it now", type: .reward)
+        appState.showToast(tr("\(entry.name) unlocked", "\(entry.name.tr): открыто"), subtitle: tr("Your hero stands and fights in it now", "Теперь твой герой стоит и дерётся в нём"), type: .reward)
         wear(entry.key, price: nil)
     }
 
@@ -368,20 +368,20 @@ final class HeroHallsViewModel {
         case .purchaseCancelled?:
             return
         case .pending?:
-            appState.showToast("Waiting for approval", subtitle: "The hall arrives as soon as it's approved.", type: .info)
+            appState.showToast(tr("Waiting for approval", "Ждём одобрения"), subtitle: tr("The hall arrives as soon as it's approved.", "Зал придёт, как только покупку одобрят."), type: .info)
         case .deliveryDeferred?:
-            appState.showToast("Payment received — delivery delayed",
-                               subtitle: "It will arrive automatically. Retry to deliver it now.",
-                               type: .error, actionLabel: "Retry") { [weak self] in
+            appState.showToast(tr("Payment received — delivery delayed", "Оплата прошла, выдача задерживается"),
+                               subtitle: tr("It will arrive automatically. Retry to deliver it now.", "Придёт само. Нажми «Ещё раз», чтобы выдать сейчас."),
+                               type: .error, actionLabel: tr("Retry", "Ещё раз")) { [weak self] in
                 self?.redeliver(entry)
             }
         case .unknownProduct?, .verificationFailed?:
             // Charged but undeliverable. No Retry on purpose: buying again would charge again.
-            appState.showToast("Purchase couldn't be delivered",
-                               subtitle: "Your receipt is saved. Please contact support.", type: .error)
+            appState.showToast(tr("Purchase couldn't be delivered", "Покупку не удалось выдать"),
+                               subtitle: tr("Your receipt is saved. Please contact support.", "Чек сохранён. Напиши в поддержку."), type: .error)
         case .productNotFound?, .purchaseFailed?, nil:
-            appState.showToast("Purchase failed", subtitle: "Check your connection and try again.",
-                               type: .error, actionLabel: "Retry") { [weak self] in
+            appState.showToast(tr("Purchase failed", "Покупка не прошла"), subtitle: tr("Check your connection and try again.", "Проверь связь и попробуй ещё раз."),
+                               type: .error, actionLabel: tr("Retry", "Ещё раз")) { [weak self] in
                 self?.buy(entry)
             }
         }
@@ -417,8 +417,8 @@ final class HeroHallsViewModel {
             }
         } catch {
             if halls.isEmpty {
-                appState.showToast("Halls didn't load", subtitle: "Check your connection", type: .error,
-                                   actionLabel: "Retry") { Task { await self.load() } }
+                appState.showToast(tr("Halls didn't load", "Залы не загрузились"), subtitle: tr("Check your connection", "Проверь связь"), type: .error,
+                                   actionLabel: tr("Retry", "Ещё раз")) { Task { await self.load() } }
             }
         }
     }
@@ -440,7 +440,7 @@ final class HeroHallsViewModel {
             SFXManager.shared.play(.uiPurchase)
             HapticManager.success()
             if flown == nil {
-                appState.showToast("\(previewName) unlocked", subtitle: "Your hero stands in it now", type: .reward)
+                appState.showToast(tr("\(previewName) unlocked", "\(previewName): открыто"), subtitle: tr("Your hero stands in it now", "Теперь твой герой стоит в нём"), type: .reward)
             }
         } else {
             SFXManager.shared.play(.uiConfirm)
@@ -463,8 +463,8 @@ final class HeroHallsViewModel {
                 appState.currentCharacter?.gems = prevGems
                 if price != nil, let key { markOwned(key, false) }
                 if let flown { appState.currencyFlights.settle(flown) }
-                let message = (error as? APIError)?.localizedDescription ?? "Couldn't change the hall"
-                appState.showToast("Hall not changed", subtitle: message, type: .error, actionLabel: "Retry") {
+                let message = (error as? APIError)?.localizedDescription ?? tr("Couldn't change the hall", "Зал сменить не удалось")
+                appState.showToast(tr("Hall not changed", "Зал не сменился"), subtitle: message, type: .error, actionLabel: tr("Retry", "Ещё раз")) {
                     self.wear(key, price: price)
                 }
             }

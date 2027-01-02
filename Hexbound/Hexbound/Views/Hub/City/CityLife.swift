@@ -28,21 +28,44 @@ struct CitySprite {
     }
 }
 
+/// One step of a walker: where it lies in `city-atlas`, px, and where in it his body's
+/// middle and his soles are. A walker is hung by these two, or he would jump sideways
+/// from step to step.
+struct CityStep {
+    let source: SIMD4<Float>
+    let middle: Float
+    let foot: Float
+
+    init(_ x: Float, _ y: Float, _ width: Float, _ height: Float, _ middle: Float, _ foot: Float) {
+        source = SIMD4(x, y, width, height)
+        self.middle = middle
+        self.foot = foot
+    }
+}
+
 /// Where each picture lies in `city-atlas`, px (printed by `scripts/city_assets.py`).
+/// `steps`: four steps of a walk for every view of a walker, "-s" from the side (he
+/// walks to the right), "-f" his front, "-b" his back (`scripts/city_walker_frames.py`).
 private enum CityAtlas {
-    static let moon = SIMD4<Float>(16, 16, 460, 460)
-    static let clouds: [SIMD4<Float>] = [
-        SIMD4(492, 16, 420, 177), SIMD4(16, 492, 420, 191), SIMD4(452, 492, 420, 208),
-        SIMD4(16, 716, 420, 175), SIMD4(452, 716, 420, 195),
+    static let moon = SIMD4<Float>(8, 8, 460, 460)
+    static let clouds: [SIMD4<Float>] = [SIMD4(8, 1103, 420, 177), SIMD4(1180, 1080, 420, 191), SIMD4(1208, 228, 420, 208), SIMD4(436, 1277, 420, 175), SIMD4(8, 900, 420, 195)]
+    static let cage = SIMD4<Float>(476, 8, 90, 230)
+    static let steps: [String: [CityStep]] = [
+        "doctor-s": [CityStep(1804, 657, 210, 205, 95.1, 202), CityStep(1636, 443, 205, 206, 91.7, 203), CityStep(1584, 657, 211, 205, 96.1, 202), CityStep(1208, 444, 203, 206, 89.9, 203)],
+        "doctor-f": [CityStep(140, 476, 124, 206, 66.9, 203), CityStep(820, 228, 127, 211, 63.0, 208), CityStep(1904, 228, 123, 207, 55.6, 204), CityStep(1300, 8, 127, 212, 63.1, 209)],
+        "thief-s": [CityStep(636, 1077, 157, 190, 91.1, 187), CityStep(820, 447, 136, 206, 71.9, 203), CityStep(436, 1078, 158, 189, 91.9, 186), CityStep(752, 661, 134, 204, 70.5, 201)],
+        "thief-f": [CityStep(1636, 228, 125, 207, 65.7, 204), CityStep(1436, 8, 126, 212, 66.6, 209), CityStep(1772, 228, 124, 207, 65.1, 204), CityStep(1572, 8, 126, 212, 66.5, 209)],
+        "thief-b": [CityStep(1884, 870, 115, 198, 59.4, 195), CityStep(1084, 228, 113, 211, 56.7, 208), CityStep(1036, 871, 114, 198, 58.0, 195), CityStep(1836, 8, 114, 212, 57.5, 209)],
+        "rat-s": [CityStep(864, 1277, 239, 102, 140.5, 99), CityStep(1608, 1079, 198, 136, 102.5, 133), CityStep(1112, 1279, 242, 96, 144.0, 93), CityStep(1608, 1223, 198, 136, 102.5, 133)],
+        "knight-s": [CityStep(1532, 870, 166, 201, 80.0, 198), CityStep(1420, 444, 156, 206, 72.1, 203), CityStep(1708, 870, 166, 201, 80.3, 198), CityStep(1104, 658, 157, 205, 73.0, 202)],
+        "knight-f": [CityStep(464, 873, 161, 197, 75.8, 194), CityStep(952, 8, 165, 212, 81.1, 209), CityStep(636, 873, 168, 196, 82.7, 193), CityStep(1128, 8, 163, 212, 80.4, 209)],
+        "digger-s": [CityStep(896, 661, 132, 203, 57.3, 200), CityStep(964, 447, 129, 206, 56.3, 203), CityStep(8, 690, 137, 202, 60.7, 199), CityStep(476, 448, 129, 206, 56.3, 203)],
+        "digger-f": [CityStep(1272, 870, 121, 202, 51.8, 199), CityStep(576, 228, 113, 212, 48.5, 209), CityStep(1404, 870, 118, 202, 50.8, 199), CityStep(700, 228, 112, 212, 48.1, 209)],
+        "butcher-s": [CityStep(812, 873, 194, 194, 123.5, 191), CityStep(1852, 443, 188, 206, 118.9, 203), CityStep(976, 1077, 195, 192, 126.3, 189), CityStep(1272, 658, 185, 204, 117.2, 201)],
+        "butcher-f": [CityStep(272, 476, 183, 205, 109.9, 202), CityStep(576, 8, 179, 212, 104.3, 209), CityStep(272, 689, 184, 202, 111.1, 199), CityStep(764, 8, 179, 212, 104.4, 209)],
+        "cultist-s": [CityStep(812, 1075, 156, 194, 91.2, 191), CityStep(8, 476, 124, 206, 61.4, 203), CityStep(1884, 1076, 156, 194, 91.0, 191), CityStep(616, 448, 126, 206, 63.8, 203)],
+        "cultist-f": [CityStep(464, 662, 120, 203, 55.2, 200), CityStep(1708, 8, 119, 212, 53.4, 209), CityStep(592, 662, 118, 203, 53.4, 200), CityStep(956, 228, 119, 211, 53.4, 208)],
     ]
-    static let doctor = SIMD4<Float>(16, 927, 194, 230)
-    static let thief = SIMD4<Float>(226, 927, 174, 230)
-    static let rat = SIMD4<Float>(416, 927, 230, 199)
-    static let knight = SIMD4<Float>(662, 927, 187, 230)
-    static let digger = SIMD4<Float>(16, 1173, 147, 230)
-    static let butcher = SIMD4<Float>(179, 1173, 229, 230)
-    static let cultist = SIMD4<Float>(424, 1173, 174, 230)
-    static let cage = SIMD4<Float>(614, 1173, 90, 230)
 }
 
 // MARK: - Talk
@@ -95,6 +118,31 @@ struct CityTalk {
         return (all[walker] ?? []).filter { $0.needs.map(known.contains) ?? true }
     }
 
+    // MARK: The glove
+
+    /// What a question of the Thief's does (`Topic.deed`): takes the glove, leads to the tavern.
+    enum ThiefDeed: String { case glove, tavern }
+
+    /// His first words once the glove is back with its owner.
+    static let thiefAfter = "This bag? Not mine. That is, mine. The glove I gave back. That makes two things in my life. The first was a spoon."
+
+    /// He is caught with the hero's glove (Art, 2026-12-30). `hasGlove`: it is still in his bag;
+    /// false: given back, and he tells where he took it; nil: the server has not said.
+    static func thiefTopics(hasGlove: Bool?) -> [Topic] {
+        guard let hasGlove else { return topics(for: "thief") }
+        let caught = hasGlove
+            ? Topic(id: "thief.glove", question: "That is my glove!",
+                    answers: ["All right, you caught me. Take it. And I had just got used to it."],
+                    deed: ThiefDeed.glove.rawValue, isDeed: true, isQuest: true)
+            : Topic(id: "thief.where", question: "Where did you get it?",
+                    answers: ["In the tavern. It lay on your chest. On it, not in it. I could not get in."],
+                    tale: ["Upstairs, on the left. The room is yours. Grotmund keeps the key.",
+                           "Keep your things there. It is a good lock. I tried it three times."],
+                    deed: ThiefDeed.tavern.rawValue, deedTitle: "To the tavern", isQuest: true)
+        // Four questions at most: the one about the bag has had its answer.
+        return [caught] + topics(for: "thief").filter { $0.id != "thief.bag" }
+    }
+
     /// The half-length picture of a resident walking the city.
     static func portrait(ofWalker id: String) -> String { "npc-city-\(id)" }
 
@@ -140,7 +188,7 @@ struct CityTalk {
             Topic(id: "arena.self", question: "Did you fight yourself?",
                   answers: ["Thirty years. Look at my hands: still blue. Nobody walks out of here. They are carried."]),
             Topic(id: "arena.tale", question: "Where did the arena come from?",
-                  answers: ["The first night this was a square. They were killing each other on it over his hand."],
+                  answers: ["On that night this was a square. They were killing each other on it over the hand of the Remembering."],
                   tale: ["The dragon had drunk five cities by then. He was coming for the sixth. And he lay down by the wall.",
                          "In the morning the king understood why. By noon he had a platform up. I was the third man onto it.",
                          "The first two I knew. Ask Mort where they are. He knew them too."],
@@ -153,8 +201,8 @@ struct CityTalk {
                   answers: ["The third comes back up. With the first two. I tested it. Not on myself."]),
             Topic(id: "shop.tale", question: "Why can I not buy a set?",
                   answers: ["Because it dies on my counter in a day. I tried. It smelled for a month."],
-                  tale: ["The hide comes off his children. The hydra, the wyvern, the shadow one. It holds his blood.",
-                         "Wear enough of it and you can carry more of him than a body should.",
+                  tale: ["The hide comes off the dragon's children: the hydra, the wyvern, the shadow one. It holds the blood of the Remembering.",
+                         "Wear enough of it and you can carry more of that blood than a body should.",
                          "Why you would want to is not my business. I only regret that I cannot sell it."],
                   book: "the-brood-sets"),
         ],
@@ -164,14 +212,14 @@ struct CityTalk {
             Topic(id: "market.finger", question: "Sell me the finger.",
                   answers: ["It is not for sale. It is for rent. Three have taken it. One brought it back."]),
             Topic(id: "market.tale", question: "Whose finger is it?",
-                  answers: ["Not ours. That is the joke."],
+                  answers: ["It came off the hand of the Remembering. And it is not the one we were given. That is the joke."],
                   tale: ["Five peoples, five fingers. One each. Fair.",
                          "By morning every one of them had swapped his for a neighbour's. Each thought he was getting the better one.",
                          "So nobody holds his own. And nobody can say so without admitting he stole."],
                   book: "everybody-stole"),
         ],
         "tavern": [
-            Topic(id: "tavern.served", question: "Did you really serve him?",
+            Topic(id: "tavern.served", question: "Did you really serve the Remembering?",
                   answers: ["Forty Harvests I washed his fists. The water in the basin was red every time. Not his."]),
             Topic(id: "tavern.back", question: "Will he come back?",
                   answers: ["He never left, lad. You drank him this morning."]),
@@ -197,10 +245,10 @@ struct CityTalk {
         "chronicle": [
             Topic(id: "chronicle.second", question: "What is in the second book?",
                   answers: ["How much ran out of you. Not deeds, lad. Buckets."]),
-            Topic(id: "chronicle.pages", question: "Where are the pages for that year?",
+            Topic(id: "chronicle.pages", question: "Where are the pages for the year of that night?",
                   answers: ["Torn out. Neatly. By somebody who can read and would rather others could not."]),
             Topic(id: "chronicle.tale", question: "What was the Harvest?",
-                  answers: ["Once in a generation he came to the stones for the best."],
+                  answers: ["Once every ten years the Remembering came to the stones for the best."],
                   tale: ["Five peoples led their champions out. Whoever did not, he took a whole city instead.",
                          "He broke them one at a time. Slowly. In front of their own.",
                          "And from the people that lost he took what makes a people. Names. Rest. Death. The sky. A forest."],
@@ -208,13 +256,13 @@ struct CityTalk {
         ],
         "herald": [
             Topic(id: "herald.quota", question: "Why is the quota up again?",
-                  answers: ["He is stirring. Go and ask him yourself, if you like. I will wait."]),
+                  answers: ["The dragon is stirring. Go and ask him yourself, if you like. I will wait."]),
             Topic(id: "herald.soot", question: "Is that soot on your sleeve?",
-                  answers: ["Somebody has to go and look whether he is asleep. It pays badly."]),
-            Topic(id: "herald.tale", question: "What is he?",
-                  answers: ["Older than the city. He slept under it and bothered nobody."],
-                  tale: ["Then it ran down to him. Now he is blue, and there is a hole in him that meat will not fill.",
-                         "He drank five cities in one night. The walls are still standing. So are the people. Dry.",
+                  answers: ["Somebody has to go and look whether the dragon is asleep. It pays badly."]),
+            Topic(id: "herald.tale", question: "What is this dragon?",
+                  answers: ["Skargath. Older than the city. He slept underground and bothered nobody."],
+                  tale: ["Then the blood of the Remembering ran down to him. Now he is blue, and meat will not fill him.",
+                         "He drank five cities in one night. The walls are still standing. The people are still sitting. Dry.",
                          "While you fight, he dozes. So fight."],
                   book: "skargath-the-blue-hunger"),
         ],
@@ -234,10 +282,10 @@ struct CityTalk {
             Topic(id: "fortuna.honest", question: "Is the wheel honest?",
                   answers: ["More honest than the Great one. On mine, people sometimes win."]),
             Topic(id: "fortuna.stubborn", question: "Why is it stubborn today?",
-                  answers: ["There is a lot of him in the air. On days like this I would not breathe through my mouth."]),
+                  answers: ["There is a lot of the Remembering in the air today. On days like this I would not breathe through my mouth."]),
             Topic(id: "fortuna.tale", question: "Why did you leave the Reckoners?",
                   answers: ["They were counting when it would all end. I counted what could be made from it."],
-                  tale: ["They built a machine to add up every blow of his in four hundred years.",
+                  tale: ["They built a machine to add up every blow of the Remembering in four hundred years.",
                          "It added them up. It did not like the answer. It locked the doors.",
                          "The answer was sent to the city in a letter. The letter lies in a field, inside a fallen giant."],
                   book: "the-reckoners"),
@@ -246,12 +294,12 @@ struct CityTalk {
             Topic(id: "umber.long", question: "How long will this last?",
                   answers: ["Gyrrax worked it out. Then he locked himself in. I would not repeat the question."]),
             // The end of the omen's lead: the cultist has to be asked first.
-            Topic(id: "umber.stranger", question: "The hand under the city is not his. Whose is it?",
-                  answers: ["He was a wall. A wall stands in front of something. I would not repeat that question either."],
+            Topic(id: "umber.stranger", question: "The hand on the waste ground is not the Remembering's. Whose is it?",
+                  answers: ["The Remembering was a wall. A wall stands in front of someone. I would not repeat that question either."],
                   needs: "stranger"),
             Topic(id: "umber.drink", question: "And if I do not drink?",
                   answers: ["You can. Four days. On the fifth everybody drinks, and drinks greedily."]),
-            Topic(id: "umber.tale", question: "Who was he?",
+            Topic(id: "umber.tale", question: "Who is the Remembering?",
                   answers: ["There were six. They were called the First. The names of the others are gone."],
                   tale: ["He was not the strongest. He did not forget. Every blow he carved into his own bone.",
                          "Then he turned to us. Four hundred years of breaking the best. Everyone thought it was boredom.",
@@ -270,9 +318,9 @@ struct CityTalk {
                   answers: ["This city has been dying for forty years. Mine is the one trade looking up."]),
             Topic(id: "digger.tale", question: "Why does nothing stay buried here?",
                   answers: ["It is in the water. It has been in the water for forty years. You drank it this morning."],
-                  tale: ["His blood. It ran into the wells the night they tore his hand off. Nobody looked where.",
-                         "Now it is in everyone. And what has a lot of him in it does not like to lie still.",
-                         "That is why you fight. It runs out of you on the sand, and the thing in the cave stays asleep."],
+                  tale: ["The blood of the Remembering. It ran into the wells on the night they tore his hand off.",
+                         "Now it is in everyone. And a dead man with a lot of it in him does not like to lie still.",
+                         "That is why you fight. You spill it on the sand, and the dragon in the cave stays asleep."],
                   book: "the-blood-in-the-wells"),
         ],
         "knight": [
@@ -295,15 +343,15 @@ struct CityTalk {
             Topic(id: "cultist.like", question: "Does it like the food?",
                   answers: ["It has no mouth. Forty years on, nobody wants to be the one who says so."]),
             Topic(id: "cultist.finger", question: "Why did it close a finger?",
-                  answers: ["It is counting the knuckles it is missing. You throw them every evening."], needs: "finger"),
+                  answers: ["It is tired of waiting. We do not ask for what."], needs: "finger"),
             // Only for one who saw his shadow in a storm (`Omen`): it has its left hand.
-            Topic(id: "cultist.shadow", question: "I saw him in the storm. He has his left hand.",
+            Topic(id: "cultist.shadow", question: "I saw the Remembering in the storm. He has his left hand.",
                   answers: ["Keep your voice down. Forty years we have not asked whose it is. We are not starting tonight."],
                   needs: Omen.rumour, gives: "stranger"),
             Topic(id: "cultist.tale", question: "Whose hand is it?",
                   answers: ["His right hand was cut into five fingers. Each people took one."],
                   tale: ["Ours is whole. Ours is a left hand.",
-                         "We found it under the city. It was already there. It was already waiting.",
+                         "We did not dig it up. It already stood there. It was already waiting.",
                          "We do not ask whose. We feed it. Recently it closed a finger."],
                   book: "the-night-feeders"),
         ],
@@ -349,20 +397,30 @@ struct CityTalk {
         ],
         "rat": [
             Topic(id: "rat.know", question: "What do you know?",
-                  answers: ["Squeak.", "Squeak.", "Squeak.", "Squeak.", "Squeak.",
-                            "I drink from the puddle under the castle. Look at me. I am grey."]),
+                  // A rat squeaks (Art, 2026-12-30: "really squeaks, and does not talk"): the recordings are squeaks.
+                  answers: ["Squeak.", "Squeak! Squeak.", "Squeak, squeak, squeak."]),
         ],
     ]
 }
 
 // MARK: - People
 
-/// Somebody with business in the city. Walks a path there and back.
+/// Somebody with business in the city. Walks a path there and back, and is never one
+/// picture that slides: his steps are painted, from the side, from the front and, for
+/// whoever walks away from us, from behind.
 struct CityWalker {
+    /// Which side of him is seen: his profile across the picture, his front down it and
+    /// while he stands, his back up it.
+    enum Side { case profile, front, back }
+
     let id: String
     let name: String
     let line: String
-    fileprivate let picture: SIMD4<Float>
+    /// Four steps of his walk for every side he has. Everybody has his profile; where a
+    /// side was not painted he keeps his profile.
+    fileprivate let steps: [Side: [CityStep]]
+    /// City units to a pixel of his steps.
+    fileprivate let grain: Double
     /// City units.
     fileprivate let height: Double
     fileprivate let speed: Double
@@ -381,15 +439,28 @@ struct CityWalker {
     fileprivate var rush: Double = 0
     fileprivate(set) var place = SIMD2<Double>(0, 0)
     fileprivate var facing: Double = 1
+    fileprivate var side: Side = .front
+    /// How long he has been going another way than he is drawn. A turn waits a moment,
+    /// or he would twitch at every bend of his road.
+    fileprivate var turning: Double = 0
+    /// Where he is in his stride, in steps of four. Starts on the one with his feet together.
+    fileprivate var stride: Double = 1
     /// Where he is in his step. Wound on, never `time * pace`: a change of pace would throw him.
     fileprivate var beat: Double = 0
     /// 0 = stands, 1 = walks: the sway comes and goes.
     fileprivate var stir: Double = 0
 
-    fileprivate init(_ id: String, _ picture: SIMD4<Float>, name: String, line: String,
+    fileprivate init(_ id: String, name: String, line: String,
                      height: Double, speed: Double, path: [SIMD2<Double>]) {
         self.id = id
-        self.picture = picture
+        var steps: [Side: [CityStep]] = [:]
+        for (side, mark) in [(Side.profile, "s"), (Side.front, "f"), (Side.back, "b")] {
+            if let walk = CityAtlas.steps["\(id)-\(mark)"], walk.count == 4 { steps[side] = walk }
+        }
+        self.steps = steps
+        let tallest: Float = steps[.profile]?.map(\.source.w).max() ?? 200
+        grain = height / Double(tallest)
+        side = steps[.front] == nil ? .profile : .front
         self.name = name
         self.line = line
         self.height = height
@@ -397,16 +468,26 @@ struct CityWalker {
         self.path = path
     }
 
+    /// The step he is drawn in.
+    fileprivate var pose: CityStep? {
+        guard let walk = steps[side] ?? steps[.profile] else { return nil }
+        return walk[Int(stride) & 3]
+    }
+
+    /// The widest of the steps he is walking in, px: his shadow and his lamp keep one
+    /// width while his legs go.
+    fileprivate var girth: Float { (steps[side] ?? steps[.profile])?.map(\.source.z).max() ?? 0 }
+
     fileprivate var length: Double {
         zip(path, path.dropFirst()).reduce(0) { $0 + simd_distance($1.0, $1.1) }
     }
 
     fileprivate mutating func step(_ dt: Double, time: Double) {
         let total = length
+        let hurry: Double = rush > 0 ? 3.4 : 1
         if pause > 0 {
             pause -= dt
         } else {
-            let hurry: Double = rush > 0 ? 3.4 : 1
             let sway: Double = isDrunk ? 0.6 + 0.6 * sin(time * 1.7) : 1
             walked += direction * speed * hurry * sway * dt
             if walked >= total {
@@ -423,51 +504,76 @@ struct CityWalker {
         jump = max(0, jump - dt * 2.2)
 
         var left = walked
+        var way = SIMD2<Double>(1, 0)
         for (a, b) in zip(path, path.dropFirst()) {
             let span = simd_distance(a, b)
             if left <= span || b == path.last {
                 place = a + (b - a) * min(1, left / max(span, 0.01))
-                facing = (b.x - a.x) * direction >= 0 ? 1 : -1
+                way = (b - a) * direction
+                facing = way.x >= 0 ? 1 : -1
                 break
             }
             left -= span
         }
+
+        // Which side of him is seen. He leaves his profile when the road runs steeper than
+        // 45 degrees down or up the picture and comes back to it under 38: a road that
+        // wavers around one angle must not flip him. Standing, he faces whoever looks.
+        let steep: Double = atan2(abs(way.y), abs(way.x)) * 180 / Double.pi
+        var wanted: Side = .profile
+        if !isMoving {
+            wanted = .front
+        } else if steep > (side == .profile ? 45 : 38) {
+            wanted = way.y > 0 ? .front : .back
+        }
+        if steps[wanted] == nil { wanted = .profile }
+        turning = wanted == side ? 0 : turning + dt
+        if turning > 0.16 { (side, turning) = (wanted, 0) }
+
+        // His legs: a step for every quarter of his height he covers, never slower than a
+        // shuffle (the slow ones would stand frozen in mid-stride) nor faster than the eye.
+        if isMoving {
+            let cadence: Double = min(12, max(2.6, speed * hurry / (height * 0.24)))
+            stride = (stride + cadence * dt).truncatingRemainder(dividingBy: 4)
+        } else {
+            stride = 1
+        }
     }
 
     fileprivate static let everyone: [CityWalker] = {
-        let doctor = CityWalker("doctor", CityAtlas.doctor, name: "The Collector",
+        let doctor = CityWalker("doctor", name: "The Collector",
             line: "Ten fingers. Good. Ignore the one waving from the cart: he waves at everybody.", height: 57, speed: 15,
             path: [SIMD2(470, 500), SIMD2(590, 512), SIMD2(705, 512), SIMD2(840, 452), SIMD2(930, 455),
                    SIMD2(1010, 498), SIMD2(1075, 470), SIMD2(1180, 430), SIMD2(1262, 402)])
-        var thief = CityWalker("thief", CityAtlas.thief, name: "The Thief",
+        var thief = CityWalker("thief", name: "The Thief",
             line: "This bag? Not mine. That is, mine. The glove in it is yours, but I found it.", height: 46, speed: 44,
             path: [SIMD2(500, 478), SIMD2(600, 486), SIMD2(716, 494), SIMD2(735, 540), SIMD2(640, 560),
                    SIMD2(545, 530), SIMD2(500, 478)])
         thief.rest = 5
         thief.isShy = true
         thief.walked = 150
-        var rat = CityWalker("rat", CityAtlas.rat, name: "The Rat",
-            line: "Squeak! That was my tail.", height: 30, speed: 78,
+        var rat = CityWalker("rat", name: "The Rat",
+            line: "Squeak! Squeak.", height: 30, speed: 78,
             path: [SIMD2(-40, 573), SIMD2(250, 572), SIMD2(520, 572), SIMD2(820, 571)])
         rat.rest = 6
         rat.isShy = true
         rat.walked = 600
-        var knight = CityWalker("knight", CityAtlas.knight, name: "Sir Osric the Legless",
+        var knight = CityWalker("knight", name: "Sir Osric the Legless",
             line: "I refused to bleed for a year. It cost me a leg.", height: 52, speed: 9,
             path: [SIMD2(1168, 520), SIMD2(1226, 548), SIMD2(1296, 552), SIMD2(1240, 540)])
         knight.isDrunk = true
         knight.walked = 60
-        var digger = CityWalker("digger", CityAtlas.digger, name: "The Gravedigger",
+        var digger = CityWalker("digger", name: "The Gravedigger",
             line: "Hear the knocking down there? Ignore it. I do.", height: 50, speed: 8,
             path: [SIMD2(1640, 552), SIMD2(1712, 550), SIMD2(1790, 556)])
         digger.rest = 4
         digger.lamp = SIMD3(1, 0.69, 0.33)
         digger.walked = 90
-        var butcher = CityWalker("butcher", CityAtlas.butcher, name: "The Butcher",
-            line: "Buy or step aside. The meat is looking at you.", height: 59, speed: 5,
+        var butcher = CityWalker("butcher", name: "The Butcher",
+            line: "Buy or move along. Stand here long enough and I will weigh you too.", height: 59, speed: 5,
             path: [SIMD2(628, 566), SIMD2(666, 562)])
         butcher.rest = 7
-        var cultist = CityWalker("cultist", CityAtlas.cultist, name: "The Night Feeder",
+        var cultist = CityWalker("cultist", name: "The Night Feeder",
             line: "We feed the hand every night. Tonight it closed one finger.", height: 52, speed: 11,
             path: [SIMD2(1330, 262), SIMD2(1408, 282), SIMD2(1448, 296)])
         cultist.rest = 3
@@ -766,24 +872,34 @@ struct CityLife {
         for walker in walkers.sorted(by: { $0.place.y < $1.place.y }) {
             let x = lens.x(walker.place.x), y = lens.y(walker.place.y)
             guard lens.shows(x, y, margin: 60 * z) else { continue }
+            guard let step = walker.pose else { continue }
+            // A pixel of his steps in points of the screen.
+            let px: Double = walker.grain * z
             let tall: Double = walker.height * z
-            let wide: Double = tall * Double(walker.picture.z / walker.picture.w)
+            let wide: Double = Double(step.source.z) * px
+            let high: Double = Double(step.source.w) * px
+            let isTurned = walker.side == .profile && walker.facing < 0
             let beat = walker.beat, stir = walker.stir
-            let hop: Double = abs(sin(beat)) * tall * 0.05 * stir
             let leap: Double = sin(walker.jump * Double.pi) * tall * 0.5
-            list.append(CitySprite(.smoke, x: x, y: y, width: wide * 1.1, height: tall * 0.22, color: .zero, strength: 0.7))
+            let across: Double = Double(walker.girth) * px
+            list.append(CitySprite(.smoke, x: x, y: y, width: across * 1.05, height: tall * 0.22, color: .zero, strength: 0.7))
             if let lamp = walker.lamp {
-                list.append(CitySprite(.glow, x: x + walker.facing * wide * 0.32, y: y - tall * 0.45, width: tall * 2.2, height: tall * 2.2,
+                // The lantern and the bowl: ahead of him in profile, on our right when he faces us.
+                let reach: Double = walker.side == .profile ? walker.facing * 0.32 : 0.3
+                list.append(CitySprite(.glow, x: x + reach * across, y: y - tall * 0.45, width: tall * 2.2, height: tall * 2.2,
                                        color: lamp, strength: 0.34 + 0.08 * sin(t * 6)))
             }
-            var lean: Double = sin(beat) * (0.02 + 0.03 * stir)
+            // His steps are painted: no hop and no rocking on the way. He breathes while he stands.
+            var lean: Double = sin(beat) * 0.02 * (1 - stir)
             if walker.isDrunk { lean += sin(t * 1.3) * 0.14 }
             let breath: Double = 1 + sin(beat) * 0.015 * (1 - stir)
-            let body: Double = tall * breath
-            var source = walker.picture
-            if walker.facing < 0 { source.z = -source.z }
-            // Turns around the feet.
-            list.append(CitySprite(.picture, x: x + sin(lean) * body / 2, y: y - hop - leap - cos(lean) * body / 2, width: wide, height: body,
+            let body: Double = high * breath
+            var source = step.source
+            if isTurned { source.z = -source.z }
+            // Hung by the body's middle and the soles; turns around the feet.
+            let aside: Double = (Double(step.source.z) / 2 - Double(step.middle)) * px * (isTurned ? -1 : 1)
+            let below: Double = (Double(step.source.w) - Double(step.foot)) * px
+            list.append(CitySprite(.picture, x: x + aside + sin(lean) * body / 2, y: y + below - leap - cos(lean) * body / 2, width: wide, height: body,
                                    color: SIMD3(repeating: light), strength: 1, angle: lean, source: source))
         }
     }

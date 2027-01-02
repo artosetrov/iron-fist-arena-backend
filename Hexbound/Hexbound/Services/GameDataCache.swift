@@ -71,7 +71,7 @@ final class GameDataCache {
     private(set) var dungeonFinds: [String: [String?]] = [:]
 
     private(set) var dungeonList: [DungeonInfo] = []
-    private var dungeonListFetchedAt: Date?
+    private(set) var dungeonListFetchedAt: Date?
 
     private(set) var goldMineSlots: [GoldMineSlotResponse] = []
     var goldMineMaxSlots: Int = 3
@@ -260,6 +260,13 @@ final class GameDataCache {
     func cachedDungeonProgress() -> [String: Int]? {
         guard let fetchedAt = dungeonProgressFetchedAt,
               Date().timeIntervalSince(fetchedAt) < dungeonTTL else { return nil }
+        return dungeonProgress
+    }
+
+    /// What was last learned, however old; nil when nothing ever was. For
+    /// claims such as "you have never cleared one": an expired cache is not zero.
+    func lastKnownDungeonProgress() -> [String: Int]? {
+        guard dungeonProgressFetchedAt != nil || !dungeonProgress.isEmpty else { return nil }
         return dungeonProgress
     }
 
@@ -593,12 +600,12 @@ struct GameConfig {
     /// Keep in sync with the backend table. CRIT-02 (2026-04-10) taught us
     /// that any drift here ships visible lies to the player.
     static let fallbackDailyRewards: [DailyLoginRewardDef] = [
-        DailyLoginRewardDef(type: "gold",       amount: 150, itemId: nil,                    displayName: "150 Gold",     displayIcon: "icon-gold"),
-        DailyLoginRewardDef(type: "consumable", amount: 1,   itemId: "stamina_potion_small", displayName: "1 Stamina Potion",  displayIcon: "icon-stamina-small"),
-        DailyLoginRewardDef(type: "gold",       amount: 300, itemId: nil,                    displayName: "300 Gold",     displayIcon: "icon-gold"),
-        DailyLoginRewardDef(type: "consumable", amount: 2,   itemId: "stamina_potion_small", displayName: "2 Stamina Potions", displayIcon: "icon-stamina-small"),
-        DailyLoginRewardDef(type: "gold",       amount: 500, itemId: nil,                    displayName: "500 Gold",     displayIcon: "icon-gold"),
-        DailyLoginRewardDef(type: "consumable", amount: 1,   itemId: "stamina_potion_large", displayName: "1 Large Stamina Potion",  displayIcon: "icon-stamina-large"),
-        DailyLoginRewardDef(type: "gems",       amount: 25,  itemId: nil,                    displayName: "25 Gems",      displayIcon: "icon-gems"),
+        DailyLoginRewardDef(type: "gold",       amount: 150, itemId: nil,                    displayName: tr("150 Gold", "150 золота"),     displayIcon: "icon-gold"),
+        DailyLoginRewardDef(type: "consumable", amount: 1,   itemId: "stamina_potion_small", displayName: tr("1 Stamina Potion", "1 зелье выносливости"),  displayIcon: "icon-stamina-small"),
+        DailyLoginRewardDef(type: "gold",       amount: 300, itemId: nil,                    displayName: tr("300 Gold", "300 золота"),     displayIcon: "icon-gold"),
+        DailyLoginRewardDef(type: "consumable", amount: 2,   itemId: "stamina_potion_small", displayName: tr("2 Stamina Potions", "2 зелья выносливости"), displayIcon: "icon-stamina-small"),
+        DailyLoginRewardDef(type: "gold",       amount: 500, itemId: nil,                    displayName: tr("500 Gold", "500 золота"),     displayIcon: "icon-gold"),
+        DailyLoginRewardDef(type: "consumable", amount: 1,   itemId: "stamina_potion_large", displayName: tr("1 Large Stamina Potion", "1 большое зелье выносливости"),  displayIcon: "icon-stamina-large"),
+        DailyLoginRewardDef(type: "gems",       amount: 25,  itemId: nil,                    displayName: tr("25 Gems", "25 камней"),      displayIcon: "icon-gems"),
     ]
 }

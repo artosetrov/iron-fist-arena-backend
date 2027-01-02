@@ -100,7 +100,7 @@ struct ArenaRankMedallion: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             if let progress {
-                Text("· \(progress.ratingToNext) to \(nextShortLabel(progress))")
+                Text(tr("· \(progress.ratingToNext) to \(nextShortLabel(progress))", "· ещё \(progress.ratingToNext) до ранга \(nextShortLabel(progress))"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textPrimary)
                     .lineLimit(1)
@@ -135,9 +135,9 @@ struct ArenaRankMedallion: View {
     }
 
     private var accessibilityText: String {
-        var text = "Rating \(character.pvpRating), \(rank.label)"
+        var text = tr("Rating \(character.pvpRating), \(rank.label)", "Рейтинг \(character.pvpRating), \(rank.label)")
         if let progress {
-            text += ", \(progress.ratingToNext) to \(progress.next.label)"
+            text += tr(", \(progress.ratingToNext) to \(progress.next.label)", ", ещё \(progress.ratingToNext) до ранга \(progress.next.label)")
         }
         return text
     }

@@ -191,15 +191,15 @@ enum TalentSlotAction: String, Codable, Hashable, CaseIterable {
     /// Compact label for combat HUD.
     var shortLabel: String {
         switch self {
-        case .burstDamage:   return "Burst"
-        case .healSelf:      return "Heal"
-        case .shieldSelf:    return "Shield"
-        case .stunEnemy:     return "Stun"
-        case .execute:       return "Execute"
-        case .stealth:       return "Vanish"
-        case .aoeDamage:     return "Cataclysm"
-        case .cooldownReset: return "Rewind"
-        case .aoeStun:       return "Quake"
+        case .burstDamage:   return tr("Burst", "Взрыв")
+        case .healSelf:      return tr("Heal", "Лечение")
+        case .shieldSelf:    return tr("Shield", "Щит")
+        case .stunEnemy:     return tr("Stun", "Оглушение")
+        case .execute:       return tr("Execute", "Казнь")
+        case .stealth:       return tr("Vanish", "Исчезновение")
+        case .aoeDamage:     return tr("Cataclysm", "Катаклизм")
+        case .cooldownReset: return tr("Rewind", "Откат")
+        case .aoeStun:       return tr("Quake", "Землетрясение")
         }
     }
 

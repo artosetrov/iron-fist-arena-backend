@@ -11,7 +11,7 @@ class GuildHallViewModel {
 
     enum LoadState: Equatable {
         case idle, loading, loaded
-        case error(String = "Something went wrong")
+        case error(String = tr("Something went wrong", "Что-то пошло не так"))
     }
 
     var selectedTab: Tab = .allies
@@ -28,6 +28,8 @@ class GuildHallViewModel {
     var conversations: [Conversation] = []
     var scrollsLoadState: LoadState = .idle
     var activeThread: [DirectMessageItem] = []
+    /// The fights the two had, oldest first: they stand between the letters by their time.
+    var threadFights: [ThreadFight] = []
     var activeThreadCharacterId: String?
     var activeThreadCharacterName: String?
     var activeThreadCharacterAvatar: String?
@@ -86,11 +88,18 @@ class GuildHallViewModel {
                 guard self.isPollingActive, let targetId = self.activeThreadCharacterId else { break }
 
                 do {
-                    let messages = try await self.messageService.getThread(
+                    let page = try await self.messageService.getThread(
                         characterId: self.characterId,
                         withCharacterId: targetId
                     )
+                    let messages = page.messages
                     consecutiveFailures = 0
+                    // Somebody else's thread was opened while this answer was on its way.
+                    guard self.activeThreadCharacterId == targetId else { continue }
+                    // A fight the two had meanwhile (a duel called from this very thread).
+                    if let fights = page.fights, fights != self.threadFights {
+                        self.threadFights = fights
+                    }
 
                     // Snapshot pending temp IDs to avoid race with sendMessage()
                     let currentPendingIds = self.pendingTempIds
@@ -112,7 +121,7 @@ class GuildHallViewModel {
                     print("[GuildHallVM] poll failure #\(consecutiveFailures): \(error)")
                     #endif
                     if consecutiveFailures >= 3 {
-                        self.sendMessageError = "Lost connection to chat"
+                        self.sendMessageError = tr("Lost connection to chat", "Связь с чатом пропала")
                         break
                     }
                 }
@@ -154,15 +163,15 @@ class GuildHallViewModel {
             case .serverError(_, let msg):
                 loadState = .error(msg)
             case .networkError:
-                loadState = .error("No connection")
+                loadState = .error(tr("No connection", "Нет связи"))
             default:
-                loadState = .error("Failed to load allies")
+                loadState = .error(tr("Failed to load allies", "Союзники не загрузились"))
             }
             #if DEBUG
             print("[GuildHallVM] loadFriends error: \(apiError)")
             #endif
         } catch {
-            loadState = .error("Failed to load allies")
+            loadState = .error(tr("Failed to load allies", "Союзники не загрузились"))
             #if DEBUG
             print("[GuildHallVM] loadFriends unexpected: \(error)")
             #endif
@@ -217,7 +226,7 @@ class GuildHallViewModel {
                 self.incomingRequests = savedRequests
                 self.friends = savedFriends
                 self.friendCount = savedCount
-                self.actionError = "Failed to accept request"
+                self.actionError = tr("Failed to accept request", "Запрос принять не удалось")
             } else {
                 // Silently refresh to get accurate data
                 await self.loadFriends()
@@ -239,7 +248,7 @@ class GuildHallViewModel {
             )
             if !success {
                 self.incomingRequests = savedRequests
-                self.actionError = "Failed to decline request"
+                self.actionError = tr("Failed to decline request", "Запрос отклонить не удалось")
             }
         }
         return .success
@@ -256,7 +265,7 @@ class GuildHallViewModel {
             let success = await self.socialService.removeFriend(characterId: self.characterId, friendId: request.id)
             if !success {
                 self.outgoingRequests = saved
-                self.actionError = "Failed to take the request back"
+                self.actionError = tr("Failed to take the request back", "Запрос забрать не удалось")
             }
         }
     }
@@ -277,7 +286,7 @@ class GuildHallViewModel {
             if !success {
                 self.friends = savedFriends
                 self.friendCount = savedCount
-                self.actionError = "Failed to remove ally"
+                self.actionError = tr("Failed to remove ally", "Союзника убрать не удалось")
             }
         }
         return .success
@@ -302,7 +311,7 @@ class GuildHallViewModel {
                 self.friends = savedFriends
                 self.incomingRequests = savedRequests
                 self.friendCount = savedCount
-                self.actionError = "Failed to block user"
+                self.actionError = tr("Failed to block user", "Заблокировать не удалось")
             }
         }
         return .success
@@ -343,7 +352,7 @@ class GuildHallViewModel {
             scrollsLoadState = .loaded
         } catch {
             if conversations.isEmpty {
-                scrollsLoadState = .error("Failed to load scrolls")
+                scrollsLoadState = .error(tr("Failed to load scrolls", "Свитки не загрузились"))
             }
         }
     }
@@ -357,6 +366,7 @@ class GuildHallViewModel {
         threadLoadState = .loaded
         composedMessage = ""
         activeThread = []
+        threadFights = []
         relationshipStats = nil
         isLoadingThreadMessages = true
         do {
@@ -370,9 +380,10 @@ class GuildHallViewModel {
                 targetId: targetId
             )
 
-            let messages = try await messagesTask
+            let page = try await messagesTask
             withAnimation(MotionConstants.snappy) {
-                activeThread = messages
+                activeThread = page.messages
+                threadFights = page.fights ?? []
             }
             isLoadingThreadMessages = false
 
@@ -390,7 +401,7 @@ class GuildHallViewModel {
         } catch {
             isLoadingThreadMessages = false
             if activeThread.isEmpty {
-                threadLoadState = .error("Failed to load messages")
+                threadLoadState = .error(tr("Failed to load messages", "Письма не загрузились"))
             }
         }
     }
@@ -454,7 +465,7 @@ class GuildHallViewModel {
             withAnimation(MotionConstants.snappy) {
                 activeThread.removeAll(where: { $0.id == tempId })
             }
-            sendMessageError = Self.refusal(error) ?? "Failed to send message"
+            sendMessageError = Self.refusal(error) ?? tr("Failed to send message", "Сообщение не отправилось")
         }
         isSendingMessage = pendingTempIds.isEmpty ? false : true
     }
@@ -509,7 +520,7 @@ class GuildHallViewModel {
             withAnimation(MotionConstants.snappy) {
                 activeThread.removeAll(where: { $0.id == tempId })
             }
-            sendMessageError = Self.refusal(error) ?? "Failed to send message"
+            sendMessageError = Self.refusal(error) ?? tr("Failed to send message", "Сообщение не отправилось")
         }
         isSendingMessage = pendingTempIds.isEmpty ? false : true
     }
@@ -521,6 +532,7 @@ class GuildHallViewModel {
         activeThreadCharacterAvatar = nil
         activeThreadCharacterClass = nil
         activeThread = []
+        threadFights = []
         threadLoadState = .idle
         pendingTempIds.removeAll()
         isSendingMessage = false
@@ -540,7 +552,7 @@ class GuildHallViewModel {
             completedChallenges = response.completed
             duelsLoadState = .loaded
         } catch {
-            duelsLoadState = .error("Failed to load duels")
+            duelsLoadState = .error(tr("Failed to load duels", "Дуэли не загрузились"))
         }
     }
 
@@ -551,14 +563,14 @@ class GuildHallViewModel {
         // Client-side expiry check — don't waste API call on expired challenges
         if challenge.isExpired {
             incomingChallenges.removeAll { $0.id == challenge.id }
-            return "This challenge has expired"
+            return tr("This challenge has expired", "Этот вызов истёк")
         }
         // Client-side stamina pre-check — mirrors ArenaViewModel; server is
         // still authoritative, but this avoids the spinner → error round-trip.
         let staminaCost = AppConstants.pvpStaminaCost
         if (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
             // Toast with a Refill action instead of a dead-end error string.
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
+            CharacterService.showOutOfStamina(appState: appState)
             return nil
         }
         // Dice duel (2026-12-20): an accepted challenge is fought on the dice
@@ -708,7 +720,7 @@ class GuildHallViewModel {
         } catch {
             popCombatIfStillShowing()
             HapticManager.error()
-            return "Failed to start duel"
+            return tr("Failed to start duel", "Дуэль не началась")
         }
     }
 
@@ -726,7 +738,7 @@ class GuildHallViewModel {
                 )
             } catch {
                 self.incomingChallenges = savedChallenges
-                self.actionError = "Failed to decline challenge"
+                self.actionError = tr("Failed to decline challenge", "Вызов отклонить не удалось")
             }
         }
         return .success
@@ -749,7 +761,7 @@ class GuildHallViewModel {
                 )
             } catch {
                 self.outgoingChallenges = savedChallenges
-                self.actionError = "Failed to cancel challenge"
+                self.actionError = tr("Failed to cancel challenge", "Вызов отменить не удалось")
             }
         }
         return .success
@@ -757,7 +769,9 @@ class GuildHallViewModel {
 
     private var sendingChallengeTargetId: String?
 
-    func sendChallenge(targetId: String, message: String? = nil) -> ActionResult {
+    /// `rival`: who is called, for the wait at the curtain when they are in the
+    /// game right now (a live duel); without it the challenge is only sent.
+    func sendChallenge(targetId: String, message: String? = nil, rival: DuelRivalHint? = nil) -> ActionResult {
         guard sendingChallengeTargetId == nil else { return .success } // prevent double-tap
         sendingChallengeTargetId = targetId
         HapticManager.light()
@@ -766,16 +780,30 @@ class GuildHallViewModel {
             guard let self else { return }
             defer { self.sendingChallengeTargetId = nil }
             do {
-                _ = try await self.challengeService.sendChallenge(
+                let sent = try await self.challengeService.sendChallenge(
                     characterId: self.characterId,
                     targetId: targetId,
                     message: message
                 )
+                self.waitIfOnline(sent, rivalId: targetId, rival: rival)
             } catch {
-                self.actionError = "Failed to send challenge"
+                self.actionError = tr("Failed to send challenge", "Вызов не отправился")
             }
         }
         return .success
+    }
+
+    /// The one called is in the game right now: wait for the answer at the
+    /// curtain. Taken up, the duel is fought live (`LiveDuelCenter`).
+    private func waitIfOnline(_ sent: SentChallengeInfo, rivalId: String, rival: DuelRivalHint?) {
+        guard sent.defenderOnline == true, let rival else { return }
+        LiveDuelCenter.waitForAnswer(
+            appState: appState,
+            isDiceOn: cache?.interactiveCombatEnabled ?? true,
+            challengeId: sent.id,
+            rivalId: rivalId,
+            rival: rival
+        )
     }
 
     /// Count of pending outgoing challenges (for daily limit display)
@@ -833,7 +861,7 @@ class GuildHallViewModel {
             let opponent = match.opponent
             guard match.hasLivingOpponent, opponent.id != selfId, seen.insert(opponent.id).inserted else { return nil }
             let ago = match.timeAgo
-            let outcome = match.won ? "you won" : "beat you"
+            let outcome = match.won ? tr("you won", "победа твоя") : tr("beat you", "победил тебя")
             return MetWarrior(
                 id: opponent.id,
                 name: opponent.name,
@@ -859,7 +887,7 @@ class GuildHallViewModel {
                 self.allyRequestSentIds.remove(warrior.id)
                 self.actionError = error
             } else {
-                self.appState.showToast("Ally Request Sent", subtitle: warrior.name, type: .info)
+                self.appState.showToast(tr("Ally Request Sent", "Запрос в союзники отправлен"), subtitle: warrior.name, type: .info)
                 // Moves the warrior into the "sent" list above the suggestions,
                 // which filters them out — so the SENT mark can go. Keeping it
                 // would bring them back disabled after a decline.
@@ -896,7 +924,7 @@ class GuildHallViewModel {
         // Same pre-check as acceptChallenge: a Refill toast, not an error.
         let staminaCost = AppConstants.pvpStaminaCost
         if (appState.currentCharacter?.currentStamina ?? 0) < staminaCost {
-            CharacterService.showOutOfStamina(appState: appState, refillGemCost: nil)
+            CharacterService.showOutOfStamina(appState: appState)
             return
         }
         challengeSentIds.insert(warrior.id)
@@ -905,7 +933,7 @@ class GuildHallViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.challengeService.sendChallenge(
+                let sent = try await self.challengeService.sendChallenge(
                     characterId: self.characterId,
                     targetId: warrior.id,
                     message: nil
@@ -913,9 +941,12 @@ class GuildHallViewModel {
                 if let stamina = self.appState.currentCharacter?.currentStamina {
                     self.appState.currentCharacter?.currentStamina = max(0, stamina - staminaCost)
                 }
+                self.waitIfOnline(sent, rivalId: warrior.id, rival: DuelRivalHint(
+                    name: warrior.name, level: max(1, warrior.level),
+                    characterClass: warrior.characterClass, avatar: warrior.avatar))
                 self.appState.showToast(
-                    "Challenge Sent",
-                    subtitle: "\(warrior.name) has 24h to respond",
+                    tr("Challenge Sent", "Вызов отправлен"),
+                    subtitle: tr("\(warrior.name) has 24h to respond", "У \(warrior.name) есть 24 ч на ответ"),
                     type: .info
                 )
                 // The tab turns into the SENT CHALLENGES list; drop the SENT
@@ -929,7 +960,7 @@ class GuildHallViewModel {
                 case .serverError(_, let message)?, .clientError(_, let message, _)?, .rateLimited(let message)?:
                     self.actionError = message
                 default:
-                    self.actionError = "Failed to send challenge"
+                    self.actionError = tr("Failed to send challenge", "Вызов не отправился")
                 }
             }
         }

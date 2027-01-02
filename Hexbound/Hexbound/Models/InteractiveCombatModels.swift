@@ -56,6 +56,11 @@ struct InteractiveMatchStartRequest: Encodable, Sendable {
     /// Today's free rematch: the match just lost by a hair to this same rival.
     /// The server refuses it rather than charge for it.
     var rematchOf: String? = nil
+    /// A challenge or a friend's duel: keep a chair for the rival if he is in the
+    /// game right now (`LiveStatus` in the answer says whether one is kept).
+    var live: Bool? = nil
+    /// This app has the hall of a live duel and can say Ready there (`LiveDuelHall`).
+    var hall: Bool? = nil
 }
 
 /// Who a duel is against, for the duel header before `/match/start` answers
@@ -82,6 +87,12 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
     let diceNest: String?
     /// A hero of the arena with no player behind him; nil from old servers.
     let isBot: Bool?
+    /// Whether that player is in the game now; nil for bots and old servers.
+    let isOnline: Bool?
+    /// What he is seen fighting with; nil for monsters, bots without a hero, old servers.
+    let worn: FighterWorn?
+    /// `male` / `female`; nil for monsters and old servers.
+    let gender: String?
     let maxHp: Int
     let currentHp: Int
 
@@ -89,9 +100,43 @@ struct InteractiveCharacterSnapshot: Decodable, Sendable {
         case id
         case characterName
         case characterClass = "class"
-        case origin, level, avatar, frame, heroHall, diceNest, isBot
+        case origin, level, avatar, frame, heroHall, diceNest, isBot, isOnline, worn, gender
         case maxHp
         case currentHp
+    }
+}
+
+/// The weapon a fighter strikes with and the piece over each zone (`worn-look.ts`);
+/// a nil piece = nothing worn there.
+struct FighterWorn: Decodable, Equatable, Sendable {
+    struct Piece: Decodable, Equatable, Sendable {
+        let name: String
+        let rarity: ItemRarity?
+        let imageKey: String?
+        let imageUrl: String?
+    }
+
+    var weapon: Piece?
+    var head: Piece?
+    var chest: Piece?
+    var legs: Piece?
+
+    func piece(over zone: DiceZone) -> Piece? {
+        switch zone {
+        case .head: return head
+        case .chest: return chest
+        case .legs: return legs
+        }
+    }
+
+    /// The art is on the phone, cut and unpacked, before the first blow asks for it.
+    @MainActor func prefetch() {
+        for piece in [weapon, head, chest, legs].compactMap({ $0 }) {
+            Task {
+                guard await AssetManager.shared.fetchIfNeeded(key: piece.imageKey, url: piece.imageUrl) != nil else { return }
+                await ItemImageView.unpack(piece.imageKey)
+            }
+        }
     }
 }
 
@@ -355,15 +400,15 @@ enum InteractiveStrikeOutcome: String, Sendable {
 
     var label: String {
         switch self {
-        case .miss: return "MISS"
-        case .dodge: return "DODGE"
-        case .glancing: return "GLANCING"
-        case .hit: return "HIT"
-        case .antiRead: return "ANTI-READ"
-        case .crit: return "CRIT"
-        case .execute: return "EXECUTE"
-        case .blocked: return "BLOCKED"
-        case .fatigue: return "FATIGUE"
+        case .miss: return tr("MISS", "ПРОМАХ")
+        case .dodge: return tr("DODGE", "УКЛОН")
+        case .glancing: return tr("GLANCING", "ВСКОЛЬЗЬ")
+        case .hit: return tr("HIT", "УДАР")
+        case .antiRead: return tr("ANTI-READ", "КОНТРА")
+        case .crit: return tr("CRIT", "КРИТ")
+        case .execute: return tr("EXECUTE", "ДОБИВАНИЕ")
+        case .blocked: return tr("BLOCKED", "БЛОК")
+        case .fatigue: return tr("FATIGUE", "УСТАЛОСТЬ")
         }
     }
 

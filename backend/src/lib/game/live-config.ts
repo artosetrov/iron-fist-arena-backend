@@ -11,7 +11,7 @@ import {
   COMBAT, ELO, PRESTIGE, BATTLE_PASS, SKILLS, PASSIVES,
   GEM_COSTS, GUEST_BIND, INVENTORY, EXTRA_PVP, DROP_CHANCES, RARITY_DISTRIBUTION,
   UPGRADE_CHANCES, WIN_STREAK_BONUSES, DAILY_LOGIN_REWARDS, PVP_RANKS,
-  STAMINA_REFILL_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
+  STAMINA_REFILL_DR, STAMINA_POTION_DR, TRAINING_XP_DR, MATCHMAKING, ZONE_MATRIX, DICE, DUNGEON_LAPS,
   type DailyLoginRewardDef,
   LEVEL_GAP,
   COURAGE,
@@ -383,6 +383,7 @@ export async function getPassivesConfig() {
 export async function getGemCostsConfig() {
   const configs = await getGameConfigs({
     'gem_costs.stamina_refill': GEM_COSTS.STAMINA_REFILL,
+    'gem_costs.stamina_refill_first_ever': GEM_COSTS.STAMINA_REFILL_FIRST_EVER,
     'gem_costs.extra_pvp_combat': GEM_COSTS.EXTRA_PVP_COMBAT,
     'gem_costs.battle_pass_premium': GEM_COSTS.BATTLE_PASS_PREMIUM,
     'gem_costs.gold_mine_buy_slot': GEM_COSTS.GOLD_MINE_BUY_SLOT,
@@ -390,6 +391,7 @@ export async function getGemCostsConfig() {
   })
   return {
     STAMINA_REFILL: configs['gem_costs.stamina_refill'] as number,
+    STAMINA_REFILL_FIRST_EVER: configs['gem_costs.stamina_refill_first_ever'] as number,
     EXTRA_PVP_COMBAT: configs['gem_costs.extra_pvp_combat'] as number,
     BATTLE_PASS_PREMIUM: configs['gem_costs.battle_pass_premium'] as number,
     GOLD_MINE_BUY_SLOT: configs['gem_costs.gold_mine_buy_slot'] as number,
@@ -530,6 +532,15 @@ export async function getStaminaRefillDRConfig() {
     DAILY_CAP: Math.max(0, Number(configs['stamina_refill_dr.daily_cap']) || STAMINA_REFILL_DR.DAILY_CAP),
     COST_MULTIPLIERS: mults.length > 0 ? mults : [...STAMINA_REFILL_DR.COST_MULTIPLIERS],
   }
+}
+
+// --- Stamina potions a hero may drink a day (admin: stamina_potion_dr.*) ---
+export async function getStaminaPotionDRConfig() {
+  const configs = await getGameConfigs({
+    'stamina_potion_dr.daily_cap': STAMINA_POTION_DR.DAILY_CAP,
+  })
+  const cap = Number(configs['stamina_potion_dr.daily_cap'])
+  return { DAILY_CAP: Number.isFinite(cap) && cap >= 0 ? Math.floor(cap) : STAMINA_POTION_DR.DAILY_CAP }
 }
 
 // --- Training XP diminishing returns (admin: training_xp_dr.*) ---

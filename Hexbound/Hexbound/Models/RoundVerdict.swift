@@ -19,10 +19,10 @@ enum RoundVerdict: String, Sendable, Equatable, CaseIterable {
 
     var bannerText: String {
         switch self {
-        case .outplayed: return "OUTPLAYED"
-        case .struck:    return "STRUCK THROUGH"
-        case .held:      return "HELD THE LINE"
-        case .outread:   return "OUTREAD"
+        case .outplayed: return tr("OUTPLAYED", "ПЕРЕИГРАЛ")
+        case .struck:    return tr("STRUCK THROUGH", "ОБМЕН УДАРАМИ")
+        case .held:      return tr("HELD THE LINE", "УСТОЯЛИ")
+        case .outread:   return tr("OUTREAD", "ТЕБЯ ПРОЧЛИ")
         }
     }
 
@@ -32,10 +32,10 @@ enum RoundVerdict: String, Sendable, Equatable, CaseIterable {
     /// iPhone SE width.
     var subtitle: String {
         switch self {
-        case .outplayed: return "You hit, enemy missed"
-        case .struck:    return "Both landed hits"
-        case .held:      return "Both blocked"
-        case .outread:   return "Enemy read you"
+        case .outplayed: return tr("You hit, enemy missed", "Ты попал, враг промазал")
+        case .struck:    return tr("Both landed hits", "Оба попали")
+        case .held:      return tr("Both blocked", "Оба закрылись")
+        case .outread:   return tr("Enemy read you", "Враг тебя прочитал")
         }
     }
 

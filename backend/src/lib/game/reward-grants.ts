@@ -1,6 +1,7 @@
 import { ConsumableType, type Prisma } from '@prisma/client'
 import { applyLevelUp, type LevelUpResult } from './progression'
 import { walletNote, type WalletReason } from '@/lib/wallet-ledger'
+import { openBag, type BagSpot } from './bag'
 
 export interface RewardGrantEntry {
   readonly type: 'gold' | 'gems' | 'xp' | 'item' | 'consumable'
@@ -104,16 +105,26 @@ export async function grantRewardEntries(
 
   const lockedCharacter = await tx.character.findUnique({
     where: { id: characterId },
-    select: { inventorySlots: true },
+    select: { inventorySlots: true, bagGrid: true, bagRows: true },
   })
   if (!lockedCharacter) throw new Error('CHARACTER_NOT_FOUND')
 
+  // Room for every item, or none is given. Off the grid a slot each; on the
+  // grid the cells each one takes, and nothing while gear lies at his feet.
+  const itemSpots: BagSpot[] = []
   if (pendingItemIds.length > 0) {
-    const inventoryCount = await tx.equipmentInventory.count({
-      where: { characterId },
-    })
-    if (inventoryCount + pendingItemIds.length > lockedCharacter.inventorySlots) {
-      throw new Error('INVENTORY_FULL')
+    const bag = await openBag(tx, characterId, lockedCharacter)
+    const kinds = bag.grid
+      ? new Map((await tx.item.findMany({
+          where: { id: { in: pendingItemIds } },
+          select: { id: true, itemType: true, catalogId: true },
+        })).map((item) => [item.id, item]))
+      : null
+    for (const itemId of pendingItemIds) {
+      const kind = kinds?.get(itemId)
+      const spot = bag.cluttered ? null : bag.room(kind?.itemType ?? '', kind?.catalogId ?? '')
+      if (!spot) throw new Error('INVENTORY_FULL')
+      itemSpots.push(spot)
     }
   }
 
@@ -155,7 +166,7 @@ export async function grantRewardEntries(
     })
   }
 
-  for (const itemId of pendingItemIds) {
+  for (const [index, itemId] of pendingItemIds.entries()) {
     await tx.equipmentInventory.create({
       data: {
         characterId,
@@ -164,6 +175,7 @@ export async function grantRewardEntries(
         durability: 100,
         maxDurability: 100,
         isEquipped: false,
+        ...itemSpots[index],
       },
     })
   }

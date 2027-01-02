@@ -35,6 +35,7 @@ struct CharacterProfileView: View {
         ZStack {
             if selectedTab == 0, let profile {
                 HeroStage(character: profile, scroll: stageScroll)
+                    .greyWhenAway(profile.id == appState.currentCharacter?.id ? nil : profile.eye)
             } else {
                 // The same armory as behind your own hero: dark, so everything on it reads.
                 ScreenBackdrop(image: "bg-armory")
@@ -48,9 +49,9 @@ struct CharacterProfileView: View {
                     Spacer()
                     EmptyStateScene(
                         art: "empty-scrolls",
-                        title: "No word of this hero",
-                        message: "The raven came back empty. Check your connection and try again.",
-                        actionLabel: "Try Again",
+                        title: tr("No word of this hero", "Об этом герое нет вестей"),
+                        message: tr("The raven came back empty. Check your connection and try again.", "Ворон вернулся пустым. Проверь связь и попробуй ещё раз."),
+                        actionLabel: tr("Try Again", "Ещё раз"),
                         action: { Task { await loadProfile() } }
                     )
                     Spacer()
@@ -86,13 +87,13 @@ struct CharacterProfileView: View {
             context: .profile
         )
         .forgedDialog(
-            "Part ways?",
+            tr("Part ways?", "Разойтись?"),
             isPresented: $isConfirmingRemoval,
             medal: .flag,
-            message: "\(characterName) will no longer be your ally.",
+            message: tr("\(characterName) will no longer be your ally.", "\(characterName) больше не будет твоим союзником."),
             actions: [
-                ForgedDialogAction(title: "Remove Ally", role: .destructive) { removeFriend() },
-                .cancel("Keep"),
+                ForgedDialogAction(title: tr("Remove Ally", "Убрать союзника"), role: .destructive) { removeFriend() },
+                .cancel(tr("Keep", "Оставить")),
             ]
         )
         .navigationBarBackButtonHidden(true)
@@ -117,11 +118,11 @@ struct CharacterProfileView: View {
     private var friendshipTag: (text: String, icon: String?, ink: Color)? {
         switch friendshipState {
         case .none: nil
-        case .requestSent: ("Request sent", "icon-stamina-timer", DarkFantasyTheme.ladderYouFill)
-        case .requestReceived: ("Wants to be allies", "icon-guild", DarkFantasyTheme.ladderYouFill)
-        case .friends: ("Ally", "icon-guild", DarkFantasyTheme.success)
-        case .blocked, .blockedBy: ("Blocked", "icon-padlock", DarkFantasyTheme.danger)
-        case .maxReached: ("Ally list full", "icon-guild", DarkFantasyTheme.ladderSub)
+        case .requestSent: (tr("Request sent", "Запрос отправлен"), "icon-stamina-timer", DarkFantasyTheme.ladderYouFill)
+        case .requestReceived: (tr("Wants to be allies", "Хочет в союзники"), "icon-guild", DarkFantasyTheme.ladderYouFill)
+        case .friends: (tr("Ally", "Союзник"), "icon-guild", DarkFantasyTheme.success)
+        case .blocked, .blockedBy: (tr("Blocked", "Блок"), "icon-padlock", DarkFantasyTheme.danger)
+        case .maxReached: (tr("Ally list full", "Список союзников полон"), "icon-guild", DarkFantasyTheme.ladderSub)
         }
     }
 
@@ -129,7 +130,7 @@ struct CharacterProfileView: View {
 
     private func profilePage(_ profile: OpponentProfile) -> some View {
         VStack(spacing: 0) {
-            TabSwitcher(tabs: ["HERO", "STATUS"], selectedIndex: $selectedTab)
+            TabSwitcher(tabs: [tr("HERO", "ГЕРОЙ"), tr("STATUS", "СТАТУС")], selectedIndex: $selectedTab)
                 .padding(.horizontal, LayoutConstants.screenPadding)
                 .padding(.vertical, LayoutConstants.tabSwitcherPaddingV)
 
@@ -171,21 +172,21 @@ struct CharacterProfileView: View {
 
         CharacterPortraitRankInfo(rank: profile.pvpRank, rating: profile.pvpRating)
 
-        if profile.isBot == true {
-            BotEyeNote(size: 44)
+        if let eye = profile.eye, profile.id != appState.currentCharacter?.id {
+            RivalEyeNote(eye: eye, size: 44)
                 .padding(.horizontal, LayoutConstants.screenPadding)
         }
 
         // What he wears, by name: what a player buys has to be seen.
-        let hall = ForgedTag(text: "Hall: \(Self.title(profile.heroHallKey))", ink: DarkFantasyTheme.ladderName, height: 28)
-        let frame = ForgedTag(text: "Frame: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))", ink: DarkFantasyTheme.ladderName, height: 28)
+        let hall = ForgedTag(text: tr("Hall: \(Self.title(profile.heroHallKey))", "Зал: \(Self.title(profile.heroHallKey))"), ink: DarkFantasyTheme.ladderName, height: 28)
+        let frame = ForgedTag(text: tr("Frame: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))", "Рамка: \(Self.title(PortraitFrameArt.worn(profile.portraitFrameKey).key))"), ink: DarkFantasyTheme.ladderName, height: 28)
         VStack(spacing: LayoutConstants.spaceXS) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: LayoutConstants.spaceSM) { hall; frame }
                 VStack(spacing: LayoutConstants.spaceXS) { hall; frame }
             }
             if let nest = profile.diceNestName {
-                ForgedTag(text: "Dice nest: \(nest)", ink: DarkFantasyTheme.ladderName, height: 28)
+                ForgedTag(text: tr("Dice nest: \(nest)", "Гнездо: \(nest)"), ink: DarkFantasyTheme.ladderName, height: 28)
             }
         }
         .padding(.horizontal, LayoutConstants.screenPadding)
@@ -196,7 +197,7 @@ struct CharacterProfileView: View {
             Button {
                 showReportDialog = true
             } label: {
-                Text("Report player")
+                Text(tr("Report player", "Пожаловаться"))
                     .font(DarkFantasyTheme.body)
                     .foregroundStyle(DarkFantasyTheme.textTertiaryAA)
                     .frame(maxWidth: .infinity, minHeight: LayoutConstants.touchMin)
@@ -237,7 +238,7 @@ struct CharacterProfileView: View {
             Button(action: navigateToMessage) {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     dockIcon("hud-inbox")
-                    Text("Message")
+                    Text(tr("Message", "Написать"))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -246,7 +247,7 @@ struct CharacterProfileView: View {
             Button(action: sendChallenge) {
                 HStack(spacing: LayoutConstants.spaceXS) {
                     dockIcon("icon-fights")
-                    Text(challengeSent ? "Sent" : "Challenge")
+                    Text(challengeSent ? tr("Sent", "Отправлено") : tr("Challenge", "Вызвать"))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -277,12 +278,12 @@ struct CharacterProfileView: View {
     /// One square plate for the ally business; the header's tag says where you stand.
     private var allyButton: some View {
         let ally: (icon: String, plus: Bool, label: String, action: (() -> Void)?) = switch friendshipState {
-        case .none: ("icon-guild", true, "Add ally", { sendFriendRequest() })
-        case .requestReceived: ("icon-guild", true, "Accept ally request", { acceptFriendRequest() })
-        case .friends: ("icon-guild", false, "Remove ally", { isConfirmingRemoval = true })
-        case .requestSent: ("icon-stamina-timer", false, "Ally request sent", nil)
-        case .blocked, .blockedBy: ("icon-padlock", false, "Blocked", nil)
-        case .maxReached: ("icon-guild", false, "Ally list full", nil)
+        case .none: ("icon-guild", true, tr("Add ally", "В союзники"), { sendFriendRequest() })
+        case .requestReceived: ("icon-guild", true, tr("Accept ally request", "Принять в союзники"), { acceptFriendRequest() })
+        case .friends: ("icon-guild", false, tr("Remove ally", "Убрать союзника"), { isConfirmingRemoval = true })
+        case .requestSent: ("icon-stamina-timer", false, tr("Ally request sent", "Запрос в союзники отправлен"), nil)
+        case .blocked, .blockedBy: ("icon-padlock", false, tr("Blocked", "Блок"), nil)
+        case .maxReached: ("icon-guild", false, tr("Ally list full", "Список союзников полон"), nil)
         }
         return Button {
             ally.action?()
@@ -341,7 +342,7 @@ struct CharacterProfileView: View {
         }
         SFXManager.shared.play(.uiConfirm)
         HapticManager.success()
-        appState.showToast("Request Sent", subtitle: "\(characterName) will be notified", type: .info)
+        appState.showToast(tr("Request Sent", "Запрос отправлен"), subtitle: tr("\(characterName) will be notified", "\(characterName) получит весть"), type: .info)
 
         // Fire API in background
         let targetId = characterId
@@ -357,21 +358,21 @@ struct CharacterProfileView: View {
                 let reason: String
                 switch errorMsg {
                 case "Already friends or request pending":
-                    reason = "Request already sent"
+                    reason = tr("Request already sent", "Запрос уже отправлен")
                     self.friendshipState = .requestSent
                 case "Friend list full":
-                    reason = "Ally list full (max 50)"
+                    reason = tr("Ally list full (max 50)", "Список союзников полон (макс. 50)")
                     self.friendshipState = .maxReached
                 case "Cannot send request":
-                    reason = "This player is unavailable"
+                    reason = tr("This player is unavailable", "Этот игрок недоступен")
                 case "Too many requests today":
-                    reason = "Request limit reached today (20/day)"
+                    reason = tr("Request limit reached today (20/day)", "Лимит запросов на сегодня (20 в день)")
                 case "Cooldown active":
-                    reason = "Wait 24h before resending"
+                    reason = tr("Wait 24h before resending", "Подожди 24 ч, прежде чем слать снова")
                 default:
                     reason = errorMsg
                 }
-                self.appState.showToast("Failed to send request", subtitle: reason, type: .error)
+                self.appState.showToast(tr("Failed to send request", "Запрос не отправился"), subtitle: reason, type: .error)
             }
         }
     }
@@ -392,7 +393,7 @@ struct CharacterProfileView: View {
             )
             if !success {
                 withAnimation { self.friendshipState = .requestReceived }
-                self.appState.showToast("Failed to accept request", type: .error)
+                self.appState.showToast(tr("Failed to accept request", "Запрос принять не удалось"), type: .error)
             }
         }
     }
@@ -410,7 +411,7 @@ struct CharacterProfileView: View {
             let success = await SocialService.shared.removeFriend(characterId: charId, friendId: targetId)
             if !success {
                 withAnimation { self.friendshipState = .friends }
-                self.appState.showToast("Failed to remove ally", type: .error)
+                self.appState.showToast(tr("Failed to remove ally", "Союзника убрать не удалось"), type: .error)
             }
         }
     }
@@ -423,24 +424,38 @@ struct CharacterProfileView: View {
         challengeSent = true
         SFXManager.shared.play(.uiConfirm)
         HapticManager.light()
-        appState.showToast("Challenge Sent", subtitle: "\(characterName) — 24h to respond", type: .info)
+        appState.showToast(tr("Challenge Sent", "Вызов отправлен"), subtitle: tr("\(characterName) — 24h to respond", "\(characterName) — 24 ч на ответ"), type: .info)
 
         // Fire API in background
         let targetId = characterId
         Task {
             do {
-                _ = try await ChallengeService.shared.sendChallenge(
+                let sent = try await ChallengeService.shared.sendChallenge(
                     characterId: charId,
                     targetId: targetId,
                     message: nil
                 )
+                // In the game right now: the call rings on their screen. Wait for
+                // the answer at the curtain; taken up, the duel is fought live.
+                if sent.defenderOnline == true {
+                    LiveDuelCenter.waitForAnswer(
+                        appState: appState,
+                        isDiceOn: cache.interactiveCombatEnabled,
+                        challengeId: sent.id,
+                        rivalId: targetId,
+                        rival: DuelRivalHint(name: profile?.characterName ?? characterName,
+                                             level: profile?.level ?? 1,
+                                             characterClass: profile?.characterClass ?? .warrior,
+                                             avatar: profile?.avatar)
+                    )
+                }
             } catch {
                 self.challengeSent = false
                 self.appState.showToast(
-                    "Failed to send challenge",
-                    subtitle: "Try again later",
+                    tr("Failed to send challenge", "Вызов не отправился"),
+                    subtitle: tr("Try again later", "Попробуй позже"),
                     type: .error,
-                    actionLabel: "Retry",
+                    actionLabel: tr("Retry", "Ещё раз"),
                     action: { self.sendChallenge() }
                 )
             }

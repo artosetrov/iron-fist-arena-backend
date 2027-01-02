@@ -4,18 +4,21 @@ import SwiftUI
 /// pages behind them.
 enum SettingsPage: Hashable {
     case tab(SettingsTab)
-    case language, friends, help, developer
+    case language, friends, help, support, developer
 
     /// The orb that stays lit over it.
     var root: SettingsTab {
         switch self {
         case .tab(let tab): tab
         case .language: .game
-        case .friends, .help, .developer: .profile
+        case .friends, .help, .support, .developer: .profile
         }
     }
 
     var isInner: Bool { self != .tab(root) }
+
+    /// Where the way back leads.
+    var parent: SettingsPage { self == .support ? .help : .tab(root) }
 
     func title(_ language: GameLanguage) -> String {
         switch self {
@@ -23,6 +26,7 @@ enum SettingsPage: Hashable {
         case .language: language("Language", "Язык")
         case .friends: language("Invite friends", "Позвать друзей")
         case .help: language("Help and rules", "Помощь и правила")
+        case .support: language("Write to support", "Написать в поддержку")
         case .developer: language("Developer", "Разработчик")
         }
     }
@@ -166,8 +170,11 @@ struct SettingsGamePage: View {
     @Bindable var vm: SettingsViewModel
     let open: (SettingsPage) -> Void
 
+    @Environment(AppState.self) private var appState
     @Environment(PushNotificationService.self) private var push
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
+
+    @Bindable private var settings = SettingsManager.shared
 
     private var isBlocked: Bool { push.permissionStatus == .denied }
 
@@ -177,6 +184,15 @@ struct SettingsGamePage: View {
                             note: language.name) { open(.language) }
             SettingsLeverRow(icon: "settings-icon-shake", title: language("Vibration", "Вибрация"),
                              note: language("Hits, buttons, dice", "Удары и кости"), isOn: $vm.vibrates)
+            SettingsLeverRow(icon: "icon-map", title: language("Quest marks", "Метки заданий"),
+                             note: language("On the maps and in the city", "На картах и в городе"), isOn: $settings.marksQuests)
+            // At the gate there is no city to walk through yet.
+            if appState.currentScreen == .game, appState.currentCharacter != nil {
+                SettingsLinkRow(icon: "hud-quests", title: language("Replay tutorial", "Пройти обучение"),
+                                note: language("City, a real fight, shop", "Город, настоящий бой, лавка")) {
+                    vm.replayTutorial(appState)
+                }
+            }
             reminders
         }
     }
@@ -291,6 +307,8 @@ struct SettingsGraphicsPage: View {
             SettingsLeverRow(icon: "icon-flame", title: language("Weather, sparks", "Погода и искры"),
                              note: language("Rain, fog, embers", "Дождь, туман, угли"), isOn: $vm.graphics.weather)
             skyPlate
+            SettingsLeverRow(icon: "icon-skull-laugh", title: language("Arena crowd", "Трибуны"),
+                             note: language("Shouts, tomatoes", "Орут и кидаются"), isOn: $vm.graphics.crowd)
             SettingsLeverRow(icon: "icon-losses", title: language("Screen shake", "Тряска экрана"),
                              note: language("On heavy hits", "От ударов"), isOn: $vm.graphics.shake)
             SettingsLeverRow(icon: "icon-frost", title: language("Ease off when hot", "Беречь при нагреве"),
@@ -402,13 +420,14 @@ struct SettingsGraphicsPage: View {
 // MARK: - Help
 
 struct SettingsHelpPage: View {
+    let open: (SettingsPage) -> Void
     @AppStorage(GameLanguage.storageKey) private var language: GameLanguage = .ofPhone
 
     var body: some View {
         VStack(spacing: LayoutConstants.spaceSM) {
             // App Store review requires a reachable support contact inside the app.
-            row("settings-icon-raven", language("Write to support", "Написать в поддержку"),
-                language("A bug, a payment, a question", "Ошибка, оплата, вопрос"), AppConstants.supportURL)
+            SettingsLinkRow(icon: "settings-icon-raven", title: SettingsPage.support.title(language),
+                            note: language("A bug, a payment, a question", "Ошибка, оплата, вопрос")) { open(.support) }
             row("settings-icon-eye", language("Privacy policy", "Конфиденциальность"),
                 language("What we know about you", "Что мы о тебе знаем"), AppConstants.privacyURL)
             row("settings-icon-contract", language("Terms of service", "Условия"),
